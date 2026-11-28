@@ -23,7 +23,7 @@ GameSession            the UI talks to this, and to nothing below it
 
 Transport              abstract: "how is this match carried?"
 ├── EnetTransport      direct IP, works today, stays after Steam
-└── SteamTransport     Phase 6, not yet written
+└── SteamTransport     Steam lobbies, src/net/steam_transport.gd
 ```
 
 `HostSession.host()` and `ClientSession.join()` take a `Transport` and hand back
@@ -48,15 +48,16 @@ up on a transport that is deliberately **not** ENet. If somebody reaches for
   The host therefore shuts its lobby (`setLobbyJoinable(false)` plus a `state`
   key the browser filters on) before leaving, and departures are reported to
   everyone else by `lobby_chat_update`. See decisions.md D68.
-- **The online games list** (`src/ui/screens/online_games/`) — lists joinable
-  games, hosts a new one, and survives Steam being absent by saying so.
+- **The online games list** (`src/ui/widgets/lobby_browser.gd`, inside the title
+  screen's **JOIN GAME** tab) — lists joinable games and survives Steam being
+  absent by saying so.
 - **Invites** go through Steam's own overlay dialog, and an invite accepted
   from a closed game arrives as `+connect_lobby` on the command line. Both end
   up in `Main.join_online_game`. See decisions.md D69.
-- **Menu entry**: none of its own. Hosting online is a button on **Create
-  Game** beside single player and local hosting, and the list of online games
-  is reached from **Join Game**. Steam is a transport, not a thing a player
-  sets out to do — see decisions.md D65.
+- **Menu entry**: none of its own. Hosting online is the title screen's **HOST
+  ONLINE** tab beside **SINGLE PLAYER**, and the list of online games is the
+  **JOIN GAME** tab. Steam is a transport, not a thing a player sets out to do —
+  see decisions.md D65 and D86.
 
 Nothing in the economy, the RPCs, the authority checks, the redaction or the
 lobby flow changed to accommodate any of it. That was the point of the
@@ -64,10 +65,12 @@ transport seam (D56), and it held.
 
 ### What is left
 
-- **Two machines have never connected over Steam.** Everything below section 6
-  was verified on one machine; peer-to-peer needs a second Steam account.
+- Two Steam accounts on two machines have played full matches since
+  2026-11-15 (porting-plan.md Phase 6). Section 5 below records the earlier
+  one-machine check.
 - Steam invites: `SteamService` emits `invited_to` when a friend's invite is
-  accepted, but `Main` does not yet act on it.
+  accepted, and `Main` joins that lobby (`_on_steam_invited_to`). Accepting an
+  invite waits on an upload ([publishing.md](publishing.md) §5).
 - Achievements are catalogued (`src/data/achievements.gd`) but nothing unlocks
   them yet.
 - Steam persona names are used for the local player; other players' names come
@@ -115,7 +118,7 @@ GDExtension ABI, which is why its releases say "4.4 and up" with no 4.7 caveat.
 ⚠️ This has **not been confirmed by running it**. The GodotSteam changelog pages
 returned 403 when checked, so the claim rests on the release notes and on how
 GDExtension works in general. Treat "the GDExtension loads cleanly in 4.7.2" as
-the first thing to verify, not as established.
+the first thing to verify, not as established. (Since confirmed: section 5.)
 
 ---
 
@@ -203,17 +206,17 @@ If the first line says `false`, the extension did not load. The usual cause is
 the folder landing in the wrong place: check that
 `addons/godotsteam/godotsteam.gdextension` exists at that exact path.
 
-### 3.3 The Steamworks SDK — not needed yet
+### 3.3 The Steamworks SDK — only for uploading
 
 **You do not need to download the Steamworks SDK to develop or test.** The
 GDExtension zip already contains Valve's redistributable libraries
 (`addons/godotsteam/win64/steam_api64.dll` and the Linux/macOS equivalents),
 and its `.gdextension` file lists them as its own dependencies.
 
-The SDK is needed later, once there is a build to publish, for the SteamPipe
-upload tools. That belongs with the export work in Phase 7.
+The SDK is needed only to upload a build, for the SteamPipe tools. That is
+[publishing.md](publishing.md).
 
-⚠️ When that time comes: **the SDK is not redistributable.** It must never be
+⚠️ **The SDK is not redistributable.** It must never be
 committed, even to a private repo.
 
 ### 3.4 Tell me when it is in
@@ -267,11 +270,12 @@ On **2026-11-15**, on one machine with Steam running, by
   id 1, meaning a working server peer
 - Leaving the lobby cleans up
 
-**Not verified, and it needs you:** two machines, or two Steam accounts, in the
-same lobby actually exchanging RPCs. Everything underneath that — the economy,
+**Not verified by that check, since verified in play:** two Steam accounts on
+two machines in the same lobby, exchanging RPCs (from 2026-11-15; porting-plan.md
+Phase 6, manual-testing.md Test B). Everything underneath that — the economy,
 the authority checks, the per-player redaction, disconnect handling — is tested
-over ENet in the ordinary suite and does not change with the transport. What is
-unproven is specifically Steam's relay carrying the traffic between two
+over ENet in the ordinary suite and does not change with the transport. What
+only play can prove is Steam's relay carrying the traffic between two
 different users.
 
 The GDExtension also loads cleanly in Godot **4.7.2**, confirmed by

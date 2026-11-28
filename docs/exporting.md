@@ -292,13 +292,15 @@ silently, which is worth knowing before anybody "fixes" the blank field.
 
 ## 6. Checking the build on the far machine
 
-The two tools ship inside the `.pck`, so they are not runnable from an exported
-build — they are editor-and-source tools. On the second machine, check by
-playing:
+The `tools/` scripts are left out of the build by the exclude filter, so they
+are not runnable from an exported build — they are editor-and-source tools. On
+the second machine, check by playing, using the **DEV** panel in the top-left
+corner (a debug build has it; a release build does not):
 
 1. Launch the build. The menu should appear.
-2. **CREATE GAME** → **HOST LOCALLY**. The lobby subtitle should name an address.
-3. On the first machine, **JOIN GAME**, type that address, and **JOIN LOCALLY**.
+2. Click **HOST** on the DEV panel. The lobby subtitle should name an address.
+3. On the first machine, type that address into the DEV panel's **Host** box
+   and click **JOIN**.
 
 If the two machines cannot see each other, it is almost always one of:
 
@@ -319,11 +321,12 @@ everyday debug build: it carries debug symbols and is what the two-machine
 tests use.
 
 There is a second preset, **Windows Release**, for a build that goes to
-players. It differs in three ways:
+players. It differs in two ways:
 
 - exported with `--export-release`, so no debug symbols
 - writes to `..\stalks-release\` instead of `..\stalks-build\`
-- leaves out `tests/`, `addons/gut/` and `.gutconfig.json`, which the debug
-  build carries and which are about a third of the pack
+
+Both presets leave out `tests/`, `addons/gut/` and `.gutconfig.json` (the
+filters in section 2.2).
 
 Uploading that to Steam is [publishing.md](publishing.md).

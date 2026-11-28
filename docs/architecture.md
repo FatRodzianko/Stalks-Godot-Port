@@ -214,12 +214,12 @@ func next_change(
     return 0
 ```
 
-Two implementations are planned:
+Two implementations were planned:
 
 | Implementation | When | What it does |
 |---|---|---|
 | `RandomRangePriceModel` | Now — the faithful port | Per-stalk random range by mood, 10% contrarian roll, long-game softening |
-| `EarningsPriceModel` | "StalkleHeads" mode | Earnings reports, company profile stats, industry performance, momentum across years |
+| `EarningsPriceModel` | Never built | StalkleHeads needed its own year pipeline instead, `EarningsYearResolver` (§9) |
 
 Because `next_change` receives the **whole market**, a future model can do things the
 current one cannot — notably make *My Mutuals and Me Inc.* behave as a genuine index
@@ -255,14 +255,14 @@ func request_loan(player_id: StringName, amount: int) -> void
 func pay_loan(player_id: StringName, amount: int) -> void
 func set_ready(player_id: StringName, is_ready: bool) -> void
 func request_yeehaw(player_id: StringName) -> void
-func give_yeehaw(giver_id: StringName, receiver_id: StringName) -> void
+func give_yeehaw(giver_id: StringName) -> void
 
 # Pre-checks for live UI feedback. Presentation only — see §5.1.
 func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int) -> String
 func why_not_sell(player_id: StringName, stalk_id: StringName, shares: int) -> String
 func why_not_loan(player_id: StringName, amount: int) -> String
 func why_not_request_yeehaw(player_id: StringName) -> String
-func why_not_give_yeehaw(giver_id: StringName, receiver_id: StringName) -> String
+func why_not_give_yeehaw(giver_id: StringName) -> String
 func max_affordable(player_id: StringName, stalk_id: StringName) -> int
 ```
 
@@ -624,9 +624,9 @@ once a lobby exists. Turning a lobby into a peer is immediate. See D59.
 `HostSession`/`ClientSession` talk through Godot's `MultiplayerAPI`. What carries it
 is swappable:
 
-- **Now:** `ENetMultiplayerPeer` — works offline, two windows on one machine, no
-  Steam, no accounts, fully scriptable in tests.
-- **Later:** GodotSteam's `SteamMultiplayerPeer` — lobbies, invites, relay.
+- `ENetMultiplayerPeer` (`EnetTransport`) — works offline, two windows on one
+  machine, no Steam, no accounts, fully scriptable in tests.
+- GodotSteam's `SteamMultiplayerPeer` (`SteamTransport`) — lobbies, invites, relay.
 
 Because Godot's high-level multiplayer sits on top of a `MultiplayerPeer`, Steam is a
 transport swap plus a lobby UI, not a rewrite of game code. That is the whole reason
@@ -721,9 +721,10 @@ top and bottom of the window.
   the window and is swapped in and out by `Main`. Godot's own unit is a
   *scene*, and a widget is a scene too — the distinction is what owns the
   whole window. See the glossary.
-- The screens are: the **title screen** (`main_menu`), which is Create Game
-  and Join Game; the **online games** list reached from Join Game; the
-  **lobby**; the **playing screen**; and the **result screen**. Every match
+- The screens are: the **splash screen**; the **title screen** (`main_menu`),
+  which is Create Game and Join Game, whose list of online games is the
+  `LobbyBrowser` widget; the **lobby**; the **playing screen**; and the
+  **result screen** (`game_over`). Every match
   setting lives on Create Game, whatever kind of game it turns into — see
   decisions.md D65.
 - **Widgets** in `src/ui/widgets/` — one reusable scene per repeated row (stalk
@@ -1025,7 +1026,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | tools | `wire_report.gd` | **S6.** Measures the snapshot, the year packet and the welcome in both modes, in bytes (D178) |
 | data | `news_bands.gd` | **S8.** `NewsBands`: the named conditions news is chosen by - mood, move, regime, surprise - and whether a whisper is about a company or an industry. Enums, `ANY` first (§8.1) |
 | data | `market_news.gd`, `industry_report.gd`, `company_news.gd`, `whisper.gd`, `npc_chatter.gd` | **S8.** One resource type per news category: an id, its conditions, its text and its `requires` (D199, D209-D212) |
-| data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; seven ship, all placeholders (D199) |
+| data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; eight ship, all placeholders (D199) |
 | data | `news_content.gd` | **S8.** Every news line, one sorted list per category, the traders' own chatter turned into `NpcChatter` lines. `ContentLibrary.news`, `EarningsMarket.news` |
 | sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers (`whispers_for`). Its own seeded generators, never the match's (D200, D205) |
 | sim | `year_news.gd` | **S8.** One year's chosen lines with their tokens filled in, kept on `EarningsYearResult.news` |
@@ -1054,8 +1055,8 @@ shown = NewsSelector.shown_through(state, year)   # only when some market news h
 year += 1; open a StalkYearChange per row; copy() every living company
 market.sentiment_used = market.sentiment       # what this year is valued on
 
-1   IndustryState.advance_all(industries, market.sentiment, rng)  # one draw each, id order
-2   company.advance_earnings(performance, max_years, rng)         # two draws each, id order
+1   industry.replay(draws.industry_rolls[id], market.sentiment)   # last year's kept draws (D205)
+2   company.replay_earnings(draws.regimes[id], draws.growth_rolls[id], ...)  # kept too
 4   roll = rng.randi_range(1, 100)                                # the squeeze roll, every year
     end = rng.randi_range(1, 100)                                 # the squeeze's end, drift and cover
     drift = rng.randi_range(-15, 15)                              #   rolls, every year (D220)
@@ -1080,8 +1081,9 @@ market.sentiment_used = market.sentiment       # what this year is valued on
     (traders are paid on what they hold and pay on what they are short)
 --- end of _settle_prices; replay_year stops here ---
 YearSettlement.settle(state, result)                              # loans, net worth, game end
-13  result.desk = desk.act(state, rng)                            # two draws per trader, id order
+13  result.desk = desk.act(state, rng, cover roll)                # two draws per trader, id order
     market.record_trade(id, net) for each of the desk's trades    # next year's flow input
+14  market.next_draws = draw_ahead(state, rng)                    # one draw per industry, two per company
 ```
 
 **How the board and the market stay in step (D160).** The board is still
@@ -1099,7 +1101,7 @@ arrives through `MatchAuthority`: every accepted buy and sell calls the pipeline
 `record_trade`, which in this mode is `EarningsMarket.record_trade` (D163, D171). The
 balance tool records its own players' trades the same way.
 
-**Four seams, for the balance tool only.** `advance_company_earnings`,
+**Four seams, for the balance tool only.** `draw_company_earnings`,
 `valuation_performance` and `squeeze_chance_percent` are public methods that
 `tools/balance/lever_year.gd` overrides to apply its levers (D150, D161, D166), and
 `NpcDesk.choose_target` is one that `tools/balance/lever_desk.gd` overrides (D168).
@@ -1215,8 +1217,8 @@ year, and the snapshot that comes with the year replaces it, so `ClientSession`
 decodes the year first and applies the snapshot second.
 
 **Migration** needs nothing new: the promoted host's `GameState` already holds the
-whole market, including the event bags (D177), and `take_over` builds the pipeline
-as before. The first year it advances restores the pool from those bags.
+whole market, including next year's kept draws (D205), and `take_over` builds the
+pipeline as before. The event bags it carried until D209 are gone with the event pool.
 
 ### On screen (phase S7)
 
@@ -1450,7 +1452,7 @@ strategy did (design §2.6, §12.1). It is a tool, not game code: everything is 
 |---|---|
 | `tools/balance_report.gd` | The command-line entry point: reads arguments, runs the matches, prints the table |
 | `tools/balance/balance_match.gd` | One match: a real `GameState` from `EarningsMarket.new_game_state`, the ten strategies as real `PlayerState`s (FOLLOW copies the desk's richest trader since S4), their trading, the flow mode, net worth at the end |
-| `tools/balance/lever_year.gd` | `EarningsYearResolver` with the sweep's levers applied through its two seams (D161) |
+| `tools/balance/lever_year.gd` | `EarningsYearResolver` with the sweep's levers applied through its seams: `draw_company_earnings`, `valuation_performance`, `squeeze_chance_percent`, `squeeze_spike`, `flow_limit_fraction` (D161, D232) |
 | `tools/balance/levers.gd` | Balance overrides for a sweep (premium, GROWTH stay chance, ageing; since S4 the squeeze on or off, its chance and its size, and the SHORT traders' target; since S9 the income slope, the flow clamp and its long-match scale, the flag threshold, and the whisper count, odds, squeeze whisper and source weights), applied without touching `src/sim/` (D150, D166, D168, D232, D236, D237) |
 | `tools/balance/lever_desk.gd` | `NpcDesk` with the SHORT-target lever applied through its one seam, `choose_target`: the old slowest-grower rule, since the game's desk bets against the highest P/E (D168, D169); since S9 also the flag threshold, through `flagged_companies` (D232) |
 | `tests/unit/test_balance_smoke.gd` | 30 fixed-seed matches with loose bands, in the GUT suite |

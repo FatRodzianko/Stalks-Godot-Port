@@ -147,11 +147,13 @@ needs the width, and a side panel would be too narrow.
   opens with that kind's fields, and the item is created when you click
   **Create**. Its id is generated (§3.3), and it is saved into the right book
   (§3.5).
-- **Delete.** Selecting a box and pressing **Delete** removes that news item. If
-  it has any arrows, in or out, the tool first asks you to confirm, and names the
-  items it is linked to. If you confirm, the item is deleted and its arrows are
-  removed too. In A → B → C, deleting B removes B and both of its arrows, so A and
-  C are no longer joined, and C becomes the start of a chain of its own.
+- **Delete.** Selecting a box and pressing **Delete** takes it out of its chain
+  (**Remove from tree**): its arrows are cut and its box leaves the chart, but the
+  item stays in its book. If it has any arrows, in or out, the tool first asks you
+  to confirm, and names the items it is linked to. In A → B → C, removing B cuts
+  both of its arrows, so A and C are no longer joined, and C becomes the start of
+  a chain of its own. Deleting the item from its book is **Delete resource** on
+  the box's right-click menu, which always asks first (D231).
 - **Problems.** After every save, the strip at the bottom shows the content
   validator's messages about news. A mistake then shows up at once, rather than
   at the next test run.
@@ -321,7 +323,7 @@ addons/news_flow_chart/
     news_chart_canvas.gd      the GraphEdit; dots top and bottom, arrows with heads, Delete
     news_item_box.tscn / .gd  one GraphNode (box)
     details_panel.tscn / .gd  every field of the selected item
-    delete_confirm.tscn / .gd the question asked before deleting an item with arrows (Phase 4)
+    delete_confirm.tscn / .gd the question asked before Delete resource or Remove from tree (Phase 4, D231)
   editor/                     needs the running editor; manual tests only
     id_dropdown_inspector.gd  EditorInspectorPlugin + EditorProperty (Phase 4)
 ```

@@ -788,6 +788,10 @@ the browser. See decisions.md D69.
 **Failure signs:** no INVITE button on an online game, or one on a local game;
 the picker not opening; an invite-only game appearing in the list.
 
+> **Since run:** the port went up as a beta branch on 2026-11-20, and invites
+> worked between two real installs of it (see "Known gaps" at the end). The
+> note below is why that had to wait.
+>
 > **Accepting an invite cannot be tested before the port is uploaded.** Steam
 > launches whatever is installed for App ID 1821800, which is the published
 > Unity original, so following an invitation starts the old game no matter

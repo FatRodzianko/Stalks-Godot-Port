@@ -7,3 +7,4 @@
 # The content validator refuses any news line whose id is listed here
 # (ContentLibrary, docs/news-flow-chart.md section 3.3). The News Flow Chart
 # tool adds to this file when it deletes a line. Never remove an id from it.
+cnews_boobtube_any_1

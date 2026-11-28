@@ -1,11 +1,11 @@
-# StalkleHeads tuning — phase S9's working file
+# StalkleHeads tuning — the record of phase S9
 
 **S9 was closed on 2026-11-28.** The owner's decisions are D233, D235 and D238;
 nothing here is waiting. The file stays as the reference for tuning the mode again:
 re-run §1 first, then the lever in question.
 
 Phase S9 of [stalkleheads-design.md](stalkleheads-design.md) is "Play it. Tune.
-Repeat." This file is where the loop lives:
+Repeat." This file is where the loop lived:
 
 1. **The baseline** — what the market measures as shipped, so any change can be
    compared with it.
@@ -148,14 +148,14 @@ of what 5% does. **Decided (D233):** the owner's rule was to take 4% if it measu
 lower than 5% over the same 4,000 seeds. It did, by 0.6, so the squeeze is 4% a
 point. P4 still fails by 0.5.
 
-### Lever 1 — the slope of the income trade-off (design §3.10a)
+### Lever 1 — the slope of the income trade-off (design §3.10a) — **closed by D235: kept at 1**
 
 - **What it is.** A company that pays out more grows more slowly:
   `retention = 1 + slope * (35 - policy) / 100`, on positive growth only.
 - **Where:** `DividendRules.retention_factor` (`src/sim/dividend_rules.gd`).
 - **Value:** slope 1 (one point of growth per point of policy).
 - **Sweep:** `--retention-slope=F` (D232). 0 removes the trade-off, 0.5 halves it.
-- **Why open:** §2.6 found income "a niche rather than a route", its median barely
+- **Why it was open:** §2.6 found income "a niche rather than a route", its median barely
   above the bond's, and named halving the slope as the first thing to try.
 
 | Slope | Leader | LOWPE | INCOME | INCOME median | Contenders | Splits | P3 |

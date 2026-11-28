@@ -20,7 +20,7 @@ pixels?"*, which removes the whole class of proportional-width fitting problems.
 | | |
 |---|---|
 | Reference resolution | **640 × 360** |
-| Stretch | `viewport` + `scale_mode = integer` |
+| Stretch | drawn into a 640 × 360 `SubViewport` in `Stage` (`src/ui/stage.gd`), enlarged by a whole number (decisions.md D96) |
 | Font | **Terminus TTF** (OFL 1.1), `assets/fonts/` |
 | Cell | **6 × 12 px** at font size 12 → a **106 × 30 character grid** |
 | Headings | font size 24 → a 12 × 24 cell, exactly 2× |
@@ -44,9 +44,9 @@ fits never moves, so most of the board is still. This is `MarqueeLabel`
 (`src/ui/widgets/marquee_label.gd`), and it scrolls by whole characters — authentic
 to a ticker display, and exact on a monospace grid with no sub-pixel blur.
 
-`StalkDefinition` also carries a **`ticker`** field (`BERRY`, `STRYK`, `PGEN`) which
-nothing currently displays. It is there for a future compact view, where a dense
-board of symbols would suit the terminal look. Populated for all ten stalks.
+`StalkDefinition` also carries a **`ticker`** field (`BERRY`, `STRYK`, `PGEN`). The
+base game's board does not display it; the StalkleHeads screens do (EXCHANGE,
+COMPANY, the side panel's compact holding rows). Populated for all ten stalks.
 
 ---
 
@@ -273,7 +273,7 @@ between them (decisions.md D86).
 | **SINGLE PLAYER** | Your name, years, starting cash, loans, seed, **START** |
 | **HOST ONLINE** | Game name, years, starting cash, max players, loans, invite only, seed, **HOST ONLINE** |
 | **JOIN GAME** | The lobby list, with a search box and REFRESH. Loads when the tab is opened |
-| **SETTINGS** | Sound, resolution, fullscreen |
+| **SETTINGS** | Sound, resolution, fullscreen, CRT, news |
 
 Single Player and Host Online are **one panel**, not two. Years, starting cash,
 loans and seed are settings of the match and identical either way; what differs
@@ -323,8 +323,9 @@ where a reader looks for it, not because anybody decided it.
    *does* survive resizing, because it is built from containers on a character grid —
    but that is a property of the layout, not evidence that anybody chose the policy.
    **Decided 2026-11-16: fix the window, as the original had it**, with a resolution
-   dropdown instead. Not yet implemented — see original-game-audit.md §17.3 and §17.10
-   for the decision and the reasoning.
+   dropdown instead. Done: `project.godot` sets `window/size/resizable=false`
+   (decisions.md D83, D85); see original-game-audit.md §17.3 and §17.10 for the
+   reasoning.
 2. **Rejections are visible.** The original showed
    *"You do not have enough cash for this purchase."* in the bottom bar but also let
    a purchase fail silently in some paths. The port disables the control as you type

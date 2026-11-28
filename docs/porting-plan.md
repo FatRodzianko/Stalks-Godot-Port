@@ -402,10 +402,14 @@ person on 2026-11-15, which is what the suite cannot prove (see the note on one
 
 ## Phase 6 — Steam
 
-**Status: complete pending an upload.** Two Steam accounts on two machines have
-played full matches since 2026-11-15, including rejoin, host migration and the
-rematch (manual-testing.md B6 to B8). What is left needs the port uploaded to a
-Steam branch; see "Done when" below and [publishing.md](publishing.md).
+**Status: complete, on a Steam beta branch, not on the default branch.** Two Steam
+accounts on two machines have played full matches since 2026-11-15, including
+rejoin, host migration and the rematch (manual-testing.md B6 to B8). On
+2026-11-20 the port went up as a beta branch and was played from two real
+installs; Steam invites, host migration and rejoining all worked
+(manual-testing.md, "Known gaps"). Replacing the published game on the default
+branch is a separate decision, not a build step; see
+[publishing.md](publishing.md) §6.
 
 Full detail, including the setup steps, is in
 [steam-integration.md](steam-integration.md). In short:
@@ -444,7 +448,8 @@ Full detail, including the setup steps, is in
   lobby is absent from the browser. *Accepting* an invite could not be tried
   — Steam launches whatever is installed for App ID 1821800, which is the
   published Unity original (D57). That needs a Steam branch upload, not a code
-  change.
+  change. **Since done:** the beta branch went up on 2026-11-20, and invites
+  worked between two real installs of it.
 - **Done:** achievements. `AchievementRules` decides what a match earned and
   `AchievementReporter` tells Steam, including the four lifetime counters.
   28 tests cover the thresholds. **Deliberately untested against Steam**: the
@@ -504,11 +509,11 @@ which means a Steam branch upload. *Unlocking an achievement* can be done here
 but would award it for real on the tester's account, so it is being left
 alone. Everything else in this phase is built and tested. Read Phase 6 as
 complete **pending an upload**, with those two as what the upload is for.
+The upload went to a beta branch on 2026-11-20 (see the status line above).
 
 The upload itself is now prepared rather than described: a `Windows Release`
 export preset, `tools/steam_upload.ps1`, and [publishing.md](publishing.md)
-with the partner-site steps. What remains is the owner's — a depot id, an SDK
-download, and a Steam login.
+with the partner-site steps. Used for the beta branch on 2026-11-20.
 
 🖱️ Owner needed for: Steamworks SDK download from the partner site, app ID decision,
 and testing with a second Steam account.
@@ -742,12 +747,12 @@ gate and the `Main` orchestration are unit-tested — `test_away_players.gd` (20
 `test_networked_session.gd`. What the code establishes and Steam has to confirm
 is that an unlisted lobby really does admit a returning client.
 
-**Still open, and now only Steam's half of it.** Whether Steam's friends-list
-"Join Game" offers a friend in an unlisted lobby cannot be tested until there
-is a build Steam installed. The game's half is done: that route goes through
-`Main.join_online_game`, and since D116 a reclaiming peer is told the match is
-under way, so it lands on the board rather than on a lobby screen. See
-manual-testing.md B6j, written for the first beta build.
+**Steam's half was run on the beta build on 2026-11-20.** Steam's friends-list
+"Join Game" works for an ordinary online game and is not offered for an
+invite-only one, which is what an invite-only lobby means. The game's half: that
+route goes through `Main.join_online_game`, and since D116 a reclaiming peer is
+told the match is under way, so it lands on the board rather than on a lobby
+screen. See manual-testing.md B6j.
 
 #### What was written before it was built, kept for its reasoning
 
@@ -965,7 +970,9 @@ Not open questions for the port — settled for now, with the review scheduled:
   skipped, because an event affects exactly one stalk and a dead target makes it a
   no-op. Once events also move an industry or the wider market, firing it for the
   sector effect may be right. The decision lives inside `EventPool` precisely so this
-  can change without touching the year pipeline. See decisions.md D24.
+  can change without touching the year pipeline. See decisions.md D24. **Kept in
+  StalkleHeads:** still skipped there, because no shipped event carries an industry
+  or market effect yet (decisions.md D154).
 
 The port ships the original game, faithfully and correctly, on a structure that can
 grow into the bigger one.

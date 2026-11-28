@@ -242,7 +242,7 @@ stock rather than a better one (§3.10a).
 
 **Flagged / FLAGGED** — a company whose short interest is at least 10% of its shares outstanding, and not already squeezed. Only while some company is flagged can a short squeeze happen (decisions.md D165). Shown as FLAGGED after the percent in the short interest list and on the Company tab (D213).
 
-**Short squeeze** — in StalkleHeads, what happens to the most shorted flagged company 25% of the time: its price jumps by 5% for every point of short interest (at most 150%), and does not fall that year. After that, each year it either ends - the jump comes off all at once - or holds and the jump drifts a little up or down. It ends more likely as the short sellers buy back (an uneven part each year) and after a bear year; there is no fixed length. Modeled on a meme stock (decisions.md D213, D220). With nothing flagged it never happens.
+**Short squeeze** — in StalkleHeads, what happens to the most shorted flagged company 25% of the time: its price jumps by 4% for every point of short interest (at most 150%), and does not fall that year. After that, each year it either ends - the jump comes off all at once - or holds and the jump drifts a little up or down. It ends more likely as the short sellers buy back (an uneven part each year) and after a bear year; there is no fixed length. Modeled on a meme stock (decisions.md D213, D220, D233). With nothing flagged it never happens.
 
 **Squeezed / SQUEEZED** — a company whose price holds a squeeze's jump (`CompanyState.squeeze_premium`). Shown as SQUEEZED after its short interest percent. A SHORT trader does not short it again.
 
@@ -276,7 +276,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Ticker** — a company's short code, four or five capitals (`PLLW`, `STRYK`), shown beside its name on the StalkleHeads board (column SYM). Authored on the stalk definition (`StalkDefinition.ticker`); the base game has them too but never shows them.
 
-**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth). Code: `MarketTabs` (decisions.md D180).
+**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth), with a fifth, **MESSAGES**, beside them (see Messages below). Code: `MarketTabs` (decisions.md D180).
 
 **Industry group** — on the EXCHANGE board, an industry's header line (its year and average P/E) with its companies beneath. Click the header to collapse or expand it. The bond and the index sit in a group of their own, INDEX & BOND.
 
@@ -613,8 +613,9 @@ pixel it draws. This project has exactly one, the optional CRT effect.
 
 **`CanvasLayer`** — a node that draws its children on a separate plane, above or
 below everything else according to its `layer` number. It is not a `Control`, so no
-container lays it out. Used here for the two overlays that must float over whatever
-screen is showing: the CRT effect and the development panel.
+container lays it out. Used here for the development panel, which must float over
+whatever screen is showing. The CRT effect used to be one; it is now a material on
+the control that shows the game (`src/ui/crt_overlay.gd`).
 
 **`SubViewport`** — a viewport inside the scene tree rather than the window. The
 whole game is drawn into one, 640x360, so the finished picture is an ordinary

@@ -31,8 +31,9 @@ behaviour came from*, never to suggest reproducing its shape.
 
 ### Status key
 
-Each audited item carries a status, judged against the port as it stood on
-**2026-11-16** (phases 0–7 built; see `porting-plan.md`):
+Each audited item carries a status, first judged against the port as it stood on
+**2026-11-16** (phases 0–7 built; see `porting-plan.md`) and rechecked against the
+code on 2026-11-28:
 
 | Mark | Meaning |
 |---|---|
@@ -124,7 +125,7 @@ default and the limits.
 |---|---|---|---|---|
 | Name of Lobby | `Lobby Name...` | any text | named after the host (§3.2) | **Ported** |
 | Number of Years | `Default 10. Max 99.` | **2–99** | 10 | **Ported** |
-| Max. Number of Players | `Default 4. Max 10.` | **1–10** | 4 | **Missing** (§17.4) |
+| Max. Number of Players | `Default 4. Max 10.` | **1–10** | 4 | **Ported** (§17.4) |
 | Starting Wealth | `Default $10k. Min $150. Max $69420` | **150–69,420** | 10,000 | **Ported** (bounds restored 2026-11-16, D89) |
 | Enable Loans | — (toggle) | on/off | off | **Ported** |
 | Invite Only | — (toggle) | on/off | off | **Ported** |
@@ -151,8 +152,8 @@ state cannot be reached — a better fix than a message.
 | `HostAddress` | the host's Steam ID, used by joiners to connect | Equivalent |
 | `name` | the typed name, or the fallback below | **Ported** |
 | `GameName` | the literal `StalksStalksStalks`, so the browser can ignore other apps' lobbies | **Ported** (as a game tag) |
-| `NumberOfYears` | the year limit, for display in the browser | **Missing** (§17.5) |
-| `LoansEnabled` | whether loans are on, for display in the browser | **Missing** (§17.5) |
+| `NumberOfYears` | the year limit, for display in the browser | **Ported** (§17.5) |
+| `LoansEnabled` | whether loans are on, for display in the browser | **Ported** (§17.5) |
 
 **The default lobby name** is the host's Steam persona **truncated to 12
 characters**, plus `'s lobby`. The same 12-character truncation is applied to every
@@ -168,7 +169,7 @@ original behaviour, not an oversight to fix silently — but it is worth a decis
 | Control | Behaviour | Status |
 |---|---|---|
 | The list | One row per matching lobby | **Ported** |
-| `Search for Lobby by name...` + `Search` | Case-insensitive substring match on the lobby name, applied client-side after the list arrives | **Missing** (§17.6) |
+| `Search for Lobby by name...` + `Search` | Case-insensitive substring match on the lobby name, applied client-side after the list arrives | **Ported** (§17.6) |
 | `Refresh List` | Re-requests the list from Steam and rebuilds every row | **Ported** |
 | A row's `Join` button | Joins that Steam lobby, then connects as a Mirror client | **Ported** |
 
@@ -181,7 +182,8 @@ original behaviour, not an oversight to fix silently — but it is worth a decis
   every test lobby in the world would otherwise have shown up.
 
 **Each row shows** the lobby name, `Years: N`, `Players: n/max`, and `Loans: Y` or
-`Loans: N`. The port's row shows the name and `n/max` only.
+`Loans: N`. The port's row shows the name and `n/max`, with the year limit, starting
+cash and loans beneath them (§17.5).
 
 **Quirks worth knowing before reimplementing.** All three are original behaviour, and
 all three are things the port is better off not copying:
@@ -216,10 +218,10 @@ menu (§13), which is why both places offer the same three.
 
 | Setting | Control | Detail | Status |
 |---|---|---|---|
-| Resolution | dropdown | Only **16:9** modes at the monitor's **current refresh rate** are listed. The shipped prefab's options are 2560×1440, 1920×1080, 1280×720, 852×480 | **Missing** (§17.3) |
-| Fullscreen | toggle | Sets `Screen.fullScreen` directly | **Missing** (§17.3) |
+| Resolution | dropdown | Only **16:9** modes at the monitor's **current refresh rate** are listed. The shipped prefab's options are 2560×1440, 1920×1080, 1280×720, 852×480 | **Changed** (§17.3) |
+| Fullscreen | toggle | Sets `Screen.fullScreen` directly | **Ported** (§17.3) |
 | Volume | slider, **−35 to +5** | Writes the `volume` parameter on the audio mixer, in decibels. 0 is the default, so this is not a 0–100 scale and its default is not at the left | **Changed** — the port uses 0–100% with 100 as the default |
-| Save Settings | button | Writes all three, then reloads them | **Ported** for volume |
+| Save Settings | button | Writes all three, then reloads them | **Changed** — no button; the volume saves at once, resolution and fullscreen when kept (§17.3) |
 
 **Applied on change, saved on command.** Moving the slider or flipping the toggle
 takes effect immediately; nothing is written to disk until **Save Settings** is
@@ -239,8 +241,7 @@ the clip once on release instead of stacking one preview per slider step
 
 A button on the title screen, outside the tab panel, calling `Application.Quit()`.
 
-**Missing** in the port, which has no quit button anywhere: closing the window is the
-only way out. See §17.2.
+**Ported**: QUIT TO DESKTOP on the title screen and on the pause menu. See §17.2.
 
 ### 3.7 Thanks for Supporting the Devs
 
@@ -248,8 +249,8 @@ If a file named `support-dlc.txt` exists next to the executable, a
 **`Thanks for Supporting the Devs!`** label appears on the title screen. Otherwise it
 stays hidden. Checked once, at title-screen startup.
 
-This is the entire supporter-DLC feature: a file check and a label. **Missing** — the
-port will check Steam DLC ownership rather than a file. See §17.8.
+This is the entire supporter-DLC feature: a file check and a label. **Changed** — the
+port checks Steam DLC ownership rather than a file. See §17.8.
 
 ### 3.8 Tab key moves between fields
 
@@ -268,7 +269,7 @@ A list of who is here, a ready toggle, and the host's start button.
 | Element | Behaviour | Status |
 |---|---|---|
 | Heading | The lobby's name, read from Steam lobby data | **Ported** |
-| A player row | **Steam avatar**, display name, and `Ready` / `Not Ready` in green or red | **Changed** — no avatar (§17.7) |
+| A player row | **Steam avatar**, display name, and `Ready` / `Not Ready` in green or red | **Ported** (§17.7) |
 | `Ready Up` | Toggles your own ready state; the button's label becomes `Unready` | **Ported** |
 | `Start Game` | **Hidden unless you are the leader and everyone is ready.** Appears and disappears as readiness changes | **Ported** |
 | `Quit` | Leader: shuts the host down, which ends the lobby for everybody. Anyone else: disconnects just them | **Ported** |
@@ -366,8 +367,9 @@ every player on every client, then moves the ones that are not yours off screen 
 disables them. Functionally: **you cannot see what anyone else owns**, only their net
 worth.
 
-**Ported** as written. Making holdings public is a requested change, scheduled as
-Phase 8 in `porting-plan.md`.
+**Changed 2026-11-18.** Holdings are public in the port: a stalk's row lists the
+players holding it (decisions.md D103), and every client holds every player's
+amounts (D105). See Phase 8 in `porting-plan.md`.
 
 ### 6.6 Player rankings
 
@@ -573,8 +575,8 @@ and rankings as they ended. A second `Quit Game` button appears in the bottom ba
 there is still a way out once the panel is gone.
 
 **Changed.** The port replaces this with a dedicated result screen carrying final
-standings and a year-by-year history, plus `Play Again`. It is more informative, but
-inspecting the **final board** is not possible. See §17.9.
+standings and a year-by-year history, plus `Play Again` alone and a rematch online
+(D124). The **final board** can still be inspected, through **View board**. See §17.9.
 
 ---
 
@@ -592,8 +594,8 @@ inspecting the **final board** is not possible. See §17.9.
 The menu does not pause anything — there is nothing running to pause — but it is the
 only way to change the volume, go fullscreen, or leave without closing the window.
 
-**Missing.** In the port, Escape during a match asks *"Leave the game and go back to
-the title screen?"* and nothing else. See §17.1.
+**Ported.** Escape during a match opens the port's pause menu, with the same
+settings panel as the title screen. See §17.1.
 
 ---
 
@@ -602,10 +604,10 @@ the title screen?"* and nothing else. See §17.1.
 | Situation | What the original does | Status |
 |---|---|---|
 | A client quits the lobby | Disconnects; their row vanishes for everyone | **Ported** |
-| The leader quits the lobby | Host shuts down; everybody is returned to the title screen | **Ported** |
-| A client quits mid-match | They are gone. The remaining players continue, and the departed player no longer blocks the ready check | **Ported** |
-| The host quits mid-match | The match ends for everyone | **Ported** |
-| A disconnected player returns | **Cannot.** There is no rejoin, and their portfolio is simply out of the game | **Ported** (rejoin is a Phase 8 item) |
+| The leader quits the lobby | Host shuts down; everybody is returned to the title screen | **Changed** — over Steam the lobby carries on under a new host (D104) |
+| A client quits mid-match | They are gone. The remaining players continue, and the departed player no longer blocks the ready check | **Changed** — they stay in the match while away, out of the ready check only (D110; game-rules.md §4.6) |
+| The host quits mid-match | The match ends for everyone | **Changed** — over Steam another player takes over as host (D105) |
+| A disconnected player returns | **Cannot.** There is no rejoin, and their portfolio is simply out of the game | **Changed** — REJOIN GAME seats them back on their own slot (D110, D111) |
 | The lobby is full | The connection is refused, with no message | **Changed** — the port disables the Join button on a full row |
 | The match has already started | The connection is refused, with no message (§3.3) | **Changed** — the port hides started games |
 | A player goes bankrupt from loan default | Cash and net worth zeroed, every holding seized, loan destroyed, all loan panels hidden. **They keep playing** with nothing | **Ported** |
@@ -682,10 +684,8 @@ because the session being abandoned lives there.
 
 **Differences from the original, both deliberate:**
 
-- Resolution and fullscreen are not offered here, only volume. The original's pause
-  menu reused the whole settings panel. Changing resolution mid-match is a larger
-  change than it looks (see §17.3's known faults) and was not worth carrying into a
-  live game before it works on the title screen.
+- Quitting to desktop from here asks first, behind its own confirmation (D117). The
+  title screen's button and the window's X do not.
 - It does not pause anything, and neither did the original's: a year only advances
   when every player readies, so there is no clock to stop. The overlay says so.
 
@@ -698,7 +698,7 @@ lobby is closed properly rather than left standing.
 Found the hard way on 2026-11-16: with fullscreen shipped and no quit button
 anywhere, Alt+F4 was the only way out of the game.
 
-### 17.3 No resolution or fullscreen settings — **Partly ported 2026-11-16**
+### 17.3 No resolution or fullscreen settings — **Ported 2026-11-16**
 
 The original's settings offered a resolution dropdown and a fullscreen toggle
 (§3.5). The port now has both, on the same Settings tab as the volume slider.
@@ -729,7 +729,7 @@ black bars where the monitor is not 16:9, and the window cannot be dragged to re
   it is enlarged. **The dropdown is greyed out in fullscreen**, which is now a
   true statement about the design rather than a placeholder.
 
-**Still open:**
+**Known, and left alone:**
 
 - **The list is capped on the taskbar-free area rather than the whole screen**, so
   a 2560×1440 monitor is not offered 2560×1440. One line in
@@ -920,8 +920,7 @@ description and the effect, dimming the board until it is closed. Added
 Decisions for the project owner, not a developer's judgement. All raised and answered
 on 2026-11-16, recorded here so the answer travels with the finding.
 
-**Items 4, 4a and 5 are built** (§17.3, §17.10; decisions.md D85). Everything else
-below is decided and unbuilt.
+**Every item below is built** (§17.3–§17.10; decisions.md D85, D87, D88, D90, D91).
 
 ### Answered
 
@@ -946,8 +945,8 @@ below is decided and unbuilt.
    integer-scaled window jump a whole scale step.
 
 Items 4 and 5 together revise **D40**, which chose integer scaling without settling
-either. All five need a `decisions.md` entry when the work is scheduled; the audit is
-where the answer was captured, not where it belongs permanently.
+either. Each now has its `decisions.md` entry; the audit is where the answer was
+captured, not where it belongs permanently.
 
 6. **The supporter DLC message** (§17.8) — **check Steam DLC ownership and show the
    message.** No file check.

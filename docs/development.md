@@ -22,7 +22,8 @@ described, that is a bug in this document worth fixing.
 - The .NET build of Godot — this project is GDScript (see decisions.md D1).
 - The original Unity project — it is not in this repository and is not required. Every
   value extracted from it is written into [game-rules.md](game-rules.md).
-- Steam, or a Steam developer account — not until Phase 6.
+- Steam, or a Steam developer account — only to test online play over Steam
+  ([steam-integration.md](steam-integration.md)).
 - An AI assistant.
 
 ### Why the version is exact
@@ -115,11 +116,11 @@ You should see roughly:
 ```
 Totals
 ------
-Scripts               5
-Tests                67
-Passing Tests        67
-Asserts           12641
-Time              2.4s
+Scripts              58
+Tests              1563
+Passing Tests      1563
+Asserts           55943
+Time              193.69s
 
 ---- All tests passed! ----
 ```
@@ -160,6 +161,9 @@ More test-running options are in [testing.md](testing.md).
 
 ```
 addons/gut/      The test framework. Committed deliberately (decisions.md D17).
+addons/godotsteam/
+                 The Steam plugin, GodotSteam GDExtension 4.24. Committed
+                 (decisions.md D58); the Steamworks SDK never is.
 addons/news_flow_chart/
                  Ours: the News Flow Chart, an editor tool for writing news
                  (news-flow-chart.md). Not part of the game. Adds the
@@ -628,12 +632,11 @@ In the Godot editor:
 4. Click **OK**.
 5. Press **F5** (or the play button, top right). Two windows open.
 
-Then, in one window click **HOST LOCALLY**; in the other click **JOIN GAME** and
-**JOIN** and **Join**. The address and port are pre-filled for the same machine,
-so neither needs typing.
-
-In a debug build the same is on the **DEV** panel in the top-left corner: **HOST**
-in one window, **JOIN** in the others. To host StalkleHeads, click the button under
+Then use the **DEV** panel in the top-left corner of each window: click **HOST**
+in one window and **JOIN** in the others. The address and port are pre-filled for
+the same machine, so neither needs typing. The title screen itself has no direct
+host or join; the DEV panel is the only way in, and only a debug build has it
+(decisions.md D86). To host StalkleHeads, click the button under
 Port until it reads **StalkleHeads**, then **HOST** (decisions.md D194). Up to ten
 windows can join one host.
 
@@ -717,8 +720,8 @@ editor's debugger attached to only one side.
 You can, but exporting needs the **export templates** for your exact Godot
 version — a separate download of several hundred megabytes, matched to
 4.7.2.stable. Worth doing when you want to test the real shipped artifact, and a
-waste of time for everyday multiplayer work. See Phase 7 in
-[porting-plan.md](porting-plan.md) for when export presets get set up properly.
+waste of time for everyday multiplayer work. [exporting.md](exporting.md) covers
+the templates and the export presets.
 
 ### What the automated tests can and cannot cover
 
@@ -751,9 +754,10 @@ addresses no other computer can reach.
 
 Then:
 
-1. On the host machine: **CREATE GAME** — **HOST LOCALLY**. The lobby names the
-   address, which is the same one the tool printed.
-2. On the other machine: **JOIN**, type that address, **Join**.
+1. On the host machine: click **HOST** on the **DEV** panel (top-left corner).
+   The lobby names the address, which is the same one the tool printed.
+2. On the other machine: type that address into the DEV panel's **Host** box,
+   then click **JOIN**.
 
 The port is 42420 on both by default. The host listens on every network
 interface, so there is nothing to configure beyond the address.
@@ -789,7 +793,7 @@ Full detail in [../CLAUDE.md](../CLAUDE.md). The ones that bite most often:
 
 ## 8. Committing
 
-- Run the suite before committing. It takes two seconds.
+- Run the suite before committing. It takes about three minutes.
 - `.godot/` is generated and gitignored. Never commit it.
 - The Steamworks SDK is **not redistributable** and must never be committed, even to
   a private repository. `.gitignore` already blocks the usual paths.

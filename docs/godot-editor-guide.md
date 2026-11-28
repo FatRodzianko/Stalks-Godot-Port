@@ -2,11 +2,8 @@
 
 A first-time walkthrough. Written for someone who has not used Godot before.
 
-**Honest expectation first:** there is almost nothing to *look at* yet. No menus, no
-stalk board, no gameplay. Phase 1 built the economy, which has no appearance. What is
-worth doing is seeing the project open, running the one placeholder screen, and
-watching the 67 tests pass with a button click — that last one is the genuinely
-satisfying part.
+What is worth doing: seeing the project open, running the game, and watching the
+test suite pass with a button click.
 
 ---
 
@@ -49,23 +46,26 @@ The window is divided into docks. Four matter right now:
 In the **FileSystem** dock you should see:
 
 ```
-addons/      GUT, the test framework
-assets/      empty for now — art, audio, themes will live here
+addons/      GUT (the test framework), GodotSteam, and the News Flow Chart
+assets/      fonts, sounds, the logo and the shared theme
 docs/        the written design: rules, architecture, plan, testing
 src/         all the code
 tests/       the test suite
+tools/       scripts a developer runs by hand
 ```
 
-Open `src` and you will find `data`, `sim`, `net`, `autoload` and `ui`. The `net`,
-`autoload` and most of `ui` folders are empty on purpose — they are Phases 4 and 5.
+Open `src` and you will find `audio`, `autoload`, `data`, `net`, `sim` and `ui`.
+The `autoload` folder is empty on purpose; the one autoload, `Audio`, lives in
+`audio` ([development.md §5](development.md)).
 
 ---
 
 ## 3. Run the game
 
 1. Press **F5**, or click the **▶ play** button at the top-right of the window.
-2. The **main menu** opens. Choose the number of years, your starting cash, whether
-   loans are enabled, and optionally a seed. Press **Start**.
+2. After the studio logo, the **title screen** opens on its **SINGLE PLAYER** tab.
+   Choose the game, the number of years, your starting cash, whether loans are
+   enabled, and optionally a seed. Press **START**.
 3. The playing screen appears: the market board on the left, your holdings and the
    standings on the right, cash and net worth along the top.
 4. Close the window, or press **F8**.
@@ -97,8 +97,8 @@ Things worth trying, because they are the parts most likely to be wrong:
 
 ### Not there yet
 
-No sound, no pause menu during play, and a year advance changes the numbers without
-any animation. Multiplayer and Steam are Phases 5 and 6. See
+A year advance changes the numbers without any animation. Multiplayer is covered
+in [development.md §6a](development.md); what is still open is in
 [porting-plan.md](porting-plan.md).
 
 ---
@@ -156,16 +156,16 @@ The panel fills with test names and ends with a summary:
 ```
 Totals
 ------
-Scripts               5
-Tests                67
-Passing Tests        67
-Asserts           12641
-Time              2.424s
+Scripts              58
+Tests              1563
+Passing Tests      1563
+Asserts           55943
+Time              193.69s
 
 ---- All tests passed! ----
 ```
 
-Those 67 tests are the real deliverable of Phase 1. They check things like: a stalk
+The counts grow as tests are added. Among other things they check: a stalk
 at 153 splits to 77 and not 76; a stalk at exactly 150 does *not* split; BERRY BONDS
 never moves across a 99-year game; dividends are paid on the *doubled* share count
 after a split; and the same seed reproduces an entire 20-year match identically.
@@ -265,7 +265,7 @@ anything you have not overridden.
 |---|---|
 | **Edge softness** | How much the curve's displacement is smoothed. 0 gives hard stair-steps in straight lines; at 3 or more the text goes soft. 2 is the default and the reasoning is in decisions.md D96 |
 | **Enlargement** | **Leave alone.** The game sets it from the window size and overwrites anything typed here |
-| **Barrel curvature** | A divisor, so *larger is flatter*. 0 switches the bend off entirely |
+| **Curvature** | A divisor, so *larger is flatter*. 0 switches the bend off entirely |
 | **Vignette width** | How far the darkening reaches in from the edges, in game pixels out of 640x360 |
 | **Bleed amount** | How far colour runs rightwards from a bright edge. The single biggest cost to how readable text is |
 | **Bleed falloff** | How far that run reaches, in game pixels |
@@ -293,8 +293,9 @@ way to make text harder to read, which is why it was lowered in the first place
   colours and fiddly layout, in Phase 4.
 - **Don't worry about the 2D/3D viewport.** This game is entirely `Control` nodes
   (Godot's UI nodes). The 3D tab will never be used.
-- **Don't install anything from AssetLib.** GUT is the only addon, and it is already
-  in place at a version matched to Godot 4.7.
+- **Don't install anything from AssetLib.** The addons the project uses (GUT,
+  GodotSteam, and the project's own News Flow Chart) are already in place, GUT
+  at a version matched to Godot 4.7.
 
 ---
 

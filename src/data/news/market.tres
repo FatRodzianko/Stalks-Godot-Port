@@ -43,6 +43,9 @@ id = &"mkt_bull_flat_2"
 mood = 1
 move = 3
 headline = "Is Blue Chew the Answer This Economy Needs?"
+text = "\"This is unusual for us,\" said Unionized Submissives CEO. \"It's never happened before, but I know we'll be back up soon.\""
+target_industry = &"consumer"
+amount = 5
 
 [sub_resource type="Resource" id="Resource_k7pkw"]
 script = ExtResource("3_x0qgy")
@@ -50,6 +53,8 @@ id = &"mkt_bull_flat_1"
 mood = 1
 move = 3
 headline = "Will Mr. Market Find the Energy to Stand Back Up?"
+target_industry = &"energy"
+amount = 5
 
 [sub_resource type="Resource" id="Resource_83jh5"]
 script = ExtResource("3_x0qgy")
@@ -57,6 +62,9 @@ id = &"mkt_bull_up_1"
 mood = 1
 move = 4
 headline = "Citizens Take to the Streets as the War on Christmas Ends"
+text = "Nary a soul recounts what they saw that night, but what Lil' John knew, was Rudolph was white"
+target_industry = &"consumer"
+amount = 10
 
 [sub_resource type="Resource" id="Resource_x5kpj"]
 script = ExtResource("3_x0qgy")
@@ -113,6 +121,8 @@ id = &"mkt_bear_crash_1"
 mood = 2
 move = 1
 headline = "If you're not panicking, you should be!"
+target_industry = &"financial"
+amount = -20
 
 [sub_resource type="Resource" id="Resource_pum6f"]
 script = ExtResource("3_x0qgy")
@@ -125,30 +135,30 @@ headline = "It's Over"
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_worse_1"
 outcome = 1
-text = "{company}, much worse"
+text = "{company} the rats are fleeing and you don't want to be a rat stuck on board"
 
 [sub_resource type="Resource" id="Resource_wh_com_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_worse_1"
 outcome = 2
-text = "{company}, worse"
+text = "It stinks like death {company}. They can't afford to remove the bodies"
 
 [sub_resource type="Resource" id="Resource_wh_com_as_expected"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_as_expected_1"
-text = "{company}, as expected"
+text = "{company} should just barely meet expectations"
 
 [sub_resource type="Resource" id="Resource_wh_com_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_better_1"
 outcome = 4
-text = "{company}, better"
+text = "{company} is one to keep an eye on. Better than expected"
 
 [sub_resource type="Resource" id="Resource_wh_com_much_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_better_1"
 outcome = 5
-text = "{company}, much better"
+text = "{company} is a no brainer. You're losing money not buying in. They're hitting a grandslam touchdown this quarter"
 
 [sub_resource type="Resource" id="Resource_wh_ind_much_worse"]
 script = ExtResource("6_1ixhk")
@@ -188,7 +198,7 @@ text = "{industry}, much better"
 script = ExtResource("6_1ixhk")
 id = &"whisp_squeeze_1"
 about = 2
-text = "{company}, short squeeze"
+text = "The gooners are ready. They're gonna squeeze till {company} pops like a pimple"
 
 [sub_resource type="Resource" id="Resource_wh_crash"]
 script = ExtResource("6_1ixhk")
@@ -196,8 +206,36 @@ id = &"whisp_crash_1"
 about = 3
 text = "{company}, squeeze ends"
 
+[sub_resource type="Resource" id="Resource_b4nbk"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_industry_much_worse_2"
+about = 1
+subject = &"energy"
+outcome = 1
+text = "There's no more oil"
+
+[sub_resource type="Resource" id="Resource_clpi7"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_industry_much_worse_3"
+about = 1
+subject = &"consumer"
+outcome = 1
+text = "Nobody is buying shit. It's going to be a bloodbath"
+
+[sub_resource type="Resource" id="Resource_x0qgy"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_squeeze_2"
+about = 2
+text = "Everyone shorting {company} is about to lose their shorts"
+
+[sub_resource type="Resource" id="Resource_14ohu"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_squeeze_3"
+about = 2
+text = "Fresh squeezed {company} juice"
+
 [resource]
 script = ExtResource("5_asjd0")
 market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
-whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash")])
+whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu")])

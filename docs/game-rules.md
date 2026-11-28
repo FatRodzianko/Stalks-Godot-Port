@@ -205,9 +205,9 @@ C# `Random.Next(min, max)` excludes `max`. Godot's `randi_range(min, max)`
 original, `strYker!!!` could gain 13–41 in a bull year and **never 42**, despite its
 stat block saying 42.
 
-The displayed stat block clearly *intends* an inclusive range, so the port should be
-inclusive — but this must be a **deliberate, documented decision**, not an accident,
-and the tests must pin the chosen behaviour.
+The displayed stat block clearly *intends* an inclusive range, so the port is
+inclusive — as a **deliberate, documented decision**, not an accident, with tests
+that pin both endpoints (decisions.md D21).
 
 ---
 
@@ -666,8 +666,8 @@ is disabled rather than hidden, so the top bar does not reflow (D37); and an
 unanswered request is cleared when the year advances, where the original left it
 pending forever and locked the button for the rest of the match (D52).
 
-The sound is **not yet wired** — it arrives with audio in Phase 7. Until then the
-gesture shows as a message line.
+The sound is wired: a given yeehaw plays the yeehaw clip for everybody, through the
+`Audio` autoload (decisions.md D72).
 
 ---
 
@@ -690,7 +690,8 @@ maximum affordable as placeholder text in the input field
 
 The port must give real feedback. Agreed direction: an error state on the buy
 control — red text and/or a rejection sound — plus a clear affordable-maximum
-affordance. The exact treatment is a UI decision to make during that phase.
+affordance. As built, every refused buy or sell returns a reason, and the board
+shows it on its error line (decisions.md D26).
 
 ---
 
@@ -779,5 +780,7 @@ Carried here so the port fixes them deliberately rather than inheriting them.
 ## 15. Still open
 
 - Achievement thresholds beyond the two confirmed above (§13).
-- Steam App ID reuse (§13).
-- Whether long-game softening thresholds stay hardcoded or become settings (§4.4).
+- Whether the long-game softening thresholds, already `GameSettings` fields, become
+  options a player can see (§4.4).
+
+Steam App ID reuse is settled: the port reuses 1821800 (decisions.md D57).
