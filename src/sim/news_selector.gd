@@ -12,8 +12,9 @@ extends RefCounted
 ## conditions match this year and whose required lines have all been shown in
 ## an earlier year (D210); if any of those is a follow-up - a line that
 ## requires another - draw from the follow-ups; otherwise prefer the lines
-## written for this exact industry, company or trader over the general ones;
-## then draw one. **If nothing matches, the slot stays empty**: no generic line
+## written for this exact industry, company or trader, then (company news and
+## company whispers, D243) those written for any company of its industry, then
+## the general ones; then draw one. **If nothing matches, the slot stays empty**: no generic line
 ## stands in.
 ##
 ## **The bag, kept in the history (decisions.md D200).** Lines are drawn
@@ -170,25 +171,34 @@ class Pick:
 		shown = shown_before
 		rng = generator
 
-	## One line from the candidates written for this subject (`own`) and for
-	## any (`general`): follow-ups not yet shown first, then own, then general
-	## (D210).
-	func choose(own: Array[Resource], general: Array[Resource]) -> Resource:
+	## One line from the candidates written for this subject (`own`), for any
+	## company of its industry (`in_industry`, D243) and for any (`general`):
+	## follow-ups not yet shown first, then own, then in_industry, then
+	## general (D210). Each list is in id order, and they are met in that
+	## order, so the draw is the same on every machine.
+	func choose(own: Array[Resource], general: Array[Resource], in_industry: Array[Resource] = []) -> Resource:
+		var own_ready: Array[Resource] = _ready_of(own)
+		var industry_ready: Array[Resource] = _ready_of(in_industry)
+		var general_ready: Array[Resource] = _ready_of(general)
 		var follow_ups: Array[Resource] = []
-		var own_ready: Array[Resource] = []
-		var general_ready: Array[Resource] = []
-		for line: Resource in own:
-			if _ready(line):
-				own_ready.append(line)
-		for line: Resource in general:
-			if _ready(line):
-				general_ready.append(line)
-		for line: Resource in own_ready + general_ready:
+		for line: Resource in own_ready + industry_ready + general_ready:
 			if NewsSelector.is_waiting_follow_up(line, shown):
 				follow_ups.append(line)
 		if not follow_ups.is_empty():
 			return NewsSelector._draw(follow_ups, counts, rng)
-		return NewsSelector._draw(NewsSelector._preferred(own_ready, general_ready), counts, rng)
+		var preferred: Array[Resource] = own_ready
+		if preferred.is_empty():
+			preferred = industry_ready
+		if preferred.is_empty():
+			preferred = general_ready
+		return NewsSelector._draw(preferred, counts, rng)
+
+	func _ready_of(lines: Array[Resource]) -> Array[Resource]:
+		var ready: Array[Resource] = []
+		for line: Resource in lines:
+			if _ready(line):
+				ready.append(line)
+		return ready
 
 	func _ready(line: Resource) -> bool:
 		var required: Array[StringName] = line.get("requires")
@@ -343,12 +353,17 @@ static func _select_company_news(
 			continue
 		var move: NewsBands.Move = move_band(company_move_percent(result, company.id))
 		var own: Array[Resource] = []
+		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
 		for line: CompanyNews in content.company_news:
 			if not NewsBands.fits(line.moves, move):
 				continue
+			if line.company_id.is_empty() and not line.industry_id.is_empty():
+				if line.industry_id == company.profile.industry:
+					in_industry.append(line)
+				continue
 			_sort_into(line, line.company_id, company.id, own, general)
-		var chosen: CompanyNews = pick.choose(own, general) as CompanyNews
+		var chosen: CompanyNews = pick.choose(own, general, in_industry) as CompanyNews
 		if chosen != null:
 			news.company_news[company.id] = _fill(chosen.text, _company_tokens(state, company.id))
 			news.drawn.append(chosen.id)
@@ -397,6 +412,33 @@ static func _sort_into(
 		own.append(line)
 	elif line_subject.is_empty():
 		general.append(line)
+
+
+## Sorts a whisper into the lines for this very subject, for any company of
+## its industry (D243), or for any subject; or none of them.
+static func _sort_whisper(
+	line: Whisper,
+	subject: StringName,
+	industry_of: StringName,
+	own: Array[Resource],
+	in_industry: Array[Resource],
+	general: Array[Resource],
+) -> void:
+	if line.subject.is_empty() and not line.subject_industry.is_empty():
+		if line.subject_industry == industry_of:
+			in_industry.append(line)
+		return
+	_sort_into(line, line.subject, subject, own, general)
+
+
+## The industry of a company subject; empty for an industry subject.
+static func _industry_of(state: GameState, subject: StringName, kind: NewsBands.Subject) -> StringName:
+	if kind == NewsBands.Subject.INDUSTRY:
+		return &""
+	var company: CompanyState = state.market.company_by_id(subject)
+	if company == null:
+		return &""
+	return company.profile.industry
 
 
 static func _select_chatter(
@@ -574,15 +616,14 @@ static func select_whispers(
 		var source: WhisperRules.Source = WhisperRules.roll_source(rng, source_weights)
 		var said: NewsBands.Surprise = WhisperRules.distort(truth, source, rng, odds)
 		var own: Array[Resource] = []
+		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
+		var industry_of: StringName = _industry_of(state, subject, kind)
 		for line: Whisper in content.whispers:
 			if line.about != kind or not NewsBands.fits(line.outcomes, said):
 				continue
-			if line.subject == subject:
-				own.append(line)
-			elif line.subject.is_empty():
-				general.append(line)
-		var chosen: Whisper = pick.choose(own, general) as Whisper
+			_sort_whisper(line, subject, industry_of, own, in_industry, general)
+		var chosen: Whisper = pick.choose(own, general, in_industry) as Whisper
 		if chosen == null:
 			continue
 		var heard: WhisperRound.Line = WhisperRound.Line.new()
@@ -619,11 +660,13 @@ static func _select_squeeze_whisper(
 		subject = flagged[0]
 		kind = NewsBands.Subject.SQUEEZE
 	var own: Array[Resource] = []
+	var in_industry: Array[Resource] = []
 	var general: Array[Resource] = []
+	var industry_of: StringName = _industry_of(state, subject, kind)
 	for line: Whisper in content.whispers:
 		if line.about == kind:
-			_sort_into(line, line.subject, subject, own, general)
-	var chosen: Whisper = pick.choose(own, general) as Whisper
+			_sort_whisper(line, subject, industry_of, own, in_industry, general)
+	var chosen: Whisper = pick.choose(own, general, in_industry) as Whisper
 	if chosen == null:
 		return &""
 	var heard: WhisperRound.Line = WhisperRound.Line.new()
@@ -754,14 +797,6 @@ static func _draw(
 		if counts.get(line.get("id"), 0) == fewest:
 			eligible.append(line)
 	return eligible[rng.randi_range(0, eligible.size() - 1)]
-
-
-## The lines written for this exact subject if there are any, else the
-## general ones.
-static func _preferred(own: Array[Resource], general: Array[Resource]) -> Array[Resource]:
-	if own.is_empty():
-		return general
-	return own
 
 
 static func _mood_fits(wanted: NewsBands.Mood, actual: NewsBands.Mood) -> bool:

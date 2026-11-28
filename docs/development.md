@@ -457,6 +457,13 @@ preferred over lines that leave that field empty. So the shipped general company
 news (`IN THE NEWS: {company}, ...`) covers every company, and a line written for
 one company replaces it for that company, in the years it fits.
 
+**A line for any company of one industry** (decisions.md D243): company news with
+`company_id` empty and `industry_id` set, such as `industry_id = &"energy"`, fits
+any Energy company and no other. It comes between the two: a company's own line
+first, then one for its industry, then one for any company. In the News Flow tab
+it is **Any Energy company** in the **Company** dropdown; it goes in that
+industry's book (`energy.tres`) with an id such as `cnews_in_energy_up_1`.
+
 #### Whispers
 
 A whisper is a rumor about **next year**, heard at the end of this one. The game
@@ -478,6 +485,11 @@ whatever the source told. So:
 - Leave **`subject`** empty for a line that fits any company (or any industry). Set
   it to one company's or industry's id for a line that only fits that one; it is
   then used for that subject in preference to the general lines.
+- A company whisper (and a squeeze or crash one) with `subject` empty can set
+  **`subject_industry`** to an industry's id, such as `energy`: it is then said
+  only of that industry's companies, ahead of the lines for any company and behind
+  a line for the company itself (D243). In the News Flow tab it is **Any Energy
+  company** in the **Subject** dropdown. An industry whisper leaves it empty.
 - Every combination of `about` and outcome needs at least one general line, or a
   whisper that comes up there is not heard; the tests check the shipped set has
   them.

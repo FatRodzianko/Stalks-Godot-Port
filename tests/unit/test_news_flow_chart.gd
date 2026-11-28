@@ -567,3 +567,42 @@ func test_edits_with_the_same_merge_key_are_undone_as_one() -> void:
 	assert_eq(history.undo(), {&"t": "ab"})
 	assert_eq(history.undo(), {&"t": ""}, "both keystrokes at once")
 	assert_eq(history.redo(), {&"t": "ab"}, "redone to the last keystroke")
+
+
+# ---------------------------------- any company of one industry (D243)
+
+
+func test_company_news_for_an_industry_is_named_and_filed_for_it() -> void:
+	var company: CompanyNews = CompanyNews.new()
+	company.industry_id = &"energy"
+	company.moves = NewsBands.bit(NewsBands.Move.UP)
+	assert_eq(NewsIdMaker.next_id(company, []), &"cnews_in_energy_up_1")
+	assert_eq(NewsBookRouter.book_file_for(company), "energy.tres")
+	company.company_id = &"stryker"
+	company.industry_id = &""
+	assert_eq(NewsBookRouter.book_file_for(company), "companies.tres")
+
+
+func test_the_details_dropdown_offers_any_company_of_each_industry_and_sets_both_fields() -> void:
+	var library: ContentLibrary = NewsFieldChoices.library_from_files()
+	var company: CompanyNews = CompanyNews.new()
+	var ids: Array[StringName] = []
+	for choice: NewsFieldChoices.Choice in NewsFieldChoices.choices_for(company, &"company_id", library, true):
+		ids.append(choice.id)
+	assert_eq(ids[0], &"")
+	assert_eq(ids[1], StringName("in:%s" % library.industries[0].id), "after (any), before the companies")
+	assert_eq(ids.size(), 1 + library.industries.size() + library.companies.size())
+	var plain: Array[NewsFieldChoices.Choice] = NewsFieldChoices.choices_for(company, &"company_id", library)
+	assert_eq(plain.size(), 1 + library.companies.size(), "the Inspector shows the two fields apart")
+	var changes: Dictionary[StringName, Variant] = NewsFieldChoices.fields_to_set(company, &"company_id", &"in:energy")
+	assert_eq(changes, {&"company_id": &"", &"industry_id": &"energy"} as Dictionary[StringName, Variant])
+	company.industry_id = &"energy"
+	assert_eq(NewsFieldChoices.shown_value(company, &"company_id"), &"in:energy")
+	changes = NewsFieldChoices.fields_to_set(company, &"company_id", &"stryker")
+	assert_eq(changes, {&"company_id": &"stryker", &"industry_id": &""} as Dictionary[StringName, Variant])
+	var whisper: Whisper = Whisper.new()
+	whisper.subject_industry = &"energy"
+	changes = NewsFieldChoices.fields_to_set(whisper, &"about", NewsBands.Subject.INDUSTRY)
+	assert_eq(changes[&"subject_industry"], &"", "an industry whisper is for no company")
+	whisper.about = NewsBands.Subject.INDUSTRY
+	assert_eq(NewsFieldChoices.merged_partner(whisper, &"subject"), &"", "its subject is an industry")

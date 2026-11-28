@@ -3551,6 +3551,59 @@ with git (steps 34-38). **Save any work in open scenes before you start.**
 **Report:** any step that did not match, and whether the checkboxes fit across
 the right-hand side.
 
+### AH - The News Flow tab: any company of one industry (news-flow-chart.md §7.3, decisions.md D243) — **not yet run**
+
+One machine, the **editor**. Needs a checkout whose `src/data/company_news.gd`
+contains `industry_id`. This makes two throwaway items and puts the books back
+with git (steps 29-33). **Save any work in open scenes before you start.**
+
+**Company news for any Energy company**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top.
+3. Click **+ New news item**, then **Company news**.
+4. On the right-hand side, click the **Company** dropdown.
+5. Check it lists **(any)**, then one **Any … company** entry per industry, then the companies.
+6. Click **Any Energy company (energy)**.
+7. Check the right-hand side shows no separate **Industry Id** field.
+8. Tick **Up**.
+9. Click in the **Headline** box and type `test one`.
+10. Click **Create**.
+11. Check the status line reads **Created cnews_in_energy_up_1.**
+12. Check the status line lists `energy.tres` as unsaved.
+13. Check the new box reads `Company: (any)  ·  Industry: energy  ·  Move: Up`.
+14. Click the **Company** dropdown on the right-hand side.
+15. Click **(any)**.
+16. Check the box reads `Company: (any)  ·  Move: Up`.
+17. Press **Ctrl+Z**.
+18. Check the box reads `Company: (any)  ·  Industry: energy  ·  Move: Up` again.
+
+**A whisper for any Energy company**
+
+19. Click **+ New news item**, then **Whisper**.
+20. Tick **Worse**.
+21. Click in the **Text** box and type `test two`.
+22. Click **Create**.
+23. Click the new box on the chart.
+24. On the right-hand side, click the **Subject** dropdown.
+25. Click **Any Energy company (energy)**.
+
+**The Subject filter**
+
+26. Click the **Subject** dropdown in the **Filter** strip.
+27. Click **Industry: Energy (energy)**.
+28. Check both new items are in the **News items** list.
+
+**Put it back**
+
+29. Click **Scene**, then **Quit**, and click **Don't Save** if asked.
+30. In PowerShell, in the project folder, run `git checkout -- src/data/news src/data/news_retired_ids.txt`.
+31. Run `Remove-Item src/data/news_chains.cfg -ErrorAction SilentlyContinue`.
+32. Run `git status --short src`.
+33. Check it prints nothing.
+
+**Report:** any step that did not match.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

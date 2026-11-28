@@ -9,7 +9,7 @@ extends RefCounted
 ## |---|---|
 ## | Market news | `mkt_<mood>_<moves>` |
 ## | Industry headline | `ind_<industry or any>_<moves>` |
-## | Company news | `cnews_<company or any>_<moves>` |
+## | Company news | `cnews_<company or any>_<moves>`; for any company of one industry `cnews_in_<industry>_<moves>` (D243) |
 ## | Whisper about a company or an industry | `whisp_<about>_<outcomes>` |
 ## | Squeeze or crash whisper | `whisp_<squeeze or crash>` |
 ## | Chatter | `chat_<trader id, or the strategy>_<situation>` |
@@ -46,6 +46,8 @@ static func prefix_for(line: Resource) -> String:
 		return "ind_%s_%s" % [_subject(report.industry_id), _names(NewsBands.Move, report.moves)]
 	if line is CompanyNews:
 		var company: CompanyNews = line as CompanyNews
+		if company.company_id.is_empty() and not company.industry_id.is_empty():
+			return "cnews_in_%s_%s" % [company.industry_id, _names(NewsBands.Move, company.moves)]
 		return "cnews_%s_%s" % [_subject(company.company_id), _names(NewsBands.Move, company.moves)]
 	if line is Whisper:
 		var whisper: Whisper = line as Whisper

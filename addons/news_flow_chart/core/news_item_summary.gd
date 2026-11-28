@@ -28,14 +28,15 @@ const FIELD_LABELS: Dictionary[StringName, String] = {
 	&"npc_id": "Trader",
 	&"moves": "Move",
 	&"outcomes": "Outcome",
+	&"subject_industry": "Any company of",
 }
 
 ## The condition fields a box shows, by kind, in the order shown.
 const CONDITION_FIELDS: Dictionary[NewsKind.Value, Array] = {
 	NewsKind.Value.MARKET: [&"mood", &"moves", &"target_company", &"target_industry", &"amount"],
 	NewsKind.Value.INDUSTRY: [&"industry_id", &"mood", &"moves"],
-	NewsKind.Value.COMPANY: [&"company_id", &"moves"],
-	NewsKind.Value.WHISPER: [&"about", &"subject", &"outcomes"],
+	NewsKind.Value.COMPANY: [&"company_id", &"industry_id", &"moves"],
+	NewsKind.Value.WHISPER: [&"about", &"subject", &"subject_industry", &"outcomes"],
 	NewsKind.Value.CHATTER: [&"npc_id", &"strategy", &"situation"],
 }
 
@@ -43,6 +44,13 @@ const CONDITION_FIELDS: Dictionary[NewsKind.Value, Array] = {
 ## rather than "any": market news that hits nothing, chatter for every trader
 ## of a strategy.
 const HIDDEN_WHEN_EMPTY: Array[StringName] = [&"target_company", &"target_industry", &"amount", &"npc_id"]
+
+## The same, for one kind only: "any company of an industry" (D243), shown only
+## when set. An industry headline's own `industry_id` is shown as (any).
+const HIDDEN_WHEN_EMPTY_FOR: Dictionary[NewsKind.Value, Array] = {
+	NewsKind.Value.COMPANY: [&"industry_id"],
+	NewsKind.Value.WHISPER: [&"subject_industry"],
+}
 
 ## The fields the box's words come from, the first one with any text.
 const WORD_FIELDS: Array[StringName] = [&"headline", &"text"]
@@ -69,7 +77,8 @@ static func conditions(line: Resource) -> String:
 	var parts: PackedStringArray = []
 	for field: StringName in CONDITION_FIELDS[kind]:
 		var value: Variant = line.get(field)
-		if HIDDEN_WHEN_EMPTY.has(field) and _is_empty(value):
+		var hidden: bool = HIDDEN_WHEN_EMPTY.has(field) or HIDDEN_WHEN_EMPTY_FOR.get(kind, []).has(field)
+		if hidden and _is_empty(value):
 			continue
 		var shown: String = value_text(line, field)
 		if (value is StringName or value is String) and _is_empty(value):

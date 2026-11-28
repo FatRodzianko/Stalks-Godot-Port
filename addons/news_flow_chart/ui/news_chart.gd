@@ -468,20 +468,26 @@ func apply_snapshot(state: Dictionary) -> void:
 	_set_message("")
 
 
-## Sets one field of the selected item, or of the draft.
+## Sets one field of the selected item, or of the draft. A company dropdown's
+## "Any Energy company" sets the industry beside it instead, and clears the
+## company (`NewsFieldChoices.fields_to_set`, D243); both are one edit.
 func set_field(field: StringName, value: Variant) -> void:
+	var line: Resource = edited_item()
+	if line == null:
+		return
+	var changes: Dictionary[StringName, Variant] = NewsFieldChoices.fields_to_set(line, field, value)
 	if _draft != null:
-		_draft.set(field, value)
+		for each: StringName in changes:
+			_draft.set(each, changes[each])
 		if not value is String:
 			_show_details()
 		return
-	if _selected_id.is_empty():
-		return
 	var state_before: Dictionary = _snapshot()
-	var refusal: String = _book_editor.set_field(_selected_id, field, value)
-	if not refusal.is_empty():
-		_set_message(refusal)
-		return
+	for each: StringName in changes:
+		var refusal: String = _book_editor.set_field(_selected_id, each, changes[each])
+		if not refusal.is_empty():
+			_set_message(refusal)
+			return
 	var action: String = "Change %s of %s" % [field, _selected_id]
 	if value is String or value is StringName:
 		# Typing: one undo takes back the whole of what was typed in a box.
@@ -782,7 +788,7 @@ func _show_details() -> void:
 	for property: Dictionary in NewsItemSummary.stored_properties(line):
 		var field: StringName = property["name"]
 		if NewsFieldChoices.has_choices(line, field):
-			choices[field] = NewsFieldChoices.choices_for(line, field, _choice_library)
+			choices[field] = NewsFieldChoices.choices_for(line, field, _choice_library, true)
 	var options: Array[StringName] = []
 	if _draft == null:
 		options = NewsFieldChoices.requires_choices(line, _graph)
@@ -861,6 +867,14 @@ func _fill_subject_filter() -> void:
 		_subject_filter.select(0)
 
 
+## The industry of company `id` in the dropdowns' library, or empty.
+func _industry_of_company(id: StringName) -> StringName:
+	for company: CompanyProfile in _choice_library.companies:
+		if company.id == id:
+			return company.industry
+	return &""
+
+
 ## What a Subject entry stands for, as one string: `industry:energy`,
 ## `company:boobtube`, or empty for all subjects.
 static func _subject_key(id: StringName, is_industry: bool) -> String:
@@ -900,6 +914,7 @@ func _apply_filter_controls() -> void:
 		var parts: PackedStringArray = key.split(":", true, 1)
 		filter.subject_is_industry = parts[0] == "industry"
 		filter.subject = StringName(parts[1])
+		filter.company_industry = _industry_of_company(filter.subject)
 	filter.mood = _mood_filter.get_selected_metadata()
 	filter.move = _move_filter.get_selected_metadata()
 	filter.include_any = _include_any_check.button_pressed

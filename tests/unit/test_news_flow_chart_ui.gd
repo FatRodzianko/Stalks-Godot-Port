@@ -1390,3 +1390,33 @@ func test_a_new_item_with_two_moves_gets_both_in_its_id() -> void:
 	chart.set_field(&"text", "Words")
 	chart.create_draft()
 	assert_true(chart.news_item_labels().has("cnews_any_crash_down_1"), "any company: the market book, the one shown")
+
+
+# ------------------------------------- any company of one industry (Phase 7)
+
+
+func test_choosing_any_energy_company_sets_the_industry_and_the_box_says_so() -> void:
+	var news: CompanyNews = CompanyNews.new()
+	news.id = &"cnews_any_up_9"
+	news.moves = NewsBands.bit(NewsBands.Move.UP)
+	news.text = "Words"
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, [news] as Array[Resource])
+	chart.choose_item(&"cnews_any_up_9")
+	chart.box_for(&"cnews_any_up_9").selected = true
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	assert_false(details.shown_fields().has("Industry Id"), "set through the company dropdown")
+	var option: OptionButton = details.control_for(&"company_id") as OptionButton
+	var index: int = -1
+	for each: int in option.item_count:
+		if option.get_item_text(each).begins_with("Any Energy company"):
+			index = each
+	assert_gt(index, 0)
+	option.select(index)
+	option.item_selected.emit(index)
+	var line: CompanyNews = editor.graph().line(&"cnews_any_up_9") as CompanyNews
+	assert_eq(line.industry_id, &"energy")
+	assert_eq(line.company_id, &"")
+	assert_eq(chart.box_for(&"cnews_any_up_9").conditions_text(), "Company: (any)  ·  Industry: energy  ·  Move: Up")
+	assert_true(chart.undo())
+	assert_eq(line.industry_id, &"", "one edit, undone as one")

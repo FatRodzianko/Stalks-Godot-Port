@@ -74,9 +74,13 @@ func show_item(
 	if is_draft:
 		_title_label.text = "New %s" % _title_label.text.to_lower()
 	_draft_buttons.visible = is_draft
+	var merged_away: Array[StringName] = NewsFieldChoices.merged_away(line)
 	for property: Dictionary in NewsItemSummary.stored_properties(line):
 		var field: StringName = property["name"]
 		if field == REQUIRES_FIELD and is_draft:
+			continue
+		# Set through the company dropdown beside it (D243).
+		if merged_away.has(field):
 			continue
 		_add_name_label(field)
 		var control: Control = _control_for(line, property, choices, requires_options, is_draft)
@@ -133,7 +137,7 @@ func _control_for(
 	if property["hint"] == PROPERTY_HINT_ENUM:
 		return _enum_option(line, field, value)
 	if choices.has(field):
-		return _choice_option(field, value, choices[field])
+		return _choice_option(field, NewsFieldChoices.shown_value(line, field), choices[field])
 	if property["type"] == TYPE_INT:
 		return _number_box(field, value)
 	if property["type"] == TYPE_STRING:

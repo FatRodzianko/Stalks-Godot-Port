@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## - an industry headline for one industry goes in that industry's book
 ##   (`energy.tres`);
-## - company news for one company goes in `companies.tres`;
+## - company news for one company goes in `companies.tres`, and company news
+##   for any company of one industry in that industry's book (D243);
 ## - everything else - market news, general headlines and company news,
 ##   whispers, chatter - goes in `market.tres`.
 ##
@@ -34,4 +35,6 @@ static func book_file_for(line: Resource) -> String:
 		var company: CompanyNews = line as CompanyNews
 		if not company.company_id.is_empty():
 			return COMPANIES_BOOK
+		if not company.industry_id.is_empty():
+			return "%s.tres" % company.industry_id
 	return MARKET_BOOK

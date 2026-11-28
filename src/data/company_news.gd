@@ -16,6 +16,11 @@ extends Resource
 
 ## The `CompanyProfile.id` this is about, or empty for any company.
 @export var company_id: StringName = &""
+## With `company_id` empty: the `IndustryDefinition.id` whose companies this
+## may be about, any one of them, or empty for any company at all (D243). A
+## line for the company itself is preferred to one for its industry, and that
+## to one for any company. At most one of the two is set.
+@export var industry_id: StringName = &""
 
 ## The company's own price move this year: the moves this line fits, one bit
 ## each, none ticked for any (`NewsBands.fits`, D242).

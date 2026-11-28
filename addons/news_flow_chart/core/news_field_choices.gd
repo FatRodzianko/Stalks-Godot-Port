@@ -25,10 +25,24 @@ class Choice:
 const FIELDS: Dictionary[NewsKind.Value, Array] = {
 	NewsKind.Value.MARKET: [&"target_company", &"target_industry"],
 	NewsKind.Value.INDUSTRY: [&"industry_id"],
-	NewsKind.Value.COMPANY: [&"company_id"],
-	NewsKind.Value.WHISPER: [&"subject"],
+	NewsKind.Value.COMPANY: [&"company_id", &"industry_id"],
+	NewsKind.Value.WHISPER: [&"subject", &"subject_industry"],
 	NewsKind.Value.CHATTER: [&"npc_id"],
 }
+
+## **One dropdown for two fields** (D243). In the tool's details panel a
+## company field also offers "Any Energy company" and so on, which sets the
+## industry field beside it instead: company news's `company_id` with its
+## `industry_id`, a company whisper's `subject` with its `subject_industry`.
+## The panel then hides the industry field. The Inspector shows both fields
+## as they are.
+const MERGED_INTO: Dictionary[NewsKind.Value, Array] = {
+	NewsKind.Value.COMPANY: [&"company_id", &"industry_id"],
+	NewsKind.Value.WHISPER: [&"subject", &"subject_industry"],
+}
+
+## What a merged entry's id starts with: `in:energy` is "any company of energy".
+const ANY_OF_PREFIX: String = "in:"
 
 
 ## True when `field` of `line` is one of the dropdown fields.
@@ -41,8 +55,10 @@ static func has_choices(line: Resource, field: StringName) -> bool:
 
 ## The choices for `field` of `line`, from `library`'s companies, industries
 ## and traders. A whisper's subject lists industries for an industry whisper
-## and companies otherwise. Empty for a field with no dropdown.
-static func choices_for(line: Resource, field: StringName, library: ContentLibrary) -> Array[Choice]:
+## and companies otherwise. Empty for a field with no dropdown. With `merged`
+## (the details panel), a company field also lists "Any <industry> company"
+## for each industry, between (any) and the companies (`MERGED_INTO`).
+static func choices_for(line: Resource, field: StringName, library: ContentLibrary, merged: bool = false) -> Array[Choice]:
 	var choices: Array[Choice] = []
 	if not has_choices(line, field):
 		return choices
@@ -58,6 +74,8 @@ static func choices_for(line: Resource, field: StringName, library: ContentLibra
 			_add_industries(choices, library)
 		&"company_id":
 			choices.append(Choice.new(&"", "(any)"))
+			if merged:
+				_add_any_of(choices, library)
 			_add_companies(choices, library)
 		&"subject":
 			choices.append(Choice.new(&"", "(any)"))
@@ -65,7 +83,12 @@ static func choices_for(line: Resource, field: StringName, library: ContentLibra
 			if whisper.about == NewsBands.Subject.INDUSTRY:
 				_add_industries(choices, library)
 			else:
+				if merged:
+					_add_any_of(choices, library)
 				_add_companies(choices, library)
+		&"subject_industry":
+			choices.append(Choice.new(&"", "(any)"))
+			_add_industries(choices, library)
 		&"npc_id":
 			choices.append(Choice.new(&"", "(every trader of the strategy)"))
 			for trader: NpcTraderDefinition in library.traders:
@@ -94,6 +117,68 @@ static func requires_choices_without_loops(line: Resource, graph: NewsGraph) -> 
 		if not graph.has(own_id) or not graph.would_loop(id, own_id):
 			ids.append(id)
 	return ids
+
+
+## The field the details panel hides because `field`'s dropdown sets it, or
+## empty: company news's `industry_id`, a company whisper's `subject_industry`.
+static func merged_partner(line: Resource, field: StringName) -> StringName:
+	var kind: int = NewsKind.of(line)
+	if not MERGED_INTO.has(kind) or MERGED_INTO[kind][0] != field:
+		return &""
+	if kind == NewsKind.Value.WHISPER and line.get("about") == NewsBands.Subject.INDUSTRY:
+		return &""
+	return MERGED_INTO[kind][1]
+
+
+## The fields the details panel does not show on their own.
+static func merged_away(line: Resource) -> Array[StringName]:
+	var hidden: Array[StringName] = []
+	var kind: int = NewsKind.of(line)
+	if MERGED_INTO.has(kind):
+		hidden.append(MERGED_INTO[kind][1])
+	return hidden
+
+
+## What a merged dropdown shows as chosen: `in:energy` when the company is
+## empty and the industry beside it is set; otherwise the field's own value.
+static func shown_value(line: Resource, field: StringName) -> StringName:
+	var own: StringName = StringName(str(line.get(field)))
+	var partner: StringName = merged_partner(line, field)
+	if own.is_empty() and not partner.is_empty():
+		var industry: StringName = StringName(str(line.get(partner)))
+		if not industry.is_empty():
+			return StringName(ANY_OF_PREFIX + String(industry))
+	return own
+
+
+## The fields to set, and to what, when `field` is set to `value` in the
+## details panel: a merged entry sets the industry and clears the company,
+## any other entry the other way round. Making a whisper about an industry
+## clears its "any company of" (D243).
+static func fields_to_set(line: Resource, field: StringName, value: Variant) -> Dictionary[StringName, Variant]:
+	var changes: Dictionary[StringName, Variant] = {}
+	var partner: StringName = merged_partner(line, field)
+	if partner.is_empty():
+		changes[field] = value
+		if NewsKind.of(line) == NewsKind.Value.WHISPER and field == &"about" and value == NewsBands.Subject.INDUSTRY:
+			changes[&"subject_industry"] = &""
+		return changes
+	var text: String = str(value)
+	if text.begins_with(ANY_OF_PREFIX):
+		changes[field] = &""
+		changes[partner] = StringName(text.trim_prefix(ANY_OF_PREFIX))
+	else:
+		changes[field] = value
+		changes[partner] = &""
+	return changes
+
+
+static func _add_any_of(choices: Array[Choice], library: ContentLibrary) -> void:
+	for industry: IndustryDefinition in library.industries:
+		var name: String = industry.display_name
+		if name.is_empty():
+			name = String(industry.id)
+		choices.append(Choice.new(StringName(ANY_OF_PREFIX + String(industry.id)), "Any %s company (%s)" % [name, industry.id]))
 
 
 static func _add_companies(choices: Array[Choice], library: ContentLibrary) -> void:

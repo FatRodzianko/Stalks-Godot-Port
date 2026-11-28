@@ -351,6 +351,9 @@ decisions.md D199-D215):
   fits a year in either. A line with no move ticked fits every year, as does one
   with all five. A whisper's outcomes work the same way: a line ticked for MUCH
   WORSE and WORSE can be heard when the source tells either.
+- **A line for any company of one industry** (D243): company news and company
+  whispers can be written for any company of, say, Energy. For a company, its own
+  lines are drawn from first, then its industry's, then those for any company.
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
   retention applied. Within 3 points AS_EXPECTED; 3 to 8 BETTER or WORSE; 8 or

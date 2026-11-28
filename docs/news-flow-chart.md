@@ -837,8 +837,16 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   tests in `test_news.gd`, 1 in `test_news_flow_chart.gd`, 2 scene-tree tests
   and 1 filter test. Hand check: [manual-testing.md](manual-testing.md) section
   AG.
-- **Phase 7 — An industry as subject.** The two new fields; the selector's middle
-  preference; the validator; the router; the ids; the dropdowns; the filter.
+- **Phase 7 — An industry as subject — done 2026-11-28 (D243).** `industry_id`
+  on company news and `subject_industry` on whispers; `NewsSelector.Pick.choose`
+  takes a middle list; the validator; the router (`energy.tres`); the id
+  `cnews_in_energy_up_1`; the details panel's Company and Subject dropdowns with
+  **Any Energy company** entries, which set the industry field and hide it
+  (`NewsFieldChoices.fields_to_set`); the Inspector shows the two fields apart;
+  a box reads `Company: (any)  ·  Industry: energy`; the filter. The seeded
+  matches still draw the same 11,954 lines. 3 new tests in `test_news.gd`, 2 in
+  `test_news_flow_chart.gd`, 1 scene-tree test and 1 filter test. Hand check:
+  [manual-testing.md](manual-testing.md) section AH.
 - **Phase 8 — Same-year links.** The new list; the selector's same-year draw;
   the validator, loops included; the side dots, arrows, Arrange, details panel,
   Inspector, delete and undo.

@@ -9002,3 +9002,36 @@ base game reads none of this.
 
 **Rules out:** a list of moves; renaming existing ids; keeping `move` beside
 `moves` (two fields that could disagree).
+
+### D243 - Company news and company whispers for any company of one industry (Phase 7)
+**2026-11-28 · Accepted** (the owner's answers in news-flow-chart.md §7.5, Q10-Q11)
+· **amends** D200 (a specific line beats a general one)
+
+Company news gains `industry_id`, and a whisper `subject_industry`: with the
+company left empty, the line fits **any company of that industry** and no other.
+"Any Energy company" can be said of PG&Enron or Springfield, never of BoobTube.
+
+- **Which line is drawn:** for a company, its own lines first, then its
+  industry's, then those for any company (`NewsSelector.Pick.choose` takes the
+  middle list). A waiting follow-up still comes before all three (D210). Within
+  each list the order is by id, so every machine draws the same line.
+- **Which whispers:** company, squeeze and crash whispers, which are all about a
+  company. An industry whisper is already about an industry; the validator
+  refuses one with `subject_industry`.
+- **Two fields, not one.** `company_id = &"in:energy"` would have kept one field,
+  but made a company id that is not a company, and every reader of `company_id`
+  would have had to know. Two fields keep each one's meaning; the validator
+  refuses a line with both set.
+- **One dropdown in the tool.** The details panel's Company (or Subject)
+  dropdown lists **Any Energy company** and the others between (any) and the
+  companies, and sets the industry field, which it then does not show
+  (`NewsFieldChoices.fields_to_set`). Choosing it is one edit for undo. The
+  Inspector shows both fields as they are.
+- **Ids and books:** `cnews_in_energy_up_1`, in `energy.tres`, beside the
+  industry's headlines. Whisper ids do not name a subject and are unchanged.
+
+**Game rules:** none for the shipped books, which use neither field; the seeded
+matches draw the same 11,954 lines. **The golden hash does not move.**
+
+**Rules out:** an "industry" kind of company news; a list of industries per line;
+the `in:` prefix stored in a file.

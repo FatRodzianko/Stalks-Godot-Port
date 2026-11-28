@@ -8,9 +8,11 @@ extends RefCounted
 ## move. A part left at its "all" value matches everything.
 ##
 ## - **Subject, an industry:** market news aimed at it, its industry headlines,
-##   and industry whispers about it.
+##   industry whispers about it, and company news and whispers written for any
+##   company of it (D243).
 ## - **Subject, a company:** market news aimed at it, its company news, and
-##   company, squeeze and crash whispers about it.
+##   company, squeeze and crash whispers about it. Lines for any company of its
+##   industry could be about it, so they come in with (any).
 ## - **Mood and move** match only the kinds that have the field. Company news
 ##   has no mood, so asking for a mood leaves it out; whispers and chatter have
 ##   neither. Chatter has no subject, so asking for one leaves it out too.
@@ -30,6 +32,9 @@ var kind: int = ALL_KINDS
 var subject: StringName = &""
 ## True when `subject` is an industry id, false when it is a company id.
 var subject_is_industry: bool = false
+## The industry of the company in `subject`, if it is one: lines for any
+## company of it are let in with (any) (D243).
+var company_industry: StringName = &""
 var mood: NewsBands.Mood = NewsBands.Mood.ANY
 var move: NewsBands.Move = NewsBands.Move.ANY
 var include_any: bool = false
@@ -82,11 +87,24 @@ func _subject_matches(line: Resource, line_kind: int) -> bool:
 		NewsKind.Value.INDUSTRY:
 			return subject_is_industry and _names(line.get("industry_id"))
 		NewsKind.Value.COMPANY:
-			return not subject_is_industry and _names(line.get("company_id"))
+			return _company_subject_matches(line.get("company_id"), line.get("industry_id"))
 		NewsKind.Value.WHISPER:
 			var about_industry: bool = line.get("about") == NewsBands.Subject.INDUSTRY
-			return about_industry == subject_is_industry and _names(line.get("subject"))
+			if about_industry:
+				return subject_is_industry and _names(line.get("subject"))
+			return _company_subject_matches(line.get("subject"), line.get("subject_industry"))
 	return false
+
+
+## A line about a company, or about any company of `industry_id` (D243).
+func _company_subject_matches(company_id: Variant, industry_id: Variant) -> bool:
+	var company: StringName = StringName(str(company_id))
+	var industry: StringName = StringName(str(industry_id))
+	if subject_is_industry:
+		return company.is_empty() and industry == subject
+	if not company.is_empty() or industry.is_empty():
+		return _names(company)
+	return include_any and industry == company_industry
 
 
 ## True when a subject field names the subject, or is empty and (any) is let in.

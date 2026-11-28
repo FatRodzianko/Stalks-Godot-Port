@@ -382,7 +382,8 @@ func _validate_transition_matrix() -> void:
 ## requires is a news line too (D210), and no lines wait for each other in a
 ## loop; no line has a retired id (docs/news-flow-chart.md §3.3); every band is
 ## a known value and every set of moves or outcomes holds only known bands
-## (D242), and a company or industry whisper has at least one outcome;
+## (D242), and a company or industry whisper has at least one outcome; a line
+## for any company of an industry names a real industry and no company (D243);
 ## every line has text, and uses only the `{...}` tokens its category fills in - a misspelt token would
 ## otherwise reach the screen as written. Market news must name at most one
 ## target, and a target for any amount it has (D209).
@@ -422,6 +423,7 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 		_check_text(line.text, label, company_tokens)
 		_check_bits(line.moves, label, "moves")
 		_check_company(line.company_id, company_ids, label)
+		_check_any_company_of(line.company_id, line.industry_id, industry_ids, label)
 
 	for line: Whisper in news.whispers:
 		var label: String = _news_label(line, "whisper", seen)
@@ -433,8 +435,11 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 			errors.append("News %s has no outcome; a whisper must foretell one." % label)
 		if about_industry:
 			_check_text(line.text, label, industry_tokens)
+			if not line.subject_industry.is_empty():
+				errors.append("News %s is an industry whisper, so it cannot be for any company of %s." % [label, line.subject_industry])
 		else:
 			_check_text(line.text, label, company_tokens)
+			_check_any_company_of(line.subject, line.subject_industry, industry_ids, label)
 		if line.subject.is_empty():
 			continue
 		if about_industry and not industry_ids.has(line.subject):
@@ -497,6 +502,17 @@ func _news_label(line: Resource, category: String, seen: Dictionary[StringName, 
 func _check_band(value: int, allowed: Array, label: String, field: String) -> void:
 	if not allowed.has(value):
 		errors.append("News %s has an unknown %s (%d)." % [label, field, value])
+
+
+## A line for any company of one industry (D243): that industry exists, and
+## the line does not also name one company.
+func _check_any_company_of(company_id: StringName, industry_id: StringName, industry_ids: Array, label: String) -> void:
+	if industry_id.is_empty():
+		return
+	if not company_id.is_empty():
+		errors.append("News %s names company %s and any company of %s; it may name one." % [label, company_id, industry_id])
+	if not industry_ids.has(industry_id):
+		errors.append("News %s is for any company of %s, which is not an industry." % [label, industry_id])
 
 
 ## A set of bands (`NewsBands.bit`, D242): only the five bits a band can have.

@@ -827,6 +827,101 @@ func test_market_news_with_two_moves_is_drawn_after_a_year_of_either() -> void:
 	assert_eq(drawn.id, &"fits")
 
 
+# ------------------------------------- any company of one industry (D243)
+
+## The ids of the companies in `industry`.
+func _companies_of(state: GameState, industry: StringName) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for company: CompanyState in state.market.companies:
+		if company.profile.industry == industry:
+			ids.append(company.id)
+	return ids
+
+
+func test_company_news_for_an_industry_beats_any_company_and_loses_to_its_own() -> void:
+	var played: WireMatch = _played(SEED, 6)
+	var energy: Array[StringName] = _companies_of(played.state, &"energy")
+	assert_gt(energy.size(), 1, "the test needs two energy companies")
+	var book: NewsBook = NewsBook.new()
+	var general: CompanyNews = CompanyNews.new()
+	general.id = &"general"
+	general.text = "ANY"
+	book.company_news.append(general)
+	var of_energy: CompanyNews = CompanyNews.new()
+	of_energy.id = &"of_energy"
+	of_energy.industry_id = &"energy"
+	of_energy.text = "ENERGY {company}"
+	book.company_news.append(of_energy)
+	var own: CompanyNews = CompanyNews.new()
+	own.id = &"own"
+	own.company_id = energy[0]
+	own.text = "OWN"
+	book.company_news.append(own)
+	_rechoose(played.state, _with_news(played.library, book))
+	for year: int in range(1, 7):
+		var news: YearNews = NewsSelector.news_for(played.state, year)
+		for company_id: StringName in news.company_news:
+			var text: String = news.company_news[company_id]
+			if company_id == energy[0]:
+				assert_eq(text, "OWN", "year %d: its own line first" % year)
+			elif energy.has(company_id):
+				assert_eq(text, "ENERGY %s" % played.state.stalk_by_id(company_id).definition.display_name, "year %d" % year)
+			else:
+				assert_eq(text, "ANY", "year %d %s: not an energy company" % [year, company_id])
+
+
+func test_a_whisper_for_any_company_of_an_industry_is_said_only_of_its_companies() -> void:
+	var played: WireMatch = _played(SEED, 20)
+	var energy: Array[StringName] = _companies_of(played.state, &"energy")
+	var book: NewsBook = NewsBook.new()
+	for outcome: NewsBands.Surprise in WhisperRules.OUTCOMES:
+		book.whispers.append(_whisper("general_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ANY"))
+		var of_energy: Whisper = _whisper("energy_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ENERGY")
+		of_energy.subject_industry = &"energy"
+		book.whispers.append(of_energy)
+		book.whispers.append(_whisper("ind_%d" % outcome, NewsBands.Subject.INDUSTRY, outcome, &"", "IND"))
+	_rechoose(played.state, _with_news(played.library, book))
+	var heard_energy: int = 0
+	for round: WhisperRound in _rounds(played.state):
+		for line: WhisperRound.Line in round.lines:
+			if line.about != NewsBands.Subject.COMPANY:
+				continue
+			if energy.has(line.subject):
+				heard_energy += 1
+				assert_eq(line.text, "ENERGY")
+			else:
+				assert_eq(line.text, "ANY")
+	assert_gt(heard_energy, 0, "an energy company was whispered about")
+
+
+func test_the_validator_checks_lines_for_any_company_of_an_industry() -> void:
+	var library: ContentLibrary = _library()
+	var book: NewsBook = NewsBook.new()
+	var both: CompanyNews = CompanyNews.new()
+	both.id = &"both"
+	both.company_id = &"stryker"
+	both.industry_id = &"energy"
+	both.text = "x"
+	book.company_news.append(both)
+	var nowhere: CompanyNews = CompanyNews.new()
+	nowhere.id = &"nowhere"
+	nowhere.industry_id = &"energee"
+	nowhere.text = "x"
+	book.company_news.append(nowhere)
+	var industry_whisper: Whisper = _whisper("iw", NewsBands.Subject.INDUSTRY, NewsBands.Surprise.WORSE, &"", "x")
+	industry_whisper.subject_industry = &"energy"
+	book.whispers.append(industry_whisper)
+	var fine: Whisper = _whisper("fine", NewsBands.Subject.COMPANY, NewsBands.Surprise.WORSE, &"", "x")
+	fine.subject_industry = &"energy"
+	book.whispers.append(fine)
+	_with_news(library, book)
+	library.validate()
+	assert_true(_has_error(library, "both names company stryker and any company of energy"))
+	assert_true(_has_error(library, "nowhere is for any company of energee, which is not an industry"))
+	assert_true(_has_error(library, "iw is an industry whisper"))
+	assert_false(_has_error(library, "fine "), "a company whisper for any energy company is fine")
+
+
 # --------------------------------------------------------------- chatter
 
 func test_each_trader_says_its_own_line_for_what_it_did() -> void:

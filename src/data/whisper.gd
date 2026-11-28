@@ -27,6 +27,11 @@ extends Resource
 ## be said of. Empty: whichever one the selector picks. A line for one subject
 ## is preferred over a general one when that subject comes up.
 @export var subject: StringName = &""
+## A company whisper (and a squeeze or crash one) with `subject` empty may name
+## an industry here: it is then said only of that industry's companies, any one
+## of them (D243). Preferred to a line for any company, after one for the
+## company itself. Empty for an industry whisper.
+@export var subject_industry: StringName = &""
 
 ## The outcomes this line may be heard for, one bit each (`NewsBands.fits`,
 ## D242): a line ticked for Much worse and Worse can say either. A company or

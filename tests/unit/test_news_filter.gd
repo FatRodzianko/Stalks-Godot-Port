@@ -171,3 +171,25 @@ func test_an_item_with_two_moves_matches_a_filter_for_either() -> void:
 	assert_false(filter.matches(line), "all five ticked is any, so it needs (any)")
 	filter.include_any = true
 	assert_true(filter.matches(line))
+
+
+
+func test_lines_for_any_company_of_an_industry_match_it_and_its_companies_with_any() -> void:
+	var news: CompanyNews = _company_news("cnews_in_energy_up_1", &"")
+	news.industry_id = &"energy"
+	var whisper: Whisper = _whisper("whisp_company_worse_9", NewsBands.Subject.COMPANY, &"")
+	whisper.subject_industry = &"energy"
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"energy"
+	filter.subject_is_industry = true
+	assert_true(filter.matches(news))
+	assert_true(filter.matches(whisper))
+	filter = NewsFilter.new()
+	filter.subject = &"springfield"
+	filter.company_industry = &"energy"
+	assert_false(filter.matches(news), "it could be about Springfield, so only with (any)")
+	filter.include_any = true
+	assert_true(filter.matches(news))
+	assert_true(filter.matches(whisper))
+	filter.company_industry = &"tech"
+	assert_false(filter.matches(news), "never about a Tech company")
