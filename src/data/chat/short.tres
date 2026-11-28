@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_0n24f"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_35whr"]
+
+[sub_resource type="Resource" id="Resource_iyq2w"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_greeting_1"
+strategy = 7
+text = "GREETING (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_vtr8l"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_who_are_you_1"
+topic = 1
+strategy = 7
+text = "WHO ARE YOU (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_yxrg8"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_strategy_1"
+topic = 2
+strategy = 7
+text = "STRATEGY (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_2qcfd"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_last_move_shorted_1"
+topic = 3
+case = 3
+strategy = 7
+text = "LAST MOVE (SHORT, shorted): placeholder"
+
+[sub_resource type="Resource" id="Resource_2xfdi"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_last_move_covered_1"
+topic = 3
+case = 4
+strategy = 7
+text = "LAST MOVE (SHORT, covered): placeholder"
+
+[sub_resource type="Resource" id="Resource_typsh"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_last_move_held_1"
+topic = 3
+case = 5
+strategy = 7
+text = "LAST MOVE (SHORT, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_1q2o3"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 7
+text = "HOLDINGS (SHORT, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_sns3i"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 7
+text = "HOLDINGS (SHORT, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_lubgd"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_company_neutral_1"
+topic = 5
+case = 9
+strategy = 7
+text = "COMPANY (SHORT, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_37flc"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 7
+text = "COMPANY (SHORT, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_g5slk"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_market_bull_1"
+topic = 6
+case = 11
+strategy = 7
+text = "MARKET (SHORT, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_uqh4n"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_market_bear_1"
+topic = 6
+case = 12
+strategy = 7
+text = "MARKET (SHORT, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_fvbvy"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_tip_1"
+topic = 7
+strategy = 7
+text = "TIP (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_xixbq"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 7
+text = "MY TRADES (SHORT, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_dgovj"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 7
+text = "MY TRADES (SHORT, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_j6p6y"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 7
+text = "MY TRADES (SHORT, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_0om43"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_sign_off_1"
+topic = 9
+strategy = 7
+text = "SIGN OFF (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_xx3ux"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_not_understood_1"
+topic = 10
+strategy = 7
+text = "NOT UNDERSTOOD (SHORT): placeholder"
+
+[sub_resource type="Resource" id="Resource_k44ol"]
+script = ExtResource("1_0n24f")
+id = &"chat_short_off_topic_1"
+topic = 11
+strategy = 7
+text = "OFF TOPIC (SHORT): placeholder"
+
+[resource]
+script = ExtResource("2_35whr")
+lines = Array[ExtResource("1_0n24f")]([SubResource("Resource_iyq2w"), SubResource("Resource_vtr8l"), SubResource("Resource_yxrg8"), SubResource("Resource_2qcfd"), SubResource("Resource_2xfdi"), SubResource("Resource_typsh"), SubResource("Resource_1q2o3"), SubResource("Resource_sns3i"), SubResource("Resource_lubgd"), SubResource("Resource_37flc"), SubResource("Resource_g5slk"), SubResource("Resource_uqh4n"), SubResource("Resource_fvbvy"), SubResource("Resource_xixbq"), SubResource("Resource_dgovj"), SubResource("Resource_j6p6y"), SubResource("Resource_0om43"), SubResource("Resource_xx3ux"), SubResource("Resource_k44ol")])

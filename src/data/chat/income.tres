@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_hksa1"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_b6h5g"]
+
+[sub_resource type="Resource" id="Resource_ybyvk"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_greeting_1"
+strategy = 3
+text = "GREETING (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_7wkok"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_who_are_you_1"
+topic = 1
+strategy = 3
+text = "WHO ARE YOU (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_wlvn8"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_strategy_1"
+topic = 2
+strategy = 3
+text = "STRATEGY (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_exerw"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_bought_1"
+topic = 3
+case = 1
+strategy = 3
+text = "LAST MOVE (INCOME, bought): placeholder"
+
+[sub_resource type="Resource" id="Resource_mrxms"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_sold_1"
+topic = 3
+case = 2
+strategy = 3
+text = "LAST MOVE (INCOME, sold): placeholder"
+
+[sub_resource type="Resource" id="Resource_kwsdn"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_held_1"
+topic = 3
+case = 5
+strategy = 3
+text = "LAST MOVE (INCOME, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_36pie"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 3
+text = "HOLDINGS (INCOME, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_2icek"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 3
+text = "HOLDINGS (INCOME, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_ie8ey"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_likes_1"
+topic = 5
+case = 8
+strategy = 3
+text = "COMPANY (INCOME, likes): placeholder"
+
+[sub_resource type="Resource" id="Resource_mf5rx"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_neutral_1"
+topic = 5
+case = 9
+strategy = 3
+text = "COMPANY (INCOME, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_n5t2y"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 3
+text = "COMPANY (INCOME, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_kuyn6"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_market_bull_1"
+topic = 6
+case = 11
+strategy = 3
+text = "MARKET (INCOME, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_ruodr"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_market_bear_1"
+topic = 6
+case = 12
+strategy = 3
+text = "MARKET (INCOME, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_23q1d"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_tip_1"
+topic = 7
+strategy = 3
+text = "TIP (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_nbdyj"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 3
+text = "MY TRADES (INCOME, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_ljc2r"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 3
+text = "MY TRADES (INCOME, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_xp3mg"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 3
+text = "MY TRADES (INCOME, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_p8wpe"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_sign_off_1"
+topic = 9
+strategy = 3
+text = "SIGN OFF (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_jrik5"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_not_understood_1"
+topic = 10
+strategy = 3
+text = "NOT UNDERSTOOD (INCOME): placeholder"
+
+[sub_resource type="Resource" id="Resource_185kc"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_off_topic_1"
+topic = 11
+strategy = 3
+text = "OFF TOPIC (INCOME): placeholder"
+
+[resource]
+script = ExtResource("2_b6h5g")
+lines = Array[ExtResource("1_hksa1")]([SubResource("Resource_ybyvk"), SubResource("Resource_7wkok"), SubResource("Resource_wlvn8"), SubResource("Resource_exerw"), SubResource("Resource_mrxms"), SubResource("Resource_kwsdn"), SubResource("Resource_36pie"), SubResource("Resource_2icek"), SubResource("Resource_ie8ey"), SubResource("Resource_mf5rx"), SubResource("Resource_n5t2y"), SubResource("Resource_kuyn6"), SubResource("Resource_ruodr"), SubResource("Resource_23q1d"), SubResource("Resource_nbdyj"), SubResource("Resource_ljc2r"), SubResource("Resource_xp3mg"), SubResource("Resource_p8wpe"), SubResource("Resource_jrik5"), SubResource("Resource_185kc")])

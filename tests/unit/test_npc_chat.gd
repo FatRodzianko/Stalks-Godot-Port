@@ -1,0 +1,144 @@
+extends GutTest
+## Desk-trader chat replies: the content and its validator only
+## (docs/npc-chat-feasibility.md §5, decisions.md D240). The chat itself is not
+## built, so nothing here plays a match.
+##
+## What ships must load clean and cover every slot, and each mistake an author
+## can make while rewriting a placeholder must be reported rather than reach
+## the screen.
+
+
+func _trader_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	for trader: NpcTraderDefinition in library.traders:
+		ids.append(trader.id)
+	return ids
+
+
+func _shipped() -> NpcChatContent:
+	return NpcChatContent.load_dir()
+
+
+## A complete, valid set of general lines, built in memory, to break one way
+## at a time.
+func _complete() -> NpcChatContent:
+	var content := NpcChatContent.new()
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
+			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
+				var line := NpcChatLine.new()
+				line.id = StringName("t_%d_%d_%d" % [strategy, topic, value])
+				line.topic = topic
+				line.case = value
+				line.strategy = strategy
+				line.text = "written"
+				content.lines.append(line)
+	return content
+
+
+func _line(content: NpcChatContent, topic: NpcChatLine.Topic) -> NpcChatLine:
+	for line: NpcChatLine in content.lines:
+		if line.topic == topic and line.strategy == NpcStrategy.Value.VALUE:
+			return line
+	return null
+
+
+func test_the_shipped_lines_load_and_validate_clean() -> void:
+	var content: NpcChatContent = _shipped()
+	assert_eq(content.validate(_trader_ids()), [] as Array[String])
+	assert_gt(content.lines.size(), 0)
+
+
+func test_every_slot_ships_with_exactly_one_placeholder_until_written() -> void:
+	# The count the feasibility document gives the owner: 20 slots a strategy,
+	# 19 for SHORT, which cannot hold a company long.
+	var content: NpcChatContent = _shipped()
+	assert_eq(content.lines.size(), 7 * 20 + 19)
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
+			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
+				assert_gt(content.lines_for(topic, strategy, value).size(), 0)
+
+
+func test_a_placeholder_names_its_topic_strategy_and_case() -> void:
+	assert_eq(
+		NpcChatLine.placeholder_for(
+			NpcChatLine.Topic.LAST_MOVE, NpcStrategy.Value.VALUE, NpcChatLine.Case.BOUGHT,
+		),
+		"LAST MOVE (VALUE, bought): placeholder",
+	)
+	assert_eq(
+		NpcChatLine.placeholder_for(
+			NpcChatLine.Topic.GREETING, NpcStrategy.Value.SHORT, NpcChatLine.Case.ANY,
+		),
+		"GREETING (SHORT): placeholder",
+	)
+
+
+func test_a_complete_set_validates_clean() -> void:
+	assert_eq(_complete().validate(_trader_ids()), [] as Array[String])
+
+
+func test_a_missing_slot_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	content.lines.erase(_line(content, NpcChatLine.Topic.TIP))
+	assert_eq(content.validate(_trader_ids()), ["chat: no line for TIP (VALUE)"] as Array[String])
+
+
+func test_a_trader_line_does_not_cover_its_strategy() -> void:
+	var content: NpcChatContent = _complete()
+	_line(content, NpcChatLine.Topic.TIP).npc_id = &"value_1"
+	assert_eq(content.validate(_trader_ids()), ["chat: no line for TIP (VALUE)"] as Array[String])
+
+
+func test_a_case_the_topic_does_not_use_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
+	var spare: NpcChatLine = line.duplicate()
+	spare.id = &"spare"
+	spare.case = NpcChatLine.Case.BULL
+	content.lines.append(spare)
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat spare: case bull is not one GREETING uses for VALUE"] as Array[String],
+	)
+
+
+func test_a_short_trader_cannot_like_a_company() -> void:
+	var cases: Array[NpcChatLine.Case] = NpcChatLine.cases_for(
+		NpcChatLine.Topic.COMPANY, NpcStrategy.Value.SHORT,
+	)
+	assert_false(cases.has(NpcChatLine.Case.LIKES))
+
+
+func test_a_slot_the_topic_does_not_fill_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
+	line.text = "{company}, {trader}"
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat %s: {company} is not a slot of GREETING" % line.id] as Array[String],
+	)
+
+
+func test_an_unknown_trader_duplicate_id_and_empty_text_are_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
+	var spare: NpcChatLine = line.duplicate()
+	spare.npc_id = &"nobody"
+	spare.text = " "
+	content.lines.append(spare)
+	var problems: Array[String] = content.validate(_trader_ids())
+	assert_has(problems, "chat %s: id used twice" % line.id)
+	assert_has(problems, "chat %s: npc_id nobody is not a trader" % line.id)
+	assert_has(problems, "chat %s: text is empty" % line.id)
+	assert_eq(problems.size(), 3)
+
+
+func test_a_missing_folder_is_reported() -> void:
+	var content: NpcChatContent = NpcChatContent.load_dir("res://no/such/folder")
+	assert_eq(
+		content.validate(_trader_ids())[0],
+		"chat: cannot open res://no/such/folder",
+	)

@@ -8887,3 +8887,51 @@ hidden until its year is played, and is shown in the history as before (D206).
 
 **Rules out.** Putting the plain claim on screen beside the words: it would double
 every whisper's height, and the words would become decoration.
+
+### D240 - Players may message the desk traders; replies are authored lines picked by rules
+**2026-11-28 · Proposed, OPEN for the owner** · full study in npc-chat-feasibility.md
+
+**Proposed.** On the StalkleHeads MESSAGES tab a player can write to any desk
+trader and get an automatic reply (option A of npc-chat-feasibility.md §3). The
+reply is always an authored `NpcChatLine`: keyword matching on the player's words
+picks one of twelve topics, the trader's state picks the case (what it did last
+year, whether it holds a company, the market's mood), the trader's strategy picks
+the voice, and code fills slots such as `{company}` and `{shares}` from the game.
+Nothing is composed and nothing the player typed is repeated. **Not built**; what
+exists is the content resource (`NpcChatLine`, `NpcChatBook`), one placeholder per
+slot in `src/data/chat/` (159), and `NpcChatContent.validate`, tested in
+`test_npc_chat.gd`.
+
+**Why.** The owner wants bots, obviously bots, restricted to the game, and wants to
+avoid Steam's disclosure of AI content generated during gameplay. Valve's
+Steamworks Content Survey page (read 2026-11-28) puts that disclosure under
+"Generative Artificial Intelligence Content" and defines the live kind as content
+made "with the help of AI tools while the game is running"; its stated concern is
+content nobody can review in advance. Authored lines picked by rules use no AI tool
+and can all be reviewed before release, so this document reads them as outside it.
+Valve does not define "AI", so the reading is not certain; the feasibility doc §2.5
+lists what a cautious developer does about that (no echo, no "AI" in the store text,
+optionally asking Steam Partner support). Not legal advice.
+
+**Why A over a question menu (B) or yearly lines only (C).** The disclosure answer
+is the same for A and B, since both pick authored lines; A is what the owner
+described. Moderation is contained by design rather than by a word list: a message
+to a trader never leaves the player's machine and is never echoed. B stays available
+on the same content if typing feels poor.
+
+**Multiplayer fit.** Messages are outside the game (D192), so a reply needs no host
+authority, no RPC and no replay; it is chosen on the asking machine from that
+machine's own copy of the match, which D178 makes identical everywhere, with the
+chat's own `RandomNumberGenerator`, never the match's. Built from client-side
+readouts, a reply cannot leak the host's early draws (D205).
+
+**Kept out of `ContentLibrary` until built**, so no unused files are loaded into a
+match. The golden hash and every match are unchanged.
+
+**Open for the owner:** the option (A, B, C, or A with C's yearly line); whether a
+trader may say what it holds, which the screens do not show today; whether to ask
+Steam Partner support before release; whether the twelve topics are right.
+
+**Rules out:** any language model, local or cloud; Markov or other statistical
+text; fragment grammars; echoing the player's text in a reply; sending a message to
+a trader over the network.

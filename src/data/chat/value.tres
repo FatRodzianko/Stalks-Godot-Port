@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_v2ys7"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_17gxp"]
+
+[sub_resource type="Resource" id="Resource_q3tsa"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_greeting_1"
+text = "GREETING (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_pdwga"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_who_are_you_1"
+topic = 1
+text = "WHO ARE YOU (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_rvq3p"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_strategy_1"
+topic = 2
+text = "STRATEGY (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_av1cf"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_last_move_bought_1"
+topic = 3
+case = 1
+text = "LAST MOVE (VALUE, bought): placeholder"
+
+[sub_resource type="Resource" id="Resource_stf83"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_last_move_sold_1"
+topic = 3
+case = 2
+text = "LAST MOVE (VALUE, sold): placeholder"
+
+[sub_resource type="Resource" id="Resource_fm626"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_last_move_held_1"
+topic = 3
+case = 5
+text = "LAST MOVE (VALUE, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_vc2sr"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_holdings_holds_some_1"
+topic = 4
+case = 6
+text = "HOLDINGS (VALUE, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_8qprm"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_holdings_holds_none_1"
+topic = 4
+case = 7
+text = "HOLDINGS (VALUE, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_81ukq"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_company_likes_1"
+topic = 5
+case = 8
+text = "COMPANY (VALUE, likes): placeholder"
+
+[sub_resource type="Resource" id="Resource_4fsep"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_company_neutral_1"
+topic = 5
+case = 9
+text = "COMPANY (VALUE, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_7g2do"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_company_dislikes_1"
+topic = 5
+case = 10
+text = "COMPANY (VALUE, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_oyu81"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_market_bull_1"
+topic = 6
+case = 11
+text = "MARKET (VALUE, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_hbevq"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_market_bear_1"
+topic = 6
+case = 12
+text = "MARKET (VALUE, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_p2u6q"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_tip_1"
+topic = 7
+text = "TIP (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_jvfkw"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_my_trades_agrees_1"
+topic = 8
+case = 13
+text = "MY TRADES (VALUE, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_432kr"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_my_trades_disagrees_1"
+topic = 8
+case = 14
+text = "MY TRADES (VALUE, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_0prpl"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_my_trades_no_trades_1"
+topic = 8
+case = 15
+text = "MY TRADES (VALUE, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_nhgc8"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_sign_off_1"
+topic = 9
+text = "SIGN OFF (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_e3fnh"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_not_understood_1"
+topic = 10
+text = "NOT UNDERSTOOD (VALUE): placeholder"
+
+[sub_resource type="Resource" id="Resource_d15dg"]
+script = ExtResource("1_v2ys7")
+id = &"chat_value_off_topic_1"
+topic = 11
+text = "OFF TOPIC (VALUE): placeholder"
+
+[resource]
+script = ExtResource("2_17gxp")
+lines = Array[ExtResource("1_v2ys7")]([SubResource("Resource_q3tsa"), SubResource("Resource_pdwga"), SubResource("Resource_rvq3p"), SubResource("Resource_av1cf"), SubResource("Resource_stf83"), SubResource("Resource_fm626"), SubResource("Resource_vc2sr"), SubResource("Resource_8qprm"), SubResource("Resource_81ukq"), SubResource("Resource_4fsep"), SubResource("Resource_7g2do"), SubResource("Resource_oyu81"), SubResource("Resource_hbevq"), SubResource("Resource_p2u6q"), SubResource("Resource_jvfkw"), SubResource("Resource_432kr"), SubResource("Resource_0prpl"), SubResource("Resource_nhgc8"), SubResource("Resource_e3fnh"), SubResource("Resource_d15dg")])

@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_4bp70"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_fkpdu"]
+
+[sub_resource type="Resource" id="Resource_nhms7"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_greeting_1"
+strategy = 6
+text = "GREETING (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_jd5cl"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_who_are_you_1"
+topic = 1
+strategy = 6
+text = "WHO ARE YOU (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_guqtc"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_strategy_1"
+topic = 2
+strategy = 6
+text = "STRATEGY (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_7su22"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_last_move_bought_1"
+topic = 3
+case = 1
+strategy = 6
+text = "LAST MOVE (GROWTH, bought): placeholder"
+
+[sub_resource type="Resource" id="Resource_j2wfb"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_last_move_sold_1"
+topic = 3
+case = 2
+strategy = 6
+text = "LAST MOVE (GROWTH, sold): placeholder"
+
+[sub_resource type="Resource" id="Resource_agxjx"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_last_move_held_1"
+topic = 3
+case = 5
+strategy = 6
+text = "LAST MOVE (GROWTH, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_qemdd"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 6
+text = "HOLDINGS (GROWTH, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_amqmr"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 6
+text = "HOLDINGS (GROWTH, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_fdexu"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_company_likes_1"
+topic = 5
+case = 8
+strategy = 6
+text = "COMPANY (GROWTH, likes): placeholder"
+
+[sub_resource type="Resource" id="Resource_yh332"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_company_neutral_1"
+topic = 5
+case = 9
+strategy = 6
+text = "COMPANY (GROWTH, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_78dfu"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 6
+text = "COMPANY (GROWTH, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_5nxxv"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_market_bull_1"
+topic = 6
+case = 11
+strategy = 6
+text = "MARKET (GROWTH, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_0n41r"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_market_bear_1"
+topic = 6
+case = 12
+strategy = 6
+text = "MARKET (GROWTH, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_hnl6f"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_tip_1"
+topic = 7
+strategy = 6
+text = "TIP (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_4cxls"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 6
+text = "MY TRADES (GROWTH, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_3afam"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 6
+text = "MY TRADES (GROWTH, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_6wuvm"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 6
+text = "MY TRADES (GROWTH, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_gyegg"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_sign_off_1"
+topic = 9
+strategy = 6
+text = "SIGN OFF (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_fmrki"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_not_understood_1"
+topic = 10
+strategy = 6
+text = "NOT UNDERSTOOD (GROWTH): placeholder"
+
+[sub_resource type="Resource" id="Resource_qcoag"]
+script = ExtResource("1_4bp70")
+id = &"chat_growth_off_topic_1"
+topic = 11
+strategy = 6
+text = "OFF TOPIC (GROWTH): placeholder"
+
+[resource]
+script = ExtResource("2_fkpdu")
+lines = Array[ExtResource("1_4bp70")]([SubResource("Resource_nhms7"), SubResource("Resource_jd5cl"), SubResource("Resource_guqtc"), SubResource("Resource_7su22"), SubResource("Resource_j2wfb"), SubResource("Resource_agxjx"), SubResource("Resource_qemdd"), SubResource("Resource_amqmr"), SubResource("Resource_fdexu"), SubResource("Resource_yh332"), SubResource("Resource_78dfu"), SubResource("Resource_5nxxv"), SubResource("Resource_0n41r"), SubResource("Resource_hnl6f"), SubResource("Resource_4cxls"), SubResource("Resource_3afam"), SubResource("Resource_6wuvm"), SubResource("Resource_gyegg"), SubResource("Resource_fmrki"), SubResource("Resource_qcoag")])

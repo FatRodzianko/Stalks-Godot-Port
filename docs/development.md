@@ -487,6 +487,43 @@ A chatter line for **every trader of a strategy** can also go in a news book's
 `chatter` list, with `npc_id` left empty and `strategy` and `situation` set. A
 trader's own line, when it has one, is preferred.
 
+#### Desk-trader chat replies
+
+**Not used by the game yet.** These are replies for a planned feature in which a
+player messages a desk trader (decisions.md D240, open). They can be written now;
+nothing on screen shows them until the chat is built. What each kind of reply is
+for, and how many are worth writing, is in
+[npc-chat-feasibility.md](npc-chat-feasibility.md) §5.
+
+The replies are in `src/data/chat/`, one file per strategy (`value.tres`,
+`panic.tres` and so on). Each placeholder says what it is for:
+`LAST MOVE (PANIC, sold): placeholder` is what a PANIC trader says when asked
+what it did, in a year it sold. Search the folder for `: placeholder` to find
+every one still to write.
+
+To rewrite one in a text editor:
+
+1. Open the strategy's file, for example `src/data/chat/panic.tres`.
+2. Find the block whose `text` is the placeholder you want.
+3. Replace the words between the quotes after `text = `. Keep the quotes.
+4. Use only the `{slots}` that topic fills (feasibility doc §5.3); `{trader}`
+   and `{player}` work everywhere.
+5. Save, then run the tests. `test_npc_chat.gd` names any line with a problem.
+
+To add a second line for the same slot (so it repeats less), copy a whole
+block from its `[sub_resource ...]` line down to its `text` line, paste it
+below, give the copy a new `id` (change `_1` to `_2`) and a new
+`[sub_resource ... id="..."]` (any letters, different from the others), then
+add `SubResource("...")` with that new `[sub_resource]` id to the
+`lines = Array[...]([...])` list at the bottom of the file, after a comma, in
+the same form as the others. In the Godot editor instead: double-click the file in the
+**FileSystem** panel, then in the **Inspector** click **Lines** to open the
+list, click **Add Element**, click the new empty slot and choose
+**New NpcChatLine**, and fill in its fields.
+
+Never change `topic`, `case` or `strategy` to reuse a line for something else
+without checking the feasibility doc's table: those decide when it is said.
+
 #### Add a news file
 
 1. In the Godot editor's **FileSystem** panel, right-click the `news` folder and

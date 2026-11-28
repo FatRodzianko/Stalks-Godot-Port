@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_s3g6k"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_57s8v"]
+
+[sub_resource type="Resource" id="Resource_a7smn"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_greeting_1"
+strategy = 1
+text = "GREETING (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_sr43s"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_who_are_you_1"
+topic = 1
+strategy = 1
+text = "WHO ARE YOU (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_bsm7y"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_strategy_1"
+topic = 2
+strategy = 1
+text = "STRATEGY (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_8t0g1"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_last_move_bought_1"
+topic = 3
+case = 1
+strategy = 1
+text = "LAST MOVE (MOMENTUM, bought): placeholder"
+
+[sub_resource type="Resource" id="Resource_1j05g"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_last_move_sold_1"
+topic = 3
+case = 2
+strategy = 1
+text = "LAST MOVE (MOMENTUM, sold): placeholder"
+
+[sub_resource type="Resource" id="Resource_muna2"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_last_move_held_1"
+topic = 3
+case = 5
+strategy = 1
+text = "LAST MOVE (MOMENTUM, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_wqkcc"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 1
+text = "HOLDINGS (MOMENTUM, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_se43u"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 1
+text = "HOLDINGS (MOMENTUM, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_uqw3w"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_company_likes_1"
+topic = 5
+case = 8
+strategy = 1
+text = "COMPANY (MOMENTUM, likes): placeholder"
+
+[sub_resource type="Resource" id="Resource_n2c18"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_company_neutral_1"
+topic = 5
+case = 9
+strategy = 1
+text = "COMPANY (MOMENTUM, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_mkpy3"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 1
+text = "COMPANY (MOMENTUM, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_fey84"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_market_bull_1"
+topic = 6
+case = 11
+strategy = 1
+text = "MARKET (MOMENTUM, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_2xw4t"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_market_bear_1"
+topic = 6
+case = 12
+strategy = 1
+text = "MARKET (MOMENTUM, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_kunnp"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_tip_1"
+topic = 7
+strategy = 1
+text = "TIP (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_chyvg"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 1
+text = "MY TRADES (MOMENTUM, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_w3n4e"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 1
+text = "MY TRADES (MOMENTUM, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_fmlly"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 1
+text = "MY TRADES (MOMENTUM, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_ol383"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_sign_off_1"
+topic = 9
+strategy = 1
+text = "SIGN OFF (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_8sc0s"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_not_understood_1"
+topic = 10
+strategy = 1
+text = "NOT UNDERSTOOD (MOMENTUM): placeholder"
+
+[sub_resource type="Resource" id="Resource_qbv66"]
+script = ExtResource("1_s3g6k")
+id = &"chat_momentum_off_topic_1"
+topic = 11
+strategy = 1
+text = "OFF TOPIC (MOMENTUM): placeholder"
+
+[resource]
+script = ExtResource("2_57s8v")
+lines = Array[ExtResource("1_s3g6k")]([SubResource("Resource_a7smn"), SubResource("Resource_sr43s"), SubResource("Resource_bsm7y"), SubResource("Resource_8t0g1"), SubResource("Resource_1j05g"), SubResource("Resource_muna2"), SubResource("Resource_wqkcc"), SubResource("Resource_se43u"), SubResource("Resource_uqw3w"), SubResource("Resource_n2c18"), SubResource("Resource_mkpy3"), SubResource("Resource_fey84"), SubResource("Resource_2xw4t"), SubResource("Resource_kunnp"), SubResource("Resource_chyvg"), SubResource("Resource_w3n4e"), SubResource("Resource_fmlly"), SubResource("Resource_ol383"), SubResource("Resource_8sc0s"), SubResource("Resource_qbv66")])

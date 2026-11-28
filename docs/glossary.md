@@ -232,6 +232,14 @@ stock rather than a better one (§3.10a).
 
 **NPC strategy** — the published rule a trader follows: VALUE (lowest P/E), MOMENTUM (rose most last year), CONTRARIAN (fell most), INCOME (highest dividend yield), INDEXER (only My Mutuals and Me Inc.), PANIC (the bond in a bear year, a company in a bull one), GROWTH (earnings grew fastest), SHORT (sells short whichever company has the highest P/E). Three traders follow each. Not the same thing as a balance-tool strategy, though several share a rule.
 
+**Trader chat (desk-trader chat)** — a proposed, **not yet built** StalkleHeads feature: a player messages a desk trader on the MESSAGES tab and gets an automatic reply, always a line the owner wrote, picked by rules (decisions.md D240, [npc-chat-feasibility.md](npc-chat-feasibility.md)). Not a language model and not "AI" in Steam's sense. The lines are `NpcChatLine`s in `src/data/chat/`.
+
+**Topic (trader chat)** — what a player asked a trader, such as GREETING, LAST_MOVE or COMPANY: one kind of reply the owner writes. Twelve exist (`NpcChatLine.Topic`).
+
+**Case (trader chat)** — the fact a reply is written for, within its topic: what the trader did last year (bought, sold...), its stance on a company (likes, neutral, dislikes), the market's mood, whether the player's trades agree with it. A topic with no cases has one line set per strategy.
+
+**Slot (trader chat)** — one combination of topic, case and strategy that needs at least one written line; 159 in all. Also used for a `{word}` in a line's text that code fills in, such as `{company}`; the feasibility doc §5.3 lists them.
+
 **Conviction** — the share of its cash, 0-100, a trader commits to a decision. Authored; 45 for every shipped trader.
 
 **Appetite** — a trader's yearly draw, 70-130, that scales its conviction for that year, so three traders with one strategy buy the same company in different amounts. Drawn every year before the trader decides anything (decisions.md D163).

@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_ec3qo"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_mcmfr"]
+
+[sub_resource type="Resource" id="Resource_wiwem"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_greeting_1"
+strategy = 5
+text = "GREETING (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_gjd0l"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_who_are_you_1"
+topic = 1
+strategy = 5
+text = "WHO ARE YOU (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_m4pv8"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_strategy_1"
+topic = 2
+strategy = 5
+text = "STRATEGY (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_q6bmq"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_last_move_bought_1"
+topic = 3
+case = 1
+strategy = 5
+text = "LAST MOVE (PANIC, bought): placeholder"
+
+[sub_resource type="Resource" id="Resource_5j1l3"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_last_move_sold_1"
+topic = 3
+case = 2
+strategy = 5
+text = "LAST MOVE (PANIC, sold): placeholder"
+
+[sub_resource type="Resource" id="Resource_3e2dl"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_last_move_held_1"
+topic = 3
+case = 5
+strategy = 5
+text = "LAST MOVE (PANIC, held): placeholder"
+
+[sub_resource type="Resource" id="Resource_gbuw2"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 5
+text = "HOLDINGS (PANIC, holds some): placeholder"
+
+[sub_resource type="Resource" id="Resource_jsev0"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 5
+text = "HOLDINGS (PANIC, holds none): placeholder"
+
+[sub_resource type="Resource" id="Resource_42vqw"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_company_likes_1"
+topic = 5
+case = 8
+strategy = 5
+text = "COMPANY (PANIC, likes): placeholder"
+
+[sub_resource type="Resource" id="Resource_17qsa"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_company_neutral_1"
+topic = 5
+case = 9
+strategy = 5
+text = "COMPANY (PANIC, neutral): placeholder"
+
+[sub_resource type="Resource" id="Resource_khrsw"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 5
+text = "COMPANY (PANIC, dislikes): placeholder"
+
+[sub_resource type="Resource" id="Resource_ix3h3"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_market_bull_1"
+topic = 6
+case = 11
+strategy = 5
+text = "MARKET (PANIC, bull): placeholder"
+
+[sub_resource type="Resource" id="Resource_nw3et"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_market_bear_1"
+topic = 6
+case = 12
+strategy = 5
+text = "MARKET (PANIC, bear): placeholder"
+
+[sub_resource type="Resource" id="Resource_t0s2x"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_tip_1"
+topic = 7
+strategy = 5
+text = "TIP (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_ddkaf"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 5
+text = "MY TRADES (PANIC, agrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_ltiv5"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 5
+text = "MY TRADES (PANIC, disagrees): placeholder"
+
+[sub_resource type="Resource" id="Resource_e20k5"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 5
+text = "MY TRADES (PANIC, no trades): placeholder"
+
+[sub_resource type="Resource" id="Resource_ql08m"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_sign_off_1"
+topic = 9
+strategy = 5
+text = "SIGN OFF (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_1bw2v"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_not_understood_1"
+topic = 10
+strategy = 5
+text = "NOT UNDERSTOOD (PANIC): placeholder"
+
+[sub_resource type="Resource" id="Resource_nrgxb"]
+script = ExtResource("1_ec3qo")
+id = &"chat_panic_off_topic_1"
+topic = 11
+strategy = 5
+text = "OFF TOPIC (PANIC): placeholder"
+
+[resource]
+script = ExtResource("2_mcmfr")
+lines = Array[ExtResource("1_ec3qo")]([SubResource("Resource_wiwem"), SubResource("Resource_gjd0l"), SubResource("Resource_m4pv8"), SubResource("Resource_q6bmq"), SubResource("Resource_5j1l3"), SubResource("Resource_3e2dl"), SubResource("Resource_gbuw2"), SubResource("Resource_jsev0"), SubResource("Resource_42vqw"), SubResource("Resource_17qsa"), SubResource("Resource_khrsw"), SubResource("Resource_ix3h3"), SubResource("Resource_nw3et"), SubResource("Resource_t0s2x"), SubResource("Resource_ddkaf"), SubResource("Resource_ltiv5"), SubResource("Resource_e20k5"), SubResource("Resource_ql08m"), SubResource("Resource_1bw2v"), SubResource("Resource_nrgxb")])
