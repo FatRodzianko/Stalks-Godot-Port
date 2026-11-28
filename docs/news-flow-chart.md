@@ -2,6 +2,8 @@
 
 **Status: agreed with the owner on 2026-11-27. Phases 1-4 built (D223,
 D224, D225, D230).** §6 records the owner's answers that shaped the design.
+**Phases 5-8, agreed on 2026-11-28, are in §7:** filters, more than one move,
+an industry as subject, and same-year links.
 
 The News Flow Chart is an editor tool for writing StalkleHeads news as connected
 chains. Take a market headline that leads to an industry headline, which in turn
@@ -608,3 +610,224 @@ numbered steps, one action per step.
 | Editing | Every field of a news item can be edited inside the tool. |
 | Deleting an item with arrows | Ask first, naming the linked items. If confirmed, delete it and remove its arrows. Deleting an arrow never touches any other arrow. |
 | What Delete does to a box (after section AB) | Takes it out of its tree: its arrows are cut, it stays in its book, and nothing is joined around it. Asks first when it has arrows. Deleting the item from its book is the box's right-click **Delete resource**, which always asks (D231). |
+
+---
+
+## 7. Updates: filters, more than one move, an industry as subject, same-year links (Phases 5-8)
+
+**Status: agreed with the owner on 2026-11-28** (every recommended answer in
+§7.5). Four requests from the owner, built as four phases, smallest first.
+Phases 6, 7 and 8 change what the game reads, so each has regression tests and
+a decision of its own. None of them moves the golden history hash, which covers
+the base game only.
+
+**How a StalkleHeads year draws its news.** §7.4 depends on this order, and it
+does not change:
+
+1. **Market news**, at the start of the year, by the economy, before any price
+   is set, because it moves prices (`MarketNewsRules`, D209).
+2. The prices are set.
+3. **Industry headlines**, one per industry (`NewsSelector._select_reports`).
+4. **Company news**, one per company (`_select_company_news`).
+5. **Chatter**, one per trader (`_select_chatter`).
+6. **Whispers**, heard at the end of the year, about the next one
+   (`whispers_for`).
+
+### 7.1 Filters on the chart (Phase 5)
+
+A **Filter** strip above the search box in the left sidebar, with four
+dropdowns and a checkbox:
+
+| Control | Choices |
+|---|---|
+| **Kind** | All kinds, Market news, Industry headline, Company news, Whisper, Chatter |
+| **Subject** | All subjects, then every industry, then every company |
+| **Mood** | Any mood, Bull, Bear |
+| **Move** | Any move, Crash, Down, Flat, Up, Surge |
+| **Include (any)** | Off by default |
+
+- **Subject = an industry**, for example Consumer Goods (`consumer`): market news
+  whose Target Industry is `consumer`, every `ind_consumer_…` headline, and
+  industry whispers about `consumer`. After Phase 7, also company news and
+  company whispers written for "any Consumer Goods company".
+- **Subject = a company**, for example BoobTube: market news whose Target Company
+  is `boobtube`, every `cnews_boobtube_…` item, and whispers about `boobtube`.
+- **Include (any)** adds the items that *could* be about the chosen subject, mood
+  or move but do not name it: `cnews_any_crash_1` under BoobTube, an
+  any-industry headline under Consumer Goods, a mood of Any under Bear. After
+  Phase 7, "any Tech company" items under BoobTube are of this kind too.
+- **Mood and Move** match only the kinds that have that field. Company news has no
+  mood, so a Mood filter hides it. Whispers and chatter have neither. Chatter
+  has no subject either, so a Subject filter hides it.
+- Every control, and the search text, must match at once.
+- **What a filter narrows:** the news item list, and the chain list (a chain is
+  listed when any item in it matches). The chart is left as it is.
+- **Show all on chart** puts every item that matches on the chart at once, with
+  the arrows between them, and arranges it.
+
+This is the tool only. Game rules and saved data do not change.
+
+### 7.2 More than one move per item (Phase 6)
+
+**Move becomes a row of checkboxes**: Crash, Down, Flat, Up, Surge. An item
+fits a year when that year's move is any of the ticked ones. **No box ticked
+means any move**, as `ANY` does today. Ticking all five is stored as none.
+
+A whisper's **outcome** gets the same treatment: Much worse, Worse, As expected,
+Better, Much better. A company or industry whisper must tick at least one, as it
+must name an outcome today. A squeeze or crash whisper has no outcome.
+
+- **Saved data:** `move` becomes `moves` on market news, industry headlines and
+  company news, and `outcome` becomes `outcomes` on whispers. Each is a whole
+  number in which each move has a bit of its own (`@export_flags`), so the
+  Inspector shows checkboxes too. All eight books are converted once, in a
+  commit of their own, keeping the `uid` lines (§1.1). Every item keeps its
+  exact meaning: `move = Crash` becomes `moves = Crash`.
+- **Game rules:** the selector and `MarketNewsRules` ask "is this year's move one
+  of the item's moves" instead of "is it the item's move". With the converted
+  books, every StalkleHeads match draws exactly the news it drew before. That
+  is checked by comparing a seeded match's news before and after.
+- **Ids:** the moves ticked, joined in order from Crash to Surge:
+  `mkt_bear_crash_down_1`, `whisp_company_much_worse_worse_1`. None ticked is
+  still `any`. Existing ids are not renamed (§3.3).
+
+### 7.3 An industry as the subject (Phase 7)
+
+A company whisper, or company news, can be written for **any company of one
+industry**. For example, a whisper for "any Energy company" can be heard about
+PG&Enron or Springfield, but never about BoobTube.
+
+- **Saved data:** a new field, `subject_industry` on whispers and `industry_id`
+  on company news. Empty by default, so no book needs converting. At most one of
+  the company and the industry may be set.
+- **Which line is chosen:** a line written for the company itself first; then
+  one written for its industry; then one written for any company. A waiting
+  follow-up still comes before all three (D210).
+- **Which whispers:** company whispers, and squeeze and crash whispers, which are
+  about a company too. An industry whisper is already about an industry.
+- **The tool:** the Company (or Subject) dropdown gains entries such as **Any
+  Energy company**, between (any) and the companies.
+- **Ids:** company news `cnews_in_energy_up_1`. Whisper ids do not name their
+  subject, so they are unchanged (`whisp_company_worse_3`).
+- **Book:** company news for one industry goes into that industry's book
+  (`energy.tres`), beside its headlines.
+
+### 7.4 "Required same year" links (Phase 8)
+
+A second kind of link, beside `requires`. `requires` stays as it is: "shown in an
+earlier year". The new one means "drawn in the same year".
+
+**The owner's example:** drag from `mkt_bull_flat_1`'s right dot to the left dot
+of a BoobTube company news item. In a year whose market news is
+`mkt_bull_flat_1`, BoobTube's company news that year is that item, ahead of
+every other line for BoobTube. Market news is drawn first in the year, so it is
+known by the time company news is drawn.
+
+**Saved data:** a new list, `requires_same_year`, on industry headlines, company
+news and chatter: the kinds that can follow in the same year. Empty by default,
+so no book needs converting.
+
+**Which links are allowed.** Only forward through the year (Q4):
+
+| Leader (required) | Follower may be |
+|---|---|
+| Market news | Industry headline, company news, chatter |
+| Industry headline | Company news, chatter |
+| Company news | Chatter |
+
+Not allowed, and refused by the validator and by the chart:
+
+- **Anything → market news.** It is drawn before prices exist.
+- **Company news → industry headline.** The headline is already drawn.
+- **Two items of the same kind**, such as BoobTube news → Meowly news. Possible
+  later, but it would change the order companies are drawn in.
+- **A whisper in either role.** What a whisper says comes from its source's
+  roll, not from a link; and nothing is drawn after the whispers in a year.
+
+**Game rules (D210, extended):**
+
+- An item with `requires_same_year` may be drawn only in a year in which **every**
+  item on that list was drawn. Its `requires`, if it has any, must hold as well.
+- In such a year it comes **first** for its slot: ahead of an earlier-year
+  follow-up, and ahead of lines for that exact company. If two such items fit the
+  same slot, the bag chooses between them (D200).
+- **Every time** its leaders are drawn, not only the first (Q5).
+- Its own conditions must still fit. A same-year follower whose move does not fit
+  that year is **skipped that year**, never forced (Q6). With every move left
+  unticked, it always fits.
+- A same-year follower is drawn **at most once a year**. This matters only for
+  chatter, where several traders could share a line.
+- **An "(any)" follower goes to its leader's target** (Q7). An any-company news
+  item that follows `mkt_bear_crash_1`, whose Target Company is BoobTube, is
+  BoobTube's news. An any-industry headline goes to its market news leader's
+  Target Industry. A follower for "any Tech company" (Phase 7) goes to its
+  leader's Target Company, which must be a Tech company. If the leader names no
+  target of the right kind, the follower must name its own company or industry.
+  The validator refuses it otherwise, and refuses leaders whose targets differ.
+
+**Draw order:** unchanged. **Market news:** unchanged, since it can never be a
+same-year follower, so the economy draws exactly as before. **Golden hash:**
+unchanged. **Wire and saves:** unchanged; news is worked out on every peer from
+the history (D200).
+
+**Validation**, added to `ContentLibrary`:
+
+- every id on `requires_same_year` is a news item, and not the item itself;
+- the leader's kind may lead the follower's kind (the table above);
+- an "(any)" follower has one target, as above;
+- **no loop through either kind of link, or a mix of both.** If
+  `cnews_boobtube_up_2` requires `mkt_bull_flat_1` in the same year, and
+  `mkt_bull_flat_1` requires `cnews_boobtube_up_2` in an earlier year, neither
+  can ever be shown. `NewsContent.requires_loops` follows both lists.
+
+**On the chart:**
+
+- Each box gets its dots back on the **left and right**, beside the top and
+  bottom ones. Dragging from A's right dot to B's left dot adds A to B's
+  `requires_same_year`. A side dot joins only to a side dot.
+- A same-year arrow is drawn in a **different color**, from the right of the
+  leader to the left of the follower, with a head. Clicking it and pressing
+  Delete removes it, as for an earlier-year arrow.
+- **Arrange** puts a same-year follower in the **same row** as its leader, to its
+  right. So each row down the chart is a later year, and boxes joined side by
+  side are the same year.
+- The details panel and the Inspector get a **Required same year** list with
+  **Add** and **Remove**, beside **Requires**. The picker leaves out items that
+  would be refused.
+- **Remove from tree** and **Delete resource** cut both kinds of arrow. Undo
+  covers the new list like any other field.
+- A chain is joined by either kind of link.
+
+### 7.5 The owner's answers (2026-11-28)
+
+| Question | Answer |
+|---|---|
+| Q1. What does a filter narrow? | The chain list and the news item list. **Show all on chart** puts every match on the chart. |
+| Q2. Do "(any)" items match? | Not by default. **Include (any)** adds them. |
+| Q3. Do whispers match a company or industry filter? | Yes. |
+| Q4. Which same-year links? | Forward only: market → industry → company → chatter. |
+| Q5. Every time, or the first time only? | Every time its leaders are drawn. |
+| Q6. Its own conditions do not fit? | Skipped that year, never forced. |
+| Q7. Where does an "(any)" follower go? | To its leader's target. With no target, it must name its own. |
+| Q8. Ids with more than one move | The moves joined in order: `mkt_bear_crash_down_1`. |
+| Q9. Several outcomes for a whisper? | Yes, the same change. |
+| Q10. Which line first? | The company's own, then its industry's, then any. |
+| Q11. Ids for "any Energy company" news | `cnews_in_energy_up_1`. |
+
+### 7.6 Phases
+
+Each phase ends with the suite passing, the golden hash unmoved, its documents
+updated (CLAUDE.md's per-phase gate), a lettered section in
+[manual-testing.md](manual-testing.md), and a merge to `main`.
+
+- **Phase 5 — Filters.** `core/news_filter.gd`, pure, tested headless; the
+  Filter strip and **Show all on chart** in `news_chart.tscn`.
+- **Phase 6 — More than one move or outcome.** `NewsBands` gains the bits and
+  the "fits" test; the conversion of the eight books; the selector,
+  `MarketNewsRules`, the validator, the ids, the box text, the details panel's
+  checkboxes and the Inspector.
+- **Phase 7 — An industry as subject.** The two new fields; the selector's middle
+  preference; the validator; the router; the ids; the dropdowns; the filter.
+- **Phase 8 — Same-year links.** The new list; the selector's same-year draw;
+  the validator, loops included; the side dots, arrows, Arrange, details panel,
+  Inspector, delete and undo.
