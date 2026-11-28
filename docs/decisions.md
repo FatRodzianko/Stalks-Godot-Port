@@ -8935,3 +8935,32 @@ Steam Partner support before release; whether the twelve topics are right.
 **Rules out:** any language model, local or cloud; Markov or other statistical
 text; fragment grammars; echoing the player's text in a reply; sending a message to
 a trader over the network.
+
+### D241 - The News Flow tab's filters narrow the lists, not the chart (Phase 5)
+**2026-11-28 · Accepted** (the owner's answers in news-flow-chart.md §7.5, Q1-Q3)
+
+The News Flow tab has a **Filter** strip above its chain list: Kind, Subject (an
+industry or a company), Mood, Move and **Include (any)**
+([news-flow-chart.md](news-flow-chart.md) §7.1). `core/news_filter.gd` decides
+what matches, as pure logic.
+
+- **It narrows the chain list and the news item list, never the chart.** A chain
+  is listed when any item in it matches. Hiding boxes on the chart would hide one
+  end of an arrow and make a chain look broken. **Show all on chart** puts every
+  listed item on the chart, with the arrows between them, for when the matches
+  themselves are what is wanted.
+- **A subject is what an item is written about:** an industry's market news (its
+  Target Industry), its headlines and its industry whispers; a company's market
+  news (its Target Company), its company news and its company, squeeze and crash
+  whispers.
+- **Include (any)** lets in an item that leaves the field empty or at ANY, so
+  could be about the subject, mood or move without naming it. Market news with
+  no target is not let in: it hits nothing, so it is about nothing.
+- **A field an item does not have never matches.** Company news has no mood, so a
+  Mood filter hides it, rather than counting it as any mood.
+- The search box applies on top, as before.
+
+**Not changed:** the game, the books, the golden hash.
+
+**Rules out:** hiding boxes on the chart; saving the filter to a file. It lasts
+until the editor is closed, because it is a way of looking, not data.

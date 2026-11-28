@@ -95,6 +95,9 @@ var _problems: Array[String] = []
 var _name_problems: Array[String] = []
 var _message: String = ""
 var _history: NewsEditHistory = NewsEditHistory.new()
+## What the Filter strip asks for (§7.1). Narrows the chain list and the news
+## item list; the chart is left alone until **Show all on chart**.
+var _filter: NewsFilter = NewsFilter.new()
 
 @onready var _new_item_button: MenuButton = %NewItemButton
 @onready var _arrange_button: Button = %ArrangeButton
@@ -111,6 +114,12 @@ var _history: NewsEditHistory = NewsEditHistory.new()
 @onready var _problems_label: Label = %ProblemsLabel
 @onready var _delete_confirm: NewsDeleteConfirm = %DeleteConfirm
 @onready var _box_menu: PopupMenu = %BoxMenu
+@onready var _kind_filter: OptionButton = %KindFilter
+@onready var _subject_filter: OptionButton = %SubjectFilter
+@onready var _mood_filter: OptionButton = %MoodFilter
+@onready var _move_filter: OptionButton = %MoveFilter
+@onready var _include_any_check: CheckBox = %IncludeAnyCheck
+@onready var _show_all_button: Button = %ShowAllButton
 
 
 func _ready() -> void:
@@ -147,6 +156,14 @@ func _ready() -> void:
 	_details_panel.requirement_removed.connect(_on_details_panel_requirement_removed)
 	_details_panel.create_pressed.connect(create_draft)
 	_details_panel.cancel_pressed.connect(cancel_draft)
+	_fill_fixed_filters()
+	_fill_subject_filter()
+	_kind_filter.item_selected.connect(_on_kind_filter_item_selected)
+	_subject_filter.item_selected.connect(_on_subject_filter_item_selected)
+	_mood_filter.item_selected.connect(_on_mood_filter_item_selected)
+	_move_filter.item_selected.connect(_on_move_filter_item_selected)
+	_include_any_check.toggled.connect(_on_include_any_check_toggled)
+	_show_all_button.pressed.connect(show_all_matches)
 	_show_problems()
 	_show_status()
 
@@ -182,6 +199,7 @@ func show_content(
 	_names_changed = false
 	_problems = problems
 	_choice_library = choice_library
+	_fill_subject_filter()
 	_draft = null
 	_selected_id = &""
 	_message = ""
@@ -254,6 +272,30 @@ func arrange() -> void:
 func search(text: String) -> void:
 	_search_box.text = text
 	_fill_news_item_list()
+
+
+## Narrows the chain list and the news item list to what `filter` asks for
+## (§7.1), and sets the Filter strip to show it. What the strip's controls do;
+## the tests call it directly.
+func set_filter(filter: NewsFilter) -> void:
+	_filter = filter
+	_select_option_by_metadata(_kind_filter, filter.kind)
+	_select_option_by_metadata(_subject_filter, _subject_key(filter.subject, filter.subject_is_industry))
+	_select_option_by_metadata(_mood_filter, filter.mood)
+	_select_option_by_metadata(_move_filter, filter.move)
+	_include_any_check.set_pressed_no_signal(filter.include_any)
+	_refresh_lists()
+
+
+## Puts every item the news item list shows (the filter and the search both
+## applied) on the chart, with the arrows between them, and arranges them.
+## What **Show all on chart** does.
+func show_all_matches() -> void:
+	var ids: Array[StringName] = _listed_item_ids()
+	_show_ids(ids, true)
+	if not _selected_id.is_empty():
+		_select_box(_selected_id)
+	_set_message("Showing %d news items." % ids.size())
 
 
 # ----------------------------------------------------------------- editing
@@ -760,10 +802,109 @@ func _id_of_box(node_name: StringName) -> StringName:
 	return box.item_id
 
 
+## Fills both lists. `_chains` holds only the chains the filter lets through,
+## in the chain list's order, so an index means the same in both.
 func _refresh_lists() -> void:
-	_chains = _graph.chains()
+	_chains = []
+	for chain: Array in _graph.chains():
+		var members: Array[StringName] = []
+		members.assign(chain)
+		if _filter.matches_any(_graph, members):
+			_chains.append(chain)
 	_fill_chain_list()
 	_fill_news_item_list()
+
+
+## The ids the news item list shows: the filter and the search text both
+## applied, in id order.
+func _listed_item_ids() -> Array[StringName]:
+	var wanted: String = _search_box.text.strip_edges().to_lower()
+	var found: Array[StringName] = []
+	for id: StringName in _filter.matching_ids(_graph, _graph.ids()):
+		if wanted.is_empty() or NewsItemSummary.search_text(_graph.line(id)).contains(wanted):
+			found.append(id)
+	return found
+
+
+## The Kind, Mood and Move dropdowns, which list the same things always. Each
+## entry's metadata is the value it stands for.
+func _fill_fixed_filters() -> void:
+	_kind_filter.clear()
+	_add_option(_kind_filter, "All kinds", NewsFilter.ALL_KINDS)
+	for kind: NewsKind.Value in NewsKind.ALL:
+		_add_option(_kind_filter, NewsKind.display_name(kind), kind)
+	_mood_filter.clear()
+	_add_option(_mood_filter, "Any mood", NewsBands.Mood.ANY)
+	_add_option(_mood_filter, "Bull", NewsBands.Mood.BULL)
+	_add_option(_mood_filter, "Bear", NewsBands.Mood.BEAR)
+	_move_filter.clear()
+	_add_option(_move_filter, "Any move", NewsBands.Move.ANY)
+	for move: NewsBands.Move in NewsBands.Move.values():
+		if move != NewsBands.Move.ANY:
+			_add_option(_move_filter, String(NewsBands.Move.keys()[move]).capitalize(), move)
+
+
+## The Subject dropdown: every industry, then every company, from the files.
+## Each entry's metadata is `_subject_key` of its id. The choice already made
+## is kept if its subject is still there.
+func _fill_subject_filter() -> void:
+	if _subject_filter == null:
+		return
+	_subject_filter.clear()
+	_add_option(_subject_filter, "All subjects", _subject_key(&"", false))
+	for industry: IndustryDefinition in _choice_library.industries:
+		_add_option(_subject_filter, "Industry: %s" % _display(industry.display_name, industry.id), _subject_key(industry.id, true))
+	for company: CompanyProfile in _choice_library.companies:
+		_add_option(_subject_filter, "Company: %s" % _display(company.display_name, company.id), _subject_key(company.id, false))
+	if not _select_option_by_metadata(_subject_filter, _subject_key(_filter.subject, _filter.subject_is_industry)):
+		_filter.subject = &""
+		_subject_filter.select(0)
+
+
+## What a Subject entry stands for, as one string: `industry:energy`,
+## `company:boobtube`, or empty for all subjects.
+static func _subject_key(id: StringName, is_industry: bool) -> String:
+	if id.is_empty():
+		return ""
+	if is_industry:
+		return "industry:%s" % id
+	return "company:%s" % id
+
+
+static func _display(display_name: String, id: StringName) -> String:
+	if display_name.is_empty():
+		return String(id)
+	return "%s (%s)" % [display_name, id]
+
+
+static func _add_option(button: OptionButton, label: String, value: Variant) -> void:
+	button.add_item(label)
+	button.set_item_metadata(button.item_count - 1, value)
+
+
+## Selects the entry whose metadata is `value`. False when there is none.
+static func _select_option_by_metadata(button: OptionButton, value: Variant) -> bool:
+	for index: int in button.item_count:
+		if button.get_item_metadata(index) == value:
+			button.select(index)
+			return true
+	return false
+
+
+## Reads the Filter strip into `_filter` and fills the lists again.
+func _apply_filter_controls() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.kind = _kind_filter.get_selected_metadata()
+	var key: String = _subject_filter.get_selected_metadata()
+	if not key.is_empty():
+		var parts: PackedStringArray = key.split(":", true, 1)
+		filter.subject_is_industry = parts[0] == "industry"
+		filter.subject = StringName(parts[1])
+	filter.mood = _mood_filter.get_selected_metadata()
+	filter.move = _move_filter.get_selected_metadata()
+	filter.include_any = _include_any_check.button_pressed
+	_filter = filter
+	_refresh_lists()
 
 
 func _fill_chain_list() -> void:
@@ -777,10 +918,7 @@ func _fill_chain_list() -> void:
 
 func _fill_news_item_list() -> void:
 	_news_item_list.clear()
-	var wanted: String = _search_box.text.strip_edges().to_lower()
-	for id: StringName in _graph.ids():
-		if not wanted.is_empty() and not NewsItemSummary.search_text(_graph.line(id)).contains(wanted):
-			continue
+	for id: StringName in _listed_item_ids():
 		var index: int = _news_item_list.add_item(String(id))
 		_news_item_list.set_item_metadata(index, id)
 		_news_item_list.set_item_tooltip(index, NewsItemSummary.first_words(_graph.line(id)))
@@ -882,6 +1020,26 @@ func _on_chain_list_item_selected(index: int) -> void:
 
 func _on_search_box_text_changed(_new_text: String) -> void:
 	_fill_news_item_list()
+
+
+func _on_kind_filter_item_selected(_index: int) -> void:
+	_apply_filter_controls()
+
+
+func _on_subject_filter_item_selected(_index: int) -> void:
+	_apply_filter_controls()
+
+
+func _on_mood_filter_item_selected(_index: int) -> void:
+	_apply_filter_controls()
+
+
+func _on_move_filter_item_selected(_index: int) -> void:
+	_apply_filter_controls()
+
+
+func _on_include_any_check_toggled(_on: bool) -> void:
+	_apply_filter_controls()
 
 
 ## A click on the list: on the press, forget any earlier drag; on the

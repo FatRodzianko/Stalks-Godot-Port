@@ -1,0 +1,157 @@
+extends GutTest
+## The News Flow tab's filter (docs/news-flow-chart.md §7.1, Phase 5):
+## `NewsFilter`, pure logic, on news items made here. Which items each kind,
+## subject, mood and move lets through, and what **Include (any)** adds. The
+## tab's use of it is in `test_news_flow_chart_ui.gd`.
+
+
+func _market(id: String, mood: NewsBands.Mood, move: NewsBands.Move, company: StringName = &"", industry: StringName = &"") -> MarketNews:
+	var line: MarketNews = MarketNews.new()
+	line.id = StringName(id)
+	line.mood = mood
+	line.move = move
+	line.target_company = company
+	line.target_industry = industry
+	return line
+
+
+func _headline(id: String, industry: StringName, mood: NewsBands.Mood = NewsBands.Mood.ANY, move: NewsBands.Move = NewsBands.Move.ANY) -> IndustryReport:
+	var line: IndustryReport = IndustryReport.new()
+	line.id = StringName(id)
+	line.industry_id = industry
+	line.mood = mood
+	line.move = move
+	return line
+
+
+func _company_news(id: String, company: StringName, move: NewsBands.Move = NewsBands.Move.ANY) -> CompanyNews:
+	var line: CompanyNews = CompanyNews.new()
+	line.id = StringName(id)
+	line.company_id = company
+	line.move = move
+	return line
+
+
+func _whisper(id: String, about: NewsBands.Subject, subject: StringName) -> Whisper:
+	var line: Whisper = Whisper.new()
+	line.id = StringName(id)
+	line.about = about
+	line.subject = subject
+	return line
+
+
+func _chatter(id: String) -> NpcChatter:
+	var line: NpcChatter = NpcChatter.new()
+	line.id = StringName(id)
+	return line
+
+
+## One of everything the filter tells apart.
+func _lines() -> Array[Resource]:
+	var lines: Array[Resource] = [
+		_market("mkt_bull_up_1", NewsBands.Mood.BULL, NewsBands.Move.UP, &"", &"consumer"),
+		_market("mkt_bear_crash_1", NewsBands.Mood.BEAR, NewsBands.Move.CRASH, &"boobtube"),
+		_market("mkt_any_any_1", NewsBands.Mood.ANY, NewsBands.Move.ANY),
+		_headline("ind_consumer_down_1", &"consumer", NewsBands.Mood.BEAR, NewsBands.Move.DOWN),
+		_headline("ind_any_up_1", &"", NewsBands.Mood.ANY, NewsBands.Move.UP),
+		_headline("ind_tech_up_1", &"tech", NewsBands.Mood.BULL, NewsBands.Move.UP),
+		_company_news("cnews_boobtube_crash_1", &"boobtube", NewsBands.Move.CRASH),
+		_company_news("cnews_any_crash_1", &"", NewsBands.Move.CRASH),
+		_company_news("cnews_pillows_up_1", &"pillows", NewsBands.Move.UP),
+		_whisper("whisp_industry_worse_1", NewsBands.Subject.INDUSTRY, &"consumer"),
+		_whisper("whisp_industry_worse_2", NewsBands.Subject.INDUSTRY, &""),
+		_whisper("whisp_company_worse_1", NewsBands.Subject.COMPANY, &"boobtube"),
+		_whisper("whisp_squeeze_1", NewsBands.Subject.SQUEEZE, &""),
+		_chatter("chat_value_bought_1"),
+	]
+	return lines
+
+
+func _matching(filter: NewsFilter) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for line: Resource in _lines():
+		if filter.matches(line):
+			found.append(String(line.get("id")))
+	found.sort()
+	return found
+
+
+func _sorted(ids: Array[String]) -> PackedStringArray:
+	var sorted: PackedStringArray = PackedStringArray(ids)
+	sorted.sort()
+	return sorted
+
+
+func test_an_empty_filter_lets_everything_through() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	assert_true(filter.is_empty())
+	assert_eq(_matching(filter).size(), _lines().size())
+
+
+func test_a_kind_alone_lets_through_only_that_kind() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.kind = NewsKind.Value.INDUSTRY
+	assert_eq(_matching(filter), _sorted(["ind_any_up_1", "ind_consumer_down_1", "ind_tech_up_1"]))
+	filter.kind = NewsKind.Value.CHATTER
+	assert_eq(_matching(filter), _sorted(["chat_value_bought_1"]))
+
+
+func test_an_industry_is_its_market_news_its_headlines_and_its_whispers() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"consumer"
+	filter.subject_is_industry = true
+	assert_eq(_matching(filter), _sorted(["ind_consumer_down_1", "mkt_bull_up_1", "whisp_industry_worse_1"]))
+
+
+func test_a_company_is_its_market_news_its_company_news_and_its_whispers() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"boobtube"
+	assert_eq(_matching(filter), _sorted(["cnews_boobtube_crash_1", "mkt_bear_crash_1", "whisp_company_worse_1"]))
+
+
+func test_include_any_adds_what_could_be_about_the_subject() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"boobtube"
+	filter.include_any = true
+	assert_eq(_matching(filter), _sorted([
+		"cnews_any_crash_1", "cnews_boobtube_crash_1", "mkt_bear_crash_1", "whisp_company_worse_1", "whisp_squeeze_1",
+	]), "market news with no target hits nothing, so it is not let in")
+	filter.subject = &"consumer"
+	filter.subject_is_industry = true
+	assert_eq(_matching(filter), _sorted([
+		"ind_any_up_1", "ind_consumer_down_1", "mkt_bull_up_1", "whisp_industry_worse_1", "whisp_industry_worse_2",
+	]))
+
+
+func test_a_mood_lets_through_only_the_kinds_that_have_one() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.mood = NewsBands.Mood.BEAR
+	assert_eq(_matching(filter), _sorted(["ind_consumer_down_1", "mkt_bear_crash_1"]))
+	filter.include_any = true
+	assert_eq(_matching(filter), _sorted(["ind_any_up_1", "ind_consumer_down_1", "mkt_any_any_1", "mkt_bear_crash_1"]))
+
+
+func test_a_move_takes_in_company_news_but_not_whispers_or_chatter() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.move = NewsBands.Move.CRASH
+	assert_eq(_matching(filter), _sorted(["cnews_any_crash_1", "cnews_boobtube_crash_1", "mkt_bear_crash_1"]))
+
+
+func test_every_part_must_match_at_once() -> void:
+	var filter: NewsFilter = NewsFilter.new()
+	filter.kind = NewsKind.Value.COMPANY
+	filter.move = NewsBands.Move.CRASH
+	filter.subject = &"boobtube"
+	assert_eq(_matching(filter), _sorted(["cnews_boobtube_crash_1"]))
+	filter.mood = NewsBands.Mood.BULL
+	assert_eq(_matching(filter).size(), 0, "company news has no mood")
+
+
+func test_a_chain_matches_when_any_member_does() -> void:
+	var lines: Array[Resource] = _lines()
+	var graph: NewsGraph = NewsGraph.from_lines(lines)
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"pillows"
+	assert_true(filter.matches_any(graph, [&"mkt_bull_up_1", &"cnews_pillows_up_1"] as Array[StringName]))
+	assert_false(filter.matches_any(graph, [&"mkt_bull_up_1", &"ind_tech_up_1"] as Array[StringName]))
+	assert_eq(filter.matching_ids(graph, graph.ids()), [&"cnews_pillows_up_1"] as Array[StringName])

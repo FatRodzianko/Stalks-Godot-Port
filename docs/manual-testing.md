@@ -3421,6 +3421,74 @@ checkout before exporting: the file `src/ui/widgets/whisper_row.gd` contains
 19. If a squeeze whisper is heard in a later year, rest the mouse on it and check the tooltip reads "{company} will be squeezed".
 20. Note any wording you want changed, the squeeze and crash lines especially.
 
+### AF - The News Flow tab: filters (news-flow-chart.md §7.1, decisions.md D241) — **not yet run**
+
+One machine, the **editor**. Needs a checkout whose
+`addons/news_flow_chart/core/news_filter.gd` exists. Nothing here changes a
+book, so there is nothing to put back.
+
+The **Filter** strip is at the top of the left-hand side of the tab: a **Kind**
+dropdown, a **Subject** dropdown, **Mood** and **Move** dropdowns side by side,
+an **Include (any)** checkbox and a **Show all on chart** button.
+
+**An industry**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top.
+3. Check the **Filter** strip is above **Chains**, reading **All kinds**, **All subjects**, **Any mood** and **Any move**, with **Include (any)** not ticked.
+4. Click the **Subject** dropdown.
+5. Click **Industry: Consumer Goods (consumer)**.
+6. Check the **News items** list holds `mkt_bull_flat_2`, `mkt_bull_up_1`, ids starting `ind_consumer_`, and one id starting `whisp_industry_`, and nothing else.
+7. Check the chart did not change.
+8. Click **Show all on chart**.
+9. Check the chart now holds one box for each item in the **News items** list, and the status line reads **Showing** and that number.
+
+**Include (any)**
+
+10. Tick **Include (any)**.
+11. Check the **News items** list grew: it now also holds the industry headlines and industry whispers written for any industry.
+
+**A company**
+
+12. Untick **Include (any)**.
+13. Click the **Subject** dropdown.
+14. Click **Company: strYker!!! (stryker)**.
+15. Check every id in the **News items** list starts `cnews_stryker_`. (No shipped market news or whisper names Stryker yet.)
+
+**Kind, mood and move**
+
+16. Click the **Subject** dropdown.
+17. Click **All subjects**.
+18. Click the **Kind** dropdown.
+19. Click **Market news**.
+20. Check every id in the **News items** list starts `mkt_`.
+21. Click the **Mood** dropdown.
+22. Click **Bear**.
+23. Check every id in the list starts `mkt_bear_`.
+24. Click the **Move** dropdown.
+25. Click **Crash**.
+26. Check every id in the list starts `mkt_bear_crash_`.
+27. Click the **Kind** dropdown.
+28. Click **Company news**.
+29. Check the **News items** list is empty: company news has no mood.
+30. Click the **Mood** dropdown.
+31. Click **Any mood**.
+32. Check every id in the list starts `cnews_`, and that clicking one shows **Move** set to **Crash** on the right.
+
+**With the search box**
+
+33. Click in the **News items** search box and type `stryker`.
+34. Check exactly two ids are listed, both starting `cnews_stryker_`: Stryker's two Crash items.
+35. Clear the search box.
+36. Click the **Kind** dropdown.
+37. Click **All kinds**.
+38. Click the **Move** dropdown.
+39. Click **Any move**.
+40. Check the **News items** list holds every item again.
+
+**Report:** any step that did not match, and whether any dropdown's words are cut
+off at the sidebar's width.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

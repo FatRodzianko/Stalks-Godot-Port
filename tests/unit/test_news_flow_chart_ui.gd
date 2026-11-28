@@ -1268,3 +1268,87 @@ func test_in_the_editor_each_edit_is_handed_to_its_history() -> void:
 
 func _record_into(action: String, before: Dictionary, after: Dictionary, merge_key: String, into: Array[Array]) -> void:
 	into.append([action, before, after, merge_key])
+
+
+# ------------------------------------------------------------ filters (Phase 5)
+
+
+## The example's chains, plus an energy headline in a chain of its own and a
+## lone pillows company news, for the filter.
+func _filter_example() -> Array[Resource]:
+	var lines: Array[Resource] = _example()
+	var energy: IndustryReport = _item("ind_energy_down_1")
+	energy.industry_id = &"energy"
+	lines.append(energy)
+	lines.append(_item("ind_energy_follow_1", [&"ind_energy_down_1"]))
+	var pillows: CompanyNews = CompanyNews.new()
+	pillows.id = &"cnews_pillows_up_1"
+	pillows.company_id = &"pillows"
+	lines.append(pillows)
+	return lines
+
+
+func test_a_filter_narrows_the_news_item_list_and_the_chain_list() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _filter_example())
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"energy"
+	filter.subject_is_industry = true
+	chart.set_filter(filter)
+	assert_eq(chart.news_item_labels(), PackedStringArray(["ind_energy_down_1"]))
+	assert_eq(chart.chain_labels(), PackedStringArray(["ind_energy_down_1"]), "a chain with a match in it")
+	filter = NewsFilter.new()
+	filter.kind = NewsKind.Value.COMPANY
+	chart.set_filter(filter)
+	assert_eq(chart.news_item_labels(), PackedStringArray(["cnews_pillows_up_1"]))
+	assert_eq(chart.chain_labels(), PackedStringArray([]), "it is in no chain")
+
+
+func test_a_filter_leaves_the_chart_alone_and_choosing_a_listed_chain_still_works() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _filter_example())
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"energy"
+	filter.subject_is_industry = true
+	chart.set_filter(filter)
+	assert_eq(_box_ids(chart), PackedStringArray(["a", "b", "c", "d", "e"]), "the chart is as it was")
+	chart.choose_chain(0)
+	assert_eq(_box_ids(chart), PackedStringArray(["ind_energy_down_1", "ind_energy_follow_1"]))
+
+
+func test_show_all_on_chart_shows_every_match_and_the_arrows_between_them() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _filter_example())
+	chart.search("words of")
+	var filter: NewsFilter = NewsFilter.new()
+	filter.kind = NewsKind.Value.INDUSTRY
+	chart.set_filter(filter)
+	var button: Button = chart.get_node("%ShowAllButton")
+	button.pressed.emit()
+	assert_eq(_box_ids(chart), PackedStringArray(["a", "b", "c", "d", "e", "f", "g", "h", "ind_energy_down_1", "ind_energy_follow_1"]),
+		"the search applies too: the company news has no words")
+	assert_true(chart.arrows().has(PackedStringArray(["f", "g"])))
+	assert_true(chart.arrows().has(PackedStringArray(["ind_energy_down_1", "ind_energy_follow_1"])))
+
+
+func test_the_filter_strip_lists_the_subjects_and_its_controls_filter() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _filter_example())
+	var subject: OptionButton = chart.get_node("%SubjectFilter")
+	var library: ContentLibrary = NewsFieldChoices.library_from_files()
+	assert_eq(subject.item_count, 1 + library.industries.size() + library.companies.size())
+	var pillows_index: int = -1
+	for index: int in subject.item_count:
+		if subject.get_item_metadata(index) == "company:pillows":
+			pillows_index = index
+	assert_gt(pillows_index, 0)
+	subject.select(pillows_index)
+	subject.item_selected.emit(pillows_index)
+	assert_eq(chart.news_item_labels(), PackedStringArray(["cnews_pillows_up_1"]))
+	var include_any: CheckBox = chart.get_node("%IncludeAnyCheck")
+	include_any.button_pressed = true
+	assert_eq(chart.news_item_labels(), PackedStringArray(["cnews_pillows_up_1"]), "nothing else could be about pillows")
+	var kind: OptionButton = chart.get_node("%KindFilter")
+	kind.select(1)
+	kind.item_selected.emit(1)
+	assert_eq(chart.news_item_labels(), PackedStringArray([]), "market news only, and none aims at pillows")

@@ -1369,6 +1369,8 @@ plugin.gd (EditorPlugin, main screen "News Flow")
    |  Ctrl+S / Save All -> NewsChart.save; asks before closing with unsaved news
    `- ui/news_chart.tscn  NewsChart: reload_from_project on every opening
         |- toolbar: + New news item, Arrange, Rename chain, Save, status line
+        |- Filter strip (NewsFilter, D241) -> narrows both lists;
+        |     Show all on chart puts every listed item on the chart
         |- chain list, news item list + search   (NewsGraph, NewsChainNames)
         |- NewsChartCanvas (a GraphEdit): one NewsItemBox per item shown,
         |     an arrow per requires; arrow_drawn -> link, a selected arrow

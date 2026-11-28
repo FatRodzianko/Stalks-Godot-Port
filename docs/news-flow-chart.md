@@ -318,6 +318,7 @@ addons/news_flow_chart/
     news_problems.gd          the Problems strip: runs the check, filters to news (Phase 2)
     news_layout.gd            Arrange, top to bottom as a tree; where a new box goes (D226, D227)
     news_edit_history.gd      undo and redo outside the editor, in the tests (Phase 4, D230)
+    news_filter.gd            what the Filter strip lets through (Phase 5, D241)
   check/
     write_news_problems.gd    the validator, run headless in a process of its own (Phase 2)
   ui/                         Control scenes, testable in GUT's scene tree
@@ -820,8 +821,11 @@ Each phase ends with the suite passing, the golden hash unmoved, its documents
 updated (CLAUDE.md's per-phase gate), a lettered section in
 [manual-testing.md](manual-testing.md), and a merge to `main`.
 
-- **Phase 5 — Filters.** `core/news_filter.gd`, pure, tested headless; the
-  Filter strip and **Show all on chart** in `news_chart.tscn`.
+- **Phase 5 — Filters — done 2026-11-28 (D241).** `core/news_filter.gd`, pure,
+  tested headless (`test_news_filter.gd`, 9 tests); the Filter strip and **Show
+  all on chart** in `news_chart.tscn` (4 more scene-tree tests, 75). Delivered as
+  planned. The filter lasts until the editor is closed and is never saved. Hand
+  check: [manual-testing.md](manual-testing.md) section AF.
 - **Phase 6 — More than one move or outcome.** `NewsBands` gains the bits and
   the "fits" test; the conversion of the eight books; the selector,
   `MarketNewsRules`, the validator, the ids, the box text, the details panel's
