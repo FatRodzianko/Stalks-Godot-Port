@@ -10,6 +10,11 @@ extends RefCounted
 ## in it that require nothing, where it starts. An id in a `requires` list that
 ## is not an item makes no arrow; the validator reports it.
 ##
+## **A same-year arrow from A to B means "B requires A in the same year"**
+## (`requires_same_year`, decisions.md D244): B is drawn in a year A was drawn.
+## A chain is joined by either kind, and both count for its roots and for
+## loops.
+##
 ## Everything comes back sorted by id, so the chart is the same on every
 ## machine and every run.
 
@@ -17,6 +22,8 @@ extends RefCounted
 var _lines: Dictionary[StringName, Resource] = {}
 var _requires: Dictionary[StringName, Array] = {}
 var _followers: Dictionary[StringName, Array] = {}
+var _same_year: Dictionary[StringName, Array] = {}
+var _same_year_followers: Dictionary[StringName, Array] = {}
 
 
 ## The graph of every news item in `content`, the traders' own chatter
@@ -34,17 +41,25 @@ static func from_lines(lines: Array[Resource]) -> NewsGraph:
 		graph._lines[id] = line
 		graph._requires[id] = []
 		graph._followers[id] = []
+		graph._same_year[id] = []
+		graph._same_year_followers[id] = []
 	for id: StringName in graph.ids():
 		var required: Array[StringName] = graph._lines[id].get("requires")
-		for other: StringName in required:
-			if other == id or not graph._lines.has(other) or graph._requires[id].has(other):
-				continue
-			graph._requires[id].append(other)
-			graph._followers[other].append(id)
+		graph._join(id, required, graph._requires, graph._followers)
+		graph._join(id, SameYearRules.leaders_of(graph._lines[id]), graph._same_year, graph._same_year_followers)
 	for id: StringName in graph.ids():
-		graph._requires[id].sort_custom(_by_text)
-		graph._followers[id].sort_custom(_by_text)
+		for lists: Dictionary in [graph._requires, graph._followers, graph._same_year, graph._same_year_followers]:
+			lists[id].sort_custom(_by_text)
 	return graph
+
+
+## Adds an arrow into `id` from each of `others` that is an item.
+func _join(id: StringName, others: Array[StringName], into: Dictionary, out_of: Dictionary) -> void:
+	for other: StringName in others:
+		if other == id or not _lines.has(other) or into[id].has(other):
+			continue
+		into[id].append(other)
+		out_of[other].append(id)
 
 
 ## Every item's id.
@@ -78,9 +93,35 @@ func followers_of(id: StringName) -> Array[StringName]:
 	return found
 
 
-## How many arrows touch `id`, in and out. Deleting an item with any asks first.
+## The items `id` requires in the same year: where its same-year arrows come
+## from.
+func same_year_of(id: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	found.assign(_same_year.get(id, []))
+	return found
+
+
+## The items that require `id` in the same year.
+func same_year_followers_of(id: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	found.assign(_same_year_followers.get(id, []))
+	return found
+
+
+## Every item an arrow of either kind joins to `id`, sorted, each once.
+func linked_to(id: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for other: StringName in requires_of(id) + followers_of(id) + same_year_of(id) + same_year_followers_of(id):
+		if not found.has(other):
+			found.append(other)
+	found.sort_custom(_by_text)
+	return found
+
+
+## How many arrows of either kind touch `id`, in and out. Deleting an item
+## with any asks first.
 func arrow_count(id: StringName) -> int:
-	return requires_of(id).size() + followers_of(id).size()
+	return requires_of(id).size() + followers_of(id).size() + same_year_of(id).size() + same_year_followers_of(id).size()
 
 
 ## Every chain: each a sorted list of ids, at least two items long. Listed in
@@ -118,7 +159,7 @@ func chain_of(id: StringName) -> Array[StringName]:
 	while not waiting.is_empty():
 		var current: StringName = waiting.pop_back()
 		chain.append(current)
-		for next: StringName in requires_of(current) + followers_of(current):
+		for next: StringName in linked_to(current):
 			if not seen.has(next):
 				seen[next] = true
 				waiting.append(next)
@@ -126,11 +167,12 @@ func chain_of(id: StringName) -> Array[StringName]:
 	return chain
 
 
-## The items in `chain` that require nothing: where it starts.
+## The items in `chain` that require nothing, in an earlier year or the same
+## one: where it starts.
 func roots(chain: Array[StringName]) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for id: StringName in chain:
-		if requires_of(id).is_empty():
+		if requires_of(id).is_empty() and same_year_of(id).is_empty():
 			found.append(id)
 	return found
 
@@ -147,9 +189,9 @@ func chain_key(chain: Array[StringName]) -> StringName:
 	return chain[0]
 
 
-## True if an arrow from `from_id` to `to_id` (so `to_id` requires `from_id`)
-## would close a loop: `from_id` already waits, directly or further back, for
-## `to_id`, or they are the same item.
+## True if an arrow of either kind from `from_id` to `to_id` (so `to_id`
+## requires `from_id`) would close a loop: `from_id` already waits, directly or
+## further back, through either kind, for `to_id`, or they are the same item.
 func would_loop(from_id: StringName, to_id: StringName) -> bool:
 	if from_id == to_id:
 		return true
@@ -163,6 +205,7 @@ func would_loop(from_id: StringName, to_id: StringName) -> bool:
 			continue
 		seen[current] = true
 		waiting.append_array(requires_of(current))
+		waiting.append_array(same_year_of(current))
 	return false
 
 

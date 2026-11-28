@@ -322,6 +322,8 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Market news** — StalkleHeads' one news item a year about the market: a headline, optional words, and an optional effect - coins added to one company, or the same coins to every living company in one industry. Chosen by **last year's** mood and index move. In the top strip and THIS YEAR'S NEWS. Replaces the base game's special events in this mode (decisions.md D209). Code: `MarketNews`.
 
+**Same-year follower** — a news line with a `requires_same_year` list: it is drawn only in a year in which every line on the list (its **leaders**) was drawn, and in such a year it comes first for its slot. Only an earlier kind in the year may lead: market news, then headlines, then company news, then chatter. On the News Flow Chart a same-year arrow runs sideways, from the leader's right dot to the follower's left dot (decisions.md D244).
+
 **Follow-up** — a news line with a `requires` list: it is never shown until every line it names has been shown in an earlier year, and the first year it may be, it comes first (decisions.md D210).
 
 **Industry headline** — one line about an industry's year, chosen by how far it moved, under FROM THE HEADLINES on the Industries tab. Code: `IndustryReport` (its name before D212).

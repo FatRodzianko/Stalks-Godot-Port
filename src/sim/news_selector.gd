@@ -17,6 +17,13 @@ extends RefCounted
 ## the general ones; then draw one. **If nothing matches, the slot stays empty**: no generic line
 ## stands in.
 ##
+## **Same-year followers come before all of that (D244).** A line whose
+## `requires_same_year` were all drawn this year - the year's market news
+## first, then each line as it is drawn - comes first for its slot, if its own
+## conditions fit; every year they are, at most once a year. Otherwise it is
+## not drawn at all. An "(any)" follower is drawn for its leader's target
+## (`SameYearRules`).
+##
 ## **The bag, kept in the history (decisions.md D200).** Lines are drawn
 ## without replacement the way `EventPool` draws events: among the matching
 ## lines, only those drawn the fewest times so far in this match are eligible,
@@ -146,6 +153,9 @@ static func select(
 	if content == null:
 		return news
 	var pick: Pick = Pick.new(counts, shown, rng_for(result))
+	pick.know_lines(content)
+	if result.market_news != null:
+		pick.this_year[result.market_news.id] = true
 	_select_reports(state, content, result, pick, news)
 	_write_industry_reports(state, result, news)
 	_write_earnings(state, result, news)
@@ -155,12 +165,18 @@ static func select(
 
 
 ## What every draw in a year needs: the bag's counts, what was shown before,
-## and the year's own generator.
+## the year's own generator, and what has been drawn so far this year.
 class Pick:
 	extends RefCounted
 	var counts: Dictionary[StringName, int] = {}
 	var shown: Dictionary[StringName, bool] = {}
 	var rng: RandomNumberGenerator
+	## The ids drawn so far this year, its market news included: what a
+	## same-year follower's leaders are checked against (D244).
+	var this_year: Dictionary[StringName, bool] = {}
+	## Every line by id, for a follower's leaders' targets. Filled only when
+	## some line has `requires_same_year`.
+	var line_by_id: Dictionary[StringName, Resource] = {}
 
 	func _init(
 		bag_counts: Dictionary[StringName, int],
@@ -171,12 +187,60 @@ class Pick:
 		shown = shown_before
 		rng = generator
 
+	## Notes every line by id, if any line follows another in the same year.
+	func know_lines(content: NewsContent) -> void:
+		for line: Resource in content.all_lines():
+			if not SameYearRules.leaders_of(line).is_empty():
+				for each: Resource in content.all_lines():
+					line_by_id[each.get("id")] = each
+				return
+
+	## Whether `line` follows others in the same year (D244). Such a line is
+	## only ever drawn as one, from `choose`'s `leading`.
+	func is_same_year(line: Resource) -> bool:
+		return not SameYearRules.leaders_of(line).is_empty()
+
+	## Whether the same-year follower `line` is drawn for `subject` now: every
+	## line it requires in the same year has been drawn this year, it has not,
+	## and `subject` is its target. Chatter has no target and fits any trader
+	## its own conditions fit.
+	func follows_here(line: Resource, subject: StringName) -> bool:
+		if this_year.has(line.get("id")):
+			return false
+		for leader: StringName in SameYearRules.leaders_of(line):
+			if not this_year.has(leader):
+				return false
+		if line is NpcChatter:
+			return true
+		return SameYearRules.target_of(line, line_by_id) == subject
+
 	## One line from the candidates written for this subject (`own`), for any
 	## company of its industry (`in_industry`, D243) and for any (`general`):
-	## follow-ups not yet shown first, then own, then in_industry, then
-	## general (D210). Each list is in id order, and they are met in that
-	## order, so the draw is the same on every machine.
-	func choose(own: Array[Resource], general: Array[Resource], in_industry: Array[Resource] = []) -> Resource:
+	## same-year followers whose leaders were drawn this year (`leading`,
+	## D244) first, then follow-ups not yet shown, then own, then
+	## in_industry, then general (D210). Each list is in id order, and they
+	## are met in that order, so the draw is the same on every machine. What
+	## is chosen counts as drawn this year.
+	func choose(
+		own: Array[Resource],
+		general: Array[Resource],
+		in_industry: Array[Resource] = [],
+		leading: Array[Resource] = [],
+	) -> Resource:
+		var chosen: Resource = _choose(own, general, in_industry, leading)
+		if chosen != null:
+			this_year[chosen.get("id")] = true
+		return chosen
+
+	func _choose(
+		own: Array[Resource],
+		general: Array[Resource],
+		in_industry: Array[Resource],
+		leading: Array[Resource],
+	) -> Resource:
+		var leading_ready: Array[Resource] = _ready_of(leading)
+		if not leading_ready.is_empty():
+			return NewsSelector._draw(leading_ready, counts, rng)
 		var own_ready: Array[Resource] = _ready_of(own)
 		var industry_ready: Array[Resource] = _ready_of(in_industry)
 		var general_ready: Array[Resource] = _ready_of(general)
@@ -293,14 +357,19 @@ static func _select_reports(
 		var move: NewsBands.Move = move_band(result.industry_performance[industry.id])
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
+		var leading: Array[Resource] = []
 		for line: IndustryReport in content.industry_reports:
 			if not (_mood_fits(line.mood, mood) and NewsBands.fits(line.moves, move)):
+				continue
+			if pick.is_same_year(line):
+				if pick.follows_here(line, industry.id):
+					leading.append(line)
 				continue
 			if line.industry_id == industry.id:
 				own.append(line)
 			elif line.industry_id.is_empty():
 				general.append(line)
-		var chosen: IndustryReport = pick.choose(own, general) as IndustryReport
+		var chosen: IndustryReport = pick.choose(own, general, [], leading) as IndustryReport
 		if chosen != null:
 			news.industry_reports[industry.id] = _fill(chosen.text, {INDUSTRY_TOKEN: industry.definition.display_name})
 			news.drawn.append(chosen.id)
@@ -355,15 +424,20 @@ static func _select_company_news(
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
+		var leading: Array[Resource] = []
 		for line: CompanyNews in content.company_news:
 			if not NewsBands.fits(line.moves, move):
+				continue
+			if pick.is_same_year(line):
+				if pick.follows_here(line, company.id):
+					leading.append(line)
 				continue
 			if line.company_id.is_empty() and not line.industry_id.is_empty():
 				if line.industry_id == company.profile.industry:
 					in_industry.append(line)
 				continue
 			_sort_into(line, line.company_id, company.id, own, general)
-		var chosen: CompanyNews = pick.choose(own, general, in_industry) as CompanyNews
+		var chosen: CompanyNews = pick.choose(own, general, in_industry, leading) as CompanyNews
 		if chosen != null:
 			news.company_news[company.id] = _fill(chosen.text, _company_tokens(state, company.id))
 			news.drawn.append(chosen.id)
@@ -457,14 +531,21 @@ static func _select_chatter(
 		var situation: NpcTraderDefinition.Situation = result.desk.actions.get(trader_id, NpcTraderDefinition.Situation.HELD)
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
+		var leading: Array[Resource] = []
 		for line: NpcChatter in content.chatter:
 			if line.situation != situation:
 				continue
-			if line.npc_id == trader_id:
+			var for_this_trader: bool = line.npc_id == trader_id
+			if not for_this_trader and not (line.npc_id.is_empty() and line.strategy == trader.definition.strategy):
+				continue
+			if pick.is_same_year(line):
+				if pick.follows_here(line, trader_id):
+					leading.append(line)
+			elif for_this_trader:
 				own.append(line)
-			elif line.npc_id.is_empty() and line.strategy == trader.definition.strategy:
+			else:
 				general.append(line)
-		var chosen: NpcChatter = pick.choose(own, general) as NpcChatter
+		var chosen: NpcChatter = pick.choose(own, general, [], leading) as NpcChatter
 		if chosen == null:
 			continue
 		var target: StringName = result.desk.targets.get(trader_id, &"")

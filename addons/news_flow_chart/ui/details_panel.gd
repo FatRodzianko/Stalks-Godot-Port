@@ -25,6 +25,10 @@ signal field_changed(field: StringName, value: Variant)
 signal requirement_added(id: StringName)
 ## The person removed `id` from this item's requires list.
 signal requirement_removed(id: StringName)
+## The person picked `id` to add to this item's Required same year list (D244).
+signal same_year_added(id: StringName)
+## The person removed `id` from this item's Required same year list.
+signal same_year_removed(id: StringName)
 ## The person clicked **Create** on a draft.
 signal create_pressed
 ## The person clicked **Cancel** on a draft.
@@ -33,10 +37,12 @@ signal cancel_pressed
 const EMPTY_TITLE: String = "Details"
 const DRAFT_ID: String = "(given on Create)"
 const ADD_REQUIREMENT: String = "Add a requirement..."
+const ADD_SAME_YEAR: String = "Add one required in the same year..."
 
 ## The fields that are not edited as ordinary fields.
 const ID_FIELD: StringName = &"id"
 const REQUIRES_FIELD: StringName = &"requires"
+const SAME_YEAR_FIELD: StringName = SameYearRules.FIELD
 
 ## The amount's range: far beyond any sensible market news effect.
 const AMOUNT_LIMIT: int = 100000
@@ -61,13 +67,15 @@ func _ready() -> void:
 
 ## Shows every field of `line`. `choices` holds, by field, the
 ## `NewsFieldChoices.Choice` list for each company, industry, subject or trader
-## field; `requires_options` the ids it could be made to require. A draft
-## shows Create and Cancel instead of the requires list.
+## field; `requires_options` the ids it could be made to require, and
+## `same_year_options` those it could be made to require in the same year. A
+## draft shows Create and Cancel instead of the two lists.
 func show_item(
 	line: Resource,
 	choices: Dictionary[StringName, Array],
 	requires_options: Array[StringName],
 	is_draft: bool = false,
+	same_year_options: Array[StringName] = [],
 ) -> void:
 	_remove_fields()
 	_title_label.text = NewsItemSummary.kind_name(line)
@@ -77,13 +85,16 @@ func show_item(
 	var merged_away: Array[StringName] = NewsFieldChoices.merged_away(line)
 	for property: Dictionary in NewsItemSummary.stored_properties(line):
 		var field: StringName = property["name"]
-		if field == REQUIRES_FIELD and is_draft:
+		if (field == REQUIRES_FIELD or field == SAME_YEAR_FIELD) and is_draft:
 			continue
 		# Set through the company dropdown beside it (D243).
 		if merged_away.has(field):
 			continue
 		_add_name_label(field)
-		var control: Control = _control_for(line, property, choices, requires_options, is_draft)
+		var options: Array[StringName] = requires_options
+		if field == SAME_YEAR_FIELD:
+			options = same_year_options
+		var control: Control = _control_for(line, property, choices, options, is_draft)
 		_field_of[control] = field
 		_fields.add_child(control)
 
@@ -130,8 +141,8 @@ func _control_for(
 	var value: Variant = line.get(field)
 	if field == ID_FIELD:
 		return _id_label(value, is_draft)
-	if field == REQUIRES_FIELD:
-		return _requires_box(value, requires_options)
+	if field == REQUIRES_FIELD or field == SAME_YEAR_FIELD:
+		return _requires_box(field, value, requires_options)
 	if property["hint"] == PROPERTY_HINT_FLAGS:
 		return _flags_box(field, value, NewsItemSummary.flag_names(line, field))
 	if property["hint"] == PROPERTY_HINT_ENUM:
@@ -224,12 +235,13 @@ func _line_box(field: StringName, value: Variant) -> LineEdit:
 	return box
 
 
-## The requires list: one row per id with a Remove button, then a dropdown of
-## every id that could be added.
-func _requires_box(value: Variant, requires_options: Array[StringName]) -> VBoxContainer:
+## The requires list, or the Required same year list: one row per id with a
+## Remove button, then a dropdown of every id that could be added.
+func _requires_box(field: StringName, value: Variant, requires_options: Array[StringName]) -> VBoxContainer:
+	var same_year: bool = field == SAME_YEAR_FIELD
 	var box: VBoxContainer = VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field_of[box] = REQUIRES_FIELD
+	_field_of[box] = field
 	var required: Array[StringName] = []
 	required.assign(value)
 	for id: StringName in required:
@@ -241,18 +253,24 @@ func _requires_box(value: Variant, requires_options: Array[StringName]) -> VBoxC
 		var remove: Button = Button.new()
 		remove.text = "Remove"
 		remove.name = "Remove_%s" % String(id).validate_node_name()
-		remove.pressed.connect(_on_remove_button_pressed.bind(id))
+		if same_year:
+			remove.name = "RemoveSameYear_%s" % String(id).validate_node_name()
+		remove.pressed.connect(_on_remove_button_pressed.bind(field, id))
 		row.add_child(remove)
 		box.add_child(row)
 	var adder: OptionButton = OptionButton.new()
 	adder.name = "AddRequirement"
+	var prompt: String = ADD_REQUIREMENT
+	if same_year:
+		adder.name = "AddSameYear"
+		prompt = ADD_SAME_YEAR
 	_option_values[adder] = []
-	_add_option_item(adder, ADD_REQUIREMENT, &"")
+	_add_option_item(adder, prompt, &"")
 	for id: StringName in requires_options:
 		if not required.has(id):
 			_add_option_item(adder, String(id), id)
 	adder.select(0)
-	adder.item_selected.connect(_on_add_requirement_item_selected.bind(adder))
+	adder.item_selected.connect(_on_add_requirement_item_selected.bind(adder, field))
 	box.add_child(adder)
 	return box
 
@@ -341,15 +359,21 @@ func _on_line_box_text_changed(text: String, box: LineEdit) -> void:
 	field_changed.emit(_field_of[box], StringName(text))
 
 
-func _on_add_requirement_item_selected(index: int, adder: OptionButton) -> void:
+func _on_add_requirement_item_selected(index: int, adder: OptionButton, field: StringName) -> void:
 	var id: StringName = _option_values[adder][index]
 	if id.is_empty():
 		return
-	requirement_added.emit(id)
+	if field == SAME_YEAR_FIELD:
+		same_year_added.emit(id)
+	else:
+		requirement_added.emit(id)
 
 
-func _on_remove_button_pressed(id: StringName) -> void:
-	requirement_removed.emit(id)
+func _on_remove_button_pressed(field: StringName, id: StringName) -> void:
+	if field == SAME_YEAR_FIELD:
+		same_year_removed.emit(id)
+	else:
+		requirement_removed.emit(id)
 
 
 func _on_create_button_pressed() -> void:

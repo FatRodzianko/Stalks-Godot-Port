@@ -606,3 +606,87 @@ func test_the_details_dropdown_offers_any_company_of_each_industry_and_sets_both
 	assert_eq(changes[&"subject_industry"], &"", "an industry whisper is for no company")
 	whisper.about = NewsBands.Subject.INDUSTRY
 	assert_eq(NewsFieldChoices.merged_partner(whisper, &"subject"), &"", "its subject is an industry")
+
+
+# --------------------------------------------- required same year (D244)
+
+
+func _leaders(editor: NewsBookEditor, id: StringName) -> Array[StringName]:
+	return SameYearRules.leaders_of(editor.find(id))
+
+
+func test_same_year_links_are_their_own_arrows_and_join_chains() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.id = &"m"
+	var company: CompanyNews = CompanyNews.new()
+	company.id = &"c"
+	company.requires_same_year = [&"m"]
+	var later: NpcChatter = NpcChatter.new()
+	later.id = &"t"
+	later.requires = [&"c"]
+	var graph: NewsGraph = _graph([market, company, later] as Array[Resource])
+	assert_eq(graph.same_year_of(&"c"), [&"m"] as Array[StringName])
+	assert_eq(graph.same_year_followers_of(&"m"), [&"c"] as Array[StringName])
+	assert_eq(graph.requires_of(&"c"), [] as Array[StringName], "not an earlier-year arrow")
+	assert_eq(graph.chains(), [[&"c", &"m", &"t"]] as Array[Array], "one chain, joined by both kinds")
+	assert_eq(graph.roots([&"c", &"m", &"t"] as Array[StringName]), [&"m"] as Array[StringName])
+	assert_true(graph.would_loop(&"t", &"m"), "m to c in the same year, c to t a year on: t to m closes a loop")
+
+
+func test_a_same_year_link_is_drawn_only_from_an_earlier_kind_in_the_year() -> void:
+	var editor: NewsBookEditor = _editor()
+	assert_eq(editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1"), "")
+	assert_eq(_leaders(editor, &"cnews_mafia_bear_1"), [&"mkt_bear_crash_1"] as Array[StringName])
+	assert_eq(editor.link_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")
+	assert_eq(editor.link_same_year(&"ind_energy_down_1", &"cnews_mafia_bear_1"), "", "a headline may lead company news")
+	assert_string_contains(editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1"), "already requires")
+	assert_string_contains(editor.link_same_year(&"cnews_mafia_bear_2", &"ind_energy_down_1"), "Industry headline cannot require company news")
+	assert_string_contains(editor.link_same_year(&"cnews_mafia_bear_2", &"cnews_mafia_bear_1"), "cannot require company news")
+	assert_string_contains(editor.link_same_year(&"ind_energy_down_1", &"mkt_bear_crash_1"), "Market news cannot require anything")
+	assert_string_contains(editor.link_same_year(&"mkt_bear_crash_1", &"whisp_company_worse_1"), "Whisper cannot require anything")
+	assert_string_contains(editor.link_same_year(&"whisp_company_worse_1", &"cnews_mafia_bear_2"), "cannot require whisper")
+	assert_eq(_leaders(editor, &"ind_energy_down_1"), [&"mkt_bear_crash_1"] as Array[StringName], "a refused arrow changes nothing")
+
+
+func test_a_mix_of_both_kinds_that_would_loop_is_refused() -> void:
+	var editor: NewsBookEditor = _editor()
+	editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1")
+	assert_string_contains(editor.link(&"cnews_mafia_bear_1", &"mkt_bear_crash_1"), "loop")
+	assert_eq(_requires(editor, &"mkt_bear_crash_1"), [] as Array[StringName])
+
+
+func test_removing_from_the_tree_and_deleting_cut_same_year_arrows_too() -> void:
+	var editor: NewsBookEditor = _editor()
+	editor.link_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1")
+	editor.link_same_year(&"ind_energy_down_1", &"cnews_mafia_bear_1")
+	assert_eq(editor.unlink_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")
+	assert_eq(_leaders(editor, &"ind_energy_down_1"), [] as Array[StringName])
+	assert_string_contains(editor.unlink_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1"), "does not require")
+	editor.link_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1")
+	assert_eq(editor.detach(&"ind_energy_down_1"), "")
+	assert_eq(_leaders(editor, &"ind_energy_down_1"), [] as Array[StringName])
+	assert_eq(_leaders(editor, &"cnews_mafia_bear_1"), [] as Array[StringName])
+	editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1")
+	assert_eq(editor.delete(&"mkt_bear_crash_1"), "")
+	assert_eq(_leaders(editor, &"cnews_mafia_bear_1"), [] as Array[StringName], "what followed it waits for nothing")
+
+
+func test_the_same_year_picker_offers_only_what_may_lead() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.id = &"m"
+	var headline: IndustryReport = _item("h")
+	var company: CompanyNews = CompanyNews.new()
+	company.id = &"c"
+	var other_company: CompanyNews = CompanyNews.new()
+	other_company.id = &"c2"
+	var whisper: Whisper = Whisper.new()
+	whisper.id = &"w"
+	var chatter: NpcChatter = NpcChatter.new()
+	chatter.id = &"t"
+	company.requires = [&"t"]
+	var graph: NewsGraph = _graph([market, headline, company, other_company, whisper, chatter] as Array[Resource])
+	assert_eq(NewsFieldChoices.same_year_choices(company, graph), [&"h", &"m"] as Array[StringName])
+	assert_eq(NewsFieldChoices.same_year_choices(chatter, graph), [&"c2", &"h", &"m"] as Array[StringName],
+		"not c, which waits for it a year on: a loop")
+	assert_eq(NewsFieldChoices.same_year_choices(market, graph), [] as Array[StringName])
+	assert_eq(NewsFieldChoices.same_year_choices(whisper, graph), [] as Array[StringName])

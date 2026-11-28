@@ -2,8 +2,8 @@
 
 **Status: agreed with the owner on 2026-11-27. Phases 1-4 built (D223,
 D224, D225, D230).** §6 records the owner's answers that shaped the design.
-**Phases 5-8, agreed on 2026-11-28, are in §7:** filters, more than one move,
-an industry as subject, and same-year links.
+**Phases 5-8, agreed and built on 2026-11-28 (D241-D244), are in §7:**
+filters, more than one move, an industry as subject, and same-year links.
 
 The News Flow Chart is an editor tool for writing StalkleHeads news as connected
 chains. Take a market headline that leads to an industry headline, which in turn
@@ -847,6 +847,20 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   matches still draw the same 11,954 lines. 3 new tests in `test_news.gd`, 2 in
   `test_news_flow_chart.gd`, 1 scene-tree test and 1 filter test. Hand check:
   [manual-testing.md](manual-testing.md) section AH.
-- **Phase 8 — Same-year links.** The new list; the selector's same-year draw;
-  the validator, loops included; the side dots, arrows, Arrange, details panel,
-  Inspector, delete and undo.
+- **Phase 8 — Same-year links — done 2026-11-28 (D244).** `requires_same_year`
+  on headlines, company news and chatter; `SameYearRules` (src/sim/), shared by
+  the selector, the validator and the tool; the selector draws a follower first
+  for its slot, at most once a year, an "(any)" one for its market news's target;
+  the validator refuses missing ids, the item itself, a kind that is not drawn
+  earlier in the year, an "(any)" follower with no one target, one for any
+  company of an industry whose target is not in it, and loops through either
+  kind of link (`NewsContent.requires_loops`). On the chart: a second slot on the
+  conditions label with left and right dots of their own port type and color;
+  a sideways arrow with a head; Delete removes it; Arrange puts a follower in its
+  leader's row, to its right; the details panel and the Inspector list it as
+  **Requires Same Year** (Godot's name for the field) and offer only what may
+  lead it; Remove from tree and Delete resource cut it; undo covers it; chains
+  are joined by it. The seeded matches still draw exactly the same news. 5 new
+  tests in `test_news.gd`, 5 in `test_news_flow_chart.gd`, 7 in
+  `test_news_flow_chart_ui.gd`. Hand check: [manual-testing.md](manual-testing.md)
+  section AI.

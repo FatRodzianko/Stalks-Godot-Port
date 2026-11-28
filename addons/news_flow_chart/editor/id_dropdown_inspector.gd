@@ -8,7 +8,8 @@ extends EditorInspectorPlugin
 ## src/data/news/), its company, industry, subject and trader fields are
 ## dropdowns of everything of that kind that exists, read from their files
 ## (`NewsFieldChoices`), and its `requires` is a list of ids with **Remove**
-## buttons and a dropdown to add one. The file still holds a plain string; a
+## buttons and a dropdown to add one; its `requires_same_year` (D244) the same,
+## offering only the items it may require in the same year. The file still holds a plain string; a
 ## text editor can still type a wrong name, and the validator refuses it.
 ##
 ## Editor-only: it has no `class_name`, and the plugin adds it
@@ -37,7 +38,10 @@ func _parse_property(
 		add_property_editor(name, ChoiceProperty.new(NewsFieldChoices.library_from_files()))
 		return true
 	if field == &"requires":
-		add_property_editor(name, RequiresProperty.new())
+		add_property_editor(name, RequiresProperty.new(false))
+		return true
+	if field == SameYearRules.FIELD:
+		add_property_editor(name, RequiresProperty.new(true))
 		return true
 	return false
 
@@ -86,11 +90,14 @@ class ChoiceProperty:
 
 
 ## `requires` as a picker: each id required, with **Remove**, then a dropdown
-## of the ids that could be added without making a loop.
+## of the ids that could be added without making a loop. With `same_year`, the
+## same for `requires_same_year`, offering only what may lead it
+## (`NewsFieldChoices.same_year_choices`).
 class RequiresProperty:
 	extends EditorProperty
 
 	const ADD_REQUIREMENT: String = "Add a requirement..."
+	const ADD_SAME_YEAR: String = "Add one required in the same year..."
 
 	var _box: VBoxContainer = VBoxContainer.new()
 	var _shown: Array[StringName] = []
@@ -98,7 +105,10 @@ class RequiresProperty:
 	## The ids offered by the add dropdown, in item order after its first.
 	var _options: Array[StringName] = []
 
-	func _init() -> void:
+	var _same_year: bool = false
+
+	func _init(same_year: bool) -> void:
+		_same_year = same_year
 		add_child(_box)
 		set_bottom_editor(_box)
 
@@ -127,11 +137,17 @@ class RequiresProperty:
 		var adder: OptionButton = OptionButton.new()
 		adder.fit_to_longest_item = false
 		adder.clip_text = true
-		adder.add_item(ADD_REQUIREMENT)
 		_options.clear()
 		var line: Resource = get_edited_object() as Resource
 		var graph: NewsGraph = NewsBookEditor.new(NewsBookEditor.load_books(ContentLibrary.NEWS_DIR)).graph()
-		for id: StringName in NewsFieldChoices.requires_choices_without_loops(line, graph):
+		var offered: Array[StringName] = []
+		if _same_year:
+			adder.add_item(ADD_SAME_YEAR)
+			offered = NewsFieldChoices.same_year_choices(line, graph)
+		else:
+			adder.add_item(ADD_REQUIREMENT)
+			offered = NewsFieldChoices.requires_choices_without_loops(line, graph)
+		for id: StringName in offered:
 			if not required.has(id):
 				_options.append(id)
 				adder.add_item(String(id))

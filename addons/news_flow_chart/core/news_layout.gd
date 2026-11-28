@@ -11,7 +11,15 @@ extends RefCounted
 ## turned, so the tool does its own. An item that requires two items on the
 ## chart is placed under one of them, its **parent**: the one in the row just
 ## above it, first by id. Its arrow from the other still points down, but may
-## cross another.
+## crosses another.
+##
+## **Same-year arrows run sideways (D244).** An item that requires another in
+## the same year sits in that item's row, to its right, so each row down is a
+## later year and boxes joined side by side are the same year. A leader and
+## the followers beside it are placed as one wide box, its **unit**, and what
+## follows any of them in a later year goes under the unit. A follower that
+## must also come a year after something deeper sits in its own row instead,
+## under that.
 ##
 ## Part of the News Flow Chart's `core/`: pure logic, tested headless.
 
@@ -23,7 +31,7 @@ const COLUMN_GAP: float = 40.0
 
 ## The rows of `ids`, top first, each in id order. Only arrows between items in
 ## `ids` count, so an item whose requirements are all off the chart sits in the
-## top row.
+## top row. A same-year follower is in its leader's row.
 static func rows(graph: NewsGraph, ids: Array[StringName]) -> Array[Array]:
 	var depth: Dictionary[StringName, int] = _depths(graph, ids)
 	var deepest: int = 0
@@ -46,13 +54,28 @@ static func positions(
 	sizes: Dictionary[StringName, Vector2],
 ) -> Dictionary[StringName, Vector2]:
 	var depth: Dictionary[StringName, int] = _depths(graph, ids)
+	var sides: Dictionary[StringName, Array] = {}
+	var anchor: Dictionary[StringName, StringName] = {}
+	for id: StringName in _sorted(ids):
+		var leader: StringName = _anchor_of(id, graph, ids, depth)
+		if not leader.is_empty():
+			anchor[id] = leader
+			if not sides.has(leader):
+				sides[leader] = []
+			sides[leader].append(id)
+	var units: Dictionary[StringName, Vector2] = {}
+	for id: StringName in _sorted(ids):
+		_unit_size(id, sides, sizes, units)
 	var children: Dictionary[StringName, Array] = {}
 	var roots: Array[StringName] = []
 	for id: StringName in _sorted(ids):
+		if anchor.has(id):
+			continue
 		var parent: StringName = _parent_of(id, graph, ids, depth)
 		if parent.is_empty():
 			roots.append(id)
 		else:
+			parent = _unit_of(parent, anchor)
 			if not children.has(parent):
 				children[parent] = []
 			children[parent].append(id)
@@ -60,12 +83,15 @@ static func positions(
 	var widths: Dictionary[StringName, float] = {}
 	var total: float = -COLUMN_GAP
 	for root: StringName in roots:
-		total += _width_of(root, children, sizes, widths) + COLUMN_GAP
+		total += _width_of(root, children, units, widths) + COLUMN_GAP
 	var placed: Dictionary[StringName, Vector2] = {}
 	var left: float = -total / 2.0
 	for root: StringName in roots:
-		_place(root, left, children, sizes, widths, depth, row_tops, placed)
+		_place(root, left, children, units, widths, depth, row_tops, placed)
 		left += widths[root] + COLUMN_GAP
+	for id: StringName in _sorted(ids):
+		if not anchor.has(id) and placed.has(id):
+			_place_sides(id, placed[id], sides, sizes, units, placed)
 	return placed
 
 
@@ -83,7 +109,7 @@ static func free_spot(taken: Array[Rect2]) -> Vector2:
 
 
 ## How far down each of `ids` sits: one row below the deepest item it requires
-## on the chart.
+## on the chart, and no higher than any it requires in the same year.
 static func _depths(graph: NewsGraph, ids: Array[StringName]) -> Dictionary[StringName, int]:
 	var depth: Dictionary[StringName, int] = {}
 	var visiting: Dictionary[StringName, bool] = {}
@@ -110,6 +136,9 @@ static func _depth_of(
 	for required: StringName in graph.requires_of(id):
 		if ids.has(required):
 			own = maxi(own, _depth_of(required, graph, ids, depth, visiting) + 1)
+	for leader: StringName in graph.same_year_of(id):
+		if ids.has(leader):
+			own = maxi(own, _depth_of(leader, graph, ids, depth, visiting))
 	visiting.erase(id)
 	depth[id] = own
 	return own
@@ -130,6 +159,68 @@ static func _parent_of(
 		if found.is_empty() or String(required) < String(found):
 			found = required
 	return found
+
+
+## The item `id` sits beside, to its right: of those it requires in the same
+## year on the chart, the first by id in its own row. Empty for an item that
+## sits in the tree on its own.
+static func _anchor_of(
+	id: StringName,
+	graph: NewsGraph,
+	ids: Array[StringName],
+	depth: Dictionary[StringName, int],
+) -> StringName:
+	for leader: StringName in graph.same_year_of(id):
+		if ids.has(leader) and depth[leader] == depth[id] and leader != id:
+			return leader
+	return &""
+
+
+## The item at the left of the unit `id` is in.
+static func _unit_of(id: StringName, anchor: Dictionary[StringName, StringName]) -> StringName:
+	var current: StringName = id
+	var steps: int = 0
+	while anchor.has(current) and steps <= anchor.size():
+		current = anchor[current]
+		steps += 1
+	return current
+
+
+## How much room `id` and the followers beside it take, side by side. Kept in
+## `units`.
+static func _unit_size(
+	id: StringName,
+	sides: Dictionary[StringName, Array],
+	sizes: Dictionary[StringName, Vector2],
+	units: Dictionary[StringName, Vector2],
+) -> Vector2:
+	if units.has(id):
+		return units[id]
+	var own: Vector2 = sizes.get(id, Vector2.ZERO)
+	units[id] = own
+	for side: StringName in sides.get(id, []):
+		var beside: Vector2 = _unit_size(side, sides, sizes, units)
+		own = Vector2(own.x + COLUMN_GAP + beside.x, maxf(own.y, beside.y))
+	units[id] = own
+	return own
+
+
+## Places the followers beside `id`, whose box is at `at`, left to right.
+static func _place_sides(
+	id: StringName,
+	at: Vector2,
+	sides: Dictionary[StringName, Array],
+	sizes: Dictionary[StringName, Vector2],
+	units: Dictionary[StringName, Vector2],
+	placed: Dictionary[StringName, Vector2],
+) -> void:
+	var left: float = at.x + sizes.get(id, Vector2.ZERO).x + COLUMN_GAP
+	for side: StringName in sides.get(id, []):
+		if placed.has(side):
+			continue
+		placed[side] = Vector2(left, at.y)
+		_place_sides(side, placed[side], sides, sizes, units, placed)
+		left += units[side].x + COLUMN_GAP
 
 
 ## The y of the top of each row: each row is as tall as its tallest box.

@@ -1010,3 +1010,193 @@ func test_a_promoted_host_goes_on_making_the_same_news() -> void:
 		WireMatch.play_year(played.authority)
 		WireMatch.play_year(promoted)
 	assert_eq(WireMatch.first_difference(_all_news(played.state), _all_news(replica)), "")
+
+
+# ------------------------------------------------- required same year (D244)
+
+## The id of the market news drawn in the most years of `state`, and those
+## years: a leader that is drawn in some years and not others.
+func _busiest_market_news(state: GameState) -> Dictionary:
+	var years_of: Dictionary[StringName, Array] = {}
+	for result: YearResult in state.history:
+		var earnings: EarningsYearResult = result as EarningsYearResult
+		if earnings == null or earnings.year < 1 or earnings.market_news == null:
+			continue
+		var id: StringName = earnings.market_news.id
+		if not years_of.has(id):
+			years_of[id] = []
+		years_of[id].append(earnings.year)
+	var best: StringName = &""
+	for id: StringName in years_of:
+		if best.is_empty() or years_of[id].size() > years_of[best].size():
+			best = id
+	return {&"id": best, &"years": years_of.get(best, [])}
+
+
+func test_a_same_year_follower_comes_every_year_its_leader_does_and_only_then() -> void:
+	var played: WireMatch = _played(SEED, YEARS)
+	var busiest: Dictionary = _busiest_market_news(played.state)
+	var leader: StringName = busiest[&"id"]
+	var years: Array = busiest[&"years"]
+	assert_gt(years.size(), 1, "the test needs a market news drawn in two years")
+	assert_lt(years.size(), YEARS, "and not drawn in every year")
+	var book: NewsBook = NewsBook.new()
+	book.industry_reports.append(_energy_headline("own"))
+	var follower: IndustryReport = _energy_headline("follower")
+	follower.requires_same_year = [leader]
+	book.industry_reports.append(follower)
+	_rechoose(played.state, _with_news(played.library, book))
+	for year: int in range(1, YEARS + 1):
+		var news: YearNews = NewsSelector.news_for(played.state, year)
+		if years.has(year):
+			assert_eq(news.industry_reports[&"energy"], "follower", "year %d: drawn with its leader, ahead of the energy line" % year)
+		else:
+			assert_eq(news.industry_reports[&"energy"], "own", "year %d: never without its leader" % year)
+
+
+func test_a_same_year_follower_whose_move_does_not_fit_is_skipped_that_year() -> void:
+	var played: WireMatch = _played(SEED, YEARS)
+	var busiest: Dictionary = _busiest_market_news(played.state)
+	var year: int = busiest[&"years"][0]
+	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
+	var move: NewsBands.Move = NewsSelector.move_band(result.industry_performance[&"energy"])
+	var book: NewsBook = NewsBook.new()
+	book.industry_reports.append(_energy_headline("own"))
+	var follower: IndustryReport = _energy_headline("follower")
+	follower.requires_same_year = [busiest[&"id"]]
+	follower.moves = 31 & ~NewsBands.bit(move)
+	book.industry_reports.append(follower)
+	_rechoose(played.state, _with_news(played.library, book))
+	assert_eq(NewsSelector.news_for(played.state, year).industry_reports[&"energy"], "own",
+		"its leader was drawn, but energy's move was not one it fits")
+
+
+func test_an_any_company_follower_goes_to_its_market_news_target() -> void:
+	var played: WireMatch = _played(SEED, YEARS)
+	var busiest: Dictionary = _busiest_market_news(played.state)
+	var year: int = busiest[&"years"][0]
+	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
+	var target: StringName = &""
+	for company: CompanyState in played.state.market.companies:
+		if result.regimes.has(company.id):
+			target = company.id
+			break
+	var book: NewsBook = NewsBook.new()
+	# A stand-in for the year's market news, with the same id, naming a target:
+	# the selector reads a leader's target from the book.
+	var stand_in: MarketNews = MarketNews.new()
+	stand_in.id = busiest[&"id"]
+	stand_in.headline = "x"
+	stand_in.target_company = target
+	book.market_news.append(stand_in)
+	var general: CompanyNews = CompanyNews.new()
+	general.id = &"general"
+	general.text = "ANY"
+	book.company_news.append(general)
+	var follower: CompanyNews = CompanyNews.new()
+	follower.id = &"follower"
+	follower.text = "TARGET {company}"
+	follower.requires_same_year = [stand_in.id]
+	book.company_news.append(follower)
+	_rechoose(played.state, _with_news(played.library, book))
+	var news: YearNews = NewsSelector.news_for(played.state, year)
+	for company_id: StringName in news.company_news:
+		if company_id == target:
+			assert_eq(news.company_news[company_id], "TARGET %s" % played.state.stalk_by_id(target).definition.display_name)
+		else:
+			assert_eq(news.company_news[company_id], "ANY", "%s is not its leader's target" % company_id)
+	assert_eq(news.drawn.count(&"follower"), 1)
+
+
+func test_a_same_year_chatter_line_is_drawn_at_most_once_a_year() -> void:
+	var played: WireMatch = _played(SEED, YEARS)
+	var busiest: Dictionary = _busiest_market_news(played.state)
+	var book: NewsBook = NewsBook.new()
+	for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
+		for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+			var line: NpcChatter = NpcChatter.new()
+			line.id = StringName("follower_%d_%d" % [situation, strategy])
+			line.situation = situation
+			line.strategy = strategy
+			line.text = "F"
+			line.requires_same_year = [busiest[&"id"]]
+			book.chatter.append(line)
+	_rechoose(played.state, _with_news(played.library, book))
+	var heard: int = 0
+	for year: int in busiest[&"years"]:
+		var news: YearNews = NewsSelector.news_for(played.state, year)
+		for line: NpcChatter in book.chatter:
+			assert_lte(news.drawn.count(line.id), 1, "year %d: %s once at most" % [year, line.id])
+			heard += news.drawn.count(line.id)
+	assert_gt(heard, 0, "some trader said one")
+
+
+func test_the_validator_checks_same_year_links() -> void:
+	var library: ContentLibrary = _library()
+	var book: NewsBook = NewsBook.new()
+	var market: MarketNews = MarketNews.new()
+	market.id = &"lead_market"
+	market.headline = "x"
+	market.target_company = &"stryker"
+	book.market_news.append(market)
+	var other_market: MarketNews = MarketNews.new()
+	other_market.id = &"lead_other"
+	other_market.headline = "x"
+	other_market.target_company = &"boobtube"
+	book.market_news.append(other_market)
+	var plain: MarketNews = MarketNews.new()
+	plain.id = &"lead_plain"
+	plain.headline = "x"
+	book.market_news.append(plain)
+	var company: CompanyNews = CompanyNews.new()
+	company.id = &"company"
+	company.company_id = &"stryker"
+	company.text = "x"
+	book.company_news.append(company)
+	var backwards: IndustryReport = _energy_headline("backwards")
+	backwards.requires_same_year = [&"company"]
+	book.industry_reports.append(backwards)
+	var missing: IndustryReport = _energy_headline("missing")
+	missing.requires_same_year = [&"nothing_here"]
+	book.industry_reports.append(missing)
+	var itself: IndustryReport = _energy_headline("itself")
+	itself.requires_same_year = [&"itself"]
+	book.industry_reports.append(itself)
+	var nowhere: CompanyNews = CompanyNews.new()
+	nowhere.id = &"nowhere"
+	nowhere.text = "x"
+	nowhere.requires_same_year = [&"lead_plain"]
+	book.company_news.append(nowhere)
+	var torn: CompanyNews = CompanyNews.new()
+	torn.id = &"torn"
+	torn.text = "x"
+	torn.requires_same_year = [&"lead_market", &"lead_other"]
+	book.company_news.append(torn)
+	var wrong_industry: CompanyNews = CompanyNews.new()
+	wrong_industry.id = &"wrong_industry"
+	wrong_industry.industry_id = &"tech"
+	wrong_industry.text = "x"
+	wrong_industry.requires_same_year = [&"lead_market"]
+	book.company_news.append(wrong_industry)
+	var fine: CompanyNews = CompanyNews.new()
+	fine.id = &"fine"
+	fine.text = "x"
+	fine.requires_same_year = [&"lead_market"]
+	book.company_news.append(fine)
+	var looped: CompanyNews = CompanyNews.new()
+	looped.id = &"looped"
+	looped.company_id = &"stryker"
+	looped.text = "x"
+	looped.requires_same_year = [&"lead_plain"]
+	book.company_news.append(looped)
+	plain.requires = [&"looped"]
+	_with_news(library, book)
+	library.validate()
+	assert_true(_has_error(library, "backwards requires company in the same year, but that is not drawn before it"))
+	assert_true(_has_error(library, "missing requires nothing_here in the same year, which is not a news line"))
+	assert_true(_has_error(library, "itself requires itself in the same year"))
+	assert_true(_has_error(library, "nowhere names no subject, and nothing it requires in the same year names one"))
+	assert_true(_has_error(library, "torn requires lines in the same year that name different targets (boobtube, stryker)"))
+	assert_true(_has_error(library, "wrong_industry is for any company of tech, but stryker"))
+	assert_true(_has_error(library, "wait for each other in a loop (lead_plain requires looped, looped requires lead_plain)"))
+	assert_false(_has_error(library, "fine "), "any company, going to its leader's target")

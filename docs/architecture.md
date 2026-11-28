@@ -1028,7 +1028,8 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | data | `market_news.gd`, `industry_report.gd`, `company_news.gd`, `whisper.gd`, `npc_chatter.gd` | **S8.** One resource type per news category: an id, its conditions, its text and its `requires` (D199, D209-D212) |
 | data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; eight ship, all placeholders (D199) |
 | data | `news_content.gd` | **S8.** Every news line, one sorted list per category, the traders' own chatter turned into `NpcChatter` lines. `ContentLibrary.news`, `EarningsMarket.news` |
-| sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers (`whispers_for`). Its own seeded generators, never the match's (D200, D205) |
+| sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers (`whispers_for`). Its own seeded generators, never the match's (D200, D205). Since D244 a line whose `requires_same_year` were all drawn this year comes first for its slot |
+| sim | `same_year_rules.gd` | **D244.** `SameYearRules`: which kind of news line may require which in the same year (market news, then headlines, then company news, then chatter), and the subject an "(any)" follower is drawn for. Shared by the selector, the validator and the News Flow tab |
 | sim | `year_news.gd` | **S8.** One year's chosen lines with their tokens filled in, kept on `EarningsYearResult.news` |
 | sim | `kept_draws.gd` | **S8.** Next year's industry swings, regimes and growth rolls, drawn a year early by `EarningsYearResolver.draw_ahead` and kept on `EarningsMarket.next_draws`; in the snapshot (D205) |
 | sim | `whisper_rules.gd` | **S8.** A whisper's true outcome (a company's or industry's next year against expectations) and its five sources' odds (D205) |

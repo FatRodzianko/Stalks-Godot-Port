@@ -379,8 +379,9 @@ func _validate_transition_matrix() -> void:
 
 ## The news (design §8.1, §8.2). Every id unique across every category;
 ## every company, industry, trader and subject it names exists; every id a line
-## requires is a news line too (D210), and no lines wait for each other in a
-## loop; no line has a retired id (docs/news-flow-chart.md §3.3); every band is
+## requires is a news line too (D210), every link in the same year is one that
+## can happen (D244, `_validate_same_year`), and no lines wait for each other
+## in a loop, through either kind of link; no line has a retired id (docs/news-flow-chart.md §3.3); every band is
 ## a known value and every set of moves or outcomes holds only known bands
 ## (D242), and a company or industry whisper has at least one outcome; a line
 ## for any company of an industry names a real industry and no company (D243);
@@ -464,6 +465,8 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 			elif id == line.get("id"):
 				errors.append("News %s requires itself, so it could never be shown." % id)
 
+	_validate_same_year(seen)
+
 	for loop: Array in news.requires_loops():
 		var steps: PackedStringArray = []
 		for index: int in loop.size():
@@ -474,6 +477,42 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 	for id: StringName in retired_news_ids:
 		if seen.has(id):
 			errors.append("News %s has a retired id: a deleted line had it, so it may not be used again." % id)
+
+
+## "Required same year" (D244, `SameYearRules`): every id is a news line and
+## not the line itself, of a kind drawn earlier in the year; and a follower
+## that names no subject of its own gets exactly one from its leaders, which
+## for one company of an industry is a company of that industry.
+func _validate_same_year(seen: Dictionary[StringName, bool]) -> void:
+	var line_by_id: Dictionary[StringName, Resource] = {}
+	for line: Resource in news.all_lines():
+		line_by_id[line.get("id")] = line
+	var industry_of: Dictionary[StringName, StringName] = {}
+	for company: CompanyProfile in companies:
+		industry_of[company.id] = company.industry
+	for line: Resource in news.all_lines():
+		var leaders: Array[StringName] = SameYearRules.leaders_of(line)
+		if leaders.is_empty():
+			continue
+		var id: StringName = line.get("id")
+		for leader: StringName in leaders:
+			if not seen.has(leader):
+				errors.append("News %s requires %s in the same year, which is not a news line." % [id, leader])
+			elif leader == id:
+				errors.append("News %s requires itself in the same year, so it could never be shown." % id)
+			elif not SameYearRules.may_lead(line_by_id[leader], line):
+				errors.append("News %s requires %s in the same year, but that is not drawn before it in a year: market news, then headlines, then company news, then chatter." % [id, leader])
+		if not SameYearRules.needs_target(line):
+			continue
+		var targets: Array[StringName] = SameYearRules.leader_targets(line, line_by_id)
+		if targets.is_empty():
+			errors.append("News %s names no subject, and nothing it requires in the same year names one for it, so it would have nowhere to go." % id)
+		elif targets.size() > 1:
+			errors.append("News %s requires lines in the same year that name different targets (%s); it can go to only one." % [id, ", ".join(targets)])
+		elif line is CompanyNews and not (line as CompanyNews).industry_id.is_empty():
+			var industry: StringName = (line as CompanyNews).industry_id
+			if industry_of.get(targets[0], &"") != industry:
+				errors.append("News %s is for any company of %s, but %s, which it would go to, is not one." % [id, industry, targets[0]])
 
 
 func _check_industry(industry_id: StringName, industry_ids: Array, label: String) -> void:

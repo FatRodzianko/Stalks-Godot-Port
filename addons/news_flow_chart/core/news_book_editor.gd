@@ -156,6 +156,50 @@ func unlink(from_id: StringName, to_id: StringName) -> String:
 	return ""
 
 
+## Draws a same-year arrow from `leader_id` to `follower_id`: the follower then
+## requires the leader in the same year (decisions.md D244). Refused for kinds
+## that cannot (`SameYearRules.may_lead`) and for a loop.
+func link_same_year(leader_id: StringName, follower_id: StringName) -> String:
+	var follower: Resource = find(follower_id)
+	var leader: Resource = find(leader_id)
+	if follower == null or leader == null:
+		return "Both ends of an arrow must be news items."
+	if not SameYearRules.may_lead(leader, follower):
+		return same_year_refusal(leader, follower)
+	var leaders: Array[StringName] = SameYearRules.leaders_of(follower)
+	if leaders.has(leader_id):
+		return "%s already requires %s in the same year." % [follower_id, leader_id]
+	if graph().would_loop(leader_id, follower_id):
+		return "%s already waits for %s, so this arrow would make a loop and neither could appear." % [leader_id, follower_id]
+	leaders.append(leader_id)
+	follower.set(SameYearRules.FIELD, leaders)
+	_changed[book_path_of(follower_id)] = true
+	return ""
+
+
+## Removes the same-year arrow from `leader_id` to `follower_id`.
+func unlink_same_year(leader_id: StringName, follower_id: StringName) -> String:
+	var follower: Resource = find(follower_id)
+	if follower == null:
+		return "There is no news item %s." % follower_id
+	var leaders: Array[StringName] = SameYearRules.leaders_of(follower)
+	if not leaders.has(leader_id):
+		return "%s does not require %s in the same year." % [follower_id, leader_id]
+	leaders.erase(leader_id)
+	follower.set(SameYearRules.FIELD, leaders)
+	_changed[book_path_of(follower_id)] = true
+	return ""
+
+
+## Why `leader` cannot be required in the same year by `follower`.
+static func same_year_refusal(leader: Resource, follower: Resource) -> String:
+	var leader_kind: String = NewsKind.display_name(NewsKind.of(leader))
+	var follower_kind: String = NewsKind.display_name(NewsKind.of(follower))
+	if not SameYearRules.can_follow(follower):
+		return "%s cannot require anything in the same year: market news is drawn first in a year, and whispers after everything else." % follower_kind
+	return "%s cannot require %s in the same year: market news is drawn first in a year, then headlines, then company news, then chatter, and whispers are in neither role." % [follower_kind, leader_kind.to_lower()]
+
+
 ## Removes every arrow to and from an item, taking it out of its chain. The
 ## item stays in its book with its id. Nothing is joined around it: with A to
 ## B to C, cutting B leaves C requiring neither (decisions.md D231). An id in
@@ -169,6 +213,10 @@ func detach(id: StringName) -> String:
 		unlink(required, id)
 	for follower: StringName in graph_now.followers_of(id):
 		unlink(id, follower)
+	for leader: StringName in graph_now.same_year_of(id):
+		unlink_same_year(leader, id)
+	for follower: StringName in graph_now.same_year_followers_of(id):
+		unlink_same_year(id, follower)
 	return ""
 
 
@@ -192,6 +240,11 @@ func delete(id: StringName) -> String:
 					var updated: Array[StringName] = required.duplicate()
 					updated.erase(id)
 					other.set("requires", updated)
+					_changed[other_path] = true
+				var leaders: Array[StringName] = SameYearRules.leaders_of(other)
+				if leaders.has(id):
+					leaders.erase(id)
+					other.set(SameYearRules.FIELD, leaders)
 					_changed[other_path] = true
 	if not retired_ids.has(id):
 		retired_ids.append(id)

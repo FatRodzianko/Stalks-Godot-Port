@@ -37,6 +37,11 @@ extends VBoxContainer
 ## undo them. Elsewhere (the tests) they go into a `NewsEditHistory` of the
 ## tab's own, driven by `undo` and `redo`.
 ##
+## **Same-year arrows** (§7.4, decisions.md D244) run sideways between the
+## boxes' side dots, in their own color: an item's `requires_same_year`. Drawn,
+## deleted, undone, cut by Remove from tree and Delete resource, and listed in
+## the details panel, the same way as the others.
+##
 ## `show_content` is what the tests drive, with books under `user://`.
 ## `reload_from_project` is what the plugin calls.
 
@@ -147,6 +152,8 @@ func _ready() -> void:
 	_chart.arrow_drawn.connect(_on_chart_arrow_drawn)
 	_chart.arrow_delete_requested.connect(_on_chart_arrow_delete_requested)
 	_chart.boxes_delete_requested.connect(_on_chart_boxes_delete_requested)
+	_chart.same_year_drawn.connect(_on_chart_same_year_drawn)
+	_chart.same_year_delete_requested.connect(_on_chart_same_year_delete_requested)
 	_delete_confirm.action_confirmed.connect(_on_delete_confirm_action_confirmed)
 	_box_menu.add_item(NewsDeleteConfirm.TITLES[NewsDeleteConfirm.Action.DELETE_RESOURCE], BoxAction.DELETE_RESOURCE)
 	_box_menu.add_item(NewsDeleteConfirm.TITLES[NewsDeleteConfirm.Action.REMOVE_FROM_TREE], BoxAction.REMOVE_FROM_TREE)
@@ -154,6 +161,8 @@ func _ready() -> void:
 	_details_panel.field_changed.connect(_on_details_panel_field_changed)
 	_details_panel.requirement_added.connect(_on_details_panel_requirement_added)
 	_details_panel.requirement_removed.connect(_on_details_panel_requirement_removed)
+	_details_panel.same_year_added.connect(_on_details_panel_same_year_added)
+	_details_panel.same_year_removed.connect(_on_details_panel_same_year_removed)
 	_details_panel.create_pressed.connect(create_draft)
 	_details_panel.cancel_pressed.connect(cancel_draft)
 	_fill_fixed_filters()
@@ -354,19 +363,29 @@ func link(from_id: StringName, to_id: StringName) -> void:
 	var before: NewsGraph = _graph
 	var state_before: Dictionary = _snapshot()
 	var refusal: String = _book_editor.link(from_id, to_id)
+	_after_link(refusal, from_id, to_id, before, state_before, "Draw arrow %s to %s")
+
+
+## Draws a same-year arrow from `leader_id` to `follower_id`: the follower then
+## requires the leader in the same year (D244). Refused, with the reason in the
+## status line, for kinds that cannot and for a loop.
+func link_same_year(leader_id: StringName, follower_id: StringName) -> void:
+	var before: NewsGraph = _graph
+	var state_before: Dictionary = _snapshot()
+	var refusal: String = _book_editor.link_same_year(leader_id, follower_id)
+	_after_link(refusal, leader_id, follower_id, before, state_before, "Draw same-year arrow %s to %s")
+
+
+## Removes the same-year arrow from `leader_id` to `follower_id`.
+func unlink_same_year(leader_id: StringName, follower_id: StringName) -> void:
+	var before: NewsGraph = _graph
+	var state_before: Dictionary = _snapshot()
+	var refusal: String = _book_editor.unlink_same_year(leader_id, follower_id)
 	if not refusal.is_empty():
 		_set_message(refusal)
 		return
 	_after_edit(before)
-	var ids: Array[StringName] = _shown.duplicate()
-	for id: StringName in [from_id, to_id]:
-		if not ids.has(id):
-			ids.append(id)
-	if ids.size() > _shown.size():
-		_show_ids(ids, true)
-		if not _selected_id.is_empty():
-			_select_box(_selected_id)
-	_record("Draw arrow %s to %s" % [from_id, to_id], state_before)
+	_record("Remove same-year arrow %s to %s" % [leader_id, follower_id], state_before)
 	_set_message("")
 
 
@@ -574,10 +593,22 @@ func box_for(id: StringName) -> NewsItemBox:
 	return null
 
 
-## The arrows on the chart, each `[from id, to id]`: "to requires from".
+## The earlier-year arrows on the chart, each `[from id, to id]`: "to requires
+## from".
 func arrows() -> Array[PackedStringArray]:
+	return _arrows_on(NewsItemBox.LINK_SLOT)
+
+
+## The same-year arrows on the chart, each `[leader id, follower id]`.
+func same_year_arrows() -> Array[PackedStringArray]:
+	return _arrows_on(NewsItemBox.SAME_YEAR_PORT)
+
+
+func _arrows_on(port: int) -> Array[PackedStringArray]:
 	var found: Array[PackedStringArray] = []
 	for connection: Dictionary in _chart.get_connection_list():
+		if connection["from_port"] != port:
+			continue
 		var from_id: StringName = _id_of_box(connection["from_node"])
 		var to_id: StringName = _id_of_box(connection["to_node"])
 		found.append(PackedStringArray([String(from_id), String(to_id)]))
@@ -630,9 +661,37 @@ func _remove_from_tree_now(id: StringName) -> void:
 	_set_message("Removed %s from the tree." % id)
 
 
-## The items the arrows of `id` join it to.
+## The items the arrows of either kind of `id` join it to.
 func _linked(id: StringName) -> Array[StringName]:
-	return _graph.requires_of(id) + _graph.followers_of(id)
+	return _graph.linked_to(id)
+
+
+## What `link` and `link_same_year` do once the books have been asked: the
+## refusal in the status line, or the edit shown and recorded. An end not on
+## the chart yet (picked in the details panel) is put on it, and the boxes
+## arranged, so the new arrow can be seen.
+func _after_link(
+	refusal: String,
+	from_id: StringName,
+	to_id: StringName,
+	before: NewsGraph,
+	state_before: Dictionary,
+	action: String,
+) -> void:
+	if not refusal.is_empty():
+		_set_message(refusal)
+		return
+	_after_edit(before)
+	var ids: Array[StringName] = _shown.duplicate()
+	for id: StringName in [from_id, to_id]:
+		if not ids.has(id):
+			ids.append(id)
+	if ids.size() > _shown.size():
+		_show_ids(ids, true)
+		if not _selected_id.is_empty():
+			_select_box(_selected_id)
+	_record(action % [from_id, to_id], state_before)
+	_set_message("")
 
 
 ## Deletes `id` without asking. What the question's Delete does.
@@ -730,6 +789,9 @@ func _show_ids(
 		for required: StringName in _graph.requires_of(id):
 			if _shown.has(required):
 				_chart.connect_node(_box_name(required), NewsItemBox.LINK_SLOT, _box_name(id), NewsItemBox.LINK_SLOT)
+		for leader: StringName in _graph.same_year_of(id):
+			if _shown.has(leader):
+				_chart.connect_node(_box_name(leader), NewsItemBox.SAME_YEAR_PORT, _box_name(id), NewsItemBox.SAME_YEAR_PORT)
 	if not _shown.has(_selected_id):
 		_selected_id = &""
 		if _draft == null:
@@ -790,9 +852,11 @@ func _show_details() -> void:
 		if NewsFieldChoices.has_choices(line, field):
 			choices[field] = NewsFieldChoices.choices_for(line, field, _choice_library, true)
 	var options: Array[StringName] = []
+	var same_year_options: Array[StringName] = []
 	if _draft == null:
 		options = NewsFieldChoices.requires_choices(line, _graph)
-	_details_panel.show_item(line, choices, options, _draft != null)
+		same_year_options = NewsFieldChoices.same_year_choices(line, _graph)
+	_details_panel.show_item(line, choices, options, _draft != null, same_year_options)
 
 
 ## A box's node name: the id, made safe for a node name. Ids are snake case,
@@ -1104,6 +1168,24 @@ func _on_chart_arrow_drawn(from_box: StringName, to_box: StringName) -> void:
 
 func _on_chart_arrow_delete_requested(from_box: StringName, to_box: StringName) -> void:
 	unlink(_id_of_box(from_box), _id_of_box(to_box))
+
+
+func _on_chart_same_year_drawn(leader_box: StringName, follower_box: StringName) -> void:
+	link_same_year(_id_of_box(leader_box), _id_of_box(follower_box))
+
+
+func _on_chart_same_year_delete_requested(leader_box: StringName, follower_box: StringName) -> void:
+	unlink_same_year(_id_of_box(leader_box), _id_of_box(follower_box))
+
+
+func _on_details_panel_same_year_added(id: StringName) -> void:
+	if not _selected_id.is_empty():
+		link_same_year(id, _selected_id)
+
+
+func _on_details_panel_same_year_removed(id: StringName) -> void:
+	if not _selected_id.is_empty():
+		unlink_same_year(id, _selected_id)
 
 
 func _on_details_panel_field_changed(field: StringName, value: Variant) -> void:

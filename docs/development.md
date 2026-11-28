@@ -447,6 +447,29 @@ type the id. The tests report an id that is not a news line, a line that
 requires itself, and lines that wait for each other in a loop (A requires B, B
 requires A), since none of them could ever be shown.
 
+#### Same-year links: `requires_same_year`
+
+Industry headlines, company news and chatter also have a **`requires_same_year`**
+list (decisions.md D244): ids of lines that must be drawn **in the same year**.
+In every year all of them are drawn, the line comes first for its slot, if its
+own conditions fit that year; in other years it is never drawn. Market news,
+then headlines, then company news, then chatter are drawn in that order, so only
+an earlier kind may be on the list: market news for a headline, market news or a
+headline for company news, any of those three for chatter. A whisper has no such
+list and cannot be on one.
+
+A line that names no subject of its own (a headline for any industry, company
+news for any company or any company of one industry) is drawn for its market
+news's **Target Industry** or **Target Company**. If none of what it requires
+names one, the tests refuse it; give it its own industry or company instead.
+
+```
+requires_same_year = Array[StringName]([&"mkt_bull_flat_1"])
+```
+
+In the News Flow tab, drag from the leader's **right** dot to the follower's
+**left** dot. A loop through either kind of link, or a mix of both, is refused.
+
 `situation` (chatter): 0 BOUGHT, 1 SOLD, 2 SHORTED, 3 COVERED, 4 HELD.
 `strategy` (chatter): 0 VALUE, 1 MOMENTUM, 2 CONTRARIAN, 3 INCOME, 4 INDEXER,
 5 PANIC, 6 GROWTH, 7 SHORT.

@@ -29,3 +29,8 @@ extends Resource
 ## Ids of news lines, of any kind, that must have been shown in an earlier
 ## year before this one can be (decisions.md D210).
 @export var requires: Array[StringName] = []
+
+## Ids of news lines that must be drawn **in the same year** for this one to
+## be: it then comes first for its slot, every year they are (D244). Only an
+## earlier kind in the year may be one (`SameYearRules`).
+@export var requires_same_year: Array[StringName] = []

@@ -119,6 +119,25 @@ static func requires_choices_without_loops(line: Resource, graph: NewsGraph) -> 
 	return ids
 
 
+## The ids `line` could be made to require in the same year (D244): every
+## item of a kind drawn before it in a year that does not already wait for
+## it, sorted. Items it already requires are left in. Empty for a kind that
+## cannot follow. Both the details panel and the Inspector offer only these,
+## so a refused link is never offered.
+static func same_year_choices(line: Resource, graph: NewsGraph) -> Array[StringName]:
+	var own_id: StringName = line.get("id")
+	var ids: Array[StringName] = []
+	if not SameYearRules.can_follow(line):
+		return ids
+	for id: StringName in graph.ids():
+		if id == own_id or not SameYearRules.may_lead(graph.line(id), line):
+			continue
+		if graph.has(own_id) and graph.would_loop(id, own_id):
+			continue
+		ids.append(id)
+	return ids
+
+
 ## The field the details panel hides because `field`'s dropdown sets it, or
 ## empty: company news's `industry_id`, a company whisper's `subject_industry`.
 static func merged_partner(line: Resource, field: StringName) -> StringName:

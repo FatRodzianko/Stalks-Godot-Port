@@ -9035,3 +9035,56 @@ matches draw the same 11,954 lines. **The golden hash does not move.**
 
 **Rules out:** an "industry" kind of company news; a list of industries per line;
 the `in:` prefix stored in a file.
+
+### D244 - "Required same year" links between news lines (Phase 8)
+**2026-11-28 · Accepted** (the owner's answers in news-flow-chart.md §7.5, Q4-Q7)
+· **extends** D210 (follow-ups)
+
+Industry headlines, company news and chatter gain `requires_same_year`: ids of
+lines that must be drawn **in the same year**. The owner's example: drag from
+`mkt_bull_flat_1`'s right dot to a BoobTube company news item's left dot, and in
+every year whose market news is `mkt_bull_flat_1`, BoobTube's news is that item.
+
+- **Only forward through the year** (Q4). The year's news is drawn in a fixed
+  order: market news, headlines, company news, chatter, whispers. A line can
+  only follow what is already drawn when its slot comes up, so market news leads
+  the three later kinds, a headline leads company news and chatter, and company
+  news leads chatter. Two of the same kind would make the order companies are
+  drawn in matter, so it is ruled out for now. A whisper is in neither role: what
+  it says comes from its source's roll, and nothing is drawn after it.
+- **First for its slot, every year its leaders are drawn** (Q5): ahead of an
+  earlier-year follow-up and of lines for that exact subject. Two that fit one
+  slot are chosen between by the bag (D200).
+- **Its own conditions still count** (Q6): a follower whose move does not fit
+  that year is skipped that year, never forced. With no move ticked it always
+  fits.
+- **At most once a year.** Only chatter could otherwise be drawn twice, by two
+  traders.
+- **An "(any)" follower goes to its leader's target** (Q7): market news's Target
+  Industry for a headline, its Target Company for company news. Chatter has no
+  target. With no target, two different ones, or a target outside the industry
+  of an any-company-of-an-industry follower (D243), the validator refuses it.
+  Read only from market news: a headline or company news drawn for an "(any)"
+  slot has a target only at run time, and a follower's target must be knowable
+  from the books.
+- **Loops through either kind** are refused: `NewsContent.requires_loops` and
+  `NewsGraph.would_loop` follow both lists.
+- **Rules in one place.** `SameYearRules` (src/sim/) holds which kind may lead
+  which and how a target is found, for the selector, the validator and the
+  tool, so the chart never offers a link the validator would refuse.
+
+**On the chart.** A box keeps Godot's own side dots on a second slot, on its
+conditions label, with a port type of their own, so Godot joins a side dot only
+to a side dot, and a color of their own. The arrow is drawn sideways with a head.
+Arrange puts a follower in its leader's row, to its right: each row down is a
+later year, and boxes side by side are the same year. The field shows as
+**Requires Same Year** in the details panel and the Inspector, which is Godot's
+own name for it, as every other field there is shown.
+
+**Game rules:** none for the shipped books, which have no such links; the
+seeded matches draw exactly the same news. Market news can never follow, so the
+economy draws exactly as before. **The golden hash does not move.**
+
+**Rules out:** a link between two lines of the same kind; a whisper in either
+role; forcing a follower whose conditions do not fit; a target read from a
+headline or company news.

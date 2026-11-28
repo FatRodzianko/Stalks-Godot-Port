@@ -12,6 +12,12 @@ extends GraphNode
 ## its side dots are not drawn (`_draw_port`), and these two are drawn instead.
 ## `NewsChartCanvas` makes them the places that answer the mouse.
 ##
+## **A second slot, on the conditions label, keeps its side dots** (decisions.md
+## D244): the left and right dots of a same-year arrow, which runs from the
+## right of the item required in the same year to the left of the one that
+## requires it. They are a different port type and color, so Godot joins a
+## side dot only to a side dot.
+##
 ## A reusable widget: it knows its item and nothing about the chart holding
 ## it. Its node name is the item's id, which is what `GraphEdit` arrows name.
 ## A right-click on it says so (`menu_requested`); the chart decides what to
@@ -21,8 +27,17 @@ extends GraphNode
 ## The box was right-clicked, at `screen_position` on the screen.
 signal menu_requested(id: StringName, screen_position: Vector2)
 
-## The one slot, on the id label, that every arrow joins.
+## The slot, on the id label, that every earlier-year arrow joins.
 const LINK_SLOT: int = 0
+## The slot, on the conditions label, that every same-year arrow joins; and
+## its port's number on each side (the second port, after the link slot's).
+const SAME_YEAR_SLOT: int = 1
+const SAME_YEAR_PORT: int = 1
+## Its port type: not 0, so Godot never joins it to a top or bottom dot.
+const SAME_YEAR_TYPE: int = 1
+## Its dots' and arrows' color. An editor tool, not the game, so not the
+## game's theme.
+const SAME_YEAR_COLOR: Color = Color(0.35, 0.8, 1.0)
 
 ## The id of the item shown.
 var item_id: StringName = &""
@@ -35,6 +50,7 @@ var item_id: StringName = &""
 func _ready() -> void:
 	set_slot_enabled_left(LINK_SLOT, true)
 	set_slot_enabled_right(LINK_SLOT, true)
+	set_slot(SAME_YEAR_SLOT, true, SAME_YEAR_TYPE, SAME_YEAR_COLOR, true, SAME_YEAR_TYPE, SAME_YEAR_COLOR)
 	resized.connect(queue_redraw)
 
 
@@ -55,9 +71,13 @@ func _gui_input(event: InputEvent) -> void:
 	menu_requested.emit(item_id, get_screen_transform() * click.position)
 
 
-## Godot's side dots are not drawn: `_draw` draws the top and bottom ones.
-func _draw_port(_slot_index: int, _position: Vector2i, _left: bool, _color: Color) -> void:
-	pass
+## The link slot's side dots are not drawn: `_draw` draws the top and bottom
+## ones. The same-year slot's are drawn where Godot puts them.
+func _draw_port(slot_index: int, at: Vector2i, _left: bool, color: Color) -> void:
+	if slot_index != SAME_YEAR_SLOT:
+		return
+	var dot: Texture2D = get_theme_icon(&"port", &"GraphNode")
+	draw_texture(dot, Vector2(at) - dot.get_size() / 2.0, color)
 
 
 ## Where the top dot is, inside a box of `box_size`: arrows come in here.

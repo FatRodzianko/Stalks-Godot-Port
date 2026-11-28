@@ -1420,3 +1420,145 @@ func test_choosing_any_energy_company_sets_the_industry_and_the_box_says_so() ->
 	assert_eq(chart.box_for(&"cnews_any_up_9").conditions_text(), "Company: (any)  ·  Industry: energy  ·  Move: Up")
 	assert_true(chart.undo())
 	assert_eq(line.industry_id, &"", "one edit, undone as one")
+
+
+# ------------------------------------------- required same year (Phase 8)
+
+
+## Market news m, company news c and d, chatter t: the kinds a same-year arrow
+## joins.
+func _same_year_example() -> Array[Resource]:
+	var market: MarketNews = MarketNews.new()
+	market.id = &"m"
+	market.headline = "Words of m"
+	var company: CompanyNews = CompanyNews.new()
+	company.id = &"c"
+	company.company_id = &"stryker"
+	company.text = "Words of c"
+	var other: CompanyNews = CompanyNews.new()
+	other.id = &"d"
+	other.company_id = &"stryker"
+	other.text = "Words of d"
+	var chatter: NpcChatter = NpcChatter.new()
+	chatter.id = &"t"
+	chatter.text = "Words of t"
+	var lines: Array[Resource] = [market, company, other, chatter]
+	return lines
+
+
+func test_a_box_has_side_dots_of_their_own_kind() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _same_year_example())
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	var box: NewsItemBox = chart.box_for(&"c")
+	assert_eq(box.get_input_port_count(), 2, "the top dot's slot and the same-year slot")
+	assert_eq(box.get_input_port_type(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_TYPE)
+	assert_eq(box.get_output_port_type(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_TYPE)
+	assert_eq(box.get_input_port_color(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_COLOR)
+	assert_ne(box.get_input_port_type(NewsItemBox.LINK_SLOT), NewsItemBox.SAME_YEAR_TYPE, "so Godot never joins a side dot to a top one")
+
+
+func test_drawing_a_same_year_arrow_sets_the_list_and_one_undo_takes_it_back() -> void:
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _same_year_example())
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	var canvas: NewsChartCanvas = chart.get_node("%Chart")
+	canvas.connection_request.emit(&"m", NewsItemBox.SAME_YEAR_PORT, &"c", NewsItemBox.SAME_YEAR_PORT)
+	assert_eq(SameYearRules.leaders_of(editor.find(&"c")), [&"m"] as Array[StringName])
+	assert_eq(chart.same_year_arrows(), [PackedStringArray(["m", "c"])] as Array[PackedStringArray])
+	assert_eq(chart.arrows(), [] as Array[PackedStringArray], "not an earlier-year arrow")
+	assert_eq((editor.find(&"c") as CompanyNews).requires, [] as Array[StringName])
+	assert_true(chart.undo())
+	assert_eq(SameYearRules.leaders_of(editor.find(&"c")), [] as Array[StringName])
+	assert_eq(chart.same_year_arrows(), [] as Array[PackedStringArray])
+
+
+func test_a_same_year_arrow_between_kinds_that_cannot_is_refused_and_says_why() -> void:
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _same_year_example())
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	var canvas: NewsChartCanvas = chart.get_node("%Chart")
+	canvas.connection_request.emit(&"c", NewsItemBox.SAME_YEAR_PORT, &"d", NewsItemBox.SAME_YEAR_PORT)
+	assert_eq(SameYearRules.leaders_of(editor.find(&"d")), [] as Array[StringName])
+	assert_string_contains(chart.status_text(), "Company news cannot require company news")
+
+
+func test_deleting_a_selected_same_year_arrow_removes_only_it() -> void:
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _same_year_example())
+	chart.link(&"m", &"c")
+	chart.link_same_year(&"m", &"c")
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	var canvas: NewsChartCanvas = chart.get_node("%Chart")
+	canvas.same_year_delete_requested.emit(&"m", &"c")
+	assert_eq(SameYearRules.leaders_of(editor.find(&"c")), [] as Array[StringName])
+	assert_eq((editor.find(&"c") as CompanyNews).requires, [&"m"] as Array[StringName], "the earlier-year arrow stays")
+
+
+func test_the_details_panel_lists_and_adds_what_is_required_in_the_same_year() -> void:
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _same_year_example())
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	chart.choose_item(&"t")
+	chart.box_for(&"t").selected = true
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	assert_true(details.shown_fields().has("Requires Same Year"))
+	var adder: OptionButton = details.control_for(SameYearRules.FIELD).find_child("AddSameYear", true, false) as OptionButton
+	var offered: PackedStringArray = []
+	for index: int in range(1, adder.item_count):
+		offered.append(adder.get_item_text(index))
+	assert_eq(offered, PackedStringArray(["c", "d", "m"]), "only the kinds drawn before chatter")
+	adder.select(1)
+	adder.item_selected.emit(1)
+	assert_eq(SameYearRules.leaders_of(editor.find(&"t")), [&"c"] as Array[StringName])
+	assert_eq(details.shown_fields()["Requires Same Year"], "c")
+	var remove: Button = details.control_for(SameYearRules.FIELD).find_child("RemoveSameYear_c", true, false) as Button
+	remove.pressed.emit()
+	assert_eq(SameYearRules.leaders_of(editor.find(&"t")), [] as Array[StringName])
+
+
+func test_removing_from_the_tree_cuts_same_year_arrows_too() -> void:
+	_room_for_a_dialog()
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _same_year_example())
+	chart.link_same_year(&"m", &"c")
+	chart.link_same_year(&"c", &"t")
+	chart.show_all_matches()
+	await wait_process_frames(2)
+	chart.remove_from_tree(&"c")
+	_confirm(chart).confirmed.emit()
+	assert_eq(SameYearRules.leaders_of(editor.find(&"c")), [] as Array[StringName])
+	assert_eq(SameYearRules.leaders_of(editor.find(&"t")), [] as Array[StringName])
+	assert_null(chart.box_for(&"c"))
+
+
+func test_arrange_puts_a_same_year_follower_beside_its_leader() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.id = &"m"
+	var follower: CompanyNews = CompanyNews.new()
+	follower.id = &"c"
+	follower.requires_same_year = [&"m"]
+	var beside: NpcChatter = NpcChatter.new()
+	beside.id = &"t"
+	beside.requires_same_year = [&"c"]
+	var next_year: NpcChatter = NpcChatter.new()
+	next_year.id = &"u"
+	next_year.requires = [&"c"]
+	var lines: Array[Resource] = [market, follower, beside, next_year]
+	var ids: Array[StringName] = [&"m", &"c", &"t", &"u"]
+	var sizes: Dictionary[StringName, Vector2] = {}
+	for id: StringName in ids:
+		sizes[id] = Vector2(240, 100)
+	var graph: NewsGraph = NewsGraph.from_lines(lines)
+	var at: Dictionary[StringName, Vector2] = NewsLayout.positions(graph, ids, sizes)
+	var gap: float = NewsLayout.COLUMN_GAP
+	assert_eq(NewsLayout.rows(graph, ids), [[&"c", &"m", &"t"], [&"u"]] as Array[Array], "the same year is the same row")
+	assert_eq(at[&"c"], at[&"m"] + Vector2(240 + gap, 0), "c to the right of m")
+	assert_eq(at[&"t"], at[&"c"] + Vector2(240 + gap, 0), "t to the right of c")
+	assert_eq(at[&"u"].y, 100 + NewsLayout.ROW_GAP, "u a row down")
+	assert_eq(at[&"m"].x, -(3 * 240 + 2 * gap) / 2.0, "the three side by side, centered")

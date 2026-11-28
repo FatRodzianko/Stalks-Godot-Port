@@ -75,8 +75,9 @@ func market_news_by_id(id: StringName) -> MarketNews:
 	return null
 
 
-## Every loop in the `requires` lists, each as the ids around it: `[a, b]`
-## means a requires b and b requires a, so neither could ever be shown (D210).
+## Every loop in the `requires` and `requires_same_year` lists, either or a
+## mix of both, each as the ids around it: `[a, b]` means a requires b and b
+## requires a, so neither could ever be shown (D210, D244).
 ## Each loop starts at its smallest id and is listed once; a line that requires
 ## itself is not reported here, since the validator names that on its own. An
 ## id that is not a line is skipped. Finds at least one loop wherever there is
@@ -84,7 +85,9 @@ func market_news_by_id(id: StringName) -> MarketNews:
 func requires_loops() -> Array[Array]:
 	var required_by_id: Dictionary[StringName, Array] = {}
 	for line: Resource in all_lines():
-		var required: Array[StringName] = line.get("requires")
+		var required: Array[StringName] = []
+		required.assign(line.get("requires"))
+		required.append_array(SameYearRules.leaders_of(line))
 		required_by_id[line.get("id")] = required
 	var ids: Array[StringName] = []
 	ids.assign(required_by_id.keys())

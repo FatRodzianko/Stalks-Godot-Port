@@ -354,6 +354,14 @@ decisions.md D199-D215):
 - **A line for any company of one industry** (D243): company news and company
   whispers can be written for any company of, say, Energy. For a company, its own
   lines are drawn from first, then its industry's, then those for any company.
+- **Same-year news** (D244): a headline, company news or chatter can require
+  lines in the same year. In every year all of them are drawn, it comes first
+  for its slot, ahead of a follow-up and of lines for that exact subject, if its
+  own move or mood fits; otherwise that year it is skipped, never forced. At most
+  once a year. One with no subject of its own goes to its market news's target.
+  Only an earlier kind in the year may be required: market news, then
+  headlines, then company news, then chatter. Market news itself never follows,
+  so prices are untouched.
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
   retention applied. Within 3 points AS_EXPECTED; 3 to 8 BETTER or WORSE; 8 or

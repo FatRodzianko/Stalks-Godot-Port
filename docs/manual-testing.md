@@ -3604,6 +3604,72 @@ with git (steps 29-33). **Save any work in open scenes before you start.**
 
 **Report:** any step that did not match.
 
+### AI - The News Flow tab: same-year links (news-flow-chart.md §7.4, decisions.md D244) — **not yet run**
+
+One machine, the **editor**. Needs a checkout whose `src/sim/same_year_rules.gd`
+exists. This changes shipped items and puts the books back with git (steps
+33-37). **Save any work in open scenes before you start.**
+
+A same-year arrow runs **sideways**, in **light blue**, from the right-hand dot
+of the item required to the left-hand dot of the one that requires it. Each box
+has these two side dots beside its conditions line, as well as its top and
+bottom dots.
+
+**Through the details panel**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top.
+3. In the **News items** search box on the left, type `cnews_any_flat_1`.
+4. Click `cnews_any_flat_1` in the list.
+5. Click its box on the chart.
+6. Check the box has a light blue dot on its left edge and one on its right edge, level with its conditions line.
+7. On the right-hand side, find **Requires Same Year** and click its dropdown, **Add one required in the same year...**.
+8. Check the list holds market news and industry headlines only: no company news, whispers or chatter.
+9. Click `mkt_bull_flat_1`.
+10. Check a `mkt_bull_flat_1` box appears, in the same row as `cnews_any_flat_1` and to its left.
+11. Check a light blue arrow runs from the right dot of `mkt_bull_flat_1` to the left dot of `cnews_any_flat_1`, with its head on the left dot.
+12. Check **Requires Same Year** on the right now lists `mkt_bull_flat_1` with a **Remove** button.
+13. Click **Save** in the toolbar.
+14. Check the **Problems** strip at the bottom names `cnews_any_flat_1`: it names no subject, and `mkt_bull_flat_1` names none for it.
+15. Press **Ctrl+Z**.
+16. Check the light blue arrow is gone.
+
+**Drawing one with the mouse**
+
+17. In the search box, type `ind_consumer_down_1`.
+18. Drag `ind_consumer_down_1` from the **News items** list onto an empty part of the chart, and let go.
+19. Press on the right-hand dot of the `mkt_bull_flat_1` box, drag to the left-hand dot of the `ind_consumer_down_1` box, and let go.
+20. Check a light blue arrow now runs between them.
+21. Click the `ind_consumer_down_1` box.
+22. Check **Requires Same Year** on the right lists `mkt_bull_flat_1`.
+23. Click **Arrange** in the toolbar.
+24. Check `ind_consumer_down_1` is in the same row as `mkt_bull_flat_1`, to its right.
+
+**Refused, with the reason**
+
+25. Press on the right-hand dot of the `ind_consumer_down_1` box, drag to the left-hand dot of the `mkt_bull_flat_1` box, and let go.
+26. Check no new arrow appears, and the status line says market news cannot require anything in the same year.
+27. Press on the right-hand dot of the `mkt_bull_flat_1` box, drag to the **top** dot of the `ind_consumer_down_1` box, and let go.
+28. Check no white arrow appears: a side dot joins only a side dot.
+
+**Deleting one**
+
+29. Click on the light blue arrow, away from both boxes.
+30. Check it changes color, so it is selected.
+31. Press **Delete**.
+32. Check the arrow is gone and both boxes stay.
+
+**Put it back**
+
+33. Click **Scene**, then **Quit**, and click **Don't Save** if asked.
+34. In PowerShell, in the project folder, run `git checkout -- src/data/news src/data/news_retired_ids.txt`.
+35. Run `Remove-Item src/data/news_chains.cfg -ErrorAction SilentlyContinue`.
+36. Run `git status --short src`.
+37. Check it prints nothing.
+
+**Report:** any step that did not match, and whether the side dots are easy to
+hit with the mouse.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

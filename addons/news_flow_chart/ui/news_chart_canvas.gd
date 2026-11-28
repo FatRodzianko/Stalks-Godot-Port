@@ -24,6 +24,14 @@ extends GraphEdit
 ## Clicking a box clears the selected arrow, so Delete never removes an arrow
 ## chosen earlier when a box was the last thing clicked.
 ##
+## **Same-year arrows (D244)** join the side dots (`NewsItemBox.SAME_YEAR_PORT`):
+## drag from the right dot of the item required in the same year to the left
+## dot of the one that requires it. Godot joins those itself, a right dot to a
+## left one of the same port type, and the arrow is drawn sideways with its
+## head on the left dot, in the side dots' color (`same_year_drawn`). A side
+## dot let go anywhere else makes nothing. Selected and deleted like the
+## others (`same_year_delete_requested`).
+##
 ## `@tool` because it runs inside the editor.
 
 
@@ -34,6 +42,12 @@ signal arrow_drawn(from_box: StringName, to_box: StringName)
 signal arrow_delete_requested(from_box: StringName, to_box: StringName)
 ## Delete was pressed with these boxes selected and no arrow selected.
 signal boxes_delete_requested(box_names: Array[StringName])
+## A same-year arrow was drawn from the right dot of `leader_box` to the left
+## dot of `follower_box`.
+signal same_year_drawn(leader_box: StringName, follower_box: StringName)
+## Delete was pressed while the same-year arrow from `leader_box` to
+## `follower_box` was selected.
+signal same_year_delete_requested(leader_box: StringName, follower_box: StringName)
 
 ## The length and half-width of the head, before zoom.
 const HEAD_LENGTH: float = 14.0
@@ -62,9 +76,13 @@ const SELECTED_COLOR: Color = Color(1.0, 0.65, 0.15)
 ## arrow is being drawn.
 var _dragged_from: StringName = &""
 var _dragged_from_bottom: bool = true
-## The selected arrow's two boxes; empty when none is selected.
+## The port the drag started on: the link slot's, or the same-year one.
+var _dragged_port: int = NewsItemBox.LINK_SLOT
+## The selected arrow's two boxes; empty when none is selected. Its port tells
+## a same-year arrow from an earlier-year one.
 var _selected_from: StringName = &""
 var _selected_to: StringName = &""
+var _selected_port: int = NewsItemBox.LINK_SLOT
 
 
 func _ready() -> void:
@@ -95,9 +113,14 @@ func _input(event: InputEvent) -> void:
 
 ## The selected arrow as `[from box, to box]`, or empty.
 func selected_arrow() -> Array[StringName]:
-	if _selected_from.is_empty() or not is_node_connected(_selected_from, 0, _selected_to, 0):
+	if _selected_from.is_empty() or not is_node_connected(_selected_from, _selected_port, _selected_to, _selected_port):
 		return []
 	return [_selected_from, _selected_to]
+
+
+## Whether the selected arrow is a same-year one.
+func selected_arrow_is_same_year() -> bool:
+	return not selected_arrow().is_empty() and _selected_port == NewsItemBox.SAME_YEAR_PORT
 
 
 ## Selects the arrow nearest `at` (in the chart's own coordinates), or none if
@@ -109,6 +132,7 @@ func select_arrow_at(at: Vector2) -> bool:
 		return false
 	_selected_from = nearest["from_node"]
 	_selected_to = nearest["to_node"]
+	_selected_port = nearest["from_port"]
 	_show_selected(1.0)
 	return true
 
@@ -124,16 +148,26 @@ func box_at(at: Vector2) -> GraphNode:
 	return null
 
 
-## Godot asks whether the mouse is on a box's incoming dot: the top one.
-func _is_in_input_hotzone(in_node: Object, _in_port: int, mouse_position: Vector2) -> bool:
+## Godot asks whether the mouse is on a box's incoming dot: the top one, or
+## for the same-year port the left one.
+func _is_in_input_hotzone(in_node: Object, in_port: int, mouse_position: Vector2) -> bool:
 	var box: GraphNode = in_node as GraphNode
-	return box != null and _is_near_dot(box, NewsItemBox.top_dot(box.size), mouse_position)
+	if box == null:
+		return false
+	if in_port == NewsItemBox.SAME_YEAR_PORT:
+		return _is_near_dot(box, box.get_input_port_position(in_port), mouse_position)
+	return _is_near_dot(box, NewsItemBox.top_dot(box.size), mouse_position)
 
 
-## Godot asks whether the mouse is on a box's outgoing dot: the bottom one.
-func _is_in_output_hotzone(in_node: Object, _in_port: int, mouse_position: Vector2) -> bool:
+## Godot asks whether the mouse is on a box's outgoing dot: the bottom one, or
+## for the same-year port the right one.
+func _is_in_output_hotzone(in_node: Object, in_port: int, mouse_position: Vector2) -> bool:
 	var box: GraphNode = in_node as GraphNode
-	return box != null and _is_near_dot(box, NewsItemBox.bottom_dot(box.size), mouse_position)
+	if box == null:
+		return false
+	if in_port == NewsItemBox.SAME_YEAR_PORT:
+		return _is_near_dot(box, box.get_output_port_position(in_port), mouse_position)
+	return _is_near_dot(box, NewsItemBox.bottom_dot(box.size), mouse_position)
 
 
 ## The points of one connection. Godot hands over the two ports' positions,
@@ -153,6 +187,12 @@ func _get_connection_line(from_position: Vector2, to_position: Vector2) -> Packe
 		var points: PackedVector2Array = curve_points(start, end, connection_lines_curvature, true)
 		points.append_array(head(end, Vector2.DOWN, zoom))
 		return points
+	var leader: GraphNode = _box_with_port(from_position, false, Vector2.ZERO, NewsItemBox.SAME_YEAR_PORT)
+	var follower: GraphNode = _box_with_port(to_position, true, Vector2.ZERO, NewsItemBox.SAME_YEAR_PORT)
+	if leader != null and follower != null:
+		var sideways: PackedVector2Array = curve_points(from_position, to_position, connection_lines_curvature, false)
+		sideways.append_array(head(to_position, Vector2.RIGHT, zoom))
+		return sideways
 	var plain: PackedVector2Array = PackedVector2Array([from_position, to_position])
 	plain.append_array(head(to_position, _direction(from_position, to_position), zoom))
 	return plain
@@ -188,7 +228,7 @@ static func head(tip: Vector2, direction: Vector2, scale: float) -> PackedVector
 ## Both are tried. (Found by hand: once the chart had been scrolled, the line
 ## was drawn from side dot to side dot, D228.)
 func _dragged_line(from_position: Vector2, to_position: Vector2) -> PackedVector2Array:
-	if _dragged_from.is_empty():
+	if _dragged_from.is_empty() or _dragged_port != NewsItemBox.LINK_SLOT:
 		return PackedVector2Array()
 	var pressed: GraphNode = get_node_or_null(NodePath(String(_dragged_from))) as GraphNode
 	if pressed == null:
@@ -213,13 +253,13 @@ func _dragged_line(from_position: Vector2, to_position: Vector2) -> PackedVector
 	return PackedVector2Array()
 
 
-## Where Godot's side dot of `box` is: the left (incoming) one when
+## Where Godot's side dot of `box` for `port` is: the left (incoming) one when
 ## `is_input`, in the space shifted by `shift`.
-func _port_of(box: GraphNode, is_input: bool, shift: Vector2) -> Vector2:
-	var port: Vector2 = box.get_output_port_position(0)
+func _port_of(box: GraphNode, is_input: bool, shift: Vector2, port: int = NewsItemBox.LINK_SLOT) -> Vector2:
+	var at: Vector2 = box.get_output_port_position(port)
 	if is_input:
-		port = box.get_input_port_position(0)
-	return (box.position_offset + port) * zoom + shift
+		at = box.get_input_port_position(port)
+	return (box.position_offset + at) * zoom + shift
 
 
 ## Where the tool's own dot of `box` is: the bottom one when `bottom`, else the
@@ -245,21 +285,21 @@ func _is_near_dot(box: GraphNode, dot: Vector2, mouse_position: Vector2) -> bool
 	return dot_at.distance_to(mouse_position) <= DOT_REACH / zoom
 
 
-## The box whose side dot, the incoming one when `is_input`, is at `at` in the
-## space shifted by `shift`; null when none is.
-func _box_with_port(at: Vector2, is_input: bool, shift: Vector2) -> GraphNode:
+## The box whose side dot for `port`, the incoming one when `is_input`, is at
+## `at` in the space shifted by `shift`; null when none is.
+func _box_with_port(at: Vector2, is_input: bool, shift: Vector2, port: int = NewsItemBox.LINK_SLOT) -> GraphNode:
 	for child: Node in get_children():
 		var box: GraphNode = child as GraphNode
-		if box == null or box.get_input_port_count() == 0:
+		if box == null or box.get_input_port_count() <= port:
 			continue
-		if _port_of(box, is_input, shift).distance_to(at) <= PORT_MATCH_DISTANCE:
+		if _port_of(box, is_input, shift, port).distance_to(at) <= PORT_MATCH_DISTANCE:
 			return box
 	return null
 
 
 func _show_selected(activity: float) -> void:
-	if not _selected_from.is_empty() and is_node_connected(_selected_from, 0, _selected_to, 0):
-		set_connection_activity(_selected_from, 0, _selected_to, 0, activity)
+	if not _selected_from.is_empty() and is_node_connected(_selected_from, _selected_port, _selected_to, _selected_port):
+		set_connection_activity(_selected_from, _selected_port, _selected_to, _selected_port, activity)
 
 
 ## The box pressed first is the one required. Godot names the box whose
@@ -271,17 +311,26 @@ func _report_arrow(pressed: StringName, other: StringName) -> void:
 	arrow_drawn.emit(pressed, other)
 
 
-func _on_connection_drag_started(from_node: StringName, _from_port: int, is_output: bool) -> void:
+func _on_connection_drag_started(from_node: StringName, from_port: int, is_output: bool) -> void:
 	_dragged_from = from_node
 	_dragged_from_bottom = is_output
+	_dragged_port = from_port
 
 
 func _on_connection_drag_ended() -> void:
 	_dragged_from = &""
 	_dragged_from_bottom = true
+	_dragged_port = NewsItemBox.LINK_SLOT
 
 
-func _on_connection_request(from_node: StringName, _from_port: int, to_node: StringName, _to_port: int) -> void:
+## Godot names the box whose right dot the line joins as `from_node`. For a
+## same-year arrow that is always the one required, whichever end the drag
+## started at.
+func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, _to_port: int) -> void:
+	if from_port == NewsItemBox.SAME_YEAR_PORT:
+		if from_node != to_node:
+			same_year_drawn.emit(from_node, to_node)
+		return
 	if _dragged_from == to_node and not _dragged_from_bottom:
 		_report_arrow(to_node, from_node)
 	else:
@@ -290,13 +339,17 @@ func _on_connection_request(from_node: StringName, _from_port: int, to_node: Str
 
 ## Let go somewhere that is not a dot Godot would join: anywhere on another
 ## box still makes the arrow.
-func _on_connection_to_empty(from_node: StringName, _from_port: int, release_position: Vector2) -> void:
+func _on_connection_to_empty(from_node: StringName, from_port: int, release_position: Vector2) -> void:
+	if from_port != NewsItemBox.LINK_SLOT:
+		return
 	var box: GraphNode = box_at(release_position)
 	if box != null:
 		_report_arrow(from_node, box.name)
 
 
-func _on_connection_from_empty(to_node: StringName, _to_port: int, release_position: Vector2) -> void:
+func _on_connection_from_empty(to_node: StringName, to_port: int, release_position: Vector2) -> void:
+	if to_port != NewsItemBox.LINK_SLOT:
+		return
 	var box: GraphNode = box_at(release_position)
 	if box != null:
 		_report_arrow(to_node, box.name)
@@ -307,6 +360,7 @@ func clear_selected_arrow() -> void:
 	_show_selected(0.0)
 	_selected_from = &""
 	_selected_to = &""
+	_selected_port = NewsItemBox.LINK_SLOT
 
 
 ## Delete pressed: removes the selected arrow, or else asks for the selected
@@ -317,9 +371,14 @@ func _on_delete_nodes_request(nodes: Array[StringName]) -> void:
 		if not nodes.is_empty():
 			boxes_delete_requested.emit(nodes)
 		return
+	var same_year: bool = _selected_port == NewsItemBox.SAME_YEAR_PORT
 	_selected_from = &""
 	_selected_to = &""
-	arrow_delete_requested.emit(arrow[0], arrow[1])
+	_selected_port = NewsItemBox.LINK_SLOT
+	if same_year:
+		same_year_delete_requested.emit(arrow[0], arrow[1])
+	else:
+		arrow_delete_requested.emit(arrow[0], arrow[1])
 
 
 func _on_node_selected(_node: Node) -> void:
