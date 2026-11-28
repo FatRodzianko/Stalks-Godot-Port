@@ -427,7 +427,7 @@ func _show_news(state: GameState) -> void:
 		for line: WhisperRound.Line in about:
 			var row: WhisperRow = WhisperRowScene.instantiate()
 			_company_news.add_child(row)
-			row.show_whisper(line, WHISPER_TEXT_WIDTH)
+			row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
 	_news_section.visible = _company_news.get_child_count() > 0
 
 
@@ -615,6 +615,16 @@ func news_lines() -> PackedStringArray:
 		else:
 			lines.append((child as Label).text)
 	return lines
+
+
+## The plain claim each whisper in NEWS shows when the mouse rests on it
+## (D239), in the order shown.
+func whisper_claims() -> PackedStringArray:
+	var claims: PackedStringArray = []
+	for child: Node in _company_news.get_children():
+		if child is WhisperRow:
+			claims.append((child as WhisperRow).claim_text())
+	return claims
 
 
 # --------------------------------------------------------------- handlers

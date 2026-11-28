@@ -8864,3 +8864,26 @@ weighted roll is still one draw from the news generator.
 **Rules out:** even source odds as the rule. `--whisper-sources=1,1,1,1,1` still
 measures them.
 
+### D239 - A whisper's claim, said plainly, on the mouse
+**2026-11-28 · Accepted** (asked for by the owner)
+
+A whisper's words are written to be read as rumor, so which way one points can
+take decoding. Resting the mouse on the words now shows a tooltip saying plainly
+what the whisper claims, on the Market tab, its history and the Company tab:
+
+- an earnings whisper about a company or an industry: "{name}, much worse than
+  expected", "worse than", "better than", "much better than"; and "{name} will meet
+  expectations" for as expected, which does not read as "as expected than
+  expected";
+- a squeeze whisper: "{name} will be squeezed";
+- a crash whisper: "{name}'s squeeze will end".
+
+The owner gave the first two forms. The squeeze and crash wording was written for
+this change and is open to the owner's words.
+
+**It is the claim, never the truth.** The tooltip says what the source tells (the
+whisper's `said`), the same thing the words say. Whether it came true stays
+hidden until its year is played, and is shown in the history as before (D206).
+
+**Rules out.** Putting the plain claim on screen beside the words: it would double
+every whisper's height, and the words would become decoration.

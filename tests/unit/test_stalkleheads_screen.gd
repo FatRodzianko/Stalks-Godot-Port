@@ -1441,3 +1441,54 @@ func test_news_nobody_has_written_shows_nothing() -> void:
 	assert_eq(_tabs().company_tab().news_lines()[0], "EARNINGS")
 	assert_eq(_tabs().company_tab().chatter_lines(), PackedStringArray())
 	assert_eq(_tabs().side_panel().chatter_lines(), PackedStringArray())
+
+
+## D239: resting the mouse on a whisper's words says plainly what it claims.
+func test_a_whisper_says_its_claim_plainly() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var state: GameState = _state()
+	var company: CompanyState = state.market.companies[0]
+	var name: String = state.stalk_by_id(company.id).definition.display_name
+	var line := WhisperRound.Line.new()
+	line.subject = company.id
+	line.about = NewsBands.Subject.COMPANY
+	var said: Dictionary[NewsBands.Surprise, String] = {
+		NewsBands.Surprise.MUCH_WORSE: name + ", much worse than expected",
+		NewsBands.Surprise.WORSE: name + ", worse than expected",
+		NewsBands.Surprise.AS_EXPECTED: name + " will meet expectations",
+		NewsBands.Surprise.BETTER: name + ", better than expected",
+		NewsBands.Surprise.MUCH_BETTER: name + ", much better than expected",
+	}
+	for surprise: NewsBands.Surprise in said:
+		line.said = surprise
+		assert_eq(WhisperRow.plain_claim(line, state), said[surprise])
+	line.about = NewsBands.Subject.SQUEEZE
+	assert_eq(WhisperRow.plain_claim(line, state), name + " will be squeezed")
+	line.about = NewsBands.Subject.CRASH
+	assert_eq(WhisperRow.plain_claim(line, state), name + "'s squeeze will end")
+	var industry: IndustryState = state.market.industries[0]
+	line.subject = industry.id
+	line.about = NewsBands.Subject.INDUSTRY
+	line.said = NewsBands.Surprise.BETTER
+	assert_eq(WhisperRow.plain_claim(line, state), industry.definition.display_name + ", better than expected")
+
+
+## D239: both tabs give every whisper its plain claim as a tooltip.
+func test_both_tabs_show_each_whisper_claim() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 6)
+	var state: GameState = _state()
+	var whispers: WhisperRound = NewsSelector.latest_whispers(state)
+	var expected: PackedStringArray = []
+	for line: WhisperRound.Line in whispers.lines:
+		expected.append(TermTips.fit(WhisperRow.plain_claim(line, state)))
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	assert_eq(_tabs().market_tab().whisper_claims(), expected)
+	var line: WhisperRound.Line = whispers.lines[0]
+	var company_id: StringName = line.subject
+	if line.about == NewsBands.Subject.INDUSTRY:
+		for company: CompanyState in state.market.companies:
+			if company.profile.industry == line.subject:
+				company_id = company.id
+				break
+	_tabs().show_company(company_id)
+	assert_has(_tabs().company_tab().whisper_claims(), expected[0])

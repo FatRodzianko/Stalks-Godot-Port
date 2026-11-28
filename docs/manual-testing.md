@@ -3390,6 +3390,33 @@ For the long-match question in [stalkleheads-tuning.md](stalkleheads-tuning.md)
 4. Write one line: did the last fifteen years feel decided, or still open?
 5. Compare your final net worth with 20,893 (sheet line **d**).
 
+### AE - StalkleHeads whisper tooltips (decisions.md D239) — **not yet run**
+
+One machine, no Steam. Run on a locally exported build containing D239. To check a
+checkout before exporting: the file `src/ui/widgets/whisper_row.gd` contains
+`plain_claim`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Click **MARKET**.
+8. Rest the mouse on the words of the first whisper.
+9. Check a tooltip appears naming a company or an industry and saying "much worse than expected", "worse than expected", "will meet expectations", "better than expected" or "much better than expected".
+10. Check the tooltip agrees with the whisper's words.
+11. Repeat steps 8 to 10 for each other whisper.
+12. Click **VIEW HISTORY**.
+13. Rest the mouse on a whisper's words in the history.
+14. Check the same kind of tooltip appears.
+15. Click **COMPANY**.
+16. Pick a company that a whisper names, or one in an industry a whisper names.
+17. Rest the mouse on the whisper's words under NEWS.
+18. Check the same tooltip appears as on the Market tab.
+19. If a squeeze whisper is heard in a later year, rest the mouse on it and check the tooltip reads "{company} will be squeezed".
+20. Note any wording you want changed, the squeeze and crash lines especially.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

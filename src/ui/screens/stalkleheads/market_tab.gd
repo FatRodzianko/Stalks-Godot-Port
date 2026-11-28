@@ -160,7 +160,7 @@ func _refresh_news(state: GameState) -> void:
 	var current: WhisperRound = NewsSelector.latest_whispers(state)
 	if current != null:
 		for line: WhisperRound.Line in current.lines:
-			_add_whisper(_whispers, line)
+			_add_whisper(_whispers, line, state)
 	_refresh_history(state)
 	# The section shows while there is anything to read, now or before, and
 	# the button with it: the history holds the current round too.
@@ -183,7 +183,7 @@ func _refresh_history(state: GameState) -> void:
 		heading.text = "ABOUT YEAR %d" % round.about_year()
 		_history_list.add_child(heading)
 		for line: WhisperRound.Line in round.lines:
-			var row: WhisperRow = _add_whisper(_history_list, line)
+			var row: WhisperRow = _add_whisper(_history_list, line, state)
 			if not round.is_settled(state):
 				row.show_outcome_unknown()
 			elif line.is_about_squeeze():
@@ -192,10 +192,10 @@ func _refresh_history(state: GameState) -> void:
 				row.show_outcome(line.truth)
 
 
-func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line) -> WhisperRow:
+func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:
 	var row: WhisperRow = WhisperRowScene.instantiate()
 	parent.add_child(row)
-	row.show_whisper(line, WHISPER_TEXT_WIDTH)
+	row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
 	return row
 
 
@@ -316,6 +316,16 @@ func event_texts() -> PackedStringArray:
 ## section is hidden.
 func whisper_texts() -> PackedStringArray:
 	return _row_texts(_whispers if _whisper_section.visible else null)
+
+
+## The plain claim each current whisper shows when the mouse rests on it
+## (D239), in the order shown.
+func whisper_claims() -> PackedStringArray:
+	var claims: PackedStringArray = []
+	for child: Node in _whispers.get_children():
+		if child is WhisperRow:
+			claims.append((child as WhisperRow).claim_text())
+	return claims
 
 
 ## The whisper history as listed: each round's heading, then each whisper as

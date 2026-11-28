@@ -1032,7 +1032,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `kept_draws.gd` | **S8.** Next year's industry swings, regimes and growth rolls, drawn a year early by `EarningsYearResolver.draw_ahead` and kept on `EarningsMarket.next_draws`; in the snapshot (D205) |
 | sim | `whisper_rules.gd` | **S8.** A whisper's true outcome (a company's or industry's next year against expectations) and its five sources' odds (D205) |
 | sim | `whisper_round.gd` | **S8.** The whispers heard at one year's end, with source, told outcome and true outcome; cached on `EarningsMarket.whisper_rounds`, never sent (D205) |
-| ui | `widgets/whisper_row.tscn` | **S8.** One whisper as shown: faint source column, words, and in the history its outcome (D206) |
+| ui | `widgets/whisper_row.tscn` | **S8.** One whisper as shown: faint source column, words, and in the history its outcome (D206). Its words' tooltip is the plain claim, `WhisperRow.plain_claim` (D239) |
 | ui | `year_event_text.gd` | **D209.** The year's market news and squeeze as words - headline, event text, effect - for the top strip, the news panel, THIS YEAR'S NEWS and the game-over history, so they never disagree |
 | tests | `fixtures/wire_match.gd` | **S6.** A seeded StalkleHeads match with scripted players, and every field of a match or a year written as lines, so two copies compare field by field |
 
