@@ -11,14 +11,14 @@
 script = ExtResource("4_5syx3")
 id = &"ind_financial_crash_1"
 industry_id = &"financial"
-move = 1
+moves = 1
 text = "How to know if your window is high enough to jump out of"
 
 [sub_resource type="Resource" id="Resource_vm4xm"]
 script = ExtResource("4_5syx3")
 id = &"ind_financial_down_1"
 industry_id = &"financial"
-move = 2
+moves = 2
 text = "Half-zip fleece sales plummet to all time lows"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -26,28 +26,28 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_5syx3")
 id = &"ind_financial_down_2"
 industry_id = &"financial"
-move = 2
+moves = 2
 text = "It's time to bring back overdraft fees"
 
 [sub_resource type="Resource" id="Resource_aq61y"]
 script = ExtResource("4_5syx3")
 id = &"ind_financial_flat_1"
 industry_id = &"financial"
-move = 3
+moves = 4
 text = "People are still keeping their money in money, for now"
 
 [sub_resource type="Resource" id="Resource_jvh8b"]
 script = ExtResource("4_5syx3")
 id = &"ind_financial_up_1"
 industry_id = &"financial"
-move = 4
+moves = 8
 text = "New loan products are a major hit with the unemployed and homeless"
 
 [sub_resource type="Resource" id="Resource_o2qpq"]
 script = ExtResource("4_5syx3")
 id = &"ind_financial_up_2"
 industry_id = &"financial"
-move = 4
+moves = 8
 text = "President Trundle annouces \"Serve to Save\" initiative making it illegal to collect interest on a savings account unless you can prove prior military service"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -55,7 +55,7 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_5syx3")
 id = &"ind_financial_surge_1"
 industry_id = &"financial"
-move = 5
+moves = 16
 text = "Federal Government passes \"Don't ask, don't tell\" banking regulations"
 
 [sub_resource type="Resource" id="Resource_y53mo"]
@@ -63,7 +63,7 @@ script = ExtResource("4_5syx3")
 id = &"ind_financial_surge_2"
 industry_id = &"financial"
 mood = 1
-move = 4
+moves = 8
 text = "Unable to keep up with new applications, country clubs return to pre-Jim Crow era membership policies"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 

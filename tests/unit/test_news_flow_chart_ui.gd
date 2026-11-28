@@ -220,12 +220,12 @@ func test_a_box_shows_kind_id_conditions_and_the_first_words() -> void:
 	var market: MarketNews = MarketNews.new()
 	market.id = &"mkt_bear_crash_9"
 	market.mood = NewsBands.Mood.BEAR
-	market.move = NewsBands.Move.CRASH
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	market.headline = "one two three four five six seven eight nine ten"
 	market.target_company = &"stryker"
 	market.amount = -5
 	var industry: IndustryReport = _item("ind_any_down_9")
-	industry.move = NewsBands.Move.DOWN
+	industry.moves = NewsBands.bit(NewsBands.Move.DOWN)
 	var chart: NewsChart = _chart()
 	_show(chart, [market, industry] as Array[Resource])
 
@@ -280,7 +280,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 	whisper.id = &"whisp_company_worse_9"
 	whisper.about = NewsBands.Subject.COMPANY
 	whisper.subject = &"stryker"
-	whisper.outcome = NewsBands.Surprise.WORSE
+	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.WORSE)
 	whisper.text = "Some words"
 	whisper.requires = [&"a"]
 	var lines: Array[Resource] = [_item("a"), whisper]
@@ -295,7 +295,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 		"Id": "whisp_company_worse_9",
 		"About": "Company",
 		"Subject": "strYker!!! (stryker)",
-		"Outcome": "Worse",
+		"Outcomes": "Worse",
 		"Text": "Some words",
 		"Requires": "a",
 	}
@@ -470,25 +470,25 @@ func test_each_kind_is_created_with_its_id_in_its_book() -> void:
 	var cases: Array[Dictionary] = [
 		{
 			"kind": NewsKind.Value.MARKET,
-			"fields": {&"mood": NewsBands.Mood.BEAR, &"move": NewsBands.Move.CRASH},
+			"fields": {&"mood": NewsBands.Mood.BEAR, &"moves": NewsBands.bit(NewsBands.Move.CRASH)},
 			"id": &"mkt_bear_crash_3",
 			"book": "market.tres",
 		},
 		{
 			"kind": NewsKind.Value.INDUSTRY,
-			"fields": {&"industry_id": &"energy", &"move": NewsBands.Move.UP},
+			"fields": {&"industry_id": &"energy", &"moves": NewsBands.bit(NewsBands.Move.UP)},
 			"id": &"ind_energy_up_3",
 			"book": "energy.tres",
 		},
 		{
 			"kind": NewsKind.Value.COMPANY,
-			"fields": {&"company_id": &"stryker", &"move": NewsBands.Move.SURGE},
+			"fields": {&"company_id": &"stryker", &"moves": NewsBands.bit(NewsBands.Move.SURGE)},
 			"id": &"cnews_stryker_surge_1",
 			"book": "companies.tres",
 		},
 		{
 			"kind": NewsKind.Value.WHISPER,
-			"fields": {&"about": NewsBands.Subject.COMPANY, &"outcome": NewsBands.Surprise.WORSE},
+			"fields": {&"about": NewsBands.Subject.COMPANY, &"outcomes": NewsBands.bit(NewsBands.Surprise.WORSE)},
 			"id": &"whisp_company_worse_2",
 			"book": "market.tres",
 		},
@@ -533,7 +533,7 @@ func _one_market_item(chart: NewsChart) -> NewsBookEditor:
 	var market: MarketNews = MarketNews.new()
 	market.id = &"mkt_bear_crash_9"
 	market.mood = NewsBands.Mood.BEAR
-	market.move = NewsBands.Move.CRASH
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	market.headline = "Some words"
 	market.requires = [&"a"]
 	var lines: Array[Resource] = [_item("a"), market]
@@ -696,7 +696,7 @@ func test_a_right_click_on_the_chart_offers_every_kind_and_makes_it_there() -> v
 	menu.id_pressed.emit(NewsKind.Value.WHISPER)
 	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
 	assert_eq(details.title_text(), "New whisper")
-	details.field_changed.emit(&"outcome", NewsBands.Surprise.WORSE)
+	details.field_changed.emit(&"outcomes", NewsBands.bit(NewsBands.Surprise.WORSE))
 	details.field_changed.emit(&"text", "Written by the test")
 	details.create_pressed.emit()
 	await wait_process_frames(2)
@@ -1352,3 +1352,41 @@ func test_the_filter_strip_lists_the_subjects_and_its_controls_filter() -> void:
 	kind.select(1)
 	kind.item_selected.emit(1)
 	assert_eq(chart.news_item_labels(), PackedStringArray([]), "market news only, and none aims at pillows")
+
+
+# ------------------------------------------------- several moves (Phase 6)
+
+
+func test_moves_are_checkboxes_and_ticking_two_sets_both() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.id = &"mkt_bear_crash_9"
+	market.mood = NewsBands.Mood.BEAR
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
+	market.headline = "Words"
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, [market] as Array[Resource])
+	chart.choose_item(&"mkt_bear_crash_9")
+	chart.box_for(&"mkt_bear_crash_9").selected = true
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	var box: HFlowContainer = details.control_for(&"moves") as HFlowContainer
+	assert_not_null(box, "a row of checkboxes")
+	var names: PackedStringArray = []
+	for check: Node in box.get_children():
+		names.append((check as CheckBox).text)
+	assert_eq(names, PackedStringArray(["Crash", "Down", "Flat", "Up", "Surge"]))
+	assert_eq(details.shown_fields()["Moves"], "Crash")
+	(box.get_child(1) as CheckBox).button_pressed = true
+	var line: MarketNews = editor.graph().line(&"mkt_bear_crash_9") as MarketNews
+	assert_eq(line.moves, NewsBands.bit(NewsBands.Move.CRASH) | NewsBands.bit(NewsBands.Move.DOWN))
+	assert_eq(chart.box_for(&"mkt_bear_crash_9").conditions_text(), "Mood: Bear  ·  Move: Crash, Down")
+	assert_eq(line.mood, NewsBands.Mood.BEAR, "nothing else changed")
+
+
+func test_a_new_item_with_two_moves_gets_both_in_its_id() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, [] as Array[Resource])
+	chart.start_new_item(NewsKind.Value.COMPANY)
+	chart.set_field(&"moves", NewsBands.bit(NewsBands.Move.CRASH) | NewsBands.bit(NewsBands.Move.DOWN))
+	chart.set_field(&"text", "Words")
+	chart.create_draft()
+	assert_true(chart.news_item_labels().has("cnews_any_crash_down_1"), "any company: the market book, the one shown")

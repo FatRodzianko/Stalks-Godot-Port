@@ -9,7 +9,7 @@ func _market(id: String, mood: NewsBands.Mood, move: NewsBands.Move, company: St
 	var line: MarketNews = MarketNews.new()
 	line.id = StringName(id)
 	line.mood = mood
-	line.move = move
+	line.moves = NewsBands.bit(move)
 	line.target_company = company
 	line.target_industry = industry
 	return line
@@ -20,7 +20,7 @@ func _headline(id: String, industry: StringName, mood: NewsBands.Mood = NewsBand
 	line.id = StringName(id)
 	line.industry_id = industry
 	line.mood = mood
-	line.move = move
+	line.moves = NewsBands.bit(move)
 	return line
 
 
@@ -28,7 +28,7 @@ func _company_news(id: String, company: StringName, move: NewsBands.Move = NewsB
 	var line: CompanyNews = CompanyNews.new()
 	line.id = StringName(id)
 	line.company_id = company
-	line.move = move
+	line.moves = NewsBands.bit(move)
 	return line
 
 
@@ -155,3 +155,19 @@ func test_a_chain_matches_when_any_member_does() -> void:
 	assert_true(filter.matches_any(graph, [&"mkt_bull_up_1", &"cnews_pillows_up_1"] as Array[StringName]))
 	assert_false(filter.matches_any(graph, [&"mkt_bull_up_1", &"ind_tech_up_1"] as Array[StringName]))
 	assert_eq(filter.matching_ids(graph, graph.ids()), [&"cnews_pillows_up_1"] as Array[StringName])
+
+
+func test_an_item_with_two_moves_matches_a_filter_for_either() -> void:
+	var line: CompanyNews = _company_news("cnews_any_crash_down_1", &"")
+	line.moves = NewsBands.bit(NewsBands.Move.CRASH) | NewsBands.bit(NewsBands.Move.DOWN)
+	var filter: NewsFilter = NewsFilter.new()
+	filter.move = NewsBands.Move.DOWN
+	assert_true(filter.matches(line))
+	filter.move = NewsBands.Move.CRASH
+	assert_true(filter.matches(line))
+	filter.move = NewsBands.Move.UP
+	assert_false(filter.matches(line))
+	line.moves = 31
+	assert_false(filter.matches(line), "all five ticked is any, so it needs (any)")
+	filter.include_any = true
+	assert_true(filter.matches(line))

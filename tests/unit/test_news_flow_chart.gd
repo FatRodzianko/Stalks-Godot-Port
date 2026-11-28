@@ -83,24 +83,24 @@ func _requires(editor: NewsBookEditor, id: StringName) -> Array[StringName]:
 func test_each_kind_gets_an_id_from_its_own_fields() -> void:
 	var market: MarketNews = MarketNews.new()
 	market.mood = NewsBands.Mood.BEAR
-	market.move = NewsBands.Move.CRASH
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	assert_eq(NewsIdMaker.next_id(market, []), &"mkt_bear_crash_1")
 
 	var industry: IndustryReport = IndustryReport.new()
 	industry.industry_id = &"energy"
-	industry.move = NewsBands.Move.DOWN
+	industry.moves = NewsBands.bit(NewsBands.Move.DOWN)
 	assert_eq(NewsIdMaker.next_id(industry, []), &"ind_energy_down_1")
 	industry.industry_id = &""
 	assert_eq(NewsIdMaker.next_id(industry, []), &"ind_any_down_1", "a headline for any industry")
 
 	var company: CompanyNews = CompanyNews.new()
 	company.company_id = &"stryker"
-	company.move = NewsBands.Move.SURGE
+	company.moves = NewsBands.bit(NewsBands.Move.SURGE)
 	assert_eq(NewsIdMaker.next_id(company, []), &"cnews_stryker_surge_1")
 
 	var whisper: Whisper = Whisper.new()
 	whisper.about = NewsBands.Subject.COMPANY
-	whisper.outcome = NewsBands.Surprise.MUCH_WORSE
+	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE)
 	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_much_worse_1")
 	whisper.about = NewsBands.Subject.SQUEEZE
 	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_squeeze_1", "a squeeze whisper has no outcome")
@@ -113,10 +113,22 @@ func test_each_kind_gets_an_id_from_its_own_fields() -> void:
 	assert_eq(NewsIdMaker.next_id(chatter, []), &"chat_value_1_bought_1", "one trader's own line")
 
 
+func test_an_item_with_several_moves_is_named_for_all_of_them_in_order() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.mood = NewsBands.Mood.BEAR
+	market.moves = NewsBands.bit(NewsBands.Move.DOWN) | NewsBands.bit(NewsBands.Move.CRASH)
+	assert_eq(NewsIdMaker.next_id(market, []), &"mkt_bear_crash_down_1", "Crash first, whichever was ticked first")
+	market.moves = 31
+	assert_eq(NewsIdMaker.next_id(market, []), &"mkt_bear_any_1", "all five is any")
+	var whisper: Whisper = Whisper.new()
+	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE) | NewsBands.bit(NewsBands.Surprise.WORSE)
+	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_much_worse_worse_1")
+
+
 func test_the_number_follows_the_highest_taken_and_never_reuses_a_retired_id() -> void:
 	var market: MarketNews = MarketNews.new()
 	market.mood = NewsBands.Mood.BEAR
-	market.move = NewsBands.Move.CRASH
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	var taken: Array[StringName] = [&"mkt_bear_crash_1", &"mkt_bear_crash_2"]
 	assert_eq(NewsIdMaker.next_id(market, taken), &"mkt_bear_crash_3")
 	taken.append(&"mkt_bear_crash_7")
@@ -129,7 +141,7 @@ func test_a_new_id_never_collides_with_the_shipped_news() -> void:
 	var editor: NewsBookEditor = _editor()
 	var market: MarketNews = MarketNews.new()
 	market.mood = NewsBands.Mood.BULL
-	market.move = NewsBands.Move.FLAT
+	market.moves = NewsBands.bit(NewsBands.Move.FLAT)
 	assert_eq(NewsIdMaker.next_id(market, editor.taken_ids()), &"mkt_bull_flat_3", "the shipped book has _1 and _2")
 
 
@@ -209,7 +221,7 @@ func test_a_new_item_gets_its_id_and_goes_in_its_book() -> void:
 	var editor: NewsBookEditor = _editor()
 	var industry: IndustryReport = IndustryReport.new()
 	industry.industry_id = &"energy"
-	industry.move = NewsBands.Move.SURGE
+	industry.moves = NewsBands.bit(NewsBands.Move.SURGE)
 	industry.text = "placeholder"
 	assert_eq(editor.add(industry, SCRATCH_DIR), "")
 	assert_eq(industry.id, &"ind_energy_surge_3", "the shipped book has _1 and _2")
@@ -228,7 +240,7 @@ func test_an_item_goes_in_a_book_whose_list_is_read_only() -> void:
 	var path: String = "%s/market.tres" % SCRATCH_DIR
 	var editor: NewsBookEditor = NewsBookEditor.new({path: market} as Dictionary[String, NewsBook])
 	var industry: IndustryReport = IndustryReport.new()
-	industry.move = NewsBands.Move.CRASH
+	industry.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	industry.text = "test"
 	assert_eq(editor.add(industry, SCRATCH_DIR), "")
 	assert_eq(editor.find(industry.id), industry)
@@ -278,7 +290,7 @@ func test_deleting_an_item_removes_its_arrows_and_retires_its_id() -> void:
 	assert_eq(editor.changed_paths().size(), 2, "its own book and the follower's")
 	var again: IndustryReport = IndustryReport.new()
 	again.industry_id = &"energy"
-	again.move = NewsBands.Move.DOWN
+	again.moves = NewsBands.bit(NewsBands.Move.DOWN)
 	again.text = "placeholder"
 	editor.add(again, SCRATCH_DIR)
 	assert_eq(again.id, &"ind_energy_down_3", "not the deleted _1, nor the shipped _2")
@@ -299,7 +311,7 @@ func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 	var editor: NewsBookEditor = _editor()
 	var company: CompanyNews = CompanyNews.new()
 	company.company_id = &"stryker"
-	company.move = NewsBands.Move.CRASH
+	company.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	company.text = "placeholder"
 	editor.add(company, SCRATCH_DIR)
 	editor.link(&"mkt_bear_crash_1", company.id)

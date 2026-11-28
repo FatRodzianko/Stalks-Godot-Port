@@ -4,7 +4,7 @@ extends Resource
 ## of a year and **about the next one** (docs/stalkleheads-design.md §8.4,
 ## decisions.md D205). Lives in a `NewsBook` in src/data/news/.
 ##
-## **What a line means is its `outcome`**: how next year's earnings will
+## **What a line means is its `outcomes`**: how next year's earnings will
 ## compare with what everyone expects - much worse, worse, as expected, better
 ## or much better. The words need not mention earnings at all ("the CEO has
 ## been at the golf course more than the board room" is a WORSE line). The
@@ -28,9 +28,11 @@ extends Resource
 ## is preferred over a general one when that subject comes up.
 @export var subject: StringName = &""
 
-## The outcome this line foretells. Never ANY: a rumor that means nothing is
-## not a rumor.
-@export var outcome: NewsBands.Surprise = NewsBands.Surprise.AS_EXPECTED
+## The outcomes this line may be heard for, one bit each (`NewsBands.fits`,
+## D242): a line ticked for Much worse and Worse can say either. A company or
+## industry whisper ticks at least one: a rumor that means nothing is not a
+## rumor. A squeeze or crash whisper has no outcome and leaves them all empty.
+@export_flags("Much worse", "Worse", "As expected", "Better", "Much better") var outcomes: int = 0
 
 ## A company line may contain `{company}` and `{industry}` (its industry); an
 ## industry line only `{industry}`.

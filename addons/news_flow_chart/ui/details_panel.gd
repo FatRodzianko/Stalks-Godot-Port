@@ -5,7 +5,9 @@ extends VBoxContainer
 ## each editable (docs/news-flow-chart.md §2, Phase 3).
 ##
 ## Each field gets the control its type calls for: a dropdown for a choice
-## (mood, move, outcome...) and for a company, industry or trader; a number
+## (mood, about, situation...) and for a company, industry or trader; a row
+## of checkboxes for a set of moves or outcomes (D242), none ticked meaning any;
+## a number
 ## box for the amount; a text box for words. The id is shown but never
 ## editable (§3.3). **Requires** lists the items this one waits for, each with
 ## a **Remove** button, and a dropdown to add another.
@@ -126,6 +128,8 @@ func _control_for(
 		return _id_label(value, is_draft)
 	if field == REQUIRES_FIELD:
 		return _requires_box(value, requires_options)
+	if property["hint"] == PROPERTY_HINT_FLAGS:
+		return _flags_box(field, value, NewsItemSummary.flag_names(line, field))
 	if property["hint"] == PROPERTY_HINT_ENUM:
 		return _enum_option(line, field, value)
 	if choices.has(field):
@@ -155,6 +159,22 @@ func _enum_option(line: Resource, field: StringName, value: Variant) -> OptionBu
 		_add_option_item(option, names[number], number)
 	_select_value(option, value)
 	return option
+
+
+## One checkbox per band, in bit order. Ticking or unticking one says the new
+## set of bits.
+func _flags_box(field: StringName, value: Variant, names: PackedStringArray) -> HFlowContainer:
+	var box: HFlowContainer = HFlowContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field_of[box] = field
+	for index: int in names.size():
+		var check: CheckBox = CheckBox.new()
+		check.text = names[index]
+		check.name = String(names[index]).validate_node_name().replace(" ", "")
+		check.button_pressed = (int(value) & (1 << index)) != 0
+		check.toggled.connect(_on_flag_check_toggled.bind(box))
+		box.add_child(check)
+	return box
 
 
 func _choice_option(field: StringName, value: Variant, field_choices: Array) -> OptionButton:
@@ -270,6 +290,14 @@ func _text_of(node: Node) -> String:
 		return (node as TextEdit).text
 	if node is LineEdit:
 		return (node as LineEdit).text
+	if node is HFlowContainer:
+		var ticked: PackedStringArray = []
+		for check: Node in node.get_children():
+			if (check as CheckBox).button_pressed:
+				ticked.append((check as CheckBox).text)
+		if ticked.is_empty():
+			return NewsItemSummary.ANY_BANDS
+		return ", ".join(ticked)
 	var ids: PackedStringArray = []
 	for label: Node in node.find_children("*", "Label", true, false):
 		ids.append((label as Label).text)
@@ -286,6 +314,15 @@ func _remove_fields() -> void:
 
 func _on_option_item_selected(index: int, option: OptionButton) -> void:
 	field_changed.emit(_field_of[option], _option_values[option][index])
+
+
+func _on_flag_check_toggled(_on: bool, box: HFlowContainer) -> void:
+	var bits: int = 0
+	var checks: Array[Node] = box.get_children()
+	for index: int in checks.size():
+		if (checks[index] as CheckBox).button_pressed:
+			bits |= 1 << index
+	field_changed.emit(_field_of[box], bits)
 
 
 func _on_number_box_value_changed(value: float, box: SpinBox) -> void:

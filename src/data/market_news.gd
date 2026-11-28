@@ -22,8 +22,9 @@ extends Resource
 ## Last year's mood: drawn in the year after a bull or a bear year, or either.
 @export var mood: NewsBands.Mood = NewsBands.Mood.ANY
 
-## Last year's index move.
-@export var move: NewsBands.Move = NewsBands.Move.ANY
+## Last year's index move: the moves this line fits, one bit each, none
+## ticked for any (`NewsBands.fits`, D242).
+@export_flags("Crash", "Down", "Flat", "Up", "Surge") var moves: int = 0
 
 ## The headline, in large type. No `{...}` tokens.
 @export_multiline var headline: String = ""

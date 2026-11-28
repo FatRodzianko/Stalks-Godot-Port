@@ -10,38 +10,38 @@
 [sub_resource type="Resource" id="Resource_cn_crash"]
 script = ExtResource("9_cnews")
 id = &"cnews_any_crash_1"
-move = 1
+moves = 1
 text = "IN THE NEWS: {company}, crash"
 
 [sub_resource type="Resource" id="Resource_cn_down"]
 script = ExtResource("9_cnews")
 id = &"cnews_any_down_1"
-move = 2
+moves = 2
 text = "IN THE NEWS: {company}, down"
 
 [sub_resource type="Resource" id="Resource_cn_flat"]
 script = ExtResource("9_cnews")
 id = &"cnews_any_flat_1"
-move = 3
+moves = 4
 text = "IN THE NEWS: {company}, flat"
 
 [sub_resource type="Resource" id="Resource_cn_up"]
 script = ExtResource("9_cnews")
 id = &"cnews_any_up_1"
-move = 4
+moves = 8
 text = "IN THE NEWS: {company}, up"
 
 [sub_resource type="Resource" id="Resource_cn_surge"]
 script = ExtResource("9_cnews")
 id = &"cnews_any_surge_1"
-move = 5
+moves = 16
 text = "IN THE NEWS: {company}, surge"
 
 [sub_resource type="Resource" id="Resource_bnv30"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_flat_2"
 mood = 1
-move = 3
+moves = 4
 headline = "Is Blue Chew the Answer This Economy Needs?"
 text = "\"This is unusual for us,\" said Unionized Submissives CEO. \"It's never happened before, but I know we'll be back up soon.\""
 target_industry = &"consumer"
@@ -51,7 +51,7 @@ amount = 5
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_flat_1"
 mood = 1
-move = 3
+moves = 4
 headline = "Will Mr. Market Find the Energy to Stand Back Up?"
 target_industry = &"energy"
 amount = 5
@@ -60,7 +60,7 @@ amount = 5
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_up_1"
 mood = 1
-move = 4
+moves = 8
 headline = "Citizens Take to the Streets as the War on Christmas Ends"
 text = "Nary a soul recounts what they saw that night, but what Lil' John knew, was Rudolph was white"
 target_industry = &"consumer"
@@ -70,56 +70,56 @@ amount = 10
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_up_2"
 mood = 1
-move = 4
+moves = 8
 headline = "Mr. Market Rejoices as More Federal Holidays are Cut"
 
 [sub_resource type="Resource" id="Resource_twyq3"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_surge_1"
 mood = 1
-move = 5
+moves = 16
 headline = "IT'S THE FUTURE WE ALWAYS DREAMED OF!"
 
 [sub_resource type="Resource" id="Resource_c3n7b"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_surge_2"
 mood = 1
-move = 5
+moves = 16
 headline = "Papal Bull Declares CryptoKatz \"Soulfull\""
 
 [sub_resource type="Resource" id="Resource_vjnyj"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_flat_1"
 mood = 2
-move = 3
+moves = 4
 headline = "Sleepy Mr. Market Sleeps in Again"
 
 [sub_resource type="Resource" id="Resource_knovx"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_flat_2"
 mood = 2
-move = 3
+moves = 4
 headline = "FLATLINED - Not Dead, but the Line is Flat"
 
 [sub_resource type="Resource" id="Resource_uy8my"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_down_1"
 mood = 2
-move = 2
+moves = 2
 headline = "Can this Economy Bear (heh) Another Tumble?"
 
 [sub_resource type="Resource" id="Resource_5r1o3"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_down_2"
 mood = 2
-move = 2
+moves = 2
 headline = "Is It Over?"
 
 [sub_resource type="Resource" id="Resource_agwpq"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_crash_1"
 mood = 2
-move = 1
+moves = 1
 headline = "If you're not panicking, you should be!"
 target_industry = &"financial"
 amount = -20
@@ -128,70 +128,72 @@ amount = -20
 script = ExtResource("3_x0qgy")
 id = &"mkt_bear_crash_2"
 mood = 2
-move = 1
+moves = 1
 headline = "It's Over"
 
 [sub_resource type="Resource" id="Resource_wh_com_much_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_worse_1"
-outcome = 1
+outcomes = 1
 text = "{company} the rats are fleeing and you don't want to be a rat stuck on board"
 
 [sub_resource type="Resource" id="Resource_wh_com_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_worse_1"
-outcome = 2
+outcomes = 2
 text = "It stinks like death {company}. They can't afford to remove the bodies"
 
 [sub_resource type="Resource" id="Resource_wh_com_as_expected"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_as_expected_1"
+outcomes = 4
 text = "{company} should just barely meet expectations"
 
 [sub_resource type="Resource" id="Resource_wh_com_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_better_1"
-outcome = 4
+outcomes = 8
 text = "{company} is one to keep an eye on. Better than expected"
 
 [sub_resource type="Resource" id="Resource_wh_com_much_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_better_1"
-outcome = 5
+outcomes = 16
 text = "{company} is a no brainer. You're losing money not buying in. They're hitting a grandslam touchdown this quarter"
 
 [sub_resource type="Resource" id="Resource_wh_ind_much_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_worse_1"
 about = 1
-outcome = 1
+outcomes = 1
 text = "{industry}, much worse"
 
 [sub_resource type="Resource" id="Resource_wh_ind_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_worse_1"
 about = 1
-outcome = 2
+outcomes = 2
 text = "{industry}, worse"
 
 [sub_resource type="Resource" id="Resource_wh_ind_as_expected"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_as_expected_1"
 about = 1
+outcomes = 4
 text = "{industry}, as expected"
 
 [sub_resource type="Resource" id="Resource_wh_ind_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_better_1"
 about = 1
-outcome = 4
+outcomes = 8
 text = "{industry}, better"
 
 [sub_resource type="Resource" id="Resource_wh_ind_much_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_better_1"
 about = 1
-outcome = 5
+outcomes = 16
 text = "{industry}, much better"
 
 [sub_resource type="Resource" id="Resource_wh_squeeze"]
@@ -211,7 +213,7 @@ script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_worse_2"
 about = 1
 subject = &"energy"
-outcome = 1
+outcomes = 1
 text = "There's no more oil"
 
 [sub_resource type="Resource" id="Resource_clpi7"]
@@ -219,7 +221,7 @@ script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_worse_3"
 about = 1
 subject = &"consumer"
-outcome = 1
+outcomes = 1
 text = "Nobody is buying shit. It's going to be a bloodbath"
 
 [sub_resource type="Resource" id="Resource_x0qgy"]

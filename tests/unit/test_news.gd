@@ -39,6 +39,14 @@ func _all_news(state: GameState) -> PackedStringArray:
 	return lines
 
 
+## The bit of each band in `bands` (D242).
+func _bits(bands: Array) -> Array[int]:
+	var bits: Array[int] = []
+	for band: int in bands:
+		bits.append(NewsBands.bit(band))
+	return bits
+
+
 ## A fresh library whose news is only `lines`, everything else shipped.
 func _with_news(library: ContentLibrary, book: NewsBook) -> NewsContent:
 	library.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
@@ -107,10 +115,11 @@ func test_every_base_event_of_a_stalkleheads_company_is_its_company_news() -> vo
 			assert_eq(line.company_id, company.id)
 			assert_eq(line.text, event.flavour_text)
 			if event.price_change < 0:
-				assert_true(line.move in [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT], "%s" % event.id)
+				assert_true(line.moves in _bits([NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT]), "%s" % event.id)
 			else:
-				assert_true(line.move in [NewsBands.Move.SURGE, NewsBands.Move.UP, NewsBands.Move.FLAT], "%s" % event.id)
-			bands[line.move] = bands.get(line.move, 0) + 1
+				assert_true(line.moves in _bits([NewsBands.Move.SURGE, NewsBands.Move.UP, NewsBands.Move.FLAT]), "%s" % event.id)
+			var move: NewsBands.Move = NewsBands.bands_in(line.moves)[0] as NewsBands.Move
+			bands[move] = bands.get(move, 0) + 1
 		if not bands.is_empty():
 			for move: NewsBands.Move in [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]:
 				assert_eq(bands.get(move, 0), 2, "%s has two lines for move %d" % [company.id, move])
@@ -130,20 +139,20 @@ func test_every_slot_that_can_come_up_has_a_line() -> void:
 		for move: NewsBands.Move in moves:
 			var found: bool = false
 			for line: MarketNews in news.market_news:
-				found = found or ((line.mood in [mood, NewsBands.Mood.ANY]) and (line.move in [move, NewsBands.Move.ANY]))
+				found = found or ((line.mood in [mood, NewsBands.Mood.ANY]) and NewsBands.fits(line.moves, move))
 			assert_true(found, "market news for %d %d" % [mood, move])
 	var all_moves: Array[NewsBands.Move] = [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]
 	for move: NewsBands.Move in all_moves:
 		var company_found: bool = false
 		for line: CompanyNews in news.company_news:
-			company_found = company_found or (line.company_id.is_empty() and line.move in [move, NewsBands.Move.ANY])
+			company_found = company_found or (line.company_id.is_empty() and NewsBands.fits(line.moves, move))
 		assert_true(company_found, "company news for any company on %d" % move)
 	for industry: IndustryDefinition in library.industries:
 		for move: NewsBands.Move in [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]:
 			var found: bool = false
 			for line: IndustryReport in news.industry_reports:
 				var fits_industry: bool = line.industry_id in [industry.id, &""]
-				found = found or (fits_industry and line.move in [move, NewsBands.Move.ANY])
+				found = found or (fits_industry and NewsBands.fits(line.moves, move))
 			assert_true(found, "a report for %s %d" % [industry.id, move])
 	for about: NewsBands.Subject in [NewsBands.Subject.SQUEEZE, NewsBands.Subject.CRASH]:
 		var found: bool = false
@@ -154,7 +163,7 @@ func test_every_slot_that_can_come_up_has_a_line() -> void:
 		for outcome: NewsBands.Surprise in WhisperRules.OUTCOMES:
 			var found: bool = false
 			for line: Whisper in news.whispers:
-				found = found or (line.about == about and line.outcome == outcome and line.subject.is_empty())
+				found = found or (line.about == about and NewsBands.fits(line.outcomes, outcome) and line.subject.is_empty())
 			assert_true(found, "a whisper about any %d for %d" % [about, outcome])
 
 
@@ -175,7 +184,7 @@ func test_the_validator_reports_every_kind_of_mistake() -> void:
 	lie.id = &"w1"
 	lie.about = NewsBands.Subject.INDUSTRY
 	lie.subject = &"stryker"
-	lie.outcome = NewsBands.Surprise.ANY
+	lie.outcomes = NewsBands.bit(NewsBands.Surprise.ANY)
 	lie.text = "{company}"
 	book.whispers.append(lie)
 	var chatter: NpcChatter = NpcChatter.new()
@@ -184,7 +193,7 @@ func test_the_validator_reports_every_kind_of_mistake() -> void:
 	chatter.text = ""
 	book.chatter.append(chatter)
 	var headline: MarketNews = StalksFixture.make_market_news(&"e1", &"", 0, NewsBands.Mood.BULL, NewsBands.Move.UP)
-	headline.set("move", 99)
+	headline.set("moves", 99)
 	book.market_news.append(headline)
 	var both: MarketNews = StalksFixture.make_market_news(&"m2", &"stryker", 5, NewsBands.Mood.ANY, NewsBands.Move.ANY, &"energy")
 	book.market_news.append(both)
@@ -206,7 +215,7 @@ func test_the_validator_reports_every_kind_of_mistake() -> void:
 	assert_true(_has_error(library, "names trader nobody_1"), "a trader that does not exist")
 	assert_true(_has_error(library, "c1 has no text"), "an empty line")
 	assert_true(_has_error(library, "Duplicate news id: e1"), "two lines with one id")
-	assert_true(_has_error(library, "unknown move (99)"), "a band that does not exist")
+	assert_true(_has_error(library, "unknown moves (99)"), "a band that does not exist")
 	assert_true(_has_error(library, "m2 names both a company and an industry"), "two targets")
 	assert_true(_has_error(library, "names company nobody_inc"), "a target that does not exist")
 	assert_true(_has_error(library, "m4 has an amount but nothing"), "an amount with no target")
@@ -376,7 +385,7 @@ func test_a_slot_nothing_matches_stays_empty() -> void:
 	var never: CompanyNews = CompanyNews.new()
 	never.id = &"never"
 	never.company_id = &"stryker"
-	never.move = NewsBands.Move.CRASH
+	never.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	never.requires = [&"never_shown"] as Array[StringName]
 	never.text = "never"
 	book.company_news.append(never)
@@ -465,7 +474,7 @@ func _whisper(id: String, about: NewsBands.Subject, outcome: NewsBands.Surprise,
 	var line: Whisper = Whisper.new()
 	line.id = StringName(id)
 	line.about = about
-	line.outcome = outcome
+	line.outcomes = NewsBands.bit(outcome)
 	line.subject = subject
 	line.text = text
 	return line
@@ -666,7 +675,7 @@ func test_the_line_heard_is_written_for_what_the_source_told() -> void:
 	var bent: int = 0
 	for round: WhisperRound in _rounds(played.state):
 		for line: WhisperRound.Line in round.lines:
-			assert_eq(by_id[line.id].outcome, line.said)
+			assert_true(NewsBands.fits(by_id[line.id].outcomes, line.said))
 			assert_eq(by_id[line.id].about, line.about)
 			if line.said != line.truth:
 				bent += 1
@@ -699,6 +708,123 @@ func test_a_whisper_written_for_one_subject_beats_a_general_one() -> void:
 			else:
 				assert_true(line.text.begins_with("IND "))
 	assert_gt(own, 0)
+
+
+# -------------------------------------------- more than one move (D242)
+
+func test_a_set_of_bands_fits_each_band_ticked_and_none_means_any() -> void:
+	var crash_or_down: int = NewsBands.bit(NewsBands.Move.CRASH) | NewsBands.bit(NewsBands.Move.DOWN)
+	assert_eq(crash_or_down, 3)
+	assert_true(NewsBands.fits(crash_or_down, NewsBands.Move.CRASH))
+	assert_true(NewsBands.fits(crash_or_down, NewsBands.Move.DOWN))
+	assert_false(NewsBands.fits(crash_or_down, NewsBands.Move.FLAT))
+	assert_false(NewsBands.fits(crash_or_down, NewsBands.Move.SURGE))
+	for move: NewsBands.Move in [NewsBands.Move.CRASH, NewsBands.Move.FLAT, NewsBands.Move.SURGE]:
+		assert_true(NewsBands.fits(0, move), "none ticked is any")
+		assert_true(NewsBands.fits(31, move), "all five ticked is any")
+	assert_eq(NewsBands.bands_in(crash_or_down), [NewsBands.Move.CRASH, NewsBands.Move.DOWN] as Array[int])
+	assert_eq(NewsBands.bit(NewsBands.Move.ANY), 0)
+	assert_eq(NewsBands.bit(NewsBands.Surprise.MUCH_BETTER), 16)
+
+
+## The shipped books were converted from one move to a set of moves; each
+## kept its one move, as one bit, so every match draws what it drew before.
+func test_every_shipped_line_has_at_most_one_move_or_outcome_after_the_conversion() -> void:
+	var news: NewsContent = _library().news
+	var lines: Array[Resource] = []
+	lines.append_array(news.market_news)
+	lines.append_array(news.industry_reports)
+	lines.append_array(news.company_news)
+	for line: Resource in lines:
+		assert_true(NewsBands.bands_in(line.get("moves")).size() <= 1, "%s" % line.get("id"))
+	for line: Whisper in news.whispers:
+		var count: int = NewsBands.bands_in(line.outcomes).size()
+		if line.about == NewsBands.Subject.COMPANY or line.about == NewsBands.Subject.INDUSTRY:
+			assert_eq(count, 1, "%s" % line.id)
+		else:
+			assert_eq(count, 0, "%s: a squeeze or crash whisper has no outcome" % line.id)
+
+
+func test_company_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
+	var played: WireMatch = _played(SEED, 12)
+	var book: NewsBook = NewsBook.new()
+	var falling: CompanyNews = CompanyNews.new()
+	falling.id = &"falling"
+	falling.moves = NewsBands.bit(NewsBands.Move.CRASH) | NewsBands.bit(NewsBands.Move.DOWN)
+	falling.text = "FALLING"
+	book.company_news.append(falling)
+	var other: CompanyNews = CompanyNews.new()
+	other.id = &"other"
+	other.moves = NewsBands.bit(NewsBands.Move.FLAT) | NewsBands.bit(NewsBands.Move.UP) | NewsBands.bit(NewsBands.Move.SURGE)
+	other.text = "OTHER"
+	book.company_news.append(other)
+	_rechoose(played.state, _with_news(played.library, book))
+	var fell: int = 0
+	for year: int in range(1, 13):
+		var news: YearNews = NewsSelector.news_for(played.state, year)
+		var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
+		for company_id: StringName in news.company_news:
+			var move: NewsBands.Move = NewsSelector.move_band(NewsSelector.company_move_percent(result, company_id))
+			var falling_year: bool = move == NewsBands.Move.CRASH or move == NewsBands.Move.DOWN
+			if falling_year:
+				fell += 1
+				assert_eq(news.company_news[company_id], "FALLING", "year %d %s" % [year, company_id])
+			else:
+				assert_eq(news.company_news[company_id], "OTHER", "year %d %s" % [year, company_id])
+	assert_gt(fell, 0, "some company fell")
+
+
+func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
+	var played: WireMatch = _played(SEED, 20)
+	var book: NewsBook = NewsBook.new()
+	var bad: int = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE) | NewsBands.bit(NewsBands.Surprise.WORSE)
+	var rest: int = NewsBands.bit(NewsBands.Surprise.AS_EXPECTED) | NewsBands.bit(NewsBands.Surprise.BETTER) | NewsBands.bit(NewsBands.Surprise.MUCH_BETTER)
+	for about: NewsBands.Subject in [NewsBands.Subject.COMPANY, NewsBands.Subject.INDUSTRY]:
+		var bad_line: Whisper = _whisper("bad_%d" % about, about, NewsBands.Surprise.ANY, &"", "BAD")
+		bad_line.outcomes = bad
+		book.whispers.append(bad_line)
+		var rest_line: Whisper = _whisper("rest_%d" % about, about, NewsBands.Surprise.ANY, &"", "REST")
+		rest_line.outcomes = rest
+		book.whispers.append(rest_line)
+	_rechoose(played.state, _with_news(played.library, book))
+	var heard_bad: int = 0
+	var heard: int = 0
+	for round: WhisperRound in _rounds(played.state):
+		for line: WhisperRound.Line in round.lines:
+			heard += 1
+			if line.said == NewsBands.Surprise.MUCH_WORSE or line.said == NewsBands.Surprise.WORSE:
+				heard_bad += 1
+				assert_eq(line.text, "BAD")
+			else:
+				assert_eq(line.text, "REST")
+	assert_gt(heard_bad, 0)
+	assert_eq(heard, 2 * _rounds(played.state).size(), "every slot found a line")
+
+
+func test_market_news_with_two_moves_is_drawn_after_a_year_of_either() -> void:
+	var played: WireMatch = _played(SEED, 6)
+	var state: GameState = played.state
+	var last: NewsBands.Move = NewsSelector.move_band(MarketNewsRules.last_index_move(state))
+	var other: NewsBands.Move = NewsBands.Move.SURGE
+	if last == NewsBands.Move.SURGE:
+		other = NewsBands.Move.CRASH
+	var fits: MarketNews = MarketNews.new()
+	fits.id = &"fits"
+	fits.headline = "FITS"
+	fits.moves = NewsBands.bit(last) | NewsBands.bit(other)
+	var misses: MarketNews = MarketNews.new()
+	misses.id = &"misses"
+	misses.headline = "MISSES"
+	misses.moves = NewsBands.bit(other)
+	var book: NewsBook = NewsBook.new()
+	book.market_news.append(fits)
+	book.market_news.append(misses)
+	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, bool], rng)
+	assert_not_null(drawn)
+	assert_eq(drawn.id, &"fits")
 
 
 # --------------------------------------------------------------- chatter

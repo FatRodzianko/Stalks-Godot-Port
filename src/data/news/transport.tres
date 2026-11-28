@@ -11,14 +11,14 @@
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_crash_1"
 industry_id = &"transport"
-move = 1
+moves = 1
 text = "Runaway Train, starring Jon Voight and Eric Roberts, has been in the news a lot lately..."
 
 [sub_resource type="Resource" id="Resource_5syx3"]
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_crash_2"
 industry_id = &"transport"
-move = 1
+moves = 1
 text = "Some experts say it will take decades for the industry to recover from the Wile E. Coyote gang's recent vandalism"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -26,14 +26,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_down_1"
 industry_id = &"transport"
-move = 2
+moves = 2
 text = "Some in the industry say it is an issue with messaging. Don't say, \"The planes are not falling out of the sky.\" Instead, say, \"The ground lept toward them.\""
 
 [sub_resource type="Resource" id="Resource_bgesv"]
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_down_2"
 industry_id = &"transport"
-move = 2
+moves = 2
 text = "Pilot takes matters into his own hands after being called \"Shirley\" one too many times"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -41,7 +41,7 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_down_3"
 industry_id = &"transport"
-move = 2
+moves = 2
 text = "\"Last train to Clarksville!\" shouts a conductor to an empty train platform"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -49,7 +49,7 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_down_4"
 industry_id = &"transport"
-move = 2
+moves = 2
 text = "300 souls join the Mile High Club tonight as Flight 616 crashes into Denver"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -57,14 +57,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_flat_1"
 industry_id = &"transport"
-move = 3
+moves = 4
 text = "One captain said, \"Not a great turnout at Hedonism 2: In The Sky this year, but I'll keep coming back.\""
 
 [sub_resource type="Resource" id="Resource_wrsyq"]
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_flat_2"
 industry_id = &"transport"
-move = 3
+moves = 4
 text = "Maybe the real Ghost Train were the friends who died along the way"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -72,14 +72,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_up_1"
 industry_id = &"transport"
-move = 4
+moves = 8
 text = "The new trains are clean, energy efficient, and run on time, but at what cost?"
 
 [sub_resource type="Resource" id="Resource_606gk"]
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_surge_1"
 industry_id = &"transport"
-move = 5
+moves = 16
 text = "Their surprise, scientist discover it is possible to make Thomas the Tank Engine come to life"
 
 [resource]

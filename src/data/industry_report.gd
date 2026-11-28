@@ -19,8 +19,9 @@ extends Resource
 
 @export var mood: NewsBands.Mood = NewsBands.Mood.ANY
 
-## The industry's own performance this year.
-@export var move: NewsBands.Move = NewsBands.Move.ANY
+## The industry's own performance this year: the moves this line fits, one
+## bit each, none ticked for any (`NewsBands.fits`, D242).
+@export_flags("Crash", "Down", "Flat", "Up", "Surge") var moves: int = 0
 
 ## May contain `{industry}`, the industry's display name.
 @export_multiline var text: String = ""

@@ -7,10 +7,10 @@ extends RefCounted
 ##
 ## | Kind | Prefix |
 ## |---|---|
-## | Market news | `mkt_<mood>_<move>` |
-## | Industry headline | `ind_<industry or any>_<move>` |
-## | Company news | `cnews_<company or any>_<move>` |
-## | Whisper about a company or an industry | `whisp_<about>_<outcome>` |
+## | Market news | `mkt_<mood>_<moves>` |
+## | Industry headline | `ind_<industry or any>_<moves>` |
+## | Company news | `cnews_<company or any>_<moves>` |
+## | Whisper about a company or an industry | `whisp_<about>_<outcomes>` |
 ## | Squeeze or crash whisper | `whisp_<squeeze or crash>` |
 ## | Chatter | `chat_<trader id, or the strategy>_<situation>` |
 ##
@@ -18,6 +18,10 @@ extends RefCounted
 ## counting the live items **and the retired ids**, so a deleted item's id is
 ## never given out again. An id is made once and then fixed: changing an item's
 ## mood later does not rename it, because other items' `requires` lists name it.
+##
+## `<moves>` is every move ticked, from Crash to Surge, joined with `_`:
+## `mkt_bear_crash_down_1`. None ticked, or all five, is `any` (D242).
+## `<outcomes>` is the same for a whisper: `whisp_company_much_worse_worse_1`.
 
 
 ## The id for `line`, given every id taken: live items and retired ones.
@@ -36,19 +40,19 @@ static func next_id(line: Resource, taken: Array[StringName]) -> StringName:
 static func prefix_for(line: Resource) -> String:
 	if line is MarketNews:
 		var market: MarketNews = line as MarketNews
-		return "mkt_%s_%s" % [_name(NewsBands.Mood, market.mood), _name(NewsBands.Move, market.move)]
+		return "mkt_%s_%s" % [_name(NewsBands.Mood, market.mood), _names(NewsBands.Move, market.moves)]
 	if line is IndustryReport:
 		var report: IndustryReport = line as IndustryReport
-		return "ind_%s_%s" % [_subject(report.industry_id), _name(NewsBands.Move, report.move)]
+		return "ind_%s_%s" % [_subject(report.industry_id), _names(NewsBands.Move, report.moves)]
 	if line is CompanyNews:
 		var company: CompanyNews = line as CompanyNews
-		return "cnews_%s_%s" % [_subject(company.company_id), _name(NewsBands.Move, company.move)]
+		return "cnews_%s_%s" % [_subject(company.company_id), _names(NewsBands.Move, company.moves)]
 	if line is Whisper:
 		var whisper: Whisper = line as Whisper
 		var about: String = _name(NewsBands.Subject, whisper.about)
 		if whisper.about == NewsBands.Subject.SQUEEZE or whisper.about == NewsBands.Subject.CRASH:
 			return "whisp_%s" % about
-		return "whisp_%s_%s" % [about, _name(NewsBands.Surprise, whisper.outcome)]
+		return "whisp_%s_%s" % [about, _names(NewsBands.Surprise, whisper.outcomes)]
 	var chatter: NpcChatter = line as NpcChatter
 	var speaker: String = String(chatter.npc_id)
 	if speaker.is_empty():
@@ -62,6 +66,18 @@ static func _name(enum_type: Dictionary, value: int) -> String:
 		if enum_type[key] == value:
 			return key.to_lower()
 	return str(value)
+
+
+## The bands in `bits`, each by `_name`, joined with `_`; `any` for none or
+## all five.
+static func _names(enum_type: Dictionary, bits: int) -> String:
+	var bands: Array[int] = NewsBands.bands_in(bits)
+	if bands.is_empty() or bands.size() == enum_type.size() - 1:
+		return "any"
+	var words: PackedStringArray = []
+	for band: int in bands:
+		words.append(_name(enum_type, band))
+	return "_".join(words)
 
 
 static func _subject(id: StringName) -> String:

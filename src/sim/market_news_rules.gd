@@ -50,7 +50,7 @@ static func draw(
 	for line: MarketNews in content.market_news:
 		if line.mood != NewsBands.Mood.ANY and line.mood != mood:
 			continue
-		if line.move != NewsBands.Move.ANY and line.move != move:
+		if not NewsBands.fits(line.moves, move):
 			continue
 		if not requirements_met(line.requires, shown):
 			continue

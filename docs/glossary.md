@@ -342,7 +342,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Kept draws** — next year's industry swings and every living company's regime and growth roll, drawn a year early and kept on the market (`KeptDraws`, `EarningsMarket.next_draws`) so a whisper can foretell them. The odds are the same as drawing them in their own year (decisions.md D205).
 
-**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, industry reports the industry's.
+**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, industry reports the industry's. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
 
 **Surprise band** — how a company's revenue growth compared with what its regime leads one to expect: MUCH WORSE, WORSE, AS EXPECTED, BETTER or MUCH BETTER, 3 and 8 points either side (decisions.md D202). Also what a whisper foretells (D205).
 

@@ -284,7 +284,7 @@ static func _select_reports(
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
 		for line: IndustryReport in content.industry_reports:
-			if not (_mood_fits(line.mood, mood) and _move_fits(line.move, move)):
+			if not (_mood_fits(line.mood, mood) and NewsBands.fits(line.moves, move)):
 				continue
 			if line.industry_id == industry.id:
 				own.append(line)
@@ -345,7 +345,7 @@ static func _select_company_news(
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
 		for line: CompanyNews in content.company_news:
-			if not _move_fits(line.move, move):
+			if not NewsBands.fits(line.moves, move):
 				continue
 			_sort_into(line, line.company_id, company.id, own, general)
 		var chosen: CompanyNews = pick.choose(own, general) as CompanyNews
@@ -576,7 +576,7 @@ static func select_whispers(
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
 		for line: Whisper in content.whispers:
-			if line.about != kind or line.outcome != said:
+			if line.about != kind or not NewsBands.fits(line.outcomes, said):
 				continue
 			if line.subject == subject:
 				own.append(line)
@@ -766,14 +766,6 @@ static func _preferred(own: Array[Resource], general: Array[Resource]) -> Array[
 
 static func _mood_fits(wanted: NewsBands.Mood, actual: NewsBands.Mood) -> bool:
 	return wanted == NewsBands.Mood.ANY or wanted == actual
-
-
-static func _move_fits(wanted: NewsBands.Move, actual: NewsBands.Move) -> bool:
-	return wanted == NewsBands.Move.ANY or wanted == actual
-
-
-static func _surprise_fits(wanted: NewsBands.Surprise, actual: NewsBands.Surprise) -> bool:
-	return wanted == NewsBands.Surprise.ANY or wanted == actual
 
 
 static func _company_tokens(state: GameState, company_id: StringName) -> Dictionary[String, String]:

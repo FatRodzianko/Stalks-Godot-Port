@@ -303,7 +303,7 @@ A `.tres` file is plain text. Each line is a block like this:
 script = ExtResource("4_qenhj")
 id = &"ind_energy_down_1"
 industry_id = &"energy"
-move = 2
+moves = 2
 text = "INDUSTRY REPORT: energy, down"
 ```
 
@@ -395,10 +395,22 @@ condition is. In the Inspector they are named; in the text they are numbers:
 | `regime` | ANY | GROWTH | STEADY | SLOWING | DECLINE | DISTRESS |
 | `surprise` | ANY | MUCH_WORSE | WORSE | AS_EXPECTED | BETTER | MUCH_BETTER |
 
-`outcome` (whispers) uses the `surprise` numbers above, but never 0: a whisper
-must foretell something. `about` (whispers): 0 COMPANY, 1 INDUSTRY, 2 SQUEEZE,
-3 CRASH; a squeeze or crash whisper has no `outcome`. `outlook` and `last_move`
-(the industry report) use the `move` numbers.
+`about` (whispers): 0 COMPANY, 1 INDUSTRY, 2 SQUEEZE, 3 CRASH. `outlook` and
+`last_move` (the industry report) use the `move` numbers.
+
+**`moves` and `outcomes` are sets** (decisions.md D242): a line can fit more than
+one. In the Inspector and the News Flow tab each is a row of checkboxes. In the
+text it is one number, the sum of the bands ticked:
+
+| Band | Crash / Much worse | Down / Worse | Flat / As expected | Up / Better | Surge / Much better |
+|---|---|---|---|---|---|
+| Adds | 1 | 2 | 4 | 8 | 16 |
+
+So `moves = 3` is Crash or Down, and `moves = 4` is Flat alone. `moves` left out
+(0) means any move; so does 31, all five. Market news, industry headlines and
+company news have `moves`; whispers have `outcomes`, which a company or industry
+whisper must have (never 0: a whisper must foretell something), and a squeeze or
+crash whisper leaves out.
 
 #### Market news: the headline, the event text and the effect
 
@@ -411,7 +423,7 @@ A market news line is what the top strip and THIS YEAR'S NEWS show, once a year.
 - **`amount`**: coins added to the price (negative to take off). An industry target
   gives this **same** amount to every living member. An amount needs a target.
   Leave the amount 0 for a line that only says something.
-- **`mood` and `move`** are about **last year**: a BEAR, CRASH line comes up the year
+- **`mood` and `moves`** are about **last year**: a BEAR, CRASH line comes up the year
   after the market crashed.
 
 A line aimed at a company that has gone bankrupt is not drawn.
@@ -455,17 +467,18 @@ whatever the source told. So:
 
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source beside the line.
-- **`outcome` is what the line means**, not what it says. "The CEO has been at the
+- **`outcomes` is what the line means**, not what it says. "The CEO has been at the
   golf course more than the board room" is a WORSE line; "the sales team all have
   new Mercedes" is a BETTER one. Write as many lines for each of the five outcomes as
-  you like; more means fewer repeats.
+  you like; more means fewer repeats. A line ticked for two outcomes, such as
+  Much worse and Worse, can be heard for either.
 - **`about`** says whether the line is about a company (`{company}`, and `{industry}`
   for its industry) or about an industry (`{industry}` only), such as a rumor of new
   regulation.
 - Leave **`subject`** empty for a line that fits any company (or any industry). Set
   it to one company's or industry's id for a line that only fits that one; it is
   then used for that subject in preference to the general lines.
-- Every combination of `about` and `outcome` needs at least one general line, or a
+- Every combination of `about` and outcome needs at least one general line, or a
   whisper that comes up there is not heard; the tests check the shipped set has
   them.
 

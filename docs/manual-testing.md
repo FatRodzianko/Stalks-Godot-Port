@@ -3489,6 +3489,68 @@ an **Include (any)** checkbox and a **Show all on chart** button.
 **Report:** any step that did not match, and whether any dropdown's words are cut
 off at the sidebar's width.
 
+### AG - The News Flow tab: more than one move or outcome (news-flow-chart.md §7.2, decisions.md D242) — **not yet run**
+
+One machine, the **editor**. Needs a checkout whose `src/data/market_news.gd`
+contains `var moves`. This makes two throwaway items and puts the books back
+with git (steps 34-38). **Save any work in open scenes before you start.**
+
+**A shipped item, converted**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top.
+3. In the **News items** search box on the left, type `mkt_bull_flat_1`.
+4. Click `mkt_bull_flat_1` in the list.
+5. Click its box on the chart.
+6. Check the right-hand side shows **Moves** as a row of five checkboxes, **Crash**, **Down**, **Flat**, **Up** and **Surge**, with only **Flat** ticked.
+7. Check the box on the chart reads `Mood: Bull  ·  Move: Flat`.
+8. Check the toolbar's status line shows nothing as unsaved.
+
+**A new item with two moves**
+
+9. Click **+ New news item**, then **Market news**.
+10. Set **Mood** to **Bear**.
+11. Tick **Crash**.
+12. Tick **Down**.
+13. Click in the **Headline** box and type `test one`.
+14. Click **Create**.
+15. Check the status line reads **Created mkt_bear_crash_down_1.**
+16. Check the new box reads `Mood: Bear  ·  Move: Crash, Down`.
+17. Untick **Down** on the right-hand side.
+18. Check the box now reads `Mood: Bear  ·  Move: Crash`, and its id is still `mkt_bear_crash_down_1`.
+19. Tick **Down** again.
+
+**A whisper with two outcomes**
+
+20. Click **+ New news item**, then **Whisper**.
+21. Check **Outcomes** is a row of five checkboxes, **Much worse** to **Much better**, none ticked.
+22. Tick **Much worse**.
+23. Tick **Worse**.
+24. Click in the **Text** box and type `test two`.
+25. Click **Create**.
+26. Check the status line reads **Created whisp_company_much_worse_worse_1.**
+
+**The Move filter**
+
+27. Click the **Move** dropdown in the **Filter** strip.
+28. Click **Down**.
+29. Check `mkt_bear_crash_down_1` is in the **News items** list.
+30. Click the **Move** dropdown.
+31. Click **Flat**.
+32. Check `mkt_bear_crash_down_1` is not in the list.
+33. Click **Save** in the toolbar, then check **Problems: none** at the bottom.
+
+**Put it back**
+
+34. Click **Scene**, then **Quit**.
+35. In PowerShell, in the project folder, run `git checkout -- src/data/news src/data/news_retired_ids.txt`.
+36. Run `Remove-Item src/data/news_chains.cfg -ErrorAction SilentlyContinue`.
+37. Run `git status --short src`.
+38. Check it prints nothing.
+
+**Report:** any step that did not match, and whether the checkboxes fit across
+the right-hand side.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

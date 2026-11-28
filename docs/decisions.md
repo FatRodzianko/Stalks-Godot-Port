@@ -8964,3 +8964,41 @@ what matches, as pure logic.
 
 **Rules out:** hiding boxes on the chart; saving the filter to a file. It lasts
 until the editor is closed, because it is a way of looking, not data.
+
+### D242 - A news line fits a set of moves, and a whisper a set of outcomes (Phase 6)
+**2026-11-28 · Accepted** (the owner's answers in news-flow-chart.md §7.5, Q8-Q9)
+· **amends** D202 (a line's move band) and D205 (a whisper's outcome)
+
+Market news, industry headlines and company news had one `move`; a whisper had
+one `outcome`. Each is now a **set**: `moves` and `outcomes`, a whole number with
+one bit per band (`NewsBands.bit`: Crash or Much worse 1, Down or Worse 2, Flat or
+As expected 4, Up or Better 8, Surge or Much better 16). A line fits a year when
+that year's band is one of its bits (`NewsBands.fits`). **0 means any**, as ANY
+did, and so does 31, every bit.
+
+- **`@export_flags`, not an array.** The Inspector shows one checkbox per band
+  with no code of ours, and the file holds one number. An `Array[NewsBands.Move]`
+  would show as a list to add rows to, and could hold a band twice.
+- **The books were converted once**, by a throwaway script that rewrote each
+  `move = N` as `moves = 2^(N-1)` and each `outcome = N` as `outcomes = 2^(N-1)`,
+  as text, so every `uid` line stayed (news-flow-chart.md §1.1). A company or
+  industry whisper with no `outcome` line held the default, As expected, and was
+  given `outcomes = 4`; a squeeze or crash whisper's outcome, never read, was
+  dropped. **Checked:** five seeded 30-year StalkleHeads matches drew exactly the
+  same news, line for line (11,954 lines), before and after.
+- **The validator** refuses a bit beyond the five, and a company or industry
+  whisper with no outcome ticked, as it refused ANY before.
+- **Ids** name every band ticked, in order: `mkt_bear_crash_down_1`,
+  `whisp_company_much_worse_worse_1`. None ticked, or all five, is `any`.
+- **The tool** shows a row of checkboxes in the details panel, `Move: Crash, Down`
+  on a box, and its Move filter matches a line with that move ticked.
+
+**Game rules:** the selector and `MarketNewsRules` ask "is this year's band one of
+the line's" instead of "is it the line's band". With the converted books nothing
+is drawn differently. Market news still uses the match's generator in the same
+way, so content that ticks more than one move will play differently from content
+that does not, as any content change does. **The golden hash does not move**: the
+base game reads none of this.
+
+**Rules out:** a list of moves; renaming existing ids; keeping `move` beside
+`moves` (two fields that could disagree).

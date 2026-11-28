@@ -381,7 +381,8 @@ func _validate_transition_matrix() -> void:
 ## every company, industry, trader and subject it names exists; every id a line
 ## requires is a news line too (D210), and no lines wait for each other in a
 ## loop; no line has a retired id (docs/news-flow-chart.md §3.3); every band is
-## a known value, and a company or industry whisper's outcome is not ANY;
+## a known value and every set of moves or outcomes holds only known bands
+## (D242), and a company or industry whisper has at least one outcome;
 ## every line has text, and uses only the `{...}` tokens its category fills in - a misspelt token would
 ## otherwise reach the screen as written. Market news must name at most one
 ## target, and a target for any amount it has (D209).
@@ -399,7 +400,7 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 		if not line.text.strip_edges().is_empty():
 			_check_text(line.text, label, company_tokens)
 		_check_band(line.mood, NewsBands.Mood.values(), label, "mood")
-		_check_band(line.move, NewsBands.Move.values(), label, "move")
+		_check_bits(line.moves, label, "moves")
 		if not line.target_company.is_empty() and not line.target_industry.is_empty():
 			errors.append("News %s names both a company and an industry; it may hit one." % label)
 		if not line.target_company.is_empty() and not company_ids.has(line.target_company):
@@ -413,22 +414,22 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 		var label: String = _news_label(line, "industry report", seen)
 		_check_text(line.text, label, industry_tokens)
 		_check_band(line.mood, NewsBands.Mood.values(), label, "mood")
-		_check_band(line.move, NewsBands.Move.values(), label, "move")
+		_check_bits(line.moves, label, "moves")
 		_check_industry(line.industry_id, industry_ids, label)
 
 	for line: CompanyNews in news.company_news:
 		var label: String = _news_label(line, "company news", seen)
 		_check_text(line.text, label, company_tokens)
-		_check_band(line.move, NewsBands.Move.values(), label, "move")
+		_check_bits(line.moves, label, "moves")
 		_check_company(line.company_id, company_ids, label)
 
 	for line: Whisper in news.whispers:
 		var label: String = _news_label(line, "whisper", seen)
 		_check_band(line.about, NewsBands.Subject.values(), label, "subject kind")
-		_check_band(line.outcome, NewsBands.Surprise.values(), label, "outcome")
+		_check_bits(line.outcomes, label, "outcomes")
 		var about_industry: bool = line.about == NewsBands.Subject.INDUSTRY
 		var about_earnings: bool = about_industry or line.about == NewsBands.Subject.COMPANY
-		if about_earnings and line.outcome == NewsBands.Surprise.ANY:
+		if about_earnings and line.outcomes == 0:
 			errors.append("News %s has no outcome; a whisper must foretell one." % label)
 		if about_industry:
 			_check_text(line.text, label, industry_tokens)
@@ -496,6 +497,12 @@ func _news_label(line: Resource, category: String, seen: Dictionary[StringName, 
 func _check_band(value: int, allowed: Array, label: String, field: String) -> void:
 	if not allowed.has(value):
 		errors.append("News %s has an unknown %s (%d)." % [label, field, value])
+
+
+## A set of bands (`NewsBands.bit`, D242): only the five bits a band can have.
+func _check_bits(value: int, label: String, field: String) -> void:
+	if value < 0 or value >= NewsBands.bit(NewsBands.Move.SURGE) * 2:
+		errors.append("News %s has unknown %s (%d)." % [label, field, value])
 
 
 func _check_text(text: String, label: String, tokens: Array[String]) -> void:

@@ -37,6 +37,37 @@ enum Surprise { ANY, MUCH_WORSE, WORSE, AS_EXPECTED, BETTER, MUCH_BETTER }
 enum Subject { COMPANY, INDUSTRY, SQUEEZE, CRASH }
 
 
+## **A set of bands in one number** (docs/news-flow-chart.md §7.2, D242). A
+## line's `moves` (and a whisper's `outcomes`) is a whole number with one bit
+## for each band it fits, in the enum's order without ANY: CRASH is 1, DOWN 2,
+## FLAT 4, UP 8, SURGE 16; MUCH_WORSE 1 ... MUCH_BETTER 16. **0 means any**, as
+## ANY did, and so does every bit set. It is an `@export_flags` field, so the
+## Inspector shows one checkbox per band; the names there are written out in
+## each script's annotation, in this same order.
+##
+## The bit for one band: 0 for ANY.
+static func bit(band: int) -> int:
+	if band <= 0:
+		return 0
+	return 1 << (band - 1)
+
+
+## True when `actual` (never ANY) is one of the bands in `bits`, or `bits` is 0.
+static func fits(bits: int, actual: int) -> bool:
+	return bits == 0 or (bits & bit(actual)) != 0
+
+
+## The bands in `bits`, lowest first; empty for 0.
+static func bands_in(bits: int) -> Array[int]:
+	var bands: Array[int] = []
+	var band: int = 1
+	while bits >> (band - 1) > 0:
+		if bits & bit(band):
+			bands.append(band)
+		band += 1
+	return bands
+
+
 ## The band for an `EarningsRegime` value.
 static func regime_band(regime: EarningsRegime.Value) -> Regime:
 	match regime:

@@ -17,8 +17,9 @@ extends Resource
 ## The `CompanyProfile.id` this is about, or empty for any company.
 @export var company_id: StringName = &""
 
-## The company's own price move this year.
-@export var move: NewsBands.Move = NewsBands.Move.ANY
+## The company's own price move this year: the moves this line fits, one bit
+## each, none ticked for any (`NewsBands.fits`, D242).
+@export_flags("Crash", "Down", "Flat", "Up", "Surge") var moves: int = 0
 
 ## May contain `{company}` and `{industry}`.
 @export_multiline var text: String = ""

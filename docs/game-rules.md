@@ -347,6 +347,10 @@ decisions.md D199-D215):
 
 - **Move bands** (percent): CRASH at -15 or below; DOWN below -3; FLAT -3 to +3;
   UP below +15; SURGE +15 or above.
+- **A line may fit more than one band** (D242): a line ticked for CRASH and DOWN
+  fits a year in either. A line with no move ticked fits every year, as does one
+  with all five. A whisper's outcomes work the same way: a line ticked for MUCH
+  WORSE and WORSE can be heard when the source tells either.
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
   retention applied. Within 3 points AS_EXPECTED; 3 to 8 BETTER or WORSE; 8 or

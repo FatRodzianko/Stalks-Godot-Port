@@ -11,14 +11,14 @@
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_crash_1"
 industry_id = &"consumer"
-move = 1
+moves = 1
 text = "Global demand craters as consumers realize for the first time that they don't need more shit"
 
 [sub_resource type="Resource" id="Resource_abnlu"]
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_crash_2"
 industry_id = &"consumer"
-move = 1
+moves = 1
 text = "Consumers stop consume in ensuing identity crisis"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -26,14 +26,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_down_1"
 industry_id = &"consumer"
-move = 2
+moves = 2
 text = "Personal savings at an all time high"
 
 [sub_resource type="Resource" id="Resource_hy30v"]
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_down_2"
 industry_id = &"consumer"
-move = 2
+moves = 2
 text = "The HiveMind promises freedom from the shackles of capitalism, but here's why I'm Punching in for the Boss"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -41,21 +41,21 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_flat_1"
 industry_id = &"consumer"
-move = 3
+moves = 4
 text = "The consumers may not be happy with us, but they keep buying that garbage"
 
 [sub_resource type="Resource" id="Resource_u3031"]
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_up_1"
 industry_id = &"consumer"
-move = 4
+moves = 8
 text = "The nostalgia play paid off, once again. Can it keep working?"
 
 [sub_resource type="Resource" id="Resource_oxki7"]
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_up_2"
 industry_id = &"consumer"
-move = 4
+moves = 8
 text = "Initial results of the direct-mind-advertisement trials show only 25% of the monkeys died. The survivors won't stop jacking off"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -63,14 +63,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_surge_1"
 industry_id = &"consumer"
-move = 5
+moves = 16
 text = "President Trundle Executes Ad Busters Live on Stage"
 
 [sub_resource type="Resource" id="Resource_x3liq"]
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_surge_2"
 industry_id = &"consumer"
-move = 5
+moves = 16
 text = "Uncontacted tribes spotted with LaBubUhLoos in their homes"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 

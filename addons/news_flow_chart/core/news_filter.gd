@@ -50,7 +50,7 @@ func matches(line: Resource) -> bool:
 		return false
 	if mood != NewsBands.Mood.ANY and not _band_matches(line, &"mood", mood, _has_mood(line_kind)):
 		return false
-	if move != NewsBands.Move.ANY and not _band_matches(line, &"move", move, _has_move(line_kind)):
+	if move != NewsBands.Move.ANY and not _moves_match(line, _has_move(line_kind)):
 		return false
 	return true
 
@@ -104,6 +104,18 @@ func _band_matches(line: Resource, field: StringName, wanted: int, has_field: bo
 	if value == wanted:
 		return true
 	return include_any and value == 0
+
+
+## A set of moves (D242): it matches when the move asked for is ticked. None
+## ticked, or all five, means any move, so it is let in only with (any).
+func _moves_match(line: Resource, has_field: bool) -> bool:
+	if not has_field:
+		return false
+	var bits: int = line.get("moves")
+	var every: int = NewsBands.bit(NewsBands.Move.SURGE) * 2 - 1
+	if bits == 0 or bits == every:
+		return include_any
+	return (bits & NewsBands.bit(move)) != 0
 
 
 static func _has_mood(line_kind: int) -> bool:

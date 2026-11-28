@@ -11,21 +11,21 @@
 script = ExtResource("4_vuphu")
 id = &"ind_food_crash_1"
 industry_id = &"food"
-move = 1
+moves = 1
 text = "The lab grown meat has become sentient and is holding us hostage"
 
 [sub_resource type="Resource" id="Resource_lshmo"]
 script = ExtResource("4_vuphu")
 id = &"ind_food_down_1"
 industry_id = &"food"
-move = 2
+moves = 2
 text = "Fourth meal disappears after cannabis recriminalized"
 
 [sub_resource type="Resource" id="Resource_twtjr"]
 script = ExtResource("4_vuphu")
 id = &"ind_food_down_2"
 industry_id = &"food"
-move = 2
+moves = 2
 text = "In a PR stunt gone awry, the reanimated New Wendy screamed, \"I need to go back!\" before dunking her head in a deep frier"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -33,14 +33,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_vuphu")
 id = &"ind_food_flat_1"
 industry_id = &"food"
-move = 3
+moves = 4
 text = "Health initiatives to make the population healthier offset by price increases"
 
 [sub_resource type="Resource" id="Resource_vhnkv"]
 script = ExtResource("4_vuphu")
 id = &"ind_food_up_1"
 industry_id = &"food"
-move = 4
+moves = 8
 text = "Franchises can't keep up with demand for the MacBugBurger"
 
 [sub_resource type="Resource" id="Resource_oxki7"]
@@ -48,7 +48,7 @@ script = ExtResource("4_vuphu")
 id = &"ind_food_up_2"
 industry_id = &"food"
 mood = 1
-move = 4
+moves = 8
 text = "Americans finally convinced that cabbage is \"cool.\" Other vegetables on the table"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
@@ -56,14 +56,14 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_vuphu")
 id = &"ind_food_surge_1"
 industry_id = &"food"
-move = 5
+moves = 16
 text = "New form of microplastics discovered thats even sweeter than Aspartame"
 
 [sub_resource type="Resource" id="Resource_7gvo8"]
 script = ExtResource("4_vuphu")
 id = &"ind_food_surge_2"
 industry_id = &"food"
-move = 5
+moves = 16
 text = "\"We love our Code Red, don't we folks?\" President Trundle said at a rally annoucing the deregulation of all food dye additives. \"Well, I don't, but you do.\""
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 

@@ -672,7 +672,7 @@ This is the tool only. Game rules and saved data do not change.
 
 **Move becomes a row of checkboxes**: Crash, Down, Flat, Up, Surge. An item
 fits a year when that year's move is any of the ticked ones. **No box ticked
-means any move**, as `ANY` does today. Ticking all five is stored as none.
+means any move**, as `ANY` does today. Ticking all five means the same.
 
 A whisper's **outcome** gets the same treatment: Much worse, Worse, As expected,
 Better, Much better. A company or industry whisper must tick at least one, as it
@@ -826,10 +826,17 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   all on chart** in `news_chart.tscn` (4 more scene-tree tests, 75). Delivered as
   planned. The filter lasts until the editor is closed and is never saved. Hand
   check: [manual-testing.md](manual-testing.md) section AF.
-- **Phase 6 — More than one move or outcome.** `NewsBands` gains the bits and
-  the "fits" test; the conversion of the eight books; the selector,
-  `MarketNewsRules`, the validator, the ids, the box text, the details panel's
-  checkboxes and the Inspector.
+- **Phase 6 — More than one move or outcome — done 2026-11-28 (D242).**
+  `NewsBands.bit`, `fits` and `bands_in`; `moves` and `outcomes` as
+  `@export_flags`; the eight books converted as text, keeping their `uid` lines,
+  checked by five seeded 30-year matches drawing the same 11,954 lines before and
+  after; the selector, `MarketNewsRules`, the validator, the ids, the box text,
+  the details panel's checkboxes and the Move filter. The Inspector needed no
+  code: `@export_flags` shows checkboxes there by itself. The details panel calls
+  the fields **Moves** and **Outcomes**; a box says `Move: Crash, Down`. 5 new
+  tests in `test_news.gd`, 1 in `test_news_flow_chart.gd`, 2 scene-tree tests
+  and 1 filter test. Hand check: [manual-testing.md](manual-testing.md) section
+  AG.
 - **Phase 7 — An industry as subject.** The two new fields; the selector's middle
   preference; the validator; the router; the ids; the dropdowns; the filter.
 - **Phase 8 — Same-year links.** The new list; the selector's same-year draw;

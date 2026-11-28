@@ -100,7 +100,7 @@ static func make_market_news(
 	line.target_industry = target_industry
 	line.amount = amount
 	line.mood = mood
-	line.move = move
+	line.moves = NewsBands.bit(move)
 	return line
 
 

@@ -26,14 +26,16 @@ const FIELD_LABELS: Dictionary[StringName, String] = {
 	&"target_company": "Target",
 	&"target_industry": "Target",
 	&"npc_id": "Trader",
+	&"moves": "Move",
+	&"outcomes": "Outcome",
 }
 
 ## The condition fields a box shows, by kind, in the order shown.
 const CONDITION_FIELDS: Dictionary[NewsKind.Value, Array] = {
-	NewsKind.Value.MARKET: [&"mood", &"move", &"target_company", &"target_industry", &"amount"],
-	NewsKind.Value.INDUSTRY: [&"industry_id", &"mood", &"move"],
-	NewsKind.Value.COMPANY: [&"company_id", &"move"],
-	NewsKind.Value.WHISPER: [&"about", &"subject", &"outcome"],
+	NewsKind.Value.MARKET: [&"mood", &"moves", &"target_company", &"target_industry", &"amount"],
+	NewsKind.Value.INDUSTRY: [&"industry_id", &"mood", &"moves"],
+	NewsKind.Value.COMPANY: [&"company_id", &"moves"],
+	NewsKind.Value.WHISPER: [&"about", &"subject", &"outcomes"],
 	NewsKind.Value.CHATTER: [&"npc_id", &"strategy", &"situation"],
 }
 
@@ -46,6 +48,9 @@ const HIDDEN_WHEN_EMPTY: Array[StringName] = [&"target_company", &"target_indust
 const WORD_FIELDS: Array[StringName] = [&"headline", &"text"]
 
 const SEPARATOR: String = "  ·  "
+
+## What a set of bands with nothing ticked, or everything, shows.
+const ANY_BANDS: String = "Any"
 
 
 ## The kind's name, or an empty string for something that is not a news item.
@@ -108,10 +113,20 @@ static func fields(line: Resource) -> Array[PackedStringArray]:
 	return found
 
 
-## One field's value as text: an enum by its name, a list joined, an empty
-## value as "(empty)".
+## One field's value as text: an enum by its name, a set of bands by the
+## names ticked (`Crash, Down`, or `Any` for none or all, D242), a list joined,
+## an empty value as "(empty)".
 static func value_text(line: Resource, field: StringName) -> String:
 	var value: Variant = line.get(field)
+	var flags: PackedStringArray = flag_names(line, field)
+	if not flags.is_empty():
+		var ticked: PackedStringArray = []
+		for index: int in flags.size():
+			if int(value) & (1 << index):
+				ticked.append(flags[index])
+		if ticked.is_empty() or ticked.size() == flags.size():
+			return ANY_BANDS
+		return ", ".join(ticked)
 	if _is_empty(value) and not (value is int):
 		return "(empty)"
 	if value is Array:
@@ -160,6 +175,15 @@ static func enum_names(line: Resource, field: StringName) -> Dictionary[int, Str
 				number = int(parts[1])
 			names[number] = parts[0]
 	return names
+
+
+## The names of a set-of-bands field's bits, lowest first, from its export
+## hint (`Crash,Down,Flat,Up,Surge`). Empty for a field that is not one.
+static func flag_names(line: Resource, field: StringName) -> PackedStringArray:
+	for property: Dictionary in stored_properties(line):
+		if property["name"] == field and property["hint"] == PROPERTY_HINT_FLAGS:
+			return String(property["hint_string"]).split(",")
+	return PackedStringArray()
 
 
 static func _is_empty(value: Variant) -> bool:
