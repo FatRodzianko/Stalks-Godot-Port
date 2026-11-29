@@ -3831,7 +3831,7 @@ its whispers comes true and down when one does not.
 
 **Report:** any step that did not match; anything in step 23.
 
-### AM - StalkleHeads source names (decisions.md D252) — **open**
+### AM - StalkleHeads source names (decisions.md D252) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D252. To check a
 checkout before exporting: the file `src/sim/whisper_rules.gd` contains
