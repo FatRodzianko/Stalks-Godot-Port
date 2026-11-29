@@ -9752,8 +9752,7 @@ The MESSAGES tab lists the 24 desk traders under the players, beneath a
 heading, and a trader's chat works like any other. Choices:
 
 - **The heading is DESK**, the same word as the side panel's page about the
-  traders, until the owner names it (the open question in D240 and
-  npc-chat-feasibility.md §8.3). It is one constant,
+  traders. The owner chose to keep it on 2026-11-29. It is one constant,
   `MessagesTab.DESK_CAPTION`.
 - **The list shows the trader's name** ("A. Value"); the chat's header and the
   button's tooltip add the role ("A. Value (Value)", `SidePanel.trader_caption`,

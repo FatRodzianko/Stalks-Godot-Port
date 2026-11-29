@@ -46,8 +46,8 @@ const MAX_OPEN: int = 2
 ## The room's name in the list, the owner's words (D195).
 const ALL_PLAYERS_CAPTION: String = "ALL PLAYERS"
 
-## The heading over the traders. The same word as the side panel's page about
-## them; the owner has not named this heading yet (D240, D261).
+## The heading over the traders: the same word as the side panel's page about
+## them, kept by the owner (D261).
 const DESK_CAPTION: String = "DESK"
 
 

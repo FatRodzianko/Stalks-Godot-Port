@@ -486,9 +486,8 @@ game values in it.
 A host migration keeps trader chats for free: they are in the book, which the
 next session adopts (D197). A rematch clears them with the book.
 
-**[OPEN] The heading over the traders.** The side panel already has a page
-called DESK, so reusing that word is the obvious choice, but the heading is the
-owner's to name.
+**The heading over the traders is DESK**, the same word as the side panel's
+page about them. *Owner's answer, 2026-11-29: keep DESK.*
 
 ### 8.4 Phases
 
