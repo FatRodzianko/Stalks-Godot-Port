@@ -18,6 +18,13 @@ extends Control
 ##
 ## A series may contain NAN for a year with no figure - a P/E with no earnings.
 ## A line breaks there rather than dropping to zero.
+##
+## **How wide a year is.** The plot is divided into one slot per year shown,
+## unless `set_minimum_slots` asks for more: then each year is as wide as it
+## would be with that many, the years fill from the left, and the chart grows
+## rightward as years are added instead of stretching its first few across
+## the whole width (decisions.md D264). Once there are more years than the
+## minimum, they share the width as before.
 
 
 enum Kind { NONE, LINES, CANDLES, BARS }
@@ -43,6 +50,10 @@ var _message: String = ""
 ## colour by its sign, and only the latest years that fit with every year
 ## written under its bar.
 var _signed: bool = false
+
+## The fewest slots the plot is divided into (`set_minimum_slots`); 0 for
+## one slot per year shown.
+var _minimum_slots: int = 0
 
 ## Everything `show_signed_bars` was given, before trimming to what fits.
 var _all_values: PackedFloat32Array = []
@@ -107,6 +118,20 @@ func show_signed_bars(
 	_fit_signed()
 
 
+## Divides the plot into at least `count` slots, each year taking one from
+## the left, so a chart with few years does not stretch them (D264). Kept
+## until changed; 0 goes back to one slot per year shown.
+func set_minimum_slots(count: int) -> void:
+	_minimum_slots = maxi(0, count)
+	queue_redraw()
+
+
+## How many slots the plot is divided into: one per year shown, or the
+## minimum when that is more.
+func slot_count() -> int:
+	return maxi(_minimum_slots, _captions.size())
+
+
 ## How many years a signed bar chart is showing: all of them, or the latest
 ## that fit.
 func years_shown() -> int:
@@ -155,7 +180,7 @@ func plot_rect() -> Rect2i:
 
 
 func _get_tooltip(at_position: Vector2) -> String:
-	var index: int = ChartGeometry.slot_at(at_position.x, _captions.size(), plot_rect())
+	var index: int = ChartGeometry.slot_at(at_position.x, slot_count(), plot_rect())
 	if index < 0 or index >= _tips.size():
 		return ""
 	return TermTips.fit(_tips[index])
@@ -258,7 +283,7 @@ func _draw_axes(plot: Rect2i, scale: Vector2, font: Font, font_size: int) -> voi
 
 
 func _draw_lines(plot: Rect2i, scale: Vector2) -> void:
-	var count: int = _captions.size()
+	var count: int = slot_count()
 	for which: int in _series.size():
 		var colour: Color = _series_colour(which)
 		var run: PackedVector2Array = []
@@ -291,7 +316,7 @@ func _draw_run(run: PackedVector2Array, colour: Color) -> void:
 
 
 func _draw_candles(plot: Rect2i, scale: Vector2) -> void:
-	var count: int = _captions.size()
+	var count: int = slot_count()
 	var opens: PackedFloat32Array = _series[0]
 	var closes: PackedFloat32Array = _series[1]
 	for index: int in mini(opens.size(), closes.size()):
@@ -305,7 +330,7 @@ func _draw_candles(plot: Rect2i, scale: Vector2) -> void:
 
 
 func _draw_bars(plot: Rect2i, scale: Vector2) -> void:
-	var count: int = _captions.size()
+	var count: int = slot_count()
 	for which: int in _series.size():
 		var colour: Color = _series_colour(which)
 		for index: int in _series[which].size():
@@ -322,10 +347,11 @@ func _draw_bars(plot: Rect2i, scale: Vector2) -> void:
 ## latest year is always written.
 func _draw_captions(plot: Rect2i, font: Font, font_size: int, colour: Color) -> void:
 	var count: int = _captions.size()
+	var slots: int = slot_count()
 	var longest: int = 1
 	for caption: String in _captions:
 		longest = maxi(longest, caption.length())
-	var step: int = ChartGeometry.caption_step(count, longest, plot)
+	var step: int = ChartGeometry.caption_step(slots, longest, plot)
 	var width: int = (longest + 1) * ChartGeometry.CELL_WIDTH
 	var baseline: float = plot.end.y + ChartGeometry.CAPTION_GAP + font.get_ascent(font_size)
 	for index: int in count:
@@ -333,7 +359,7 @@ func _draw_captions(plot: Rect2i, font: Font, font_size: int, colour: Color) -> 
 		if from_end % step != 0:
 			continue
 		@warning_ignore("integer_division")
-		var left: int = ChartGeometry.slot_centre(index, count, plot) - width / 2
+		var left: int = ChartGeometry.slot_centre(index, slots, plot) - width / 2
 		draw_string(font, Vector2(left, baseline), _captions[index],
 			HORIZONTAL_ALIGNMENT_CENTER, width, font_size, colour)
 

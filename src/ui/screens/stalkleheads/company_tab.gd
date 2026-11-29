@@ -15,7 +15,10 @@ extends VBoxContainer
 ##   share, price and P/E, with a mark under a year it split - or, chosen with
 ##   the buttons above it, **a chart** of the whole match: the price as candles,
 ##   revenue and profit, the margin, earnings and dividend per share, or the
-##   P/E against its industry's (decisions.md D188);
+##   P/E against its industry's (decisions.md D188). Each year on a chart is
+##   as wide as it would be with the whole match drawn, up to
+##   `CHART_YEARS_AT_MOST` years, so a chart grows rightward year by year
+##   instead of stretching its first years across the width (D264);
 ## - **why the price moved** - the ledger widget, every point attributed;
 ## - its earnings yield against the risk-free rate;
 ## - **its news** (phase S8, design §8): the year's earnings commentary on it,
@@ -92,6 +95,12 @@ const VIEW_TIPS: Dictionary[View, String] = {
 ## rows exist, so switching between them moves nothing below (manual-testing.md
 ## K2).
 const CHART_WIDTH: int = (CAPTION_CHARS + YEARS_SHOWN * YEAR_CHARS) * 6
+
+## How wide a year is on the charts (D264): as if the chart held the whole
+## match, but never narrower than this many years would make it, so year 1 of
+## a forty-year match is not a sliver. A match longer than this widens the
+## chart's years again once it has played more than this many.
+const CHART_YEARS_AT_MOST: int = 20
 
 ## Shown instead of the price chart before a year has been played.
 const NO_YEARS_YET: String = "Charts start once a year has been played."
@@ -283,6 +292,14 @@ func refresh(context: TradeContext) -> void:
 
 # ------------------------------------------------------------- earnings
 
+## How many years the charts are laid out for (D264): the match's length, at
+## most `CHART_YEARS_AT_MOST`.
+static func chart_span_years(state: GameState) -> int:
+	if state.settings == null:
+		return 0
+	return mini(state.settings.max_years, CHART_YEARS_AT_MOST)
+
+
 func _add_earnings_row(widths: Array[int], aligns: Array[int]) -> CellRow:
 	var row: CellRow = CellRowScene.instantiate()
 	_earnings.add_child(row)
@@ -325,6 +342,9 @@ func _show_chart(state: GameState, company: CompanyState) -> void:
 		_chart.show_message(NO_YEARS_YET)
 		return
 	var shares_now: int = records[records.size() - 1].shares_outstanding
+	# Every chart starts at year 0 except PRICE, whose first candle is year 1.
+	var span: int = chart_span_years(state)
+	_chart.set_minimum_slots(span if _view == View.PRICE else span + 1)
 	var captions: PackedStringArray = []
 	var tips: PackedStringArray = []
 	match _view:

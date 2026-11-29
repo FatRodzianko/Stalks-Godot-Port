@@ -1894,6 +1894,14 @@ needed.
 **Chart sizes.** Every chart is a whole number of cells, so it sits on the grid: the
 index chart is 38 × 7 cells, the industry chart 22 × 5, a sparkline in a row is 1 × 8.
 
+**How wide a year is on the Company tab's charts** (decisions.md D264). The
+industry chart's bars have a fixed width and the chart grows rightward year by year.
+The Company tab's drawn charts now behave the same way: each year is as wide as it
+would be with the whole match drawn, so year 1 of a ten-year match fills one
+eleventh of the chart, not half of it. The match's length counts up to 20 years; a
+longer match is laid out for 20 until it has played more, and then its years share
+the width. The Market tab's index chart is unchanged.
+
 ---
 
 ## 8. Content taxonomy

@@ -202,7 +202,9 @@ P/E choosing what the earnings area shows (D188): five years of revenue, expense
 profit, margin, earnings per share, price and P/E, with `^split` under a year it split
 (TABLE, the default), or a drawn chart of the whole match the same size - price
 candles without wicks, revenue and profit bars, a margin line, earnings and dividend
-per share bars, P/E against the industry's; per-share charts split-adjusted; the ledger
+per share bars, P/E against the industry's; per-share charts split-adjusted; each
+year as wide as with the whole match drawn (at most 20 years), so the chart grows
+rightward rather than stretching its first years (D264); the ledger
 "why the price moved", whose first line gives the price move as a percentage; earnings yield against risk-free; investors by name; which
 of the desk's traders traded it last year, as a table (TRADER 30, LAST YEAR 10,
 NOW 10, framed heading); its short interest. Bright rules divide the sections:

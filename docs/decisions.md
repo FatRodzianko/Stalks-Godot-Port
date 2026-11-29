@@ -9848,3 +9848,33 @@ Escape closes the list and clears the `/?`. The box's placeholder says
 **Seen:** `tools/messages_shot.tscn`, frame 46. **Tested** in
 `test_npc_chat_suggestions.gd` and `test_messages.gd` (testing.md). **Checked by
 hand** as manual-testing.md section AS: passed 2026-11-29.
+
+### D264 - A year on the Company tab's charts is as wide as the whole match makes it
+**2026-11-29 · Proposed** (the owner's play notes, with screenshots)
+
+The Company tab's five charts (PRICE, SALES, MARGIN, PER SHARE, P/E) divided their
+width among the years played so far. In year 1 two years filled the chart and the
+bars looked stretched; every year after, each year grew narrower. The Industries
+chart does not do this: its bars have a fixed width and it grows rightward.
+
+- **Each year is as wide as it would be with the whole match drawn.** The Company
+  tab tells the chart how many years the match will show
+  (`DrawnChart.set_minimum_slots`): the match's length plus year 0, or the length
+  alone for PRICE, whose first candle is year 1. The years fill from the left and
+  the chart grows rightward; a year's width never changes during the match.
+- **At most 20 years** (`CompanyTab.CHART_YEARS_AT_MOST`), the owner's figure, so
+  year 1 of a forty-year match is not a sliver. A match longer than 20 years is laid
+  out for 20 until it has played more; from then on its years share the width, as
+  every year did before.
+- The plot itself does not move or resize; only where each year is drawn changes.
+  An empty slot to the right of the latest year shows no tooltip.
+- `DrawnChart` with no minimum behaves as before, so the Market tab's index chart
+  is unchanged. Presentation only: no game state, and **the golden hash does not
+  move**.
+
+**Rules out:** shrinking the chart's own width (its height and width are the
+earnings table's, so switching views moves nothing below it, manual-testing.md K2);
+a fixed width per year in pixels, which would not fit a long match.
+
+**How to revert.** This decision is a single commit. `git revert` of that commit
+restores the charts and these docs as they were.
