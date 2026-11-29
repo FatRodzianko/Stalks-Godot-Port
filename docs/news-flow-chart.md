@@ -825,7 +825,7 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   tested headless (`test_news_filter.gd`, 9 tests); the Filter strip and **Show
   all on chart** in `news_chart.tscn` (4 more scene-tree tests, 75). Delivered as
   planned. The filter lasts until the editor is closed and is never saved. Hand
-  check: [manual-testing.md](manual-testing.md) section AF.
+  check: [manual-testing.md](manual-testing.md) section AF, passed by hand 2026-11-28.
 - **Phase 6 — More than one move or outcome — done 2026-11-28 (D242).**
   `NewsBands.bit`, `fits` and `bands_in`; `moves` and `outcomes` as
   `@export_flags`; the eight books converted as text, keeping their `uid` lines,
@@ -836,7 +836,7 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   the fields **Moves** and **Outcomes**; a box says `Move: Crash, Down`. 5 new
   tests in `test_news.gd`, 1 in `test_news_flow_chart.gd`, 2 scene-tree tests
   and 1 filter test. Hand check: [manual-testing.md](manual-testing.md) section
-  AG.
+  AG, passed by hand 2026-11-28.
 - **Phase 7 — An industry as subject — done 2026-11-28 (D243).** `industry_id`
   on company news and `subject_industry` on whispers; `NewsSelector.Pick.choose`
   takes a middle list; the validator; the router (`energy.tres`); the id
@@ -846,7 +846,7 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   a box reads `Company: (any)  ·  Industry: energy`; the filter. The seeded
   matches still draw the same 11,954 lines. 3 new tests in `test_news.gd`, 2 in
   `test_news_flow_chart.gd`, 1 scene-tree test and 1 filter test. Hand check:
-  [manual-testing.md](manual-testing.md) section AH.
+  [manual-testing.md](manual-testing.md) section AH, passed by hand 2026-11-28.
 - **Phase 8 — Same-year links — done 2026-11-28 (D244).** `requires_same_year`
   on headlines, company news and chatter; `SameYearRules` (src/sim/), shared by
   the selector, the validator and the tool; the selector draws a follower first
@@ -863,4 +863,4 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   are joined by it. The seeded matches still draw exactly the same news. 5 new
   tests in `test_news.gd`, 5 in `test_news_flow_chart.gd`, 7 in
   `test_news_flow_chart_ui.gd`. Hand check: [manual-testing.md](manual-testing.md)
-  section AI.
+  section AI, passed by hand 2026-11-28.

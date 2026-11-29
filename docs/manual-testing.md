@@ -3421,7 +3421,7 @@ checkout before exporting: the file `src/ui/widgets/whisper_row.gd` contains
 19. If a squeeze whisper is heard in a later year, rest the mouse on it and check the tooltip reads "{company} will be squeezed".
 20. Note any wording you want changed, the squeeze and crash lines especially.
 
-### AF - The News Flow tab: filters (news-flow-chart.md §7.1, decisions.md D241) — **not yet run**
+### AF - The News Flow tab: filters (news-flow-chart.md §7.1, decisions.md D241) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose
 `addons/news_flow_chart/core/news_filter.gd` exists. Nothing here changes a
@@ -3489,7 +3489,7 @@ an **Include (any)** checkbox and a **Show all on chart** button.
 **Report:** any step that did not match, and whether any dropdown's words are cut
 off at the sidebar's width.
 
-### AG - The News Flow tab: more than one move or outcome (news-flow-chart.md §7.2, decisions.md D242) — **not yet run**
+### AG - The News Flow tab: more than one move or outcome (news-flow-chart.md §7.2, decisions.md D242) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose `src/data/market_news.gd`
 contains `var moves`. This makes two throwaway items and puts the books back
@@ -3551,7 +3551,7 @@ with git (steps 34-38). **Save any work in open scenes before you start.**
 **Report:** any step that did not match, and whether the checkboxes fit across
 the right-hand side.
 
-### AH - The News Flow tab: any company of one industry (news-flow-chart.md §7.3, decisions.md D243) — **not yet run**
+### AH - The News Flow tab: any company of one industry (news-flow-chart.md §7.3, decisions.md D243) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose `src/data/company_news.gd`
 contains `industry_id`. This makes two throwaway items and puts the books back
@@ -3604,7 +3604,7 @@ with git (steps 29-33). **Save any work in open scenes before you start.**
 
 **Report:** any step that did not match.
 
-### AI - The News Flow tab: same-year links (news-flow-chart.md §7.4, decisions.md D244) — **not yet run**
+### AI - The News Flow tab: same-year links (news-flow-chart.md §7.4, decisions.md D244) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose `src/sim/same_year_rules.gd`
 exists. This changes shipped items and puts the books back with git (steps
