@@ -3901,7 +3901,7 @@ items of a list. On INDUSTRIES only the news column scrolls.
 
 **Report:** any step that did not match, and any tab where a line looks out of place.
 
-### AO - StalkleHeads trader names and what their chatter names (decisions.md D255)
+### AO - StalkleHeads trader names and what their chatter names (decisions.md D255) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D255. To check a
 checkout before exporting: `src/data/traders/value_1.tres` has
@@ -3930,7 +3930,7 @@ ticker.
 
 **Report:** any step that did not match, and any name or line that is cut off.
 
-### AP - StalkleHeads chatter for a trader that switched stalks (decisions.md D258)
+### AP - StalkleHeads chatter for a trader that switched stalks (decisions.md D258) — **passed 2026-11-29**, on the second run: the first build would not start because of a stale export cache (D257)
 
 One machine, no Steam. Run on a locally exported build containing D258. To check a
 checkout before exporting: `src/data/traders/value_1.tres` has a

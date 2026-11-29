@@ -9547,6 +9547,8 @@ implementation of the desk (D178's rule).
 **Unchanged:** every price, the desk's decisions and draws, the balance and the
 golden hash. The desk's net shares are the sum of the trades, as before.
 
+**Checked by hand** as section AO of manual-testing.md: passed 2026-11-29.
+
 ### D256 - Trader chat C1: the responder, its keywords and the ASCII check
 **2026-11-29 · Accepted** (the owner asked for phase C1) · builds on D240
 
@@ -9682,6 +9684,8 @@ changes, and the golden history test passes unchanged.
 
 **Rules out:** a trader doing more than one thing a year beyond these pairs;
 the desk's trading is unchanged.
+
+**Checked by hand** as section AP of manual-testing.md: passed 2026-11-29, once the stale export cache was cleared (D257).
 
 ### D259 - Trader chat C2: the chat loads and is checked with the StalkleHeads content
 
