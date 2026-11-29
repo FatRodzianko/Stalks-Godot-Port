@@ -382,7 +382,7 @@ Recorded in [decisions.md](decisions.md) D240.
    *Answered 2026-11-29: yes.*
 3. **The topics.** Are twelve right? Too many to write, or one missing? They
    are listed in §5.2, and in code as `NpcChatLine.Topic`
-   (`src/data/npc_chat_line.gd`). **Open.**
+   (`src/data/npc_chat_line.gd`). *Answered 2026-11-29: fine for now.*
 
 ---
 

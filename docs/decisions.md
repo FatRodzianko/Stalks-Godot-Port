@@ -8902,7 +8902,7 @@ hidden until its year is played, and is shown in the history as before (D206).
 every whisper's height, and the words would become decoration.
 
 ### D240 - Players may message the desk traders; replies are authored lines picked by rules
-**2026-11-28 · Option A accepted and built 2026-11-29 (D256, D259-D262); whether the twelve topics are right is still OPEN** · full study in npc-chat-feasibility.md
+**2026-11-28 · Option A accepted and built 2026-11-29 (D256, D259-D263); every question answered** · full study in npc-chat-feasibility.md
 
 **Proposed.** On the StalkleHeads MESSAGES tab a player can write to any desk
 trader and get an automatic reply (option A of npc-chat-feasibility.md §3). The
@@ -8939,7 +8939,7 @@ npc-chat-feasibility.md §8. Not started.
 **Answered 2026-11-29:** a trader may say what it holds; no yearly line in a
 trader's chat, so a trader speaks only when the player writes first.
 
-**Open for the owner:** whether the twelve topics are right.
+**Answered 2026-11-29:** the twelve topics stay as they are, for now.
 
 **Rules out:** any language model, local or cloud; Markov or other statistical
 text; fragment grammars; echoing the player's text in a reply; sending a message to
