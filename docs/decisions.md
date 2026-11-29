@@ -9847,5 +9847,5 @@ Escape closes the list and clears the `/?`. The box's placeholder says
 **Rules out:** the topic name beside each suggestion (shown in the mockup only).
 
 **Seen:** `tools/messages_shot.tscn`, frame 46. **Tested** in
-`test_npc_chat_suggestions.gd` and `test_messages.gd` (testing.md). **To be
-checked by hand** as manual-testing.md section AS.
+`test_npc_chat_suggestions.gd` and `test_messages.gd` (testing.md). **Checked by
+hand** as manual-testing.md section AS: passed 2026-11-29.

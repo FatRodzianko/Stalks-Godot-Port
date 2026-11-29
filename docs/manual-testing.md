@@ -4044,7 +4044,7 @@ checkout before exporting: `src/ui/screens/main/main.gd` has a line
 
 **Report:** any step that did not match, and whether the pause feels too short or too long.
 
-### AS - StalkleHeads: suggested messages in a trader's chat (decisions.md D263)
+### AS - StalkleHeads: suggested messages in a trader's chat (decisions.md D263) — **passed 2026-11-29**
 
 One machine, no Steam. Run on a locally exported build containing D263. To check a
 checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
