@@ -1305,7 +1305,11 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 		expected.append("ABOUT YEAR %d" % round.about_year())
 		for line: WhisperRound.Line in round.lines:
 			var outcome: String = "Outcome: not known yet"
-			if round.year < 3:
+			if round.year < 3 and line.is_about_squeeze():
+				outcome = "Outcome: it did not happen"
+				if NewsSelector.squeeze_whisper_came_true(_state(), round, line):
+					outcome = "Outcome: it happened"
+			elif round.year < 3:
 				outcome = "Outcome: %s" % WhisperRow.OUTCOME_WORDS[line.truth]
 			expected.append("%s | %s | %s" % [WhisperRules.SOURCE_NAMES[line.source], line.text, outcome])
 	assert_eq(tab.history_texts(), expected)

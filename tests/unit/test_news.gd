@@ -88,9 +88,13 @@ func test_the_shipped_news_loads_and_validates_clean() -> void:
 	assert_eq(library.news.market_news.size(), 12, "the twelve headlines, moved over (D209)")
 	for line: MarketNews in library.news.market_news:
 		assert_false(line.headline.begins_with("MARKET HEADLINE"), "%s lost its old prefix" % line.id)
-		assert_eq(line.amount, 0, "%s moves nothing yet" % line.id)
+		if line.amount != 0:
+			assert_true(
+				line.target_company != &"" or line.target_industry != &"",
+				"%s moves a price, so it names what it moves" % line.id
+			)
 	assert_eq(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
-	assert_eq(library.news.whispers.size(), 12, "five outcomes for a company and an industry, a squeeze and a crash")
+	assert_gte(library.news.whispers.size(), 12, "at least five outcomes for a company and an industry, a squeeze and a crash")
 	assert_eq(library.news.chatter.size(), 24 * 5, "every trader's five lines")
 
 

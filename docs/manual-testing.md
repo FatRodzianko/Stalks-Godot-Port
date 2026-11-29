@@ -3394,7 +3394,9 @@ For the long-match question in [stalkleheads-tuning.md](stalkleheads-tuning.md)
 4. Write one line: did the last fifteen years feel decided, or still open?
 5. Compare your final net worth with 20,893 (sheet line **d**).
 
-### AE - StalkleHeads whisper tooltips (decisions.md D239) — **not yet run**
+### AE - StalkleHeads whisper tooltips (decisions.md D239) — **passed 2026-11-28**
+
+**Run on 2026-11-28.** Every step passed.
 
 One machine, no Steam. Run on a locally exported build containing D239. To check a
 checkout before exporting: the file `src/ui/widgets/whisper_row.gd` contains

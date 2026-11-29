@@ -175,11 +175,19 @@ func test_the_s9_levers_each_move_the_market() -> void:
 	clamp.flow_limit = 0.0
 	var flag: Levers = Levers.new()
 	flag.flag_at = 3.0
+	# A lever moves the market if it changes at least one of the fixed seeds:
+	# whether a company crosses the flag threshold in a given seed depends on
+	# the shipped news, so no one seed is guaranteed to show it.
 	for levers: Levers in [slope, clamp, flag]:
-		var moved: BalanceMatch.Result = BalanceMatch.play(
-			_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
-		)
-		assert_ne(moved.final_prices, _runs[0].final_prices, levers.describe())
+		var moved_any: bool = false
+		for match_seed: int in SEEDS:
+			var moved: BalanceMatch.Result = BalanceMatch.play(
+				_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+			)
+			if moved.final_prices != _runs[match_seed].final_prices:
+				moved_any = true
+				break
+		assert_true(moved_any, levers.describe())
 
 
 func test_a_retention_slope_rescales_positive_growth_rolls_only() -> void:
