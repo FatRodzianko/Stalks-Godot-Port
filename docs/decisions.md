@@ -9817,7 +9817,8 @@ the box, opens a list of suggested messages under the conversation. Clicking
 one, or reaching it with Up and Down and pressing Enter, puts it in the box and
 closes the list; nothing is sent until the player presses Enter or SEND again.
 Escape closes the list and clears the `/?`. The box's placeholder says
-"Type here, or /? for suggestions", the owner's wording.
+"Type here, or /? for ideas". "for suggestions" was tried and cut off in a
+1280x720 window, so the owner chose this.
 
 - **Trader chats only.** In a chat with a player, the room or your notes there
   is no button and `/?` is ordinary text: the suggestions are things only a
