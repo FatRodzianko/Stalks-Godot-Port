@@ -41,6 +41,8 @@ extends SceneTree
 ##                         (published 1; 0 = shared only, D248)
 ##   --whisper-odds=A,B,C,D,E  each source's chance of the truth, Rock Solid to
 ##                         Gossip (published 85,60,40,30,20)
+##   --whisper-near=A,B,C,D,E  each source's chance of a band one away, Rock
+##                         Solid to Gossip (published 15,35,35,35,30)
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
 ##                         Rock Solid to Gossip (published 15,15,25,25,20)
@@ -85,6 +87,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --whispers=N          shared ordinary whispers a round, for WHISPER (published 1)
   --personal-whispers=N personal whispers a round, for WHISPER (published 1)
   --whisper-odds=A,B,C,D,E  sources' truth chances (published 85,60,40,30,20)
+  --whisper-near=A,B,C,D,E  sources' one-band-off chances (published 15,35,35,35,30)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
   --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)"""
 
@@ -172,6 +175,17 @@ func _init() -> void:
 						_fail("--whisper-odds must be 0 to 100 each.")
 						return
 					levers.whisper_odds.append(chance.to_int())
+			"--whisper-near":
+				var nears: PackedStringArray = value.split(",", false)
+				if nears.size() != WhisperRules.ALL_SOURCES.size():
+					_fail("--whisper-near needs five numbers, Rock Solid to Gossip.")
+					return
+				levers.whisper_near = []
+				for chance: String in nears:
+					if chance.to_int() < 0 or chance.to_int() > 100:
+						_fail("--whisper-near must be 0 to 100 each.")
+						return
+					levers.whisper_near.append(chance.to_int())
 			"--no-squeeze-whisper":
 				levers.squeeze_whispers = false
 			"--whisper-sources":

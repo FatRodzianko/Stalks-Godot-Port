@@ -81,6 +81,11 @@ var personal_whisper_count: int = -1
 ## is kept, cut down if the two would pass 100.
 var whisper_odds: Array[int] = []
 
+## Each source's chance of telling a band one away, in percent, Rock Solid to
+## Gossip, with `whisper_odds`. Empty = keep each source's published one, cut
+## down if the two would pass 100.
+var whisper_near: Array[int] = []
+
 ## False: no squeeze or crash whisper is heard.
 var squeeze_whispers: bool = true
 
@@ -103,18 +108,25 @@ func changes_whispers() -> bool:
 		return true
 	if personal_whisper_count >= 0:
 		return true
+	if not whisper_near.is_empty():
+		return true
 	return whisper_count >= 0 or not whisper_odds.is_empty() or not squeeze_whispers
 
 
 ## The odds table in use: `WhisperRules.ODDS`, or the override.
 func whisper_odds_table() -> Dictionary[WhisperRules.Source, Vector2i]:
-	if whisper_odds.is_empty():
+	if whisper_odds.is_empty() and whisper_near.is_empty():
 		return WhisperRules.ODDS
 	var table: Dictionary[WhisperRules.Source, Vector2i] = {}
 	for index: int in WhisperRules.ALL_SOURCES.size():
 		var source: WhisperRules.Source = WhisperRules.ALL_SOURCES[index]
-		var true_chance: int = clampi(whisper_odds[index], 0, 100)
-		var near: int = mini(WhisperRules.ODDS[source].y, 100 - true_chance)
+		var true_chance: int = WhisperRules.ODDS[source].x
+		if not whisper_odds.is_empty():
+			true_chance = clampi(whisper_odds[index], 0, 100)
+		var near: int = WhisperRules.ODDS[source].y
+		if not whisper_near.is_empty():
+			near = whisper_near[index]
+		near = clampi(near, 0, 100 - true_chance)
 		table[source] = Vector2i(true_chance, near)
 	return table
 

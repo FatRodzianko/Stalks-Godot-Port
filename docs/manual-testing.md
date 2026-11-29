@@ -3852,10 +3852,11 @@ the same person.
 10. If a squeeze or crash whisper is shown, check it shows SOURCE NAME 4 and Questionable.
 11. Click **VIEW HISTORY**.
 12. Check each whisper there shows the same name and rating.
-13. Check each settled outcome reads like "Outcome: rose sharply (+24%)", with no "Came true" or "Wrong".
-14. Click **CLOSE**.
-15. Play three more years, pressing **Ready for New Year** and closing the news each time.
-16. Check the same name always goes with the same rating.
+13. Check a thin line separates each whisper from the next within a year.
+14. Check each settled outcome reads like "Outcome: rose sharply (+24%)", with no "Came true" or "Wrong".
+15. Click **CLOSE**.
+16. Play three more years, pressing **Ready for New Year** and closing the news each time.
+17. Check the same name always goes with the same rating.
 
 **Report:** any step that did not match.
 

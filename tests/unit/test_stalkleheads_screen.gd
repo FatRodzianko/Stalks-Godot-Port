@@ -1364,6 +1364,26 @@ Rock Solid")
 	assert_eq(WhisperRow.source_words(line), "Rock Solid")
 
 
+## The history puts a rule between two whispers of one round, and none after a
+## heading or after a round's last whisper.
+func test_the_history_divides_whispers_of_one_round() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var list: VBoxContainer = _tabs().market_tab().get_node("%HistoryList")
+	var rules: int = 0
+	var expected: int = 0
+	for round: WhisperRound in NewsSelector.whisper_history(_state(), _session.local_player_id()):
+		expected += maxi(0, round.lines.size() - 1)
+	var previous: Node = null
+	for child: Node in list.get_children():
+		if child is HSeparator:
+			rules += 1
+			assert_true(previous is WhisperRow, "a rule follows a whisper")
+		previous = child
+	assert_gt(expected, 0)
+	assert_eq(rules, expected)
+
+
 ## Nobody can trade in year 0, so no whispers then (decisions.md D207).
 func test_no_whispers_before_trading_opens() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 0)

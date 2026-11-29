@@ -185,7 +185,10 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 		heading.theme_type_variation = &"SubHeading"
 		heading.text = "ABOUT YEAR %d" % round.about_year()
 		_history_list.add_child(heading)
-		for line: WhisperRound.Line in round.lines:
+		for index: int in round.lines.size():
+			var line: WhisperRound.Line = round.lines[index]
+			if index > 0:
+				_history_list.add_child(_whisper_divider())
 			var row: WhisperRow = _add_whisper(_history_list, line, state)
 			if not round.is_settled(state):
 				row.show_outcome_unknown()
@@ -193,6 +196,15 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 				row.show_squeeze_outcome(NewsSelector.squeeze_whisper_came_true(state, round, line))
 			else:
 				row.show_outcome(line)
+
+
+## A rule between two whispers of one round in the history, so a reader sees
+## where one ends and the next begins (asked for by the owner, 2026-11-28).
+static func _whisper_divider() -> HSeparator:
+	var rule: HSeparator = HSeparator.new()
+	rule.theme_type_variation = &"SectionRule"
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rule
 
 
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:

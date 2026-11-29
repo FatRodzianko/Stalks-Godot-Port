@@ -9434,5 +9434,9 @@ can be chatted with".
 one that was not, so the odds-and-weights sweep made during D250 holds for this
 system too; the retune is still open (stalkleheads-tuning.md).
 
+**Also, from play:** VIEW HISTORY puts a thin rule (the theme's `SectionRule`)
+between two whispers of one round, so a reader sees where one ends; none after a
+heading or a round's last whisper.
+
 **Rules out:** names dealt at random each match (a fixed person per rating is what
 a later chat with them needs); hidden ratings and earned reputation, for now.
