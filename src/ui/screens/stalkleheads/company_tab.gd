@@ -225,6 +225,7 @@ func _ready() -> void:
 		_views.add_child(button)
 		_view_buttons[view] = button
 	_view_buttons[View.TABLE].set_pressed_no_signal(true)
+	_line_up_chart_with_ledger()
 
 
 ## The company to show, drawn at the next refresh.
@@ -667,6 +668,18 @@ func whisper_claims() -> PackedStringArray:
 		if child is WhisperRow:
 			claims.append((child as WhisperRow).claim_text())
 	return claims
+
+
+## Puts the chart's bottom line on the same row as the line under the
+## ledger's Total, beside it (D264). Both are measured from the top of the row
+## they share: the ledger is the same height every year (D125) and its Total,
+## underlined on its last pixel row, is its last line; the chart starts under
+## the view buttons.
+func _line_up_chart_with_ledger() -> void:
+	var underline: int = int(_ledger.get_combined_minimum_size().y) - 1
+	var area: Control = _chart.get_parent_control()
+	var chart_top: int = int(_views.get_combined_minimum_size().y) + area.get_theme_constant(&"separation")
+	_chart.set_plot_bottom(underline - chart_top)
 
 
 # --------------------------------------------------------------- handlers

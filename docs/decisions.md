@@ -9868,6 +9868,16 @@ chart does not do this: its bars have a fixed width and it grows rightward.
   every year did before.
 - The plot itself does not move or resize; only where each year is drawn changes.
   An empty slot to the right of the latest year shows no tooltip.
+- **The bottom line stops at the latest year** (the owner, after seeing the first
+  pictures): the line along the bottom, or along zero, ends at the right edge of
+  the latest year's slot instead of running on across the empty ones. This holds
+  for every drawn chart; on a full chart it ends a few pixels short of the plot's
+  edge, where integer slot widths leave a remainder.
+- **The chart's bottom line is on the ledger's Total line.** It was one pixel row
+  below the line under WHY THE PRICE MOVED's Total. The ledger is the same height
+  every year (D125), so the Company tab measures it once and puts the chart's
+  plot bottom on that row (`DrawnChart.set_plot_bottom`); the chart keeps its
+  size, so switching views still moves nothing below (K2).
 - `DrawnChart` with no minimum behaves as before, so the Market tab's index chart
   is unchanged. Presentation only: no game state, and **the golden hash does not
   move**.

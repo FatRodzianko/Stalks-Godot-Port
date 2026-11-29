@@ -1900,7 +1900,9 @@ The Company tab's drawn charts now behave the same way: each year is as wide as 
 would be with the whole match drawn, so year 1 of a ten-year match fills one
 eleventh of the chart, not half of it. The match's length counts up to 20 years; a
 longer match is laid out for 20 until it has played more, and then its years share
-the width. The Market tab's index chart is unchanged.
+the width. The line along the bottom ends at the latest year, and sits on the same
+row as the line under WHY THE PRICE MOVED's Total. The Market tab's index chart
+keeps one slot per year.
 
 ---
 

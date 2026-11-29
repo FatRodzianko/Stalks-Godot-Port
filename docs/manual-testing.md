@@ -4100,24 +4100,26 @@ match drawn, so the charts start narrow on the left and grow rightward.
 9. Scroll down until the chart buttons show.
 10. Click **SALES**.
 11. Check the two years of bars sit at the left, taking about a fifth of the chart, with empty space to the right.
-12. Click **PRICE**, **MARGIN**, **PER SHARE** and **P/E** in turn.
-13. Check each one also sits at the left rather than filling the width.
-14. Click **SALES**.
-15. Press **Ready for New Year**, then click **Close** on the news. Repeat until the top bar reads Year 5.
-16. Check the bars are the same width as in step 11 and the chart has grown rightward.
-17. Press **Escape**.
-18. Click **LEAVE TO TITLE SCREEN**.
-19. Confirm leaving.
-20. Click **SINGLE PLAYER**.
-21. Set **Game** to **StalkleHeads**.
-22. Set **Years** to **40**.
-23. Click **START**.
-24. Press **Ready for New Year**.
-25. Click **Close** on the news.
-26. Click **COMPANY**.
-27. Scroll down until the chart buttons show.
-28. Click **SALES**.
-29. Check the two years of bars are narrower than in step 11 but still easy to see.
+12. Check the line along the bottom of the chart stops just after the last year's bars.
+13. Check the line along the bottom of the chart is level with the line under **Total** in WHY THE PRICE MOVED.
+14. Click **PRICE**, **MARGIN**, **PER SHARE** and **P/E** in turn.
+15. Check each one also sits at the left rather than filling the width.
+16. Click **SALES**.
+17. Press **Ready for New Year**, then click **Close** on the news. Repeat until the top bar reads Year 5.
+18. Check the bars are the same width as in step 11 and the chart has grown rightward.
+19. Press **Escape**.
+20. Click **LEAVE TO TITLE SCREEN**.
+21. Confirm leaving.
+22. Click **SINGLE PLAYER**.
+23. Set **Game** to **StalkleHeads**.
+24. Set **Years** to **40**.
+25. Click **START**.
+26. Press **Ready for New Year**.
+27. Click **Close** on the news.
+28. Click **COMPANY**.
+29. Scroll down until the chart buttons show.
+30. Click **SALES**.
+31. Check the two years of bars are narrower than in step 11 but still easy to see.
 
 **Report:** any step that did not match, and any chart that still looks stretched.
 

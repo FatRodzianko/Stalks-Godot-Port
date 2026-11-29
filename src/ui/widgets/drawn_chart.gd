@@ -24,7 +24,13 @@ extends Control
 ## would be with that many, the years fill from the left, and the chart grows
 ## rightward as years are added instead of stretching its first few across
 ## the whole width (decisions.md D264). Once there are more years than the
-## minimum, they share the width as before.
+## minimum, they share the width as before. The line along the bottom (or
+## zero) stops at the end of the latest year rather than running on across
+## the empty slots.
+##
+## **Lining up with a neighbour.** `set_plot_bottom` puts the bottom of the
+## plot, where that line is drawn, on a given row of the chart, so it can sit
+## on the same row as a line beside it (the Company tab's ledger, D264).
 
 
 enum Kind { NONE, LINES, CANDLES, BARS }
@@ -54,6 +60,10 @@ var _signed: bool = false
 ## The fewest slots the plot is divided into (`set_minimum_slots`); 0 for
 ## one slot per year shown.
 var _minimum_slots: int = 0
+
+## The row of the chart the plot's bottom line is drawn on
+## (`set_plot_bottom`); -1 for as low as the captions allow.
+var _plot_bottom: int = -1
 
 ## Everything `show_signed_bars` was given, before trimming to what fits.
 var _all_values: PackedFloat32Array = []
@@ -126,6 +136,14 @@ func set_minimum_slots(count: int) -> void:
 	queue_redraw()
 
 
+## Draws the plot's bottom line on row `row` of the chart (counted from its
+## top), raising the plot and its captions to meet it; never lower than the
+## captions allow. -1 goes back to as low as they allow.
+func set_plot_bottom(row: int) -> void:
+	_plot_bottom = row
+	queue_redraw()
+
+
 ## How many slots the plot is divided into: one per year shown, or the
 ## minimum when that is more.
 func slot_count() -> int:
@@ -176,7 +194,21 @@ func summary() -> String:
 
 ## The plot's rectangle, where the slots are. For tests.
 func plot_rect() -> Rect2i:
-	return ChartGeometry.plot_rect(size, _has_legend())
+	var plot: Rect2i = ChartGeometry.plot_rect(size, _has_legend())
+	if _plot_bottom >= 0:
+		plot.size.y = clampi(_plot_bottom - plot.position.y, 1, plot.size.y)
+	return plot
+
+
+## Where the line along the bottom (or zero) ends: the right edge of the
+## latest year's slot, or of the plot when the years fill it.
+func line_end_x() -> int:
+	var plot: Rect2i = plot_rect()
+	var used: int = _captions.size()
+	if used <= 0:
+		return plot.end.x
+	var width: int = ChartGeometry.slot_width(slot_count(), plot)
+	return mini(plot.end.x, plot.position.x + used * width)
 
 
 func _get_tooltip(at_position: Vector2) -> String:
@@ -271,7 +303,7 @@ func _draw_axes(plot: Rect2i, scale: Vector2, font: Font, font_size: int) -> voi
 	var base: int = bottom
 	if scale.x < 0.0 and scale.y > 0.0:
 		base = ChartGeometry.y_for(0.0, scale, plot)
-	draw_line(Vector2(left, base + 0.5), Vector2(plot.end.x, base + 0.5), axis)
+	draw_line(Vector2(left, base + 0.5), Vector2(line_end_x(), base + 0.5), axis)
 
 	var label_width: int = ChartGeometry.LABEL_CHARS * ChartGeometry.CELL_WIDTH
 	var ascent: float = font.get_ascent(font_size)

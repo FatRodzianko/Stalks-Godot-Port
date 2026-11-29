@@ -71,6 +71,36 @@ func _captions(count: int) -> PackedStringArray:
 
 # ------------------------------------------------------------ the widget
 
+## The line along the bottom stops at the end of the latest year, not at the
+## plot's right edge.
+func test_the_bottom_line_stops_at_the_latest_year() -> void:
+	var chart: DrawnChart = ChartScene.instantiate()
+	add_child_autofree(chart)
+	chart.size = Vector2(300, 120)
+	chart.set_minimum_slots(10)
+	chart.show_bars(_bars(2), PackedStringArray(), _captions(2), _captions(2))
+	var plot: Rect2i = chart.plot_rect()
+	assert_eq(chart.line_end_x(), plot.position.x + 2 * ChartGeometry.slot_width(10, plot))
+	chart.show_bars(_bars(10), PackedStringArray(), _captions(10), _captions(10))
+	assert_eq(chart.line_end_x(), plot.position.x + 10 * ChartGeometry.slot_width(10, plot), "a full chart: the last slot's edge")
+	assert_true(chart.line_end_x() <= plot.end.x)
+
+
+## `set_plot_bottom` raises the plot to the row asked for, never below where
+## the captions allow.
+func test_the_plot_bottom_can_be_set() -> void:
+	var chart: DrawnChart = ChartScene.instantiate()
+	add_child_autofree(chart)
+	chart.size = Vector2(300, 120)
+	var lowest: int = chart.plot_rect().end.y
+	chart.set_plot_bottom(lowest - 3)
+	assert_eq(chart.plot_rect().end.y, lowest - 3)
+	chart.set_plot_bottom(lowest + 20)
+	assert_eq(chart.plot_rect().end.y, lowest, "never below the captions' room")
+	chart.set_plot_bottom(-1)
+	assert_eq(chart.plot_rect().end.y, lowest)
+
+
 ## Without a minimum there is one slot per year, as before.
 func test_a_chart_has_one_slot_per_year_by_default() -> void:
 	var chart: DrawnChart = ChartScene.instantiate()
@@ -161,3 +191,19 @@ func test_a_long_match_starts_at_twenty_years_and_then_grows() -> void:
 	_close_news()
 	assert_eq(tab.company_chart().captions().size(), 26, "years 0 to 25")
 	assert_eq(tab.company_chart().slot_count(), 26)
+
+
+## On the real screen, the chart's bottom line is on the same pixel row as the
+## line under the ledger's Total, for every chart.
+func test_the_chart_lines_up_with_the_ledger() -> void:
+	var tab: CompanyTab = _start(10, 5)
+	_screen.size = Vector2(640, 360)
+	var total: Control = tab.ledger().get_node("%Total")
+	for view: CompanyTab.View in [CompanyTab.View.PRICE, CompanyTab.View.SALES, CompanyTab.View.MARGIN, CompanyTab.View.PER_SHARE, CompanyTab.View.PE]:
+		tab.select_view(view)
+		await wait_physics_frames(2)
+		var chart: DrawnChart = tab.company_chart()
+		var line_row: int = int(chart.global_position.y) + chart.plot_rect().end.y
+		var underline_row: int = int(total.global_position.y + total.size.y) - 1
+		assert_eq(line_row, underline_row, str(view))
+
