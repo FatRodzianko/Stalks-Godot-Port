@@ -21,6 +21,12 @@ extends HBoxContainer
 ## talked in stays put. Clicking a name that is already open only marks it
 ## used.
 ##
+## **The desk traders** (trader chat C4, decisions.md D261) are listed under
+## the players, beneath the heading `DESK_CAPTION`, one name each, in desk
+## order. A message to one is answered on this machine (`GameSession`, D260).
+## A trader's chat has no BLOCK?, and its header gives the trader's name and
+## desk role, so the player knows which reading of the market is answering.
+##
 ## Open chats are read: whatever arrives in one while this tab is showing is
 ## marked read as it is drawn, so its dot never lights.
 ##
@@ -40,6 +46,10 @@ const MAX_OPEN: int = 2
 ## The room's name in the list, the owner's words (D195).
 const ALL_PLAYERS_CAPTION: String = "ALL PLAYERS"
 
+## The heading over the traders. The same word as the side panel's page about
+## them; the owner has not named this heading yet (D240, D261).
+const DESK_CAPTION: String = "DESK"
+
 
 ## The chat in each panel, left to right. At most MAX_OPEN.
 var _open: Array[StringName] = []
@@ -47,6 +57,9 @@ var _open: Array[StringName] = []
 var _last_used: StringName = &""
 var _buttons: Dictionary[StringName, Button] = {}
 var _roster: Array[StringName] = []
+## The desk traders in the list, by id, in desk order.
+var _traders: Dictionary[StringName, NpcTraderDefinition] = {}
+var _desk_heading: Label = null
 
 var _state: GameState
 var _local_id: StringName = &""
@@ -129,23 +142,41 @@ func _panels() -> Array[ChatPanel]:
 	return [_first_chat, _second_chat]
 
 
+## The heading over the traders, or null when there are none. For tests.
+func desk_heading() -> Label:
+	return _desk_heading
+
+
 ## One button per conversation: ALL PLAYERS when anybody else is in the
-## match, then each player in roster order. Rebuilt only when the roster
-## changes, which in a match is never: an away player keeps their seat.
+## match, then each player in roster order, then the heading and each desk
+## trader. Rebuilt only when the roster changes, which in a match is never: an
+## away player keeps their seat.
 func _rebuild_list_if_needed() -> void:
 	var ids: Array[StringName] = []
 	if _state.players.size() > 1:
 		ids.append(MessageRules.ALL_PLAYERS)
 	for player: PlayerState in _state.players:
 		ids.append(player.id)
+	var traders: Dictionary[StringName, NpcTraderDefinition] = {}
+	if _state.market != null and _state.market.desk != null:
+		for trader: NpcTraderState in _state.market.desk.traders:
+			ids.append(trader.id)
+			traders[trader.id] = trader.definition
 	if ids == _roster:
 		return
 	_roster = ids
+	_traders = traders
 	for child: Node in _player_list.get_children():
 		_player_list.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	_desk_heading = null
 	for chat_id: StringName in _roster:
+		if _traders.has(chat_id) and _desk_heading == null:
+			_desk_heading = Label.new()
+			_desk_heading.theme_type_variation = &"SubHeading"
+			_desk_heading.text = DESK_CAPTION
+			_player_list.add_child(_desk_heading)
 		var button: Button = Button.new()
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
@@ -165,6 +196,8 @@ func _draw_chats() -> void:
 	var names: Dictionary[StringName, String] = {}
 	for player: PlayerState in _state.players:
 		names[player.id] = player.display_name
+	for trader_id: StringName in _traders:
+		names[trader_id] = _traders[trader_id].display_name
 	var panels: Array[ChatPanel] = _panels()
 	for index: int in panels.size():
 		var panel: ChatPanel = panels[index]
@@ -176,7 +209,7 @@ func _draw_chats() -> void:
 			other_id, _title_for(other_id, names), other_id == _local_id,
 			_book.lines(other_id), names, _local_id,
 		)
-		if other_id != _local_id and other_id != MessageRules.ALL_PLAYERS:
+		if other_id != _local_id and other_id != MessageRules.ALL_PLAYERS and not _traders.has(other_id):
 			panel.show_block_state(_book.is_blocked(other_id))
 	_no_chat.visible = _open.is_empty()
 
@@ -186,6 +219,8 @@ func _title_for(other_id: StringName, names: Dictionary[StringName, String]) -> 
 		return "Notes - only you see these"
 	if other_id == MessageRules.ALL_PLAYERS:
 		return "Chat with all players"
+	if _traders.has(other_id):
+		return "Chat with %s" % SidePanel.trader_caption(_traders[other_id])
 	if _book.is_blocked(other_id):
 		return "Chat with %s (blocked)" % names.get(other_id, "?")
 	return "Chat with %s" % names.get(other_id, "?")
@@ -226,6 +261,15 @@ func _draw_dots() -> void:
 			button.tooltip_text = "%s: %d unread" % [player.display_name, unread]
 		else:
 			button.tooltip_text = player.display_name
+	for trader_id: StringName in _traders:
+		var trader_button: Button = _buttons.get(trader_id, null)
+		if trader_button == null:
+			continue
+		var trader_unread: int = _book.unread_from(trader_id)
+		trader_button.text = _traders[trader_id].display_name
+		trader_button.icon = StatusDot.unread(trader_unread > 0)
+		trader_button.set_pressed_no_signal(_open.has(trader_id))
+		trader_button.tooltip_text = SidePanel.trader_caption(_traders[trader_id])
 
 
 func _on_player_button_pressed(player_id: StringName) -> void:

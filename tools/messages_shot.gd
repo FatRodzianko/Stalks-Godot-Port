@@ -11,14 +11,16 @@ extends Control
 ##     $dir = "$env:TEMP\messages_frames"
 ##     New-Item -ItemType Directory -Force $dir | Out-Null
 ##     & $g --path . res://tools/messages_shot.tscn --write-movie "$dir\f.png" `
-##          --quit-after 40 --fixed-fps 10
+##          --quit-after 45 --fixed-fps 10
 ##
 ## Frames: 6, the Exchange tab with the MESSAGES dot lit; 11, the Messages tab
 ## with no chat open; 16, the chat with Ann (long enough to scroll, and lines
 ## that look like markup and a network path, drawn as plain text); 21, Ann and
 ## your notes side by side; 26, Bob opened, replacing the notes because Ann was
 ## used more recently; 31, Bob blocked (BLOCK? pressed); 36, the ALL PLAYERS room
-## opened in place of Bob. A developer tool: `tools/` is not exported.
+## opened in place of Bob; 41, the first desk trader's chat after two
+## questions, its replies drawn and no BLOCK?, with the DESK heading and the
+## traders under the players (D261). A developer tool: `tools/` is not exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -80,3 +82,8 @@ func _process(_delta: float) -> void:
 		33:
 			tabs.messages_tab().open_chat(&"p1")
 			tabs.messages_tab().open_chat(MessageRules.ALL_PLAYERS)
+		38:
+			var trader_id: StringName = session.state().market.desk.traders[0].id
+			tabs.messages_tab().open_chat(trader_id)
+			session.send_message(trader_id, "hi")
+			session.send_message(trader_id, "what do you own?")

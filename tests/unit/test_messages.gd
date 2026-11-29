@@ -794,3 +794,85 @@ func test_the_blocked_look_is_in_the_theme() -> void:
 	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
 	assert_eq(theme.get_type_variation_base(&"BlockedName"), &"Button")
 	assert_true(theme.get_color(&"font_color", &"BlockedName").is_equal_approx(Palette.TEXT_FAINT))
+
+
+# ------------------------------------------- the desk traders on the tab (C4, D261)
+
+func _first_trader() -> NpcTraderState:
+	return _session.state().market.desk.traders[0]
+
+
+func test_the_traders_are_listed_under_the_desk_heading_after_the_players() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	var traders: Array[NpcTraderState] = _session.state().market.desk.traders
+	assert_eq(traders.size(), 24)
+	var heading: Label = tab.desk_heading()
+	assert_not_null(heading)
+	assert_eq(heading.text, MessagesTab.DESK_CAPTION)
+	var last_player: int = tab.player_button(&"p2").get_index()
+	assert_gt(heading.get_index(), last_player, "after every player")
+	for index: int in traders.size():
+		var button: Button = tab.player_button(traders[index].id)
+		assert_not_null(button, String(traders[index].id))
+		assert_eq(button.get_index(), heading.get_index() + 1 + index, "in desk order")
+		assert_eq(button.text, traders[index].definition.display_name)
+
+
+func test_a_trader_chat_names_the_trader_and_its_role_and_has_no_block_button() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	var trader: NpcTraderState = _first_trader()
+	tab.player_button(trader.id).pressed.emit()
+	var chat: ChatPanel = tab.chat_with(trader.id)
+	assert_not_null(chat)
+	assert_eq(chat.title_text(), "Chat with %s" % SidePanel.trader_caption(trader.definition))
+	assert_false(chat.block_button().visible)
+
+
+func test_a_message_to_a_trader_draws_its_reply_and_leaves_no_dot() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	var trader: NpcTraderState = _first_trader()
+	tab.open_chat(trader.id)
+	var chat: ChatPanel = tab.chat_with(trader.id)
+	chat.field().text = "hi"
+	chat.send_button().pressed.emit()
+	var greeting: String = NpcChatLine.placeholder_for(
+		NpcChatLine.Topic.GREETING, trader.strategy, NpcChatLine.Case.ANY
+	)
+	assert_eq(chat.line_texts(), PackedStringArray([
+		"You: hi", "%s: %s" % [trader.definition.display_name, greeting],
+	]))
+	assert_eq(chat.field().text, "")
+	assert_eq(_session.messages().unread_from(trader.id), 0, "read as it was drawn in the open chat")
+	assert_eq(tab.player_button(trader.id).icon, StatusDot.unread(false))
+
+
+func test_a_solo_game_lists_your_notes_and_the_traders() -> void:
+	var tab: MessagesTab = _show(["You"])
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	assert_null(tab.player_button(MessageRules.ALL_PLAYERS), "nobody else to talk to in the room")
+	assert_not_null(tab.desk_heading())
+	assert_not_null(tab.player_button(_first_trader().id))
+
+
+func test_the_screen_tells_the_chat_about_a_confirmed_trade() -> void:
+	_show()
+	_play_a_year(_session)
+	var row: StalkState = _session.state().stalks[1]
+	_session.request_buy(&"p0", row.id, 3)
+	assert_eq(_session._own_trade_id, row.id)
+	assert_eq(_session._own_trade_shares, 3)
+	_session.request_sell(&"p0", row.id, 1)
+	assert_eq(_session._own_trade_shares, -1, "a sale is negative")
+
+
+func test_a_year_is_not_told_to_the_chat_as_a_trade() -> void:
+	_show()
+	_play_a_year(_session)
+	var row: StalkState = _session.state().stalks[1]
+	_session.request_buy(&"p0", row.id, 3)
+	_play_a_year(_session)
+	_session.request_yeehaw(&"p0")
+	assert_eq(_session._own_trade_shares, 3, "nothing new noted, whatever the year did to the holding")

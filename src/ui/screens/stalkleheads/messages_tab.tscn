@@ -29,7 +29,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_type_variation = &"Faint"
-text = "Choose a name on the right to open a chat with that player. Your own name opens notes only you can see."
+text = "Choose a name on the right to open a chat. Your own name opens notes only you can see."
 autowrap_mode = 3
 
 [node name="PlayerColumn" type="VBoxContainer" parent="."]

@@ -9750,3 +9750,36 @@ all on the sending machine. Choices:
 
 **Rules out:** relaying trader messages through the host; a trader chat that
 differs between kinds of session.
+
+### D261 - Trader chat C4: the traders on the MESSAGES tab
+
+**2026-11-29 · Accepted** (the owner asked for phase C4) · builds on D240, D260
+
+The MESSAGES tab lists the 24 desk traders under the players, beneath a
+heading, and a trader's chat works like any other. Choices:
+
+- **The heading is DESK**, the same word as the side panel's page about the
+  traders, until the owner names it (the open question in D240 and
+  npc-chat-feasibility.md §8.3). It is one constant,
+  `MessagesTab.DESK_CAPTION`.
+- **The list shows the trader's name** ("A. Value"); the chat's header and the
+  button's tooltip add the role ("A. Value (Value)", `SidePanel.trader_caption`,
+  as the desk and Company tab write it). The name already carries the role
+  while names are placeholders, and the column is narrow.
+- **Desk order**, the traders' id order, as everywhere else they are listed.
+- **No BLOCK?** in a trader's chat: blocking is about people (D196), and a
+  trader only ever answers what it is asked.
+- **Listed in a solo game too.** The traders are there to talk to whether or
+  not anybody else is.
+- **The player's trades reach the chat from the gameplay screen.** It keeps a
+  copy of this player's holdings, and when the player changes it tells the
+  session about any holding that moved (`note_own_trade`), then takes a new
+  copy. It takes one after every year as well, so a split or a bankruptcy is
+  never told as a trade. This needs no change to any session or to the wire.
+  Known limit: a client that rejoins sees its holdings arrive as a change, and
+  the chat may take that as its latest trade until the player trades again.
+
+**Seen:** `tools/messages_shot.tscn`, frame 41, rendered on 2026-11-29: the
+DESK heading and the traders under the players, a trader's chat with its
+replies and no BLOCK?. **Tested** in `test_messages.gd` (testing.md, "Private
+messages"). **To be checked by hand** as manual-testing.md section AQ.

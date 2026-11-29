@@ -581,7 +581,10 @@ same offline, hosting or joined, and a client cannot make the host do anything
 with one: `why_not_relay` refuses a trader id like any other non-player. Two
 things the responder needs come from outside the session: the money formatter,
 which is the UI's (`use_money_format`, from `Main`), and this player's latest
-trade this year (`note_own_trade`, from the gameplay screen in C4). The session
+trade this year (`note_own_trade`, from the gameplay screen, which compares
+this player's holdings each time the player changes and again after each year,
+D261). On the tab, the traders are listed under the players beneath a DESK
+heading; a trader's chat has no BLOCK? and its header names the trader's role. The session
 keeps the library as `_library`, set by each kind of session when it is made;
 a joining client's is topped up in place, so the chat is read from it when a
 trader is first messaged.

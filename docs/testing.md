@@ -454,7 +454,7 @@ a bankrupt row's word is not clipped.
 
 ### Private messages: what is covered and what is not
 
-`test_messages.gd` (83) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260; three
+`test_messages.gd` (89) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260, D261; three
 `--game` cases in `test_launch_args.gd`; the DEV panel's game button (D194) in
 `test_title_screen_shape.gd` (it names and switches the game, HOST carries it) and
 `test_lobby_screen.gd` (HOST opens a StalkleHeads lobby with its market).
@@ -487,6 +487,13 @@ a bankrupt row's word is not clipped.
   topic leaves the snapshot unchanged; an adopted book keeps a trader chat. Over
   ENet, a client's message to a trader is answered on the client and the host is
   sent nothing.
+- **The traders on the tab** (C4, D261), on the real playing screen: the 24
+  traders listed in desk order under the DESK heading, after the players; a
+  trader's chat header names it and its role and has no BLOCK?; a message drawn
+  with the trader's reply, read at once in the open chat; a solo game lists the
+  traders; the screen tells the session about a confirmed buy and sale, and not
+  about what a year did to a holding. How it looks: `tools/messages_shot.tscn`,
+  frame 41, and manual section AQ.
 - **Over ENet**: delivery both ways; the sender's own copy; between two clients the
   host keeps nothing and the sender is not echoed; a note never reaches the host;
   the match unchanged on both sides; and the hostile cases sent straight through

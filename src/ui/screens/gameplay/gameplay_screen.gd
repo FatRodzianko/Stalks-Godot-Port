@@ -119,6 +119,11 @@ var _message_is_error: bool = false
 ## this, which is why it is a flag rather than a return value.
 var _pending_loan_action: StringName = &""
 
+## This player's holdings as last seen, so a change can be told to the trader
+## chat as a trade (`GameSession.note_own_trade`, D261). Taken again after every
+## year, so a split or a bankruptcy is never mistaken for a trade.
+var _my_shares: Dictionary[StringName, int] = {}
+
 
 func _ready() -> void:
 	_ready_button.pressed.connect(_on_ready_pressed)
@@ -202,6 +207,7 @@ func _attach(session: GameSession) -> void:
 		# told that somebody wants another game. See decisions.md D124.
 		session.rematch_offered.connect(refresh)
 		session.rematch_requested.connect(_on_rematch_requested)
+		_remember_my_shares(session)
 
 	# Losing the host mid-match used to show nothing at all: the screen stayed
 	# up and every button answered "Not connected." See docs/decisions.md D61.
@@ -1064,6 +1070,8 @@ func _on_yeehaw_given(giver_id: StringName, receiver_id: StringName) -> void:
 ## traded. See docs/decisions.md D54.
 func _on_player_changed(player_id: StringName) -> void:
 	var is_me: bool = player_id == _session.local_player_id()
+	if is_me:
+		_tell_chat_my_trade()
 	if is_me and _message_is_error:
 		_clear_error()
 	if is_me:
@@ -1089,12 +1097,38 @@ func _on_year_resolved(result: YearResult) -> void:
 	_clear_error()
 	_show_event(result)
 	_info_label.text = _summarise(result)
+	_remember_my_shares(_session)
 	refresh()
 
 	# In front of the player rather than only along the top, because the strip
 	# is easy to miss and this is the one thing each year that moves the market
 	# under them. Every year, including the quiet ones. See decisions.md D101.
 	_announce_the_news(result)
+
+
+## Tells the trader chat about a confirmed trade: whichever holding changed
+## since last seen, by how many shares (negative for a sale). Only a trade
+## changes holdings between years, so a change here is one.
+func _tell_chat_my_trade() -> void:
+	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
+	if player == null:
+		return
+	for row: StalkState in _session.state().stalks:
+		var change: int = player.shares_of(row.id) - _my_shares.get(row.id, 0)
+		if change != 0:
+			_session.note_own_trade(row.id, change)
+	_remember_my_shares(_session)
+
+
+func _remember_my_shares(session: GameSession) -> void:
+	_my_shares.clear()
+	if session.state() == null:
+		return
+	var player: PlayerState = session.state().player_by_id(session.local_player_id())
+	if player == null:
+		return
+	for stalk_id: StringName in player.holdings:
+		_my_shares[stalk_id] = player.holdings[stalk_id]
 
 
 ## A refusal goes wherever the player is looking. With the loan panel open that

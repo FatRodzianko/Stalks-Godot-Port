@@ -3958,6 +3958,64 @@ chatter now names both instead of only the buy.
 
 **Report:** any step that did not match, and the year you reached if step 16 never found a switch.
 
+### AQ - StalkleHeads: messaging the desk traders (decisions.md D260, D261)
+
+One machine, no Steam. Run on a locally exported build containing D261. To check a
+checkout before exporting: `src/ui/screens/stalkleheads/messages_tab.gd` has a
+line `const DESK_CAPTION`.
+
+Each trader answers with a placeholder that names what it understood, such as
+`GREETING (VALUE): placeholder`. The owner writes the real replies later.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Check the list on the right shows **PLAYERS** and your name, then a heading **DESK**, then the traders: **A. Contrarian**, **B. Contrarian**, **C. Contrarian**, **A. Growth** and so on.
+8. Scroll the list down with the mouse wheel.
+9. Check it ends with **C. Value**.
+10. Click **A. Value**.
+11. Check the chat's header reads **Chat with A. Value (Value)**.
+12. Check there is no **BLOCK?** button at the top of the chat.
+13. Click the box at the bottom of the chat.
+14. Type `hi` and press Enter.
+15. Check the chat shows **You: hi**, then **A. Value: GREETING (VALUE): placeholder**.
+16. Type `what is your strategy` and press Enter.
+17. Check the reply starts **A. Value: STRATEGY (VALUE)**.
+18. Type `what did you do` and press Enter.
+19. Check the reply starts **A. Value: LAST MOVE (VALUE, held)**: no year has been played yet.
+20. Type `what do you own` and press Enter.
+21. Check the reply starts **A. Value: HOLDINGS (VALUE, holds none)**.
+22. Type `is it a bull market` and press Enter.
+23. Check the reply starts **A. Value: MARKET (VALUE, bull)**.
+24. Type `any tips` and press Enter.
+25. Check the reply starts **A. Value: TIP (VALUE)** or **A. Value: STRATEGY (VALUE)**.
+26. Type `what about my trades` and press Enter.
+27. Check the reply starts **A. Value: MY TRADES (VALUE, no trades)**.
+28. Type `bye` and press Enter.
+29. Check the reply starts **A. Value: SIGN OFF (VALUE)**.
+30. Type `zqxjv` and press Enter.
+31. Check the reply starts **A. Value: NOT UNDERSTOOD (VALUE)**.
+32. Click **EXCHANGE**.
+33. Press **Ready for New Year**.
+34. Click **Close** on the news.
+35. Buy 1 share of any company.
+36. Click **MESSAGES**.
+37. Click **A. Value**.
+38. Type `what about my trades` and press Enter.
+39. Check the reply starts **A. Value: MY TRADES (VALUE, agrees)** or **A. Value: MY TRADES (VALUE, disagrees)**, not **no trades**.
+40. Type `what did you do` and press Enter.
+41. Check the reply starts **A. Value: LAST MOVE (VALUE,** followed by **bought**, **sold** or **held**.
+42. Type the ticker of any company on the board, as shown on **EXCHANGE**, and press Enter.
+43. Check the reply starts **A. Value: COMPANY (VALUE,** followed by **likes**, **neutral** or **dislikes**.
+44. Click **B. Short** in the list.
+45. Type `who are you` and press Enter.
+46. Check the reply reads **B. Short: WHO ARE YOU (SHORT): placeholder**.
+
+**Report:** any step that did not match, and any trader name or reply that is cut off.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

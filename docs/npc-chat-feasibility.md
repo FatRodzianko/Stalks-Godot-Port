@@ -1,8 +1,8 @@
 # Messaging the desk traders: feasibility and content plan
 
-**Status (2026-11-29): phases C1 to C3 of the build are done (§8.4): a message
-sent to a trader through the session gets its reply in the message book, but the
-MESSAGES tab does not list the traders yet (C4).**
+**Status (2026-11-29): phases C1 to C4 of the build are done (§8.4): the
+MESSAGES tab lists the desk traders, and a message to one gets its reply. Every
+reply is still a placeholder for the owner to write.**
 What exists is the content it will need: a resource for one reply
 (`NpcChatLine`), placeholder replies for every slot in `src/data/chat/`, and a
 validator with tests. Nothing in a match reads them. The proposed decision is
@@ -487,7 +487,7 @@ Recorded in [decisions.md](decisions.md) D240.
 
 ## 8. Build plan for option A
 
-**Status (2026-11-29): C1 to C3 built** (decisions.md D256, D259, D260); C4-C5 not started.
+**Status (2026-11-29): C1 to C4 built** (decisions.md D256, D259, D260, D261); C5 not started.
 The owner asked for option A to be planned on 2026-11-28. D240's other questions (§7) are still open; the ones the build
 needs answered are marked **[OPEN]** where they come up.
 
@@ -598,7 +598,7 @@ Each phase ends with the suite green and the golden hash unchanged.
 | **C1. Responder** (done 2026-11-29, D256) | `NpcChatResponder` and `NpcChatKeywords`; the keyword file; the ASCII check. Nothing on screen | Each topic from the words; a company beating a keyword, the longest name winning, a ticker only as a whole word; each case from the state, for each strategy; the bag, and a trader's own lines first; TIP falling back; no echo, by fuzz; **asking never moves the match** |
 | **C2. Content in the library** (done 2026-11-29, D259) | The chat loaded and validated with the StalkleHeads content | The shipped chat clean; the content key ignoring it; the base game loading none of it |
 | **C3. Session** (done 2026-11-29, D260) | `send_message` to a trader; the trade record | A reply landing in the book as from the trader; the send limit applying; nothing sent over ENet (a test host receives no message); a migrated book keeping a trader chat |
-| **C4. The tab** | Traders in the list, their chats, the header | Scene tests on the real `messages_tab.tscn`: the list, opening a trader, a reply drawn, no BLOCK? |
+| **C4. The tab** (done 2026-11-29, D261) | Traders in the list, their chats, the header | Scene tests on the real `messages_tab.tscn`: the list, opening a trader, a reply drawn, no BLOCK? |
 | **C5. Docs and manual test** | architecture.md (the chat, outside the game), decisions.md (C1-C4's choices), game-rules.md §5.1, testing.md, the glossary, and a manual-testing.md section that types to each topic | none |
 
 **Size, roughly:** the responder about 250 lines and 30 tests; the session and
