@@ -9805,5 +9805,5 @@ messages"). **Checked by hand** as manual-testing.md section AQ: passed 2026-11-
   about the game too ("game", "work", "hot", "show") were left out, since
   OFF_TOPIC is tried before SIGN_OFF and GREETING.
 
-**Tested** in `test_messages.gd` and `test_npc_chat.gd` (testing.md). Not
-checked by hand yet.
+**Tested** in `test_messages.gd` and `test_npc_chat.gd` (testing.md). **Checked
+by hand** as manual-testing.md section AR: passed 2026-11-29.

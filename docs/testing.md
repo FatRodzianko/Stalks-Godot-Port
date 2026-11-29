@@ -499,8 +499,8 @@ a bankrupt row's word is not clipped.
   typing is counted per reply; an adopted book forgets it; a longer reply takes
   longer, up to the cap; the game's pause is above zero; on the tab, the chat
   shows the trader's name with dots that move, gone once the reply is in. Every
-  other test runs with no pause, so its reply is there at once. **Not seen** in
-  a screenshot or by hand yet.
+  other test runs with no pause, so its reply is there at once. Seen by hand in
+  manual section AR, passed 2026-11-29.
 - **Over ENet**: delivery both ways; the sender's own copy; between two clients the
   host keeps nothing and the sender is not echoed; a note never reaches the host;
   the match unchanged on both sides; and the hostile cases sent straight through

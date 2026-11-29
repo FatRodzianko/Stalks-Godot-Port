@@ -4016,7 +4016,7 @@ Each trader answers with a placeholder that names what it understood, such as
 
 **Report:** any step that did not match, and any trader name or reply that is cut off.
 
-### AR - StalkleHeads: a desk trader types its reply; off-topic words (decisions.md D262)
+### AR - StalkleHeads: a desk trader types its reply; off-topic words (decisions.md D262) — **passed 2026-11-29**
 
 One machine, no Steam. Run on a locally exported build containing D262. To check a
 checkout before exporting: `src/ui/screens/main/main.gd` has a line
