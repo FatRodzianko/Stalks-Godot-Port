@@ -9657,3 +9657,28 @@ changes, and the golden history test passes unchanged.
 
 **Rules out:** a trader doing more than one thing a year beyond these pairs;
 the desk's trading is unchanged.
+
+### D259 - Trader chat C2: the chat loads and is checked with the StalkleHeads content
+
+**2026-11-29 · Accepted** (the owner asked for phase C2) · builds on D240, D256
+
+`ContentLibrary.load_fundamentals` now reads `src/data/chat/` into
+`ContentLibrary.chat` (an `NpcChatContent`), and `ContentLibrary.validate()`
+adds the chat's problems to its errors. Choices:
+
+- **Same loader as everything else.** `NpcChatContent.load_dir` used to read
+  only files ending `.tres`. An exported build renames them (`.tres.remap`,
+  `.res`), so the chat would have loaded empty in an export. Both now go
+  through `ContentLibrary.load_all`, which handles that, as every other
+  content folder already did.
+- **Skipped with no traders.** The chat check runs only when the library has
+  traders, as the desk checks do. The base game has none and loads no chat.
+  Tests that build a small library of companies only are unaffected.
+- **Not in the content key.** `EarningsMarket.content_key_of` reads the
+  market, and the chat is never put in the market, so two players with
+  different chat files can still play together. A test pins it.
+- **Chat problems are errors, not warnings.** A missing reply is a gap a
+  player would see, the same standard as the news.
+
+**Rules out:** a separate loading path for the chat; sending the chat over
+the network: each machine reads its own files.

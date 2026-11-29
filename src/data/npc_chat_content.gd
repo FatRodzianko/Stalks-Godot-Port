@@ -4,10 +4,11 @@ extends RefCounted
 ## src/data/chat/, and the check that they are fit to use
 ## (docs/npc-chat-feasibility.md §5, decisions.md D240).
 ##
-## **Kept apart from `ContentLibrary` for now.** Only `NpcChatResponder`
-## (phase C1) reads these, and nothing in a match does yet; phase C2 moves the
-## loading into `ContentLibrary.load_fundamentals` and this check into its
-## `validate()`, as the news did (docs/npc-chat-feasibility.md §8.4).
+## **Loaded with the rest of StalkleHeads' content** (phase C2, decisions.md
+## D259): `ContentLibrary.load_fundamentals` reads the books into
+## `ContentLibrary.chat` with `from_books`, and its `validate()` adds this
+## check's problems to its own. The base game never loads it. `load_dir` is the
+## same thing on its own, for the tests.
 ##
 ## The check follows D31: it collects every problem rather than stopping at
 ## the first, so one run lists everything an author has to fix.
@@ -26,24 +27,28 @@ var keywords: Array[NpcChatKeywords] = []
 var load_errors: Array[String] = []
 
 
-## Reads every `.tres` in `dir_path`, in file-name order.
+## Reads every book in `dir_path`, in file-name order, through the same loader
+## as the rest of the content, so an exported build (which renames `.tres`
+## files) loads it too.
 static func load_dir(dir_path: String = CHAT_DIR) -> NpcChatContent:
-	var content := NpcChatContent.new()
-	var dir: DirAccess = DirAccess.open(dir_path)
-	if dir == null:
-		content.load_errors.append("chat: cannot open %s" % dir_path)
-		return content
-	var names: PackedStringArray = []
-	for file_name: String in dir.get_files():
-		if file_name.ends_with(".tres"):
-			names.append(file_name)
-	names.sort()
-	for file_name: String in names:
-		var path: String = "%s/%s" % [dir_path, file_name]
-		var book: NpcChatBook = load(path) as NpcChatBook
+	var problems: Array[String] = []
+	var books: Array[NpcChatBook] = []
+	for resource: Resource in ContentLibrary.load_all(dir_path, problems):
+		var book: NpcChatBook = resource as NpcChatBook
 		if book == null:
-			content.load_errors.append("chat: %s is not an NpcChatBook" % path)
+			problems.append("chat: %s is not an NpcChatBook" % resource.resource_path)
 			continue
+		books.append(book)
+	var content: NpcChatContent = from_books(books)
+	for problem: String in problems:
+		content.load_errors.append(problem)
+	return content
+
+
+## Every line and keyword list in `books`, the lines sorted by id.
+static func from_books(books: Array[NpcChatBook]) -> NpcChatContent:
+	var content := NpcChatContent.new()
+	for book: NpcChatBook in books:
 		content.lines.append_array(book.lines)
 		content.keywords.append_array(book.keywords)
 	content.lines.sort_custom(_by_id)

@@ -560,7 +560,9 @@ trader's own line, when it has one, is preferred.
 
 **Not used by the game yet.** These are replies for a planned feature in which a
 player messages a desk trader (decisions.md D240, open). They can be written now;
-nothing on screen shows them until the chat is built. What each kind of reply is
+nothing on screen shows them until the chat is built. They are loaded and checked
+with the rest of StalkleHeads' content (D259), so a broken reply is reported
+the same way a broken news line is. What each kind of reply is
 for, and how many are worth writing, is in
 [npc-chat-feasibility.md](npc-chat-feasibility.md) §5.
 

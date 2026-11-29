@@ -32,6 +32,10 @@ const NEWS_DIR: String = "res://src/data/news"
 ## while news is being written.
 const RETIRED_NEWS_IDS_PATH: String = "res://src/data/news_retired_ids.txt"
 
+## The desk traders' chat replies and keywords (docs/npc-chat-feasibility.md,
+## decisions.md D259): every `.tres` here is an `NpcChatBook`.
+const CHAT_DIR: String = "res://src/data/chat"
+
 ## The short-squeeze template (docs/stalkleheads-design.md §5.3): one event whose
 ## target is filled in at the moment a squeeze fires. Not in `STALKS_DIR`, so the
 ## base game's event pool never sees it.
@@ -68,6 +72,10 @@ var news: NewsContent = NewsContent.new()
 ## Ids no news line may have, read from `RETIRED_NEWS_IDS_PATH` by
 ## `load_fundamentals`.
 var retired_news_ids: Array[StringName] = []
+
+## The desk traders' chat (phase C2, D259). Empty unless `load_fundamentals`
+## ran: the base game has no desk to talk to.
+var chat: NpcChatContent = NpcChatContent.new()
 
 ## The StalkleHeads short-squeeze template, or null unless `load_fundamentals`
 ## ran. Its `target_stalk_id` is empty: the squeeze names its own target.
@@ -123,7 +131,8 @@ static func load_from(dir_path: String = STALKS_DIR) -> ContentLibrary:
 
 
 ## Adds the StalkleHeads company profiles, industries, NPC traders, the
-## short-squeeze template and the news, then re-validates everything. Problems loading a file
+## short-squeeze template, the news and the traders' chat, then re-validates
+## everything. Problems loading a file
 ## land in `errors`, as in `load_from`.
 func load_fundamentals(
 	companies_dir: String = COMPANIES_DIR,
@@ -132,24 +141,25 @@ func load_fundamentals(
 	short_squeeze_path: String = SHORT_SQUEEZE_PATH,
 	news_dir: String = NEWS_DIR,
 	retired_news_ids_path: String = RETIRED_NEWS_IDS_PATH,
+	chat_dir: String = CHAT_DIR,
 ) -> void:
 	var load_errors: Array[String] = []
 	companies = []
-	for resource: Resource in _load_all(companies_dir, load_errors):
+	for resource: Resource in load_all(companies_dir, load_errors):
 		var profile: CompanyProfile = resource as CompanyProfile
 		if profile == null:
 			load_errors.append("%s is not a CompanyProfile" % resource.resource_path)
 			continue
 		companies.append(profile)
 	industries = []
-	for resource: Resource in _load_all(industries_dir, load_errors):
+	for resource: Resource in load_all(industries_dir, load_errors):
 		var industry: IndustryDefinition = resource as IndustryDefinition
 		if industry == null:
 			load_errors.append("%s is not an IndustryDefinition" % resource.resource_path)
 			continue
 		industries.append(industry)
 	traders = []
-	for resource: Resource in _load_all(traders_dir, load_errors):
+	for resource: Resource in load_all(traders_dir, load_errors):
 		var trader: NpcTraderDefinition = resource as NpcTraderDefinition
 		if trader == null:
 			load_errors.append("%s is not an NpcTraderDefinition" % resource.resource_path)
@@ -162,12 +172,21 @@ func load_fundamentals(
 		load_errors.append("No short-squeeze event at %s" % short_squeeze_path)
 
 	var books: Array[NewsBook] = []
-	for resource: Resource in _load_all(news_dir, load_errors):
+	for resource: Resource in load_all(news_dir, load_errors):
 		var book: NewsBook = resource as NewsBook
 		if book == null:
 			load_errors.append("%s is not a NewsBook" % resource.resource_path)
 			continue
 		books.append(book)
+
+	var chat_books: Array[NpcChatBook] = []
+	for resource: Resource in load_all(chat_dir, load_errors):
+		var chat_book: NpcChatBook = resource as NpcChatBook
+		if chat_book == null:
+			load_errors.append("%s is not an NpcChatBook" % resource.resource_path)
+			continue
+		chat_books.append(chat_book)
+	chat = NpcChatContent.from_books(chat_books)
 
 	companies.sort_custom(_company_by_id)
 	industries.sort_custom(_industry_by_id)
@@ -323,10 +342,25 @@ func _validate_fundamentals() -> void:
 	_validate_traders()
 	_validate_transition_matrix()
 	_validate_news(members.keys(), seen_ids.keys())
+	_validate_chat()
 	if short_squeeze != null:
 		if short_squeeze.target_stalk_id != &"":
 			errors.append("The short squeeze names a target (%s); it must leave it empty."
 				% short_squeeze.target_stalk_id)
+
+
+## The traders' chat (D259): `NpcChatContent.validate`'s problems, as errors.
+## Skipped with no traders, as `_validate_traders` skips its desk checks:
+## there is nobody to talk to. Not part of the content key
+## (`EarningsMarket.content_key_of`): the chat moves nothing, so players whose
+## chat files differ can still play together.
+func _validate_chat() -> void:
+	if traders.is_empty():
+		return
+	var trader_ids: Array[StringName] = []
+	for trader: NpcTraderDefinition in traders:
+		trader_ids.append(trader.id)
+	errors.append_array(chat.validate(trader_ids))
 
 
 ## The NPC desk's content (docs/stalkleheads-design.md §5.1). Duplicate ids
@@ -634,7 +668,9 @@ static func read_retired_news_ids(path: String) -> Array[StringName]:
 
 ## Every `.tres`/`.res` resource in a directory, in file-name order. Problems go
 ## into `problems` rather than being pushed, as in `load_from`.
-static func _load_all(dir_path: String, problems: Array[String]) -> Array[Resource]:
+## Every resource in `dir_path`, in file-name order, accepting the names an
+## exported build gives them. `NpcChatContent.load_dir` uses it too.
+static func load_all(dir_path: String, problems: Array[String]) -> Array[Resource]:
 	var loaded: Array[Resource] = []
 	var dir: DirAccess = DirAccess.open(dir_path)
 	if dir == null:

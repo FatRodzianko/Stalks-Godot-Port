@@ -193,5 +193,59 @@ func test_a_missing_folder_is_reported() -> void:
 	var content: NpcChatContent = NpcChatContent.load_dir("res://no/such/folder")
 	assert_eq(
 		content.validate(_trader_ids())[0],
-		"chat: cannot open res://no/such/folder",
+		"Cannot open content directory: res://no/such/folder",
 	)
+
+
+# ------------------------------------------------- in the library (C2, D259)
+
+func _stalkleheads_library() -> ContentLibrary:
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals()
+	return library
+
+
+func test_the_library_loads_the_chat_with_the_stalkleheads_content() -> void:
+	var library: ContentLibrary = _stalkleheads_library()
+	assert_eq(library.errors, [] as Array[String], "the shipped chat is clean")
+	assert_eq(library.chat.lines.size(), _shipped().lines.size())
+	assert_gt(library.chat.lines.size(), 0)
+	assert_eq(library.chat.keywords.size(), NpcChatKeywords.ORDER.size(), "one keyword list per topic that has them")
+
+
+func test_the_base_game_loads_no_chat() -> void:
+	var library: ContentLibrary = ContentLibrary.load_from()
+	assert_eq(library.errors, [] as Array[String])
+	assert_eq(library.chat.lines.size(), 0)
+	assert_eq(library.chat.keywords.size(), 0)
+
+
+func test_a_chat_problem_is_a_library_error() -> void:
+	var library: ContentLibrary = _stalkleheads_library()
+	var twin: NpcChatLine = library.chat.lines[0].duplicate()
+	library.chat.lines.append(twin)
+	library.validate()
+	assert_has(library.errors, "chat %s: id used twice" % twin.id)
+
+
+func test_a_file_in_the_chat_folder_that_is_not_a_chat_book_is_reported() -> void:
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals(
+		ContentLibrary.COMPANIES_DIR,
+		ContentLibrary.INDUSTRIES_DIR,
+		ContentLibrary.TRADERS_DIR,
+		ContentLibrary.SHORT_SQUEEZE_PATH,
+		ContentLibrary.NEWS_DIR,
+		ContentLibrary.RETIRED_NEWS_IDS_PATH,
+		ContentLibrary.TRADERS_DIR,
+	)
+	assert_has(library.errors, "%s/value_1.tres is not an NpcChatBook" % ContentLibrary.TRADERS_DIR)
+
+
+func test_the_content_key_ignores_the_chat() -> void:
+	# The chat moves nothing, so two players whose chat files differ can still
+	# play together (§8.3): the key the lobby compares must not read it.
+	var library: ContentLibrary = _stalkleheads_library()
+	var with_chat: int = EarningsMarket.from_library(library).content_key
+	library.chat = NpcChatContent.new()
+	assert_eq(EarningsMarket.from_library(library).content_key, with_chat)
