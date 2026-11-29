@@ -188,6 +188,26 @@ Export...**. Use it.
 
 Next time it is three clicks: the dialog remembers the preset.
 
+### The build has content the files do not
+
+If a build reports a content error, or shows old content, that the editor and
+the tests do not, the cause is probably Godot's **export cache**. Exporting
+turns each `.tres` file into a smaller binary copy and keeps it in
+`.godot/exported/`. On the next export it reuses that copy for as long as the
+`.tres` file itself is unchanged, **even if the script it uses has changed
+since**. A fix to a script's defaults can therefore leave an old, wrong copy in
+every later build (decisions.md D257).
+
+To clear it:
+
+1. Close the Godot editor.
+2. In File Explorer, open the project folder, then the `.godot` folder inside
+   it. It is hidden: if you cannot see it, click **View** in File Explorer's
+   top bar and tick **Hidden items**.
+3. Delete the `exported` folder. Nothing else in `.godot` needs touching.
+4. Open the project in Godot again and export as above. The next export
+   rebuilds every copy, so it takes a little longer.
+
 ### "No presets found"
 
 See [section 2.5](#25-if-the-dialog-is-empty-when-you-expect-a-preset) → **Project → Reload Current Project**.

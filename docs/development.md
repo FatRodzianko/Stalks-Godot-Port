@@ -603,6 +603,11 @@ the tests refuse it and name the line.
 list per topic (the table is in npc-chat-feasibility.md §5.4). Add a word to a
 topic's `words` to make the traders understand it; each word lower-case, one
 word only, and in one topic only. A company's name and ticker need no keyword.
+Each block in the file is named after its topic (`[sub_resource ... id="tip"]`),
+and its `topic` line is the topic's number in `NpcChatLine.Topic`
+(`src/data/npc_chat_line.gd`): 0 is GREETING, 1 WHO_ARE_YOU and so on. GREETING
+has no `topic` line because Godot leaves out a value that equals its default.
+Saving the file from the editor may rename the blocks; that changes nothing.
 
 #### Add a news file
 
@@ -947,6 +952,10 @@ and is safe to discard.
 **`godot` not recognised**
 It is not on PATH by design. Use the full path to the console executable, or set up
 the alias in §2.
+
+**An exported build reports a content error the tests do not**
+Godot's export cache kept an old copy of a `.tres` file. See
+[exporting.md](exporting.md), "The build has content the files do not".
 
 **A test passes locally but behaves oddly in the editor**
 The editor's GUT panel and the CLI use the same runner, but the editor keeps scripts

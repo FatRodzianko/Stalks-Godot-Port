@@ -9619,6 +9619,31 @@ lists would have written the empty lists over the real ones.
 **Rules out:** `= []` on exported Packed arrays. Typed `Array[...] = []`
 exports are unaffected and stay as they are.
 
+**Follow-up, the same day: the export cache kept the empty lists.** After the
+fix, an exported build still refused to start with "chat keywords: TIP has
+none". Godot's export turns each `.tres` into a binary copy, cached in
+`.godot/exported/`, and reuses the copy while the `.tres` file is unchanged.
+It does not check the script. `keywords.tres` had been converted while the
+script still said `= []`, so the cached copy had no words, and the fix to the
+script did not replace it. Proven by exporting a copy of the project three
+ways, as below.
+
+| Script default | `keywords.tres` | Cached copy | Words in the build |
+|---|---|---|---|
+| old (`= []`) | as shipped | none | empty: this run made the stale copy |
+| fixed | unchanged | the stale copy | empty: what the owner's build hit |
+| fixed | changed | the stale copy | all of them |
+
+Fixed both ways:
+
+- The stale cache on the machine where it happened was deleted.
+- `keywords.tres` was changed, so any stale copy anywhere is rebuilt. The
+  change gives each block a readable name (`id="greeting"` rather than
+  `id="Resource_kmxff"`), which the owner had also found unreadable.
+
+exporting.md now explains the cache and how to clear it.
+
+
 ### D258 - Two more trader outcomes: SWITCHED and COVERED_AND_SHORTED
 
 **2026-11-29 · Accepted** (the owner asked for both)
