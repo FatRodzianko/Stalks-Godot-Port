@@ -88,11 +88,6 @@ var squeeze_whispers: bool = true
 ## Empty = `WhisperRules.SOURCE_WEIGHTS`, the game's rule (D238).
 var whisper_sources: Array[int] = []
 
-## Each named source's chance a year of drifting one rating, in percent (D250).
-## -1 = `WhisperSources.DRIFT_PERCENT`.
-var source_drift: int = -1
-
-
 var _transition: Dictionary[EarningsRegime.Value, Array] = {}
 
 
@@ -106,7 +101,7 @@ func changes_regimes() -> bool:
 func changes_whispers() -> bool:
 	if not whisper_sources.is_empty():
 		return true
-	if personal_whisper_count >= 0 or source_drift >= 0:
+	if personal_whisper_count >= 0:
 		return true
 	return whisper_count >= 0 or not whisper_odds.is_empty() or not squeeze_whispers
 
@@ -129,11 +124,6 @@ func whisper_source_weights() -> Array[int]:
 	if whisper_sources.is_empty():
 		return WhisperRules.SOURCE_WEIGHTS
 	return whisper_sources
-
-
-## The drift chance in use (D250).
-func source_drift_percent() -> int:
-	return WhisperSources.DRIFT_PERCENT if source_drift < 0 else source_drift
 
 
 ## True when the growth roll is rescaled for the income trade-off.

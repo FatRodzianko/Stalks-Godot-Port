@@ -338,17 +338,11 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether a company's value, or an industry's year, will fall sharply, fall, hold, rise or rise sharply (decisions.md D249; before it, against what everyone expected). Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
 
-**Source (of a whisper)** — who a whisper came from, which says how far to trust it (hidden since D250; see **Named source**): Rock Solid, Credible, Hit-or-miss, Questionable or Gossip. Rock Solid is right 85% of the time and never far out; Gossip is right 20% of the time. The good sources are heard less often: Rock Solid and Credible 15% each, Hit-or-miss and Questionable 25%, Gossip 20% (decisions.md D238). The table is in game-rules.md §5.1; the code is `WhisperRules`.
+**Source (of a whisper)** — who a whisper came from, which says how far to trust it, shown with the source's name (D252): Rock Solid, Credible, Hit-or-miss, Questionable or Gossip. Rock Solid is right 85% of the time and never far out; Gossip is right 20% of the time. The good sources are heard less often: Rock Solid and Credible 15% each, Hit-or-miss and Questionable 25%, Gossip 20% (decisions.md D238). The table is in game-rules.md §5.1; the code is `WhisperRules`.
 
 **Shared whisper / personal whisper** — of the two ordinary whispers a player hears each round, the shared one is heard by every player and the personal one by that player alone, about a different subject. Nothing on screen says which is which; players find out by comparing notes (decisions.md D245, D246).
 
-**Named source** — since decisions.md D250, each of the five sources of whispers is a person with a name, dealt at match start with one of the five ratings, which is hidden. A whisper shows the name and the **reputation** it has earned with you, never the true rating (design §8.7, D251).
-
-**Drift (of a source)** — a named source's hidden rating moving one step up or down at the end of a year, by chance (10% a year), never because of its record (D250).
-
-**Reputation (of a source)** — the word under a named source's name: what it has earned with you, in the five rating words. It starts at Hit-or-miss and moves up when one of its whispers comes true (the right direction) and down when one does not, two steps a word. Each player's own (D251).
-
-**Came true (a whisper)** — it got the direction right: said rise and it rose, said fall and it fell, said hold steady and it held (D251).
+**Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its rating (decisions.md D252). Placeholders `SOURCE NAME 1` (Rock Solid) to `SOURCE NAME 5` (Gossip) until the owner writes them.
 
 **Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 

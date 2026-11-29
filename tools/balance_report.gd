@@ -12,8 +12,7 @@ extends SceneTree
 ##   --seeds=N          how many matches (default 400)
 ##   --first-seed=N     the first seed; seeds run N, N+1, ... (default 0)
 ##   --strategies=A,B   which strategies play (default the ten; WHISPER, which
-##                      reads only the whispers, plays only when named, as do
-##                      WHISPER2 and WHISPER_TOLD)
+##                      reads only the whispers, plays only when named)
 ##   --flow=MODE        what feeds the flow term: all (the desk and the players,
 ##                      as in the game; default), desk, or none
 ##
@@ -45,8 +44,6 @@ extends SceneTree
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
 ##                         Rock Solid to Gossip (published 15,15,25,25,20)
-##   --source-drift=P      each named source's chance a year of drifting one
-##                         rating, percent (published 10, D250)
 ##
 ## The year is the game's own, `EarningsYearResolver`, since S3 (through
 ## tools/balance/lever_year.gd, which only adds the levers), and so is the NPC
@@ -89,8 +86,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --personal-whispers=N personal whispers a round, for WHISPER (published 1)
   --whisper-odds=A,B,C,D,E  sources' truth chances (published 85,60,40,30,20)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
-  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)
-  --source-drift=P      named sources' drift chance a year, percent (published 10)"""
+  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)"""
 
 
 func _init() -> void:
@@ -193,11 +189,6 @@ func _init() -> void:
 					total += weight.to_int()
 				if total <= 0:
 					_fail("--whisper-sources needs at least one weight above 0.")
-					return
-			"--source-drift":
-				levers.source_drift = value.to_int()
-				if levers.source_drift < 0 or levers.source_drift > 100:
-					_fail("--source-drift must be 0 to 100.")
 					return
 			"--premium":
 				var values: PackedStringArray = value.split(",", false)

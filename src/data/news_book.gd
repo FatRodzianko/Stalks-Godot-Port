@@ -16,7 +16,8 @@ extends Resource
 @export var company_news: Array[CompanyNews] = []
 @export var whispers: Array[Whisper] = []
 @export var chatter: Array[NpcChatter] = []
-## Names for whisper sources (design §8.7, decisions.md D250): a match deals
-## five of them, from every book's names together. With fewer than five in all,
-## placeholders are used (`WhisperSources.PLACEHOLDER_NAMES`).
+## The names of the five whisper sources (design §8.7, decisions.md D252), in
+## order of reliability: Rock Solid, Credible, Hit-or-miss, Questionable,
+## Gossip. Each rating has one name, the same every match. Set it in one book
+## only; with no names, placeholders are used (`WhisperRules.PLACEHOLDER_NAMES`).
 @export var source_names: PackedStringArray = []

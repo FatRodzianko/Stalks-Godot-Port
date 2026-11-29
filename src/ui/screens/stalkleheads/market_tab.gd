@@ -67,9 +67,6 @@ const NO_EVENT: String = "No special event this year."
 
 
 var _lines: Dictionary[Line, CellRow] = {}
-## Each named source's reputation word with the player at this machine, by
-## slot, worked out once a refresh (D251).
-var _reputation: Array[WhisperRules.Source] = []
 
 @onready var _stats: VBoxContainer = %Stats
 @onready var _chart: DrawnChart = %IndexChart
@@ -163,7 +160,6 @@ static func _show_line(label: Label, text: String) -> void:
 ## says which is shared and which is theirs alone (D246).
 func _refresh_news(state: GameState, player_id: StringName) -> void:
 	_clear(_whispers)
-	_reputation = WhisperReputation.words_for(state, player_id)
 	var current: WhisperRound = NewsSelector.latest_whispers(state, player_id)
 	if current != null:
 		for line: WhisperRound.Line in current.lines:
@@ -202,10 +198,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:
 	var row: WhisperRow = WhisperRowScene.instantiate()
 	parent.add_child(row)
-	var reputation: WhisperRules.Source = WhisperRules.Source.HIT_OR_MISS
-	if line.source_slot >= 0 and line.source_slot < _reputation.size():
-		reputation = _reputation[line.source_slot]
-	row.show_whisper(line, WHISPER_TEXT_WIDTH, state, reputation)
+	row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
 	return row
 
 

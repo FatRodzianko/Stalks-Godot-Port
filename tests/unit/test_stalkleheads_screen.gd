@@ -1280,7 +1280,7 @@ func test_the_market_tab_shows_the_headline_and_the_whispers() -> void:
 	var expected: PackedStringArray = []
 	var ordinary: int = 0
 	for whisper: WhisperRound.Line in NewsSelector.latest_whispers(_state(), _session.local_player_id()).lines:
-		expected.append("%s | %s" % [_shown_source(whisper), whisper.text])
+		expected.append("%s | %s" % [WhisperRow.source_words(whisper), whisper.text])
 		if not whisper.is_about_squeeze():
 			ordinary += 1
 	assert_eq(ordinary, NewsSelector.SHARED_WHISPERS_PER_YEAR + NewsSelector.PERSONAL_WHISPERS_PER_YEAR, "the shared and this player's own, and a squeeze whisper on top of them (D218, D245)")
@@ -1343,7 +1343,7 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 					outcome = "Outcome: it happened"
 			elif round.year < 3:
 				outcome = WhisperRow.outcome_words(line)
-			expected.append("%s | %s | %s" % [_shown_source(line), line.text, outcome])
+			expected.append("%s | %s | %s" % [WhisperRow.source_words(line), line.text, outcome])
 	assert_eq(tab.history_texts(), expected)
 	(tab.get_node("%CloseHistoryButton") as Button).pressed.emit()
 	assert_false(tab.is_history_open())
@@ -1353,32 +1353,15 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 	assert_false(tab.is_history_open(), "the tab opens on the current whispers")
 
 
-## A whisper's source column as the local player sees it (D251).
-func _shown_source(line: WhisperRound.Line) -> String:
-	var words: Array[WhisperRules.Source] = WhisperReputation.words_for(_state(), _session.local_player_id())
-	var word: WhisperRules.Source = WhisperRules.Source.HIT_OR_MISS
-	if line.source_slot >= 0:
-		word = words[line.source_slot]
-	return WhisperRow.source_words(line, word)
-
-
-## Design §8.7, D251: a whisper shows its source's name and, under it, the
-## reputation that source has earned with this player; a squeeze or crash
-## whisper says Questionable alone.
-func test_a_whisper_shows_its_sources_name_and_reputation() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 4)
-	_tabs().select_tab(MarketTabs.Tab.MARKET)
-	var me: StringName = _session.local_player_id()
-	var words: Array[WhisperRules.Source] = WhisperReputation.words_for(_state(), me)
-	var expected: PackedStringArray = []
-	for line: WhisperRound.Line in NewsSelector.latest_whispers(_state(), me).lines:
-		var shown: String = WhisperRules.SOURCE_NAMES[NewsSelector.SQUEEZE_WHISPER_SOURCE]
-		if not line.is_about_squeeze():
-			shown = "%s
-%s" % [line.source_name, WhisperRules.SOURCE_NAMES[words[line.source_slot]]]
-		assert_eq(_shown_source(line), shown)
-		expected.append("%s | %s" % [shown, line.text])
-	assert_eq(_tabs().market_tab().whisper_texts(), expected)
+## D252: a whisper's source shows its name and, under it, its rating.
+func test_a_whisper_shows_its_sources_name_and_rating() -> void:
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	line.source = WhisperRules.Source.ROCK_SOLID
+	line.source_name = "SOURCE NAME 1"
+	assert_eq(WhisperRow.source_words(line), "SOURCE NAME 1
+Rock Solid")
+	line.source_name = ""
+	assert_eq(WhisperRow.source_words(line), "Rock Solid")
 
 
 ## Nobody can trade in year 0, so no whispers then (decisions.md D207).
@@ -1434,7 +1417,7 @@ func test_the_company_tab_shows_earnings_news_and_whispers() -> void:
 		if not about.is_empty():
 			expected.append(CompanyTab.WHISPERS_HEADING)
 		for whisper: WhisperRound.Line in about:
-			expected.append("%s | %s" % [_shown_source(whisper), whisper.text])
+			expected.append("%s | %s" % [WhisperRow.source_words(whisper), whisper.text])
 		assert_eq(_tabs().company_tab().news_lines(), expected, String(company.id))
 
 
@@ -1540,10 +1523,10 @@ func test_a_whisper_says_its_claim_plainly() -> void:
 	line.about = NewsBands.Subject.COMPANY
 	line.truth = NewsBands.Outlook.RISES_SHARPLY
 	line.change_percent = 23.6
-	assert_eq(WhisperRow.outcome_words(line), "Outcome: rose sharply (+24%). Came true.")
+	assert_eq(WhisperRow.outcome_words(line), "Outcome: rose sharply (+24%)")
 	line.truth = NewsBands.Outlook.FALLS
 	line.change_percent = -6.2
-	assert_eq(WhisperRow.outcome_words(line), "Outcome: fell (-6%). Wrong.")
+	assert_eq(WhisperRow.outcome_words(line), "Outcome: fell (-6%)")
 
 
 ## D239: both tabs give every whisper its plain claim as a tooltip.

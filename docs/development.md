@@ -497,10 +497,11 @@ whatever the source told. So:
 
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source's name beside the line.
-- **Source names** (decisions.md D250) go in any book's `source_names` list: a
-  match deals five of them, from every book together. With fewer than five in all
-  the game uses `SOURCE NAME 1` to `SOURCE NAME 5`. A name is only a name: its
-  rating is dealt at random each match.
+- **Source names** (decisions.md D252) go in one book's `source_names` list:
+  five names in order of reliability - Rock Solid, Credible, Hit-or-miss,
+  Questionable, Gossip. Each is that rating's person in every match. A missing or
+  blank name shows its placeholder, `SOURCE NAME 1` to `SOURCE NAME 5`. Only the
+  first book with names is read.
 - **`outcomes` is what the line means**, not what it says: how next year will
   move - for a company its value, for an industry its year - falls sharply, falls,
   holds, rises or rises sharply (decisions.md D249; before it, against what was

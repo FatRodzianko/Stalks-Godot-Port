@@ -231,30 +231,14 @@ func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
 	levers.whisper_count = NewsSelector.SHARED_WHISPERS_PER_YEAR
 	levers.personal_whisper_count = NewsSelector.PERSONAL_WHISPERS_PER_YEAR
 	levers.whisper_odds = [85, 60, 40, 30, 20]
-	levers.source_drift = WhisperSources.DRIFT_PERCENT
 	assert_eq(levers.whisper_odds_table(), WhisperRules.ODDS)
-	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"WHISPER_TOLD", &"WHISPER_BLIND", &"BOND"]
+	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"TREND", &"BOND"]
 	for match_seed: int in [2, 11]:
 		var real: BalanceMatch.Result = BalanceMatch.play(_library, match_seed, YEARS, players)
 		var forced: BalanceMatch.Result = BalanceMatch.play(
 			_library, match_seed, YEARS, players, BalanceMatch.FLOW_ALL, levers
 		)
 		assert_eq(forced.net_worth, real.net_worth, "seed %d" % match_seed)
-
-
-func test_the_learning_reader_plays_apart_from_the_told_and_the_blind() -> void:
-	# D250, D251: WHISPER trusts each source by its earned reputation word,
-	# WHISPER_TOLD reads the true rating, WHISPER_BLIND trusts every source alike. All three play; the
-	# learner is not the told reader, whose rating it cannot see.
-	var players: Array[StringName] = [&"WHISPER", &"WHISPER_TOLD", &"WHISPER_BLIND", &"BOND"]
-	var differ: int = 0
-	for match_seed: int in [2, 11, 23]:
-		var played: BalanceMatch.Result = BalanceMatch.play(_library, match_seed, YEARS, players)
-		for player: StringName in players:
-			assert_gt(played.net_worth[player], 0)
-		if played.net_worth[&"WHISPER"] != played.net_worth[&"WHISPER_TOLD"]:
-			differ += 1
-	assert_gt(differ, 0)
 
 
 func test_weighted_sources_are_picked_by_weight_with_one_draw() -> void:

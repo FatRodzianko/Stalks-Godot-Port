@@ -50,24 +50,14 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ## players are part of the market, and an eleventh would change it.
 ## - WHISPER reads the latest whispers (§8.4) and nothing else: the shared
 ##   ones and its own personal one (§8.5, D245).
-##   Since D250 it cannot see a source's rating: it trusts each named source
-##   by the reputation word the source has earned with it (D251), as a
-##   player sees it (`_learned_trust`).
 ## - WHISPER2 plays exactly as WHISPER, as a second player with its own
 ##   personal whispers, so two readers in one match can be measured (D248).
-## - WHISPER_TOLD plays as WHISPER but is told each source's true rating now:
-##   the ceiling, so the gap to WHISPER is what hiding the rating costs a
-##   perfect reader (D250).
-## - WHISPER_BLIND plays as WHISPER but trusts every named source alike, at
-##   `BLIND_TRUST`: the floor, so the gap up to WHISPER is what a source's
-##   record is worth (D250).
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"WHISPER_TOLD", &"WHISPER_BLIND"]
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
-	&"WHISPER_TOLD", &"WHISPER_BLIND",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -82,10 +72,6 @@ const WHISPER_VALUE: Dictionary[NewsBands.Outlook, float] = {
 ## An industry whisper counts this much for each of its members, against a
 ## whisper about the company itself.
 const WHISPER_INDUSTRY_SHARE: float = 0.5
-
-## The trust WHISPER_BLIND gives every named source: the five sources'
-## average chance of the truth.
-const BLIND_TRUST: float = 0.47
 
 ## How many companies a picking strategy holds.
 const PICKS: int = 3
@@ -331,7 +317,7 @@ static func _targets(
 			if held.is_empty():
 				return first
 			return held
-		&"WHISPER", &"WHISPER2", &"WHISPER_TOLD", &"WHISPER_BLIND":
+		&"WHISPER", &"WHISPER2":
 			return _whisper_targets(market, alive, strategy)
 		&"INCOME":
 			var scored: Array[Array] = []
@@ -355,26 +341,16 @@ static func _targets(
 ## above 0, and the bond when none does - every year 1, since the first round
 ## is heard at its end (D207). It reads only what a player sees: the told
 ## outcome and the source, never the truth.
-##
-## Since D250 the source's rating is hidden: WHISPER and WHISPER2 trust a
-## named source by the reputation word it has earned with them (D251), and only
-## WHISPER_TOLD reads the true rating. A squeeze or crash whisper says
-## Questionable openly, so all three trust it as Questionable.
 static func _whisper_targets(
 	market: View,
 	alive: Array[CompanyState],
 	player_id: StringName,
 ) -> Array[StringName]:
 	var round: WhisperRound = _latest_whispers(market, player_id)
-	var learned: Dictionary[int, float] = {}
-	if player_id == &"WHISPER" or player_id == &"WHISPER2":
-		learned = _learned_trust(market, player_id)
 	var score: Dictionary[StringName, float] = {}
 	if round != null:
 		for line: WhisperRound.Line in round.lines:
 			var trust: float = float(WhisperRules.ODDS[line.source].x) / 100.0
-			if line.source_slot >= 0 and player_id != &"WHISPER_TOLD":
-				trust = learned.get(line.source_slot, BLIND_TRUST)
 			match line.about:
 				NewsBands.Subject.COMPANY:
 					score[line.subject] = score.get(line.subject, 0.0) + WHISPER_VALUE[line.said] * trust
@@ -394,40 +370,6 @@ static func _whisper_targets(
 	if scored.is_empty():
 		return [BOND_ID]
 	return _lowest(scored)
-
-
-## What WHISPER makes of each named source, by slot: the chance of the truth
-## of the rating word it has earned with `player_id` (`WhisperReputation`'s
-## rule, counted here from the rounds this tool hears, which with a lever set
-## are not the game's). Reads only what a player sees.
-static func _learned_trust(market: View, player_id: StringName) -> Dictionary[int, float]:
-	var state: GameState = market.state
-	var points: Dictionary[int, int] = {}
-	for year: int in range(NewsSelector.FIRST_WHISPER_YEAR, state.year):
-		var round: WhisperRound = _round_heard(market, year, player_id)
-		if round == null or not round.is_settled(state):
-			continue
-		for line: WhisperRound.Line in round.lines:
-			if line.source_slot < 0:
-				continue
-			var step: int = 1 if WhisperReputation.came_true(line) else -1
-			var most: int = WhisperReputation.MOST_POINTS
-			points[line.source_slot] = clampi(points.get(line.source_slot, 0) + step, -most, most)
-	var trust: Dictionary[int, float] = {}
-	for slot: int in WhisperSources.COUNT:
-		var word: WhisperRules.Source = WhisperReputation.word_for(points.get(slot, 0))
-		trust[slot] = float(WhisperRules.ODDS[word].x) / 100.0
-	return trust
-
-
-## The round `player_id` heard at the end of `year`, as `_latest_whispers`.
-static func _round_heard(market: View, year: int, player_id: StringName) -> WhisperRound:
-	if market.levers == null or not market.levers.changes_whispers():
-		return NewsSelector.whispers_for(market.state, year, player_id)
-	var shared: WhisperRound = _shared_round(market, year)
-	if shared == null:
-		return null
-	return NewsSelector.heard_by(shared, _personal_round(market, year, player_id))
 
 
 ## The round `player_id` hears now: the game's (`NewsSelector.latest_whispers`),
@@ -463,7 +405,7 @@ static func _shared_round(market: View, year: int) -> WhisperRound:
 	var round: WhisperRound = NewsSelector.select_whispers(
 		state, year, draws, market.whisper_counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.squeeze_whispers,
-		market.levers.whisper_source_weights(), market.levers.source_drift_percent(),
+		market.levers.whisper_source_weights(),
 	)
 	market.whisper_rounds[year] = round
 	for id: StringName in round.drawn:
@@ -496,7 +438,6 @@ static func _personal_round(market: View, year: int, player_id: StringName) -> W
 		market.state, year, NewsSelector.draws_about(market.state, year + 1), player_id,
 		market.whisper_rounds[year], counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.whisper_source_weights(),
-		market.levers.source_drift_percent(),
 	)
 	market.personal_rounds[key] = personal
 	return personal

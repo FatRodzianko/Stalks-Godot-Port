@@ -7678,8 +7678,8 @@ warning when a strategy has no trader.
 ### D205 - Whispers foreshadow next year, from next year's draws kept a year early
 **2026-11-23 · Accepted** (after manual section S) · **supersedes D201** and D202's trigger edges
 
-*Amended by D250 (2026-11-28):* the five sources are named people with hidden
-ratings that can drift; see D250.
+*Amended by D252 (2026-11-28):* each source has a fixed name, shown with its
+rating. (D250's hidden, drifting ratings were reversed by D252.)
 
 *Amended by D249 (2026-11-28):* a whisper's truth is no longer growth against
 expectations but how next year moves - a company's change in value, an industry's
@@ -8852,7 +8852,7 @@ stalkleheads-tuning.md, lever 5. Nothing changed in the game.
 ### D238 - Whisper sources heard 15/15/25/25/20
 **2026-11-28 · Accepted** (the owner's choice, phase S9) · **changes** design §8.4, D205
 
-*Amended by D250:* the weights now pick the named source **dealt** each rating, so they fix how often each name is heard all match.
+*D250 tied these weights to dealt named sources; reversed by D252, so they are as written here.*
 
 Each whisper's source was rolled evenly, so Rock Solid and Credible were two in
 five. They are now heard less often: Rock Solid 15%, Credible 15%, Hit-or-miss 25%,
@@ -9301,7 +9301,7 @@ oracle); a whisper about earnings alone (89% against 93% for the same work);
 keeping expectations and showing them.
 
 ### D250 - Named sources, their claims, reputation and drift
-**2026-11-28 · Accepted** (phase W2, stalkleheads-design.md §8.7, the owner's idea) · **replaces** §8.5's W2 and W3 · **amends** D205, D238 · **simplified by D251**: no claim, no SOURCES table; reputation is one earned word
+**2026-11-28 · Accepted** (phase W2, stalkleheads-design.md §8.7, the owner's idea) · **replaces** §8.5's W2 and W3 · **amends** D205, D238 · **simplified by D251**, then **reversed by D252** (only fixed names kept)
 
 - **Five named sources a match, one of each rating**, dealt from year 1's draws by
   their own generator (`WhisperSources.deal`): the ratings in a new order every
@@ -9367,7 +9367,7 @@ for longer matches; a verdict word beside a score; expecting hidden ratings alon
 to cut the whisper reader's edge.
 
 ### D251 - Reputation is one earned word; no claims, no SOURCES table
-**2026-11-28 · Accepted** (the owner, after seeing D250 on screen) · **simplifies** D250
+**2026-11-28 · Accepted, then reversed by D252 the same day** (the owner, after seeing D250 on screen) · **simplifies** D250
 
 The owner found D250's SOURCES table "gibberish" and the whole "wildly too
 complicated": it should be a simple reputation - a source makes a claim, you judge
@@ -9405,3 +9405,34 @@ it should just say what the reputation is.
 **Rules out:** a table of figures for reputation; "X of Y true" beside a name;
 scoring by how many bands off; a source rating its own whisper; new words for
 the earned reputation unless the owner writes them.
+
+### D252 - Back to the shown rating; each rating is one named source
+**2026-11-28 · Accepted** (the owner) · **reverses** D250 and D251, except names
+
+The owner, after D251: named sources and reputation were "not working out quite as
+I had hoped"; better to go back to a whisper and the reliability of its source.
+But keep the sources named, "more for flavor than anything and maybe later if they
+can be chatted with".
+
+- **The game is as before D250**: every whisper shows its source's rating; how
+  often each is heard and how far each bends the truth are D238's and D205's. No
+  hidden ratings, no drift, no reputation, no "Came true / Wrong", no SOURCES
+  table, no claim. `WhisperSources`, `WhisperReputation`, `--source-drift`,
+  WHISPER_TOLD and WHISPER_BLIND are removed (the code is in git history at
+  `51e879f` and `8124739`).
+- **Each rating is one named source, the same every match**: Rock Solid is
+  always the same person, and so on (`WhisperRules.source_name`). The names are
+  content: one news book's `source_names`, five, Rock Solid first; until the owner
+  writes them, `SOURCE NAME 1` (Rock Solid) to `SOURCE NAME 5` (Gossip).
+- **A whisper's source column shows the name and, under it, the rating.**
+  Squeeze and crash whispers come from the Questionable source, so they show its
+  name too: with the rating on screen the name gives nothing away.
+- A name is display only: no draw changes, so every seed hears exactly the
+  whispers it heard before D250. **The golden hash did not move.**
+
+**Balance.** D250 measured a reader told the true rating at 45.9% against 45.2% for
+one that was not, so the odds-and-weights sweep made during D250 holds for this
+system too; the retune is still open (stalkleheads-tuning.md).
+
+**Rules out:** names dealt at random each match (a fixed person per rating is what
+a later chat with them needs); hidden ratings and earned reputation, for now.

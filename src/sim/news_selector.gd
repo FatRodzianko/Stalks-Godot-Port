@@ -707,32 +707,6 @@ static func whisper_history(state: GameState, player_id: StringName = &"") -> Ar
 	return rounds
 
 
-## The match's named sources as they stand for the round heard at the end of
-## `year` (design §8.7, D250): dealt from year 1's draws, then drifted at the
-## end of each year from 2 to `year`, each from that year's draws. Null before
-## year 1 has been played. `drift_percent` is the game's unless the balance
-## tool sweeps it. Worked out afresh each time: five sources, a few years.
-static func sources_at(
-	state: GameState,
-	year: int,
-	drift_percent: int = WhisperSources.DRIFT_PERCENT,
-) -> WhisperSources:
-	if state == null or state.market == null:
-		return null
-	var first: KeptDraws = draws_about(state, 1)
-	if first == null:
-		return null
-	var pool: PackedStringArray = []
-	if state.market.news != null:
-		pool = state.market.news.source_names
-	var table: WhisperSources = WhisperSources.deal(first, pool)
-	for each: int in range(2, mini(year, state.year) + 1):
-		var draws: KeptDraws = draws_about(state, each)
-		if draws != null:
-			table = table.drifted(draws, each, drift_percent)
-	return table
-
-
 ## The industry and earnings draws of `about_year`: from its record once it has
 ## been played, from the market's kept draws when it is next, or null.
 static func draws_about(state: GameState, about_year: int) -> KeptDraws:
@@ -777,14 +751,12 @@ static func select_whispers(
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	squeeze_whispers: bool = true,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
-	drift_percent: int = WhisperSources.DRIFT_PERCENT,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
 	var content: NewsContent = state.market.news
 	if content == null:
 		return round
-	var sources: WhisperSources = sources_at(state, year, drift_percent)
 	var rng: RandomNumberGenerator = whisper_rng(year, draws)
 	var pick: Pick = Pick.new(counts, shown, rng)
 	var taken: Dictionary[StringName, bool] = {}
@@ -792,10 +764,7 @@ static func select_whispers(
 		var special: StringName = _select_squeeze_whisper(state, year, content, pick, round)
 		if not special.is_empty():
 			taken[special] = true
-	_select_ordinary(
-		state, year, draws, content, pick, round, taken, per_year, odds, source_weights,
-		sources,
-	)
+	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
 	return round
 
 
@@ -825,7 +794,6 @@ static func select_personal_whispers(
 	per_year: int = PERSONAL_WHISPERS_PER_YEAR,
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
-	drift_percent: int = WhisperSources.DRIFT_PERCENT,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
@@ -842,10 +810,7 @@ static func select_personal_whispers(
 			taken[line.subject] = true
 			if not line.is_about_squeeze():
 				ordinary += 1
-	_select_ordinary(
-		state, year, draws, content, pick, round, taken, per_year, odds, source_weights,
-		sources_at(state, year, drift_percent),
-	)
+	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
 	for line: WhisperRound.Line in round.lines:
 		line.heard_by = player_id
 	round.place = rng.randi_range(0, ordinary)
@@ -855,13 +820,9 @@ static func select_personal_whispers(
 ## Up to `per_year` ordinary whispers into `round`: subjects picked evenly from
 ## every industry and every company still trading, other than those in
 ## `taken`, without repeats. For each: its true outcome (`WhisperRules`), a
-## source, the outcome that source tells, and a line written for that outcome - one written for this very subject if there is
-## any. With no line for it, that whisper is not heard, and the rest go on.
-##
-## **The source** (D250): a rating is rolled by `source_weights` exactly as
-## before named sources, and the whisper comes from the source of `sources`
-## **dealt** that rating, so how often a name is heard never changes. Its
-## **current** rating, after any drift, decides how far it bends the truth.
+## source, the outcome that source tells, and a line written for that outcome
+## - one written for this very subject if there is any. With no line for it,
+## that whisper is not heard, and the rest go on.
 static func _select_ordinary(
 	state: GameState,
 	year: int,
@@ -873,11 +834,8 @@ static func _select_ordinary(
 	per_year: int,
 	odds: Dictionary[WhisperRules.Source, Vector2i],
 	source_weights: Array[int],
-	sources: WhisperSources,
 ) -> void:
 	var rng: RandomNumberGenerator = pick.rng
-	if sources == null:
-		sources = WhisperSources.deal(null)
 	var subjects: Array[StringName] = []
 	var kinds: Array[NewsBands.Subject] = []
 	for industry: IndustryState in state.market.industries:
@@ -899,8 +857,7 @@ static func _select_ordinary(
 		kinds.remove_at(which)
 		var change: float = whisper_change(state, year, draws, subject, kind)
 		var truth: NewsBands.Outlook = whisper_truth(state, year, draws, subject, kind)
-		var slot: int = sources.slot_dealt(WhisperRules.roll_source(rng, source_weights))
-		var source: WhisperRules.Source = sources.current[slot]
+		var source: WhisperRules.Source = WhisperRules.roll_source(rng, source_weights)
 		var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng, odds)
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
@@ -918,8 +875,7 @@ static func _select_ordinary(
 		heard.subject = subject
 		heard.about = kind
 		heard.source = source
-		heard.source_slot = slot
-		heard.source_name = sources.names[slot]
+		heard.source_name = WhisperRules.source_name(source, content.source_names)
 		heard.said = said
 		heard.truth = truth
 		heard.change_percent = change
@@ -963,6 +919,7 @@ static func _select_squeeze_whisper(
 	heard.subject = subject
 	heard.about = kind
 	heard.source = SQUEEZE_WHISPER_SOURCE
+	heard.source_name = WhisperRules.source_name(SQUEEZE_WHISPER_SOURCE, content.source_names)
 	heard.text = _fill(chosen.text, _company_tokens(state, subject))
 	round.lines.append(heard)
 	round.drawn.append(chosen.id)

@@ -3795,7 +3795,7 @@ or rise sharply. It no longer says "better than expected".
 **Report:** any step that did not match, and how often in step 19 the price went the
 other way.
 
-### AL - StalkleHeads named sources and their reputation (design §8.7, decisions.md D250, D251) — **open**
+### AL - StalkleHeads named sources and their reputation (design §8.7, decisions.md D250, D251) — **withdrawn** (reversed by D252 before it was run)
 
 One machine, no Steam. Run on a locally exported build containing D251. To check a
 checkout before exporting: the file `src/sim/whisper_reputation.gd` contains
@@ -3830,6 +3830,34 @@ its whispers comes true and down when one does not.
 23. Note whether the words helped you decide which whispers to believe.
 
 **Report:** any step that did not match; anything in step 23.
+
+### AM - StalkleHeads source names (decisions.md D252) — **open**
+
+One machine, no Steam. Run on a locally exported build containing D252. To check a
+checkout before exporting: the file `src/sim/whisper_rules.gd` contains
+`PLACEHOLDER_NAMES`.
+
+Each whisper source now has a name, shown above its rating. Each rating is always
+the same person.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Click **MARKET**.
+8. Check each whisper's source shows a name on one line and its rating under it.
+9. Check the names match the ratings: SOURCE NAME 1 is Rock Solid, 2 Credible, 3 Hit-or-miss, 4 Questionable, 5 Gossip.
+10. If a squeeze or crash whisper is shown, check it shows SOURCE NAME 4 and Questionable.
+11. Click **VIEW HISTORY**.
+12. Check each whisper there shows the same name and rating.
+13. Check each settled outcome reads like "Outcome: rose sharply (+24%)", with no "Came true" or "Wrong".
+14. Click **CLOSE**.
+15. Play three more years, pressing **Ready for New Year** and closing the news each time.
+16. Check the same name always goes with the same rating.
+
+**Report:** any step that did not match.
 
 ### Known gaps, so they are not surprises
 

@@ -416,25 +416,11 @@ decisions.md D199-D215):
   squeezes still move it. In a probe of 9,656 company-years, value moved the same
   way as the price 93% of the time. The history shows each settled outcome with its
   figure: "Outcome: rose sharply (+24%)".
-- **Named sources and their reputation** (design §8.7, D250). The five sources are
-  people, dealt at match start one of each rating, each with a name, in a new order
-  every match. **Their ratings are hidden.**
-  - The rating a source was dealt fixes how often it is heard all match, by the
-    weights above.
-  - **Drift:** at the end of each year from year 2, each source has a 10% chance to
-    move one rating, up or down evenly; Rock Solid can only move down, Gossip only
-    up. Its record plays no part. How far a whisper is bent is its source's rating
-    when it is heard.
-  - **Reputation** (D251): each whisper shows its source's name and, under it,
-    the reputation that source has earned with this player, in the five rating
-    words. Every source starts at Hit-or-miss (0 points); up one point for a
-    settled whisper that **came true** - the right direction: rise, hold or fall,
-    either strength - down one for one that did not, within ±5. Words by points:
-    Gossip -4 or less, Questionable -3 and -2, Hit-or-miss -1 to +1, Credible +2
-    and +3, Rock Solid +4 or more. Counted from the shared whispers and the
-    player's own personal ones, never another player's. The history says "Came
-    true." or "Wrong." after each settled outcome.
-  - Squeeze and crash whispers have no name and say Questionable, as before.
+- **Each source has a name** (D252): one person per rating, the same every match,
+  shown above the rating beside every whisper, the squeeze and crash whispers'
+  Questionable source included. The names are content (a news book's
+  `source_names`, Rock Solid first); placeholders `SOURCE NAME 1` to `5` until
+  written. (D250-D251 tried hidden ratings and earned reputation; reversed.)
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
   whisper that its squeeze is ending is heard as often as the squeeze would end

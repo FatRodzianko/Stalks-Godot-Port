@@ -51,6 +51,16 @@ const SOURCE_NAMES: Dictionary[Source, String] = {
 	Source.GOSSIP: "Gossip",
 }
 
+## Each source's name while the content gives none (D252): placeholders for
+## the owner to replace, in a news book's `source_names`.
+const PLACEHOLDER_NAMES: Dictionary[Source, String] = {
+	Source.ROCK_SOLID: "SOURCE NAME 1",
+	Source.CREDIBLE: "SOURCE NAME 2",
+	Source.HIT_OR_MISS: "SOURCE NAME 3",
+	Source.QUESTIONABLE: "SOURCE NAME 4",
+	Source.GOSSIP: "SOURCE NAME 5",
+}
+
 ## Percent chance of telling the true band (x) and a band one away (y). The
 ## rest is a band two or more away. Design §8.4's first proposal.
 const ODDS: Dictionary[Source, Vector2i] = {
@@ -128,6 +138,16 @@ static func company_change_percent(
 	next.reprice(sentiment, industry_performance, 0, 0)
 	var value_next: float = next.fair_value * float(next.shares_outstanding)
 	return value_next / value_now * 100.0 - 100.0
+
+
+## The name of the source with rating `source` (D252): from `names`, Rock
+## Solid first, where it has one; otherwise the placeholder. Each rating is one
+## person, the same every match; a name says nothing the rating does not.
+static func source_name(source: Source, names: PackedStringArray = []) -> String:
+	var index: int = ALL_SOURCES.find(source)
+	if index >= 0 and index < names.size() and not names[index].strip_edges().is_empty():
+		return names[index]
+	return PLACEHOLDER_NAMES.get(source, "")
 
 
 ## One of the five sources, by `weights`, one per source in `ALL_SOURCES`
