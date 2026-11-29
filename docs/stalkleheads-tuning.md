@@ -268,11 +268,13 @@ desk is less worth reading. Widening it to 7.5% makes LOWPE and TREND level at 3
 ### Lever 5 — what reading the whispers is worth (design §8.4, D234)
 
 - **What it is.** At the end of each year from year 1, two whispers about next year
-  (a company or an industry, from a rated source), plus a squeeze or crash whisper
+  for each player (a company or an industry, from a rated source): one shared by
+  every player and one the player's own (D245), plus a squeeze or crash whisper
   when one applies (D214). They move no price; a player who believes them can trade
   on them.
 - **Where:** `WhisperRules.ODDS` (each source's chance of telling the truth),
-  `NewsSelector.WHISPERS_PER_YEAR` (2), `NewsSelector.SQUEEZE_WHISPER_SOURCE`
+  `NewsSelector.SHARED_WHISPERS_PER_YEAR` (1) and `PERSONAL_WHISPERS_PER_YEAR` (1;
+  before D245, two shared), `NewsSelector.SQUEEZE_WHISPER_SOURCE`
   (Questionable), `WhisperRules.SOURCE_WEIGHTS` (how often each source is heard).
 - **Value:** Rock Solid 85% true, Credible 60, Hit-or-miss 40, Questionable 30,
   Gossip 20; two whispers a year; sources heard 15/15/25/25/20 (D238; evenly
@@ -284,7 +286,24 @@ desk is less worth reading. Widening it to 7.5% makes LOWPE and TREND level at 3
   (each source's chance of the truth, Rock Solid to Gossip),
   `--no-squeeze-whisper`, and (D237) `--whisper-sources=A,B,C,D,E` (how often each
   source is heard, as weights; published 15,15,25,25,20 since D238). These change only what WHISPER
-  hears: whispers move no price.
+  hears: whispers move no price. Since D248 `--whispers=N` is the shared ordinary
+  whispers (published 1), `--personal-whispers=N` each reader's own (published 1),
+  and `WHISPER2` is a second reader with personal whispers of its own.
+
+**Shared and personal whispers** (D248; 4,000 ten-year seeds on the W1 code):
+
+| Run | WHISPER | WHISPER median | TREND | Leader |
+|---|---|---|---|---|
+| Before D245: two shared (`--whispers=2 --personal-whispers=0`) | 37.5% | 25,902 | 17.4 | WHISPER |
+| **W1 as shipped: one shared, one personal** | **37.2%** | 25,991 | 16.9 | WHISPER |
+| Shared only (`--personal-whispers=0`) | 32.1% | 23,434 | 19.0 | WHISPER |
+| Two readers, WHISPER and WHISPER2 | 24.7% and 25.5% | 26,596 and 26,623 | 13.1 | WHISPER2 |
+
+The personal whisper is worth about five points to a perfect reader, as the shared
+one is; W1 leaves a lone reader where it was. D238's 35.5% reads 37.5% on this code
+with the old setup: something merged since moved it, not W1 (D248).
+
+The older tables below are as measured at the time.
 
 WHISPER is **not** one of the default ten, so the baseline in §1 is unchanged (and
 D238 left it unchanged: whispers move no price). With it as an eleventh player:

@@ -48,13 +48,16 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ## Strategies that play only when named with `--strategies` (D234). Not in
 ## the default set, so the P4 baseline keeps its ten players: in `FLOW_ALL` the
 ## players are part of the market, and an eleventh would change it.
-## - WHISPER reads the latest whispers (§8.4) and nothing else.
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER"]
+## - WHISPER reads the latest whispers (§8.4) and nothing else: the shared
+##   ones and its own personal one (§8.5, D245).
+## - WHISPER2 plays exactly as WHISPER, as a second player with its own
+##   personal whispers, so two readers in one match can be measured (D248).
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
-	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER",
+	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -105,10 +108,12 @@ class View:
 	var dividend: Dictionary[StringName, int] = {}
 	## The sweep's levers; WHISPER reads the whisper ones.
 	var levers: Levers
-	## With a whisper lever set: the rounds the tool has worked out, by the
-	## year heard, and how often each line was drawn in them.
+	## With a whisper lever set: the shared rounds the tool has worked out, by
+	## the year heard, and how often each line was drawn in them.
 	var whisper_rounds: Dictionary[int, WhisperRound] = {}
 	var whisper_counts: Dictionary[StringName, int] = {}
+	## And each player's personal rounds, by `NewsSelector.personal_key`.
+	var personal_rounds: Dictionary[String, WhisperRound] = {}
 
 	## Companies not bankrupt, in id order.
 	func living() -> Array[CompanyState]:
@@ -312,8 +317,8 @@ static func _targets(
 			if held.is_empty():
 				return first
 			return held
-		&"WHISPER":
-			return _whisper_targets(market, alive)
+		&"WHISPER", &"WHISPER2":
+			return _whisper_targets(market, alive, strategy)
 		&"INCOME":
 			var scored: Array[Array] = []
 			for company: CompanyState in alive:
@@ -326,8 +331,9 @@ static func _targets(
 	return ids
 
 
-## WHISPER (D234): the whispers heard at the end of last year, about this one
-## (`NewsSelector.latest_whispers`), and nothing else. Each whisper scores what
+## WHISPER (D234): the whispers `player_id` heard at the end of last year,
+## about this one (`NewsSelector.latest_whispers`): the shared ones and its own
+## personal one (D245), and nothing else. Each whisper scores what
 ## it tells (`WHISPER_VALUE`) times its source's chance of telling the truth
 ## (`WhisperRules.ODDS`): a company whisper for that company, an industry
 ## whisper at `WHISPER_INDUSTRY_SHARE` for each member, a squeeze coming as +2
@@ -335,8 +341,12 @@ static func _targets(
 ## above 0, and the bond when none does - every year 1, since the first round
 ## is heard at its end (D207). It reads only what a player sees: the told
 ## outcome and the source, never the truth.
-static func _whisper_targets(market: View, alive: Array[CompanyState]) -> Array[StringName]:
-	var round: WhisperRound = _latest_whispers(market)
+static func _whisper_targets(
+	market: View,
+	alive: Array[CompanyState],
+	player_id: StringName,
+) -> Array[StringName]:
+	var round: WhisperRound = _latest_whispers(market, player_id)
 	var score: Dictionary[StringName, float] = {}
 	if round != null:
 		for line: WhisperRound.Line in round.lines:
@@ -362,23 +372,81 @@ static func _whisper_targets(market: View, alive: Array[CompanyState]) -> Array[
 	return _lowest(scored)
 
 
-## The round WHISPER hears now: the game's (`NewsSelector.latest_whispers`),
+## The round `player_id` hears now: the game's (`NewsSelector.latest_whispers`),
 ## or, with a whisper lever set, one worked out here by the game's own
-## `select_whispers` with the overrides, in order, counting earlier rounds'
-## lines as `NewsSelector.whispers_for` does (D236). Lines already shown are
-## the year's news, its market news and these rounds, as the game counts them.
-static func _latest_whispers(market: View) -> WhisperRound:
+## `select_whispers` and `select_personal_whispers` with the overrides, in
+## order, counting earlier rounds' lines as `NewsSelector.whispers_for` does
+## (D236, D248). Lines already shown are the year's news, its market news and
+## the shared rounds, as the game counts them.
+static func _latest_whispers(market: View, player_id: StringName) -> WhisperRound:
 	var state: GameState = market.state
 	if market.levers == null or not market.levers.changes_whispers():
-		return NewsSelector.latest_whispers(state)
+		return NewsSelector.latest_whispers(state, player_id)
 	var year: int = state.year
 	if year < NewsSelector.FIRST_WHISPER_YEAR:
 		return null
+	var shared: WhisperRound = _shared_round(market, year)
+	if shared == null:
+		return null
+	return NewsSelector.heard_by(shared, _personal_round(market, year, player_id))
+
+
+## The shared round heard at the end of `year`, with the levers (D236).
+static func _shared_round(market: View, year: int) -> WhisperRound:
 	if market.whisper_rounds.has(year):
 		return market.whisper_rounds[year]
+	var state: GameState = market.state
 	var draws: KeptDraws = NewsSelector.draws_about(state, year + 1)
 	if draws == null:
 		return null
+	var count: int = NewsSelector.SHARED_WHISPERS_PER_YEAR
+	if market.levers.whisper_count >= 0:
+		count = market.levers.whisper_count
+	var round: WhisperRound = NewsSelector.select_whispers(
+		state, year, draws, market.whisper_counts, _shown_before(market, year),
+		count, market.levers.whisper_odds_table(), market.levers.squeeze_whispers,
+		market.levers.whisper_source_weights(),
+	)
+	market.whisper_rounds[year] = round
+	for id: StringName in round.drawn:
+		market.whisper_counts[id] = market.whisper_counts.get(id, 0) + 1
+	return round
+
+
+## `player_id`'s personal round heard at the end of `year`, with the levers
+## (D248). Its bag counts the shared rounds up to this one and the player's
+## own earlier personal rounds, as `NewsSelector.personal_whispers_for` does.
+## The tool asks every year in order, so the earlier rounds are already here.
+static func _personal_round(market: View, year: int, player_id: StringName) -> WhisperRound:
+	var key: String = NewsSelector.personal_key(player_id, year)
+	if market.personal_rounds.has(key):
+		return market.personal_rounds[key]
+	var counts: Dictionary[StringName, int] = {}
+	for each: int in range(NewsSelector.FIRST_WHISPER_YEAR, year + 1):
+		var rounds: Array[WhisperRound] = [
+			market.whisper_rounds.get(each, null),
+			market.personal_rounds.get(NewsSelector.personal_key(player_id, each), null),
+		]
+		for round: WhisperRound in rounds:
+			if round != null:
+				for id: StringName in round.drawn:
+					counts[id] = counts.get(id, 0) + 1
+	var count: int = NewsSelector.PERSONAL_WHISPERS_PER_YEAR
+	if market.levers.personal_whisper_count >= 0:
+		count = market.levers.personal_whisper_count
+	var personal: WhisperRound = NewsSelector.select_personal_whispers(
+		market.state, year, NewsSelector.draws_about(market.state, year + 1), player_id,
+		market.whisper_rounds[year], counts, _shown_before(market, year),
+		count, market.levers.whisper_odds_table(), market.levers.whisper_source_weights(),
+	)
+	market.personal_rounds[key] = personal
+	return personal
+
+
+## The lines shown before `year`, as `NewsSelector.shown_through` counts them:
+## the news, the market news and the shared whisper rounds.
+static func _shown_before(market: View, year: int) -> Dictionary[StringName, bool]:
+	var state: GameState = market.state
 	var shown: Dictionary[StringName, bool] = {}
 	for each: int in range(1, year):
 		var news: YearNews = NewsSelector.news_for(state, each)
@@ -391,18 +459,7 @@ static func _latest_whispers(market: View) -> WhisperRound:
 		if market.whisper_rounds.has(each):
 			for id: StringName in market.whisper_rounds[each].drawn:
 				shown[id] = true
-	var count: int = NewsSelector.WHISPERS_PER_YEAR
-	if market.levers.whisper_count >= 0:
-		count = market.levers.whisper_count
-	var round: WhisperRound = NewsSelector.select_whispers(
-		state, year, draws, market.whisper_counts, shown,
-		count, market.levers.whisper_odds_table(), market.levers.squeeze_whispers,
-		market.levers.whisper_source_weights(),
-	)
-	market.whisper_rounds[year] = round
-	for id: StringName in round.drawn:
-		market.whisper_counts[id] = market.whisper_counts.get(id, 0) + 1
-	return round
+	return shown
 
 
 ## The PICKS ids with the lowest score, ties by id. Each entry is [score, id].

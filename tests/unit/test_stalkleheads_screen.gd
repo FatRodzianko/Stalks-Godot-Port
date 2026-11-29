@@ -1279,12 +1279,44 @@ func test_the_market_tab_shows_the_headline_and_the_whispers() -> void:
 	assert_eq(_tabs().market_tab().event_texts()[0], latest.market_news.headline, "first in THIS YEAR'S NEWS")
 	var expected: PackedStringArray = []
 	var ordinary: int = 0
-	for whisper: WhisperRound.Line in NewsSelector.latest_whispers(_state()).lines:
+	for whisper: WhisperRound.Line in NewsSelector.latest_whispers(_state(), _session.local_player_id()).lines:
 		expected.append("%s | %s" % [WhisperRules.SOURCE_NAMES[whisper.source], whisper.text])
 		if not whisper.is_about_squeeze():
 			ordinary += 1
-	assert_eq(ordinary, NewsSelector.WHISPERS_PER_YEAR, "two, and a squeeze whisper on top of them (D218)")
+	assert_eq(ordinary, NewsSelector.SHARED_WHISPERS_PER_YEAR + NewsSelector.PERSONAL_WHISPERS_PER_YEAR, "the shared and this player's own, and a squeeze whisper on top of them (D218, D245)")
 	assert_eq(_tabs().market_tab().whisper_texts(), expected)
+
+
+## D247: a screen works out and shows only its own player's personal
+## whispers. Every tab that shows whispers is opened, the history too, and
+## nothing is cached for any other player.
+func test_no_screen_works_out_another_players_personal_whisper() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.max_years = 20
+	settings.rng_seed = SEED
+	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	_session = LocalSession.create(settings, library, ["You", "Rival A", "Rival B"] as Array[String])
+	_screen = ScreenScene.instantiate()
+	_screen.setup(_session)
+	add_child_autofree(_screen)
+	add_child_autofree(_session)
+	for _year: int in 4:
+		for player: PlayerState in _state().players:
+			_session.set_ready(player.id, true)
+	if _screen.news_panel() != null:
+		_screen.news_panel().close()
+	assert_eq(_state().year, 4)
+	assert_eq(_state().players.size(), 3)
+	_state().market.personal_whisper_rounds.clear()
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	(_tabs().market_tab().get_node("%HistoryButton") as Button).pressed.emit()
+	for company: CompanyState in _state().market.companies:
+		_tabs().show_company(company.id)
+	var mine: String = "%s@" % _session.local_player_id()
+	assert_false(_state().market.personal_whisper_rounds.is_empty(), "this player's own were worked out")
+	for key: String in _state().market.personal_whisper_rounds:
+		assert_true(key.begins_with(mine), "%s is someone else's" % key)
 
 
 ## Design §8.4: VIEW HISTORY opens every round so far over the right half,
@@ -1298,7 +1330,7 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 	(tab.get_node("%HistoryButton") as Button).pressed.emit()
 	assert_true(tab.is_history_open())
 	var expected: PackedStringArray = []
-	var rounds: Array[WhisperRound] = NewsSelector.whisper_history(_state())
+	var rounds: Array[WhisperRound] = NewsSelector.whisper_history(_state(), _session.local_player_id())
 	assert_eq(rounds.size(), 3, "heard after years 1, 2 and 3")
 	rounds.reverse()
 	for round: WhisperRound in rounds:
@@ -1368,7 +1400,7 @@ func test_the_company_tab_shows_earnings_news_and_whispers() -> void:
 		if news.company_news.has(company.id):
 			expected.append("IN THE NEWS")
 			expected.append(news.company_news[company.id])
-		var whispers: WhisperRound = NewsSelector.latest_whispers(_state())
+		var whispers: WhisperRound = NewsSelector.latest_whispers(_state(), _session.local_player_id())
 		var about: Array[WhisperRound.Line] = whispers.lines_about(company.id)
 		about.append_array(whispers.lines_about(company.profile.industry))
 		if not about.is_empty():
@@ -1428,6 +1460,7 @@ func test_news_nobody_has_written_shows_nothing() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	_state().market.news = NewsContent.new()
 	_state().market.whisper_rounds.clear()
+	_state().market.personal_whisper_rounds.clear()
 	_session.set_ready(&"p0", true)
 	if _screen.news_panel() != null:
 		_screen.news_panel().close()
@@ -1481,7 +1514,7 @@ func test_a_whisper_says_its_claim_plainly() -> void:
 func test_both_tabs_show_each_whisper_claim() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 6)
 	var state: GameState = _state()
-	var whispers: WhisperRound = NewsSelector.latest_whispers(state)
+	var whispers: WhisperRound = NewsSelector.latest_whispers(state, _session.local_player_id())
 	var expected: PackedStringArray = []
 	for line: WhisperRound.Line in whispers.lines:
 		expected.append(TermTips.fit(WhisperRow.plain_claim(line, state)))

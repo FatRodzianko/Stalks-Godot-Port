@@ -224,7 +224,7 @@ stock rather than a better one (§3.10a).
 
 **Settlement** — `YearSettlement`, the back half of a year that both pipelines share: loans, net worth and standings, the game-end check, and closing the year (decisions.md D152).
 
-**Strategy (balance tool)** — a fixed rule a scripted player follows, such as `LOWPE` (hold the three cheapest by P/E) or `TREND` (hold the three whose earnings grew fastest). The list is in [stalkleheads-design.md](stalkleheads-design.md) §2.1. `WHISPER` (trade only on the whispers) is an eleventh, played only when named, since an extra player changes the market (decisions.md D234).
+**Strategy (balance tool)** — a fixed rule a scripted player follows, such as `LOWPE` (hold the three cheapest by P/E) or `TREND` (hold the three whose earnings grew fastest). The list is in [stalkleheads-design.md](stalkleheads-design.md) §2.1. `WHISPER` (trade only on the whispers) is an eleventh, played only when named, since an extra player changes the market (decisions.md D234). `WHISPER2` is a second such reader, with personal whispers of its own (D248).
 
 **The desk (NPC desk)** — the twenty-four simulated traders of a StalkleHeads match. They are not players: not ranked, cannot win, never asked to ready up. They trade once a year after the year settles, and what they bought and sold becomes next year's flow. Code: `NpcDesk` (design §5, decisions.md D162).
 
@@ -316,7 +316,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Readouts (on screen)** — every number the StalkleHeads tabs show that is worked out rather than stored: P/E, market share, averages, breadth. All come from `MarketReadouts` in `src/sim/`, never from a node (decisions.md D179).
 
-**News (StalkleHeads)** — the lines a StalkleHeads year shows besides its numbers: the market news, an industry headline and an industry report per industry, the EARNINGS report and company news per company, each desk trader's chatter; and, heard at each year's end about the next, two whispers (three while a company is flagged or squeezed). Only market news moves a price. Chosen by `NewsSelector`, the market news by `MarketNewsRules` (design §8, decisions.md D199-D215; rules in game-rules.md §5.1). The two reports are written by `ReportWriter`, not chosen.
+**News (StalkleHeads)** — the lines a StalkleHeads year shows besides its numbers: the market news, an industry headline and an industry report per industry, the EARNINGS report and company news per company, each desk trader's chatter; and, heard at each year's end about the next, two whispers for each player, one shared and one personal (three while a company is flagged or squeezed). Only market news moves a price. Chosen by `NewsSelector`, the market news by `MarketNewsRules` (design §8, decisions.md D199-D215; rules in game-rules.md §5.1). The two reports are written by `ReportWriter`, not chosen.
 
 **News book** — a `.tres` file in `src/data/news/` holding news lines of any kind (`NewsBook`). The game loads every one in the folder.
 
@@ -336,11 +336,13 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Squeeze whisper / crash whisper** — a whisper that a flagged company is about to be squeezed, or that a squeezed one's jump is about to come off. Both are from a Questionable source; the crash whisper is heard as often as the squeeze is likely to end next year, so more as its shorts cover, and can be wrong. Either comes on top of the two ordinary whispers; its outcome is whether it happened (decisions.md D214, D218, D219).
 
-**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether it will do much worse, worse, as expected, better or much better than everyone expects. Two a round, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
+**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether it will do much worse, worse, as expected, better or much better than everyone expects. Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
 
 **Source (of a whisper)** — who a whisper came from, which says how far to trust it: Rock Solid, Credible, Hit-or-miss, Questionable or Gossip. Rock Solid is right 85% of the time and never far out; Gossip is right 20% of the time. The good sources are heard less often: Rock Solid and Credible 15% each, Hit-or-miss and Questionable 25%, Gossip 20% (decisions.md D238). The table is in game-rules.md §5.1; the code is `WhisperRules`.
 
-**Whisper history** — every round of whispers so far, opened with VIEW HISTORY on the Market tab, each with what really came of it once its year has been played (decisions.md D206).
+**Shared whisper / personal whisper** — of the two ordinary whispers a player hears each round, the shared one is heard by every player and the personal one by that player alone, about a different subject. Nothing on screen says which is which; players find out by comparing notes (decisions.md D245, D246).
+
+**Whisper history** — every round of whispers so far, opened with VIEW HISTORY on the Market tab, each with what really came of it once its year has been played (decisions.md D206). It shows the shared whispers and the player's own personal ones, never anyone else's (D247).
 
 **Kept draws** — next year's industry swings and every living company's regime and growth roll, drawn a year early and kept on the market (`KeptDraws`, `EarningsMarket.next_draws`) so a whisper can foretell them. The odds are the same as drawing them in their own year (decisions.md D205).
 

@@ -36,6 +36,11 @@ func _all_news(state: GameState) -> PackedStringArray:
 			lines.append("%d %s" % [year, line])
 	for round: WhisperRound in NewsSelector.whisper_history(state):
 		lines.append_array(round.all_lines())
+	# And what each player heard on top of it (D245).
+	for player: PlayerState in state.players:
+		for round: WhisperRound in NewsSelector.whisper_history(state, player.id):
+			lines.append("%s heard:" % player.id)
+			lines.append_array(round.all_lines())
 	return lines
 
 
@@ -75,6 +80,7 @@ func _has_error(library: ContentLibrary, fragment: String) -> bool:
 func _rechoose(state: GameState, content: NewsContent) -> void:
 	state.market.news = content
 	state.market.whisper_rounds.clear()
+	state.market.personal_whisper_rounds.clear()
 	for result: YearResult in state.history:
 		(result as EarningsYearResult).news = null
 
@@ -551,7 +557,7 @@ func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 	assert_not_null(first)
 	assert_eq(first.year, 1)
 	assert_eq(first.about_year(), 2)
-	assert_eq(first.lines.size(), NewsSelector.WHISPERS_PER_YEAR)
+	assert_eq(first.lines.size(), NewsSelector.SHARED_WHISPERS_PER_YEAR, "the shared round alone, with no player named")
 	assert_false(first.is_settled(fresh.state))
 	fresh.play(4)
 	assert_not_null(NewsSelector.whispers_for(fresh.state, 5), "the final year has whispers: year 6 settles the match (D219)")
@@ -572,7 +578,7 @@ func test_a_whispers_truth_is_what_next_year_brought() -> void:
 		var next: EarningsYearResult = MarketReadouts.result_for_year(state, round.about_year())
 		if next == null:
 			continue  # the final year's round, about the settling year, not played here
-		assert_true(round.lines.size() <= NewsSelector.WHISPERS_PER_YEAR + 1, "two, and a squeeze whisper on top")
+		assert_true(round.lines.size() <= NewsSelector.SHARED_WHISPERS_PER_YEAR + 1, "the shared whisper, and a squeeze whisper on top")
 		var subjects: Dictionary[StringName, bool] = {}
 		for line: WhisperRound.Line in round.lines:
 			assert_false(subjects.has(line.subject), "two whispers about one subject")
@@ -641,7 +647,7 @@ func test_squeeze_and_crash_whispers_come_on_top_of_the_two_from_a_questionable_
 			kind = NewsBands.Subject.SQUEEZE
 			subject = flagged[0]
 		var round: WhisperRound = NewsSelector.whispers_for(state, 1)
-		assert_eq(round.lines.size(), NewsSelector.WHISPERS_PER_YEAR + 1, "seed %d" % seed_value)
+		assert_eq(round.lines.size(), NewsSelector.SHARED_WHISPERS_PER_YEAR + 1, "seed %d" % seed_value)
 		var special: Array[WhisperRound.Line] = []
 		for line: WhisperRound.Line in round.lines:
 			if line.is_about_squeeze():
@@ -793,7 +799,7 @@ func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
 	_rechoose(played.state, _with_news(played.library, book))
 	var heard_bad: int = 0
 	var heard: int = 0
-	for round: WhisperRound in _rounds(played.state):
+	for round: WhisperRound in NewsSelector.whisper_history(played.state, &"p0"):
 		for line: WhisperRound.Line in round.lines:
 			heard += 1
 			if line.said == NewsBands.Surprise.MUCH_WORSE or line.said == NewsBands.Surprise.WORSE:
@@ -802,7 +808,7 @@ func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
 			else:
 				assert_eq(line.text, "REST")
 	assert_gt(heard_bad, 0)
-	assert_eq(heard, 2 * _rounds(played.state).size(), "every slot found a line")
+	assert_eq(heard, 2 * _rounds(played.state).size(), "every slot found a line: the shared one and p0's own")
 
 
 func test_market_news_with_two_moves_is_drawn_after_a_year_of_either() -> void:
@@ -964,6 +970,125 @@ func test_a_strategy_line_speaks_for_a_trader_with_none_and_fills_its_tokens() -
 		assert_eq(news.chatter[trader_id], "%s on %s" % [trader.display_name, company_name])
 
 
+# ---------------------------------------- shared and personal whispers (W1)
+
+## The ordinary whispers of a round, the squeeze and crash whispers left out.
+func _ordinary(round: WhisperRound) -> Array[WhisperRound.Line]:
+	var lines: Array[WhisperRound.Line] = []
+	for line: WhisperRound.Line in round.lines:
+		if not line.is_about_squeeze():
+			lines.append(line)
+	return lines
+
+
+## Design §8.5, D245: every player hears the shared whisper and one of their
+## own, about something else, on top of any squeeze whisper.
+func test_each_player_hears_the_shared_whisper_and_one_of_their_own() -> void:
+	var played: WireMatch = _played(SEED, 12)
+	var state: GameState = played.state
+	for year: int in range(1, 12):
+		var shared: WhisperRound = NewsSelector.whispers_for(state, year)
+		assert_eq(_ordinary(shared).size(), NewsSelector.SHARED_WHISPERS_PER_YEAR, "year %d" % year)
+		for player: PlayerState in state.players:
+			var heard: WhisperRound = NewsSelector.whispers_for(state, year, player.id)
+			var ordinary: Array[WhisperRound.Line] = _ordinary(heard)
+			assert_eq(ordinary.size(), 2, "the shared whisper and their own, year %d" % year)
+			assert_eq(heard.lines.size(), shared.lines.size() + 1)
+			var subjects: Dictionary[StringName, bool] = {}
+			for line: WhisperRound.Line in heard.lines:
+				assert_false(subjects.has(line.subject), "their own is about something else")
+				subjects[line.subject] = true
+			for line: WhisperRound.Line in shared.lines:
+				assert_true(line in heard.lines, "every shared whisper is heard by everyone")
+			var own: WhisperRound = NewsSelector.personal_whispers_for(state, year, player.id)
+			assert_eq(own.lines.size(), 1)
+			assert_eq(own.lines[0].heard_by, player.id)
+			assert_false(own.lines[0].is_about_squeeze())
+
+
+## D245: the shared whisper is the first of the two whispers heard before W1,
+## so a seed's shared whisper did not change.
+func test_the_shared_whisper_is_the_old_first_whisper() -> void:
+	var played: WireMatch = _played(SEED, 12)
+	var state: GameState = played.state
+	var counts: Dictionary[StringName, int] = {}
+	for year: int in range(1, 12):
+		var old: WhisperRound = NewsSelector.select_whispers(
+			state, year, NewsSelector.draws_about(state, year + 1), counts,
+			NewsSelector.shown_through(state, year - 1), 2,
+		)
+		var shared: WhisperRound = NewsSelector.whispers_for(state, year)
+		assert_eq(shared.all_lines()[0], old.all_lines()[0], "year %d" % year)
+		for id: StringName in shared.drawn:
+			counts[id] = counts.get(id, 0) + 1
+
+
+## D245: a personal whisper depends on the year, the draws and its player's
+## id, and on nothing else: not on the order players are asked about, nor on
+## who else is still in the match.
+func test_a_personal_whisper_does_not_depend_on_the_other_players() -> void:
+	var played: WireMatch = _played(SEED, 12)
+	var state: GameState = played.state
+	var before: PackedStringArray = []
+	for round: WhisperRound in NewsSelector.whisper_history(state, &"p1"):
+		before.append_array(round.all_lines())
+	state.market.personal_whisper_rounds.clear()
+	NewsSelector.whisper_history(state, &"p2")
+	NewsSelector.whisper_history(state, &"p0")
+	state.players.remove_at(2)
+	state.players.remove_at(0)
+	var after: PackedStringArray = []
+	for round: WhisperRound in NewsSelector.whisper_history(state, &"p1"):
+		after.append_array(round.all_lines())
+	assert_eq(after, before)
+
+
+## D245, D246: players hear different personal whispers, and the order of a
+## round does not say which whisper is whose: each player's own comes first in
+## some rounds and second in others.
+func test_players_hear_different_whispers_in_an_order_that_tells_nothing() -> void:
+	var played: WireMatch = _played()
+	var state: GameState = played.state
+	var differ: int = 0
+	var places: Dictionary[int, int] = {}
+	for year: int in range(1, YEARS):
+		var mine: WhisperRound = NewsSelector.personal_whispers_for(state, year, &"p0")
+		var yours: WhisperRound = NewsSelector.personal_whispers_for(state, year, &"p1")
+		if mine.all_lines() != yours.all_lines():
+			differ += 1
+		places[mine.place] = places.get(mine.place, 0) + 1
+		var heard: Array[WhisperRound.Line] = _ordinary(NewsSelector.whispers_for(state, year, &"p0"))
+		assert_eq(heard[mine.place], mine.lines[0], "placed where its generator said, year %d" % year)
+	assert_gt(differ, YEARS / 2, "two players mostly hear different personal whispers")
+	assert_gt(places.get(0, 0), 0, "sometimes first")
+	assert_gt(places.get(1, 0), 0, "sometimes second")
+
+
+## Design §8.5: a player alone in a match hears both whispers too.
+func test_a_lone_player_hears_both_whispers() -> void:
+	var played: WireMatch = WireMatch.start(SEED, 1, 6)
+	played.play(5)
+	for year: int in range(1, 6):
+		assert_eq(_ordinary(NewsSelector.whispers_for(played.state, year, &"p0")).size(), 2, "year %d" % year)
+
+
+## D247: what a news line may require counts only the shared whispers, so
+## the news every peer draws cannot depend on anyone's personal whisper.
+func test_personal_whispers_never_change_the_news() -> void:
+	var quiet: WireMatch = _played(SEED, 12)
+	var reading: WireMatch = _played(SEED, 12)
+	for player: PlayerState in reading.state.players:
+		NewsSelector.whisper_history(reading.state, player.id)
+	var a: PackedStringArray = []
+	var b: PackedStringArray = []
+	for year: int in range(1, 13):
+		a.append_array(NewsSelector.news_for(quiet.state, year).all_lines())
+		b.append_array(NewsSelector.news_for(reading.state, year).all_lines())
+		a.append_array(NewsSelector.whispers_for(quiet.state, year).all_lines())
+		b.append_array(NewsSelector.whispers_for(reading.state, year).all_lines())
+	assert_eq(a, b)
+
+
 # ------------------------------------------------------------ determinism
 
 func test_the_same_match_makes_the_same_news() -> void:
@@ -978,6 +1103,7 @@ func test_choosing_the_news_never_moves_the_match() -> void:
 		WireMatch.play_year(reading.authority)
 		NewsSelector.latest(reading.state)
 		NewsSelector.latest_whispers(reading.state)
+		NewsSelector.latest_whispers(reading.state, &"p1")
 	assert_eq(WireMatch.first_difference(WireMatch.state_lines(quiet.state), WireMatch.state_lines(reading.state)), "")
 
 

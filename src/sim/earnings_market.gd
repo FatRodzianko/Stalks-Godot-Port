@@ -82,10 +82,15 @@ var news: NewsContent = NewsContent.new()
 var next_draws: KeptDraws = null
 
 ## The whispers worked out so far, by the year they were heard at the end of
-## (from 1). A cache for `NewsSelector.whispers_for`, never
+## (from 1). A cache for `NewsSelector.shared_whispers_for`, never
 ## sent: every peer works them out for itself from the history and
 ## `next_draws`.
 var whisper_rounds: Dictionary[int, WhisperRound] = {}
+
+## Each player's personal whispers worked out so far (design §8.5, D245), by
+## `NewsSelector.personal_key` (player id and year). A cache like
+## `whisper_rounds`, never sent; a client only ever fills its own player's.
+var personal_whisper_rounds: Dictionary[String, WhisperRound] = {}
 
 var _industry_by_id: Dictionary[StringName, IndustryState] = {}
 

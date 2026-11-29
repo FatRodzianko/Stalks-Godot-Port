@@ -47,9 +47,14 @@ extends RefCounted
 ## earlier year still missing first, because a year's bag reads theirs.
 
 
-## Whispers heard at the end of each year, each about a different company or
-## industry (design §8.4).
-const WHISPERS_PER_YEAR: int = 2
+## Ordinary whispers every player hears at the end of each year, the same for
+## all (design §8.5, decisions.md D245).
+const SHARED_WHISPERS_PER_YEAR: int = 1
+
+## Ordinary whispers each player alone hears at the end of each year, on top
+## of the shared one and about a different subject (D245). So a player hears
+## two ordinary whispers a round, as before.
+const PERSONAL_WHISPERS_PER_YEAR: int = 1
 
 ## Every squeeze and crash whisper is from this source (D214, D220): neither a
 ## squeeze nor its end is ever certain.
@@ -569,12 +574,28 @@ static func _select_chatter(
 ## never be acted on (decisions.md D207). The first round is heard at the end
 ## of year 1.
 ##
+## **What one player hears** (design §8.5, D245): the shared round, with
+## `player_id`'s personal whisper placed among its ordinary whispers where that
+## player's own generator put it (D246), so neither a mark nor the order tells
+## which is which. With an empty id, the shared round alone. A screen passes
+## its own player and nobody else's: another player's personal whisper is never
+## worked out on a client, and never shown (D247).
+static func whispers_for(state: GameState, year: int, player_id: StringName = &"") -> WhisperRound:
+	var shared: WhisperRound = shared_whispers_for(state, year)
+	if shared == null or player_id.is_empty():
+		return shared
+	return heard_by(shared, personal_whispers_for(state, year, player_id))
+
+
+## The shared round heard at the end of `year`: the squeeze or crash whisper
+## and `SHARED_WHISPERS_PER_YEAR` ordinary whispers, the same for every player.
+##
 ## Rounds are worked out in order and cached on `EarningsMarket.whisper_rounds`,
 ## because a round's bag counts the lines drawn in the rounds before it. A
 ## round is the same whether the year it is about has been played or not: its
 ## draws are the same numbers, read from the kept draws before and from that
 ## year's record after (`draws_about`).
-static func whispers_for(state: GameState, year: int) -> WhisperRound:
+static func shared_whispers_for(state: GameState, year: int) -> WhisperRound:
 	if state == null or state.market == null or year < FIRST_WHISPER_YEAR or year > state.year:
 		return null
 	var market: EarningsMarket = state.market
@@ -596,21 +617,91 @@ static func whispers_for(state: GameState, year: int) -> WhisperRound:
 	return market.whisper_rounds.get(year, null)
 
 
-## The whispers heard most recently: at the end of the year just played. Null
-## in year 0.
-static func latest_whispers(state: GameState) -> WhisperRound:
+## `player_id`'s personal round heard at the end of `year`: whispers only that
+## player hears (D245). Null when there is no shared round that year.
+##
+## **It depends on the year, the draws and the player's id, and on nothing
+## else**: not on who else is in the match, nor on what they heard. Its bag
+## counts the shared rounds and this player's own personal rounds, never
+## another player's; the shared round of the same year is counted first, so
+## the two lines of a round repeat each other as little as the bag allows.
+## So a player who leaves changes nobody's whispers, and a rejoiner (same id)
+## or a promoted host hears what it heard before. Cached on
+## `EarningsMarket.personal_whisper_rounds`, never sent.
+static func personal_whispers_for(state: GameState, year: int, player_id: StringName) -> WhisperRound:
+	if shared_whispers_for(state, year) == null or player_id.is_empty():
+		return null
+	var market: EarningsMarket = state.market
+	var key: String = personal_key(player_id, year)
+	if market.personal_whisper_rounds.has(key):
+		return market.personal_whisper_rounds[key]
+	var counts: Dictionary[StringName, int] = {}
+	for each: int in range(FIRST_WHISPER_YEAR, year + 1):
+		var shared: WhisperRound = shared_whispers_for(state, each)
+		if shared == null:
+			continue
+		for id: StringName in shared.drawn:
+			counts[id] = counts.get(id, 0) + 1
+		var each_key: String = personal_key(player_id, each)
+		var personal: WhisperRound = market.personal_whisper_rounds.get(each_key, null)
+		if personal == null:
+			personal = select_personal_whispers(
+				state, each, draws_about(state, each + 1), player_id, shared,
+				counts, shown_through(state, each - 1),
+			)
+			market.personal_whisper_rounds[each_key] = personal
+		for id: StringName in personal.drawn:
+			counts[id] = counts.get(id, 0) + 1
+	return market.personal_whisper_rounds.get(key, null)
+
+
+## The key a personal round is cached under.
+static func personal_key(player_id: StringName, year: int) -> String:
+	return "%s@%d" % [player_id, year]
+
+
+## A shared round as one player hears it: its squeeze or crash whisper first,
+## then its ordinary whispers with `personal`'s lines placed at
+## `personal.place` among them (D246). `shared` itself when `personal` is
+## null. A new round; the lines are the same objects.
+static func heard_by(shared: WhisperRound, personal: WhisperRound) -> WhisperRound:
+	if personal == null:
+		return shared
+	var round: WhisperRound = WhisperRound.new()
+	round.year = shared.year
+	var ordinary: Array[WhisperRound.Line] = []
+	for line: WhisperRound.Line in shared.lines:
+		if line.is_about_squeeze():
+			round.lines.append(line)
+		else:
+			ordinary.append(line)
+	var place: int = clampi(personal.place, 0, ordinary.size())
+	for index: int in ordinary.size() + 1:
+		if index == place:
+			round.lines.append_array(personal.lines)
+		if index < ordinary.size():
+			round.lines.append(ordinary[index])
+	round.drawn = shared.drawn.duplicate()
+	round.drawn.append_array(personal.drawn)
+	return round
+
+
+## What `player_id` heard most recently: at the end of the year just played.
+## Null in year 0. With an empty id, the shared round alone.
+static func latest_whispers(state: GameState, player_id: StringName = &"") -> WhisperRound:
 	if state == null:
 		return null
-	return whispers_for(state, state.year)
+	return whispers_for(state, state.year, player_id)
 
 
-## Every round heard so far, oldest first, the latest included.
-static func whisper_history(state: GameState) -> Array[WhisperRound]:
+## Every round `player_id` has heard so far, oldest first, the latest included.
+## With an empty id, the shared rounds alone.
+static func whisper_history(state: GameState, player_id: StringName = &"") -> Array[WhisperRound]:
 	var rounds: Array[WhisperRound] = []
 	if state == null or state.market == null:
 		return rounds
 	for year: int in range(FIRST_WHISPER_YEAR, state.year + 1):
-		var round: WhisperRound = whispers_for(state, year)
+		var round: WhisperRound = whispers_for(state, year, player_id)
 		if round != null:
 			rounds.append(round)
 	return rounds
@@ -629,9 +720,9 @@ static func draws_about(state: GameState, about_year: int) -> KeptDraws:
 	return null
 
 
-## One round, given how many times each line was drawn before it and which
-## lines were shown in earlier years. Public for tests; screens use
-## `whispers_for`.
+## The shared round, given how many times each line was drawn before it and
+## which lines were shown in earlier years. Public for tests and the balance
+## tool; screens use `whispers_for`.
 ##
 ## **A squeeze whisper first, if there is one to hear (D214).** While a
 ## company is squeezed, a whisper that its squeeze is ending (CRASH) is heard
@@ -641,13 +732,10 @@ static func draws_about(state: GameState, about_year: int) -> KeptDraws:
 ## heard, while a company is flagged, one says a squeeze is coming (SQUEEZE).
 ## Both are from a Questionable source.
 ##
-## Then `WHISPERS_PER_YEAR` more, on top of it (D218), so a squeeze never takes
-## the place of an ordinary whisper: subjects are picked evenly
-## from every industry and every company still trading, without repeats. For
-## each: its true outcome (`WhisperRules`), a source, the outcome that source
-## tells, and a line written for that outcome - one written for this very
-## subject if there is any. With no line for it, that whisper is not heard, and
-## the rest go on.
+## Then `SHARED_WHISPERS_PER_YEAR` more, on top of it (D218), so a squeeze
+## never takes the place of an ordinary whisper (`_select_ordinary`). Before
+## D245 there were two; the first slot draws exactly what the first of the two
+## did, so a seed's shared whisper is its old first whisper.
 ##
 ## The last four arguments are the game's own constants unless the balance
 ## tool is sweeping them (decisions.md D236, D237): how many ordinary whispers
@@ -659,7 +747,7 @@ static func select_whispers(
 	draws: KeptDraws,
 	counts: Dictionary[StringName, int],
 	shown: Dictionary[StringName, bool] = {},
-	per_year: int = WHISPERS_PER_YEAR,
+	per_year: int = SHARED_WHISPERS_PER_YEAR,
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	squeeze_whispers: bool = true,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
@@ -671,17 +759,91 @@ static func select_whispers(
 		return round
 	var rng: RandomNumberGenerator = whisper_rng(year, draws)
 	var pick: Pick = Pick.new(counts, shown, rng)
-	var special: StringName = &""
+	var taken: Dictionary[StringName, bool] = {}
 	if squeeze_whispers:
-		special = _select_squeeze_whisper(state, year, content, pick, round)
+		var special: StringName = _select_squeeze_whisper(state, year, content, pick, round)
+		if not special.is_empty():
+			taken[special] = true
+	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
+	return round
+
+
+## `player_id`'s personal round (D245), given the shared round of the same
+## year and how often each line was drawn before it for this player. Public
+## for tests and the balance tool; screens use `whispers_for`.
+##
+## Its own generator (`personal_whisper_rng`), seeded from the same draws and
+## the player's id. Subjects are picked as the shared round's are, from every
+## industry and every company still trading, **except** the shared round's
+## subjects, its squeeze or crash whisper's included, so a personal whisper
+## always tells its player something the shared ones did not. Then one more
+## draw from the same generator: where among the shared round's ordinary
+## whispers it is placed (`WhisperRound.place`, D246), so the order does not
+## say which is which.
+##
+## The trailing arguments are the game's constants unless the balance tool
+## sweeps them (D236, D237, D248).
+static func select_personal_whispers(
+	state: GameState,
+	year: int,
+	draws: KeptDraws,
+	player_id: StringName,
+	shared: WhisperRound,
+	counts: Dictionary[StringName, int],
+	shown: Dictionary[StringName, bool] = {},
+	per_year: int = PERSONAL_WHISPERS_PER_YEAR,
+	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
+	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
+) -> WhisperRound:
+	var round: WhisperRound = WhisperRound.new()
+	round.year = year
+	round.heard_by = player_id
+	var content: NewsContent = state.market.news
+	if content == null or draws == null:
+		return round
+	var rng: RandomNumberGenerator = personal_whisper_rng(year, draws, player_id)
+	var pick: Pick = Pick.new(counts, shown, rng)
+	var taken: Dictionary[StringName, bool] = {}
+	var ordinary: int = 0
+	if shared != null:
+		for line: WhisperRound.Line in shared.lines:
+			taken[line.subject] = true
+			if not line.is_about_squeeze():
+				ordinary += 1
+	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
+	for line: WhisperRound.Line in round.lines:
+		line.heard_by = player_id
+	round.place = rng.randi_range(0, ordinary)
+	return round
+
+
+## Up to `per_year` ordinary whispers into `round`: subjects picked evenly from
+## every industry and every company still trading, other than those in
+## `taken`, without repeats. For each: its true outcome (`WhisperRules`), a
+## source, the outcome that source tells, and a line written for that outcome
+## - one written for this very subject if there is any. With no line for it,
+## that whisper is not heard, and the rest go on.
+static func _select_ordinary(
+	state: GameState,
+	year: int,
+	draws: KeptDraws,
+	content: NewsContent,
+	pick: Pick,
+	round: WhisperRound,
+	taken: Dictionary[StringName, bool],
+	per_year: int,
+	odds: Dictionary[WhisperRules.Source, Vector2i],
+	source_weights: Array[int],
+) -> void:
+	var rng: RandomNumberGenerator = pick.rng
 	var subjects: Array[StringName] = []
 	var kinds: Array[NewsBands.Subject] = []
 	for industry: IndustryState in state.market.industries:
-		if draws.industry_rolls.has(industry.id):
+		if draws.industry_rolls.has(industry.id) and not taken.has(industry.id):
 			subjects.append(industry.id)
 			kinds.append(NewsBands.Subject.INDUSTRY)
 	for company: CompanyState in state.market.companies:
-		if draws.regimes.has(company.id) and company.id != special:
+		if draws.regimes.has(company.id) and not taken.has(company.id):
 			subjects.append(company.id)
 			kinds.append(NewsBands.Subject.COMPANY)
 
@@ -720,7 +882,6 @@ static func select_whispers(
 			heard.text = _fill(chosen.text, _company_tokens(state, subject))
 		round.lines.append(heard)
 		round.drawn.append(chosen.id)
-	return round
 
 
 ## The squeeze or crash whisper of a round, if one is heard; returns the
@@ -846,14 +1007,29 @@ static func whisper_truth(
 ## A round's own generator, seeded from the draws it is about, which every peer
 ## holds, so every peer hears the same whispers; never the match's (D200).
 static func whisper_rng(year: int, draws: KeptDraws) -> RandomNumberGenerator:
-	var parts: PackedStringArray = ["whispers", str(year)]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = ",".join(_whisper_seed_parts("whispers", year, draws)).hash()
+	return rng
+
+
+## A personal round's own generator (D245): seeded like `whisper_rng` with the
+## player's id added, so it is the same on every peer, differs from player to
+## player, and draws nothing from the shared round's generator or the match's.
+static func personal_whisper_rng(year: int, draws: KeptDraws, player_id: StringName) -> RandomNumberGenerator:
+	var parts: PackedStringArray = _whisper_seed_parts("personal whispers", year, draws)
+	parts.append("player=%s" % player_id)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = ",".join(parts).hash()
+	return rng
+
+
+static func _whisper_seed_parts(kind: String, year: int, draws: KeptDraws) -> PackedStringArray:
+	var parts: PackedStringArray = [kind, str(year)]
 	for key: StringName in _sorted_keys(draws.industry_rolls.keys()):
 		parts.append("%s=%d" % [key, draws.industry_rolls[key]])
 	for key: StringName in _sorted_keys(draws.regimes.keys()):
 		parts.append("%s=%d,%d" % [key, draws.regimes[key], draws.growth_rolls.get(key, 0)])
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = ",".join(parts).hash()
-	return rng
+	return parts
 
 
 # ---------------------------------------------------------------- helpers

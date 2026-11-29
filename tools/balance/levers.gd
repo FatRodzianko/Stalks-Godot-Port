@@ -67,8 +67,14 @@ var flag_at: float = -1.0
 ## player hears: whispers move no price, so every other player's market is
 ## the same unless WHISPER's own trades feed flow.
 ##
-## How many ordinary whispers a round. -1 = `NewsSelector.WHISPERS_PER_YEAR` (2).
+## How many shared ordinary whispers a round. -1 =
+## `NewsSelector.SHARED_WHISPERS_PER_YEAR` (1; 2 before D245).
 var whisper_count: int = -1
+
+## How many personal whispers each player hears a round (D248). -1 =
+## `NewsSelector.PERSONAL_WHISPERS_PER_YEAR` (1). 0 measures the shared
+## whispers alone.
+var personal_whisper_count: int = -1
 
 ## Each source's chance of telling the true band, in percent, Rock Solid to
 ## Gossip. Empty = `WhisperRules.ODDS`. The one-band-away chance of each source
@@ -94,6 +100,8 @@ func changes_regimes() -> bool:
 ## tool works out itself rather than the game's.
 func changes_whispers() -> bool:
 	if not whisper_sources.is_empty():
+		return true
+	if personal_whisper_count >= 0:
 		return true
 	return whisper_count >= 0 or not whisper_odds.is_empty() or not squeeze_whispers
 

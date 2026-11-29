@@ -7740,7 +7740,7 @@ off picks evenly among the bands that far away. The **line** shown is one writte
 the outcome the source told (`Whisper.outcome`), so a line always speaks with
 conviction and the source says how far to trust it.
 
-**How many.** Two a round, about two different subjects picked evenly from every
+**How many.** *(Amended by D245: one shared whisper and one per player.)* Two a round, about two different subjects picked evenly from every
 industry and every company still trading, so that a whisper appearing at all says
 nothing. A round is heard at the end of every year but the last, from year 1 on
 (none in year 0: D207). Chosen by `NewsSelector.whispers_for` with its own generator, seeded from the
@@ -9091,3 +9091,140 @@ economy draws exactly as before. **The golden hash does not move.**
 **Rules out:** a link between two lines of the same kind; a whisper in either
 role; forcing a follower whose conditions do not fit; a target read from a
 headline or company news.
+
+### D245 - Every player hears one shared whisper and one of their own
+**2026-11-28 · Accepted** (the owner's requirement; design §8.5, phase W1) · **amends** D205, D218
+
+The owner asked that each player hear one whisper the same for everyone and one
+whisper unique to them, with the squeeze and crash whispers exactly as they were.
+
+- **The shared round** (`NewsSelector.shared_whispers_for`, `select_whispers`) is the
+  old round with one ordinary whisper instead of two
+  (`SHARED_WHISPERS_PER_YEAR` = 1): the same generator, the squeeze or crash whisper
+  first, then one subject, source and line. That slot draws exactly what the first of
+  the old two did, so **a seed's shared whisper is its old first whisper**
+  (`test_the_shared_whisper_is_the_old_first_whisper`).
+- **Each player's personal round** (`personal_whispers_for`,
+  `select_personal_whispers`): `PERSONAL_WHISPERS_PER_YEAR` = 1 more, from a generator
+  of its own seeded like the shared one with the player's id added
+  (`personal_whisper_rng`). Its subject is picked evenly from every industry and
+  company still trading **except** the shared round's subjects, the squeeze or crash
+  whisper's included. Then a source and a line, as for any ordinary whisper.
+- **It depends on the year, the draws and the player's id, and nothing else.** Not on
+  who else is in the match or what they heard. So a player who leaves changes nobody's
+  whispers, a rejoiner keeps its id (D111) and hears what it heard, and a promoted host
+  hears its own as before. Two players can hear about the same subject, from different
+  sources; making every personal subject differ would tie each player's whisper to the
+  whole roster.
+- **The bag** (D200): the shared round counts the shared rounds before it, as before. A
+  personal round counts the shared rounds up to and including its own year, and that
+  player's earlier personal rounds, never another player's.
+- **What a player hears**, `whispers_for(state, year, player_id)`: the shared round with
+  their personal whisper placed among its ordinary ones (D246). With no player named,
+  the shared round alone, which is what tests of the shared round and anything that must
+  be the same on every peer ask for.
+- **Every player hears two ordinary whispers a round, as before**, plus the squeeze or
+  crash whisper when there is one. A player alone in a match hears both (the owner took
+  the recommendation).
+- **Cached, never sent:** shared rounds on `EarningsMarket.whisper_rounds` as before,
+  personal ones on `EarningsMarket.personal_whisper_rounds` by player id and year.
+- Whispers move no price. The base game has no whispers. **The golden hash does not
+  move.**
+
+**Rules out:** a personal subject that must differ from every other player's (it would
+depend on the roster); a personal whisper from the shared round's generator (it would
+shift the shared whisper's draws); dropping to one whisper for a lone player.
+
+### D246 - Nothing tells a player which whisper is shared
+**2026-11-28 · Accepted** (the owner: players figure it out among themselves)
+
+The proposal put a faint `PERSONAL` mark beside the personal whisper. The owner
+rejected it: which whisper is shared and which is personal is **not labeled**, and
+players work out who knows what by talking to each other.
+
+- **No mark**, on the Market tab, in VIEW HISTORY or on the Company tab. A personal
+  whisper is shown exactly as a shared one is: its source, its words, its tooltip
+  (D239), its outcome once settled.
+- **The order tells nothing either.** Always listing the personal whisper second would
+  be a label by another name. So the squeeze or crash whisper comes first, as before,
+  and the personal whisper is placed before or after the shared one by one last draw
+  from the player's own generator (`WhisperRound.place`, `NewsSelector.heard_by`): a
+  different way for each player and each round. The test checks both places occur.
+- `WhisperRound.Line.heard_by` records whose a personal whisper is, for tests and the
+  balance tool. No screen reads it.
+
+**Rules out:** a mark or heading for the personal whisper; a fixed order.
+
+### D247 - A personal whisper is private on screen, not on the wire
+**2026-11-28 · Accepted** (the owner took the recommendation)
+
+A personal whisper is worked out from the kept draws every peer holds and the player's
+id, so any peer could work out anyone's. True secrecy was considered and cannot survive
+host migration:
+
+- If each player's whisper depended on a secret only the host held, a promoted host
+  would need every player's secret to carry the match on, so the snapshot would have to
+  carry them all, and every client receives the whole snapshot (D105).
+- Sending each player only their own lines would make the host keep and resend every
+  player's history at a rejoin, and a promoted host would have to rebuild them from the
+  same public inputs.
+
+So: **nothing new travels, and nothing shows another player's whisper.**
+
+- Each screen asks for its own player only: the Market tab through the local player's
+  id (`MarketTabs._local_id`), the Company tab through `TradeContext.player`. Another
+  player's personal round is never worked out on a client
+  (`test_no_screen_works_out_another_players_personal_whisper`, three players).
+- **What a news line may require counts the shared whispers only**
+  (`NewsSelector.shown_through`). Counting personal ones would make the news, which
+  every peer must draw alike, depend on who asked about whom.
+- Reading a rival's personal whisper would take a modified client, which could already
+  work out next year's earnings from the kept draws (D205).
+
+**Rules out:** host-held secrets per player; sending personal whispers only to their
+player; personal whispers in the `requires` record.
+
+
+### D248 - The balance tool hears personal whispers: WHISPER2 and `--personal-whispers`
+**2026-11-28 · Accepted** (phase W1) · **extends** D234, D236
+
+- **WHISPER hears what a player hears**: the shared round and its own personal
+  whisper, by its player id (`NewsSelector.latest_whispers(state, &"WHISPER")`).
+- **WHISPER2** plays exactly as WHISPER, as a second reader with its own personal
+  whispers, so two readers in one match can be measured. Optional, like WHISPER.
+- **`--personal-whispers=N`**: personal whispers a round (published 1; 0 = the
+  shared ones alone). Through a trailing argument of
+  `NewsSelector.select_personal_whispers`, as D236's levers are; no mutable static
+  (D150). `--whispers=N` now sets the shared ordinary whispers (published 1).
+  `--whispers=2 --personal-whispers=0` is the round as it was before D245.
+- With every lever at its published value the tool's rounds, personal ones
+  included, are the game's (`test_balance_smoke.gd`).
+
+**Measured** (4,000 ten-year seeds, the default ten plus the readers named, on
+the code of this change):
+
+| Run | WHISPER | WHISPER median | TREND | Leader |
+|---|---|---|---|---|
+| Before D245: two shared (`--whispers=2 --personal-whispers=0`) | 37.5% | 25,902 | 17.4 | WHISPER |
+| **W1 as shipped: one shared, one personal** | **37.2%** | 25,991 | 16.9 | WHISPER |
+| Shared only (`--personal-whispers=0`) | 32.1% | 23,434 | 19.0 | WHISPER |
+| Two readers, WHISPER and WHISPER2 | 24.7% and 25.5% | 26,596 and 26,623 | 13.1 | WHISPER2 |
+
+- **W1 changes nothing for one reader** (37.2% against 37.5%, within the ±0.8
+  points of one run's noise). As designed: a player still hears two ordinary
+  whispers a round.
+- **The personal whisper is worth about five points** to a perfect reader (37.2%
+  against 32.1%): about what any one ordinary whisper is worth. It is a private
+  edge, but no larger than the shared whisper it sits beside.
+- **Two readers split the edge**: together 50.2%, each about a quarter, and no
+  single strategy over 30%.
+- **D238's 35.5% is 37.5% on today's code** with the same setup. Something
+  merged since D238 moved it, most likely the news changes D239-D244, which change
+  which lines are drawn; that was not traced. It is not W1: the first two rows run
+  on the same code, and their market figures (splits, bankruptcies, bull years,
+  squeezes) match.
+
+Nothing in the game was tuned.
+
+**Rules out:** a WHISPER that hears another player's personal whisper; a mutable
+static for the personal count (D150).

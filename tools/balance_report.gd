@@ -35,8 +35,10 @@ extends SceneTree
 ##                         at 99 years (§13.2); unscaled by default
 ##   --flag-at=N           short-interest flag threshold, percent of shares
 ##                         outstanding (published 10)
-##   --whispers=N          ordinary whispers a round (published 2); these three
-##                         change only what the WHISPER player hears (D236)
+##   --whispers=N          shared ordinary whispers a round (published 1); these
+##                         change only what the WHISPER players hear (D236)
+##   --personal-whispers=N personal whispers each player hears a round
+##                         (published 1; 0 = shared only, D248)
 ##   --whisper-odds=A,B,C,D,E  each source's chance of the truth, Rock Solid to
 ##                         Gossip (published 85,60,40,30,20)
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
@@ -80,7 +82,8 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --flow-limit=F        flow clamp, fraction of fair value (published 0.05)
   --flow-limit-99=F     flow clamp at 99 years, scaled from 10 years
   --flag-at=N           short-interest flag threshold, percent (published 10)
-  --whispers=N          ordinary whispers a round, for WHISPER (published 2)
+  --whispers=N          shared ordinary whispers a round, for WHISPER (published 1)
+  --personal-whispers=N personal whispers a round, for WHISPER (published 1)
   --whisper-odds=A,B,C,D,E  sources' truth chances (published 85,60,40,30,20)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
   --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)"""
@@ -152,6 +155,11 @@ func _init() -> void:
 				levers.whisper_count = value.to_int()
 				if levers.whisper_count < 0:
 					_fail("--whispers must be 0 or more.")
+					return
+			"--personal-whispers":
+				levers.personal_whisper_count = value.to_int()
+				if levers.personal_whisper_count < 0:
+					_fail("--personal-whispers must be 0 or more.")
 					return
 			"--whisper-odds":
 				var chances: PackedStringArray = value.split(",", false)

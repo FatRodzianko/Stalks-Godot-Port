@@ -9,7 +9,8 @@ extends RefCounted
 ## last year has no round: there is no next year to whisper about.
 ##
 ## **Never sent.** Every peer works it out from the history and the kept draws
-## it already holds, and caches it on `EarningsMarket.whisper_rounds`.
+## it already holds, and caches it on `EarningsMarket.whisper_rounds` (shared)
+## and `EarningsMarket.personal_whisper_rounds` (each player's own, D245).
 
 
 ## One whisper as heard. A squeeze or crash whisper foretells an event, not
@@ -29,6 +30,11 @@ class Line:
 	## earnings, which no player may see.
 	var truth: NewsBands.Surprise = NewsBands.Surprise.AS_EXPECTED
 	var text: String = ""
+	## The player who alone hears it, for a personal whisper (design §8.5,
+	## D245); empty for a shared one. **Never for the screen**: which whisper
+	## is whose is for players to work out (D246). Tests and the balance tool
+	## read it.
+	var heard_by: StringName = &""
 
 	## True for a squeeze or crash whisper (D214).
 	func is_about_squeeze() -> bool:
@@ -43,6 +49,15 @@ var lines: Array[Line] = []
 
 ## Every line drawn, by id: what later rounds' bags count.
 var drawn: Array[StringName] = []
+
+## For a personal round (D245): the player it is for. Empty for a shared round
+## and for one player's whole round (`NewsSelector.heard_by`).
+var heard_by: StringName = &""
+
+## For a personal round: where its lines go among the shared round's ordinary
+## whispers, 0 for first (D246). Drawn from the player's own generator, so the
+## order tells nobody which whisper is shared.
+var place: int = 0
 
 
 ## The year these whispers are about.

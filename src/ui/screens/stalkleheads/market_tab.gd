@@ -121,12 +121,14 @@ func _ready() -> void:
 	# it needs and nothing below waits under a gap (decisions.md D189).
 
 
-func refresh(state: GameState) -> void:
+## `player_id` is the player at this machine: the whispers shown are the
+## shared ones and that player's own (design §8.5, D247).
+func refresh(state: GameState, player_id: StringName = &"") -> void:
 	_refresh_stats(state)
 	_refresh_chart(state)
 	_refresh_events(state)
 	_mood_chart.text = mood_chart_text(state)
-	_refresh_news(state)
+	_refresh_news(state, player_id)
 	_refresh_review(state)
 
 
@@ -154,14 +156,15 @@ static func _show_line(label: Label, text: String) -> void:
 	label.visible = not text.is_empty()
 
 
-## The whispers, or nothing where none was heard.
-func _refresh_news(state: GameState) -> void:
+## The whispers `player_id` heard, or nothing where none was heard. Nothing
+## says which is shared and which is theirs alone (D246).
+func _refresh_news(state: GameState, player_id: StringName) -> void:
 	_clear(_whispers)
-	var current: WhisperRound = NewsSelector.latest_whispers(state)
+	var current: WhisperRound = NewsSelector.latest_whispers(state, player_id)
 	if current != null:
 		for line: WhisperRound.Line in current.lines:
 			_add_whisper(_whispers, line, state)
-	_refresh_history(state)
+	_refresh_history(state, player_id)
 	# The section shows while there is anything to read, now or before, and
 	# the button with it: the history holds the current round too.
 	var heard_any: bool = _history_list.get_child_count() > 0
@@ -169,11 +172,11 @@ func _refresh_news(state: GameState) -> void:
 	_history_button.visible = heard_any
 
 
-## Every round heard so far, newest first, with its outcomes once known.
-## Rounds in which nothing was heard are left out.
-func _refresh_history(state: GameState) -> void:
+## Every round `player_id` heard so far, newest first, with its outcomes once
+## known. Rounds in which nothing was heard are left out.
+func _refresh_history(state: GameState, player_id: StringName) -> void:
 	_clear(_history_list)
-	var rounds: Array[WhisperRound] = NewsSelector.whisper_history(state)
+	var rounds: Array[WhisperRound] = NewsSelector.whisper_history(state, player_id)
 	rounds.reverse()
 	for round: WhisperRound in rounds:
 		if round.lines.is_empty():

@@ -405,7 +405,7 @@ func _show_no_earnings() -> void:
 
 ## EARNINGS - the regime and how growth compared with what was expected, then
 ## the commentary under it - and IN THE NEWS (D211); then each current whisper
-## about the company or its industry. A part with nothing to say is left out.
+## this player heard about the company or its industry. A part with nothing to say is left out.
 func _show_news(state: GameState) -> void:
 	for child: Node in _company_news.get_children():
 		_company_news.remove_child(child)
@@ -417,7 +417,11 @@ func _show_news(state: GameState) -> void:
 	if news != null and news.company_news.has(_stalk_id):
 		_add_news_heading("IN THE NEWS")
 		_add_news_line(news.company_news[_stalk_id])
-	var whispers: WhisperRound = NewsSelector.latest_whispers(state)
+	# The shared whispers and this player's own, never anyone else's (D247).
+	var player_id: StringName = &""
+	if _context != null and _context.player != null:
+		player_id = _context.player.id
+	var whispers: WhisperRound = NewsSelector.latest_whispers(state, player_id)
 	var company: CompanyState = state.market.company_by_id(_stalk_id) if state.market != null else null
 	if whispers != null and company != null:
 		var about: Array[WhisperRound.Line] = whispers.lines_about(_stalk_id)

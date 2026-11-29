@@ -292,7 +292,7 @@ func _refresh_page(tab: Tab) -> void:
 		return
 	match tab:
 		Tab.MARKET:
-			_market.refresh(_state)
+			_market.refresh(_state, _local_id)
 		Tab.INDUSTRIES:
 			_industries.refresh(_context)
 		Tab.COMPANY:

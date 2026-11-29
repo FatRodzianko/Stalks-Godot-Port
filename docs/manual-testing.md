@@ -3672,6 +3672,88 @@ bottom dots.
 **Report:** any step that did not match, and whether the side dots are easy to
 hit with the mouse.
 
+### AJ - StalkleHeads shared and personal whispers (design §8.5, decisions.md D245-D247) — **open**
+
+Run on locally exported builds containing W1. To check a checkout before exporting:
+the file `src/sim/news_selector.gd` contains `personal_whispers_for`.
+
+Each round, every player hears **one shared whisper**, the same for everyone, and
+**one personal whisper** nobody else hears, plus a squeeze or crash whisper when
+there is one. **Nothing on screen says which is which**, and the personal whisper
+is sometimes listed first and sometimes second. AJ1 needs one machine; AJ2 to AJ5
+need two machines and two Steam accounts. Call the machines **A** and **B**. A
+hosts.
+
+#### AJ1. One player hears two
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Click **MARKET**.
+8. Check there are two whispers under the whispers heading, or three if one is about a squeeze.
+9. Check nothing beside any whisper says it is shared or personal.
+10. Quit to the title screen.
+
+#### AJ2. Two players: one in common, one each
+
+11. On A, set **Game** to **StalkleHeads**, then host an online game.
+12. On B, join it from **JOIN GAME**.
+13. On A, press **Start**.
+14. On both machines, press Ready.
+15. On both machines, click **Close** on the news.
+16. On both machines, click **MARKET**.
+17. On A, write down each whisper: its source and its words, top to bottom.
+18. On B, write down each whisper the same way.
+19. Check exactly one ordinary whisper is on both lists, with the same source and words.
+20. If a squeeze or crash whisper is heard, check it is on both lists too.
+21. Check each machine has one more ordinary whisper that is not on the other's list.
+22. Check nothing on either machine marks which whisper is shared.
+23. Repeat steps 14 to 22 three more times, writing down each year's whispers.
+24. Check that on at least one machine the shared whisper was listed above the other whisper in some year and below it in another.
+
+#### AJ3. The history shows only your own
+
+25. On A, click **VIEW HISTORY**.
+26. Check every round shows the shared whisper and A's own whisper, as written down in AJ2.
+27. Check no round shows a whisper that only B wrote down.
+28. On A, click **CLOSE**.
+29. On B, click **VIEW HISTORY**.
+30. Check every round shows the shared whisper and B's own whisper, as written down in AJ2.
+31. Check no round shows a whisper that only A wrote down.
+32. On B, click **CLOSE**.
+
+#### AJ4. The Company tab
+
+33. On A, click **COMPANY**.
+34. Pick the company A's own whisper this year names, or a company in the industry it names.
+35. Check A's own whisper is listed under NEWS.
+36. On B, click **COMPANY**.
+37. Pick the same company.
+38. Check A's own whisper is not listed on B, unless B wrote down the same words from the same source.
+
+#### AJ5. Rejoining and taking over keep the same whispers
+
+39. On B, press Escape, then **Leave Game**, then confirm.
+40. On B, press **REJOIN GAME**.
+41. Check B lands on the playing screen on the same year as A.
+42. On B, click **MARKET**.
+43. Check B's whispers are the ones B wrote down for this year.
+44. On B, click **VIEW HISTORY**.
+45. Check every round matches what B wrote down.
+46. On B, click **CLOSE**.
+47. On A, press Escape, then **Leave Game**, then confirm.
+48. Check B carries on as the host.
+49. On B, click **MARKET**.
+50. Check B's whispers are still the ones B wrote down for this year.
+51. On B, press Ready.
+52. Check B hears two new whispers, or three with a squeeze whisper.
+
+**Report:** any step that did not match, and whether it was easy to tell from the
+whispers alone who might know what.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

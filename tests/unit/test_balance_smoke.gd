@@ -224,13 +224,15 @@ func test_whisper_plays_only_when_named_and_holds_the_bond_before_any_whisper() 
 
 
 func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
-	# D236: the tool's own rounds, through the game's select_whispers with the
-	# published count, odds and squeeze whisper, are the game's rounds.
+	# D236, D248: the tool's own rounds, through the game's select_whispers and
+	# select_personal_whispers with the published counts, odds and squeeze
+	# whisper, are the game's rounds, the personal ones included.
 	var levers: Levers = Levers.new()
-	levers.whisper_count = NewsSelector.WHISPERS_PER_YEAR
+	levers.whisper_count = NewsSelector.SHARED_WHISPERS_PER_YEAR
+	levers.personal_whisper_count = NewsSelector.PERSONAL_WHISPERS_PER_YEAR
 	levers.whisper_odds = [85, 60, 40, 30, 20]
 	assert_eq(levers.whisper_odds_table(), WhisperRules.ODDS)
-	var players: Array[StringName] = [&"WHISPER", &"TREND", &"BOND"]
+	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"TREND", &"BOND"]
 	for match_seed: int in [2, 11]:
 		var real: BalanceMatch.Result = BalanceMatch.play(_library, match_seed, YEARS, players)
 		var forced: BalanceMatch.Result = BalanceMatch.play(
@@ -266,12 +268,26 @@ func test_a_whisper_lever_that_moves_changes_what_whisper_holds() -> void:
 	var players: Array[StringName] = [&"WHISPER", &"BOND"]
 	var silent: Levers = Levers.new()
 	silent.whisper_count = 0
+	silent.personal_whisper_count = 0
 	silent.squeeze_whispers = false
 	var real: BalanceMatch.Result = BalanceMatch.play(_library, 5, YEARS, players, BalanceMatch.FLOW_NONE)
 	var none: BalanceMatch.Result = BalanceMatch.play(_library, 5, YEARS, players, BalanceMatch.FLOW_NONE, silent)
 	# With nothing to hear, WHISPER holds the bond every year.
 	assert_eq(none.net_worth[&"WHISPER"], none.net_worth[&"BOND"])
 	assert_ne(real.net_worth[&"WHISPER"], none.net_worth[&"WHISPER"])
+
+
+## D248: with no personal whisper WHISPER hears less, and so plays differently;
+## two WHISPER players hear different personal whispers, and so differ too.
+func test_the_personal_whisper_lever_and_a_second_reader() -> void:
+	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"BOND"]
+	var shared_only: Levers = Levers.new()
+	shared_only.personal_whisper_count = 0
+	var real: BalanceMatch.Result = BalanceMatch.play(_library, 5, YEARS, players, BalanceMatch.FLOW_NONE)
+	var shared: BalanceMatch.Result = BalanceMatch.play(_library, 5, YEARS, players, BalanceMatch.FLOW_NONE, shared_only)
+	assert_ne(real.net_worth[&"WHISPER"], shared.net_worth[&"WHISPER"])
+	assert_ne(real.net_worth[&"WHISPER"], real.net_worth[&"WHISPER2"], "each hears their own")
+	assert_eq(shared.net_worth[&"WHISPER"], shared.net_worth[&"WHISPER2"], "hearing only the shared ones, they play alike")
 
 
 func test_a_rebuilt_growth_row_still_sums_to_100() -> void:

@@ -342,7 +342,7 @@ decisions.md D199-D215):
 | INDUSTRY REPORT | one per industry | written by code, not chosen (D215): its move, "again" if last year went the same way, how its roll compared with what was expected, then the band of its expected move next year with no surprise (D212) |
 | EARNINGS | one per company alive at the year's start | written by code, not chosen (D215): its revenue change rounded to a whole percent, its surprise band, then its regime in plain words |
 | Company news (IN THE NEWS) | at most one per company alive at the year's start | its own price move band that year (D211) |
-| Whisper | two a round, heard at each year's end from year 1, about the next year | next year's real outcome for a company or industry, bent by a source; or a squeeze or crash; see below |
+| Whisper | two a round for each player, heard at each year's end from year 1, about the next year: one shared, one the player's own (D245) | next year's real outcome for a company or industry, bent by a source; or a squeeze or crash; see below |
 | NPC chatter | at most one per desk trader | what the trader did: bought, sold, shorted, covered or held |
 
 - **Move bands** (percent): CRASH at -15 or below; DOWN below -3; FLAT -3 to +3;
@@ -370,9 +370,16 @@ decisions.md D199-D215):
   every living company's regime and growth roll are drawn a year early - at the end
   of each year, and at the match's start for year 1 - and kept. The first whispers
   are heard at the end of year 1, about year 2: nobody can trade in year 0, so a
-  whisper then could not be acted on (D207). A round of whispers
-  picks two different subjects evenly from every industry and every company still
-  trading. Each one's **true outcome** is in the surprise bands: a company's own
+  whisper then could not be acted on (D207).
+- **One shared whisper and one of your own** (§8.5, D245). Every player hears the
+  same **shared** whisper, about a subject picked evenly from every industry and
+  every company still trading. Each player also hears a **personal** whisper that
+  nobody else hears, about a different subject from the shared one (and from any
+  squeeze or crash whisper). Two players' personal whispers may be about the same
+  subject, from different sources. **Nothing on screen says which is which** (D246):
+  the personal whisper is listed before or after the shared one, a different way
+  each player and round, and players work out who knows what by talking. A player
+  alone hears both. Each one's **true outcome** is in the surprise bands: a company's own
   growth from its kept growth roll against what its current regime leads one to
   expect (so a regime change is a surprise), or an industry's kept swing.
 - **Each whisper has a source**, one of five, shown beside it: Rock Solid 15% of
@@ -396,7 +403,7 @@ decisions.md D199-D215):
   whisper that its squeeze is ending is heard as often as the squeeze would end
   next year on what is known now (D220), so more often as its shorts cover. Both
   are from a **Questionable** source and either can be wrong. Either comes on top of the two ordinary whispers, so that year
-  has three (D218). Its outcome is whether it happened next year.
+  has three (D218). Every player hears it: it is part of the shared round. Its outcome is whether it happened next year.
 - **The final year has whispers too** (D219), about the settling year that ends
   the match (§12), which moves every price. A round's outcomes are
   shown in the Market tab's whisper history once the year it was about is played.

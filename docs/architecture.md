@@ -989,7 +989,9 @@ whole match, can rejoin it and can take it over. Phase S7 put it on screen. Phas
 added the news: market news, industry headlines, company news, whispers and NPC
 chatter, as content, chosen each year by a pure selector, with the EARNINGS and
 INDUSTRY REPORT written by `ReportWriter` from the numbers (D215). Its whispers foretell next year, from next year's
-draws made a year early (D205). After S8's play the market news replaced the
+draws made a year early (D205); since W1 each player hears one shared whisper and one
+of their own, worked out on every peer from the same draws and the player's id
+(design §8.5, D245-D247). After S8's play the market news replaced the
 special events in this mode, and the short squeeze became a meme stock (D209-D214).
 
 ### The files
@@ -1028,12 +1030,12 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | data | `market_news.gd`, `industry_report.gd`, `company_news.gd`, `whisper.gd`, `npc_chatter.gd` | **S8.** One resource type per news category: an id, its conditions, its text and its `requires` (D199, D209-D212) |
 | data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; eight ship, all placeholders (D199) |
 | data | `news_content.gd` | **S8.** Every news line, one sorted list per category, the traders' own chatter turned into `NpcChatter` lines. `ContentLibrary.news`, `EarningsMarket.news` |
-| sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers (`whispers_for`). Its own seeded generators, never the match's (D200, D205). Since D244 a line whose `requires_same_year` were all drawn this year comes first for its slot |
+| sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers: the shared round (`shared_whispers_for`), each player's personal round (`personal_whispers_for`, its own generator seeded with the player's id), and what one player hears (`whispers_for(state, year, player_id)`, D245, D246). Its own seeded generators, never the match's (D200, D205). Since D244 a line whose `requires_same_year` were all drawn this year comes first for its slot |
 | sim | `same_year_rules.gd` | **D244.** `SameYearRules`: which kind of news line may require which in the same year (market news, then headlines, then company news, then chatter), and the subject an "(any)" follower is drawn for. Shared by the selector, the validator and the News Flow tab |
 | sim | `year_news.gd` | **S8.** One year's chosen lines with their tokens filled in, kept on `EarningsYearResult.news` |
 | sim | `kept_draws.gd` | **S8.** Next year's industry swings, regimes and growth rolls, drawn a year early by `EarningsYearResolver.draw_ahead` and kept on `EarningsMarket.next_draws`; in the snapshot (D205) |
 | sim | `whisper_rules.gd` | **S8.** A whisper's true outcome (a company's or industry's next year against expectations) and its five sources' odds (D205) |
-| sim | `whisper_round.gd` | **S8.** The whispers heard at one year's end, with source, told outcome and true outcome; cached on `EarningsMarket.whisper_rounds`, never sent (D205) |
+| sim | `whisper_round.gd` | **S8.** The whispers heard at one year's end, with source, told outcome and true outcome; cached on `EarningsMarket.whisper_rounds`, and a player's personal round on `EarningsMarket.personal_whisper_rounds`, never sent (D205, D245). A personal round's `place` is where its whisper goes among the shared ones (D246) |
 | ui | `widgets/whisper_row.tscn` | **S8.** One whisper as shown: faint source column, words, and in the history its outcome (D206). Its words' tooltip is the plain claim, `WhisperRow.plain_claim` (D239) |
 | ui | `year_event_text.gd` | **D209.** The year's market news and squeeze as words - headline, event text, effect - for the top strip, the news panel, THIS YEAR'S NEWS and the game-over history, so they never disagree |
 | tests | `fixtures/wire_match.gd` | **S6.** A seeded StalkleHeads match with scripted players, and every field of a match or a year written as lines, so two copies compare field by field |
@@ -1121,6 +1123,9 @@ chosen by static functions, so the tool cannot override them. Instead
 whisper is heard and the source weights, and `WhisperRules.distort` and
 `roll_source` the odds and the weights, each defaulting to the game's constant
 (`WhisperRules.ODDS`, `WhisperRules.SOURCE_WEIGHTS`). The game passes none of them.
+`select_personal_whispers` takes the same trailing arguments, its count among them,
+for `--personal-whispers=N` (D248). The tool's WHISPER and WHISPER2 hear the shared
+round and each its own personal one, by player id, as players do.
 
 ### The NPC desk (phase S4)
 
