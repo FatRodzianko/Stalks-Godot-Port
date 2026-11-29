@@ -9882,6 +9882,8 @@ chart does not do this: its bars have a fixed width and it grows rightward.
   is unchanged. Presentation only: no game state, and **the golden hash does not
   move**.
 
+**Checked by hand** as section AT of manual-testing.md: passed 2026-11-29.
+
 **Rules out:** shrinking the chart's own width (its height and width are the
 earnings table's, so switching views moves nothing below it, manual-testing.md K2);
 a fixed width per year in pixels, which would not fit a long match.

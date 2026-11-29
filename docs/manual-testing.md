@@ -4080,7 +4080,7 @@ checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
 
 **Report:** any step that did not match, and any suggestion that got the wrong kind of reply.
 
-### AT - StalkleHeads: Company charts grow rightward (decisions.md D264) — **open**
+### AT - StalkleHeads: Company charts grow rightward (decisions.md D264) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D264. To check a
 checkout before exporting: the file `src/ui/screens/stalkleheads/company_tab.gd`
