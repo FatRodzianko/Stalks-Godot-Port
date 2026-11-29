@@ -276,16 +276,17 @@ desk is less worth reading. Widening it to 7.5% makes LOWPE and TREND level at 3
   `NewsSelector.SHARED_WHISPERS_PER_YEAR` (1) and `PERSONAL_WHISPERS_PER_YEAR` (1;
   before D245, two shared), `NewsSelector.SQUEEZE_WHISPER_SOURCE`
   (Questionable), `WhisperRules.SOURCE_WEIGHTS` (how often each source is heard).
-- **Value:** Rock Solid 85% true, Credible 60, Hit-or-miss 40, Questionable 30,
-  Gossip 20; two whispers a year; sources heard 15/15/25/25/20 (D238; evenly
-  before).
+- **Value:** Rock Solid 65% true (35% one band off, never further), Credible
+  40, Hit-or-miss 30, Questionable 20, Gossip 10; two whispers a year; sources
+  heard 5/10/25/30/30 (D253; before it 85/60/40/30/20 and 15/15/25/25/20, D238;
+  evenly before that).
 - **Sweeps:** `--strategies=...,WHISPER` adds the WHISPER player (D234), which reads
   the whispers and nothing else: what each tells, weighted by its source's odds, a
   squeeze coming as a strong buy, the bond when nothing is worth buying. Then
   (D236) `--whispers=N` (ordinary whispers a round), `--whisper-odds=A,B,C,D,E`
   (each source's chance of the truth, Rock Solid to Gossip),
   `--no-squeeze-whisper`, and (D237) `--whisper-sources=A,B,C,D,E` (how often each
-  source is heard, as weights; published 15,15,25,25,20 since D238). These change only what WHISPER
+  source is heard, as weights; published 5,10,25,30,30 since D253). These change only what WHISPER
   hears: whispers move no price. Since D248 `--whispers=N` is the shared ordinary
   whispers (published 1), `--personal-whispers=N` each reader's own (published 1),
   and `WHISPER2` is a second reader with personal whispers of its own.
@@ -460,3 +461,26 @@ further.
 | 2026-11-27 | Source weights added to the tool and swept (lever 5) | D237 (tool only) | §1, unchanged |
 | 2026-11-28 | Whisper sources heard 15/15/25/25/20 instead of evenly | D238 | §1 unchanged (`TREND` 30.5%); WHISPER 35.5% |
 | 2026-11-28 | Two last source weightings checked at 4,000 seeds, both within noise. **S9 closed** | — | as above |
+| 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
+
+## Whisper retune after D249 (2026-11-29, D253)
+
+D249 (whispers about value) lifted WHISPER from about 37% to 45.0% and was never
+rebalanced. Eight runs, 4,000 ten-year seeds, the default ten strategies plus
+WHISPER (odds are the true chance, Rock Solid to Gossip; "as now" is
+85,60,40,30,20 and 15,15,25,25,20):
+
+| Run | Odds | Weights | WHISPER |
+|---|---|---|---|
+| s1 | as now | 5,10,25,30,30 | 39.9% |
+| s2 | as now | 0,10,20,35,35 | 37.4% |
+| s3 | 75,50,35,25,15 | as now | 39.4% |
+| s4 | 65,40,30,20,10 | as now | 32.8% |
+| s5 | 75,50,35,25,15 | 5,10,25,30,30 | 34.5% |
+| s6 | 65,40,30,20,10 | 10,15,25,25,25 | 31.7% |
+| s7 | 55,35,25,20,10 | as now | 30.3% |
+| s8 | 65,40,30,20,10 | 5,10,25,30,30 | 29.8% |
+
+**Shipped: s8 with Rock Solid never two bands off** (`--whisper-near=35,35,35,35,30`):
+WHISPER 30.1% (base on the same code 45.0%), `TREND` 19.2%, `LOWPE` 16.3%, 6 of 11
+strategies winning at least 4%, `RANDOM` to the leader 0.59.

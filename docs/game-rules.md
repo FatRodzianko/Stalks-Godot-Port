@@ -398,17 +398,18 @@ decisions.md D199-D215):
 
   Before D249 a whisper was about growth against what the regime led one to expect,
   so a company in distress could "do much better than expected" and still fall.
-- **Each whisper has a source**, one of five, heard Rock Solid 15% of the time,
-  Credible 15%, Hit-or-miss 25%, Questionable 25%, Gossip 20% (D238). The source
-  decides how far the outcome the whisper tells is from the truth:
+- **Each whisper has a source**, one of five, heard Rock Solid 5% of the time,
+  Credible 10%, Hit-or-miss 25%, Questionable 30%, Gossip 30% (D253). The source
+  decides how far the outcome the whisper tells is from the truth (D253; before
+  it 85/60/40/30/20 true, Rock Solid 15% one band off):
 
   | Source | True band | One band off | Two or more off |
   |---|---|---|---|
-  | Rock Solid | 85% | 15% | 0% |
-  | Credible | 60% | 35% | 5% |
-  | Hit-or-miss | 40% | 35% | 25% |
-  | Questionable | 30% | 35% | 35% |
-  | Gossip | 20% | 30% | 50% |
+  | Rock Solid | 65% | 35% | 0% |
+  | Credible | 40% | 35% | 25% |
+  | Hit-or-miss | 30% | 35% | 35% |
+  | Questionable | 20% | 35% | 45% |
+  | Gossip | 10% | 30% | 60% |
 
   One band off goes either way evenly (or the only way, at an end); two or more off
   picks evenly among the bands that far away. The line shown is one written for the

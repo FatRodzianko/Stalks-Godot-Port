@@ -40,12 +40,12 @@ extends SceneTree
 ##   --personal-whispers=N personal whispers each player hears a round
 ##                         (published 1; 0 = shared only, D248)
 ##   --whisper-odds=A,B,C,D,E  each source's chance of the truth, Rock Solid to
-##                         Gossip (published 85,60,40,30,20)
+##                         Gossip (published 65,40,30,20,10)
 ##   --whisper-near=A,B,C,D,E  each source's chance of a band one away, Rock
-##                         Solid to Gossip (published 15,35,35,35,30)
+##                         Solid to Gossip (published 35,35,35,35,30)
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
-##                         Rock Solid to Gossip (published 15,15,25,25,20)
+##                         Rock Solid to Gossip (published 5,10,25,30,30)
 ##
 ## The year is the game's own, `EarningsYearResolver`, since S3 (through
 ## tools/balance/lever_year.gd, which only adds the levers), and so is the NPC
@@ -86,10 +86,10 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --flag-at=N           short-interest flag threshold, percent (published 10)
   --whispers=N          shared ordinary whispers a round, for WHISPER (published 1)
   --personal-whispers=N personal whispers a round, for WHISPER (published 1)
-  --whisper-odds=A,B,C,D,E  sources' truth chances (published 85,60,40,30,20)
-  --whisper-near=A,B,C,D,E  sources' one-band-off chances (published 15,35,35,35,30)
+  --whisper-odds=A,B,C,D,E  sources' truth chances (published 65,40,30,20,10)
+  --whisper-near=A,B,C,D,E  sources' one-band-off chances (published 35,35,35,35,30)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
-  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)"""
+  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 5,10,25,30,30)"""
 
 
 func _init() -> void:

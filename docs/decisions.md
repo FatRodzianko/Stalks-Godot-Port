@@ -7743,7 +7743,7 @@ The source decides how far the outcome it tells is from the truth:
 | Gossip | 20% | 30% | 50% |
 
 One band off goes either way evenly, or the only way there is at an end; two or more
-off picks evenly among the bands that far away. The **line** shown is one written for
+off picks evenly among the bands that far away. *Changed by D253 (2026-11-29): 65/40/30/20/10 true, Rock Solid 35% one band off.* The **line** shown is one written for
 the outcome the source told (`Whisper.outcome`), so a line always speaks with
 conviction and the source says how far to trust it.
 
@@ -8852,7 +8852,7 @@ stalkleheads-tuning.md, lever 5. Nothing changed in the game.
 ### D238 - Whisper sources heard 15/15/25/25/20
 **2026-11-28 · Accepted** (the owner's choice, phase S9) · **changes** design §8.4, D205
 
-*D250 tied these weights to dealt named sources; reversed by D252, so they are as written here.*
+*D250 tied these weights to dealt named sources; reversed by D252. Replaced by D253 (2026-11-29): 5/10/25/30/30.*
 
 Each whisper's source was rolled evenly, so Rock Solid and Credible were two in
 five. They are now heard less often: Rock Solid 15%, Credible 15%, Hit-or-miss 25%,
@@ -9443,3 +9443,29 @@ faint (dark green) rule between two whispers of one round, so a reader sees wher
 
 **Rules out:** names dealt at random each match (a fixed person per rating is what
 a later chat with them needs); hidden ratings and earned reputation, for now.
+
+### D253 - Whisper odds and source weights retuned after D249
+**2026-11-29 · Accepted** (the owner: "Apply it") · **changes** D205's odds, D238's weights
+
+Whispers about value (D249) made a true whisper point the price's way 93% of the
+time, against 67% before, and lifted the balance tool's WHISPER reader from about
+37% of wins to 45.0%. D238's balance was measured before D249 and was never redone.
+
+- **Odds** (`WhisperRules.ODDS`, true / one band off / two or more off): Rock Solid
+  65/35/0, Credible 40/35/25, Hit-or-miss 30/35/35, Questionable 20/35/45, Gossip
+  10/30/60. Every source tells the truth 20 points less often (Credible to Gossip
+  the difference goes to two or more off); **Rock Solid is still never far out**,
+  so its name keeps its meaning.
+- **Weights** (`WhisperRules.SOURCE_WEIGHTS`): Rock Solid 5%, Credible 10%,
+  Hit-or-miss 25%, Questionable 30%, Gossip 30%.
+- **Measured** (4,000 ten-year seeds, the default ten strategies plus WHISPER):
+  WHISPER 30.1% against 45.0%; `TREND` 19.2%, `LOWPE` 16.3%; 6 of 11 strategies
+  winning at least 4%; `RANDOM` to the leader 0.59. The eight-run sweep is in
+  stalkleheads-tuning.md. The same odds with Rock Solid 15% one band off measured
+  29.3%, within noise.
+- Odds and weights only change what a whisper tells, not which draws are made:
+  whispers move no price, so **the golden hash did not move**.
+
+**Rules out:** odds alone (s4, 32.8%) or weights alone (s1, 39.9%), each too weak;
+55/35/25/20/10 (s7, 30.3%), the same effect with Rock Solid barely above even;
+letting Rock Solid be two bands off.

@@ -62,19 +62,21 @@ const PLACEHOLDER_NAMES: Dictionary[Source, String] = {
 }
 
 ## Percent chance of telling the true band (x) and a band one away (y). The
-## rest is a band two or more away. Design §8.4's first proposal.
+## rest is a band two or more away. Lowered from design §8.4's first proposal
+## (85/60/40/30/20 true) by decisions.md D253, after whispers about value (D249)
+## made them right too often. Rock Solid is still never two or more away.
 const ODDS: Dictionary[Source, Vector2i] = {
-	Source.ROCK_SOLID: Vector2i(85, 15),
-	Source.CREDIBLE: Vector2i(60, 35),
-	Source.HIT_OR_MISS: Vector2i(40, 35),
-	Source.QUESTIONABLE: Vector2i(30, 35),
-	Source.GOSSIP: Vector2i(20, 30),
+	Source.ROCK_SOLID: Vector2i(65, 35),
+	Source.CREDIBLE: Vector2i(40, 35),
+	Source.HIT_OR_MISS: Vector2i(30, 35),
+	Source.QUESTIONABLE: Vector2i(20, 35),
+	Source.GOSSIP: Vector2i(10, 30),
 }
 
 ## How often each source is heard, as weights in `ALL_SOURCES` order: Rock
-## Solid 15%, Credible 15%, Hit-or-miss 25%, Questionable 25%, Gossip 20%. The
-## owner's choice after the S9 sweep (decisions.md D238); before it, evenly.
-const SOURCE_WEIGHTS: Array[int] = [15, 15, 25, 25, 20]
+## Solid 5%, Credible 10%, Hit-or-miss 25%, Questionable 30%, Gossip 30%
+## (decisions.md D253). Before it 15/15/25/25/20 (D238); before that, evenly.
+const SOURCE_WEIGHTS: Array[int] = [5, 10, 25, 30, 30]
 
 ## The five outcomes a whisper can tell, worst first. Their order is what "one
 ## band away" means.

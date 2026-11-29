@@ -230,7 +230,7 @@ func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
 	var levers: Levers = Levers.new()
 	levers.whisper_count = NewsSelector.SHARED_WHISPERS_PER_YEAR
 	levers.personal_whisper_count = NewsSelector.PERSONAL_WHISPERS_PER_YEAR
-	levers.whisper_odds = [85, 60, 40, 30, 20]
+	levers.whisper_odds = [65, 40, 30, 20, 10]
 	assert_eq(levers.whisper_odds_table(), WhisperRules.ODDS)
 	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"TREND", &"BOND"]
 	for match_seed: int in [2, 11]:
