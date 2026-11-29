@@ -914,6 +914,95 @@ func test_a_trader_chat_shows_the_trader_typing_with_moving_dots() -> void:
 	assert_eq(chat.line_texts().size(), 2)
 
 
+func _open_trader_chat() -> ChatPanel:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	tab.open_chat(_first_trader().id)
+	return tab.chat_with(_first_trader().id)
+
+
+func _key(code: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	return event
+
+
+func test_a_trader_chat_offers_suggestions_and_a_player_chat_does_not() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	tab.open_chat(_first_trader().id)
+	tab.open_chat(&"p1")
+	assert_true(tab.chat_with(_first_trader().id).suggest_button().visible)
+	assert_false(tab.chat_with(&"p1").suggest_button().visible)
+	assert_string_contains(tab.chat_with(_first_trader().id).field().placeholder_text, "/?")
+	assert_eq(tab.chat_with(&"p1").field().placeholder_text, "Type a message")
+	tab.chat_with(&"p1").field().text = ChatPanel.SUGGESTIONS_COMMAND
+	tab.chat_with(&"p1").field().text_changed.emit(ChatPanel.SUGGESTIONS_COMMAND)
+	assert_false(tab.chat_with(&"p1").suggestions_open(), "/? is only text in a player chat")
+
+
+func test_the_question_button_opens_and_closes_the_suggestions() -> void:
+	var chat: ChatPanel = _open_trader_chat()
+	assert_false(chat.suggestions_open())
+	chat.suggest_button().pressed.emit()
+	assert_true(chat.suggestions_open())
+	var texts: PackedStringArray = []
+	for button: Button in chat.suggestion_buttons():
+		texts.append(button.text)
+	assert_eq(texts, NpcChatSuggestions.for_board(_session.state()))
+	chat.suggest_button().pressed.emit()
+	assert_false(chat.suggestions_open())
+
+
+func test_typing_the_command_opens_the_suggestions_and_other_text_closes_them() -> void:
+	var chat: ChatPanel = _open_trader_chat()
+	chat.field().text = "/?"
+	chat.field().text_changed.emit("/?")
+	assert_true(chat.suggestions_open())
+	chat.field().text = "/?x"
+	chat.field().text_changed.emit("/?x")
+	assert_false(chat.suggestions_open())
+
+
+func test_clicking_a_suggestion_fills_the_box_and_sends_nothing() -> void:
+	var chat: ChatPanel = _open_trader_chat()
+	chat.suggest_button().pressed.emit()
+	chat.suggestion_buttons()[4].pressed.emit()
+	assert_eq(chat.field().text, "what do you own")
+	assert_false(chat.suggestions_open())
+	assert_eq(_session.messages().lines(_first_trader().id).size(), 0, "nothing sent yet")
+	chat.send_button().pressed.emit()
+	assert_eq(_session.messages().lines(_first_trader().id).size(), 2, "sent, and answered")
+
+
+func test_arrow_keys_and_enter_choose_a_suggestion_without_sending() -> void:
+	var chat: ChatPanel = _open_trader_chat()
+	chat.field().grab_focus()
+	chat.field().text = "/?"
+	chat.field().text_changed.emit("/?")
+	var viewport: Viewport = chat.get_viewport()
+	viewport.push_input(_key(KEY_DOWN))
+	viewport.push_input(_key(KEY_DOWN))
+	viewport.push_input(_key(KEY_UP))
+	assert_true(chat.suggestion_buttons()[1].button_pressed, "the second is reached")
+	viewport.push_input(_key(KEY_ENTER))
+	assert_eq(chat.field().text, NpcChatSuggestions.TEXTS[1])
+	assert_eq(_session.messages().lines(_first_trader().id).size(), 0, "Enter chose; it did not send")
+	viewport.push_input(_key(KEY_ENTER))
+	assert_eq(_session.messages().lines(_first_trader().id).size(), 2, "the next Enter sends")
+
+
+func test_escape_closes_the_suggestions_and_clears_the_command() -> void:
+	var chat: ChatPanel = _open_trader_chat()
+	chat.field().grab_focus()
+	chat.field().text = "/?"
+	chat.field().text_changed.emit("/?")
+	chat.get_viewport().push_input(_key(KEY_ESCAPE))
+	assert_false(chat.suggestions_open())
+	assert_eq(chat.field().text, "")
+
+
 func test_a_solo_game_lists_your_notes_and_the_traders() -> void:
 	var tab: MessagesTab = _show(["You"])
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)

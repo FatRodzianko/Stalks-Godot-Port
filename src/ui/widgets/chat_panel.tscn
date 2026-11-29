@@ -53,6 +53,17 @@ layout_mode = 2
 theme_type_variation = &"Faint"
 text_overrun_behavior = 3
 
+[node name="Suggestions" type="PanelContainer" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="SuggestionList" type="VBoxContainer" parent="Box/Suggestions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
 [node name="InputRow" type="HBoxContainer" parent="Box"]
 layout_mode = 2
 
@@ -62,6 +73,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 emoji_menu_enabled = false
 keep_editing_on_text_submit = true
+
+[node name="SuggestButton" type="Button" parent="Box/InputRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Suggested messages (or type /?)"
+text = "?"
 
 [node name="SendButton" type="Button" parent="Box/InputRow"]
 unique_name_in_owner = true

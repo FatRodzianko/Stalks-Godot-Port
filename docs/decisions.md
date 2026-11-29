@@ -9807,3 +9807,36 @@ messages"). **Checked by hand** as manual-testing.md section AQ: passed 2026-11-
 
 **Tested** in `test_messages.gd` and `test_npc_chat.gd` (testing.md). **Checked
 by hand** as manual-testing.md section AR: passed 2026-11-29.
+
+### D263 - Trader chat: suggested messages behind /? and a ? button
+
+**2026-11-29 · Accepted** (the owner asked for it, from a mockup) · builds on D240, D261
+
+In a desk trader's chat, a **?** button beside SEND, or typing `/?` alone in
+the box, opens a list of suggested messages under the conversation. Clicking
+one, or reaching it with Up and Down and pressing Enter, puts it in the box and
+closes the list; nothing is sent until the player presses Enter or SEND again.
+Escape closes the list and clears the `/?`. The box's placeholder says
+"Type a message, or /? for suggestions".
+
+- **Trader chats only.** In a chat with a player, the room or your notes there
+  is no button and `/?` is ordinary text: the suggestions are things only a
+  trader understands.
+- **One suggestion per topic**, OFF_TOPIC and NOT_UNDERSTOOD left out, in
+  `NpcChatSuggestions.TEXTS` (`src/sim/`), worded after the owner's manual
+  testing. They are explanatory text, chosen for what the keywords read, so
+  they are not flavor text. The COMPANY one names the company at the top of
+  the board by its ticker.
+- **Checked against the shipped keywords** by `test_npc_chat_suggestions.gd`:
+  each must be read as its own topic, so changing a keyword cannot quietly
+  make a suggestion ask something else.
+- **The list is plain Buttons in the chat panel**, not a popup, so it is laid
+  out by the panel's containers and keeps the focus in the box. The keys are
+  taken in the box's `gui_input` and accepted there, so Enter chooses rather
+  than sends.
+
+**Rules out:** the topic name beside each suggestion (shown in the mockup only).
+
+**Seen:** `tools/messages_shot.tscn`, frame 46. **Tested** in
+`test_npc_chat_suggestions.gd` and `test_messages.gd` (testing.md). **To be
+checked by hand** as manual-testing.md section AS.

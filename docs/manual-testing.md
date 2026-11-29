@@ -4044,6 +4044,42 @@ checkout before exporting: `src/ui/screens/main/main.gd` has a line
 
 **Report:** any step that did not match, and whether the pause feels too short or too long.
 
+### AS - StalkleHeads: suggested messages in a trader's chat (decisions.md D263)
+
+One machine, no Steam. Run on a locally exported build containing D263. To check a
+checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Click **A. Value** under **DESK**.
+8. Check the box at the bottom reads **Type a message, or /? for suggestions**, and a **?** button sits beside **SEND**.
+9. Click **?**.
+10. Check a list opens above the box: **hi**, **who are you**, **what is your strategy**, **what trades did you make**, **what do you own**, **what do you think of** followed by a ticker, **how is the market**, **any tips**, **what do you think of my trades**, **bye**.
+11. Click **what do you own**.
+12. Check the list closes, the box reads **what do you own**, and nothing was sent.
+13. Press Enter.
+14. Check the reply starts **A. Value: HOLDINGS (VALUE**.
+15. Click the box, type `/?`.
+16. Check the list opens with **hi** lit.
+17. Press the Down arrow twice.
+18. Check **what is your strategy** is lit.
+19. Press Enter.
+20. Check the box reads **what is your strategy** and nothing was sent.
+21. Press Enter.
+22. Check the reply starts **A. Value: STRATEGY (VALUE)**.
+23. Type `/?`, then press Escape.
+24. Check the list closes and the box is empty.
+25. Click **?**, then click **?** again.
+26. Check the list opens, then closes.
+27. Click **Ann** under **PLAYERS**, if there is one; otherwise click **You**.
+28. Check that chat has no **?** button, and typing `/?` opens no list.
+
+**Report:** any step that did not match, and any suggestion that got the wrong kind of reply.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

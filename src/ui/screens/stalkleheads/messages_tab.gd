@@ -211,6 +211,10 @@ func _draw_chats() -> void:
 		)
 		if other_id != _local_id and other_id != MessageRules.ALL_PLAYERS and not _traders.has(other_id):
 			panel.show_block_state(_book.is_blocked(other_id))
+		if _traders.has(other_id):
+			panel.show_suggestions(NpcChatSuggestions.for_board(_state))
+		else:
+			panel.show_suggestions(PackedStringArray())
 		if _book.is_typing(other_id):
 			panel.show_typing(names.get(other_id, "?"))
 		else:
