@@ -9850,7 +9850,7 @@ Escape closes the list and clears the `/?`. The box's placeholder says
 hand** as manual-testing.md section AS: passed 2026-11-29.
 
 ### D264 - A year on the Company tab's charts is as wide as the whole match makes it
-**2026-11-29 · Proposed** (the owner's play notes, with screenshots)
+**2026-11-29 · Accepted** (the owner, after comparing before and after pictures; asked for in play notes, with screenshots)
 
 The Company tab's five charts (PRICE, SALES, MARGIN, PER SHARE, P/E) divided their
 width among the years played so far. In year 1 two years filled the chart and the
