@@ -9817,7 +9817,7 @@ the box, opens a list of suggested messages under the conversation. Clicking
 one, or reaching it with Up and Down and pressing Enter, puts it in the box and
 closes the list; nothing is sent until the player presses Enter or SEND again.
 Escape closes the list and clears the `/?`. The box's placeholder says
-"Type a message, or /? for suggestions".
+"Type here, or /? for ideas" (a longer one was cut off in the narrow chat).
 
 - **Trader chats only.** In a chat with a player, the room or your notes there
   is no button and `/?` is ordinary text: the suggestions are things only a
@@ -9831,7 +9831,17 @@ Escape closes the list and clears the `/?`. The box's placeholder says
   each must be read as its own topic, so changing a keyword cannot quietly
   make a suggestion ask something else.
 - **The list is plain Buttons in the chat panel**, not a popup, so it is laid
-  out by the panel's containers and keeps the focus in the box. The keys are
+  out by the panel's containers and keeps the focus in the box. They are
+  styled not to look like buttons, at the owner's word after seeing the first
+  build: light green slanted text on the input box's own dark panel
+  (theme variations `SuggestionBox` and `SuggestionItem`), with the reached
+  or hovered one on a dim green bar.
+- **The slant needs a second import of Terminus.** Terminus carries built-in
+  bitmaps, which Godot draws instead of the outlines and which ignore a
+  `FontVariation`'s slant. `assets/fonts/Terminus-Outline.ttf` is the same
+  file, unmodified (the OFL allows copying it), imported with embedded
+  bitmaps turned off, and `SuggestionItem`'s font slants it. The rest of the
+  game keeps the bitmap import, which is crisper upright. The keys are
   taken in the box's `gui_input` and accepted there, so Enter chooses rather
   than sends.
 

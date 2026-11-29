@@ -4056,9 +4056,9 @@ checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
 5. Click **Close** on the news, if it is open.
 6. Click **MESSAGES**.
 7. Click **A. Value** under **DESK**.
-8. Check the box at the bottom reads **Type a message, or /? for suggestions**, and a **?** button sits beside **SEND**.
+8. Check the box at the bottom reads **Type here, or /? for ideas**, and a **?** button sits beside **SEND**.
 9. Click **?**.
-10. Check a list opens above the box: **hi**, **who are you**, **what is your strategy**, **what trades did you make**, **what do you own**, **what do you think of** followed by a ticker, **how is the market**, **any tips**, **what do you think of my trades**, **bye**.
+10. Check a list opens above the box, as light green slanted text on the dark box color, not as buttons: **hi**, **who are you**, **what is your strategy**, **what trades did you make**, **what do you own**, **what do you think of** followed by a ticker, **how is the market**, **any tips**, **what do you think of my trades**, **bye**.
 11. Click **what do you own**.
 12. Check the list closes, the box reads **what do you own**, and nothing was sent.
 13. Press Enter.

@@ -172,7 +172,7 @@ func _draw_typing() -> void:
 ## list opened by it or by typing `/?`. Empty takes both away.
 func show_suggestions(texts: PackedStringArray) -> void:
 	if not texts.is_empty():
-		_field.placeholder_text = "Type a message, or %s for suggestions" % SUGGESTIONS_COMMAND
+		_field.placeholder_text = "Type here, or %s for ideas" % SUGGESTIONS_COMMAND
 	if texts == _suggestions:
 		return
 	_suggestions = texts
@@ -192,6 +192,7 @@ func open_suggestions() -> void:
 		button.text = _suggestions[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.toggle_mode = true
+		button.theme_type_variation = &"SuggestionItem"
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_on_suggestion_pressed.bind(index))
 		_suggestion_list.add_child(button)

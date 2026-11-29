@@ -57,7 +57,7 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"Card"
+theme_type_variation = &"SuggestionBox"
 
 [node name="SuggestionList" type="VBoxContainer" parent="Box/Suggestions"]
 unique_name_in_owner = true
