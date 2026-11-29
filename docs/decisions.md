@@ -9471,7 +9471,7 @@ time, against 67% before, and lifted the balance tool's WHISPER reader from abou
 letting Rock Solid be two bands off.
 
 ### D254 - Dividers on the StalkleHeads tabs; only the Industries news scrolls
-**2026-11-29 · Proposed** (the owner's play notes: blocks of text ran together)
+**2026-11-29 · Accepted** (the owner, after comparing before and after screenshots; asked for in play notes: blocks of text ran together)
 
 The owner found the four tabs hard to read: one block of text ran into the next,
 and on the desk it was hard to tell where one trader's chatter ended. Two lines now
