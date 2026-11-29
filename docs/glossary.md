@@ -342,13 +342,13 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Shared whisper / personal whisper** — of the two ordinary whispers a player hears each round, the shared one is heard by every player and the personal one by that player alone, about a different subject. Nothing on screen says which is which; players find out by comparing notes (decisions.md D245, D246).
 
-**Named source** — since decisions.md D250, each of the five sources of whispers is a person with a name, dealt at match start with one of the five ratings, which is hidden. A whisper shows the name and the rating the source **claims**, never the true one (design §8.7).
-
-**Claim (of a source)** — the rating a named source says its whisper deserves, shown under its name ("says: Rock Solid"). True 60% of the time, otherwise better than the truth, never worse (D250).
+**Named source** — since decisions.md D250, each of the five sources of whispers is a person with a name, dealt at match start with one of the five ratings, which is hidden. A whisper shows the name and the **reputation** it has earned with you, never the true rating (design §8.7, D251).
 
 **Drift (of a source)** — a named source's hidden rating moving one step up or down at the end of a year, by chance (10% a year), never because of its record (D250).
 
-**Reputation (of a source)** — what a player has seen of a named source: the SOURCES list in VIEW HISTORY, counting that player's settled whispers from it and scoring them +2, +1, -1, -2 or -4 by how many bands off they were. Each player's own (D250).
+**Reputation (of a source)** — the word under a named source's name: what it has earned with you, in the five rating words. It starts at Hit-or-miss and moves up when one of its whispers comes true (the right direction) and down when one does not, two steps a word. Each player's own (D251).
+
+**Came true (a whisper)** — it got the direction right: said rise and it rose, said fall and it fell, said hold steady and it held (D251).
 
 **Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 

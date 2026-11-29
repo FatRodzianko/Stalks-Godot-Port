@@ -4,10 +4,11 @@ extends VBoxContainer
 ## whisper history once the year it was about has been played, what really
 ## came of it (docs/stalkleheads-design.md §8.4, §8.6, decisions.md D205, D249).
 ##
-## **The source** (§8.7, D250) is a name and, under it, the rating the source
-## claims for this whisper - never its true rating, which a player learns from
-## the SOURCES list. A squeeze or crash whisper has no name and says
-## "Questionable", as before.
+## **The source** (§8.7, D250, D251) is a name and, under it, the reputation
+## that source has earned with this player (`WhisperReputation`) - never its
+## true rating, which is hidden. A squeeze or crash whisper has no name and says
+## "Questionable", as before. In the history, a settled whisper also says
+## whether it came true.
 ##
 ## **Resting the mouse on the words says plainly what the whisper claims** -
 ## "Food Company A will rise" - so a player need not decode the
@@ -44,13 +45,10 @@ const CLAIM_WORDS: Dictionary[NewsBands.Outlook, String] = {
 const SQUEEZE_CLAIM: String = "%s will be squeezed"
 const CRASH_CLAIM: String = "%s's squeeze will end"
 
-## What a named source's claim reads as, under its name (D250). `%s` is the
-## rating claimed. A placeholder for the owner's words.
-const CLAIM_FORMAT: String = "says: %s"
-
-## The widest claim, plus a space, sets the source column's least width, so
-## every whisper's words start in the same place; a longer name widens it.
-const WIDEST_SOURCE: String = "says: Questionable "
+## The widest reputation word, plus a space, sets the source column's least
+## width, so every whisper's words start in the same place; a longer name
+## widens it.
+const WIDEST_SOURCE: String = "Questionable "
 
 
 @onready var _source: Label = %Source
@@ -66,23 +64,36 @@ func _ready() -> void:
 
 
 ## `text_width` is the least width the words wrap at, in pixels. `state`
-## names the company or industry in the plain claim.
-func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState) -> void:
-	_source.text = source_words(line)
+## names the company or industry in the plain claim. `reputation` is the
+## source's word with this player (`WhisperReputation.words_for`).
+func show_whisper(
+	line: WhisperRound.Line,
+	text_width: float,
+	state: GameState,
+	reputation: WhisperRules.Source = WhisperRules.Source.HIT_OR_MISS,
+) -> void:
+	_source.text = source_words(line, reputation)
+	_source.tooltip_text = ""
+	_source.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if line.source_slot >= 0:
+		_source.tooltip_text = TermTips.fit(TermTips.SOURCE_REPUTATION)
+		_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text.text = line.text
 	_text.custom_minimum_size.x = text_width
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text.tooltip_text = TermTips.fit(plain_claim(line, state))
 
 
-## What a whisper's source column says: the name and the claimed rating on
-## two lines, or for a squeeze or crash whisper the rating alone (D250).
-static func source_words(line: WhisperRound.Line) -> String:
-	var claimed: String = WhisperRules.SOURCE_NAMES.get(line.claimed, "")
+## What a whisper's source column says: the name and its reputation word on
+## two lines, or for a squeeze or crash whisper "Questionable" alone (D251).
+static func source_words(
+	line: WhisperRound.Line,
+	reputation: WhisperRules.Source = WhisperRules.Source.HIT_OR_MISS,
+) -> String:
 	if line.source_slot < 0 or line.source_name.is_empty():
-		return claimed
+		return WhisperRules.SOURCE_NAMES.get(line.source, "")
 	return "%s
-%s" % [line.source_name, CLAIM_FORMAT % claimed]
+%s" % [line.source_name, WhisperRules.SOURCE_NAMES.get(reputation, "")]
 
 
 ## What `line` claims, in plain words: the company or industry and the outcome
@@ -120,10 +131,11 @@ func show_outcome(line: WhisperRound.Line) -> void:
 
 ## What really came of an ordinary whisper, in words (D249): the band, then
 ## the figure to a whole percent - a company's change in value, an industry's
-## year.
+## year - then whether it came true (D251).
 static func outcome_words(line: WhisperRound.Line) -> String:
-	return "Outcome: %s (%s)" % [
-		OUTCOME_WORDS.get(line.truth, ""), Palette.format_percent_change(line.change_percent),
+	var verdict: String = "Came true." if WhisperReputation.came_true(line) else "Wrong."
+	return "Outcome: %s (%s). %s" % [
+		OUTCOME_WORDS.get(line.truth, ""), Palette.format_percent_change(line.change_percent), verdict,
 	]
 
 

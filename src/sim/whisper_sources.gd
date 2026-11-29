@@ -1,7 +1,7 @@
 class_name WhisperSources
 extends RefCounted
 ## The five named sources of a match and their hidden ratings
-## (docs/stalkleheads-design.md §8.7, decisions.md D250). Pure rules and data;
+## (docs/stalkleheads-design.md §8.7, decisions.md D250, D251). Pure rules and data;
 ## `NewsSelector.sources_at` builds the table for a year.
 ##
 ## **The deal.** At match start five sources are dealt, one of each rating, each
@@ -15,11 +15,8 @@ extends RefCounted
 ## a lucky source does not get luckier. Never shown: a player notices it in the
 ## source's recent record.
 ##
-## **The claim.** Each whisper carries the rating its source claims for it
-## (`claim`): usually the true one, otherwise a better one, never worse.
-##
 ## **Hidden.** The ratings are never for the screen: what a player sees is the
-## name, the claim and the record (`WhisperReputation`). Worked out on every peer
+## name and the reputation it has earned with them (`WhisperReputation`, D251). Worked out on every peer
 ## from the kept draws, with its own generators, never the match's, so nothing
 ## travels and a rejoiner or a promoted host sees the same table.
 
@@ -29,9 +26,6 @@ const COUNT: int = 5
 
 ## Each source's chance a year, in percent, of moving one rating.
 const DRIFT_PERCENT: int = 10
-
-## A source's chance, in percent, of claiming its true rating for a whisper.
-const CLAIM_HONEST_PERCENT: int = 60
 
 ## The names used while the content has fewer than `COUNT`. Placeholders, for
 ## the owner to replace with a pool of names in the news books.
@@ -108,22 +102,6 @@ func copy() -> WhisperSources:
 ## The slot of the source dealt `rating`, or -1.
 func slot_dealt(rating: WhisperRules.Source) -> int:
 	return dealt.find(rating)
-
-
-## The rating a source of true rating `truth` claims for one whisper. Two
-## draws: the truth with `honest_percent` chance, otherwise a better rating
-## picked evenly. Never worse; Rock Solid always claims Rock Solid.
-static func claim(
-	truth: WhisperRules.Source,
-	rng: RandomNumberGenerator,
-	honest_percent: int = CLAIM_HONEST_PERCENT,
-) -> WhisperRules.Source:
-	var honest: bool = rng.randi_range(1, 100) <= honest_percent
-	var at: int = WhisperRules.ALL_SOURCES.find(truth)
-	var better: int = rng.randi_range(0, maxi(0, at - 1))
-	if honest or at <= 0:
-		return truth
-	return WhisperRules.ALL_SOURCES[better]
 
 
 static func _rng(kind: String, year: int, draws: KeptDraws) -> RandomNumberGenerator:

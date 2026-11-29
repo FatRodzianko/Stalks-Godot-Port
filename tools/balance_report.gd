@@ -47,8 +47,6 @@ extends SceneTree
 ##                         Rock Solid to Gossip (published 15,15,25,25,20)
 ##   --source-drift=P      each named source's chance a year of drifting one
 ##                         rating, percent (published 10, D250)
-##   --claim-honesty=P     a source's chance of claiming its true rating,
-##                         percent (published 60, D250)
 ##
 ## The year is the game's own, `EarningsYearResolver`, since S3 (through
 ## tools/balance/lever_year.gd, which only adds the levers), and so is the NPC
@@ -92,8 +90,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --whisper-odds=A,B,C,D,E  sources' truth chances (published 85,60,40,30,20)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
   --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 15,15,25,25,20)
-  --source-drift=P      named sources' drift chance a year, percent (published 10)
-  --claim-honesty=P     sources' chance of claiming their true rating (published 60)"""
+  --source-drift=P      named sources' drift chance a year, percent (published 10)"""
 
 
 func _init() -> void:
@@ -201,11 +198,6 @@ func _init() -> void:
 				levers.source_drift = value.to_int()
 				if levers.source_drift < 0 or levers.source_drift > 100:
 					_fail("--source-drift must be 0 to 100.")
-					return
-			"--claim-honesty":
-				levers.claim_honesty = value.to_int()
-				if levers.claim_honesty < 0 or levers.claim_honesty > 100:
-					_fail("--claim-honesty must be 0 to 100.")
 					return
 			"--premium":
 				var values: PackedStringArray = value.split(",", false)

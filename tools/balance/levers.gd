@@ -92,10 +92,6 @@ var whisper_sources: Array[int] = []
 ## -1 = `WhisperSources.DRIFT_PERCENT`.
 var source_drift: int = -1
 
-## A source's chance of claiming its true rating, in percent (D250). -1 =
-## `WhisperSources.CLAIM_HONEST_PERCENT`. Only the claim changes: no reader in
-## the tool reads claims, so it changes which lines are drawn and nothing else.
-var claim_honesty: int = -1
 
 var _transition: Dictionary[EarningsRegime.Value, Array] = {}
 
@@ -110,7 +106,7 @@ func changes_regimes() -> bool:
 func changes_whispers() -> bool:
 	if not whisper_sources.is_empty():
 		return true
-	if personal_whisper_count >= 0 or source_drift >= 0 or claim_honesty >= 0:
+	if personal_whisper_count >= 0 or source_drift >= 0:
 		return true
 	return whisper_count >= 0 or not whisper_odds.is_empty() or not squeeze_whispers
 
@@ -138,11 +134,6 @@ func whisper_source_weights() -> Array[int]:
 ## The drift chance in use (D250).
 func source_drift_percent() -> int:
 	return WhisperSources.DRIFT_PERCENT if source_drift < 0 else source_drift
-
-
-## The claim honesty in use (D250).
-func claim_honest_percent() -> int:
-	return WhisperSources.CLAIM_HONEST_PERCENT if claim_honesty < 0 else claim_honesty
 
 
 ## True when the growth roll is rescaled for the income trade-off.

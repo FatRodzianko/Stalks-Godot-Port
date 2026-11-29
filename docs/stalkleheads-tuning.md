@@ -312,9 +312,10 @@ need adjusting next.
 **Named sources** (D250; same setup, W2 code): WHISPER_TOLD 45.9%, the learning
 WHISPER 45.2%, WHISPER_BLIND 44.7%; drift 0% 44.7%, 25% 45.5%; 30 years 53.6%
 learning against 54.8% told. Hiding the rating is worth about a point to this
-reader: the levers are still the odds and weights. New levers:
-`--source-drift=P` (published 10) and `--claim-honesty=P` (published 60), and the
-strategies WHISPER_TOLD and WHISPER_BLIND.
+reader: the levers are still the odds and weights. New lever:
+`--source-drift=P` (published 10), and the strategies WHISPER_TOLD and
+WHISPER_BLIND. (`--claim-honesty` was removed with the claim, D251; WHISPER now
+trusts a source by the reputation word it has earned, as a player sees it.)
 
 The older tables below are as measured at the time.
 

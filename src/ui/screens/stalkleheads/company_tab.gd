@@ -422,6 +422,7 @@ func _show_news(state: GameState) -> void:
 	if _context != null and _context.player != null:
 		player_id = _context.player.id
 	var whispers: WhisperRound = NewsSelector.latest_whispers(state, player_id)
+	var reputation: Array[WhisperRules.Source] = WhisperReputation.words_for(state, player_id)
 	var company: CompanyState = state.market.company_by_id(_stalk_id) if state.market != null else null
 	if whispers != null and company != null:
 		var about: Array[WhisperRound.Line] = whispers.lines_about(_stalk_id)
@@ -431,7 +432,10 @@ func _show_news(state: GameState) -> void:
 		for line: WhisperRound.Line in about:
 			var row: WhisperRow = WhisperRowScene.instantiate()
 			_company_news.add_child(row)
-			row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
+			var word: WhisperRules.Source = WhisperRules.Source.HIT_OR_MISS
+			if line.source_slot >= 0 and line.source_slot < reputation.size():
+				word = reputation[line.source_slot]
+			row.show_whisper(line, WHISPER_TEXT_WIDTH, state, word)
 	_news_section.visible = _company_news.get_child_count() > 0
 
 

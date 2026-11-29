@@ -1,87 +1,87 @@
 class_name WhisperReputation
 extends RefCounted
-## Each named source's record with one player (docs/stalkleheads-design.md
-## §8.7, decisions.md D250): how its whispers to that player came out, and a
-## score. Pure; the SOURCES list in VIEW HISTORY shows it.
+## The reputation each named source has earned with one player
+## (docs/stalkleheads-design.md §8.7, decisions.md D251). Pure; the whisper
+## rows show it as one word beside the source's name.
 ##
-## **Each player's own.** It counts only the whispers that player heard - the
+## **One word, earned.** Every source starts at Hit-or-miss with every player.
+## A whisper that **came true** moves it up a step, one that did not moves it
+## down a step (`points_for`); two steps make one word (`word_for`), so one
+## lucky call does not make a source Rock Solid. The words are the five
+## source ratings, so a player reads them as they always have - but this is
+## what a source has earned, not what it really is: its true rating is hidden
+## and can drift (`WhisperSources`).
+##
+## **Came true** means it got the direction right (`came_true`): said rise and
+## it rose, said fall and it fell, said hold steady and it held. "Rises" and
+## "rises sharply" are the same direction.
+##
+## **Each player's own.** Only the whispers that player heard count - the
 ## shared ones and their own personal ones (`NewsSelector.whisper_history`) -
-## and only once settled. What a source told only another player changes
-## nothing here.
-##
-## **The score** is a plain sum, so a player can check it by hand from the
-## history: `SCORES` by how many bands off a whisper was. Lopsided on purpose:
-## one polar-opposite whisper outweighs two exact ones. The last three scores
-## are kept beside it, so a source that has drifted shows.
-##
-## Squeeze and crash whispers have no named source and are not counted.
+## and only once their year has been played. Squeeze and crash whispers have
+## no named source and are not counted.
 
 
-## The score for a whisper 0, 1, 2, 3 or 4 bands off.
-const SCORES: Array[int] = [2, 1, -1, -2, -4]
-
-## How many of the latest scores `Entry.recent` keeps.
-const RECENT: int = 3
+## Points a source can hold, either way. One past the last word's edge, so a
+## long run of good calls is lost in a few bad ones.
+const MOST_POINTS: int = 5
 
 
-## One source's record with one player.
-class Entry:
-	extends RefCounted
-	var slot: int = 0
-	var name: String = ""
-	## Whispers heard and settled.
-	var heard: int = 0
-	var exact: int = 0
-	## One band off.
-	var near: int = 0
-	## Two or more bands off.
-	var far: int = 0
-	var score: int = 0
-	## The latest `RECENT` scores, newest first.
-	var recent: Array[int] = []
+## True when a settled whisper got the direction right.
+static func came_true(line: WhisperRound.Line) -> bool:
+	return direction(line.said) == direction(line.truth)
 
 
-## The score for a whisper `bands` off.
-static func score_for(bands: int) -> int:
-	return SCORES[clampi(bands, 0, SCORES.size() - 1)]
+## -1 for a fall, 0 for holding, 1 for a rise.
+static func direction(outlook: NewsBands.Outlook) -> int:
+	match outlook:
+		NewsBands.Outlook.FALLS_SHARPLY, NewsBands.Outlook.FALLS:
+			return -1
+		NewsBands.Outlook.RISES, NewsBands.Outlook.RISES_SHARPLY:
+			return 1
+	return 0
 
 
-## Every source's record with `player_id`, in slot order: one entry for each
-## of the match's sources, heard or not. Empty before any source is dealt.
-static func for_player(state: GameState, player_id: StringName) -> Array[Entry]:
-	var entries: Array[Entry] = []
+## The word for `points`: Hit-or-miss from -1 to +1, Credible at +2 and +3,
+## Rock Solid from +4, Questionable at -2 and -3, Gossip from -4.
+static func word_for(points: int) -> WhisperRules.Source:
+	if points >= 4:
+		return WhisperRules.Source.ROCK_SOLID
+	if points >= 2:
+		return WhisperRules.Source.CREDIBLE
+	if points > -2:
+		return WhisperRules.Source.HIT_OR_MISS
+	if points > -4:
+		return WhisperRules.Source.QUESTIONABLE
+	return WhisperRules.Source.GOSSIP
+
+
+## Each named source's points with `player_id`, by slot: 0 to start, up one
+## for each settled whisper of theirs that came true, down one for each that
+## did not, kept within `MOST_POINTS`. Empty before any source is dealt.
+static func points_for(state: GameState, player_id: StringName) -> Array[int]:
+	var points: Array[int] = []
 	if state == null:
-		return entries
+		return points
 	var sources: WhisperSources = NewsSelector.sources_at(state, state.year)
 	if sources == null:
-		return entries
-	for slot: int in sources.names.size():
-		var entry: Entry = Entry.new()
-		entry.slot = slot
-		entry.name = sources.names[slot]
-		entries.append(entry)
+		return points
+	points.resize(sources.names.size())
+	points.fill(0)
 	for round: WhisperRound in NewsSelector.whisper_history(state, player_id):
 		if not round.is_settled(state):
 			continue
 		for line: WhisperRound.Line in round.lines:
-			if line.is_about_squeeze() or line.source_slot < 0 or line.source_slot >= entries.size():
+			if line.is_about_squeeze() or line.source_slot < 0 or line.source_slot >= points.size():
 				continue
-			add(entries[line.source_slot], WhisperRules.distance(line.said, line.truth))
-	return entries
+			var step: int = 1 if came_true(line) else -1
+			points[line.source_slot] = clampi(points[line.source_slot] + step, -MOST_POINTS, MOST_POINTS)
+	return points
 
 
-## Counts one settled whisper `bands` off into `entry`. Whispers must come
-## oldest first, so `recent` ends newest first.
-static func add(entry: Entry, bands: int) -> void:
-	var score: int = score_for(bands)
-	entry.heard += 1
-	if bands == 0:
-		entry.exact += 1
-	elif bands == 1:
-		entry.near += 1
-	else:
-		entry.far += 1
-	entry.score += score
-	entry.recent.push_front(score)
-	if entry.recent.size() > RECENT:
-		entry.recent.resize(RECENT)
+## Each named source's reputation word with `player_id`, by slot.
+static func words_for(state: GameState, player_id: StringName) -> Array[WhisperRules.Source]:
+	var words: Array[WhisperRules.Source] = []
+	for points: int in points_for(state, player_id):
+		words.append(word_for(points))
+	return words

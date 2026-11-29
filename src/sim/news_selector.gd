@@ -778,7 +778,6 @@ static func select_whispers(
 	squeeze_whispers: bool = true,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
 	drift_percent: int = WhisperSources.DRIFT_PERCENT,
-	claim_honest_percent: int = WhisperSources.CLAIM_HONEST_PERCENT,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
@@ -795,7 +794,7 @@ static func select_whispers(
 			taken[special] = true
 	_select_ordinary(
 		state, year, draws, content, pick, round, taken, per_year, odds, source_weights,
-		sources, claim_honest_percent,
+		sources,
 	)
 	return round
 
@@ -827,7 +826,6 @@ static func select_personal_whispers(
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
 	drift_percent: int = WhisperSources.DRIFT_PERCENT,
-	claim_honest_percent: int = WhisperSources.CLAIM_HONEST_PERCENT,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
@@ -846,7 +844,7 @@ static func select_personal_whispers(
 				ordinary += 1
 	_select_ordinary(
 		state, year, draws, content, pick, round, taken, per_year, odds, source_weights,
-		sources_at(state, year, drift_percent), claim_honest_percent,
+		sources_at(state, year, drift_percent),
 	)
 	for line: WhisperRound.Line in round.lines:
 		line.heard_by = player_id
@@ -857,8 +855,7 @@ static func select_personal_whispers(
 ## Up to `per_year` ordinary whispers into `round`: subjects picked evenly from
 ## every industry and every company still trading, other than those in
 ## `taken`, without repeats. For each: its true outcome (`WhisperRules`), a
-## source, the outcome that source tells, the rating it claims, and a line
-## written for that outcome - one written for this very subject if there is
+## source, the outcome that source tells, and a line written for that outcome - one written for this very subject if there is
 ## any. With no line for it, that whisper is not heard, and the rest go on.
 ##
 ## **The source** (D250): a rating is rolled by `source_weights` exactly as
@@ -877,7 +874,6 @@ static func _select_ordinary(
 	odds: Dictionary[WhisperRules.Source, Vector2i],
 	source_weights: Array[int],
 	sources: WhisperSources,
-	claim_honest_percent: int,
 ) -> void:
 	var rng: RandomNumberGenerator = pick.rng
 	if sources == null:
@@ -906,7 +902,6 @@ static func _select_ordinary(
 		var slot: int = sources.slot_dealt(WhisperRules.roll_source(rng, source_weights))
 		var source: WhisperRules.Source = sources.current[slot]
 		var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng, odds)
-		var claimed: WhisperRules.Source = WhisperSources.claim(source, rng, claim_honest_percent)
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
@@ -925,7 +920,6 @@ static func _select_ordinary(
 		heard.source = source
 		heard.source_slot = slot
 		heard.source_name = sources.names[slot]
-		heard.claimed = claimed
 		heard.said = said
 		heard.truth = truth
 		heard.change_percent = change
@@ -969,7 +963,6 @@ static func _select_squeeze_whisper(
 	heard.subject = subject
 	heard.about = kind
 	heard.source = SQUEEZE_WHISPER_SOURCE
-	heard.claimed = SQUEEZE_WHISPER_SOURCE
 	heard.text = _fill(chosen.text, _company_tokens(state, subject))
 	round.lines.append(heard)
 	round.drawn.append(chosen.id)

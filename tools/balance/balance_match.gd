@@ -50,15 +50,16 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ## players are part of the market, and an eleventh would change it.
 ## - WHISPER reads the latest whispers (§8.4) and nothing else: the shared
 ##   ones and its own personal one (§8.5, D245).
-##   Since D250 it cannot see a source's rating: it learns whom to trust from
-##   each named source's record with it (`_learned_trust`).
+##   Since D250 it cannot see a source's rating: it trusts each named source
+##   by the reputation word the source has earned with it (D251), as a
+##   player sees it (`_learned_trust`).
 ## - WHISPER2 plays exactly as WHISPER, as a second player with its own
 ##   personal whispers, so two readers in one match can be measured (D248).
 ## - WHISPER_TOLD plays as WHISPER but is told each source's true rating now:
 ##   the ceiling, so the gap to WHISPER is what hiding the rating costs a
 ##   perfect reader (D250).
 ## - WHISPER_BLIND plays as WHISPER but trusts every named source alike, at
-##   `LEARN_PRIOR`: the floor, so the gap up to WHISPER is what a source's
+##   `BLIND_TRUST`: the floor, so the gap up to WHISPER is what a source's
 ##   record is worth (D250).
 const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"WHISPER_TOLD", &"WHISPER_BLIND"]
 
@@ -82,14 +83,9 @@ const WHISPER_VALUE: Dictionary[NewsBands.Outlook, float] = {
 ## whisper about the company itself.
 const WHISPER_INDUSTRY_SHARE: float = 0.5
 
-## How the learning WHISPER judges a named source (D250): its chance of telling
-## the truth, starting at `LEARN_PRIOR` (the five sources' average) as if seen
-## `LEARN_PRIOR_WEIGHT` times, then each settled whisper counting 1 if exact
-## and 0 otherwise, weighted `LEARN_DECAY` per year of age, so recent whispers
-## count more and a drift is noticed.
-const LEARN_PRIOR: float = 0.47
-const LEARN_PRIOR_WEIGHT: float = 2.0
-const LEARN_DECAY: float = 0.85
+## The trust WHISPER_BLIND gives every named source: the five sources'
+## average chance of the truth.
+const BLIND_TRUST: float = 0.47
 
 ## How many companies a picking strategy holds.
 const PICKS: int = 3
@@ -361,7 +357,7 @@ static func _targets(
 ## outcome and the source, never the truth.
 ##
 ## Since D250 the source's rating is hidden: WHISPER and WHISPER2 trust a
-## named source by its settled record with them (`_learned_trust`), and only
+## named source by the reputation word it has earned with them (D251), and only
 ## WHISPER_TOLD reads the true rating. A squeeze or crash whisper says
 ## Questionable openly, so all three trust it as Questionable.
 static func _whisper_targets(
@@ -378,7 +374,7 @@ static func _whisper_targets(
 		for line: WhisperRound.Line in round.lines:
 			var trust: float = float(WhisperRules.ODDS[line.source].x) / 100.0
 			if line.source_slot >= 0 and player_id != &"WHISPER_TOLD":
-				trust = learned.get(line.source_slot, LEARN_PRIOR)
+				trust = learned.get(line.source_slot, BLIND_TRUST)
 			match line.about:
 				NewsBands.Subject.COMPANY:
 					score[line.subject] = score.get(line.subject, 0.0) + WHISPER_VALUE[line.said] * trust
@@ -400,29 +396,27 @@ static func _whisper_targets(
 	return _lowest(scored)
 
 
-## What the learning WHISPER makes of each named source, by slot: its chance
-## of telling the truth, from every settled whisper `player_id` heard from it
-## (see `LEARN_PRIOR`). Reads only what a player sees once a year is played:
-## the told outcome and what came of it.
+## What WHISPER makes of each named source, by slot: the chance of the truth
+## of the rating word it has earned with `player_id` (`WhisperReputation`'s
+## rule, counted here from the rounds this tool hears, which with a lever set
+## are not the game's). Reads only what a player sees.
 static func _learned_trust(market: View, player_id: StringName) -> Dictionary[int, float]:
 	var state: GameState = market.state
-	var weight: Dictionary[int, float] = {}
-	var exact: Dictionary[int, float] = {}
+	var points: Dictionary[int, int] = {}
 	for year: int in range(NewsSelector.FIRST_WHISPER_YEAR, state.year):
 		var round: WhisperRound = _round_heard(market, year, player_id)
 		if round == null or not round.is_settled(state):
 			continue
-		var age_weight: float = pow(LEARN_DECAY, float(state.year - round.about_year()))
 		for line: WhisperRound.Line in round.lines:
 			if line.source_slot < 0:
 				continue
-			weight[line.source_slot] = weight.get(line.source_slot, 0.0) + age_weight
-			if line.said == line.truth:
-				exact[line.source_slot] = exact.get(line.source_slot, 0.0) + age_weight
+			var step: int = 1 if WhisperReputation.came_true(line) else -1
+			var most: int = WhisperReputation.MOST_POINTS
+			points[line.source_slot] = clampi(points.get(line.source_slot, 0) + step, -most, most)
 	var trust: Dictionary[int, float] = {}
-	for slot: int in weight:
-		var seen: float = LEARN_PRIOR_WEIGHT + weight[slot]
-		trust[slot] = (LEARN_PRIOR * LEARN_PRIOR_WEIGHT + exact.get(slot, 0.0)) / seen
+	for slot: int in WhisperSources.COUNT:
+		var word: WhisperRules.Source = WhisperReputation.word_for(points.get(slot, 0))
+		trust[slot] = float(WhisperRules.ODDS[word].x) / 100.0
 	return trust
 
 
@@ -470,7 +464,6 @@ static func _shared_round(market: View, year: int) -> WhisperRound:
 		state, year, draws, market.whisper_counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.squeeze_whispers,
 		market.levers.whisper_source_weights(), market.levers.source_drift_percent(),
-		market.levers.claim_honest_percent(),
 	)
 	market.whisper_rounds[year] = round
 	for id: StringName in round.drawn:
@@ -503,7 +496,7 @@ static func _personal_round(market: View, year: int, player_id: StringName) -> W
 		market.state, year, NewsSelector.draws_about(market.state, year + 1), player_id,
 		market.whisper_rounds[year], counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.whisper_source_weights(),
-		market.levers.source_drift_percent(), market.levers.claim_honest_percent(),
+		market.levers.source_drift_percent(),
 	)
 	market.personal_rounds[key] = personal
 	return personal

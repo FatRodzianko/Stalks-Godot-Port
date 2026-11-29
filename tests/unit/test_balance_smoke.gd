@@ -232,7 +232,6 @@ func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
 	levers.personal_whisper_count = NewsSelector.PERSONAL_WHISPERS_PER_YEAR
 	levers.whisper_odds = [85, 60, 40, 30, 20]
 	levers.source_drift = WhisperSources.DRIFT_PERCENT
-	levers.claim_honesty = WhisperSources.CLAIM_HONEST_PERCENT
 	assert_eq(levers.whisper_odds_table(), WhisperRules.ODDS)
 	var players: Array[StringName] = [&"WHISPER", &"WHISPER2", &"WHISPER_TOLD", &"WHISPER_BLIND", &"BOND"]
 	for match_seed: int in [2, 11]:
@@ -244,8 +243,8 @@ func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
 
 
 func test_the_learning_reader_plays_apart_from_the_told_and_the_blind() -> void:
-	# D250: WHISPER learns each source from its record, WHISPER_TOLD reads the
-	# true rating, WHISPER_BLIND trusts every source alike. All three play; the
+	# D250, D251: WHISPER trusts each source by its earned reputation word,
+	# WHISPER_TOLD reads the true rating, WHISPER_BLIND trusts every source alike. All three play; the
 	# learner is not the told reader, whose rating it cannot see.
 	var players: Array[StringName] = [&"WHISPER", &"WHISPER_TOLD", &"WHISPER_BLIND", &"BOND"]
 	var differ: int = 0

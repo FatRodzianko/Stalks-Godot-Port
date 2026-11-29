@@ -1435,29 +1435,9 @@ func test_a_source_drifts_one_rating_at_most() -> void:
 	assert_almost_eq(percent, float(WhisperSources.DRIFT_PERCENT), 3.0, "drift as often as DRIFT_PERCENT")
 
 
-## D250: a source claims its true rating as often as CLAIM_HONEST_PERCENT,
-## otherwise a better one, never worse.
-func test_a_source_claims_its_rating_or_better() -> void:
-	var rng: RandomNumberGenerator = StalksFixture.rng(5)
-	for truth: WhisperRules.Source in WhisperRules.ALL_SOURCES:
-		var honest: int = 0
-		var draws: int = 10000
-		for _index: int in draws:
-			var claimed: WhisperRules.Source = WhisperSources.claim(truth, rng)
-			assert_true(WhisperRules.ALL_SOURCES.find(claimed) <= WhisperRules.ALL_SOURCES.find(truth), "never worse")
-			if claimed == truth:
-				honest += 1
-		if truth == WhisperRules.Source.ROCK_SOLID:
-			assert_eq(honest, draws, "Rock Solid always claims Rock Solid")
-		else:
-			assert_almost_eq(honest * 100.0 / draws, float(WhisperSources.CLAIM_HONEST_PERCENT), 2.0)
-	assert_eq(WhisperSources.claim(WhisperRules.Source.GOSSIP, rng, 100), WhisperRules.Source.GOSSIP)
-	assert_ne(WhisperSources.claim(WhisperRules.Source.GOSSIP, rng, 0), WhisperRules.Source.GOSSIP)
-
-
 ## D250: every ordinary whisper comes from one of the match's named sources;
 ## how far it is from the truth is its source's rating now; a squeeze or crash
-## whisper has no name and claims Questionable.
+## whisper has no name.
 func test_whispers_come_from_the_named_sources() -> void:
 	var played: WireMatch = _played()
 	var state: GameState = played.state
@@ -1470,13 +1450,10 @@ func test_whispers_come_from_the_named_sources() -> void:
 				if line.is_about_squeeze():
 					assert_eq(line.source_slot, -1)
 					assert_eq(line.source_name, "")
-					assert_eq(line.claimed, NewsSelector.SQUEEZE_WHISPER_SOURCE)
 					continue
 				assert_between(line.source_slot, 0, WhisperSources.COUNT - 1)
 				assert_eq(line.source_name, table.names[line.source_slot])
 				assert_eq(line.source, table.current[line.source_slot], "bent by the rating it has now")
-				var claimed_at: int = WhisperRules.ALL_SOURCES.find(line.claimed)
-				assert_true(claimed_at <= WhisperRules.ALL_SOURCES.find(line.source))
 				var rating: WhisperRules.Source = table.dealt[line.source_slot]
 				dealt[rating] = dealt.get(rating, 0) + 1
 				if line.source != rating:
@@ -1486,50 +1463,61 @@ func test_whispers_come_from_the_named_sources() -> void:
 	assert_eq(NewsSelector.sources_at(state, 1).names, NewsSelector.sources_at(state, state.year).names)
 
 
-## D250: a player's SOURCES list counts the settled whispers that player heard,
-## and nothing another player heard alone.
+## D251: a whisper came true when it got the direction right.
+func test_a_whisper_came_true_when_the_direction_was_right() -> void:
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	var falls: Array[NewsBands.Outlook] = [NewsBands.Outlook.FALLS_SHARPLY, NewsBands.Outlook.FALLS]
+	var rises: Array[NewsBands.Outlook] = [NewsBands.Outlook.RISES, NewsBands.Outlook.RISES_SHARPLY]
+	for said: NewsBands.Outlook in WhisperRules.OUTCOMES:
+		for truth: NewsBands.Outlook in WhisperRules.OUTCOMES:
+			line.said = said
+			line.truth = truth
+			var same: bool = (said in falls and truth in falls) or (said in rises and truth in rises)
+			same = same or (said == NewsBands.Outlook.HOLDS and truth == NewsBands.Outlook.HOLDS)
+			assert_eq(WhisperReputation.came_true(line), same, "%d said, %d came" % [said, truth])
+
+
+## D251: the reputation word, two steps a word, Hit-or-miss to start.
+func test_a_sources_reputation_word() -> void:
+	var expected: Dictionary[int, WhisperRules.Source] = {
+		-5: WhisperRules.Source.GOSSIP, -4: WhisperRules.Source.GOSSIP,
+		-3: WhisperRules.Source.QUESTIONABLE, -2: WhisperRules.Source.QUESTIONABLE,
+		-1: WhisperRules.Source.HIT_OR_MISS, 0: WhisperRules.Source.HIT_OR_MISS,
+		1: WhisperRules.Source.HIT_OR_MISS, 2: WhisperRules.Source.CREDIBLE,
+		3: WhisperRules.Source.CREDIBLE, 4: WhisperRules.Source.ROCK_SOLID,
+		5: WhisperRules.Source.ROCK_SOLID,
+	}
+	for points: int in expected:
+		assert_eq(WhisperReputation.word_for(points), expected[points], "%d points" % points)
+
+
+## D251: a player's reputations count the settled whispers that player heard,
+## up one when true and down one when not, within MOST_POINTS; nothing another
+## player heard alone.
 func test_a_players_reputation_counts_only_what_they_heard() -> void:
 	var played: WireMatch = _played(SEED, 12)
 	var state: GameState = played.state
+	var records: Array[String] = []
 	for player: PlayerState in state.players:
-		var entries: Array[WhisperReputation.Entry] = WhisperReputation.for_player(state, player.id)
-		assert_eq(entries.size(), WhisperSources.COUNT)
-		var expected: Array[WhisperReputation.Entry] = []
-		for slot: int in WhisperSources.COUNT:
-			expected.append(WhisperReputation.Entry.new())
+		var points: Array[int] = WhisperReputation.points_for(state, player.id)
+		assert_eq(points.size(), WhisperSources.COUNT)
+		var expected: Array[int] = [0, 0, 0, 0, 0]
+		var counted: int = 0
 		for round: WhisperRound in NewsSelector.whisper_history(state, player.id):
 			if not round.is_settled(state):
 				continue
 			for line: WhisperRound.Line in round.lines:
-				if line.source_slot >= 0:
-					assert_true(line.heard_by.is_empty() or line.heard_by == player.id)
-					WhisperReputation.add(expected[line.source_slot], WhisperRules.distance(line.said, line.truth))
-		var heard: int = 0
+				if line.source_slot < 0:
+					continue
+				assert_true(line.heard_by.is_empty() or line.heard_by == player.id)
+				var step: int = 1 if WhisperReputation.came_true(line) else -1
+				var most: int = WhisperReputation.MOST_POINTS
+				expected[line.source_slot] = clampi(expected[line.source_slot] + step, -most, most)
+				counted += 1
+		assert_eq(points, expected)
+		assert_eq(counted, 2 * (state.year - 1), "every settled round: the shared whisper and their own")
+		var words: Array[WhisperRules.Source] = WhisperReputation.words_for(state, player.id)
 		for slot: int in WhisperSources.COUNT:
-			assert_eq(entries[slot].heard, expected[slot].heard)
-			assert_eq(entries[slot].score, expected[slot].score)
-			assert_eq(entries[slot].recent, expected[slot].recent)
-			assert_eq(entries[slot].exact + entries[slot].near + entries[slot].far, entries[slot].heard)
-			heard += entries[slot].heard
-		# Every settled round: the shared whisper and the player's own.
-		assert_eq(heard, 2 * (state.year - 1))
-	var first: Array[WhisperReputation.Entry] = WhisperReputation.for_player(state, state.players[0].id)
-	var second: Array[WhisperReputation.Entry] = WhisperReputation.for_player(state, state.players[1].id)
-	var same: bool = true
-	for slot: int in WhisperSources.COUNT:
-		same = same and first[slot].score == second[slot].score and first[slot].heard == second[slot].heard
-	assert_false(same, "two players' personal whispers give two records")
-
-
-## D250: the score table, and the last three kept newest first.
-func test_a_sources_score() -> void:
-	assert_eq(WhisperReputation.SCORES, [2, 1, -1, -2, -4] as Array[int])
-	var entry: WhisperReputation.Entry = WhisperReputation.Entry.new()
-	for bands: int in [0, 4, 1, 2]:
-		WhisperReputation.add(entry, bands)
-	assert_eq(entry.heard, 4)
-	assert_eq(entry.exact, 1)
-	assert_eq(entry.near, 1)
-	assert_eq(entry.far, 2)
-	assert_eq(entry.score, 2 - 4 + 1 - 1)
-	assert_eq(entry.recent, [-1, 1, -4] as Array[int])
+			assert_eq(words[slot], WhisperReputation.word_for(points[slot]))
+		records.append(str(points))
+	assert_ne(records[0], records[1], "two players' personal whispers give two records")

@@ -9301,7 +9301,7 @@ oracle); a whisper about earnings alone (89% against 93% for the same work);
 keeping expectations and showing them.
 
 ### D250 - Named sources, their claims, reputation and drift
-**2026-11-28 · Accepted** (phase W2, stalkleheads-design.md §8.7, the owner's idea) · **replaces** §8.5's W2 and W3 · **amends** D205, D238
+**2026-11-28 · Accepted** (phase W2, stalkleheads-design.md §8.7, the owner's idea) · **replaces** §8.5's W2 and W3 · **amends** D205, D238 · **simplified by D251**: no claim, no SOURCES table; reputation is one earned word
 
 - **Five named sources a match, one of each rating**, dealt from year 1's draws by
   their own generator (`WhisperSources.deal`): the ratings in a new order every
@@ -9365,3 +9365,43 @@ plans to retune. Nothing was retuned.
 how often a source is heard by its current rating (gives drift away); more sources
 for longer matches; a verdict word beside a score; expecting hidden ratings alone
 to cut the whisper reader's edge.
+
+### D251 - Reputation is one earned word; no claims, no SOURCES table
+**2026-11-28 · Accepted** (the owner, after seeing D250 on screen) · **simplifies** D250
+
+The owner found D250's SOURCES table "gibberish" and the whole "wildly too
+complicated": it should be a simple reputation - a source makes a claim, you judge
+it, and its reputation goes up when it comes true and down when it does not. A
+first redraft ("SOURCE NAME 3 (4 of 6 true)") was "very ugly, and extremely busy":
+it should just say what the reputation is.
+
+- **A whisper shows its source's name and, under it, one word**: the reputation
+  that source has earned with this player, in the five rating words players
+  already know (Rock Solid, Credible, Hit-or-miss, Questionable, Gossip). A
+  tooltip on it says what it is.
+- **Earned, not true** (`WhisperReputation`): every source starts at 0 points,
+  Hit-or-miss, with every player; up one for a settled whisper that came true,
+  down one for one that did not, kept within ±5 (`MOST_POINTS`). Two points a
+  word: Hit-or-miss -1 to +1, Credible +2 and +3, Rock Solid +4 and up,
+  Questionable -2 and -3, Gossip -4 and down. So one lucky call never makes
+  a source Rock Solid, and a long run is lost in a few misses.
+- **Came true means the direction was right** (`came_true`): said rise and it
+  rose (either strength), said fall and it fell, said hold steady and it held.
+- **Each player's own**, from the shared whispers and their own personal ones,
+  as in D250.
+- **The history** adds "Came true." or "Wrong." after each settled outcome:
+  "Outcome: rose sharply (+24%). Came true."
+- **Removed from D250:** the SOURCES table and its scores (+2/+1/-1/-2/-4),
+  counts and last three; the source's claimed rating ("says: Credible") and its
+  two draws; `--claim-honesty`.
+- **Kept from D250:** five named sources dealt one of each rating, hidden; how
+  often each is heard fixed by its dealt rating; drift at 10% a year, one step,
+  never by the record; squeeze and crash whispers unchanged. The true rating and
+  the earned word can differ: that gap is what a player judges.
+- The balance tool's WHISPER now trusts a source by the word it has earned with
+  it, as a player sees it. Whispers move no price: **the golden hash did not
+  move.**
+
+**Rules out:** a table of figures for reputation; "X of Y true" beside a name;
+scoring by how many bands off; a source rating its own whisper; new words for
+the earned reputation unless the owner writes them.

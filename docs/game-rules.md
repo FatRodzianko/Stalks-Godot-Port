@@ -425,14 +425,15 @@ decisions.md D199-D215):
     move one rating, up or down evenly; Rock Solid can only move down, Gossip only
     up. Its record plays no part. How far a whisper is bent is its source's rating
     when it is heard.
-  - **The claim:** each whisper shows its source's name and a rating the source
-    claims for it: its true rating 60% of the time, otherwise a better one picked
-    evenly, never worse. Rock Solid always claims Rock Solid.
-  - **Reputation:** VIEW HISTORY opens with a SOURCES list, one row a source,
-    counting the settled whispers this player heard from it - the shared ones and
-    their own personal ones, never another player's. Score per whisper by bands
-    off: 0 is +2, 1 is +1, 2 is -1, 3 is -2, 4 (the opposite) is -4; a plain sum,
-    with the last three beside it, newest first.
+  - **Reputation** (D251): each whisper shows its source's name and, under it,
+    the reputation that source has earned with this player, in the five rating
+    words. Every source starts at Hit-or-miss (0 points); up one point for a
+    settled whisper that **came true** - the right direction: rise, hold or fall,
+    either strength - down one for one that did not, within ±5. Words by points:
+    Gossip -4 or less, Questionable -3 and -2, Hit-or-miss -1 to +1, Credible +2
+    and +3, Rock Solid +4 or more. Counted from the shared whispers and the
+    player's own personal ones, never another player's. The history says "Came
+    true." or "Wrong." after each settled outcome.
   - Squeeze and crash whispers have no name and say Questionable, as before.
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
