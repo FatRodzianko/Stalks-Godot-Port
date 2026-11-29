@@ -3672,7 +3672,10 @@ bottom dots.
 **Report:** any step that did not match, and whether the side dots are easy to
 hit with the mouse.
 
-### AJ - StalkleHeads shared and personal whispers (design §8.5, decisions.md D245-D247) — **open**
+### AJ - StalkleHeads shared and personal whispers (design §8.5, decisions.md D245-D247) — **passed 2026-11-28**, on the first run
+
+**Run on 2026-11-28.** Every step passed. Also checked beyond the steps: the host
+quit the match, rejoined it, and heard its old whispers again.
 
 Run on locally exported builds containing W1. To check a checkout before exporting:
 the file `src/sim/news_selector.gd` contains `personal_whispers_for`.
