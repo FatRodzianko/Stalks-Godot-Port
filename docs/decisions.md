@@ -9890,3 +9890,114 @@ a fixed width per year in pixels, which would not fit a long match.
 
 **How to revert.** This decision is a single commit. `git revert` of that commit
 restores the charts and these docs as they were.
+
+### D265 - Trading on margin in StalkleHeads: which option, and does it replace the loans?
+**2026-11-29 · Open, for the owner** · full study in margin-trading-study.md
+
+**The question.** The loans were meant to stand in for trading on margin. Should
+StalkleHeads do it properly, and how? Study §5 sets out three options: (a) keep the
+loans but cap them at half of what a player's stalks are worth; (b) a margin account:
+one balance with no term or minimum, interest only, a margin call when equity falls
+below a share of holdings at a year end, and a forced sale if the call is not cleared
+in the next trading window; (c) automatic deleveraging: BUY borrows within one limit
+and the bank sells the excess at every year end, with no call state.
+
+**Recommended: (b), replacing the loans in StalkleHeads only.** It is the only
+option where the risk comes from prices, which the player can read, rather than from
+a payment calendar. The lobby's loans switch would turn the margin account on or off
+in this mode; `LoanState`, `LoanRules` and the base game's loans stay unchanged, behind
+a `GameSettings.margin_enabled` toggle that `MatchSetup` sets, as D159 does. The
+golden hash must not move.
+
+**Would rule out.** Two ways to borrow in one match. `multiple_loans_enabled` (D159)
+would no longer be set for StalkleHeads.
+
+**Also found.** The loan dialog never offers a second loan after the first is settled,
+even in StalkleHeads where D159 allows one (`LoanPanel.refresh` hides BORROW once any
+loan exists). Not fixed by the study; (b) would make it moot.
+
+### D266 - Margin: the borrowing limit, maintenance, the level a call clears at, the rate
+**2026-11-29 · Open, for the owner** · margin-trading-study.md §6, §8
+
+**Recommended:** margin owed at most **50% of equity** (1.5x leverage); a call when
+equity is below **30%** of holdings value at a year end; a call cleared at **40%**;
+interest **8%** a year on margin owed, added at year end, truncated.
+
+**Why.** A leverage probe on the balance tool (study §6, tool-only overrides as D150
+requires, 1,000 seeds a row) found that leverage pays the leading reader in a
+winner-takes-all ranking even when it loses money on average. With TREND alone
+borrowing: 1.25x at 6% (about today's loans) wins 32.1% of ten-year matches, 1.5x at
+6% 33.7%, 2x at 6% 34.3%; **1.5x at 8% wins 29.1%**, level with the 29.0% of no
+borrowing; at 10% it wins 25.2%, so a rational leader would not borrow at all. A
+borrowing RANDOM gains at 6% (9.7% to 11.3% at 1.5x) and loses at 10%. The rate is
+the cap that works; the limit and maintenance mainly decide how hard a crash bites.
+40% rather than 30% to clear a call, because clearing only to 30% put the
+prototype's player straight back into a call the next year from interest alone.
+
+**The alternative the owner may prefer.** 6% at 1.25x, the closest to today's loans,
+accepting about three points on P4 (which today's loans already cost, unmeasured).
+
+**Must hold whatever is chosen:** the rate stays above BERRY BONDS' 3% yield, or
+borrowing to hold the bond is free money.
+
+### D267 - Margin calls: when enforced, what is sold, what being wiped out means
+**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b)
+
+**Recommended.** The maintenance check runs at step 11 of the StalkleHeads year, where
+loans run now, after interest. A player below 30% is in a margin call. During the next
+trading window they may sell and repay but not buy, and the amount to clear the call
+never changes, since prices do not move until the year ends. If they ready without
+clearing it, then before anything else in the next year advance (a new step 0) stalks
+are sold at the prices they saw, **largest holding by value first**, whole shares
+rounded up, until equity is 40%; the money repays margin owed. READY asks first, as
+the loan payment prompt does (D53), and never blocks. A player at 0 equity or below at
+step 11 is **wiped out**: everything sold at once, the rest written off, bankrupt,
+as a third missed loan payment makes a player now.
+
+**Why.** It is the fair version of the rule that the game never penalizes a player for
+something it hid from them (game-rules.md §9.5): the call is visible a whole window
+before anything is sold, and the sale is at prices the player saw. A call is a readout
+of cash, holdings, prices and margin owed, never stored, so a promoted host and a
+rejoining client see the same call. An away player is sold only as much as needed,
+which is kinder than the loans, where every year away is a missed payment.
+
+**Alternatives.** Option (c)'s immediate sale at step 11 with no window; a debt that
+survives a wipe-out as negative net worth.
+
+### D268 - Margin: does BUY borrow automatically?
+**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b), §10
+
+**Recommended: yes.** A BUY that costs more than cash borrows the difference if it is
+within buying power (cash plus what could still be borrowed), checked on the host by
+`MarginRules` and by the same function in the client's pre-check. The dialog keeps a
+BORROW box for explicit borrowing. `TradeRules` itself is unchanged: the margin
+branch is in `MatchAuthority`, behind the toggle.
+
+**Why.** Otherwise BUYING POWER on the side panel would show money BUY refuses to
+spend. Real margin accounts borrow on purchase.
+
+**Alternative.** Borrowing only in the dialog, as the loans do now: smaller, but the
+player has to borrow and then buy, and buying power is only informational.
+
+### D269 - Short selling stays closed to players
+**2026-11-29 · Open, for the owner** · margin-trading-study.md §7
+
+**Recommended: players still cannot short** (design §14 q10, D164), even with a margin
+account. With prices checked only at year end, a short in a squeezed company (D213,
+D220) could be wiped out in one step with no chance to act, and a short's loss has no
+limit. Option (b) is the foundation if shorting is ever wanted: a short would be a
+negative holding in the same account with its own maintenance. That would be its own
+study and its own balance probe.
+
+### D270 - Margin: are calls public, and do forced sales move prices?
+**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b), §12 E
+
+**Recommended.** A player's margin account, calls and forced sales are shown to that
+player only: in their side panel, their dialog and the YOUR MARGIN ACCOUNT section of
+their year in review. A forced sale is a trade like any other, so it enters that year's
+order flow (D171) and pushes the price down a little, within the 5% clamp.
+
+**Why.** Holdings are not shown to other players today. If holdings become public (a
+future wish), announcing calls is the natural next step and adds pressure, but not a
+cap on leverage. Recording forced sales as flow is what a real liquidation does and
+needs no new rule.

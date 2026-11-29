@@ -368,6 +368,53 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
+### Margin terms (proposed, not built)
+
+These come from [margin-trading-study.md](margin-trading-study.md), a study for
+StalkleHeads that is waiting for the owner's answers (decisions.md D265-D270).
+**Nothing here exists in the game yet.**
+
+**Trading on margin** — buying stalks partly with borrowed money, where the loan is
+secured by what you hold rather than repaid on a schedule. The loans were meant to
+stand in for it (study §1).
+
+**Margin account** — in the study's option (b), the one line of credit a StalkleHeads
+player would have instead of a loan: no term, no minimum payment, interest only, and
+a forced sale if prices fall too far.
+
+**Margin owed** — what a player has borrowed on margin, plus unpaid interest. One
+whole number. Real brokers call it the **debit balance**.
+
+**Equity** — cash plus the value of holdings minus margin owed. The same figure as net
+worth; the margin rules talk about it as a share of holdings.
+
+**Leverage** — holdings value divided by equity. 1 means no borrowing; the study
+recommends at most 1.5; real United States rules allow 2.
+
+**Buying power** — cash plus whatever could still be borrowed. What BUY could spend.
+
+**Initial margin** — the share of a purchase a player must pay from their own equity.
+In the study it is written as a borrowing limit: margin owed at most 50% of equity,
+which is the same as 1.5x leverage.
+
+**Maintenance margin** — the lowest equity may fall to, as a share of holdings value,
+before a margin call: 30% in the study.
+
+**Margin call** — the state of a player whose equity has fallen below maintenance at a
+year end. They have the next trading window to sell and repay until equity is back to
+40%; otherwise stalks are sold for them. Not stored: it is worked out from cash,
+holdings, prices and margin owed.
+
+**Forced sale (forced liquidation)** — the sale made for a player whose margin call was
+not cleared: largest holding first, at the prices the player saw, before the next
+year's prices are set.
+
+**Wiped out** — margin owed at or above everything the player has at a year end.
+Everything is sold, the rest is written off, and the player is bankrupt, as a third
+missed loan payment makes them now.
+
+**Collateral** — what secures a loan. On margin, the holdings and cash in the account.
+
 ---
 
 ## Code terms
