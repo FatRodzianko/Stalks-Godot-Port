@@ -147,13 +147,13 @@ text = "It stinks like death {company}. They can't afford to remove the bodies"
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_as_expected_1"
 outcomes = 4
-text = "{company} should just barely meet expectations"
+text = "{company} will be as flat as my son's head"
 
 [sub_resource type="Resource" id="Resource_wh_com_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_better_1"
 outcomes = 8
-text = "{company} is one to keep an eye on. Better than expected"
+text = "{company} is one to keep an eye on if you're looking to make money"
 
 [sub_resource type="Resource" id="Resource_wh_com_much_better"]
 script = ExtResource("6_1ixhk")
