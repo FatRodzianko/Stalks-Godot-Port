@@ -3757,7 +3757,7 @@ hosts.
 **Report:** any step that did not match, and whether it was easy to tell from the
 whispers alone who might know what.
 
-### AK - StalkleHeads whispers about how next year moves (design §8.6, decisions.md D249) — **open**
+### AK - StalkleHeads whispers about how next year moves (design §8.6, decisions.md D249) — **passed 2026-11-28**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D249. To check a
 checkout before exporting: the file `src/sim/whisper_rules.gd` contains
