@@ -2313,6 +2313,8 @@ hidden.**
   change and must be measured. A choice for the owner, below.
 
 **4. Reputation that changes — recommended, as a later phase, after play.**
+*Superseded by §8.7 (2026-11-28): reliability drifts at random, not by its record,
+and named sources, claims and reputation are one phase.*
 
 - The owner's idea: a source's record changes its reputation, and its reputation
   changes how often it is right. The risk is a loop: a lucky source becomes more
@@ -2351,8 +2353,8 @@ proposed:
 | Phase | What | Changes |
 |---|---|---|
 | **W1** ✅ done 2026-11-28 | Shared and personal whispers, the five ratings shown as now. `NewsSelector` (one shared slot, a personal round per player id), the three views, tests (determinism per player; a rejoiner and a promoted host hear the same; no screen shows another player's; a lone player hears two), the balance-tool lever and runs, decisions, docs, a manual test section | StalkleHeads whispers only. No price moves; golden hash unchanged |
-| **W2** | Named sources: the dealt table, placeholder names, the rating hidden, the SOURCES list, the learning WHISPER, measurement, decisions, docs, a manual test section | Whispers' display only |
-| **W3** | Reputation, if play of W2 asks for it | Whispers only; designed and measured first |
+| **W2** (replaced by §8.7) | Named sources: the dealt table, placeholder names, the rating hidden, the SOURCES list, the learning WHISPER, measurement, decisions, docs, a manual test section | Whispers' display only |
+| **W3** (folded into §8.7's W2) | Reputation, if play of W2 asks for it | Whispers only; designed and measured first |
 
 The squeeze and crash whispers are untouched in every phase. The base game has no
 whispers and is untouched.
@@ -2493,6 +2495,149 @@ not against expectations), the band edges above, and the history with its figure
 built, the history reads "Outcome: rose sharply (+24%)": the band, then the figure.
 The owner expects the source weights (D238) to need retuning for balance, as a later
 step.
+
+### 8.7 Named sources and their reputation — **proposed 2026-11-28, awaiting the owner**
+
+**What the owner asked for (2026-11-28).** Each whisper comes from a named source who
+rates their own whisper. Next year shows how it came out: exactly right raises the
+source's reputation, the polar opposite hurts it badly. As the match goes on, a
+player learns whom to trust. Reputation is each player's own: what SourceA told only
+PlayerA does not change SourceA's standing with PlayerB. And a source's reliability
+should not be fixed for good, to keep it a little unpredictable - **but not driven
+by its own record** (option 1 of three offered, chosen by the owner).
+
+This replaces §8.5's W2 (named sources) and W3 (reputation that changes with the
+record). It keeps W2's dealt table, hidden rating and SOURCES list, adds the
+source's own claim and a score, and swaps W3's record-driven change for random
+drift.
+
+**Why not driven by the record.** If being right made a source more reliable, a
+lucky source would get luckier: over a long match every source would drift to an
+oracle or to noise, and reading whispers would be worth more the longer the match,
+which is where the whisper reader is already strongest (D235, D249). Random drift
+has no such loop.
+
+**Why it should help balance.** Today a whisper shows its true rating, so a careful
+reader knows from the first whisper how far to trust it, and WHISPER wins 45.0%
+(D249). With the rating hidden, a player has to earn that knowledge, and drift
+means it never becomes complete. How much it costs a perfect reader is measured
+before it is built (Balance, below).
+
+#### The sources
+
+- **Five sources, dealt at match start, one of each rating** (Rock Solid, Credible,
+  Hit-or-miss, Questionable, Gossip), as §8.5 recommended. Each gets a name from a
+  pool the owner writes; until then clearly marked placeholders (`SOURCE NAME 1`,
+  `SOURCE NAME 2`, ...), never invented names.
+- **Dealt again every match**, so no name is always right from one match to the next.
+- **How often each is heard** is fixed for the match by the rating it was dealt,
+  with D238's weights (15/15/25/25/20): a source who starts Rock Solid is heard
+  rarely all match, whatever it drifts to. Weighting by its current rating would let
+  a player read a drift from how often a name turns up. (A name heard often was
+  probably dealt a poor rating; that is a mild clue, and drift weakens it.)
+- **The same table for every player**: a shared whisper's source is the same name
+  for all, and personal whispers come from the same five.
+- **Worked out on every peer**, like everything about whispers: the deal from year
+  1's kept draws, each year's drift from that year's, by their own generator, never
+  the match's. Nothing new on the wire; a rejoining player and a promoted host see
+  the same table.
+
+#### Drift
+
+- **At the end of each year, each source has a small hidden chance to move one
+  rating, up or down at even odds.** At Rock Solid it can only move down, at Gossip
+  only up. The chance is the lever to measure; a starting guess is 10% a year,
+  which keeps a rating about ten years on average.
+- **Never shown.** A player notices it in the source's recent record.
+- **The same for every length of match.** A source is heard about twice in five
+  years, so how much a player can learn before a rating moves depends on the drift
+  rate, not on how long the match is. That makes "more sources in longer matches"
+  unnecessary: drift is the one lever for both. A ten-year match will mostly see no
+  drift at all, and that is fine: there, learning the table at all is the work.
+
+#### The source's own rating
+
+- **Each whisper shows the source's name and the rating they claim for it**, for
+  example "SOURCE NAME 3 (says: Rock Solid)". The wording is a placeholder.
+- **Recommended: a source usually claims its true rating, and otherwise claims
+  better, never worse.** Starting guess: true 60% of the time, otherwise a rating
+  above it at random. So Rock Solid always claims Rock Solid, and Gossip claims it
+  too, now and then. A claim is cheap: it means little until a player has seen a
+  record.
+- **Squeeze and crash whispers are unchanged** (requirement 3 of §8.5): they keep
+  showing "Questionable" and no name, since naming them would tell every player
+  which name is Questionable.
+
+#### Reputation
+
+- **Each player's own, from what they heard**: the shared whispers and their own
+  personal ones, once settled. Worked out on screen from that player's history;
+  never another player's.
+- **Scored by how far the whisper was from what happened:**
+
+  | Bands off | For example | Score |
+  |---|---|---|
+  | 0 | said rises, rose | +2 |
+  | 1 | said rises, held | +1 |
+  | 2 | said rises, fell | -1 |
+  | 3 | said rises, fell sharply | -2 |
+  | 4 | said rises sharply, fell sharply | -4 |
+
+- **A SOURCES list in VIEW HISTORY**, one row a source: whispers heard and settled;
+  how many exact, one off, two or more off; the score (the sum); and the **last
+  three** scores, newest first, so a drift shows. No word or verdict is put on a
+  score: that would be the game deciding for the player, and the words would be
+  the owner's.
+- It is arithmetic a player could do by hand from the history; doing it keeps
+  tier 3 of §6.1 readable without a notebook. Players may still compare notes in
+  MESSAGES, which makes a personal whisper, and a source's record, something to
+  trade.
+
+#### Balance
+
+Measured with the balance tool before building, on 4,000 ten-year seeds and on
+longer matches (`--years`), with levers through trailing default arguments and no
+mutable statics (D150):
+
+- **WHISPER learns**: it scores each source by its own settled record, as the
+  SOURCES list does, and trusts a whisper by that score, giving recent whispers
+  more weight; it ignores claims. **WHISPER_TOLD** reads the true current rating:
+  the ceiling. The gap is what hiding the rating costs a perfect reader.
+- **Levers:** `--source-drift=P` (chance a year, percent), `--claim-honesty=P`,
+  and D238's `--whisper-sources` and `--whisper-odds`, which the owner expects to
+  retune with this.
+- **What "good" looks like:** reputation clearly worth having (WHISPER well above
+  a reader that trusts every whisper alike) yet never complete (WHISPER well below
+  WHISPER_TOLD), and the leader under P4's 30%.
+- Whispers move no price, and the base game has none: **the golden hash does not
+  move.**
+
+#### Build
+
+One phase, **W2** (replacing §8.5's W2 and W3): the dealt table and drift
+(`src/sim/`, from kept draws), the claim, placeholder names, the whisper row's name
+and claim, the SOURCES list, the learning WHISPER and WHISPER_TOLD with the levers,
+the measurement, tests (deal and drift equal on every peer and after a rejoin; one
+of each rating at deal; drift bounded and one step at most; claims never below the
+truth; a player's reputation counts only whispers that player heard; no screen
+shows another player's), decisions, docs and a manual test section.
+
+#### Later: whispers about a source (the owner's idea, 2026-11-28, not designed)
+
+A whisper whose subject is **another source** - say that a source may be
+compromised - hinting that its reliability has changed or is about to. It would
+give drift a visible side: a warning a player can act on, from a source who may
+themselves be unreliable. To look into after W2 has been played.
+
+#### Open questions for the owner
+
+1. **Claims:** true 60% of the time, otherwise better and never worse, as
+   recommended?
+2. **Five sources for every length of match**, with drift as the one lever, as
+   recommended?
+3. **How often a source is heard** fixed by the rating it was dealt (recommended),
+   or by its current rating?
+4. **The score table** above, and **the last three** shown beside the total?
 
 ---
 
@@ -3146,7 +3291,8 @@ the Company tab has room below NPC ACTIVITY.
 
 **Shared and personal whispers: asked for on 2026-11-27; W1 built 2026-11-28
 (§8.5). Named sources (W2) and reputation (W3) not scheduled. Whispers about
-what happens rather than about expectations: built 2026-11-28 as W1b (§8.6, D249).** In a
+what happens rather than about expectations: built 2026-11-28 as W1b (§8.6, D249). Named sources, their claims, reputation and
+drift: proposed in §8.7, 2026-11-28.** In a
 multiplayer match each player should hear two whispers a round: **one shared**, the
 same for every player, and **one personal**, unique to that player. Today every
 player hears the same round (§8.4, D205), worked out on every peer from the history,
