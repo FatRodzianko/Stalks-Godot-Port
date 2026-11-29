@@ -8,6 +8,9 @@ extends ScrollContainer
 ## shows at all, and the bright frame that sets it apart from the tab beneath
 ## (decisions.md D183, D184).
 ##
+## On the desk page a bright rule divides THE DESK, SHORT INTEREST and CHATTER,
+## and a dark one each trader's chatter from the next (`Dividers`, D254).
+##
 ## Asked for after the first play test: HELD on the board alone made a player
 ## hunt for what they owned. The base game lists your stalks beside the board,
 ## and this does the same **with the base game's own row** (`HoldingRow`, made
@@ -70,6 +73,7 @@ var _context: TradeContext
 @onready var _short_title: Label = %ShortTitle
 @onready var _short_none: Label = %ShortNone
 @onready var _short_list: VBoxContainer = %ShortList
+@onready var _chatter_rule: HSeparator = %ChatterRule
 @onready var _chatter_title: Label = %ChatterTitle
 @onready var _chatter_list: VBoxContainer = %ChatterList
 
@@ -225,8 +229,9 @@ func _refresh_short_interest(state: GameState) -> void:
 
 
 ## Each trader that said something about last year, in the order they acted:
-## its name, faint, then the line, wrapped to the panel. No chatter, no
-## heading: an empty slot shows nothing (design §8.2).
+## its name, faint, then the line, wrapped to the panel, and a dark rule
+## before the next trader's name. No chatter, no heading and no rule above it:
+## an empty slot shows nothing (design §8.2).
 func _refresh_chatter(state: GameState) -> void:
 	for child: Node in _chatter_list.get_children():
 		_chatter_list.remove_child(child)
@@ -238,6 +243,8 @@ func _refresh_chatter(state: GameState) -> void:
 			if not news.chatter.has(trader_id):
 				continue
 			var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
+			if _chatter_list.get_child_count() > 0:
+				_chatter_list.add_child(Dividers.minor())
 			var caption: Label = Label.new()
 			caption.text = trader.definition.display_name
 			caption.theme_type_variation = &"Faint"
@@ -250,20 +257,32 @@ func _refresh_chatter(state: GameState) -> void:
 			line.custom_minimum_size.x = CHATTER_WIDTH
 			_chatter_list.add_child(line)
 	var any: bool = _chatter_list.get_child_count() > 0
+	_chatter_rule.visible = any
 	_chatter_title.visible = any
 	_chatter_list.visible = any
 
 
 # ------------------------------------------------------------ for tests
 
-## The chatter as shown: name, line, name, line. Empty when hidden.
+## The chatter as shown: name, line, name, line, the rules between them left
+## out (`chatter_rule_count`). Empty when hidden.
 func chatter_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if not _chatter_list.visible:
 		return lines
 	for child: Node in _chatter_list.get_children():
-		lines.append((child as Label).text)
+		if child is Label:
+			lines.append((child as Label).text)
 	return lines
+
+
+## How many dark rules divide the chatter: one between each two traders.
+func chatter_rule_count() -> int:
+	var count: int = 0
+	for child: Node in _chatter_list.get_children():
+		if child is HSeparator and (child as HSeparator).theme_type_variation == Dividers.MINOR:
+			count += 1
+	return count
 
 
 func holding_row(stalk_id: StringName) -> HoldingRow:

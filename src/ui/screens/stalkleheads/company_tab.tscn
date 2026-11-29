@@ -15,6 +15,11 @@ script = ExtResource("1_tab")
 [node name="Title" type="HBoxContainer" parent="."]
 layout_mode = 2
 
+[node name="TitleRule" type="HSeparator" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
 [node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
@@ -85,6 +90,11 @@ theme_type_variation = &"EventFlavour"
 text = ""
 autowrap_mode = 3
 
+[node name="IdentityRule" type="HSeparator" parent="Scroll/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
 [node name="Middle" type="HBoxContainer" parent="Scroll/Body"]
 layout_mode = 2
 
@@ -117,6 +127,11 @@ layout_mode = 2
 theme_type_variation = &"Faint"
 text = ""
 
+[node name="EarningsRule" type="HSeparator" parent="Scroll/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
 [node name="NewsSection" type="VBoxContainer" parent="Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -130,6 +145,11 @@ text = "NEWS"
 [node name="CompanyNews" type="VBoxContainer" parent="Scroll/Body/NewsSection"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="NewsRule" type="HSeparator" parent="Scroll/Body/NewsSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
 
 [node name="Lower" type="HBoxContainer" parent="Scroll/Body"]
 layout_mode = 2

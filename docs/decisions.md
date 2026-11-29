@@ -9469,3 +9469,46 @@ time, against 67% before, and lifted the balance tool's WHISPER reader from abou
 **Rules out:** odds alone (s4, 32.8%) or weights alone (s1, 39.9%), each too weak;
 55/35/25/20/10 (s7, 30.3%), the same effect with Rock Solid barely above even;
 letting Rock Solid be two bands off.
+
+### D254 - Dividers on the StalkleHeads tabs; only the Industries news scrolls
+**2026-11-29 · Proposed** (the owner's play notes: blocks of text ran together)
+
+The owner found the four tabs hard to read: one block of text ran into the next,
+and on the desk it was hard to tell where one trader's chatter ended. Two lines now
+break them up, both from the shared theme, and on INDUSTRIES only the news scrolls.
+
+- **Two styles, defined once.** `SectionRule` (bright green, the overlay frame's
+  colour, 13 px tall with the line in the middle) divides the sections of a tab.
+  `MinorRule` (dark green, the faint line colour, 2 px) divides the items of one
+  list. Both are `HSeparator` theme type variations in
+  `assets/themes/stalks_theme.tres`. `SectionRule` already existed (D190); `MinorRule`
+  is new and has the same line as a plain `HSeparator`, but its own name, so a
+  later change to the base game's dividers (lobby, loan panel, results) does not
+  change these, and a reader can search for it. A rule in a `.tscn` names its
+  variation; one built in code comes from `src/ui/dividers.gd`
+  (`Dividers.major()`, `Dividers.minor()`), which the Market tab's whispers now
+  use too. No colour is set on any node.
+- **Where.** DESK page: bright over SHORT INTEREST and over CHATTER, dark between
+  two traders' chatter. MARKET: bright between THE MARKET's figures and INDEX, BY
+  YEAR (the right half's rules are D190's). INDUSTRIES: bright between the table
+  and the industry below it; dark over FROM THE HEADLINES and over INDUSTRY
+  REPORT. COMPANY: bright under the pinned title line, under the name line and
+  description, under the earnings, ledger and yield, and under NEWS; dark between
+  two traders in the NPC table. A section that is hidden takes its rule with it,
+  so an empty slot still shows nothing (design §8.2).
+- **Only the Industries news scrolls.** The tab was one `ScrollContainer`; now it
+  is a `VBoxContainer`, and the right-hand column from WITHIN THE INDUSTRY down is
+  a `ScrollContainer` of its own (`NewsScroll`). The table and the by-year chart
+  stay put. The bar follows D174 (shown only when the news overflows, its width
+  held). Picking another industry opens its news at the top.
+- **Fit.** The tab's whole height is now on screen at once, so it must fit:
+  `test_every_tab_fits_the_picture` still passes at 640 x 360. The rules add height
+  in whole pixels; the tabs that grow (DESK, COMPANY) were already scrolling.
+- **Base game unchanged.** No base screen uses either variation; the golden hash
+  does not move.
+
+**Rules out:** colour overrides per node; a rule above a hidden section; scrolling
+the whole Industries tab, which carried the chart away with the news.
+
+**How to revert.** This decision is a single commit. `git revert` of that commit
+restores the tabs, the theme and these docs as they were.

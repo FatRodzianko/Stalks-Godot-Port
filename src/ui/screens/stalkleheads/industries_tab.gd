@@ -1,5 +1,5 @@
 class_name IndustriesTab
-extends ScrollContainer
+extends VBoxContainer
 ## Tab 3 of a StalkleHeads match: Industries (docs/stalkleheads-design.md §7.4).
 ## Every industry's year, its three years, its standing, its average P/E and its
 ## share of the market's revenue; then, for the one selected, its moves by year
@@ -16,6 +16,13 @@ extends ScrollContainer
 ## HEADLINES, and its INDUSTRY REPORT - how its year went against what was
 ## expected and what is expected next (`NewsSelector`, design §8, D212). No
 ## line, no heading: an empty slot shows nothing (§8.2).
+##
+## **Only the news scrolls** (decisions.md D254). The industry table and the
+## by-year chart stay where they are; the right-hand column, from WITHIN THE
+## INDUSTRY down, is a `ScrollContainer` of its own (`NewsScroll`), whose bar
+## shows only when it overflows (D174). A bright rule divides the table from
+## the industry below it, and a dark one each of the three news sections from
+## the next (`Dividers`); a hidden section takes its rule with it.
 
 
 ## A line was clicked. The host holds the state, so it redraws.
@@ -70,6 +77,9 @@ var _context: TradeContext
 @onready var _members_title: Label = %MembersTitle
 @onready var _members_header: CellRow = %MembersHeader
 @onready var _members: VBoxContainer = %Members
+@onready var _news_scroll: ScrollContainer = %NewsScroll
+@onready var _report_rule: HSeparator = %ReportRule
+@onready var _outlook_rule: HSeparator = %OutlookRule
 @onready var _report_title: Label = %ReportTitle
 @onready var _report: Label = %Report
 @onready var _outlook_title: Label = %OutlookTitle
@@ -194,9 +204,11 @@ func _refresh_selected(state: GameState) -> void:
 		report = news.industry_reports.get(_selected, "")
 		outlook = news.industry_report(_selected)
 	_report.text = report
+	_report_rule.visible = not report.is_empty()
 	_report_title.visible = not report.is_empty()
 	_report.visible = not report.is_empty()
 	_outlook.text = outlook
+	_outlook_rule.visible = not outlook.is_empty()
 	_outlook_title.visible = not outlook.is_empty()
 	_outlook.visible = not outlook.is_empty()
 
@@ -234,12 +246,19 @@ func industry_chart() -> ChartWidget:
 	return _chart
 
 
+## The part that scrolls: WITHIN THE INDUSTRY and the news under it.
+func news_scroll() -> ScrollContainer:
+	return _news_scroll
+
+
 func industry_chart_title() -> String:
 	return _chart.title_text()
 
 
 func _on_industry_pressed(industry_id: StringName) -> void:
 	_selected = industry_id
+	# A different industry's news starts at its top.
+	_news_scroll.scroll_vertical = 0
 	selection_changed.emit(industry_id)
 
 

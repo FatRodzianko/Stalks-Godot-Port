@@ -88,6 +88,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
+[node name="ShortRule" type="HSeparator" parent="Pages/DeskPage"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
 [node name="ShortTitle" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -105,6 +110,12 @@ text = "None"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
+
+[node name="ChatterRule" type="HSeparator" parent="Pages/DeskPage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
 
 [node name="ChatterTitle" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true

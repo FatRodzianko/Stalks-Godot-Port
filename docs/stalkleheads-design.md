@@ -1794,6 +1794,11 @@ which is the one state variable the squeeze mechanic (§5.3) needs a player to h
          energy  transport  consumer
 ```
 
+**As built** (decisions.md D254): the table and the by-year chart stay put, and only
+the right-hand column scrolls, from WITHIN THE INDUSTRY down. A bright rule divides
+the table from the half below it; dark rules divide WITHIN THE INDUSTRY, FROM THE
+HEADLINES and INDUSTRY REPORT from one another.
+
 **Market share is a derived figure, not a new simulated quantity**: a company's
 revenue over its industry's total revenue. It costs nothing to compute, it moves for
 reasons the earnings reports already explain, and it gives the industry tab the
@@ -1828,6 +1833,14 @@ name, description and Investors list are the top-left of this screen.
   Cal                  Panic      sold everything        placeholder]
                        Short      short 240 shares      [whisper placeholder]
 ```
+
+**Dividers** (decisions.md D254). On every tab a bright green rule divides one
+section from the next and a dark green rule one item of a list from the next. On
+this tab: bright under the pinned title line, under the name line and description,
+under the earnings, ledger and yield, and under NEWS; dark between two traders in
+the NPC table. On MARKET: bright between THE MARKET and INDEX, BY YEAR. On the side
+panel's DESK page: bright over SHORT INTEREST and CHATTER, dark between two traders'
+chatter. A hidden section takes its rule with it (§8.2).
 
 **The ledger on the right is the mode's thesis in one widget.** Every point of the
 year's move, attributed, summing to the total. If a player ever asks "why did this go

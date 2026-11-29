@@ -1405,7 +1405,7 @@ func test_the_history_divides_whispers_and_years() -> void:
 	for index: int in current.size():
 		if index % 2 == 1:
 			assert_true(current[index] is HSeparator)
-			assert_eq((current[index] as HSeparator).theme_type_variation, &"")
+			assert_eq((current[index] as HSeparator).theme_type_variation, Dividers.MINOR)
 		else:
 			assert_true(current[index] is WhisperRow)
 

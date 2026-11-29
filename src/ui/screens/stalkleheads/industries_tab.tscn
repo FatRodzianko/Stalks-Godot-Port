@@ -4,79 +4,102 @@
 [ext_resource type="PackedScene" path="res://src/ui/widgets/cell_row.tscn" id="2_row"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/chart_widget.tscn" id="3_chart"]
 
-[node name="IndustriesTab" type="ScrollContainer"]
+[node name="IndustriesTab" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_tab")
+
+[node name="Header" parent="." instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IndustryList" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="HalfRule" type="HSeparator" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
+[node name="Lower" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChartBox" type="VBoxContainer" parent="Lower"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="IndustryChart" parent="Lower/ChartBox" instance=ExtResource("3_chart")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NewsScroll" type="ScrollContainer" parent="Lower"]
+unique_name_in_owner = true
+layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
-script = ExtResource("1_tab")
+vertical_scroll_mode = 4
 
-[node name="Body" type="VBoxContainer" parent="."]
+[node name="Within" type="VBoxContainer" parent="Lower/NewsScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
 
-[node name="Header" parent="Body" instance=ExtResource("2_row")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="IndustryList" type="VBoxContainer" parent="Body"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TightVBox"
-
-[node name="Lower" type="HBoxContainer" parent="Body"]
-layout_mode = 2
-
-[node name="ChartBox" type="VBoxContainer" parent="Body/Lower"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TightVBox"
-
-[node name="IndustryChart" parent="Body/Lower/ChartBox" instance=ExtResource("3_chart")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Within" type="VBoxContainer" parent="Body/Lower"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TightVBox"
-
-[node name="MembersTitle" type="Label" parent="Body/Lower/Within"]
+[node name="MembersTitle" type="Label" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = ""
 
-[node name="MembersHeader" parent="Body/Lower/Within" instance=ExtResource("2_row")]
+[node name="MembersHeader" parent="Lower/NewsScroll/Within" instance=ExtResource("2_row")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Members" type="VBoxContainer" parent="Body/Lower/Within"]
+[node name="Members" type="VBoxContainer" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
-[node name="ReportTitle" type="Label" parent="Body/Lower/Within"]
+[node name="ReportRule" type="HSeparator" parent="Lower/NewsScroll/Within"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MinorRule"
+
+[node name="ReportTitle" type="Label" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "FROM THE HEADLINES"
 
-[node name="Report" type="Label" parent="Body/Lower/Within"]
+[node name="Report" type="Label" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = ""
 autowrap_mode = 3
 
-[node name="OutlookTitle" type="Label" parent="Body/Lower/Within"]
+[node name="OutlookRule" type="HSeparator" parent="Lower/NewsScroll/Within"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MinorRule"
+
+[node name="OutlookTitle" type="Label" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "INDUSTRY REPORT"
 
-[node name="Outlook" type="Label" parent="Body/Lower/Within"]
+[node name="Outlook" type="Label" parent="Lower/NewsScroll/Within"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2

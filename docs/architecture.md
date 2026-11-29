@@ -1296,6 +1296,12 @@ follow `state.stalks`, the match's own order.
 tooltip to `MAX_CHARS`; `CellRow.set_cell_tooltip` calls it, so every table cell's
 tooltip is wrapped without the caller remembering (D184).
 
+**Dividers** between sections and between the items of a list are two theme type
+variations, `SectionRule` and `MinorRule`; a rule built in code comes from
+`src/ui/dividers.gd` (`Dividers.major()`, `Dividers.minor()`), so no tab sets a
+colour of its own (D254). The Industries tab is a `VBoxContainer` whose news column
+alone is a `ScrollContainer`.
+
 **Collapse and sort** are held in `ExchangeTab` only (D182): the viewer's, not the
 match's.
 

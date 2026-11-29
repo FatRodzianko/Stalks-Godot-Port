@@ -170,7 +170,8 @@ net, loan, then the base game's holding row, compact: ticker, HELD, a box and SE
 RANKINGS, DESK. Open on EXCHANGE always, in a column the board leaves free; on the
 other tabs only after one of its buttons is pressed, **over** the tab's right-hand
 side, and closed again by the same button or a change of tab (decisions.md D183,
-D184).
+D184). On DESK a bright rule sits over SHORT INTEREST and over CHATTER, and a dark
+one between two traders' chatter (D254).
 
 **MARKET**, in two halves (decisions.md D189). Left: index level and move, market
 P/E, mood and bull years, breadth, risk-free rate (rows 12, 7, 6 characters, then the
@@ -179,11 +180,16 @@ D188). Right, scrolling on its own: the year's news; the mood of each year as B
 (bull) or b (bear); the year in review, laid out narrow - the market on two lines,
 the industries in two columns, each outlier's caption above its company and figure.
 Bright green rules (`SectionRule`) divide the three sections; ordinary, not tight,
-line spacing (D190).
+line spacing (D190). A bright rule also divides the left half's figures from INDEX,
+BY YEAR (D254).
 
 **INDUSTRIES**: one line per industry (this year, three years, standing, average
 P/E, revenue share and a bar, member count); click one for its by-year chart (22
 wide, signed: bars green above zero and red below, decisions.md D187) and its companies' shares, each with a trade box.
+A bright rule divides the table from the chart and the industry below it. **Only
+the right-hand column scrolls**, from WITHIN THE INDUSTRY down; the table and the
+chart stay put (D254). In that column a dark rule sits over FROM THE HEADLINES and
+over INDUSTRY REPORT.
 
 **COMPANY**: the title line (COMPANIES, `<`, the name, `>`) is pinned; the rest
 scrolls. **COMPANIES** opens the list of every company over the tab's left side,
@@ -199,7 +205,15 @@ candles without wicks, revenue and profit bars, a margin line, earnings and divi
 per share bars, P/E against the industry's; per-share charts split-adjusted; the ledger
 "why the price moved", whose first line gives the price move as a percentage; earnings yield against risk-free; investors by name; which
 of the desk's traders traded it last year, as a table (TRADER 30, LAST YEAR 10,
-NOW 10, framed heading); its short interest.
+NOW 10, framed heading); its short interest. Bright rules divide the sections:
+under the pinned title line, under the name line and description, under the
+earnings, ledger and yield, and under NEWS; a dark rule divides two traders in the
+NPC table (D254).
+
+**Dividers** (D254) are two `HSeparator` theme type variations, never a colour on a
+node: `SectionRule`, bright green, 13 px tall, between sections; `MinorRule`, dark
+green, 2 px, between the items of one list. A rule built in code comes from
+`src/ui/dividers.gd`.
 
 **MESSAGES** (decisions.md D192): private messages between the players. The tab's
 button ends in a 6 x 6 square, the rankings' ready-dot shape: grey with nothing

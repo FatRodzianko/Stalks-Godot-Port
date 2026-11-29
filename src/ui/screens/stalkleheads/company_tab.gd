@@ -33,6 +33,12 @@ extends VBoxContainer
 ## top while everything under them scrolls, so a long NPC table never hides
 ## which company it is about (decisions.md D185).
 ##
+## **Bright rules divide its sections** (decisions.md D254): under the title
+## line; under the name line and description; under the earnings, the ledger
+## and the yield; under NEWS (inside its section, so it goes when NEWS does);
+## then the investors and the NPC table. In the NPC table a dark rule divides
+## each trader, with its chatter, from the next (`Dividers`).
+##
 ## The bond and the index are on the board but are not companies: for them this
 ## shows the name, description and investors only.
 
@@ -488,8 +494,11 @@ func _show_activity(state: GameState, company: CompanyState) -> void:
 	heading.set_cell_tooltip(1, TermTips.NPC_LAST_YEAR)
 	heading.set_cell_tooltip(2, TermTips.NPC_NOW)
 	var news: YearNews = NewsSelector.latest(state)
-	for entry: Array in entries:
+	for index: int in entries.size():
+		var entry: Array = entries[index]
 		var trader: NpcTraderState = state.market.desk.trader_by_id(entry[0])
+		if index > 0:
+			_activity.add_child(Dividers.minor())
 		var row: CellRow = _add_activity_row()
 		row.set_texts([
 			trader.definition.display_name,
@@ -601,9 +610,18 @@ func activity_lines() -> PackedStringArray:
 func chatter_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for child: Node in _activity.get_children():
-		if not child is CellRow:
+		if child is Label:
 			lines.append((child as Label).text.trim_prefix(CHATTER_INDENT))
 	return lines
+
+
+## How many dark rules divide the NPC table: one between each two traders.
+func activity_rule_count() -> int:
+	var count: int = 0
+	for child: Node in _activity.get_children():
+		if child is HSeparator and (child as HSeparator).theme_type_variation == Dividers.MINOR:
+			count += 1
+	return count
 
 
 ## The NEWS section as shown, top to bottom: each heading and line, and each

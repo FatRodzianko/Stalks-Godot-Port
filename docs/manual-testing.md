@@ -3861,6 +3861,46 @@ the same person.
 
 **Report:** any step that did not match.
 
+### AN - StalkleHeads dividers and the Industries news scroll (decisions.md D254) — **open**
+
+One machine, no Steam. Run on a locally exported build containing D254. To check a
+checkout before exporting: the file `src/ui/dividers.gd` exists.
+
+Bright green lines now divide the sections of each tab and dark green lines the
+items of a list. On INDUSTRIES only the news column scrolls.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Press **Ready for New Year** again, and click **Close** on the news. Repeat until the top bar reads Year 4.
+8. On **EXCHANGE**, click **DESK** at the top right.
+9. Check a bright green line sits between the strategy list and **SHORT INTEREST**.
+10. Check a bright green line sits above **CHATTER**.
+11. Scroll the panel down with the mouse wheel.
+12. Check a dark green line separates each trader's chatter from the next.
+13. Click **MARKET**.
+14. Check a bright green line sits between the market's figures and **INDEX, BY YEAR**.
+15. Click **INDUSTRIES**.
+16. Check a bright green line sits between the industry table and the chart below it.
+17. Check a dark green line sits above **FROM THE HEADLINES** and above **INDUSTRY REPORT**.
+18. Put the mouse over the column under **WITHIN THE INDUSTRY** and scroll down with the mouse wheel.
+19. Check only that column moved: the table at the top and the chart on the left stayed still.
+20. If that column had nothing to scroll, check it shows no scroll bar.
+21. Click another industry in the table.
+22. Check its column starts at the top, with **WITHIN THE INDUSTRY** showing.
+23. Click **COMPANY**.
+24. Check a bright green line sits under the line with **COMPANIES**, **<** and **>**.
+25. Check a bright green line sits under the company's description.
+26. Scroll down with the mouse wheel.
+27. Check a bright green line sits under the earnings yield line, and another under **NEWS** if the company has news.
+28. Click **>** until **NPC ACTIVITY, LAST YEAR** lists two or more traders.
+29. Check a dark green line separates each trader, with its chatter, from the next.
+
+**Report:** any step that did not match, and any tab where a line looks out of place.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

@@ -11,7 +11,10 @@ extends MarginContainer
 ## The tab itself does not scroll, so the left half stays put. The right
 ## half's three sections are divided by bright rules (`SectionRule`), brighter
 ## than the faint lines inside the year in review, which divide its parts
-## (manual-testing.md L, decisions.md D190).
+## (manual-testing.md L, decisions.md D190). A bright rule also divides THE
+## MARKET's figures from INDEX, BY YEAR on the left (D254). Two whispers of one
+## round have a dark rule between them, and two years of the history a bright
+## one (`Dividers`, asked for by the owner on 2026-11-28).
 ##
 ## **Nothing here changes while anybody trades** (§6.2): every figure is last
 ## year's published data, so a player can read this while the others trade and
@@ -164,7 +167,7 @@ func _refresh_news(state: GameState, player_id: StringName) -> void:
 	if current != null:
 		for index: int in current.lines.size():
 			if index > 0:
-				_whispers.add_child(_history_rule(&""))
+				_whispers.add_child(Dividers.minor())
 			_add_whisper(_whispers, current.lines[index], state)
 	_refresh_history(state, player_id)
 	# The section shows while there is anything to read, now or before, and
@@ -184,7 +187,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 		if round.lines.is_empty():
 			continue
 		if _history_list.get_child_count() > 0:
-			_history_list.add_child(_history_rule(&"SectionRule"))
+			_history_list.add_child(Dividers.major())
 		var heading: Label = Label.new()
 		heading.theme_type_variation = &"SubHeading"
 		heading.text = "ABOUT YEAR %d" % round.about_year()
@@ -192,7 +195,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 		for index: int in round.lines.size():
 			var line: WhisperRound.Line = round.lines[index]
 			if index > 0:
-				_history_list.add_child(_history_rule(&""))
+				_history_list.add_child(Dividers.minor())
 			var row: WhisperRow = _add_whisper(_history_list, line, state)
 			if not round.is_settled(state):
 				row.show_outcome_unknown()
@@ -200,17 +203,6 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 				row.show_squeeze_outcome(NewsSelector.squeeze_whisper_came_true(state, round, line))
 			else:
 				row.show_outcome(line)
-
-
-## A rule between whispers (asked for by the owner, 2026-11-28): the theme's
-## faint one (`variation` empty) between two whispers of one round, in the
-## current whispers and the history, so a reader sees where one ends; the
-## bright `SectionRule` between two years of the history.
-static func _history_rule(variation: StringName) -> HSeparator:
-	var rule: HSeparator = HSeparator.new()
-	rule.theme_type_variation = variation
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rule
 
 
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:
