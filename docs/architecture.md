@@ -544,7 +544,10 @@ ChatPanel (Label lines)  --message_submitted-->  MessagesTab --> MarketTabs
   --> GameplayScreen._on_message_submitted --> session.send_message(to, text)
 
 GameSession.send_message      clean, check, own rate limit (5 / 10 s),
-                              record in this machine's MessageBook,
+                              to a desk trader: _message_trader - record,
+                              NpcChatResponder.reply, record the reply as
+                              received; nothing leaves the machine (D260)
+                              otherwise record in this machine's MessageBook,
                               then _deliver_message:
   LocalSession                nowhere (a note never gets this far)
   ClientSession               _rpc_send_message.rpc_id(host, to, text)
@@ -568,6 +571,20 @@ ClientSession._on_message_pushed   sender must be in the match and not itself;
 (`MessageBook`, conversations, unread counts and blocks; `changed` fires when a
 line is added or a block changes). The screen: `src/ui/screens/stalkleheads/messages_tab.gd`,
 `src/ui/widgets/chat_panel.gd` and `src/ui/status_dot.gd`.
+
+**Desk traders answer on the machine that asked** (trader chat C3, D260). A
+trader is recognised by its id being on the desk (`GameSession.is_trader`). The
+session makes an `NpcChatResponder` from its library's chat on the first such
+message, with its own randomly seeded generator, and the reply goes into the
+book as a received line. The host never sees these messages, so they work the
+same offline, hosting or joined, and a client cannot make the host do anything
+with one: `why_not_relay` refuses a trader id like any other non-player. Two
+things the responder needs come from outside the session: the money formatter,
+which is the UI's (`use_money_format`, from `Main`), and this player's latest
+trade this year (`note_own_trade`, from the gameplay screen in C4). The session
+keeps the library as `_library`, set by each kind of session when it is made;
+a joining client's is topped up in place, so the chat is read from it when a
+trader is first messaged.
 
 **The book lives on the session**, because the session is what receives. The
 screen listens to `messages().changed` and redraws the tab and its dot. A session

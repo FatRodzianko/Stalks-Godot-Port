@@ -9711,3 +9711,42 @@ adds the chat's problems to its errors. Choices:
 
 **Rules out:** a separate loading path for the chat; sending the chat over
 the network: each machine reads its own files.
+
+### D260 - Trader chat C3: a message to a trader is answered by the session
+
+**2026-11-29 · Accepted** (the owner asked to continue after C2) · builds on D240, D256, D259
+
+`GameSession.send_message` to a desk trader now records the message, works out
+the trader's reply with `NpcChatResponder`, and records the reply as received,
+all on the sending machine. Choices:
+
+- **In the base `GameSession`**, not in each kind of session. Nothing goes to
+  the host, so local, hosting and joined behave the same, and one code path
+  serves all three. The base class now holds the content library
+  (`_library`), which host and client sessions already kept and the local
+  session now keeps too.
+- **A trader is an id on the desk** (`is_trader`). Trader ids cannot look like
+  a player's or the room's, so no flag or prefix is needed. A client that sends
+  a trader id to the host over the network is refused by `why_not_relay`, as
+  any non-player is.
+- **Same cleaning and send limit** as messages to players, and the reply is
+  unread until the chat is opened, so the tab's dot works unchanged.
+- **The chat's generator is its own, seeded at random** when the responder is
+  made. Replies are outside the game, so they need not repeat between runs or
+  agree between machines.
+- **The responder is remade if the library's chat was replaced**, which
+  happens on a joining client when its library is topped up for StalkleHeads.
+- **Money is formatted by `Palette.format_money`, handed in by `Main`**
+  (`use_money_format`), because `src/net/` may not reach the UI layer. Without
+  it, as in tests that build a session directly, money is a bare number.
+- **This player's trade is told to the session** (`note_own_trade`) and kept
+  with the year it was made in. A trade from an earlier year counts as none,
+  which is how "forgets them when a year is played" is done, with no signal.
+  The gameplay screen calls it in C4; until then MY_TRADES always answers as
+  if the player had not traded.
+
+**Tested** in `test_messages.gd` and `test_messages_wire.gd` (testing.md,
+"Private messages").
+
+**Rules out:** relaying trader messages through the host; a trader chat that
+differs between kinds of session.

@@ -44,7 +44,6 @@ const JOIN_TIMEOUT_SECONDS: float = 12.0
 
 
 var _state: GameState
-var _library: ContentLibrary
 var _local_player_id: StringName = &""
 var _has_joined: bool = false
 

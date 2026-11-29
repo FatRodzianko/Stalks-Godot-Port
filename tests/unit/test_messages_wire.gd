@@ -132,6 +132,29 @@ func test_a_note_never_leaves_the_machine() -> void:
 	assert_false(_harness.host.messages().has_unread())
 
 
+func test_a_message_to_a_trader_is_answered_on_the_sending_machine_alone() -> void:
+	# C3 (D260): a trader is not a player, so nothing goes to the host.
+	_harness = NetHarness.new()
+	add_child(_harness)
+	var settings: GameSettings = StalksFixture.make_settings()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.rng_seed = 4242
+	var error: String = _harness.start(settings, MatchSetup.load_library(settings.mode), "Host", "Guest")
+	if not error.is_empty():
+		fail_test("harness did not start: %s" % error)
+		return
+	assert_true(await _harness.await_join(self), "the client should connect")
+	await _harness.begin_match(self)
+	var trader_id: StringName = _harness.client.state().market.desk.traders[0].id
+	assert_eq(_harness.client.send_message(trader_id, "hello"), "")
+	await _harness.settle(self)
+	assert_eq(_harness.client.messages().lines(trader_id).size(), 2, "sent and answered")
+	assert_eq(_harness.client.messages().lines(trader_id)[1].from_id, trader_id)
+	assert_eq(_harness.host.messages().lines(trader_id).size(), 0)
+	assert_eq(_harness.host.messages().lines(&"p1").size(), 0)
+	assert_false(_harness.host.messages().has_unread(), "the host was sent nothing")
+
+
 func test_messages_do_not_change_the_match_on_either_side() -> void:
 	if not await _connect():
 		return

@@ -65,6 +65,29 @@ var _send_limit: MessageLimiter = MessageLimiter.new(
 	MessageRules.SEND_LIMIT, MessageRules.WINDOW_MSEC
 )
 
+## The content this match was built from. A joining client's is topped up in
+## place once the host's settings say which mode it is (`MatchSetup`), so it is
+## read when needed rather than copied at the start.
+var _library: ContentLibrary = null
+
+## The desk traders' chat (docs/npc-chat-feasibility.md §8, phase C3, D260).
+## Made on the first message to a trader, and again if the library's chat was
+## replaced since. Never part of the match.
+var _chat: NpcChatResponder = null
+var _chat_content: NpcChatContent = null
+
+## How the chat writes money. The game's one helper for it is the UI's
+## (`Palette.format_money`), which this layer may not reach, so the screen host
+## hands it in (`use_money_format`).
+var _format_money: Callable = Callable()
+
+## This player's latest trade this year, for "what do you think of my trade?"
+## (MY_TRADES). Told by the gameplay screen as trades are confirmed
+## (`note_own_trade`); a trade from an earlier year counts as none.
+var _own_trade_id: StringName = &""
+var _own_trade_shares: int = 0
+var _own_trade_year: int = -1
+
 
 ## The live match state. Read-only as far as the UI is concerned: look at it to
 ## render, never write to it.
@@ -158,6 +181,8 @@ func send_message(recipient_id: StringName, raw: String) -> String:
 	if recipient_id == writer_id:
 		_messages.record_sent(writer_id, writer_id, text)
 		return ""
+	if is_trader(recipient_id):
+		return _message_trader(writer_id, recipient_id, text)
 	var reason: String = MessageRules.why_not_relay(writer_id, recipient_id, state())
 	if not reason.is_empty():
 		return reason
@@ -170,6 +195,73 @@ func send_message(recipient_id: StringName, raw: String) -> String:
 	_messages.record_sent(writer_id, recipient_id, text)
 	_deliver_message(recipient_id, text)
 	return ""
+
+
+## Whether `other_id` is a desk trader of this match, which a message can be
+## sent to and which answers on this machine. No trader id can look like a
+## player's (`p0` to `p9`) or the room's.
+func is_trader(other_id: StringName) -> bool:
+	var game: GameState = state()
+	if game == null or game.market == null or game.market.desk == null:
+		return false
+	return game.market.desk.trader_by_id(other_id) != null
+
+
+## Hands the chat the game's money formatter (`Palette.format_money`). Called
+## by the screen host when it mounts the session. Without it, money in a
+## trader's reply is a bare number.
+func use_money_format(format_money: Callable) -> void:
+	_format_money = format_money
+
+
+## Records one of this player's own trades, confirmed: `shares` negative for a
+## sale. Only the latest counts, and only until a year is played.
+func note_own_trade(stalk_id: StringName, shares: int) -> void:
+	var game: GameState = state()
+	if game == null:
+		return
+	_own_trade_id = stalk_id
+	_own_trade_shares = shares
+	_own_trade_year = game.year
+
+
+## A message to a desk trader: the same cleaning and send limit as any other,
+## then the trader's reply, worked out here. Nothing is sent to another
+## machine - the host never sees it - so it works the same offline, hosting or
+## joined (D260).
+func _message_trader(writer_id: StringName, trader_id: StringName, text: String) -> String:
+	if not _send_limit.allow(writer_id, _now_msec()):
+		return "Too many messages. Wait a few seconds."
+	_messages.record_sent(writer_id, trader_id, text)
+	var answer: String = _trader_reply(writer_id, trader_id, text)
+	if not answer.is_empty():
+		_messages.record_received(trader_id, answer)
+	return ""
+
+
+func _trader_reply(writer_id: StringName, trader_id: StringName, text: String) -> String:
+	if _library == null:
+		return ""
+	if _chat == null or _chat_content != _library.chat:
+		_chat_content = _library.chat
+		var chat_rng := RandomNumberGenerator.new()
+		chat_rng.randomize()
+		var format_money: Callable = _format_money
+		if not format_money.is_valid():
+			format_money = _bare_money
+		_chat = NpcChatResponder.new(_chat_content, chat_rng, format_money)
+	var game: GameState = state()
+	var trade_id: StringName = &""
+	var trade_shares: int = 0
+	if _own_trade_year == game.year:
+		trade_id = _own_trade_id
+		trade_shares = _own_trade_shares
+	return _chat.reply(trader_id, text, game, writer_id, trade_id, trade_shares)
+
+
+## Money as a bare number, for a session nobody handed a formatter.
+static func _bare_money(amount: int) -> String:
+	return str(amount)
 
 
 ## Puts an already-checked message on its way. Nowhere to go offline: a local

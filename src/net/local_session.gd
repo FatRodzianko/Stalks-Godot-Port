@@ -28,6 +28,7 @@ static func create(
 ) -> LocalSession:
 	var session: LocalSession = LocalSession.new()
 	session.name = "LocalSession"
+	session._library = library
 	session._authority = build_authority(settings, library, player_names)
 
 	# The match opens at **Year 0**: every price at its starting value, trading

@@ -27,7 +27,6 @@ signal match_started
 
 
 var _authority: MatchAuthority
-var _library: ContentLibrary
 
 ## How this match is carried. Kept so the lobby can tell the host what to pass
 ## on, without knowing whether that is a port or an invite.

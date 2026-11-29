@@ -1481,6 +1481,7 @@ func _name_the_match(settings: GameSettings, host_name: String) -> void:
 func _mount_session(session: GameSession) -> void:
 	_session = session
 	add_child(_session)
+	_session.use_money_format(Palette.format_money)
 	# Connected here rather than on the result screen, because the screen this
 	# answer changes is not the one that asked: a client taking a seat in a
 	# rematch lobby leaves the result screen behind. The rejoin's `joined`

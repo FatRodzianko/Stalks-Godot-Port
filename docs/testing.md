@@ -454,7 +454,7 @@ a bankrupt row's word is not clipped.
 
 ### Private messages: what is covered and what is not
 
-`test_messages.gd` (74) and `test_messages_wire.gd` (18), D192-D193, D195-D196; three
+`test_messages.gd` (83) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260; three
 `--game` cases in `test_launch_args.gd`; the DEV panel's game button (D194) in
 `test_title_screen_shape.gd` (it names and switches the game, HOST carries it) and
 `test_lobby_screen.gd` (HOST opens a StalkleHeads lobby with its market).
@@ -479,6 +479,14 @@ a bankrupt row's word is not clipped.
 - **The send path** on a `LocalSession`: notes stay local and are not limited, text
   is cleaned, empty and unknown and away recipients are refused, the player's own
   limit refuses with a reason, and the match's snapshot is unchanged by messages.
+- **Messages to desk traders** (C3, D260), on a StalkleHeads `LocalSession`: a
+  message gets the trader's reply, unread; a trader is told apart from players and
+  the room, and a base game has none; trader messages share the send limit and are
+  cleaned; money in a reply uses the formatter handed in; MY_TRADES reads the trade
+  noted this year and forgets it once a year is played; asking every trader every
+  topic leaves the snapshot unchanged; an adopted book keeps a trader chat. Over
+  ENet, a client's message to a trader is answered on the client and the host is
+  sent nothing.
 - **Over ENet**: delivery both ways; the sender's own copy; between two clients the
   host keeps nothing and the sender is not echoed; a note never reaches the host;
   the match unchanged on both sides; and the hostile cases sent straight through

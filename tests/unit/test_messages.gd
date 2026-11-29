@@ -271,6 +271,124 @@ func test_messages_are_not_part_of_the_match() -> void:
 	assert_eq(StateSync.encode_state(session.state(), 0), before)
 
 
+# --------------------------------------------- messages to desk traders (C3, D260)
+
+func _trader(session: GameSession) -> NpcTraderState:
+	return session.state().market.desk.traders[0]
+
+
+func _play_a_year(session: LocalSession) -> void:
+	for player: PlayerState in session.state().players:
+		session.set_ready(player.id, true)
+
+
+func test_a_message_to_a_trader_gets_its_reply() -> void:
+	var session: LocalSession = _local()
+	var trader: NpcTraderState = _trader(session)
+	assert_eq(session.send_message(trader.id, "hi there"), "")
+	var chat: Array[MessageBook.Line] = session.messages().lines(trader.id)
+	assert_eq(chat.size(), 2, "what was sent, then the reply")
+	assert_eq(chat[0].from_id, &"p0")
+	assert_eq(chat[0].text, "hi there")
+	assert_eq(chat[1].from_id, trader.id)
+	assert_eq(
+		chat[1].text,
+		NpcChatLine.placeholder_for(NpcChatLine.Topic.GREETING, trader.strategy, NpcChatLine.Case.ANY),
+	)
+	assert_eq(session.messages().unread_from(trader.id), 1, "the reply is unread until the chat is opened")
+
+
+func test_a_trader_is_told_apart_from_players_and_the_room() -> void:
+	var session: LocalSession = _local()
+	assert_true(session.is_trader(_trader(session).id))
+	assert_false(session.is_trader(&"p1"))
+	assert_false(session.is_trader(MessageRules.ALL_PLAYERS))
+	assert_false(session.is_trader(&"nobody"))
+
+
+func test_a_base_game_has_no_traders() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.player_count = 2
+	settings.rng_seed = 4242
+	var session: LocalSession = LocalSession.create(
+		settings, MatchSetup.load_library(settings.mode), ["You", "Ann"] as Array[String]
+	)
+	add_child_autofree(session)
+	assert_false(session.is_trader(&"value_1"))
+	assert_ne(session.send_message(&"value_1", "hi"), "", "refused: not a player in this match")
+
+
+func test_messages_to_traders_count_against_the_send_limit() -> void:
+	var session: LocalSession = _local()
+	var trader_id: StringName = _trader(session).id
+	for index: int in MessageRules.SEND_LIMIT:
+		assert_eq(session.send_message(trader_id, "m%d" % index), "")
+	assert_string_contains(session.send_message(trader_id, "one more"), "Too many")
+	assert_eq(session.messages().lines(trader_id).size(), MessageRules.SEND_LIMIT * 2, "nothing for the refused one")
+
+
+func test_a_message_to_a_trader_is_cleaned_first() -> void:
+	var session: LocalSession = _local()
+	var trader_id: StringName = _trader(session).id
+	assert_eq(session.send_message(trader_id, "   "), "Nothing to send.")
+	assert_eq(session.messages().lines(trader_id).size(), 0)
+
+
+func test_money_in_a_reply_uses_the_format_handed_in() -> void:
+	var session: LocalSession = _local()
+	var trader: NpcTraderState = _trader(session)
+	for line: NpcChatLine in session._library.chat.lines:
+		if line.topic == NpcChatLine.Topic.COMPANY:
+			line.text = "{price}"
+	session.use_money_format(Palette.format_money)
+	var row: StalkState = session.state().stalks[0]
+	session.send_message(trader.id, "what about %s" % row.definition.display_name)
+	var reply: String = session.messages().lines(trader.id)[1].text
+	assert_eq(reply, Palette.format_money(row.price))
+
+
+func test_my_trades_reads_the_trade_noted_this_year_and_forgets_it_after() -> void:
+	var session: LocalSession = _local()
+	var trader: NpcTraderState = _trader(session)
+	var no_trades: String = NpcChatLine.placeholder_for(
+		NpcChatLine.Topic.MY_TRADES, trader.strategy, NpcChatLine.Case.NO_TRADES
+	)
+	session.send_message(trader.id, "what about my trades")
+	assert_eq(session.messages().lines(trader.id)[1].text, no_trades, "nothing noted yet")
+
+	session.note_own_trade(session.state().stalks[0].id, 5)
+	session.send_message(trader.id, "what about my trades")
+	assert_ne(session.messages().lines(trader.id)[3].text, no_trades, "the noted trade is read")
+
+	_play_a_year(session)
+	session.send_message(trader.id, "what about my trades")
+	assert_eq(session.messages().lines(trader.id)[5].text, no_trades, "forgotten once a year is played")
+
+
+func test_messaging_traders_leaves_the_match_as_it_was() -> void:
+	var session: LocalSession = _local()
+	_play_a_year(session)
+	var before: Dictionary = StateSync.encode_state(session.state(), 0)
+	for trader: NpcTraderState in session.state().market.desk.traders:
+		for text: String in ["hi", "what did you do", "what do you own", "any tips", "market", "bye", "zqxjv"]:
+			session.send_message(trader.id, text)
+		session._send_limit = MessageLimiter.new(MessageRules.SEND_LIMIT, MessageRules.WINDOW_MSEC)
+	assert_eq(StateSync.encode_state(session.state(), 0), before)
+
+
+func test_an_adopted_book_keeps_a_trader_chat_and_takes_new_replies() -> void:
+	# A host migration hands the book to the next session (D197); a trader
+	# chat is in it like any other.
+	var first: LocalSession = _local()
+	var trader_id: StringName = _trader(first).id
+	first.send_message(trader_id, "hi")
+	var next: LocalSession = _local()
+	next.adopt_messages(first.messages())
+	assert_eq(next.messages().lines(trader_id).size(), 2)
+	next.send_message(trader_id, "bye")
+	assert_eq(next.messages().lines(trader_id).size(), 4)
+
+
 # ------------------------------------------------------------ the MESSAGES tab
 
 var _screen: GameplayScreen
