@@ -1,8 +1,10 @@
 # Steam Integration
 
-Phase 6. **Complete pending an upload.** Built, tested, and played by two Steam
-accounts on two machines. What is left needs the port uploaded to a Steam
-branch: see porting-plan.md Phase 6 and [publishing.md](publishing.md).
+Phase 6. **Complete, on a Steam beta branch since 2026-11-20.** Built, tested,
+and played by two Steam accounts on two machines, from local builds and then
+from two real installs of the beta. Not on the default branch: replacing the
+published game is a separate decision. See porting-plan.md Phase 6 and
+[publishing.md](publishing.md) §6.
 
 This document is the whole plan plus the setup instructions. Read it before
 touching anything Steam-related.
@@ -70,7 +72,8 @@ transport seam (D56), and it held.
   one-machine check.
 - Steam invites: `SteamService` emits `invited_to` when a friend's invite is
   accepted, and `Main` joins that lobby (`_on_steam_invited_to`). Accepting an
-  invite waits on an upload ([publishing.md](publishing.md) §5).
+  invite worked between two installs of the beta branch on 2026-11-20
+  ([publishing.md](publishing.md) §5).
 - Achievements are catalogued (`src/data/achievements.gd`) but nothing unlocks
   them yet.
 - Steam persona names are used for the local player; other players' names come

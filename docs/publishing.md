@@ -103,8 +103,9 @@ Two tests that cannot run against a locally built copy, both because the game
 has to be what App ID 1821800 actually installs (D57):
 
 1. **Accepting an invite.** Invite a second account from the Steam overlay. It
-   should join the lobby. The sending half is already tested; what has never
-   run is Steam launching the game with `+connect_lobby` behind it.
+   should join the lobby. **Run on 2026-11-20** from the beta branch: invites
+   worked between two real installs (manual-testing.md, "Known gaps"). Whether
+   a cold start through `+connect_lobby` was part of that run is not recorded.
 2. **Unlocking an achievement.** Win a game. `SSS_Win_One_Game` should unlock.
    This is deliberately untested so far because it awards permanently on a real
    account.
