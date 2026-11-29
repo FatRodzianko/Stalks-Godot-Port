@@ -162,8 +162,10 @@ func _refresh_news(state: GameState, player_id: StringName) -> void:
 	_clear(_whispers)
 	var current: WhisperRound = NewsSelector.latest_whispers(state, player_id)
 	if current != null:
-		for line: WhisperRound.Line in current.lines:
-			_add_whisper(_whispers, line, state)
+		for index: int in current.lines.size():
+			if index > 0:
+				_whispers.add_child(_history_rule(&""))
+			_add_whisper(_whispers, current.lines[index], state)
 	_refresh_history(state, player_id)
 	# The section shows while there is anything to read, now or before, and
 	# the button with it: the history holds the current round too.
@@ -181,6 +183,8 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 	for round: WhisperRound in rounds:
 		if round.lines.is_empty():
 			continue
+		if _history_list.get_child_count() > 0:
+			_history_list.add_child(_history_rule(&"SectionRule"))
 		var heading: Label = Label.new()
 		heading.theme_type_variation = &"SubHeading"
 		heading.text = "ABOUT YEAR %d" % round.about_year()
@@ -188,7 +192,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 		for index: int in round.lines.size():
 			var line: WhisperRound.Line = round.lines[index]
 			if index > 0:
-				_history_list.add_child(_whisper_divider())
+				_history_list.add_child(_history_rule(&""))
 			var row: WhisperRow = _add_whisper(_history_list, line, state)
 			if not round.is_settled(state):
 				row.show_outcome_unknown()
@@ -198,11 +202,13 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 				row.show_outcome(line)
 
 
-## A rule between two whispers of one round in the history, so a reader sees
-## where one ends and the next begins (asked for by the owner, 2026-11-28).
-static func _whisper_divider() -> HSeparator:
+## A rule between whispers (asked for by the owner, 2026-11-28): the theme's
+## faint one (`variation` empty) between two whispers of one round, in the
+## current whispers and the history, so a reader sees where one ends; the
+## bright `SectionRule` between two years of the history.
+static func _history_rule(variation: StringName) -> HSeparator:
 	var rule: HSeparator = HSeparator.new()
-	rule.theme_type_variation = &"SectionRule"
+	rule.theme_type_variation = variation
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rule
 

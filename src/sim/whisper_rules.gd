@@ -54,11 +54,11 @@ const SOURCE_NAMES: Dictionary[Source, String] = {
 ## Each source's name while the content gives none (D252): placeholders for
 ## the owner to replace, in a news book's `source_names`.
 const PLACEHOLDER_NAMES: Dictionary[Source, String] = {
-	Source.ROCK_SOLID: "SOURCE NAME 1",
-	Source.CREDIBLE: "SOURCE NAME 2",
-	Source.HIT_OR_MISS: "SOURCE NAME 3",
-	Source.QUESTIONABLE: "SOURCE NAME 4",
-	Source.GOSSIP: "SOURCE NAME 5",
+	Source.ROCK_SOLID: "A. Whisper",
+	Source.CREDIBLE: "B. Whisper",
+	Source.HIT_OR_MISS: "C. Whisper",
+	Source.QUESTIONABLE: "D. Whisper",
+	Source.GOSSIP: "E. Whisper",
 }
 
 ## Percent chance of telling the true band (x) and a band one away (y). The

@@ -3837,7 +3837,7 @@ One machine, no Steam. Run on a locally exported build containing D252. To check
 checkout before exporting: the file `src/sim/whisper_rules.gd` contains
 `PLACEHOLDER_NAMES`.
 
-Each whisper source now has a name, shown above its rating. Each rating is always
+Each whisper source now has a name, shown above its rating in brackets. Each rating is always
 the same person.
 
 1. Start the game.
@@ -3847,16 +3847,17 @@ the same person.
 5. Press **Ready for New Year**.
 6. Click **Close** on the news.
 7. Click **MARKET**.
-8. Check each whisper's source shows a name on one line and its rating under it.
-9. Check the names match the ratings: SOURCE NAME 1 is Rock Solid, 2 Credible, 3 Hit-or-miss, 4 Questionable, 5 Gossip.
-10. If a squeeze or crash whisper is shown, check it shows SOURCE NAME 4 and Questionable.
-11. Click **VIEW HISTORY**.
-12. Check each whisper there shows the same name and rating.
-13. Check a thin line separates each whisper from the next within a year.
-14. Check each settled outcome reads like "Outcome: rose sharply (+24%)", with no "Came true" or "Wrong".
-15. Click **CLOSE**.
-16. Play three more years, pressing **Ready for New Year** and closing the news each time.
-17. Check the same name always goes with the same rating.
+8. Check each whisper's source shows a name such as "B. Whisper" on one line and its rating under it in brackets, such as "(CREDIBLE)".
+9. Check a dark green line separates each whisper from the next.
+10. Check the names match the ratings: A. Whisper is (ROCK SOLID), B. Whisper (CREDIBLE), C. Whisper (HIT-OR-MISS), D. Whisper (QUESTIONABLE), E. Whisper (GOSSIP).
+11. If a squeeze or crash whisper is shown, check it shows D. Whisper and (QUESTIONABLE).
+12. Click **VIEW HISTORY**.
+13. Check each whisper there shows the same name and rating.
+14. Check a dark green line separates each whisper from the next within a year, and a bright green line separates one year from the next.
+15. Check each settled outcome reads like "Outcome: rose sharply (+24%)", with no "Came true" or "Wrong".
+16. Click **CLOSE**.
+17. Play three more years, pressing **Ready for New Year** and closing the news each time.
+18. Check the same name always goes with the same rating.
 
 **Report:** any step that did not match.
 

@@ -500,7 +500,7 @@ whatever the source told. So:
 - **Source names** (decisions.md D252) go in one book's `source_names` list:
   five names in order of reliability - Rock Solid, Credible, Hit-or-miss,
   Questionable, Gossip. Each is that rating's person in every match. A missing or
-  blank name shows its placeholder, `SOURCE NAME 1` to `SOURCE NAME 5`. Only the
+  blank name shows its placeholder, `A. Whisper` to `E. Whisper`. Only the
   first book with names is read.
 - **`outcomes` is what the line means**, not what it says: how next year will
   move - for a company its value, for an industry its year - falls sharply, falls,

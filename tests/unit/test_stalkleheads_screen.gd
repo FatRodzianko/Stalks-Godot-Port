@@ -1357,31 +1357,57 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 func test_a_whisper_shows_its_sources_name_and_rating() -> void:
 	var line: WhisperRound.Line = WhisperRound.Line.new()
 	line.source = WhisperRules.Source.ROCK_SOLID
-	line.source_name = "SOURCE NAME 1"
-	assert_eq(WhisperRow.source_words(line), "SOURCE NAME 1
-Rock Solid")
+	line.source_name = "A. Whisper"
+	assert_eq(WhisperRow.source_words(line), "A. Whisper
+(ROCK SOLID)")
+	line.source = WhisperRules.Source.HIT_OR_MISS
 	line.source_name = ""
-	assert_eq(WhisperRow.source_words(line), "Rock Solid")
+	assert_eq(WhisperRow.source_words(line), "(HIT-OR-MISS)")
 
 
-## The history puts a rule between two whispers of one round, and none after a
-## heading or after a round's last whisper.
-func test_the_history_divides_whispers_of_one_round() -> void:
+## The current whispers and the history put a faint rule between two whispers
+## of one round, and the history a
+## bright one between two years; none at the top or after a round's last
+## whisper but before the next year.
+func test_the_history_divides_whispers_and_years() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	_tabs().select_tab(MarketTabs.Tab.MARKET)
 	var list: VBoxContainer = _tabs().market_tab().get_node("%HistoryList")
-	var rules: int = 0
-	var expected: int = 0
+	var faint: int = 0
+	var bright: int = 0
+	var expected_faint: int = 0
+	var rounds: int = 0
 	for round: WhisperRound in NewsSelector.whisper_history(_state(), _session.local_player_id()):
-		expected += maxi(0, round.lines.size() - 1)
-	var previous: Node = null
-	for child: Node in list.get_children():
-		if child is HSeparator:
-			rules += 1
-			assert_true(previous is WhisperRow, "a rule follows a whisper")
-		previous = child
-	assert_gt(expected, 0)
-	assert_eq(rules, expected)
+		if not round.lines.is_empty():
+			expected_faint += round.lines.size() - 1
+			rounds += 1
+	var children: Array[Node] = list.get_children()
+	assert_false(children[0] is HSeparator, "no rule at the top")
+	for index: int in children.size():
+		var child: Node = children[index]
+		if not child is HSeparator:
+			continue
+		assert_true(children[index - 1] is WhisperRow, "a rule follows a whisper")
+		if (child as HSeparator).theme_type_variation == &"SectionRule":
+			bright += 1
+			assert_true(children[index + 1] is Label and not children[index + 1] is WhisperRow, "then a year's heading")
+		else:
+			faint += 1
+			assert_true(children[index + 1] is WhisperRow, "then another whisper of the same year")
+	assert_gt(expected_faint, 0)
+	assert_eq(faint, expected_faint)
+	assert_eq(bright, rounds - 1)
+	# The current whispers: a faint rule between each two, and nothing else.
+	var current: Array[Node] = _tabs().market_tab().get_node("%Whispers").get_children()
+	var heard: int = NewsSelector.latest_whispers(_state(), _session.local_player_id()).lines.size()
+	assert_gt(heard, 1)
+	assert_eq(current.size(), heard * 2 - 1)
+	for index: int in current.size():
+		if index % 2 == 1:
+			assert_true(current[index] is HSeparator)
+			assert_eq((current[index] as HSeparator).theme_type_variation, &"")
+		else:
+			assert_true(current[index] is WhisperRow)
 
 
 ## Nobody can trade in year 0, so no whispers then (decisions.md D207).

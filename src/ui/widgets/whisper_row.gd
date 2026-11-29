@@ -41,7 +41,7 @@ const CRASH_CLAIM: String = "%s's squeeze will end"
 
 ## The widest source name, plus a space, sets the source column's width, so
 ## every whisper's words start in the same place.
-const WIDEST_SOURCE: String = "Questionable "
+const WIDEST_SOURCE: String = "(QUESTIONABLE) "
 
 
 @onready var _source: Label = %Source
@@ -67,9 +67,10 @@ func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState) 
 
 
 ## What a whisper's source column says (D252): the source's name, and under
-## it its rating. The rating alone for a line with no name.
+## it its rating in capitals and brackets, "(CREDIBLE)". The rating alone for
+## a line with no name.
 static func source_words(line: WhisperRound.Line) -> String:
-	var rating: String = WhisperRules.SOURCE_NAMES.get(line.source, "")
+	var rating: String = "(%s)" % WhisperRules.SOURCE_NAMES.get(line.source, "").to_upper()
 	if line.source_name.is_empty():
 		return rating
 	return "%s

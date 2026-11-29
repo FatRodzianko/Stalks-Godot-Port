@@ -9423,8 +9423,11 @@ can be chatted with".
 - **Each rating is one named source, the same every match**: Rock Solid is
   always the same person, and so on (`WhisperRules.source_name`). The names are
   content: one news book's `source_names`, five, Rock Solid first; until the owner
-  writes them, `SOURCE NAME 1` (Rock Solid) to `SOURCE NAME 5` (Gossip).
-- **A whisper's source column shows the name and, under it, the rating.**
+  writes them, `A. Whisper` (Rock Solid) to `E. Whisper` (Gossip).
+- **A whisper's source column shows the name and, under it, the rating** in
+  capitals and brackets: "B. Whisper" over "(CREDIBLE)" (the owner's format).
+  The placeholder names are the owner's: `A. Whisper` (Rock Solid) to
+  `E. Whisper` (Gossip).
   Squeeze and crash whispers come from the Questionable source, so they show its
   name too: with the rating on screen the name gives nothing away.
 - A name is display only: no draw changes, so every seed hears exactly the
@@ -9434,9 +9437,9 @@ can be chatted with".
 one that was not, so the odds-and-weights sweep made during D250 holds for this
 system too; the retune is still open (stalkleheads-tuning.md).
 
-**Also, from play:** VIEW HISTORY puts a thin rule (the theme's `SectionRule`)
-between two whispers of one round, so a reader sees where one ends; none after a
-heading or a round's last whisper.
+**Also, from play:** the Market tab's whispers and VIEW HISTORY put the theme's
+faint (dark green) rule between two whispers of one round, so a reader sees where one ends, and the bright
+`SectionRule` between two years, as the owner's mockup showed.
 
 **Rules out:** names dealt at random each match (a fixed person per rating is what
 a later chat with them needs); hidden ratings and earned reputation, for now.

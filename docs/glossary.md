@@ -342,7 +342,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Shared whisper / personal whisper** — of the two ordinary whispers a player hears each round, the shared one is heard by every player and the personal one by that player alone, about a different subject. Nothing on screen says which is which; players find out by comparing notes (decisions.md D245, D246).
 
-**Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its rating (decisions.md D252). Placeholders `SOURCE NAME 1` (Rock Solid) to `SOURCE NAME 5` (Gossip) until the owner writes them.
+**Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its rating (decisions.md D252). Placeholders `A. Whisper` (Rock Solid) to `E. Whisper` (Gossip) until the owner writes them.
 
 **Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 

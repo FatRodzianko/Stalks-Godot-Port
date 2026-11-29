@@ -1378,9 +1378,9 @@ func test_each_source_has_one_name() -> void:
 	var names: PackedStringArray = ["Ann", "Bo", "", "Di"]
 	assert_eq(WhisperRules.source_name(WhisperRules.Source.ROCK_SOLID, names), "Ann")
 	assert_eq(WhisperRules.source_name(WhisperRules.Source.CREDIBLE, names), "Bo")
-	assert_eq(WhisperRules.source_name(WhisperRules.Source.HIT_OR_MISS, names), "SOURCE NAME 3", "a blank name is a placeholder")
+	assert_eq(WhisperRules.source_name(WhisperRules.Source.HIT_OR_MISS, names), "C. Whisper", "a blank name is a placeholder")
 	assert_eq(WhisperRules.source_name(WhisperRules.Source.QUESTIONABLE, names), "Di")
-	assert_eq(WhisperRules.source_name(WhisperRules.Source.GOSSIP, names), "SOURCE NAME 5", "a missing name is a placeholder")
+	assert_eq(WhisperRules.source_name(WhisperRules.Source.GOSSIP, names), "E. Whisper", "a missing name is a placeholder")
 	var played: WireMatch = _played(SEED, 12)
 	var state: GameState = played.state
 	var seen: int = 0

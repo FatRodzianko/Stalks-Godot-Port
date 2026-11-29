@@ -419,7 +419,7 @@ decisions.md D199-D215):
 - **Each source has a name** (D252): one person per rating, the same every match,
   shown above the rating beside every whisper, the squeeze and crash whispers'
   Questionable source included. The names are content (a news book's
-  `source_names`, Rock Solid first); placeholders `SOURCE NAME 1` to `5` until
+  `source_names`, Rock Solid first); placeholders `A. Whisper` to `E. Whisper` until
   written. (D250-D251 tried hidden ratings and earned reputation; reversed.)
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
