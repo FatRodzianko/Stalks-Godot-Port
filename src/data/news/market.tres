@@ -166,35 +166,35 @@ script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_worse_1"
 about = 1
 outcomes = 1
-text = "{industry}, much worse"
+text = "{industry}, falls sharply"
 
 [sub_resource type="Resource" id="Resource_wh_ind_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_worse_1"
 about = 1
 outcomes = 2
-text = "{industry}, worse"
+text = "{industry}, falls"
 
 [sub_resource type="Resource" id="Resource_wh_ind_as_expected"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_as_expected_1"
 about = 1
 outcomes = 4
-text = "{industry}, as expected"
+text = "{industry}, holds"
 
 [sub_resource type="Resource" id="Resource_wh_ind_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_better_1"
 about = 1
 outcomes = 8
-text = "{industry}, better"
+text = "{industry}, rises"
 
 [sub_resource type="Resource" id="Resource_wh_ind_much_better"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_industry_much_better_1"
 about = 1
 outcomes = 16
-text = "{industry}, much better"
+text = "{industry}, rises sharply"
 
 [sub_resource type="Resource" id="Resource_wh_squeeze"]
 script = ExtResource("6_1ixhk")

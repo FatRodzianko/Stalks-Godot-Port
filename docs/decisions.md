@@ -7678,6 +7678,10 @@ warning when a strategy has no trader.
 ### D205 - Whispers foreshadow next year, from next year's draws kept a year early
 **2026-11-23 · Accepted** (after manual section S) · **supersedes D201** and D202's trigger edges
 
+*Amended by D249 (2026-11-28):* a whisper's truth is no longer growth against
+expectations but how next year moves - a company's change in value, an industry's
+whole performance. The kept draws, the sources and their odds below are unchanged.
+
 Manual section S found that D201's whispers stated facts about the year just played
 ("third growth year", "margin slipping"), which a player could check on the Company
 tab. The owner wanted them to be the traders' gossip mill: **a hint about next year,
@@ -8867,6 +8871,10 @@ measures them.
 ### D239 - A whisper's claim, said plainly, on the mouse
 **2026-11-28 · Accepted** (asked for by the owner)
 
+*Amended by D249:* the earnings claims below now read "{name} will fall sharply",
+"will fall", "will hold steady", "will rise", "will rise sharply". Still
+placeholders for the owner's words.
+
 A whisper's words are written to be read as rumor, so which way one points can
 take decoding. Resting the mouse on the words now shows a tooltip saying plainly
 what the whisper claims, on the Market tab, its history and the Company tab:
@@ -9228,3 +9236,61 @@ Nothing in the game was tuned.
 
 **Rules out:** a WHISPER that hears another player's personal whisper; a mutable
 static for the personal count (D150).
+
+### D249 - A whisper is about how next year moves, not about expectations
+**2026-11-28 · Accepted** (phase W1b, stalkleheads-design.md §8.6, from manual section AJ) · **amends** D205, D239
+
+The owner found in play that a Rock Solid whisper said a company would do "much
+better than expected" and its price fell; the history said the whisper came true.
+Both were right: the truth was growth against the regime's expectation, and in
+DISTRESS a smaller loss is "much better". A player cannot tell a gain from a
+smaller loss from those words.
+
+- **A company whisper is about its change in value next year**: fair value times
+  shares, so a split is no change, before market news, trading and any squeeze
+  (`WhisperRules.company_change_percent`). Worked out from the kept draws (D205)
+  and this year's record by the game's own code - `IndustryState.performance_after`,
+  `CompanyState.replay_earnings`, `reprice` with no event and no flow - on a copy,
+  so it is what the year will compute and the real state is never touched.
+- **An industry whisper is about its whole performance next year**, the figure on
+  the Industries tab, not the swing alone (the owner asked for positive or negative
+  growth, not against expectations).
+- **Five bands, `NewsBands.Outlook`**: falls sharply, falls, holds, rises, rises
+  sharply. Edges: company ±5% / ±20%, industry ±3% / ±10%, inclusive on the HOLDS
+  side (`WhisperRules.band_for`). Chosen so each band is heard 13% to 26% of the
+  time; the news's ±3 / ±15 would have left a company's HOLDS at 8%.
+- **The `outcomes` bits are unchanged** (same order as `Surprise`), so every line
+  written keeps working: much worse is now falls sharply, and so on. The News Flow
+  tab's ids and checkboxes use the new names; the industry placeholder lines were
+  renamed to match. The owner's company lines were kept as written, though two
+  still mention expectations. `Surprise` stays for the EARNINGS report.
+- **On screen**: the tooltip says "{name} will rise sharply" and so on (placeholders
+  for the owner's words); VIEW HISTORY gives the outcome with its figure, "Outcome:
+  rose sharply (+24%)". The figure is kept on the round's line (`change_percent`)
+  and shown only once the year has settled.
+- **Sources, odds, weights (D238), shared and personal rounds (D245), squeeze and
+  crash whispers (D214, D220): unchanged.** Same subjects and sources on every
+  seed; only the truth, and so the band told, differs. Whispers move no price:
+  **the golden hash did not move**.
+
+**Measured.** A probe over 9,656 company-years (not kept in the repository): an
+error-free whisper points the price's way 67% of the time on growth against
+expectations, 89% on earnings, **93% on value**. The balance tool, 4,000 ten-year
+seeds, the default ten plus the readers named:
+
+| Run | WHISPER | WHISPER median | TREND | Leader |
+|---|---|---|---|---|
+| W1, before D249 (D248) | 37.2% | 25,991 | 16.9 | WHISPER |
+| **D249** | **45.0%** | 31,560 | 14.1 | WHISPER |
+| D249, two readers | 28.8% and 30.6% | 32,631 and 32,621 | 9.9 | WHISPER2 |
+
+As predicted in §8.6, an honest whisper is now worth more. Market figures (splits
+1.72, bankruptcies 0.29, bull years 0.566, squeezes 0.89) are those of the same
+code without D249's truth, as whispers move nothing. **Nothing was retuned**: the
+owner expects the source weights (D238, `--whisper-sources`) and odds
+(`--whisper-odds`) to need adjusting, as a later step.
+
+**Rules out:** a whisper about the price itself (needs next year's news, squeeze
+rolls and players' trades, which cannot be known; a Rock Solid source would be an
+oracle); a whisper about earnings alone (89% against 93% for the same work);
+keeping expectations and showing them.

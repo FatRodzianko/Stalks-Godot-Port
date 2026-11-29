@@ -379,9 +379,25 @@ decisions.md D199-D215):
   subject, from different sources. **Nothing on screen says which is which** (D246):
   the personal whisper is listed before or after the shared one, a different way
   each player and round, and players work out who knows what by talking. A player
-  alone hears both. Each one's **true outcome** is in the surprise bands: a company's own
-  growth from its kept growth roll against what its current regime leads one to
-  expect (so a regime change is a surprise), or an industry's kept swing.
+  alone hears both.
+- **A whisper is about how next year moves** (§8.6, D249), in five bands: falls
+  sharply, falls, holds, rises, rises sharply. Its **true outcome** is, for a
+  company, the change in its **value** - fair value times shares, so a split is no
+  change - before market news, trading and any squeeze; for an industry, its whole
+  performance next year, as the Industries tab will show it. Both are worked out
+  from the kept draws and this year's record, nothing new drawn, by the game's own
+  code on a copy. The edges:
+
+  | Band | Company: value change | Industry: performance |
+  |---|---|---|
+  | Falls sharply | -20% or worse | -10% or worse |
+  | Falls | above -20%, below -5% | above -10%, below -3% |
+  | Holds | -5% to +5% | -3% to +3% |
+  | Rises | above +5%, below +20% | above +3%, below +10% |
+  | Rises sharply | +20% or better | +10% or better |
+
+  Before D249 a whisper was about growth against what the regime led one to expect,
+  so a company in distress could "do much better than expected" and still fall.
 - **Each whisper has a source**, one of five, shown beside it: Rock Solid 15% of
   the time, Credible 15%, Hit-or-miss 25%, Questionable 25%, Gossip 20% (D238). The
   source decides how far the outcome the whisper tells is from the truth:
@@ -396,8 +412,10 @@ decisions.md D199-D215):
 
   One band off goes either way evenly (or the only way, at an end); two or more off
   picks evenly among the bands that far away. The line shown is one written for the
-  outcome told. A whisper predicts the company's or industry's own year, not the
-  price: the industry's year, events and trading still move it.
+  outcome told. A whisper predicts value, not the price: market news, trading and
+  squeezes still move it. In a probe of 9,656 company-years, value moved the same
+  way as the price 93% of the time. The history shows each settled outcome with its
+  figure: "Outcome: rose sharply (+24%)".
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
   whisper that its squeeze is ending is heard as often as the squeeze would end

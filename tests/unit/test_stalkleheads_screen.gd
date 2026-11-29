@@ -1342,7 +1342,7 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 				if NewsSelector.squeeze_whisper_came_true(_state(), round, line):
 					outcome = "Outcome: it happened"
 			elif round.year < 3:
-				outcome = "Outcome: %s" % WhisperRow.OUTCOME_WORDS[line.truth]
+				outcome = WhisperRow.outcome_words(line)
 			expected.append("%s | %s | %s" % [WhisperRules.SOURCE_NAMES[line.source], line.text, outcome])
 	assert_eq(tab.history_texts(), expected)
 	(tab.get_node("%CloseHistoryButton") as Button).pressed.emit()
@@ -1489,16 +1489,16 @@ func test_a_whisper_says_its_claim_plainly() -> void:
 	var line := WhisperRound.Line.new()
 	line.subject = company.id
 	line.about = NewsBands.Subject.COMPANY
-	var said: Dictionary[NewsBands.Surprise, String] = {
-		NewsBands.Surprise.MUCH_WORSE: name + ", much worse than expected",
-		NewsBands.Surprise.WORSE: name + ", worse than expected",
-		NewsBands.Surprise.AS_EXPECTED: name + " will meet expectations",
-		NewsBands.Surprise.BETTER: name + ", better than expected",
-		NewsBands.Surprise.MUCH_BETTER: name + ", much better than expected",
+	var said: Dictionary[NewsBands.Outlook, String] = {
+		NewsBands.Outlook.FALLS_SHARPLY: name + " will fall sharply",
+		NewsBands.Outlook.FALLS: name + " will fall",
+		NewsBands.Outlook.HOLDS: name + " will hold steady",
+		NewsBands.Outlook.RISES: name + " will rise",
+		NewsBands.Outlook.RISES_SHARPLY: name + " will rise sharply",
 	}
-	for surprise: NewsBands.Surprise in said:
-		line.said = surprise
-		assert_eq(WhisperRow.plain_claim(line, state), said[surprise])
+	for outlook: NewsBands.Outlook in said:
+		line.said = outlook
+		assert_eq(WhisperRow.plain_claim(line, state), said[outlook])
 	line.about = NewsBands.Subject.SQUEEZE
 	assert_eq(WhisperRow.plain_claim(line, state), name + " will be squeezed")
 	line.about = NewsBands.Subject.CRASH
@@ -1506,8 +1506,16 @@ func test_a_whisper_says_its_claim_plainly() -> void:
 	var industry: IndustryState = state.market.industries[0]
 	line.subject = industry.id
 	line.about = NewsBands.Subject.INDUSTRY
-	line.said = NewsBands.Surprise.BETTER
-	assert_eq(WhisperRow.plain_claim(line, state), industry.definition.display_name + ", better than expected")
+	line.said = NewsBands.Outlook.RISES
+	assert_eq(WhisperRow.plain_claim(line, state), industry.definition.display_name + " will rise")
+	# D249: the history gives the band and its figure.
+	line.about = NewsBands.Subject.COMPANY
+	line.truth = NewsBands.Outlook.RISES_SHARPLY
+	line.change_percent = 23.6
+	assert_eq(WhisperRow.outcome_words(line), "Outcome: rose sharply (+24%)")
+	line.truth = NewsBands.Outlook.FALLS
+	line.change_percent = -6.2
+	assert_eq(WhisperRow.outcome_words(line), "Outcome: fell (-6%)")
 
 
 ## D239: both tabs give every whisper its plain claim as a tooltip.

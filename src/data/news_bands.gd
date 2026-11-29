@@ -28,8 +28,13 @@ enum Regime { ANY, GROWTH, STEADY, SLOWING, DECLINE, DISTRESS }
 
 ## How a company's revenue growth compared with what its regime leads one to
 ## expect: the middle of the regime's growth band (`NewsSelector.surprise_band`).
-## Also what a whisper foretells for next year (design §8.4).
+## Used by the EARNINGS report; whispers used it until D249.
 enum Surprise { ANY, MUCH_WORSE, WORSE, AS_EXPECTED, BETTER, MUCH_BETTER }
+## What a whisper foretells for next year (design §8.6, D249): how a company's
+## value (its fair value, before news, trading and squeezes) or an industry's
+## year will move. The edges are `WhisperRules.band_for`'s. In the same order
+## as `Surprise`, so a line's `outcomes` bits mean the same slot as before.
+enum Outlook { ANY, FALLS_SHARPLY, FALLS, HOLDS, RISES, RISES_SHARPLY }
 
 ## What a whisper is about (design §8.4): next year's earnings of a company or
 ## an industry, or a short squeeze - one coming (SQUEEZE), or one about to end
@@ -40,7 +45,7 @@ enum Subject { COMPANY, INDUSTRY, SQUEEZE, CRASH }
 ## **A set of bands in one number** (docs/news-flow-chart.md §7.2, D242). A
 ## line's `moves` (and a whisper's `outcomes`) is a whole number with one bit
 ## for each band it fits, in the enum's order without ANY: CRASH is 1, DOWN 2,
-## FLAT 4, UP 8, SURGE 16; MUCH_WORSE 1 ... MUCH_BETTER 16. **0 means any**, as
+## FLAT 4, UP 8, SURGE 16; FALLS_SHARPLY 1 ... RISES_SHARPLY 16. **0 means any**, as
 ## ANY did, and so does every bit set. It is an `@export_flags` field, so the
 ## Inspector shows one checkbox per band; the names there are written out in
 ## each script's annotation, in this same order.

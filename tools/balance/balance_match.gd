@@ -61,12 +61,12 @@ const KNOWN_STRATEGIES: Array[StringName] = [
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
-const WHISPER_VALUE: Dictionary[NewsBands.Surprise, float] = {
-	NewsBands.Surprise.MUCH_WORSE: -2.0,
-	NewsBands.Surprise.WORSE: -1.0,
-	NewsBands.Surprise.AS_EXPECTED: 0.0,
-	NewsBands.Surprise.BETTER: 1.0,
-	NewsBands.Surprise.MUCH_BETTER: 2.0,
+const WHISPER_VALUE: Dictionary[NewsBands.Outlook, float] = {
+	NewsBands.Outlook.FALLS_SHARPLY: -2.0,
+	NewsBands.Outlook.FALLS: -1.0,
+	NewsBands.Outlook.HOLDS: 0.0,
+	NewsBands.Outlook.RISES: 1.0,
+	NewsBands.Outlook.RISES_SHARPLY: 2.0,
 }
 
 ## An industry whisper counts this much for each of its members, against a

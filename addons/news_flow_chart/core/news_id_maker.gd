@@ -21,7 +21,8 @@ extends RefCounted
 ##
 ## `<moves>` is every move ticked, from Crash to Surge, joined with `_`:
 ## `mkt_bear_crash_down_1`. None ticked, or all five, is `any` (D242).
-## `<outcomes>` is the same for a whisper: `whisp_company_much_worse_worse_1`.
+## `<outcomes>` is the same for a whisper: `whisp_company_falls_sharply_falls_1`
+## (named `much_worse` and so on before D249; old ids are kept, never renamed).
 
 
 ## The id for `line`, given every id taken: live items and retired ones.
@@ -54,7 +55,7 @@ static func prefix_for(line: Resource) -> String:
 		var about: String = _name(NewsBands.Subject, whisper.about)
 		if whisper.about == NewsBands.Subject.SQUEEZE or whisper.about == NewsBands.Subject.CRASH:
 			return "whisp_%s" % about
-		return "whisp_%s_%s" % [about, _names(NewsBands.Surprise, whisper.outcomes)]
+		return "whisp_%s_%s" % [about, _names(NewsBands.Outlook, whisper.outcomes)]
 	var chatter: NpcChatter = line as NpcChatter
 	var speaker: String = String(chatter.npc_id)
 	if speaker.is_empty():

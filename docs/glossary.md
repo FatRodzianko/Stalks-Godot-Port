@@ -336,11 +336,13 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Squeeze whisper / crash whisper** — a whisper that a flagged company is about to be squeezed, or that a squeezed one's jump is about to come off. Both are from a Questionable source; the crash whisper is heard as often as the squeeze is likely to end next year, so more as its shorts cover, and can be wrong. Either comes on top of the two ordinary whispers; its outcome is whether it happened (decisions.md D214, D218, D219).
 
-**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether it will do much worse, worse, as expected, better or much better than everyone expects. Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
+**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether a company's value, or an industry's year, will fall sharply, fall, hold, rise or rise sharply (decisions.md D249; before it, against what everyone expected). Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
 
 **Source (of a whisper)** — who a whisper came from, which says how far to trust it: Rock Solid, Credible, Hit-or-miss, Questionable or Gossip. Rock Solid is right 85% of the time and never far out; Gossip is right 20% of the time. The good sources are heard less often: Rock Solid and Credible 15% each, Hit-or-miss and Questionable 25%, Gossip 20% (decisions.md D238). The table is in game-rules.md §5.1; the code is `WhisperRules`.
 
 **Shared whisper / personal whisper** — of the two ordinary whispers a player hears each round, the shared one is heard by every player and the personal one by that player alone, about a different subject. Nothing on screen says which is which; players find out by comparing notes (decisions.md D245, D246).
+
+**Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 
 **Whisper history** — every round of whispers so far, opened with VIEW HISTORY on the Market tab, each with what really came of it once its year has been played (decisions.md D206). It shows the shared whispers and the player's own personal ones, never anyone else's (D247).
 
@@ -350,7 +352,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Any company of an industry** — company news or a company whisper written for every company of one industry and no other: "any Energy company". Its field is `industry_id` on company news and `subject_industry` on a whisper; its company is left empty. It is drawn after a line for the company itself and before one for any company (decisions.md D243).
 
-**Surprise band** — how a company's revenue growth compared with what its regime leads one to expect: MUCH WORSE, WORSE, AS EXPECTED, BETTER or MUCH BETTER, 3 and 8 points either side (decisions.md D202). Also what a whisper foretells (D205).
+**Surprise band** — how a company's revenue growth compared with what its regime leads one to expect: MUCH WORSE, WORSE, AS EXPECTED, BETTER or MUCH BETTER, 3 and 8 points either side (decisions.md D202). What the EARNINGS report says. Whispers used it until D249.
 
 **Token** — a word in braces in a news line, filled in when the line is shown: `{company}`, `{industry}`, `{trader}`.
 

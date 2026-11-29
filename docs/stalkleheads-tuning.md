@@ -303,6 +303,12 @@ The personal whisper is worth about five points to a perfect reader, as the shar
 one is; W1 leaves a lone reader where it was. D238's 35.5% reads 37.5% on this code
 with the old setup: something merged since moved it, not W1 (D248).
 
+**Whispers about how next year moves** (D249; same setup, on the W1b code):
+WHISPER **45.0%** (median 31,560, TREND 14.1), from 37.2%; two readers 28.8% and
+30.6% (TREND 9.9). An honest whisper now points the price's way 93% of the time,
+not 67%. Nothing retuned: the owner expects the source weights and odds above to
+need adjusting next.
+
 The older tables below are as measured at the time.
 
 WHISPER is **not** one of the default ten, so the baseline in §1 is unchanged (and

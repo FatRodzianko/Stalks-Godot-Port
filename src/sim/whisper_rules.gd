@@ -1,23 +1,35 @@
 class_name WhisperRules
 extends RefCounted
 ## How a whisper knows next year, and how far its source bends it
-## (docs/stalkleheads-design.md §8.4, decisions.md D205). Pure rules; the
-## choosing is `NewsSelector.whispers_for`.
+## (docs/stalkleheads-design.md §8.4 and §8.6, decisions.md D205, D249). Pure
+## rules; the choosing is `NewsSelector.whispers_for`.
 ##
-## **The truth.** A whisper is about next year's outcome against expectations,
-## in the five surprise bands. For a company: its growth from next year's kept
-## growth roll (damped and retained exactly as `CompanyState.move_accounts`
-## does), against what **this** year's regime leads one to expect
-## (`NewsSelector.expected_growth`). A regime change shows up as a surprise,
-## which is what a rumor should foreshadow. Its industry's year is left out: a
-## company's whisper is about the company. For an industry: next year's swing,
-## the part of its performance nobody can see coming (`IndustryState`); the
-## carried-over trend and the market's lean are already in plain view.
+## **The truth** (D249). A whisper is about how next year will **move**, in five
+## bands from falls sharply to rises sharply (`NewsBands.Outlook`), not about
+## expectations: before D249 a company "much better than expected" could still
+## fall, because the expectation itself was a fall.
+##
+## - **A company:** the change in its value next year - fair value times shares,
+##   so a split is no change - before market news, trading and any squeeze
+##   (`company_change_percent`). Everything it needs is settled when the
+##   whisper is heard: next year's regime and growth roll and its industry's
+##   swing are the kept draws (D205); the industry's carried-over year and next
+##   year's sentiment (this year's index move) are on the record. It is worked
+##   out by the game's own code - `IndustryState.performance_after`,
+##   `CompanyState.replay_earnings`, `reprice` with no event and no flow - on a
+##   copy, so it is exactly what the year will compute and the real state is
+##   never touched.
+## - **An industry:** its whole performance next year, the figure on the
+##   Industries tab (`industry_performance_next`).
+##
+## The price is still not promised: market news, trading and a squeeze move it
+## too, and none of them can be known a year ahead.
 ##
 ## **The source.** Each whisper comes from one of five sources, picked by
 ## `SOURCE_WEIGHTS`, so the good sources are heard less often than the poor
-## ones (decisions.md D238). The source decides how far the outcome the whisper tells is from the truth:
-## the true band, a band next to it, or one two or more away.
+## ones (decisions.md D238). The source decides how far the outcome the whisper
+## tells is from the truth: the true band, a band next to it, or one two or
+## more away.
 
 
 enum Source { ROCK_SOLID, CREDIBLE, HIT_OR_MISS, QUESTIONABLE, GOSSIP }
@@ -56,31 +68,66 @@ const SOURCE_WEIGHTS: Array[int] = [15, 15, 25, 25, 20]
 
 ## The five outcomes a whisper can tell, worst first. Their order is what "one
 ## band away" means.
-const OUTCOMES: Array[NewsBands.Surprise] = [
-	NewsBands.Surprise.MUCH_WORSE,
-	NewsBands.Surprise.WORSE,
-	NewsBands.Surprise.AS_EXPECTED,
-	NewsBands.Surprise.BETTER,
-	NewsBands.Surprise.MUCH_BETTER,
+const OUTCOMES: Array[NewsBands.Outlook] = [
+	NewsBands.Outlook.FALLS_SHARPLY,
+	NewsBands.Outlook.FALLS,
+	NewsBands.Outlook.HOLDS,
+	NewsBands.Outlook.RISES,
+	NewsBands.Outlook.RISES_SHARPLY,
 ]
 
+## A company's band edges, in percent change of value (D249): HOLDS within
+## `x` either way, inclusive; RISES or FALLS beyond it; SHARPLY at `y` or more.
+## Fair value moves widely, so these are wider than the news's move bands: a
+## probe of 9,656 company-years put each band at 13% to 26%.
+const COMPANY_EDGES: Vector2 = Vector2(5.0, 20.0)
 
-## A company's real outcome next year: growth from `growth_roll`, against what
-## `regime_now` leads one to expect.
-static func company_outcome(
-	regime_now: EarningsRegime.Value,
+## An industry's band edges, in its performance next year (D249). A probe put
+## each band at 17% to 22%.
+const INDUSTRY_EDGES: Vector2 = Vector2(3.0, 10.0)
+
+
+## The band for a change of `percent`, with `edges` as `COMPANY_EDGES`.
+static func band_for(percent: float, edges: Vector2) -> NewsBands.Outlook:
+	if percent <= -edges.y:
+		return NewsBands.Outlook.FALLS_SHARPLY
+	if percent < -edges.x:
+		return NewsBands.Outlook.FALLS
+	if percent <= edges.x:
+		return NewsBands.Outlook.HOLDS
+	if percent < edges.y:
+		return NewsBands.Outlook.RISES
+	return NewsBands.Outlook.RISES_SHARPLY
+
+
+## An industry's performance next year, from its kept `swing`, its
+## performance this year and next year's sentiment: what `IndustryState.replay`
+## will compute.
+static func industry_performance_next(swing: int, performance_now: float, sentiment: float) -> float:
+	return IndustryState.performance_after(swing, performance_now, sentiment)
+
+
+## A company's change in value next year, in percent: fair value times shares
+## after next year's earnings and valuation, against now. `now` is the company
+## at the end of this year and is not changed: a copy is run through the
+## game's own earnings and valuation, with no event and no flow. 0 when it has
+## no value now.
+static func company_change_percent(
+	now: CompanyState,
+	next_regime: EarningsRegime.Value,
 	growth_roll: int,
-	payout_policy_percent: int,
+	industry_performance: float,
+	sentiment: float,
 	match_years: int,
-) -> NewsBands.Surprise:
-	var growth: float = CompanyState.own_growth(growth_roll, payout_policy_percent, match_years)
-	var expected: float = NewsSelector.expected_growth(regime_now, payout_policy_percent, match_years)
-	return NewsSelector.surprise_band(growth, expected)
-
-
-## An industry's real outcome next year: its swing, in the same bands.
-static func industry_outcome(swing: int) -> NewsBands.Surprise:
-	return NewsSelector.surprise_band(float(swing), 0.0)
+) -> float:
+	var value_now: float = now.fair_value * float(now.shares_outstanding)
+	if value_now <= 0.0:
+		return 0.0
+	var next: CompanyState = now.copy()
+	next.replay_earnings(next_regime, growth_roll, industry_performance, match_years)
+	next.reprice(sentiment, industry_performance, 0, 0)
+	var value_next: float = next.fair_value * float(next.shares_outstanding)
+	return value_next / value_now * 100.0 - 100.0
 
 
 ## One of the five sources, by `weights`, one per source in `ALL_SOURCES`
@@ -106,18 +153,18 @@ static func roll_source(rng: RandomNumberGenerator, weights: Array[int] = SOURCE
 ## among the bands that far away. `odds` is `ODDS` in the game; only the
 ## balance tool passes another table (decisions.md D236).
 static func distort(
-	truth: NewsBands.Surprise,
+	truth: NewsBands.Outlook,
 	source: Source,
 	rng: RandomNumberGenerator,
 	odds_table: Dictionary[Source, Vector2i] = ODDS,
-) -> NewsBands.Surprise:
+) -> NewsBands.Outlook:
 	var odds: Vector2i = odds_table[source]
 	var roll: int = rng.randi_range(1, 100)
 	if roll <= odds.x:
 		return truth
 	var near: bool = roll <= odds.x + odds.y
 	var at: int = OUTCOMES.find(truth)
-	var options: Array[NewsBands.Surprise] = []
+	var options: Array[NewsBands.Outlook] = []
 	for index: int in OUTCOMES.size():
 		var distance: int = absi(index - at)
 		if (near and distance == 1) or (not near and distance >= 2):
@@ -128,5 +175,5 @@ static func distort(
 
 
 ## How many bands apart two outcomes are: 0 when a whisper came true.
-static func distance(a: NewsBands.Surprise, b: NewsBands.Surprise) -> int:
+static func distance(a: NewsBands.Outlook, b: NewsBands.Outlook) -> int:
 	return absi(OUTCOMES.find(a) - OUTCOMES.find(b))

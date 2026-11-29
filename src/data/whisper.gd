@@ -4,17 +4,19 @@ extends Resource
 ## of a year and **about the next one** (docs/stalkleheads-design.md §8.4,
 ## decisions.md D205). Lives in a `NewsBook` in src/data/news/.
 ##
-## **What a line means is its `outcomes`**: how next year's earnings will
-## compare with what everyone expects - much worse, worse, as expected, better
-## or much better. The words need not mention earnings at all ("the CEO has
-## been at the golf course more than the board room" is a WORSE line). The
+## **What a line means is its `outcomes`**: how next year will move - for a
+## company its value (fair value, before news, trading and squeezes), for an
+## industry its year - falls sharply, falls, holds, rises or rises sharply
+## (design §8.6, D249; before it, against expectations). The words need not
+## mention it at all ("the CEO has been at the golf course more than the board
+## room" is a FALLS line). The
 ## selector picks a company or industry, works out its real outcome from next
 ## year's kept draws, lets a **source** (Rock Solid to Gossip) bend it, and then
 ## draws a line written for the outcome the source tells. So a line is always
 ## said with conviction; how far to trust it is the source's.
 ##
 ## **The words are the owner's.** Until written, `text` is a placeholder that
-## names its slot - `{company}, much better` (§8.3).
+## names its slot - `{industry}, rises sharply` (§8.3).
 
 
 ## Unique across every news line. Never shown.
@@ -34,10 +36,10 @@ extends Resource
 @export var subject_industry: StringName = &""
 
 ## The outcomes this line may be heard for, one bit each (`NewsBands.fits`,
-## D242): a line ticked for Much worse and Worse can say either. A company or
+## D242): a line ticked for Falls sharply and Falls can say either. A company or
 ## industry whisper ticks at least one: a rumor that means nothing is not a
 ## rumor. A squeeze or crash whisper has no outcome and leaves them all empty.
-@export_flags("Much worse", "Worse", "As expected", "Better", "Much better") var outcomes: int = 0
+@export_flags("Falls sharply", "Falls", "Holds", "Rises", "Rises sharply") var outcomes: int = 0
 
 ## A company line may contain `{company}` and `{industry}` (its industry); an
 ## industry line only `{industry}`.

@@ -192,7 +192,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 			elif line.is_about_squeeze():
 				row.show_squeeze_outcome(NewsSelector.squeeze_whisper_came_true(state, round, line))
 			else:
-				row.show_outcome(line.truth)
+				row.show_outcome(line)
 
 
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:

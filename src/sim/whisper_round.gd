@@ -24,11 +24,15 @@ class Line:
 	var about: NewsBands.Subject = NewsBands.Subject.COMPANY
 	var source: WhisperRules.Source = WhisperRules.Source.GOSSIP
 	## The outcome it tells.
-	var said: NewsBands.Surprise = NewsBands.Surprise.AS_EXPECTED
+	var said: NewsBands.Outlook = NewsBands.Outlook.HOLDS
 	## The outcome that really comes. **Not for the screen until the year it is
 	## about has been played** (`is_settled`): before that it is next year's
 	## earnings, which no player may see.
-	var truth: NewsBands.Surprise = NewsBands.Surprise.AS_EXPECTED
+	var truth: NewsBands.Outlook = NewsBands.Outlook.HOLDS
+	## What really comes, in percent (D249): a company's change in value, or
+	## an industry's performance. **The same rule as `truth`**: not for the
+	## screen until its year has been played.
+	var change_percent: float = 0.0
 	var text: String = ""
 	## The player who alone hears it, for a personal whisper (design §8.5,
 	## D245); empty for a shared one. **Never for the screen**: which whisper
@@ -83,7 +87,7 @@ func lines_about(subject: StringName) -> Array[Line]:
 func all_lines() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for line: Line in lines:
-		out.append("%d %s %s %d %d %d=%s" % [
-			year, line.id, line.subject, line.source, line.said, line.truth, line.text,
+		out.append("%d %s %s %d %d %d %.4f=%s" % [
+			year, line.id, line.subject, line.source, line.said, line.truth, line.change_percent, line.text,
 		])
 	return out

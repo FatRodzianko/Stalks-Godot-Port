@@ -100,8 +100,8 @@ func test_each_kind_gets_an_id_from_its_own_fields() -> void:
 
 	var whisper: Whisper = Whisper.new()
 	whisper.about = NewsBands.Subject.COMPANY
-	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE)
-	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_much_worse_1")
+	whisper.outcomes = NewsBands.bit(NewsBands.Outlook.FALLS_SHARPLY)
+	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_falls_sharply_1")
 	whisper.about = NewsBands.Subject.SQUEEZE
 	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_squeeze_1", "a squeeze whisper has no outcome")
 
@@ -121,8 +121,8 @@ func test_an_item_with_several_moves_is_named_for_all_of_them_in_order() -> void
 	market.moves = 31
 	assert_eq(NewsIdMaker.next_id(market, []), &"mkt_bear_any_1", "all five is any")
 	var whisper: Whisper = Whisper.new()
-	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE) | NewsBands.bit(NewsBands.Surprise.WORSE)
-	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_much_worse_worse_1")
+	whisper.outcomes = NewsBands.bit(NewsBands.Outlook.FALLS_SHARPLY) | NewsBands.bit(NewsBands.Outlook.FALLS)
+	assert_eq(NewsIdMaker.next_id(whisper, []), &"whisp_company_falls_sharply_falls_1")
 
 
 func test_the_number_follows_the_highest_taken_and_never_reuses_a_retired_id() -> void:

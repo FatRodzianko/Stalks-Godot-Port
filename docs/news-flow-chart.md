@@ -674,8 +674,9 @@ This is the tool only. Game rules and saved data do not change.
 fits a year when that year's move is any of the ticked ones. **No box ticked
 means any move**, as `ANY` does today. Ticking all five means the same.
 
-A whisper's **outcome** gets the same treatment: Much worse, Worse, As expected,
-Better, Much better. A company or industry whisper must tick at least one, as it
+A whisper's **outcome** gets the same treatment: Falls sharply, Falls, Holds,
+Rises, Rises sharply (named Much worse ... Much better until D249, which made a
+whisper about next year's move rather than expectations; the bits are the same). A company or industry whisper must tick at least one, as it
 must name an outcome today. A squeeze or crash whisper has no outcome.
 
 - **Saved data:** `move` becomes `moves` on market news, industry headlines and

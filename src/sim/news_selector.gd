@@ -855,9 +855,10 @@ static func _select_ordinary(
 		var kind: NewsBands.Subject = kinds[which]
 		subjects.remove_at(which)
 		kinds.remove_at(which)
-		var truth: NewsBands.Surprise = whisper_truth(state, year, draws, subject, kind)
+		var change: float = whisper_change(state, year, draws, subject, kind)
+		var truth: NewsBands.Outlook = whisper_truth(state, year, draws, subject, kind)
 		var source: WhisperRules.Source = WhisperRules.roll_source(rng, source_weights)
-		var said: NewsBands.Surprise = WhisperRules.distort(truth, source, rng, odds)
+		var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng, odds)
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
@@ -876,6 +877,7 @@ static func _select_ordinary(
 		heard.source = source
 		heard.said = said
 		heard.truth = truth
+		heard.change_percent = change
 		if kind == NewsBands.Subject.INDUSTRY:
 			heard.text = _fill(chosen.text, {INDUSTRY_TOKEN: _industry_name(state, subject)})
 		else:
@@ -984,22 +986,56 @@ static func _failed_by(state: GameState, company_id: StringName, year: int) -> b
 	return company == null or company.price <= TradeRules.BANKRUPT_AT_OR_BELOW
 
 
-## What really comes of `subject` in the year after `year` (`WhisperRules`).
-## A company is measured against its regime at the end of `year`.
+## What really comes of `subject` in the year after `year`, as a band
+## (`WhisperRules.band_for`, D249).
 static func whisper_truth(
 	state: GameState,
 	year: int,
 	draws: KeptDraws,
 	subject: StringName,
 	kind: NewsBands.Subject,
-) -> NewsBands.Surprise:
+) -> NewsBands.Outlook:
+	var change: float = whisper_change(state, year, draws, subject, kind)
 	if kind == NewsBands.Subject.INDUSTRY:
-		return WhisperRules.industry_outcome(draws.industry_rolls.get(subject, 0))
-	var now: CompanyState = MarketReadouts.company_in_year(state, subject, year)
-	return WhisperRules.company_outcome(
-		now.regime,
+		return WhisperRules.band_for(change, WhisperRules.INDUSTRY_EDGES)
+	return WhisperRules.band_for(change, WhisperRules.COMPANY_EDGES)
+
+
+## What really comes of `subject` in the year after `year`, in percent (D249):
+## an industry's performance next year, or a company's change in value, before
+## market news, trading and squeezes. From the kept `draws` and the record of
+## `year`, which every peer holds; nothing is drawn and nothing is changed.
+static func whisper_change(
+	state: GameState,
+	year: int,
+	draws: KeptDraws,
+	subject: StringName,
+	kind: NewsBands.Subject,
+) -> float:
+	var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
+	if result == null:
+		return 0.0
+	var sentiment: float = ValuationRules.clamp_sentiment(result.index_move_percent)
+	var industry_id: StringName = subject
+	var now: CompanyState = null
+	if kind != NewsBands.Subject.INDUSTRY:
+		now = MarketReadouts.company_in_year(state, subject, year)
+		if now == null:
+			return 0.0
+		industry_id = now.profile.industry
+	var performance: float = WhisperRules.industry_performance_next(
+		draws.industry_rolls.get(industry_id, 0),
+		result.industry_performance.get(industry_id, 0.0),
+		sentiment,
+	)
+	if now == null:
+		return performance
+	return WhisperRules.company_change_percent(
+		now,
+		draws.regimes.get(subject, now.regime),
 		draws.growth_rolls.get(subject, 0),
-		now.profile.payout_policy_percent,
+		performance,
+		sentiment,
 		state.settings.max_years,
 	)
 

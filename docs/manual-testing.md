@@ -3757,6 +3757,44 @@ hosts.
 **Report:** any step that did not match, and whether it was easy to tell from the
 whispers alone who might know what.
 
+### AK - StalkleHeads whispers about how next year moves (design §8.6, decisions.md D249) — **open**
+
+One machine, no Steam. Run on a locally exported build containing D249. To check a
+checkout before exporting: the file `src/sim/whisper_rules.gd` contains
+`company_change_percent`.
+
+A whisper now says whether a company's **value** (its price before market news,
+trading and squeezes) or an industry's **year** will fall sharply, fall, hold, rise
+or rise sharply. It no longer says "better than expected".
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Click **MARKET**.
+8. Rest the mouse on the words of the first whisper.
+9. Check the tooltip reads "{name} will fall sharply", "will fall", "will hold steady", "will rise" or "will rise sharply".
+10. Check no tooltip says "expected".
+11. Write down each whisper's subject, source and tooltip.
+12. Press **Ready for New Year**.
+13. Click **Close** on the news.
+14. Click **MARKET**.
+15. Click **VIEW HISTORY**.
+16. Find the round headed with the year you just played.
+17. Check each of its whispers shows an outcome like "Outcome: rose sharply (+24%)", with a band and a percent.
+18. For a company whisper from step 11, click **COMPANY** and pick that company.
+19. Check the price moved the same way as the outcome's percent, up or down. Market news, trading or a squeeze can make it differ now and then; note it if it does.
+20. For an industry whisper from step 11, click **INDUSTRIES**.
+21. Check the first percent on that industry's row matches the outcome's percent.
+22. Repeat steps 12 to 21 for four more years.
+23. Check that whenever a Rock Solid whisper said rise or rise sharply, the outcome rose or held, and never fell sharply.
+24. Note any whisper wording you want changed. The five company lines you wrote still mention expectations: "should just barely meet expectations" and "Better than expected".
+
+**Report:** any step that did not match, and how often in step 19 the price went the
+other way.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

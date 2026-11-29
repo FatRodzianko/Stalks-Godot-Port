@@ -2,10 +2,10 @@ class_name WhisperRow
 extends VBoxContainer
 ## One whisper as shown: its source, faint, then its words; and, in the
 ## whisper history once the year it was about has been played, what really
-## came of it (docs/stalkleheads-design.md §8.4, decisions.md D205).
+## came of it (docs/stalkleheads-design.md §8.4, §8.6, decisions.md D205, D249).
 ##
 ## **Resting the mouse on the words says plainly what the whisper claims** -
-## "Food Company A, better than expected" - so a player need not decode the
+## "Food Company A will rise" - so a player need not decode the
 ## wording to know which way it points (decisions.md D239). It is the claim, the
 ## outcome the source tells, never the truth: that stays hidden until the year
 ## it is about has been played.
@@ -14,23 +14,25 @@ extends VBoxContainer
 ## holding it. Used by the Market tab, its whisper history and the Company tab.
 
 
-## What a whisper's outcome reads as on screen, once known.
-const OUTCOME_WORDS: Dictionary[NewsBands.Surprise, String] = {
-	NewsBands.Surprise.MUCH_WORSE: "much worse than expected",
-	NewsBands.Surprise.WORSE: "worse than expected",
-	NewsBands.Surprise.AS_EXPECTED: "as expected",
-	NewsBands.Surprise.BETTER: "better than expected",
-	NewsBands.Surprise.MUCH_BETTER: "much better than expected",
+## What a whisper's outcome reads as on screen, once known, before its figure
+## (`outcome_words`, D249).
+const OUTCOME_WORDS: Dictionary[NewsBands.Outlook, String] = {
+	NewsBands.Outlook.FALLS_SHARPLY: "fell sharply",
+	NewsBands.Outlook.FALLS: "fell",
+	NewsBands.Outlook.HOLDS: "held steady",
+	NewsBands.Outlook.RISES: "rose",
+	NewsBands.Outlook.RISES_SHARPLY: "rose sharply",
 }
 
-## What a whisper claims, said plainly, by the outcome it tells. `%s` is the
-## company or industry. "As expected" reads as its own sentence.
-const CLAIM_WORDS: Dictionary[NewsBands.Surprise, String] = {
-	NewsBands.Surprise.MUCH_WORSE: "%s, much worse than expected",
-	NewsBands.Surprise.WORSE: "%s, worse than expected",
-	NewsBands.Surprise.AS_EXPECTED: "%s will meet expectations",
-	NewsBands.Surprise.BETTER: "%s, better than expected",
-	NewsBands.Surprise.MUCH_BETTER: "%s, much better than expected",
+## What a whisper claims, said plainly, by the outcome it tells (D239, D249).
+## `%s` is the company or industry: for a company it is its value, for an
+## industry its year. Placeholders until the owner words them.
+const CLAIM_WORDS: Dictionary[NewsBands.Outlook, String] = {
+	NewsBands.Outlook.FALLS_SHARPLY: "%s will fall sharply",
+	NewsBands.Outlook.FALLS: "%s will fall",
+	NewsBands.Outlook.HOLDS: "%s will hold steady",
+	NewsBands.Outlook.RISES: "%s will rise",
+	NewsBands.Outlook.RISES_SHARPLY: "%s will rise sharply",
 }
 
 ## The plain claim of a squeeze whisper and of a crash whisper (D214).
@@ -90,10 +92,20 @@ static func _subject_name(line: WhisperRound.Line, state: GameState) -> String:
 	return String(line.subject)
 
 
-## Shows what really came of it, under the words.
-func show_outcome(truth: NewsBands.Surprise) -> void:
-	_outcome.text = "Outcome: %s" % OUTCOME_WORDS.get(truth, "")
+## Shows what really came of it, under the words: its band and its figure,
+## "Outcome: rose sharply (+24%)", so a player sees how far off a source was.
+func show_outcome(line: WhisperRound.Line) -> void:
+	_outcome.text = outcome_words(line)
 	_outcome.visible = true
+
+
+## What really came of an ordinary whisper, in words (D249): the band, then
+## the figure to a whole percent - a company's change in value, an industry's
+## year.
+static func outcome_words(line: WhisperRound.Line) -> String:
+	return "Outcome: %s (%s)" % [
+		OUTCOME_WORDS.get(line.truth, ""), Palette.format_percent_change(line.change_percent),
+	]
 
 
 ## What came of a squeeze or crash whisper: whether it happened (D214).

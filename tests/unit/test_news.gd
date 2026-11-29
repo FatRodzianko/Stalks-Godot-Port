@@ -170,7 +170,7 @@ func test_every_slot_that_can_come_up_has_a_line() -> void:
 			found = found or (line.about == about and line.subject.is_empty())
 		assert_true(found, "a whisper for any %d" % about)
 	for about: NewsBands.Subject in [NewsBands.Subject.COMPANY, NewsBands.Subject.INDUSTRY]:
-		for outcome: NewsBands.Surprise in WhisperRules.OUTCOMES:
+		for outcome: NewsBands.Outlook in WhisperRules.OUTCOMES:
 			var found: bool = false
 			for line: Whisper in news.whispers:
 				found = found or (line.about == about and NewsBands.fits(line.outcomes, outcome) and line.subject.is_empty())
@@ -194,7 +194,7 @@ func test_the_validator_reports_every_kind_of_mistake() -> void:
 	lie.id = &"w1"
 	lie.about = NewsBands.Subject.INDUSTRY
 	lie.subject = &"stryker"
-	lie.outcomes = NewsBands.bit(NewsBands.Surprise.ANY)
+	lie.outcomes = NewsBands.bit(NewsBands.Outlook.ANY)
 	lie.text = "{company}"
 	book.whispers.append(lie)
 	var chatter: NpcChatter = NpcChatter.new()
@@ -466,7 +466,7 @@ func test_the_report_writer_says_what_happened_in_plain_words() -> void:
 		"Food held steady, as expected.")
 	assert_eq(ReportWriter.outlook_sentence(NewsBands.Move.SURGE), "Expected to surge next year.")
 	for move: NewsBands.Move in [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]:
-		for surprise: NewsBands.Surprise in WhisperRules.OUTCOMES:
+		for surprise: NewsBands.Surprise in [NewsBands.Surprise.MUCH_WORSE, NewsBands.Surprise.WORSE, NewsBands.Surprise.AS_EXPECTED, NewsBands.Surprise.BETTER, NewsBands.Surprise.MUCH_BETTER]:
 			assert_false(ReportWriter.year_sentence("X", move, surprise, NewsBands.Move.ANY).is_empty())
 		assert_false(ReportWriter.outlook_sentence(move).is_empty())
 	for regime: EarningsRegime.Value in EarningsRegime.ALL:
@@ -480,7 +480,7 @@ func _rounds(state: GameState) -> Array[WhisperRound]:
 	return NewsSelector.whisper_history(state)
 
 
-func _whisper(id: String, about: NewsBands.Subject, outcome: NewsBands.Surprise, subject: StringName, text: String) -> Whisper:
+func _whisper(id: String, about: NewsBands.Subject, outcome: NewsBands.Outlook, subject: StringName, text: String) -> Whisper:
 	var line: Whisper = Whisper.new()
 	line.id = StringName(id)
 	line.about = about
@@ -498,8 +498,8 @@ func test_each_source_bends_the_truth_as_often_as_its_odds_say() -> void:
 		var tally: Array[int] = [0, 0, 0]
 		var draws: int = 20000
 		for index: int in draws:
-			var truth: NewsBands.Surprise = WhisperRules.OUTCOMES[index % WhisperRules.OUTCOMES.size()]
-			var said: NewsBands.Surprise = WhisperRules.distort(truth, source, rng)
+			var truth: NewsBands.Outlook = WhisperRules.OUTCOMES[index % WhisperRules.OUTCOMES.size()]
+			var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng)
 			tally[mini(WhisperRules.distance(said, truth), 2)] += 1
 		var odds: Vector2i = WhisperRules.ODDS[source]
 		var name: String = WhisperRules.SOURCE_NAMES[source]
@@ -508,23 +508,23 @@ func test_each_source_bends_the_truth_as_often_as_its_odds_say() -> void:
 		assert_almost_eq(tally[2] * 100.0 / draws, float(100 - odds.x - odds.y), 2.0, "%s further" % name)
 	# Rock Solid is never two bands out.
 	for index: int in 5000:
-		var said: NewsBands.Surprise = WhisperRules.distort(NewsBands.Surprise.AS_EXPECTED, WhisperRules.Source.ROCK_SOLID, rng)
-		assert_true(WhisperRules.distance(said, NewsBands.Surprise.AS_EXPECTED) <= 1)
+		var said: NewsBands.Outlook = WhisperRules.distort(NewsBands.Outlook.HOLDS, WhisperRules.Source.ROCK_SOLID, rng)
+		assert_true(WhisperRules.distance(said, NewsBands.Outlook.HOLDS) <= 1)
 
 
 ## One band off from an end can only go one way; two off picks among those far
 ## enough away.
 func test_a_bent_outcome_stays_on_the_scale() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(3)
-	var seen_far: Dictionary[NewsBands.Surprise, bool] = {}
+	var seen_far: Dictionary[NewsBands.Outlook, bool] = {}
 	for index: int in 3000:
-		var near: NewsBands.Surprise = WhisperRules.distort(NewsBands.Surprise.MUCH_BETTER, WhisperRules.Source.ROCK_SOLID, rng)
-		assert_true(near in [NewsBands.Surprise.MUCH_BETTER, NewsBands.Surprise.BETTER])
-		var said: NewsBands.Surprise = WhisperRules.distort(NewsBands.Surprise.AS_EXPECTED, WhisperRules.Source.GOSSIP, rng)
-		if WhisperRules.distance(said, NewsBands.Surprise.AS_EXPECTED) >= 2:
+		var near: NewsBands.Outlook = WhisperRules.distort(NewsBands.Outlook.RISES_SHARPLY, WhisperRules.Source.ROCK_SOLID, rng)
+		assert_true(near in [NewsBands.Outlook.RISES_SHARPLY, NewsBands.Outlook.RISES])
+		var said: NewsBands.Outlook = WhisperRules.distort(NewsBands.Outlook.HOLDS, WhisperRules.Source.GOSSIP, rng)
+		if WhisperRules.distance(said, NewsBands.Outlook.HOLDS) >= 2:
 			seen_far[said] = true
 	assert_eq(seen_far.size(), 2, "both ends, and nothing else")
-	assert_true(seen_far.has(NewsBands.Surprise.MUCH_WORSE) and seen_far.has(NewsBands.Surprise.MUCH_BETTER))
+	assert_true(seen_far.has(NewsBands.Outlook.FALLS_SHARPLY) and seen_far.has(NewsBands.Outlook.RISES_SHARPLY))
 
 
 ## The draws a year uses are the ones kept for it the year before, and the
@@ -567,13 +567,15 @@ func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 
 
 ## The truth a whisper carries is next year's real outcome, worked out again
-## here from the year's record: a company's growth roll against its regime the
-## year before, an industry's swing.
+## here from the year's record (D249): a company's change in value - fair value
+## times shares - from the end of the year it was heard to the end of the next,
+## an industry's performance next year; and the band each falls in.
 func test_a_whispers_truth_is_what_next_year_brought() -> void:
 	var played: WireMatch = _played()
 	var state: GameState = played.state
 	var companies: int = 0
 	var industries: int = 0
+	var bands: Dictionary[NewsBands.Outlook, int] = {}
 	for round: WhisperRound in _rounds(state):
 		var next: EarningsYearResult = MarketReadouts.result_for_year(state, round.about_year())
 		if next == null:
@@ -585,21 +587,58 @@ func test_a_whispers_truth_is_what_next_year_brought() -> void:
 			subjects[line.subject] = true
 			if line.is_about_squeeze():
 				continue
-			var expected: NewsBands.Surprise
+			var change: float = 0.0
+			var expected: NewsBands.Outlook
 			if line.about == NewsBands.Subject.INDUSTRY:
 				industries += 1
-				expected = WhisperRules.industry_outcome(next.industry_rolls[line.subject])
+				change = next.industry_performance[line.subject]
+				expected = WhisperRules.band_for(change, WhisperRules.INDUSTRY_EDGES)
 				assert_true(line.text.contains(state.market.industry_by_id(line.subject).definition.display_name))
 			else:
+				var after: CompanyState = next.companies_after[line.subject]
+				if after.price <= 0:
+					continue  # failed next year: no fair value is left to compare
 				companies += 1
 				var now: CompanyState = MarketReadouts.company_in_year(state, line.subject, round.year)
-				expected = WhisperRules.company_outcome(
-					now.regime, next.growth_rolls[line.subject], now.profile.payout_policy_percent, state.settings.max_years
-				)
+				change = (after.fair_value * after.shares_outstanding) / (now.fair_value * now.shares_outstanding) * 100.0 - 100.0
+				expected = WhisperRules.band_for(change, WhisperRules.COMPANY_EDGES)
 				assert_true(line.text.contains(state.stalk_by_id(line.subject).definition.display_name))
+			assert_almost_eq(line.change_percent, change, 0.001, "%s heard in year %d" % [line.subject, round.year])
 			assert_eq(line.truth, expected, "%s heard in year %d" % [line.subject, round.year])
+			bands[expected] = bands.get(expected, 0) + 1
 	assert_gt(companies, 0)
 	assert_gt(industries, 0)
+	assert_gte(bands.size(), 4, "the bands all come up")
+
+
+## D249: the bands' edges, inclusive at the HOLDS side as the move bands are.
+func test_a_whispers_band_edges() -> void:
+	var edges: Vector2 = WhisperRules.COMPANY_EDGES
+	assert_eq(WhisperRules.band_for(-20.0, edges), NewsBands.Outlook.FALLS_SHARPLY)
+	assert_eq(WhisperRules.band_for(-19.9, edges), NewsBands.Outlook.FALLS)
+	assert_eq(WhisperRules.band_for(-5.0, edges), NewsBands.Outlook.HOLDS)
+	assert_eq(WhisperRules.band_for(5.0, edges), NewsBands.Outlook.HOLDS)
+	assert_eq(WhisperRules.band_for(5.1, edges), NewsBands.Outlook.RISES)
+	assert_eq(WhisperRules.band_for(20.0, edges), NewsBands.Outlook.RISES_SHARPLY)
+	assert_eq(WhisperRules.band_for(-10.0, WhisperRules.INDUSTRY_EDGES), NewsBands.Outlook.FALLS_SHARPLY)
+	assert_eq(WhisperRules.band_for(3.0, WhisperRules.INDUSTRY_EDGES), NewsBands.Outlook.HOLDS)
+	assert_eq(WhisperRules.band_for(9.0, WhisperRules.INDUSTRY_EDGES), NewsBands.Outlook.RISES)
+
+
+## D249: working a whisper's truth out runs a copy, and leaves the company it
+## copied exactly as it was.
+func test_working_out_a_whispers_truth_changes_nothing() -> void:
+	var played: WireMatch = _played(SEED, 6)
+	var state: GameState = played.state
+	var before: PackedStringArray = WireMatch.state_lines(state)
+	var now: CompanyState = MarketReadouts.company_in_year(state, state.market.companies[0].id, 5)
+	var record: String = str(now.fair_value) + str(now.profit) + str(now.regime)
+	state.market.whisper_rounds.clear()
+	state.market.personal_whisper_rounds.clear()
+	for player: PlayerState in state.players:
+		NewsSelector.whisper_history(state, player.id)
+	assert_eq(str(now.fair_value) + str(now.profit) + str(now.regime), record)
+	assert_eq(WireMatch.first_difference(before, WireMatch.state_lines(state)), "")
 
 
 ## A match whose one SHORT trader is 400 shares short of stryker, one year in.
@@ -702,7 +741,7 @@ func test_a_whisper_written_for_one_subject_beats_a_general_one() -> void:
 			if chosen.is_empty() and line.about == NewsBands.Subject.COMPANY:
 				chosen = line.subject
 	var book: NewsBook = NewsBook.new()
-	for outcome: NewsBands.Surprise in WhisperRules.OUTCOMES:
+	for outcome: NewsBands.Outlook in WhisperRules.OUTCOMES:
 		book.whispers.append(_whisper("general_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ANY {company}"))
 		book.whispers.append(_whisper("ss_%d" % outcome, NewsBands.Subject.COMPANY, outcome, chosen, "ONE COMPANY ONLY"))
 		book.whispers.append(_whisper("ind_%d" % outcome, NewsBands.Subject.INDUSTRY, outcome, &"", "IND {industry}"))
@@ -734,7 +773,7 @@ func test_a_set_of_bands_fits_each_band_ticked_and_none_means_any() -> void:
 		assert_true(NewsBands.fits(31, move), "all five ticked is any")
 	assert_eq(NewsBands.bands_in(crash_or_down), [NewsBands.Move.CRASH, NewsBands.Move.DOWN] as Array[int])
 	assert_eq(NewsBands.bit(NewsBands.Move.ANY), 0)
-	assert_eq(NewsBands.bit(NewsBands.Surprise.MUCH_BETTER), 16)
+	assert_eq(NewsBands.bit(NewsBands.Outlook.RISES_SHARPLY), 16)
 
 
 ## The shipped books were converted from one move to a set of moves; each
@@ -787,13 +826,13 @@ func test_company_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
 	var played: WireMatch = _played(SEED, 20)
 	var book: NewsBook = NewsBook.new()
-	var bad: int = NewsBands.bit(NewsBands.Surprise.MUCH_WORSE) | NewsBands.bit(NewsBands.Surprise.WORSE)
-	var rest: int = NewsBands.bit(NewsBands.Surprise.AS_EXPECTED) | NewsBands.bit(NewsBands.Surprise.BETTER) | NewsBands.bit(NewsBands.Surprise.MUCH_BETTER)
+	var bad: int = NewsBands.bit(NewsBands.Outlook.FALLS_SHARPLY) | NewsBands.bit(NewsBands.Outlook.FALLS)
+	var rest: int = NewsBands.bit(NewsBands.Outlook.HOLDS) | NewsBands.bit(NewsBands.Outlook.RISES) | NewsBands.bit(NewsBands.Outlook.RISES_SHARPLY)
 	for about: NewsBands.Subject in [NewsBands.Subject.COMPANY, NewsBands.Subject.INDUSTRY]:
-		var bad_line: Whisper = _whisper("bad_%d" % about, about, NewsBands.Surprise.ANY, &"", "BAD")
+		var bad_line: Whisper = _whisper("bad_%d" % about, about, NewsBands.Outlook.ANY, &"", "BAD")
 		bad_line.outcomes = bad
 		book.whispers.append(bad_line)
-		var rest_line: Whisper = _whisper("rest_%d" % about, about, NewsBands.Surprise.ANY, &"", "REST")
+		var rest_line: Whisper = _whisper("rest_%d" % about, about, NewsBands.Outlook.ANY, &"", "REST")
 		rest_line.outcomes = rest
 		book.whispers.append(rest_line)
 	_rechoose(played.state, _with_news(played.library, book))
@@ -802,7 +841,7 @@ func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
 	for round: WhisperRound in NewsSelector.whisper_history(played.state, &"p0"):
 		for line: WhisperRound.Line in round.lines:
 			heard += 1
-			if line.said == NewsBands.Surprise.MUCH_WORSE or line.said == NewsBands.Surprise.WORSE:
+			if line.said == NewsBands.Outlook.FALLS_SHARPLY or line.said == NewsBands.Outlook.FALLS:
 				heard_bad += 1
 				assert_eq(line.text, "BAD")
 			else:
@@ -884,7 +923,7 @@ func test_a_whisper_for_any_company_of_an_industry_is_said_only_of_its_companies
 	var played: WireMatch = _played(SEED, 20)
 	var energy: Array[StringName] = _companies_of(played.state, &"energy")
 	var book: NewsBook = NewsBook.new()
-	for outcome: NewsBands.Surprise in WhisperRules.OUTCOMES:
+	for outcome: NewsBands.Outlook in WhisperRules.OUTCOMES:
 		book.whispers.append(_whisper("general_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ANY"))
 		var of_energy: Whisper = _whisper("energy_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ENERGY")
 		of_energy.subject_industry = &"energy"
@@ -918,10 +957,10 @@ func test_the_validator_checks_lines_for_any_company_of_an_industry() -> void:
 	nowhere.industry_id = &"energee"
 	nowhere.text = "x"
 	book.company_news.append(nowhere)
-	var industry_whisper: Whisper = _whisper("iw", NewsBands.Subject.INDUSTRY, NewsBands.Surprise.WORSE, &"", "x")
+	var industry_whisper: Whisper = _whisper("iw", NewsBands.Subject.INDUSTRY, NewsBands.Outlook.FALLS, &"", "x")
 	industry_whisper.subject_industry = &"energy"
 	book.whispers.append(industry_whisper)
-	var fine: Whisper = _whisper("fine", NewsBands.Subject.COMPANY, NewsBands.Surprise.WORSE, &"", "x")
+	var fine: Whisper = _whisper("fine", NewsBands.Subject.COMPANY, NewsBands.Outlook.FALLS, &"", "x")
 	fine.subject_industry = &"energy"
 	book.whispers.append(fine)
 	_with_news(library, book)

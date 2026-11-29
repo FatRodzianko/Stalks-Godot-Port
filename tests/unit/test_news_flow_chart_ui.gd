@@ -280,7 +280,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 	whisper.id = &"whisp_company_worse_9"
 	whisper.about = NewsBands.Subject.COMPANY
 	whisper.subject = &"stryker"
-	whisper.outcomes = NewsBands.bit(NewsBands.Surprise.WORSE)
+	whisper.outcomes = NewsBands.bit(NewsBands.Outlook.FALLS)
 	whisper.text = "Some words"
 	whisper.requires = [&"a"]
 	var lines: Array[Resource] = [_item("a"), whisper]
@@ -295,7 +295,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 		"Id": "whisp_company_worse_9",
 		"About": "Company",
 		"Subject": "strYker!!! (stryker)",
-		"Outcomes": "Worse",
+		"Outcomes": "Falls",
 		"Text": "Some words",
 		"Requires": "a",
 	}
@@ -488,8 +488,8 @@ func test_each_kind_is_created_with_its_id_in_its_book() -> void:
 		},
 		{
 			"kind": NewsKind.Value.WHISPER,
-			"fields": {&"about": NewsBands.Subject.COMPANY, &"outcomes": NewsBands.bit(NewsBands.Surprise.WORSE)},
-			"id": &"whisp_company_worse_2",
+			"fields": {&"about": NewsBands.Subject.COMPANY, &"outcomes": NewsBands.bit(NewsBands.Outlook.FALLS)},
+			"id": &"whisp_company_falls_1",
 			"book": "market.tres",
 		},
 		{
@@ -696,15 +696,15 @@ func test_a_right_click_on_the_chart_offers_every_kind_and_makes_it_there() -> v
 	menu.id_pressed.emit(NewsKind.Value.WHISPER)
 	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
 	assert_eq(details.title_text(), "New whisper")
-	details.field_changed.emit(&"outcomes", NewsBands.bit(NewsBands.Surprise.WORSE))
+	details.field_changed.emit(&"outcomes", NewsBands.bit(NewsBands.Outlook.FALLS))
 	details.field_changed.emit(&"text", "Written by the test")
 	details.create_pressed.emit()
 	await wait_process_frames(2)
-	var made: NewsItemBox = chart.box_for(&"whisp_company_worse_1")
+	var made: NewsItemBox = chart.box_for(&"whisp_company_falls_1")
 	assert_not_null(made)
 	var expected: Vector2 = (Vector2(700, 450) + canvas.scroll_offset) / canvas.zoom
 	assert_eq(made.position_offset, expected, "where the right-click was")
-	assert_not_null(editor.find(&"whisp_company_worse_1"))
+	assert_not_null(editor.find(&"whisp_company_falls_1"))
 
 
 func test_rows_put_each_item_below_everything_it_requires() -> void:

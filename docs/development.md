@@ -402,7 +402,7 @@ condition is. In the Inspector they are named; in the text they are numbers:
 one. In the Inspector and the News Flow tab each is a row of checkboxes. In the
 text it is one number, the sum of the bands ticked:
 
-| Band | Crash / Much worse | Down / Worse | Flat / As expected | Up / Better | Surge / Much better |
+| Band | Crash / Falls sharply | Down / Falls | Flat / Holds | Up / Rises | Surge / Rises sharply |
 |---|---|---|---|---|---|
 | Adds | 1 | 2 | 4 | 8 | 16 |
 
@@ -497,11 +497,15 @@ whatever the source told. So:
 
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source beside the line.
-- **`outcomes` is what the line means**, not what it says. "The CEO has been at the
-  golf course more than the board room" is a WORSE line; "the sales team all have
-  new Mercedes" is a BETTER one. Write as many lines for each of the five outcomes as
-  you like; more means fewer repeats. A line ticked for two outcomes, such as
-  Much worse and Worse, can be heard for either.
+- **`outcomes` is what the line means**, not what it says: how next year will
+  move - for a company its value, for an industry its year - falls sharply, falls,
+  holds, rises or rises sharply (decisions.md D249; before it, against what was
+  expected). "The CEO has been at the golf course more than the board room" is a
+  FALLS line; "the sales team all have new Mercedes" a RISES one. Write as many
+  lines for each of the five outcomes as you like; more means fewer repeats. A line
+  ticked for two outcomes, such as Falls sharply and Falls, can be heard for
+  either. **Avoid the word "expected"** in a line: the outcome is a rise or a fall,
+  not a beat.
 - **`about`** says whether the line is about a company (`{company}`, and `{industry}`
   for its industry) or about an industry (`{industry}` only), such as a rumor of new
   regulation.
