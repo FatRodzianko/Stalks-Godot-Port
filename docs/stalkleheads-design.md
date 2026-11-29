@@ -2366,6 +2366,133 @@ whispers and is untouched.
   both; W1 now. Named sources (W2), the SOURCES list and reputation (W3) wait,
   with this section's recommendations standing as their starting design.
 
+### 8.6 Whispers about what happens, not about expectations — **proposed 2026-11-28, awaiting the owner**
+
+**The problem the owner found in play (manual section AJ).** A Rock Solid whisper says
+a company will do "much better than expected"; the next year its price falls; the
+history says the whisper came true. Both are right, because a company whisper is about
+next year's growth **against what the company's regime leads one to expect** (§8.4).
+In DISTRESS that expectation is about -30%, so a year of -18% is "much better", while
+earnings fall 18% and the price with them. In GROWTH, about +25% is expected, so +3% is
+"much worse" though earnings rose. A player reading "much better" cannot tell a big gain
+from a smaller loss, and the whisper does not say which.
+
+**Measured** (a probe over 60 seeded ten-year matches, 9,656 company-years; not kept in
+the repository). How often a measure points the same way as the company's price that
+year, if a whisper told it with no error:
+
+| What the whisper is about | Same direction as the price |
+|---|---|
+| Growth against expectations (today) | **67%** |
+| The change in earnings | 89% |
+| **The change in fair value** | **93%** |
+
+So even a perfectly honest whisper today misleads about the price one year in three.
+
+#### The proposal: a whisper tells next year's change in value
+
+**A company whisper is about the change in its fair value next year**, in five plain
+bands: falls sharply, falls, holds, rises, rises sharply.
+
+- **Fair value** is the price before market news, trading and any squeeze
+  (`price = fair_value + event_carry + flow`, §2.3): earnings per share times the
+  multiple, and the multiple already weighs the regime, the industry's year and the
+  market's mood.
+- **It can be known when the whisper is heard, without drawing anything new.** Next
+  year's fair value needs next year's regime and growth roll and its industry's swing
+  (the kept draws, D205), the industry's carried-over trend and next year's sentiment
+  (this year's index move, set at the end of this year). All of it is settled when the
+  round is heard. It is worked out by running the real code - `IndustryState.replay`,
+  `CompanyState.replay_earnings`, `reprice` with no event and no flow - on copies, so
+  it cannot drift from what the year will do, and the real state is never touched.
+- **The price is still not promised.** Market news, trading and a squeeze move the price
+  next year, and none of them can be known a year ahead without drawing them early
+  (rejected below). That is the 7% in the table.
+- **Splits do not count as a fall**: the change is measured on the whole company (fair
+  value times shares), so a split leaves it unchanged.
+
+**An industry whisper is about the industry's whole year**, in the same five bands:
+next year's performance, the figure on the Industries tab. Today it is only the swing
+(§8.4), and the carried-over trend and the market's lean are left out, so an industry
+"much better" than its trend can still have a poor year. The whole figure is as
+knowable as a company's (the swing is kept; the trend and the lean are settled).
+
+**The band edges**, chosen so each band is heard often enough to mean something:
+
+| Band | Company: fair value change | Industry: performance | How often (probe) |
+|---|---|---|---|
+| Falls sharply | -20% or worse | -10% or worse | 25% / 17% |
+| Falls | -20% to -5% | -10% to -3% | 17% / 22% |
+| Holds | within 5% | within 3% | 13% / 19% |
+| Rises | +5% to +20% | +3% to +10% | 18% / 22% |
+| Rises sharply | +20% or better | +10% or better | 26% / 19% |
+
+The base news's move bands (±3 / ±15) were tried and rejected for companies: fair value
+moves widely, and "holds" would have been heard 8% of the time.
+
+#### What stays the same
+
+- **Sources, their odds and their weights** (`WhisperRules.ODDS`, D238): a source bends
+  the told band exactly as now, one band off or two.
+- **Shared and personal whispers** (§8.5), **squeeze and crash whispers** (D214, D220):
+  untouched.
+- **Content.** The five bands map one for one onto the five outcomes lines are written
+  for today (much worse → falls sharply, ..., much better → rises sharply), so the
+  shipped placeholder lines keep working. The whisper's `outcomes` field changes from
+  surprise bands to the new value bands; the twelve shipped lines and the News Flow
+  tab's outcome checkboxes are converted, and the validator checks the new field.
+- **Whispers move no price**, and the base game has no whispers: **the golden hash does
+  not move**. Every seed draws the same subjects and sources; only the truth each whisper
+  is measured against, and so the band it tells, changes.
+
+#### On screen
+
+- **The tooltip** (D239) says the claim plainly. Placeholders until the owner words them
+  (explanation, not voice): "{name} will rise sharply", "will rise", "will hold
+  steady", "will fall", "will fall sharply" - of a company's value, or an industry's
+  year.
+- **VIEW HISTORY** gives the outcome with its figure: "Outcome: rose 18%" for a company,
+  "Outcome: fell 6%" for an industry. A player then sees how far off a source was, not
+  only that it was.
+
+#### Rejected
+
+- **The price itself.** Next year's market news and squeeze rolls come from the match's
+  generator during the year, and trading after the whisper adds flow. Telling the price
+  would mean drawing those a year early and predicting players' trades, which cannot be
+  done, and a Rock Solid source would become an oracle.
+- **The change in earnings.** Simpler, but it leaves out the regime's premium and the
+  industry's standing in the multiple: 89% against 93%, for the same work.
+- **Keeping expectations and showing them** ("expected -30%"). It fixes nothing for a
+  player who does not rest the mouse on it, and still asks them to weigh a beat against
+  a loss.
+
+#### Balance - the risk
+
+A whisper that now points the price's way 93% of the time when true is worth more than
+one that does 67% of the time. **WHISPER (37.2% today, D248) will rise**, perhaps a lot.
+It is measured before the owner plays it, with the existing levers ready if it is too
+strong: each source's odds (`--whisper-odds`) and how often each is heard
+(`--whisper-sources`). Nothing is retuned without the owner's word.
+
+#### Build
+
+One phase, **W1b**: the value bands and their edges (`NewsBands`), the truth
+(`WhisperRules`, from copies through the real pipeline), the content field and its
+conversion, the validator, the News Flow tab's checkboxes, the tooltip and history
+wording, tests (each whisper's truth equal to next year's recorded fair value change
+and industry performance; the copies leave the market untouched; a seed's subjects and
+sources unchanged; the golden hash), the balance run, decisions, docs and a manual test
+section.
+
+#### Open questions for the owner
+
+1. **Company whispers on fair value** (recommended), or on earnings?
+2. **Industry whispers on the industry's whole year** (recommended), or the swing alone,
+   as now?
+3. **The band edges** above?
+4. **History with the figure** ("rose 18%"), or the band alone?
+
 ---
 
 ## 9. Reaching the client
@@ -3016,7 +3143,8 @@ Until it is designed, nothing in S8 or S9 should assume a company has no officer
 the Company tab has room below NPC ACTIVITY.
 
 **Shared and personal whispers: asked for on 2026-11-27; W1 built 2026-11-28
-(§8.5). Named sources (W2) and reputation (W3) not scheduled.** In a
+(§8.5). Named sources (W2) and reputation (W3) not scheduled. Whispers about
+what happens rather than about expectations: proposed in §8.6, 2026-11-28.** In a
 multiplayer match each player should hear two whispers a round: **one shared**, the
 same for every player, and **one personal**, unique to that player. Today every
 player hears the same round (§8.4, D205), worked out on every peer from the history,
