@@ -332,6 +332,43 @@ func test_a_traders_own_chatter_becomes_a_news_line() -> void:
 	assert_eq(found.strategy, trader.strategy)
 
 
+func test_chatter_names_the_tickers_a_trader_traded() -> void:
+	# D255: the placeholders are "Bought {bought}" and so on, filled with the
+	# tickers the desk record says the trader traded, in board order.
+	var played: WireMatch = _played()
+	var state: GameState = played.state
+	var checked: Dictionary[NpcTraderDefinition.Situation, int] = {}
+	for year: int in range(1, state.year + 1):
+		var desk: NpcDeskYear = MarketReadouts.result_for_year(state, year).desk
+		var chatter: Dictionary = NewsSelector.news_for(state, year).chatter
+		for trader_id: StringName in desk.trader_ids:
+			var situation: NpcTraderDefinition.Situation = desk.actions[trader_id]
+			var buys: Array[StringName] = desk.traded_by(trader_id, true)
+			var sells: Array[StringName] = desk.traded_by(trader_id, false)
+			var expected: String = "Held"
+			match situation:
+				NpcTraderDefinition.Situation.BOUGHT:
+					expected = "Bought %s" % _symbols(state, buys)
+				NpcTraderDefinition.Situation.SOLD:
+					expected = "Sold %s" % _symbols(state, sells)
+				NpcTraderDefinition.Situation.SHORTED:
+					expected = "Shorted %s" % _symbols(state, sells)
+				NpcTraderDefinition.Situation.COVERED:
+					expected = "Covered %s" % _symbols(state, buys)
+			assert_eq(chatter.get(trader_id, ""), expected, "%s in year %d" % [trader_id, year])
+			checked[situation] = checked.get(situation, 0) + 1
+	assert_true(checked.has(NpcTraderDefinition.Situation.BOUGHT), "somebody bought")
+	assert_true(checked.has(NpcTraderDefinition.Situation.SHORTED), "somebody shorted")
+
+
+func _symbols(state: GameState, stalk_ids: Array[StringName]) -> String:
+	var symbols: PackedStringArray = []
+	for row: StalkState in state.stalks:
+		if stalk_ids.has(row.id):
+			symbols.append(row.definition.board_symbol())
+	return ", ".join(symbols)
+
+
 # ------------------------------------------------------------------ bands
 
 func test_move_bands_have_the_designs_edges() -> void:
@@ -982,7 +1019,10 @@ func test_each_trader_says_its_own_line_for_what_it_did() -> void:
 		assert_eq(news.chatter.size(), result.desk.trader_ids.size(), "every trader has a line for every situation")
 		for trader_id: StringName in result.desk.trader_ids:
 			var trader: NpcTraderDefinition = state.market.desk.trader_by_id(trader_id).definition
-			assert_eq(news.chatter[trader_id], trader.chatter_for(result.desk.actions[trader_id]))
+			var written: String = trader.chatter_for(result.desk.actions[trader_id])
+			# The trader's own line, with its ticker tokens filled (D255).
+			assert_eq(news.chatter[trader_id].get_slice(" ", 0), written.get_slice(" ", 0))
+			assert_false(news.chatter[trader_id].contains("{"), news.chatter[trader_id])
 
 
 func test_a_strategy_line_speaks_for_a_trader_with_none_and_fills_its_tokens() -> void:

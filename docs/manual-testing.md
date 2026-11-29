@@ -3901,6 +3901,35 @@ items of a list. On INDUSTRIES only the news column scrolls.
 
 **Report:** any step that did not match, and any tab where a line looks out of place.
 
+### AO - StalkleHeads trader names and what their chatter names (decisions.md D255)
+
+One machine, no Steam. Run on a locally exported build containing D255. To check a
+checkout before exporting: `src/data/traders/value_1.tres` has
+`display_name = "A. Value"`.
+
+Traders are named by a letter and their desk role until the owner names them,
+and are shown with the role in brackets. Their chatter says what they traded, by
+ticker.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. On **EXCHANGE**, click **DESK** at the top right.
+8. Scroll the panel down to **CHATTER**.
+9. Check each trader is named like **A. Value (Value)**: a letter, a full stop, its role, then the role again in brackets.
+10. Check the line under each name starts **Bought**, **Sold**, **Shorted**, **Covered** or **Held**, and does not start **NPC CHATTER:**.
+11. Check every line starting **Bought** is followed by one or more tickers, separated by commas.
+12. Check a **C. Short (Short)** line, if shown, starts **Shorted**, **Covered** or **Held**, never **Bought**.
+13. Click **COMPANY**.
+14. Click **>** until **NPC ACTIVITY, LAST YEAR** lists a trader.
+15. Check the **TRADER** column names it the same way, such as **B. Growth (Growth)**.
+16. If the row's **LAST YEAR** says **Bought**, check the fainter line under it reads **Bought** and this company's ticker.
+
+**Report:** any step that did not match, and any name or line that is cut off.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

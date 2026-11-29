@@ -8,10 +8,10 @@ extends Resource
 ## match is `NpcTraderState`; how they decide is `NpcDesk`. See
 ## docs/stalkleheads-design.md §5 and decisions.md D162.
 ##
-## **The names and chatter are the owner's to write.** Until they are, every one
-## is a placeholder that says which slot it fills, in the style of the news
-## placeholders (§8.3): `NPC NAME: value trader 1`,
-## `NPC CHATTER: value trader 1, bought`. `NewsContent` turns the chatter
+## **The names and chatter are the owner's to write.** Until they are, the
+## names are placeholders the owner chose, a letter and the desk role
+## (`A. Value` to `C. Short`), and each chatter line says only what was traded:
+## `Bought {bought}` (decisions.md D255). `NewsContent` turns the chatter
 ## into `NpcChatter` lines and `NewsSelector` chooses one a year (phase S8);
 ## it shows on the Company tab and the side panel's DESK page.
 

@@ -228,13 +228,19 @@ stock rather than a better one (§3.10a).
 
 **The desk (NPC desk)** — the twenty-four simulated traders of a StalkleHeads match. They are not players: not ranked, cannot win, never asked to ready up. They trade once a year after the year settles, and what they bought and sold becomes next year's flow. Code: `NpcDesk` (design §5, decisions.md D162).
 
-**NPC trader** — one member of the desk, authored as an `NpcTraderDefinition` with a name, a strategy, starting cash and conviction. Names and chatter are placeholders until the owner writes them.
+**NPC trader** — one member of the desk, authored as an `NpcTraderDefinition` with a name, a strategy, starting cash and conviction. Names and chatter are placeholders until the owner writes them: names a letter and the desk role (`A. Value` to `C. Short`), shown with the role in brackets, "A. Value (Value)"; chatter only what was traded, by ticker, such as "Bought GNKO" (decisions.md D255).
+
+**Desk role** — a trader's strategy as the screens write it, in sentence case: Value, Momentum, Contrarian, Income, Indexer, Panic, Growth, Short. A trader's role never changes during a match.
 
 **NPC strategy** — the published rule a trader follows: VALUE (lowest P/E), MOMENTUM (rose most last year), CONTRARIAN (fell most), INCOME (highest dividend yield), INDEXER (only My Mutuals and Me Inc.), PANIC (the bond in a bear year, a company in a bull one), GROWTH (earnings grew fastest), SHORT (sells short whichever company has the highest P/E). Three traders follow each. Not the same thing as a balance-tool strategy, though several share a rule.
 
 **Trader chat (desk-trader chat)** — a proposed, **not yet built** StalkleHeads feature: a player messages a desk trader on the MESSAGES tab and gets an automatic reply, always a line the owner wrote, picked by rules (decisions.md D240, [npc-chat-feasibility.md](npc-chat-feasibility.md)). Not a language model and not "AI" in Steam's sense. The lines are `NpcChatLine`s in `src/data/chat/`.
 
 **Topic (trader chat)** — what a player asked a trader, such as GREETING, LAST_MOVE or COMPANY: one kind of reply the owner writes. Twelve exist (`NpcChatLine.Topic`).
+
+**Keyword (trader chat)** — a word that makes a message to a trader one topic, such as "own" for HOLDINGS. One list per topic in `src/data/chat/keywords.tres`; the first topic in a fixed order with a word in the message wins, and a company named wins over every keyword (decisions.md D256).
+
+**Responder (trader chat)** — `NpcChatResponder`, the code that turns a typed message into a trader's reply: topic, case, line, slots. Pure, and outside the game (D256).
 
 **Case (trader chat)** — the fact a reply is written for, within its topic: what the trader did last year (bought, sold...), its stance on a company (likes, neutral, dislikes), the market's mood, whether the player's trades agree with it. A topic with no cases has one line set per strategy.
 

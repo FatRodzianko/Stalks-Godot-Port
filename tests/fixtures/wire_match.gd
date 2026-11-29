@@ -225,6 +225,8 @@ static func result_lines(result: YearResult) -> PackedStringArray:
 			_sorted(earnings.desk.targets), _sorted(earnings.desk.actions),
 			_sorted(earnings.desk.net_shares),
 		])
+		for trader_id: StringName in _keys(earnings.desk.trades):
+			lines.append("result desk trades %s %s" % [trader_id, _sorted(earnings.desk.trades[trader_id])])
 	return lines
 
 

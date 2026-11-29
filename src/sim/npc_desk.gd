@@ -260,7 +260,7 @@ func _trade_long(
 		var row: StalkState = state.stalk_by_id(stalk_id)
 		if row != null and row.price > 0:
 			trader.cash += held * row.price
-			year.add_net(stalk_id, -held)
+			year.add_trade(trader.id, stalk_id, -held)
 			sold = true
 		trader.set_shares(stalk_id, 0)
 
@@ -275,7 +275,7 @@ func _trade_long(
 	if bought > 0:
 		trader.cash -= bought * price
 		trader.set_shares(target, trader.shares_of(target) + bought)
-		year.add_net(target, bought)
+		year.add_trade(trader.id, target, bought)
 		return NpcTraderDefinition.Situation.BOUGHT
 	if sold:
 		return NpcTraderDefinition.Situation.SOLD
@@ -310,7 +310,7 @@ func _trade_short(
 		var row: StalkState = state.stalk_by_id(company_id)
 		if row != null and row.price > 0:
 			trader.cash -= buying * row.price
-			year.add_net(company_id, buying)
+			year.add_trade(trader.id, company_id, buying)
 			covered = true
 			trader.set_short(company_id, owed - buying)
 		else:
@@ -330,12 +330,12 @@ func _trade_short(
 	if change > 0:
 		trader.cash += change * price
 		trader.set_short(target, wanted)
-		year.add_net(target, -change)
+		year.add_trade(trader.id, target, -change)
 		return NpcTraderDefinition.Situation.SHORTED
 	if change < 0:
 		trader.cash += change * price
 		trader.set_short(target, wanted)
-		year.add_net(target, -change)
+		year.add_trade(trader.id, target, -change)
 		covered = true
 	if covered:
 		return NpcTraderDefinition.Situation.COVERED

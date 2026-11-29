@@ -4,11 +4,10 @@ extends RefCounted
 ## src/data/chat/, and the check that they are fit to use
 ## (docs/npc-chat-feasibility.md §5, decisions.md D240).
 ##
-## **Kept apart from `ContentLibrary` on purpose.** Nothing in a match reads
-## these lines yet, and `ContentLibrary` is what a match loads; adding them
-## there would put unused files into every match's content. When the chat is
-## built, this moves into `ContentLibrary.load_fundamentals` and its check
-## into `validate()`, as the news did.
+## **Kept apart from `ContentLibrary` for now.** Only `NpcChatResponder`
+## (phase C1) reads these, and nothing in a match does yet; phase C2 moves the
+## loading into `ContentLibrary.load_fundamentals` and this check into its
+## `validate()`, as the news did (docs/npc-chat-feasibility.md §8.4).
 ##
 ## The check follows D31: it collects every problem rather than stopping at
 ## the first, so one run lists everything an author has to fix.
@@ -18,6 +17,9 @@ const CHAT_DIR: String = "res://src/data/chat"
 
 ## Every line from every book, sorted by id. Empty until `load_dir` runs.
 var lines: Array[NpcChatLine] = []
+
+## Every book's keyword lists (`NpcChatKeywords`), in file order.
+var keywords: Array[NpcChatKeywords] = []
 
 ## Files that could not be loaded, or that held something other than an
 ## `NpcChatBook`. Reported by `validate`.
@@ -43,6 +45,7 @@ static func load_dir(dir_path: String = CHAT_DIR) -> NpcChatContent:
 			content.load_errors.append("chat: %s is not an NpcChatBook" % path)
 			continue
 		content.lines.append_array(book.lines)
+		content.keywords.append_array(book.keywords)
 	content.lines.sort_custom(_by_id)
 	return content
 
@@ -55,7 +58,11 @@ static func load_dir(dir_path: String = CHAT_DIR) -> NpcChatContent:
 ## empty text; no slot its topic does not fill (it would reach the screen as
 ## written); and **every topic, strategy and case has at least one general
 ## line**, because a trader with nothing to say for a question it was asked is
-## a gap the player would see.
+## a gap the player would see. A line must also be **plain printable ASCII**:
+## a reply goes into the message book, which turns anything else into `?`
+## (`MessageRules.clean`, D193), so a curly quote would show as a question mark.
+##
+## And the keywords (`_validate_keywords`).
 func validate(trader_ids: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = load_errors.duplicate()
 	var seen: Dictionary[StringName, bool] = {}
@@ -79,6 +86,9 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 			])
 		if line.text.strip_edges().is_empty():
 			problems.append("%s: text is empty" % label)
+		var outside: String = _first_outside_ascii(line.text)
+		if not outside.is_empty():
+			problems.append("%s: %s is not plain ASCII and would show as ?" % [label, outside])
 		for slot: String in _slots_in(line.text):
 			if not NpcChatLine.slots_for(line.topic).has(slot):
 				problems.append("%s: %s is not a slot of %s" % [
@@ -94,6 +104,37 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 					problems.append("chat: no line for %s" % NpcChatLine.placeholder_for(
 						topic, strategy, value,
 					).trim_suffix(": placeholder"))
+	problems.append_array(_validate_keywords())
+	return problems
+
+
+## Every keyword lower-case letters and digits; no word in two topics; no
+## keywords for COMPANY (a company is named by its own name) or NOT_UNDERSTOOD
+## (what nothing matched gets); and every topic in `NpcChatKeywords.ORDER` but
+## OFF_TOPIC with at least one word, since a topic without one can never be
+## asked. OFF_TOPIC may be empty until its words are written.
+func _validate_keywords() -> Array[String]:
+	var problems: Array[String] = []
+	var topic_of: Dictionary[String, NpcChatLine.Topic] = {}
+	var counted: Dictionary[NpcChatLine.Topic, int] = {}
+	var word_pattern := RegEx.create_from_string("^[a-z0-9]+$")
+	for entry: NpcChatKeywords in keywords:
+		var topic_name: String = NpcChatLine.topic_label(entry.topic)
+		if not NpcChatKeywords.ORDER.has(entry.topic):
+			problems.append("chat keywords: %s cannot have keywords" % topic_name)
+			continue
+		for word: String in entry.words:
+			if word_pattern.search(word) == null:
+				problems.append("chat keywords: \"%s\" (%s) is not one lower-case word" % [word, topic_name])
+			elif topic_of.has(word) and topic_of[word] != entry.topic:
+				problems.append("chat keywords: \"%s\" is in %s and %s" % [
+					word, NpcChatLine.topic_label(topic_of[word]), topic_name,
+				])
+			topic_of[word] = entry.topic
+			counted[entry.topic] = counted.get(entry.topic, 0) + 1
+	for topic: NpcChatLine.Topic in NpcChatKeywords.ORDER:
+		if topic != NpcChatLine.Topic.OFF_TOPIC and counted.get(topic, 0) == 0:
+			problems.append("chat keywords: %s has none, so it can never be asked" % NpcChatLine.topic_label(topic))
 	return problems
 
 
@@ -123,6 +164,16 @@ static func _slots_in(text: String) -> Array[String]:
 	for result: RegExMatch in pattern.search_all(text):
 		found.append(result.get_string())
 	return found
+
+
+## The first character of `text` outside printable ASCII (0x20 to 0x7E), or
+## an empty string.
+static func _first_outside_ascii(text: String) -> String:
+	for character: String in text:
+		var code: int = character.unicode_at(0)
+		if code < 0x20 or code > 0x7E:
+			return "U+%04X" % code
+	return ""
 
 
 static func _by_id(a: NpcChatLine, b: NpcChatLine) -> bool:

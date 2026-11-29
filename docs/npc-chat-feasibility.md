@@ -1,6 +1,7 @@
 # Messaging the desk traders: feasibility and content plan
 
-**Status (2026-11-28): investigation and plan only. The chat is not built.**
+**Status (2026-11-29): phase C1 of the build is done (§8.4), so a reply can be
+worked out in code, but nothing on screen uses it yet.**
 What exists is the content it will need: a resource for one reply
 (`NpcChatLine`), placeholder replies for every slot in `src/data/chat/`, and a
 validator with tests. Nothing in a match reads them. The proposed decision is
@@ -374,31 +375,44 @@ can come over time. The owner can also write any line for a single trader
 For option B, NOT_UNDERSTOOD and OFF_TOPIC are not needed (16 slots, 48 lines
 fewer), and each topic needs a button label instead.
 
-### 5.4 Keywords (a proposal; not shipped)
+### 5.4 Keywords (shipped in phase C1, 2026-11-29)
 
 Option A needs a word list per topic. Keywords are matching data, not the
-game's voice, so they can be drafted by whoever builds the chat; they are
-**not** shipped as resources yet because how they are matched (whole words,
-priority between topics, phrases) is part of building the feature. A starting
-point:
+game's voice, so they were drafted by whoever built the chat, and the owner can
+change them like any content. They are in `src/data/chat/keywords.tres`, one
+`NpcChatKeywords` per topic:
 
 | Topic | Words |
 |---|---|
-| GREETING | hi, hello, hey, yo, howdy, sup |
-| WHO_ARE_YOU | who, bot, human, real, name |
-| STRATEGY | strategy, rule, rules, plan, style |
-| LAST_MOVE | did, doing, trade, traded, buying, bought, selling, sold, last |
-| HOLDINGS | own, hold, holding, holdings, portfolio, position, positions |
-| MARKET | market, bull, bear, index, mood |
-| TIP | tip, should, recommend, advice, suggest, pick |
-| MY_TRADES | my, me, mine |
-| SIGN_OFF | bye, thanks, thank, thx, later, cya |
+| GREETING | hi, hello, hey, hiya, yo, howdy, sup |
+| WHO_ARE_YOU | who, bot, robot, human, real, name |
+| STRATEGY | strategy, rule, rules, plan, style, approach |
+| LAST_MOVE | did, doing, trade, traded, buy, buying, bought, sell, selling, sold, last |
+| HOLDINGS | own, have, hold, holding, holdings, portfolio, position, positions |
+| MARKET | market, bull, bear, index, mood, economy |
+| TIP | tip, tips, should, recommend, advice, suggest, pick |
+| MY_TRADES | my, mine |
+| SIGN_OFF | bye, goodbye, thanks, thank, thx, ty, later, cya |
 | OFF_TOPIC | (none yet: words the owner considers outside the game) |
 
-A company is recognised by its display name or ticker, from the company files,
-so a new company needs no new keyword. **Priority:** a company named wins over
-any keyword, so "should I buy {company}" is a COMPANY question; between topics,
-the order of this table, top first, is one simple rule.
+"me" was dropped from MY_TRADES while building: "tell me what you own" is a
+HOLDINGS question, not one about the player's trades.
+
+**How a message is read** (`NpcChatResponder.understand`):
+
+1. Split into lower-case words, apostrophes dropped ("what's" is `whats`),
+   anything else that is not a letter or digit a break.
+2. **A company named wins.** A company is named by its ticker, its whole name,
+   or one word of its name at least five letters long that no other company's
+   name has ("pillows" names the pillow company; "your" and "from" name
+   nothing). No keyword counts as a name. The whole name beats a single word.
+   So "should I buy GINK?" is a COMPANY question, and a new company needs no
+   new keyword.
+3. Otherwise the first topic, in this order, with one of its words:
+   TIP, MY_TRADES, LAST_MOVE, HOLDINGS, MARKET, STRATEGY, WHO_ARE_YOU,
+   OFF_TOPIC, SIGN_OFF, GREETING (`NpcChatKeywords.ORDER`). Questions come
+   before greetings, so "hi, what do you own?" is about holdings.
+4. Otherwise NOT_UNDERSTOOD.
 
 ### 5.5 Where the lines live
 
@@ -472,8 +486,8 @@ Recorded in [decisions.md](decisions.md) D240.
 
 ## 8. Build plan for option A
 
-**Status (2026-11-28): planned, not started.** The owner asked for option A
-to be planned. D240's other questions (§7) are still open; the ones the build
+**Status (2026-11-29): C1 built** (decisions.md D256); C2-C5 not started.
+The owner asked for option A to be planned on 2026-11-28. D240's other questions (§7) are still open; the ones the build
 needs answered are marked **[OPEN]** where they come up.
 
 ### 8.1 The shape
@@ -580,7 +594,7 @@ Each phase ends with the suite green and the golden hash unchanged.
 
 | Phase | Delivers | Tests |
 |---|---|---|
-| **C1. Responder** | `NpcChatResponder` and `NpcChatKeywords`; the keyword file; the ASCII check. Nothing on screen | Each topic from the words; a company beating a keyword, the longest name winning, a ticker only as a whole word; each case from the state, for each strategy; the bag, and a trader's own lines first; TIP falling back; no echo, by fuzz; **asking never moves the match** |
+| **C1. Responder** (done 2026-11-29, D256) | `NpcChatResponder` and `NpcChatKeywords`; the keyword file; the ASCII check. Nothing on screen | Each topic from the words; a company beating a keyword, the longest name winning, a ticker only as a whole word; each case from the state, for each strategy; the bag, and a trader's own lines first; TIP falling back; no echo, by fuzz; **asking never moves the match** |
 | **C2. Content in the library** | The chat loaded and validated with the StalkleHeads content | The shipped chat clean; the content key ignoring it; the base game loading none of it |
 | **C3. Session** | `send_message` to a trader; the trade record | A reply landing in the book as from the trader; the send limit applying; nothing sent over ENet (a test host receives no message); a migrated book keeping a trader chat |
 | **C4. The tab** | Traders in the list, their chats, the header | Scene tests on the real `messages_tab.tscn`: the list, opening a trader, a reply drawn, no BLOCK? |

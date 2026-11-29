@@ -256,8 +256,9 @@ whispers and NPC chatter - is a short piece of text in a `.tres` file. **Writing
 them needs no code change.** Until somebody writes them they are placeholders that
 say which slot they fill, like `IN THE NEWS: {company}, crash`, so one that turns
 up on screen tells you exactly which line is missing. To find every line still to
-write, search `src/data/` for `IN THE NEWS:`, `EVENT:`, `NPC NAME:` and
-`NPC CHATTER:`; whispers have no prefix (D218), and are the `whispers` list in
+write, search `src/data/` for `IN THE NEWS:` and `EVENT:`; trader names and
+chatter have no prefix since D255 (they read `A. Value` and `Bought {bought}`),
+and are in `src/data/traders/`; whispers have no prefix (D218), and are the `whispers` list in
 `src/data/news/market.tres`.
 
 **Two things on screen are not lines and cannot be written here:** the Company
@@ -532,9 +533,16 @@ Each trader is one file in `src/data/traders/`, for example `value_1.tres`.
 
 1. Open it in a text editor (or double-click it in the Godot editor's FileSystem
    panel and use the Inspector).
-2. Replace `display_name` with the trader's name.
+2. Replace `display_name` with the trader's name. The placeholder is a letter
+   and its desk role, such as `A. Value`. The screens add the role in
+   brackets themselves ("A. Value (Value)"), so do not write it into the name.
 3. Replace each `chatter_...` line with what it says after that action. A line left
-   empty (`""`) shows nothing.
+   empty (`""`) shows nothing. The name is shown above the line, so a line need
+   not repeat it. A line may use `{trader}` (its name), `{company}` (what its
+   rule picked), and `{bought}`, `{sold}`, `{shorted}`, `{covered}`: the tickers
+   it traded that way that year, comma-separated. The placeholder for buying is
+   `Bought {bought}`, which shows as "Bought GNKO". A trader that bought may also
+   have sold something else to pay for it; `{sold}` names that.
 4. Save and run the tests.
 
 Never change `id`, `strategy`, `starting_cash` or `conviction` to rename a trader:
@@ -580,6 +588,15 @@ list, click **Add Element**, click the new empty slot and choose
 
 Never change `topic`, `case` or `strategy` to reuse a line for something else
 without checking the feasibility doc's table: those decide when it is said.
+
+Write replies in **plain keyboard characters only**: straight quotes (`'` and
+`"`), no curly quotes, accents or emoji. Chat shows anything else as `?`, so
+the tests refuse it and name the line.
+
+**Which words mean which question** are in `src/data/chat/keywords.tres`, one
+list per topic (the table is in npc-chat-feasibility.md §5.4). Add a word to a
+topic's `words` to make the traders understand it; each word lower-case, one
+word only, and in one topic only. A company's name and ticker need no keyword.
 
 #### Add a news file
 

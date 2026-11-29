@@ -246,9 +246,9 @@ func _refresh_chatter(state: GameState) -> void:
 			if _chatter_list.get_child_count() > 0:
 				_chatter_list.add_child(Dividers.minor())
 			var caption: Label = Label.new()
-			caption.text = trader.definition.display_name
+			caption.text = trader_caption(trader.definition)
 			caption.theme_type_variation = &"Faint"
-			caption.clip_text = true
+			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			caption.custom_minimum_size.x = CHATTER_WIDTH
 			_chatter_list.add_child(caption)
 			var line: Label = Label.new()
@@ -305,6 +305,14 @@ func desk_lines() -> PackedStringArray:
 	for row: CellRow in _desk_rows:
 		lines.append(row.line_text())
 	return lines
+
+
+## A trader as the desk and the Company tab name it: its name, then its desk
+## role in brackets, "A. Value (Value)" (the owner's format, decisions.md
+## D255). The role is the strategy as the DESK page writes it.
+static func trader_caption(trader: NpcTraderDefinition) -> String:
+	var role: String = Palette.sentence_case(NpcStrategy.name_of(trader.strategy).to_lower())
+	return "%s (%s)" % [trader.display_name, role]
 
 
 ## A company's short interest as the desk and the Company tab show it: the

@@ -674,7 +674,7 @@ func test_the_company_tab_names_the_traders_who_traded_it() -> void:
 		assert_eq(lines[0], "TRADER LAST YEAR NOW")
 		var trader: NpcTraderState = _state().market.desk.trader_by_id(activity[0][0])
 		var expected: String = "%s %s %s" % [
-			trader.definition.display_name,
+			SidePanel.trader_caption(trader.definition),
 			Palette.sentence_case(MarketReadouts.situation_word(activity[0][1])),
 			Palette.sentence_case(MarketReadouts.position_caption(activity[0][2], activity[0][3])),
 		]
@@ -1507,7 +1507,7 @@ func test_chatter_sits_under_each_trader_and_on_the_desk_page() -> void:
 	var desk: PackedStringArray = []
 	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
 	for trader_id: StringName in latest.desk.trader_ids:
-		desk.append(_state().market.desk.trader_by_id(trader_id).definition.display_name)
+		desk.append(SidePanel.trader_caption(_state().market.desk.trader_by_id(trader_id).definition))
 		desk.append(news.chatter[trader_id])
 	assert_eq(_tabs().side_panel().chatter_lines(), desk)
 

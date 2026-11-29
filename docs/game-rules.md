@@ -343,7 +343,7 @@ decisions.md D199-D215):
 | EARNINGS | one per company alive at the year's start | written by code, not chosen (D215): its revenue change rounded to a whole percent, its surprise band, then its regime in plain words |
 | Company news (IN THE NEWS) | at most one per company alive at the year's start | its own price move band that year (D211) |
 | Whisper | two a round for each player, heard at each year's end from year 1, about the next year: one shared, one the player's own (D245) | next year's real outcome for a company or industry, bent by a source; or a squeeze or crash; see below |
-| NPC chatter | at most one per desk trader | what the trader did: bought, sold, shorted, covered or held |
+| NPC chatter | at most one per desk trader | what the trader did: bought, sold, shorted, covered or held, and what, by ticker (D255) |
 
 - **Move bands** (percent): CRASH at -15 or below; DOWN below -3; FLAT -3 to +3;
   UP below +15; SURGE +15 or above.

@@ -81,6 +81,16 @@ const MUCH_SURPRISE_POINTS: float = 8.0
 const COMPANY_TOKEN: String = "{company}"
 const INDUSTRY_TOKEN: String = "{industry}"
 const TRADER_TOKEN: String = "{trader}"
+## In chatter: the stalks a trader bought, sold, shorted or covered that year,
+## by ticker, comma-separated (decisions.md D255). Empty when it did none.
+const BOUGHT_TOKEN: String = "{bought}"
+const SOLD_TOKEN: String = "{sold}"
+const SHORTED_TOKEN: String = "{shorted}"
+const COVERED_TOKEN: String = "{covered}"
+## Every token a chatter line may use.
+const CHATTER_TOKENS: Array[String] = [
+	TRADER_TOKEN, COMPANY_TOKEN, BOUGHT_TOKEN, SOLD_TOKEN, SHORTED_TOKEN, COVERED_TOKEN,
+]
 
 
 ## The latest year's news, or null before year 1 or outside StalkleHeads.
@@ -558,11 +568,37 @@ static func _select_chatter(
 		var row: StalkState = state.stalk_by_id(target)
 		if row != null:
 			company_name = row.definition.display_name
+		var buys: String = _tickers(state, result.desk.traded_by(trader_id, true))
+		var sells: String = _tickers(state, result.desk.traded_by(trader_id, false))
+		var shorts: bool = NpcStrategy.is_short(trader.definition.strategy)
+		var bought: String = buys
+		var sold: String = sells
+		var shorted: String = ""
+		var covered: String = ""
+		if shorts:
+			bought = ""
+			sold = ""
+			shorted = sells
+			covered = buys
 		news.chatter[trader_id] = _fill(chosen.text, {
 			TRADER_TOKEN: trader.definition.display_name,
 			COMPANY_TOKEN: company_name,
+			BOUGHT_TOKEN: bought,
+			SOLD_TOKEN: sold,
+			SHORTED_TOKEN: shorted,
+			COVERED_TOKEN: covered,
 		})
 		news.drawn.append(chosen.id)
+
+
+## `stalk_ids` as the board shows them, tickers in board order, joined with
+## ", ". A stalk no longer on the board is left out.
+static func _tickers(state: GameState, stalk_ids: Array[StringName]) -> String:
+	var symbols: PackedStringArray = []
+	for row: StalkState in state.stalks:
+		if stalk_ids.has(row.id):
+			symbols.append(row.definition.board_symbol())
+	return ", ".join(symbols)
 
 
 # --------------------------------------------------------------- whispers

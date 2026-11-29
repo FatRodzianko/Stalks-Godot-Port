@@ -283,6 +283,7 @@ static func _apply_desk(desk: NpcDesk, data: PackedInt64Array, state: GameState)
 ## | squeeze | the roll, the hold roll, 1 if it fired, the lift, the flagged count, each flagged company's position |
 ## | desk | trader count, then per trader: appetite, target row (-1 for none), action (`YEAR_TRADER_INTS`) |
 ## | desk flow | count, then (row, net shares) for each row the desk traded |
+## | desk trades | count, then (trader position, row, shares) for each trade (D255) |
 static func encode_year_into(data: Dictionary, result: EarningsYearResult, state: GameState) -> void:
 	data.erase("stalk_changes")
 	data.erase("mood")
@@ -329,6 +330,21 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 	out.append(traded.size())
 	for stalk_id: StringName in traded:
 		out.append_array([row_of.get(stalk_id, -1), desk.net_shares[stalk_id]])
+
+	# What each trader traded, for the chatter (D255): traders in the order
+	# they acted, each one's stalks in board order.
+	var entries: Array[int] = []
+	for position: int in desk.trader_ids.size():
+		var by_stalk: Dictionary = desk.trades.get(desk.trader_ids[position], {})
+		var stalk_ids: Array[StringName] = []
+		for stalk_id: StringName in by_stalk:
+			stalk_ids.append(stalk_id)
+		stalk_ids.sort_custom(_by_row.bind(row_of))
+		for stalk_id: StringName in stalk_ids:
+			entries.append_array([position, row_of.get(stalk_id, -1), by_stalk[stalk_id]])
+	@warning_ignore("integer_division")
+	out.append(entries.size() / 3)
+	out.append_array(entries)
 
 	data["inputs"] = _pack(out)
 	if result.market_news != null:
@@ -402,6 +418,15 @@ static func decode_year_into(
 		var shares: int = reader.next()
 		if reader.ok:
 			desk.net_shares[replay.stalks[row].id] = shares
+	for _trade: int in reader.count(trader_ids.size() * replay.stalks.size()):
+		var position: int = reader.position(trader_ids.size())
+		var row: int = reader.position(replay.stalks.size())
+		var shares: int = reader.next()
+		if reader.ok:
+			var trader_id: StringName = trader_ids[position]
+			if not desk.trades.has(trader_id):
+				desk.trades[trader_id] = {}
+			desk.trades[trader_id][replay.stalks[row].id] = shares
 	result.desk = desk
 
 	if not reader.ok or not reader.is_done():

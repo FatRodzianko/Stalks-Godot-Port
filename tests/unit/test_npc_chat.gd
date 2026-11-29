@@ -24,6 +24,7 @@ func _shipped() -> NpcChatContent:
 ## at a time.
 func _complete() -> NpcChatContent:
 	var content := NpcChatContent.new()
+	content.keywords = NpcChatContent.load_dir().keywords
 	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
 			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
@@ -134,6 +135,58 @@ func test_an_unknown_trader_duplicate_id_and_empty_text_are_reported() -> void:
 	assert_has(problems, "chat %s: npc_id nobody is not a trader" % line.id)
 	assert_has(problems, "chat %s: text is empty" % line.id)
 	assert_eq(problems.size(), 3)
+
+
+func test_a_line_outside_plain_ascii_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
+	line.text = "It’s me"
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat %s: U+2019 is not plain ASCII and would show as ?" % line.id] as Array[String],
+	)
+
+
+func test_the_shipped_keywords_cover_every_topic_that_has_them() -> void:
+	var covered: Dictionary[NpcChatLine.Topic, bool] = {}
+	for entry: NpcChatKeywords in _shipped().keywords:
+		if not entry.words.is_empty():
+			covered[entry.topic] = true
+	for topic: NpcChatLine.Topic in NpcChatKeywords.ORDER:
+		if topic != NpcChatLine.Topic.OFF_TOPIC:
+			assert_true(covered.has(topic), NpcChatLine.topic_label(topic))
+
+
+func _keywords(topic: NpcChatLine.Topic, words: PackedStringArray) -> NpcChatKeywords:
+	var entry := NpcChatKeywords.new()
+	entry.topic = topic
+	entry.words = words
+	return entry
+
+
+func test_a_keyword_mistake_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	content.keywords.append(_keywords(NpcChatLine.Topic.MARKET, PackedStringArray(["hello", "Stocks", "two words"])))
+	content.keywords.append(_keywords(NpcChatLine.Topic.COMPANY, PackedStringArray(["firm"])))
+	var problems: Array[String] = content.validate(_trader_ids())
+	assert_has(problems, "chat keywords: \"hello\" is in GREETING and MARKET")
+	assert_has(problems, "chat keywords: \"Stocks\" (MARKET) is not one lower-case word")
+	assert_has(problems, "chat keywords: \"two words\" (MARKET) is not one lower-case word")
+	assert_has(problems, "chat keywords: COMPANY cannot have keywords")
+	assert_eq(problems.size(), 4)
+
+
+func test_a_topic_with_no_keywords_is_reported_but_off_topic_may_wait() -> void:
+	var content: NpcChatContent = _complete()
+	var kept: Array[NpcChatKeywords] = []
+	for entry: NpcChatKeywords in content.keywords:
+		if entry.topic != NpcChatLine.Topic.TIP:
+			kept.append(entry)
+	content.keywords = kept
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat keywords: TIP has none, so it can never be asked"] as Array[String],
+	)
 
 
 func test_a_missing_folder_is_reported() -> void:

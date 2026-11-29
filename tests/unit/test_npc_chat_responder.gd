@@ -1,0 +1,347 @@
+extends GutTest
+## Trader chat, phase C1: `NpcChatResponder` (docs/npc-chat-feasibility.md §8,
+## decisions.md D256). Pure: no scene, no session, no network.
+##
+## Most tests swap the shipped replies for lines that say which slot they
+## were chosen for, "TOPIC|case|STRATEGY", so a reply shows what the responder
+## understood. The keywords are always the shipped ones, so what is tested is
+## how the game will really read a message.
+
+
+const SEED: int = 4242
+const YEARS: int = 12
+
+
+var _played: WireMatch
+
+
+func before_all() -> void:
+	_played = WireMatch.start(SEED, 3, YEARS + 5)
+	_played.play(YEARS)
+
+
+func _state() -> GameState:
+	return _played.state
+
+
+func _money(amount: int) -> String:
+	return "$%d" % amount
+
+
+## The shipped keywords, with one line per slot that names the slot.
+func _labelled() -> NpcChatContent:
+	var content: NpcChatContent = NpcChatContent.load_dir()
+	content.lines.clear()
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
+			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
+				var line := NpcChatLine.new()
+				line.id = StringName("t_%d_%d_%d" % [strategy, topic, value])
+				line.topic = topic
+				line.case = value
+				line.strategy = strategy
+				line.text = _label(topic, value, strategy)
+				content.lines.append(line)
+	return content
+
+
+func _label(topic: NpcChatLine.Topic, value: NpcChatLine.Case, strategy: NpcStrategy.Value) -> String:
+	return "%s|%s|%s" % [
+		NpcChatLine.topic_label(topic), NpcChatLine.case_label(value), NpcStrategy.name_of(strategy),
+	]
+
+
+func _responder(content: NpcChatContent = null) -> NpcChatResponder:
+	if content == null:
+		content = _labelled()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	return NpcChatResponder.new(content, rng, _money)
+
+
+func _understood(text: String) -> NpcChatLine.Topic:
+	return _responder().understand(text, _state()).topic
+
+
+func _stalk_by_ticker(ticker: String) -> StalkState:
+	for row: StalkState in _state().stalks:
+		if String(row.definition.ticker) == ticker:
+			return row
+	return null
+
+
+func _trader(strategy: NpcStrategy.Value) -> NpcTraderState:
+	for trader: NpcTraderState in _state().market.desk.traders:
+		if trader.strategy == strategy:
+			return trader
+	return null
+
+
+func _latest_desk() -> NpcDeskYear:
+	return (_state().latest_result() as EarningsYearResult).desk
+
+
+# ------------------------------------------------------------------ words
+
+func test_words_are_lower_case_without_apostrophes_or_punctuation() -> void:
+	assert_eq(NpcChatResponder.words_of("What's up, GINK??"), PackedStringArray(["whats", "up", "gink"]))
+	assert_eq(NpcChatResponder.words_of("  PG&Enron!"), PackedStringArray(["pg", "enron"]))
+	assert_eq(NpcChatResponder.words_of("<(' ')>"), PackedStringArray())
+
+
+# ------------------------------------------------------------------ topics
+
+func test_each_topic_is_understood_from_its_keywords() -> void:
+	assert_eq(_understood("hello"), NpcChatLine.Topic.GREETING)
+	assert_eq(_understood("are you a bot?"), NpcChatLine.Topic.WHO_ARE_YOU)
+	assert_eq(_understood("what is your strategy"), NpcChatLine.Topic.STRATEGY)
+	assert_eq(_understood("what did you do last year"), NpcChatLine.Topic.LAST_MOVE)
+	assert_eq(_understood("what do you own"), NpcChatLine.Topic.HOLDINGS)
+	assert_eq(_understood("how is the market"), NpcChatLine.Topic.MARKET)
+	assert_eq(_understood("what should I get"), NpcChatLine.Topic.TIP)
+	assert_eq(_understood("thoughts on my move?"), NpcChatLine.Topic.MY_TRADES)
+	assert_eq(_understood("thanks, bye"), NpcChatLine.Topic.SIGN_OFF)
+
+
+func test_nothing_recognised_is_not_understood() -> void:
+	assert_eq(_understood("asdf qwerty"), NpcChatLine.Topic.NOT_UNDERSTOOD)
+	assert_eq(_understood(""), NpcChatLine.Topic.NOT_UNDERSTOOD)
+
+
+func test_a_question_beats_a_greeting_and_my_trade_beats_last_move() -> void:
+	assert_eq(_understood("hi, what do you own?"), NpcChatLine.Topic.HOLDINGS)
+	assert_eq(_understood("what did you think of my trade"), NpcChatLine.Topic.MY_TRADES)
+
+
+func test_a_company_named_beats_every_keyword() -> void:
+	var gink: StalkState = _stalk_by_ticker("GINK")
+	var found: NpcChatResponder.Understood = _responder().understand("hi, should I buy gink?", _state())
+	assert_eq(found.topic, NpcChatLine.Topic.COMPANY)
+	assert_eq(found.company_id, gink.id)
+
+
+func test_a_company_is_named_by_ticker_whole_name_or_a_word_only_it_has() -> void:
+	var responder: NpcChatResponder = _responder()
+	var pillow: StalkState = _stalk_by_ticker("PLLW")
+	var enron: StalkState = _stalk_by_ticker("PGEN")
+	var index: StalkState = _stalk_by_ticker("MUTL")
+	assert_eq(responder.understand("PLLW", _state()).company_id, pillow.id)
+	assert_eq(responder.understand("what about the pillows one", _state()).company_id, pillow.id)
+	assert_eq(responder.understand("thoughts on PG&Enron", _state()).company_id, enron.id)
+	assert_eq(responder.understand("my mutuals and me inc.", _state()).company_id, index.id)
+
+
+func test_a_keyword_or_a_short_word_never_names_a_company() -> void:
+	# "my" is in "My Mutuals and Me Inc." and a keyword; "me" is too short.
+	assert_eq(_understood("my"), NpcChatLine.Topic.MY_TRADES)
+	assert_eq(_responder().understand("me and you", _state()).company_id, &"")
+	# A word of a company's name inside another word is not that word.
+	assert_eq(_responder().understand("ginkgo", _state()).company_id, &"")
+
+
+# ------------------------------------------------------------------- cases
+
+func test_last_move_says_what_the_desk_record_says_the_trader_did() -> void:
+	var responder: NpcChatResponder = _responder()
+	var desk: NpcDeskYear = _latest_desk()
+	for trader: NpcTraderState in _state().market.desk.traders:
+		var action: NpcTraderDefinition.Situation = desk.actions[trader.id]
+		var reply: String = responder.reply(trader.id, "what did you do", _state(), &"p0")
+		var word: String = MarketReadouts.situation_word(action)
+		assert_eq(reply, "LAST MOVE|%s|%s" % [word, NpcStrategy.name_of(trader.strategy)], String(trader.id))
+
+
+func test_last_move_names_the_company_and_shares_traded() -> void:
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.topic == NpcChatLine.Topic.LAST_MOVE:
+			line.text = "{company}/{shares}"
+	var responder: NpcChatResponder = _responder(content)
+	var desk: NpcDeskYear = _latest_desk()
+	var checked: int = 0
+	for trader: NpcTraderState in _state().market.desk.traders:
+		if desk.actions[trader.id] != NpcTraderDefinition.Situation.BOUGHT:
+			continue
+		var target: StringName = desk.targets[trader.id]
+		var shares: int = desk.trades[trader.id][target]
+		var reply: String = responder.reply(trader.id, "what did you buy last year", _state(), &"p0")
+		assert_eq(reply, "%s/%d" % [_state().stalk_by_id(target).definition.display_name, shares])
+		checked += 1
+	assert_gt(checked, 0, "somebody bought in the latest year")
+
+
+func test_holdings_say_whether_anything_is_held() -> void:
+	var responder: NpcChatResponder = _responder()
+	for trader: NpcTraderState in _state().market.desk.traders:
+		var holds: bool = not (trader.held_ids().is_empty() and trader.shorted_ids().is_empty())
+		var expected: String = "holds none"
+		if holds:
+			expected = "holds some"
+		var reply: String = responder.reply(trader.id, "what do you own", _state(), &"p0")
+		assert_eq(reply, "HOLDINGS|%s|%s" % [expected, NpcStrategy.name_of(trader.strategy)])
+
+
+func test_stance_likes_what_is_held_and_dislikes_what_is_shorted() -> void:
+	var liked: int = 0
+	var disliked: int = 0
+	for trader: NpcTraderState in _state().market.desk.traders:
+		for stalk_id: StringName in trader.held_ids():
+			assert_eq(NpcChatResponder.stance(_state(), trader, stalk_id), NpcChatLine.Case.LIKES)
+			liked += 1
+		for company_id: StringName in trader.shorted_ids():
+			assert_eq(NpcChatResponder.stance(_state(), trader, company_id), NpcChatLine.Case.DISLIKES)
+			disliked += 1
+	assert_gt(liked, 0)
+	assert_gt(disliked, 0)
+
+
+func test_stance_is_neutral_on_a_company_untouched() -> void:
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.INDEXER)
+	var bond: StalkState = _stalk_by_ticker("BERRY")
+	assert_eq(trader.shares_of(bond.id), 0, "an indexer never holds the bond")
+	assert_eq(NpcChatResponder.stance(_state(), trader, bond.id), NpcChatLine.Case.NEUTRAL)
+
+
+func test_a_company_question_fills_the_company_industry_and_price() -> void:
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.topic == NpcChatLine.Topic.COMPANY:
+			line.text = "{company}/{industry}/{price}"
+	var gink: StalkState = _stalk_by_ticker("GINK")
+	var company: CompanyState = _state().market.company_by_id(gink.id)
+	var industry_name: String = ""
+	for industry: IndustryState in _state().market.industries:
+		if industry.id == company.profile.industry:
+			industry_name = industry.definition.display_name
+	var reply: String = _responder(content).reply(_trader(NpcStrategy.Value.VALUE).id, "GINK?", _state(), &"p0")
+	assert_eq(reply, "%s/%s/$%d" % [gink.definition.display_name, industry_name, gink.price])
+
+
+func test_the_market_reply_follows_the_latest_mood() -> void:
+	var expected: String = "bull"
+	if _state().latest_result().mood == MarketMood.Value.BEAR:
+		expected = "bear"
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.MOMENTUM)
+	assert_eq(_responder().reply(trader.id, "market?", _state(), &"p0"), "MARKET|%s|MOMENTUM" % expected)
+
+
+func test_the_market_is_bull_before_any_year() -> void:
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
+	assert_eq(NpcChatResponder.market_case(fresh.state), NpcChatLine.Case.BULL)
+
+
+func test_a_tip_is_what_the_traders_rule_picks_now() -> void:
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.topic == NpcChatLine.Topic.TIP:
+			line.text = "{company}"
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.VALUE)
+	var pick: StringName = NpcDesk.target_for(NpcStrategy.Value.VALUE, _state(), 0)
+	assert_ne(pick, &"")
+	assert_eq(
+		_responder(content).reply(trader.id, "any tips?", _state(), &"p0"),
+		_state().stalk_by_id(pick).definition.display_name,
+	)
+
+
+func test_panic_in_a_bull_year_answers_a_tip_with_its_strategy() -> void:
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.PANIC)
+	var reply: String = _responder().reply(trader.id, "any tips?", _state(), &"p0")
+	if NpcChatResponder.market_case(_state()) == NpcChatLine.Case.BULL:
+		assert_eq(reply, "STRATEGY|any|PANIC")
+	else:
+		assert_eq(reply, "TIP|any|PANIC")
+
+
+func test_my_trades_agree_disagree_or_none() -> void:
+	var trader: NpcTraderState = null
+	for each: NpcTraderState in _state().market.desk.traders:
+		if not each.held_ids().is_empty():
+			trader = each
+			break
+	var held: StringName = trader.held_ids()[0]
+	var name: String = NpcStrategy.name_of(trader.strategy)
+	var responder: NpcChatResponder = _responder()
+	assert_eq(responder.reply(trader.id, "my trade?", _state(), &"p0"), "MY TRADES|no trades|%s" % name)
+	assert_eq(responder.reply(trader.id, "my trade?", _state(), &"p0", held, 10), "MY TRADES|agrees|%s" % name)
+	assert_eq(responder.reply(trader.id, "my trade?", _state(), &"p0", held, -10), "MY TRADES|disagrees|%s" % name)
+
+
+# ------------------------------------------------------------------- lines
+
+func test_every_line_of_a_slot_is_said_before_any_is_repeated() -> void:
+	var content: NpcChatContent = _labelled()
+	for index: int in 2:
+		var extra := NpcChatLine.new()
+		extra.id = StringName("extra_%d" % index)
+		extra.topic = NpcChatLine.Topic.GREETING
+		extra.strategy = NpcStrategy.Value.VALUE
+		extra.text = "extra %d" % index
+		content.lines.append(extra)
+	var responder: NpcChatResponder = _responder(content)
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.VALUE)
+	var said: Dictionary[String, int] = {}
+	for round: int in 3:
+		said[responder.reply(trader.id, "hello", _state(), &"p0")] = round
+	assert_eq(said.size(), 3, "three lines, three different replies")
+
+
+func test_a_traders_own_line_is_said_before_its_strategys() -> void:
+	var content: NpcChatContent = _labelled()
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.VALUE)
+	var own := NpcChatLine.new()
+	own.id = &"own"
+	own.npc_id = trader.id
+	own.topic = NpcChatLine.Topic.GREETING
+	own.strategy = NpcStrategy.Value.VALUE
+	own.text = "mine, {trader} to {player}"
+	content.lines.append(own)
+	var reply: String = _responder(content).reply(trader.id, "hello", _state(), &"p0")
+	assert_eq(reply, "mine, %s to %s" % [
+		trader.definition.display_name, _state().player_by_id(&"p0").display_name,
+	])
+
+
+func test_a_trader_not_on_the_desk_says_nothing() -> void:
+	assert_eq(_responder().reply(&"nobody", "hello", _state(), &"p0"), "")
+
+
+# ---------------------------------------------------- the rules that matter
+
+func test_nothing_the_player_typed_is_ever_repeated() -> void:
+	# Every reply is an authored line with game values in it. A marker word in
+	# every message, whatever else it says, never comes back out.
+	var responder: NpcChatResponder = NpcChatResponder.new(
+		NpcChatContent.load_dir(), RandomNumberGenerator.new(), _money,
+	)
+	var vocabulary: PackedStringArray = [
+		"hi", "my", "own", "market", "should", "bot", "bye", "did", "GINK", "pillow",
+		"zqxjv", "the", "<(' ')>", "{company}", "{trader}", "strategy", "??",
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	for attempt: int in 300:
+		var words: PackedStringArray = ["zqxjv"]
+		for count: int in rng.randi_range(0, 6):
+			words.append(vocabulary[rng.randi_range(0, vocabulary.size() - 1)])
+		var traders: Array[NpcTraderState] = _state().market.desk.traders
+		var trader: NpcTraderState = traders[rng.randi_range(0, traders.size() - 1)]
+		var reply: String = responder.reply(trader.id, " ".join(words), _state(), &"p0")
+		assert_false(reply.is_empty(), "the shipped content answers everything")
+		assert_false(reply.to_lower().contains("zqxjv"), reply)
+
+
+func test_asking_never_moves_the_match() -> void:
+	var before: PackedStringArray = WireMatch.state_lines(_state())
+	var responder: NpcChatResponder = NpcChatResponder.new(
+		NpcChatContent.load_dir(), RandomNumberGenerator.new(), _money,
+	)
+	var messages: PackedStringArray = [
+		"hello", "who are you", "strategy", "what did you do", "what do you own", "GINK",
+		"market", "tip", "my trade", "bye", "asdf",
+	]
+	for trader: NpcTraderState in _state().market.desk.traders:
+		for message: String in messages:
+			responder.reply(trader.id, message, _state(), &"p0", trader.held_ids().front() if not trader.held_ids().is_empty() else &"", 5)
+	var after: PackedStringArray = WireMatch.state_lines(_state())
+	assert_eq(WireMatch.first_difference(before, after), "")

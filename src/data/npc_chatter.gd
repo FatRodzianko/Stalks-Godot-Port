@@ -10,8 +10,8 @@ extends Resource
 ## `NewsBook` can also be written for every trader of a strategy, with
 ## `npc_id` empty. A trader's own line is preferred to its strategy's.
 ##
-## **The words are the owner's.** The trader files hold placeholders that name
-## their slot - `NPC CHATTER: value trader 1, bought`.
+## **The words are the owner's.** The trader files hold placeholders that say
+## only what was traded - `Bought {bought}` (decisions.md D255).
 
 
 ## Unique across every news line. Never shown.
@@ -26,8 +26,10 @@ extends Resource
 
 @export var situation: NpcTraderDefinition.Situation = NpcTraderDefinition.Situation.BOUGHT
 
-## May contain `{trader}`, the trader's display name, and `{company}`, the
-## company it picked (empty when it picked nothing).
+## May contain `{trader}`, the trader's display name; `{company}`, the
+## company it picked (empty when it picked nothing); and `{bought}`, `{sold}`,
+## `{shorted}`, `{covered}`, the tickers it traded that way that year
+## (`NewsSelector.CHATTER_TOKENS`, D255).
 @export_multiline var text: String = ""
 
 ## Ids of news lines, of any kind, that must have been shown in an earlier

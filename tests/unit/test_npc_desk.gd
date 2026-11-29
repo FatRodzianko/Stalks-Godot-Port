@@ -75,13 +75,23 @@ func test_trader_content_is_sorted_by_id() -> void:
 		assert_lt(String(_library.traders[index - 1].id), String(_library.traders[index].id))
 
 
-func test_names_and_chatter_are_placeholders_that_say_which_slot_they_fill() -> void:
-	# The owner writes these (§14). Until then each says what it is, in the
-	# style of the news placeholders (§8.3), and invents nothing.
+func test_names_and_chatter_are_the_owners_placeholders() -> void:
+	# The owner writes these (§14). Until then (D255): "A. Value" to "C. Short",
+	# a letter for the trader and its desk role, and chatter that only says
+	# what was traded - "Bought {bought}", since the name is shown above it.
+	var words: Dictionary[NpcTraderDefinition.Situation, String] = {
+		NpcTraderDefinition.Situation.BOUGHT: "Bought {bought}",
+		NpcTraderDefinition.Situation.SOLD: "Sold {sold}",
+		NpcTraderDefinition.Situation.SHORTED: "Shorted {shorted}",
+		NpcTraderDefinition.Situation.COVERED: "Covered {covered}",
+		NpcTraderDefinition.Situation.HELD: "Held",
+	}
 	for trader: NpcTraderDefinition in _library.traders:
-		assert_true(trader.display_name.begins_with("NPC NAME: "), trader.display_name)
+		var letter: String = "ABC"[int(String(trader.id).right(1)) - 1]
+		var role: String = Palette.sentence_case(NpcStrategy.name_of(trader.strategy).to_lower())
+		assert_eq(trader.display_name, "%s. %s" % [letter, role])
 		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
-			assert_true(trader.chatter_for(situation).begins_with("NPC CHATTER: "), "%s" % trader.id)
+			assert_eq(trader.chatter_for(situation), words[situation], "%s" % trader.id)
 
 
 func test_a_duplicate_trader_id_is_refused() -> void:
@@ -692,3 +702,42 @@ func test_a_player_cannot_sell_what_they_do_not_hold() -> void:
 	var player: PlayerState = state.players[0]
 	var reason: String = TradeRules.validate_sell(player, state.stalk_by_id(&"stryker"), 5, state)
 	assert_ne(reason, "", "refused")
+
+
+# ------------------------------------------------- each trader's trades (D255)
+
+func test_each_traders_trades_add_up_to_the_desks_net() -> void:
+	var played: WireMatch = WireMatch.start(4242, 3, 30)
+	played.play(30)
+	var checked: int = 0
+	for result: YearResult in played.state.history:
+		var desk: NpcDeskYear = (result as EarningsYearResult).desk
+		var summed: Dictionary[StringName, int] = {}
+		for trader_id: StringName in desk.trades:
+			var by_stalk: Dictionary = desk.trades[trader_id]
+			for stalk_id: StringName in by_stalk:
+				summed[stalk_id] = summed.get(stalk_id, 0) + int(by_stalk[stalk_id])
+				checked += 1
+		for stalk_id: StringName in summed.keys():
+			if summed[stalk_id] == 0:
+				summed.erase(stalk_id)
+		assert_eq(summed, desk.net_shares, "year %d" % result.year)
+	assert_gt(checked, 30, "the desk traded")
+
+
+func test_a_trader_that_bought_has_bought_its_target_and_one_that_held_traded_nothing() -> void:
+	var played: WireMatch = WireMatch.start(4242, 3, 30)
+	played.play(30)
+	var bought_seen: int = 0
+	for result: YearResult in played.state.history:
+		var desk: NpcDeskYear = (result as EarningsYearResult).desk
+		for trader_id: StringName in desk.trader_ids:
+			match desk.actions[trader_id]:
+				NpcTraderDefinition.Situation.BOUGHT:
+					assert_eq(desk.traded_by(trader_id, true), [desk.targets[trader_id]] as Array[StringName])
+					bought_seen += 1
+				NpcTraderDefinition.Situation.HELD:
+					assert_false(desk.trades.has(trader_id), "%s held" % trader_id)
+				NpcTraderDefinition.Situation.SHORTED:
+					assert_has(desk.traded_by(trader_id, false), desk.targets[trader_id])
+	assert_gt(bought_seen, 0)

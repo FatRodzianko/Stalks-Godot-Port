@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_chat_keywords.gd" id="1_uvos5"]
+[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="2_esb20"]
+[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="3_2g2gl"]
+
+[sub_resource type="Resource" id="Resource_kmxff"]
+script = ExtResource("1_uvos5")
+words = PackedStringArray("hi", "hello", "hey", "hiya", "yo", "howdy", "sup")
+
+[sub_resource type="Resource" id="Resource_ax0w6"]
+script = ExtResource("1_uvos5")
+topic = 1
+words = PackedStringArray("who", "bot", "robot", "human", "real", "name")
+
+[sub_resource type="Resource" id="Resource_s3uah"]
+script = ExtResource("1_uvos5")
+topic = 2
+words = PackedStringArray("strategy", "rule", "rules", "plan", "style", "approach")
+
+[sub_resource type="Resource" id="Resource_cin6m"]
+script = ExtResource("1_uvos5")
+topic = 3
+words = PackedStringArray("did", "doing", "trade", "traded", "buy", "buying", "bought", "sell", "selling", "sold", "last")
+
+[sub_resource type="Resource" id="Resource_sfytt"]
+script = ExtResource("1_uvos5")
+topic = 4
+words = PackedStringArray("own", "have", "hold", "holding", "holdings", "portfolio", "position", "positions")
+
+[sub_resource type="Resource" id="Resource_pct2v"]
+script = ExtResource("1_uvos5")
+topic = 6
+words = PackedStringArray("market", "bull", "bear", "index", "mood", "economy")
+
+[sub_resource type="Resource" id="Resource_450xl"]
+script = ExtResource("1_uvos5")
+topic = 7
+words = PackedStringArray("tip", "tips", "should", "recommend", "advice", "suggest", "pick")
+
+[sub_resource type="Resource" id="Resource_jio4o"]
+script = ExtResource("1_uvos5")
+topic = 8
+words = PackedStringArray("my", "mine")
+
+[sub_resource type="Resource" id="Resource_lprth"]
+script = ExtResource("1_uvos5")
+topic = 9
+words = PackedStringArray("bye", "goodbye", "thanks", "thank", "thx", "ty", "later", "cya")
+
+[sub_resource type="Resource" id="Resource_k1n51"]
+script = ExtResource("1_uvos5")
+topic = 11
+words = PackedStringArray()
+
+[resource]
+script = ExtResource("3_2g2gl")
+keywords = Array[ExtResource("1_uvos5")]([SubResource("Resource_kmxff"), SubResource("Resource_ax0w6"), SubResource("Resource_s3uah"), SubResource("Resource_cin6m"), SubResource("Resource_sfytt"), SubResource("Resource_pct2v"), SubResource("Resource_450xl"), SubResource("Resource_jio4o"), SubResource("Resource_lprth"), SubResource("Resource_k1n51")])

@@ -9513,3 +9513,78 @@ the whole Industries tab, which carried the chart away with the news.
 
 **How to revert.** This decision is a single commit. `git revert` of that commit
 restores the tabs, the theme and these docs as they were.
+
+### D255 - Trader placeholders by role; chatter names what was traded, by ticker
+**2026-11-29 · Accepted** (the owner's request)
+
+**Names.** Each trader's placeholder name is a letter and its desk role:
+`A. Value`, `B. Value`, `C. Value` to `C. Short`, after the whisper sources'
+`A. Whisper` (D252). A trader's role is its strategy, which never changes in a
+match, so the role can be in the name. The DESK page's CHATTER list and the
+Company tab's NPC ACTIVITY show it with the role in brackets,
+"A. Value (Value)" (`SidePanel.trader_caption`), the role written as the DESK
+page writes it. On the DESK page the name now wraps rather than being cut off,
+since "A. Contrarian (Contrarian)" is longer than the panel's column.
+
+**Chatter.** The `NPC CHATTER:` prefix is gone, and with it the trader's name
+in the line, which sits under the name already. The placeholders say what was
+traded: `Bought {bought}`, `Sold {sold}`, `Shorted {shorted}`,
+`Covered {covered}`, `Held`. The four new tokens are the tickers (the board's
+symbol) the trader traded that way that year, in board order, joined with ", ".
+A long trader's buys are `{bought}` and its sales `{sold}`; a SHORT trader's
+short sales are `{shorted}` and its buy-backs `{covered}`. A trader that bought
+may also have sold what it held to pay for it: the BOUGHT line can name both.
+
+**What each trader traded travels.** `NpcDeskYear.trades` records every
+trader's trades by stalk as the desk makes them (`add_trade`, which also keeps
+the net). Clients do not run the desk, so the year record (D178) gained a last
+block: a count, then (trader position, board row, shares) per trade. Estimated at
+about 36 trades a year, so about 40 KB more in a 99-year welcome; `test_wire.gd`'s
+ten-player 99-year welcome stays under its 256 KB check. **Rules out** working
+it out on the client from the traders' books, which would be a second
+implementation of the desk (D178's rule).
+
+**Unchanged:** every price, the desk's decisions and draws, the balance and the
+golden hash. The desk's net shares are the sum of the trades, as before.
+
+### D256 - Trader chat C1: the responder, its keywords and the ASCII check
+**2026-11-29 · Accepted** (the owner asked for phase C1) · builds on D240
+
+`NpcChatResponder` (`src/sim/`) works out a desk trader's reply to a typed
+message, as npc-chat-feasibility.md §8.2 plans: topic from the words, case from
+the state, line from the content, slots filled. Nothing on screen uses it yet
+(C2-C4). Choices made while building it:
+
+- **Keywords shipped** in `src/data/chat/keywords.tres` (`NpcChatKeywords`,
+  table in the feasibility doc §5.4). "me" left out of MY_TRADES: "tell me what
+  you own" is about holdings.
+- **Topic order** is `NpcChatKeywords.ORDER`, not the topic enum's: questions
+  (TIP first, then MY_TRADES before LAST_MOVE) before WHO_ARE_YOU, OFF_TOPIC,
+  SIGN_OFF and GREETING, so a greeting in front of a question does not hide it.
+- **A company is named** by its ticker, its whole name, or a word of its name
+  of **five letters or more** that no other name has. Four let "your" and
+  "from" name companies ("what's your strategy" would have been a question
+  about the pillow company). A keyword never counts as a name.
+- **MY_TRADES on a company the trader has no view on is DISAGREES.** A trader
+  agrees only with buying what it holds or selling what it is against. One of
+  the three cases had to take it; "not what I would do" fits a trader with a
+  rule better than agreeing with anything.
+- **Money is formatted by a function handed in**, because the game's one
+  helper, `Palette.format_money`, is in the UI layer, which `src/sim/` may not
+  use. C3 hands in `Palette.format_money` itself.
+- **`{shares}` is the plain count**, as the Company tab's NOW column writes
+  shares.
+- **The validator** (`NpcChatContent`) now also refuses a line that is not
+  plain printable ASCII, since a reply goes through the message book's
+  cleaning (D193) and a curly quote would show as `?`; and checks the
+  keywords: one lower-case word each, no word in two topics, none for COMPANY
+  or NOT_UNDERSTOOD, at least one for every other topic but OFF_TOPIC.
+
+**Tested** in `test_npc_chat_responder.gd`, on a played match: each topic from
+its words, the order, companies by ticker, whole name and name word, each
+case from the state, the bag, a trader's own line first, TIP's fallback, no
+echo by fuzz over the shipped content, and asking every trader everything
+leaving the match exactly as it was.
+
+**Rules out:** matching phrases or word order beyond a company's whole name;
+spelling correction; a stop-word list (the five-letter rule does that job).

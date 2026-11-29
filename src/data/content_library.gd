@@ -450,7 +450,7 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 
 	for line: NpcChatter in news.chatter:
 		var label: String = _news_label(line, "chatter", seen)
-		_check_text(line.text, label, [NewsSelector.TRADER_TOKEN, NewsSelector.COMPANY_TOKEN])
+		_check_text(line.text, label, NewsSelector.CHATTER_TOKENS)
 		_check_band(line.situation, NpcTraderDefinition.Situation.values(), label, "situation")
 		if line.npc_id.is_empty():
 			_check_band(line.strategy, NpcStrategy.ALL, label, "strategy")

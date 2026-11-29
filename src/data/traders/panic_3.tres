@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1_script")
 id = &"panic_3"
-display_name = "NPC NAME: panic trader 3"
+display_name = "C. Panic"
 strategy = 5
 starting_cash = 8000
 conviction = 45
-chatter_bought = "NPC CHATTER: panic trader 3, bought"
-chatter_sold = "NPC CHATTER: panic trader 3, sold"
-chatter_shorted = "NPC CHATTER: panic trader 3, shorted"
-chatter_covered = "NPC CHATTER: panic trader 3, covered"
-chatter_held = "NPC CHATTER: panic trader 3, held"
+chatter_bought = "Bought {bought}"
+chatter_sold = "Sold {sold}"
+chatter_shorted = "Shorted {shorted}"
+chatter_covered = "Covered {covered}"
+chatter_held = "Held"

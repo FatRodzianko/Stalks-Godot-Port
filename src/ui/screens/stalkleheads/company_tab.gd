@@ -501,7 +501,7 @@ func _show_activity(state: GameState, company: CompanyState) -> void:
 			_activity.add_child(Dividers.minor())
 		var row: CellRow = _add_activity_row()
 		row.set_texts([
-			trader.definition.display_name,
+			SidePanel.trader_caption(trader.definition),
 			Palette.sentence_case(MarketReadouts.situation_word(entry[1])),
 			Palette.sentence_case(MarketReadouts.position_caption(entry[2], entry[3])),
 		])
