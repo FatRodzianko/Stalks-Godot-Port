@@ -4,6 +4,11 @@ extends VBoxContainer
 ## whisper history once the year it was about has been played, what really
 ## came of it (docs/stalkleheads-design.md §8.4, §8.6, decisions.md D205, D249).
 ##
+## **The source** (§8.7, D250) is a name and, under it, the rating the source
+## claims for this whisper - never its true rating, which a player learns from
+## the SOURCES list. A squeeze or crash whisper has no name and says
+## "Questionable", as before.
+##
 ## **Resting the mouse on the words says plainly what the whisper claims** -
 ## "Food Company A will rise" - so a player need not decode the
 ## wording to know which way it points (decisions.md D239). It is the claim, the
@@ -39,9 +44,13 @@ const CLAIM_WORDS: Dictionary[NewsBands.Outlook, String] = {
 const SQUEEZE_CLAIM: String = "%s will be squeezed"
 const CRASH_CLAIM: String = "%s's squeeze will end"
 
-## The widest source name, plus a space, sets the source column's width, so
-## every whisper's words start in the same place.
-const WIDEST_SOURCE: String = "Questionable "
+## What a named source's claim reads as, under its name (D250). `%s` is the
+## rating claimed. A placeholder for the owner's words.
+const CLAIM_FORMAT: String = "says: %s"
+
+## The widest claim, plus a space, sets the source column's least width, so
+## every whisper's words start in the same place; a longer name widens it.
+const WIDEST_SOURCE: String = "says: Questionable "
 
 
 @onready var _source: Label = %Source
@@ -59,11 +68,21 @@ func _ready() -> void:
 ## `text_width` is the least width the words wrap at, in pixels. `state`
 ## names the company or industry in the plain claim.
 func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState) -> void:
-	_source.text = WhisperRules.SOURCE_NAMES.get(line.source, "")
+	_source.text = source_words(line)
 	_text.text = line.text
 	_text.custom_minimum_size.x = text_width
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text.tooltip_text = TermTips.fit(plain_claim(line, state))
+
+
+## What a whisper's source column says: the name and the claimed rating on
+## two lines, or for a squeeze or crash whisper the rating alone (D250).
+static func source_words(line: WhisperRound.Line) -> String:
+	var claimed: String = WhisperRules.SOURCE_NAMES.get(line.claimed, "")
+	if line.source_slot < 0 or line.source_name.is_empty():
+		return claimed
+	return "%s
+%s" % [line.source_name, CLAIM_FORMAT % claimed]
 
 
 ## What `line` claims, in plain words: the company or industry and the outcome

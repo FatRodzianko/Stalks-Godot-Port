@@ -7678,6 +7678,9 @@ warning when a strategy has no trader.
 ### D205 - Whispers foreshadow next year, from next year's draws kept a year early
 **2026-11-23 · Accepted** (after manual section S) · **supersedes D201** and D202's trigger edges
 
+*Amended by D250 (2026-11-28):* the five sources are named people with hidden
+ratings that can drift; see D250.
+
 *Amended by D249 (2026-11-28):* a whisper's truth is no longer growth against
 expectations but how next year moves - a company's change in value, an industry's
 whole performance. The kept draws, the sources and their odds below are unchanged.
@@ -8849,6 +8852,8 @@ stalkleheads-tuning.md, lever 5. Nothing changed in the game.
 ### D238 - Whisper sources heard 15/15/25/25/20
 **2026-11-28 · Accepted** (the owner's choice, phase S9) · **changes** design §8.4, D205
 
+*Amended by D250:* the weights now pick the named source **dealt** each rating, so they fix how often each name is heard all match.
+
 Each whisper's source was rolled evenly, so Rock Solid and Credible were two in
 five. They are now heard less often: Rock Solid 15%, Credible 15%, Hit-or-miss 25%,
 Questionable 25%, Gossip 20% (`WhisperRules.SOURCE_WEIGHTS`, the default of
@@ -9294,3 +9299,69 @@ owner expects the source weights (D238, `--whisper-sources`) and odds
 rolls and players' trades, which cannot be known; a Rock Solid source would be an
 oracle); a whisper about earnings alone (89% against 93% for the same work);
 keeping expectations and showing them.
+
+### D250 - Named sources, their claims, reputation and drift
+**2026-11-28 · Accepted** (phase W2, stalkleheads-design.md §8.7, the owner's idea) · **replaces** §8.5's W2 and W3 · **amends** D205, D238
+
+- **Five named sources a match, one of each rating**, dealt from year 1's draws by
+  their own generator (`WhisperSources.deal`): the ratings in a new order every
+  match, a name each from the books' `source_names` (placeholders `SOURCE NAME 1`
+  to `5` until there are five). **The rating is hidden.**
+- **How often a source is heard is fixed by the rating it was dealt**, by D238's
+  weights: a rating is rolled exactly as before (one draw), and the whisper comes
+  from the source dealt it. So a drift never shows in how often a name turns up,
+  and every seed hears the same subjects in the same order of sources.
+- **Drift, not driven by the record**: at the end of each year from year 2, each
+  source has `DRIFT_PERCENT` (10) chance to move one rating, up or down evenly,
+  inward at an end. A whisper is bent by its source's rating when it is heard.
+  A record-driven change was rejected (the owner chose this option): a lucky
+  source getting luckier is positive feedback, and over a long match it makes
+  oracles and noise.
+- **The claim**: each whisper carries the rating its source claims
+  (`WhisperSources.claim`): the truth with `CLAIM_HONEST_PERCENT` (60) chance,
+  otherwise a better rating evenly, never worse. Shown under the name, "says:
+  Rock Solid" (placeholder words). Two more draws from the round's generator,
+  so which lines are drawn after the first whisper of a round can differ from
+  before D250.
+- **Reputation is each player's own** (`WhisperReputation.for_player`): the
+  SOURCES list at the top of VIEW HISTORY counts the settled whispers that
+  player heard - shared and their own personal - by source: heard, exact, one
+  off, two or more off, a score (+2, +1, -1, -2, -4 by bands off, a plain sum)
+  and the last three scores, newest first. No verdict word.
+- **Squeeze and crash whispers unchanged**: no name, "Questionable".
+- **Five sources for every length of match**: drift makes how much can be learned
+  independent of length, so no second lever.
+- **Nothing on the wire**: the table is worked out on every peer from the kept
+  draws and the records; a rejoiner and a promoted host see the same.
+  Whispers move no price: **the golden hash did not move.**
+
+**Measured** (balance tool, default ten plus the reader named; 4,000 ten-year seeds
+unless stated). WHISPER now learns each source from its own settled record
+(recency weighted, from the five sources' average); WHISPER_TOLD reads the true
+rating, the ceiling; WHISPER_BLIND trusts every source alike, the floor:
+
+| Run | Reader's win share | Median | TREND |
+|---|---|---|---|
+| WHISPER_TOLD (ceiling) | 45.9% | 31,494 | 14.9 |
+| **WHISPER, learning, drift 10% (as shipped)** | **45.2%** | 31,598 | 13.9 |
+| WHISPER_BLIND (floor) | 44.7% | 30,873 | 15.1 |
+| WHISPER, no drift | 44.7% | 31,404 | 14.3 |
+| WHISPER, drift 25% | 45.5% | 31,972 | 13.9 |
+| WHISPER and WHISPER2 | 28.9% and 30.4% | 32,899 and 33,112 | 9.9 |
+| 30 years, 1,000 seeds: WHISPER / WHISPER_TOLD | 53.6% / 54.8% | | 9.4 / 9.5 |
+
+**The finding: hiding the rating does not move the balance.** Ceiling and floor
+are 1.2 points apart, within about two runs' noise (±0.8 each); drift from 0% to
+25% changes nothing measurable. The tool's reader acts on every whisper that
+points up and trust only orders them, so knowing whom to trust is worth almost
+nothing to it: the edge (45%, D249) is in the whispers being right more often than
+not, whoever says them. A human who refuses to act on a doubtful source may do
+better or worse than this reader; the tool cannot say. **So reputation is a
+feature of feel, not a balance lever**: the levers that move the edge are the
+sources' odds and weights (`--whisper-odds`, `--whisper-sources`), which the owner
+plans to retune. Nothing was retuned.
+
+**Rules out:** a source's reliability changing by its record (above); weighting
+how often a source is heard by its current rating (gives drift away); more sources
+for longer matches; a verdict word beside a score; expecting hidden ratings alone
+to cut the whisper reader's edge.

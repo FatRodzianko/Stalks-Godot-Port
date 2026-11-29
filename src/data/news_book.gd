@@ -16,3 +16,7 @@ extends Resource
 @export var company_news: Array[CompanyNews] = []
 @export var whispers: Array[Whisper] = []
 @export var chatter: Array[NpcChatter] = []
+## Names for whisper sources (design §8.7, decisions.md D250): a match deals
+## five of them, from every book's names together. With fewer than five in all,
+## placeholders are used (`WhisperSources.PLACEHOLDER_NAMES`).
+@export var source_names: PackedStringArray = []

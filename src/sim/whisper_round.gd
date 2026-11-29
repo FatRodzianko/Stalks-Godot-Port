@@ -22,7 +22,18 @@ class Line:
 	## The company or industry it names.
 	var subject: StringName = &""
 	var about: NewsBands.Subject = NewsBands.Subject.COMPANY
+	## The rating its source has when it is heard, which decides how far it
+	## is from the truth. **Never for the screen** since D250: a player sees
+	## the source's name and its claim, and learns its rating from its record.
 	var source: WhisperRules.Source = WhisperRules.Source.GOSSIP
+	## Which of the match's five named sources it is from
+	## (`WhisperSources`, D250), and that source's name; -1 and empty for a
+	## squeeze or crash whisper, which keeps showing "Questionable".
+	var source_slot: int = -1
+	var source_name: String = ""
+	## The rating its source claims for it, for the screen (D250): never worse
+	## than `source`, often better.
+	var claimed: WhisperRules.Source = WhisperRules.Source.GOSSIP
 	## The outcome it tells.
 	var said: NewsBands.Outlook = NewsBands.Outlook.HOLDS
 	## The outcome that really comes. **Not for the screen until the year it is
@@ -87,7 +98,8 @@ func lines_about(subject: StringName) -> Array[Line]:
 func all_lines() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for line: Line in lines:
-		out.append("%d %s %s %d %d %d %.4f=%s" % [
-			year, line.id, line.subject, line.source, line.said, line.truth, line.change_percent, line.text,
+		out.append("%d %s %s %d %d %s %d %d %d %.4f=%s" % [
+			year, line.id, line.subject, line.source, line.source_slot, line.source_name, line.claimed,
+			line.said, line.truth, line.change_percent, line.text,
 		])
 	return out

@@ -3795,6 +3795,52 @@ or rise sharply. It no longer says "better than expected".
 **Report:** any step that did not match, and how often in step 19 the price went the
 other way.
 
+### AL - StalkleHeads named sources and their reputation (design §8.7, decisions.md D250) — **open**
+
+One machine, no Steam. Run on a locally exported build containing D250. To check a
+checkout before exporting: the folder `src/sim/` contains `whisper_sources.gd`.
+
+A whisper's source is now a name, with the rating the source **claims** under it.
+The true rating is hidden; VIEW HISTORY opens with a SOURCES list of how each
+source's whispers to you came out.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Click **MARKET**.
+8. Check each whisper's source column shows a name such as "SOURCE NAME 3" and under it "says:" and a rating.
+9. If a squeeze or crash whisper is shown, check its source column shows "Questionable" alone.
+10. Write down each whisper's source name and what it said.
+11. Click **VIEW HISTORY**.
+12. Check the top of the panel shows **SOURCES** and five rows, one per name.
+13. Check every row's HEARD is 0.
+14. Rest the mouse on the word **SOURCES**.
+15. Check the tooltip explains the scores: +2, +1, -1, -2 and -4.
+16. Click **CLOSE**.
+17. Press **Ready for New Year**.
+18. Click **Close** on the news.
+19. Click **MARKET**.
+20. Click **VIEW HISTORY**.
+21. Check the HEARD column adds up to 2.
+22. For each source you wrote down in step 10, check its EXACT, NEAR or FAR went up by one, matching how far its outcome below was from what it said.
+23. Check SCORE and LAST 3 for those sources show the same number: +2, +1, -1, -2 or -4.
+24. Click **CLOSE**.
+25. Repeat steps 17 to 24 for eight more years, checking HEARD goes up by 2 each year.
+26. Note whether any source seemed to change how reliable it was partway through.
+27. Press **Escape**.
+28. Click **LEAVE TO TITLE SCREEN**.
+29. Confirm leaving.
+30. Start a new StalkleHeads single player match, as in steps 2 to 4.
+31. Play two years, as in steps 5 and 17 to 19.
+32. Click **VIEW HISTORY**.
+33. Note whether the names have the same records as in the last match. They should not be related: the ratings are dealt again.
+
+**Report:** any step that did not match; whether "says:" read clearly; anything
+in step 26.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

@@ -54,6 +54,11 @@ const WRAP_WIDTH: float = 240.0
 ## The least width a whisper's words wrap at, beside its source column.
 const WHISPER_TEXT_WIDTH: float = 170.0
 
+## The SOURCES list's columns, in characters (D250): the name takes what is
+## left.
+const SOURCE_WIDTHS: Array[int] = [0, 6, 6, 5, 4, 6, 9]
+const SOURCE_HEADINGS: PackedStringArray = ["SOURCE", "HEARD", "EXACT", "NEAR", "FAR", "SCORE", "LAST 3"]
+
 const BULL_MARK: String = "B"
 const BEAR_MARK: String = "b"
 const UNPLAYED_MARK: String = "."
@@ -67,6 +72,8 @@ const NO_EVENT: String = "No special event this year."
 
 
 var _lines: Dictionary[Line, CellRow] = {}
+## The SOURCES list at the top of the history, while there is one.
+var _sources_box: VBoxContainer = null
 
 @onready var _stats: VBoxContainer = %Stats
 @onready var _chart: DrawnChart = %IndexChart
@@ -176,7 +183,12 @@ func _refresh_news(state: GameState, player_id: StringName) -> void:
 ## known. Rounds in which nothing was heard are left out.
 func _refresh_history(state: GameState, player_id: StringName) -> void:
 	_clear(_history_list)
+	_sources_box = null
 	var rounds: Array[WhisperRound] = NewsSelector.whisper_history(state, player_id)
+	for round: WhisperRound in rounds:
+		if not round.lines.is_empty():
+			_add_sources(state, player_id)
+			break
 	rounds.reverse()
 	for round: WhisperRound in rounds:
 		if round.lines.is_empty():
@@ -193,6 +205,53 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 				row.show_squeeze_outcome(NewsSelector.squeeze_whisper_came_true(state, round, line))
 			else:
 				row.show_outcome(line)
+
+
+## The SOURCES list at the top of the history (design §8.7, D250): each named
+## source's record with this player, from `WhisperReputation`.
+func _add_sources(state: GameState, player_id: StringName) -> void:
+	var entries: Array[WhisperReputation.Entry] = WhisperReputation.for_player(state, player_id)
+	if entries.is_empty():
+		return
+	_sources_box = VBoxContainer.new()
+	_sources_box.theme_type_variation = &"TightVBox"
+	_history_list.add_child(_sources_box)
+	var heading: Label = Label.new()
+	heading.theme_type_variation = &"SubHeading"
+	heading.text = "SOURCES"
+	heading.mouse_filter = Control.MOUSE_FILTER_PASS
+	heading.tooltip_text = TermTips.fit(TermTips.SOURCES)
+	_sources_box.add_child(heading)
+	var aligns: Array[int] = [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT]
+	var header: CellRow = _add_source_row(aligns)
+	header.set_texts(SOURCE_HEADINGS)
+	header.set_row_variation(&"Faint")
+	header.set_cell_tooltip(3, TermTips.SOURCES_NEAR)
+	header.set_cell_tooltip(4, TermTips.SOURCES_FAR)
+	for entry: WhisperReputation.Entry in entries:
+		_add_source_row(aligns).set_texts(source_row_texts(entry))
+
+
+func _add_source_row(aligns: Array[int]) -> CellRow:
+	var row: CellRow = CellRowScene.instantiate()
+	_sources_box.add_child(row)
+	row.configure(SOURCE_WIDTHS, aligns)
+	return row
+
+
+## One source's row: name, heard, exact, near, far, score, last three.
+static func source_row_texts(entry: WhisperReputation.Entry) -> PackedStringArray:
+	var recent: PackedStringArray = []
+	for score: int in entry.recent:
+		recent.append(_signed(score))
+	return [
+		entry.name, str(entry.heard), str(entry.exact), str(entry.near), str(entry.far),
+		_signed(entry.score), " ".join(recent),
+	]
+
+
+static func _signed(value: int) -> String:
+	return "+%d" % value if value > 0 else str(value)
 
 
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:
@@ -335,6 +394,20 @@ func whisper_claims() -> PackedStringArray:
 ## `source | words | outcome`.
 func history_texts() -> PackedStringArray:
 	return _row_texts(_history_list)
+
+
+## The SOURCES list as shown, one line a row, heading and header first; empty
+## when there is none.
+func sources_texts() -> PackedStringArray:
+	var texts: PackedStringArray = []
+	if _sources_box == null:
+		return texts
+	for child: Node in _sources_box.get_children():
+		if child is CellRow:
+			texts.append((child as CellRow).line_text())
+		elif child is Label:
+			texts.append((child as Label).text)
+	return texts
 
 
 func _row_texts(container: VBoxContainer) -> PackedStringArray:

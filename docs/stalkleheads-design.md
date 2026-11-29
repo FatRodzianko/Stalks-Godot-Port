@@ -2496,7 +2496,7 @@ built, the history reads "Outcome: rose sharply (+24%)": the band, then the figu
 The owner expects the source weights (D238) to need retuning for balance, as a later
 step.
 
-### 8.7 Named sources and their reputation — **proposed 2026-11-28, awaiting the owner**
+### 8.7 Named sources and their reputation — **approved and built 2026-11-28** (decisions.md D250)
 
 **What the owner asked for (2026-11-28).** Each whisper comes from a named source who
 rates their own whisper. Next year shows how it came out: exactly right raises the
@@ -2629,15 +2629,27 @@ compromised - hinting that its reliability has changed or is about to. It would
 give drift a visible side: a warning a player can act on, from a source who may
 themselves be unreliable. To look into after W2 has been played.
 
-#### Open questions for the owner
+#### Measured, as built (D250)
 
-1. **Claims:** true 60% of the time, otherwise better and never worse, as
-   recommended?
-2. **Five sources for every length of match**, with drift as the one lever, as
-   recommended?
-3. **How often a source is heard** fixed by the rating it was dealt (recommended),
-   or by its current rating?
-4. **The score table** above, and **the last three** shown beside the total?
+Hiding the rating did **not** move the balance: WHISPER_TOLD 45.9%, the learning
+WHISPER 45.2%, WHISPER_BLIND 44.7%, all within noise, and drift from 0% to 25%
+changed nothing measurable. The tool's reader acts on every whisper pointing up,
+so whom it trusts hardly matters to it; the edge is the whispers being right more
+often than not. Reputation is a feature of feel, not a balance lever: the odds and
+weights are (D238, to be retuned).
+
+#### The owner's answers (2026-11-28)
+
+All four as recommended:
+
+1. **Claims** true 60% of the time, otherwise better, never worse: so a modest
+   claim is believable and a boast proves nothing.
+2. **Five sources for every length of match**, drift the one lever: drift already
+   makes how much can be learned independent of length.
+3. **How often a source is heard** fixed by the rating it was dealt: so frequency
+   does not give a drift away.
+4. **The score table** as above, a plain sum a player can check by hand, with
+   **the last three** beside it so a drift shows.
 
 ---
 
@@ -2932,6 +2944,7 @@ is now an input to every price through `flow`, so it cannot come last.
 | **S9 — Balance, properly** ✅ **Done 2026-11-28** | Play it. Tune. Repeat. **The working file is [stalkleheads-tuning.md](stalkleheads-tuning.md)**: the baseline, every open lever with its value, its measured figures and the tool argument that sweeps it, and the decisions waiting for the owner. **So far:** four levers added to the balance tool - the income slope, the flow clamp, the clamp scaled by match length, the flag threshold - with one seam for the clamp in `src/sim/`, no published value changed ([D232](decisions.md)); the baseline on `29ab7a9`, `TREND` 31.1%, P4 failing because of the squeeze; every lever swept; a playtest guide, section AD of [manual-testing.md](manual-testing.md). **Then** ([D233](decisions.md)): the squeeze at 4% a point instead of 5%, by the owner's rule; `TREND` 30.5%, P4 still failing by 0.5. **Then** ([D234](decisions.md)-[D238](decisions.md)): a WHISPER player and whisper levers in the tool; whisper sources heard 15/15/25/25/20 instead of evenly, WHISPER 35.5% from 38.2%. **Delivered:** the baseline and every lever measured, with the tool arguments to re-run them; two changes to the game, both the owner's (D233, D238); the rest kept as shipped by the owner's decision (D235). **Left as shipped:** P4 misses by half a point with the default ten (`TREND` 30.5%), and a player who reads every whisper wins 35.5% as an eleventh, both accepted by the owner. **Still open:** play reports, section AD of manual-testing.md, which can reopen any lever; shared and personal whispers, built as W1 below | Unbounded | Yes | 13 |
 | **W1 — Shared and personal whispers** ✅ **Done 2026-11-28** | §8.5. **Delivered:** `NewsSelector` hears one shared round (`shared_whispers_for`, the old first slot) and a personal round per player (`personal_whispers_for`, its own generator seeded with the player's id, about a subject the shared round does not name), and `whispers_for(state, year, player_id)` places the personal whisper before or after the shared one by that generator; the Market tab, VIEW HISTORY and the Company tab show the local player's, unlabeled; nothing new on the wire ([D245](decisions.md)-[D247](decisions.md)). The balance tool's WHISPER hears its own, WHISPER2 is a second reader, `--personal-whispers=N` a lever ([D248](decisions.md)). 1,630 tests; the golden hash did not move. **Measured:** WHISPER 37.2%, unchanged from the old two-whisper round on the same code (37.5%). **Scope:** named sources (W2) and reputation (W3) not built; checked by hand as section AJ of [manual-testing.md](manual-testing.md), passed 2026-11-28, a host's rejoin included. Decisions D245-D248 | Small | Yes | — |
 | **W1b — Whispers about how next year moves** ✅ **Done 2026-11-28** | §8.6. **Delivered:** a whisper's truth is next year's change in a company's value (fair value times shares, worked out by the real code on a copy) or an industry's whole performance, in five `NewsBands.Outlook` bands (falls sharply ... rises sharply, edges ±5/±20 and ±3/±10); tooltips "{name} will rise" and so on, history "Outcome: rose sharply (+24%)"; content bits, sources and odds unchanged ([D249](decisions.md)). 1,632 tests; the golden hash did not move. **Measured:** WHISPER 45.0% from 37.2%; not retuned, by the owner's word. **Scope:** checked by hand as section AK of [manual-testing.md](manual-testing.md), passed 2026-11-28; source weights to retune later | Small | No | — |
+| **W2 — Named sources and reputation** ✅ **Done 2026-11-28** | §8.7. **Delivered:** five named sources a match, one of each rating, hidden, dealt from year 1's draws; drift 10% a year, one step, not by the record; each whisper's claimed rating (true 60%, otherwise better); a SOURCES list in VIEW HISTORY, each player's own, scored +2/+1/-1/-2/-4 with the last three; placeholder names from the books' `source_names`; the balance tool's learning WHISPER, WHISPER_TOLD, WHISPER_BLIND, `--source-drift`, `--claim-honesty` ([D250](decisions.md)). The golden hash did not move. **Measured:** told 45.9%, learning 45.2%, blind 44.7%: hiding the rating does not move the balance. **Scope:** to be checked by hand as section AL of [manual-testing.md](manual-testing.md); names and the "says:" wording the owner's | Medium | No | — |
 
 **S0 comes first because it is the cheapest insurance in the plan.** Every later phase
 claims not to touch the base game; S3 is the one that actually moves code inside
@@ -3292,7 +3305,7 @@ the Company tab has room below NPC ACTIVITY.
 **Shared and personal whispers: asked for on 2026-11-27; W1 built 2026-11-28
 (§8.5). Named sources (W2) and reputation (W3) not scheduled. Whispers about
 what happens rather than about expectations: built 2026-11-28 as W1b (§8.6, D249). Named sources, their claims, reputation and
-drift: proposed in §8.7, 2026-11-28.** In a
+drift: built 2026-11-28 as W2 (§8.7, D250).** In a
 multiplayer match each player should hear two whispers a round: **one shared**, the
 same for every player, and **one personal**, unique to that player. Today every
 player hears the same round (§8.4, D205), worked out on every peer from the history,

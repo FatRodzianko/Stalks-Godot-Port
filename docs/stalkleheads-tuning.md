@@ -309,6 +309,13 @@ WHISPER **45.0%** (median 31,560, TREND 14.1), from 37.2%; two readers 28.8% and
 not 67%. Nothing retuned: the owner expects the source weights and odds above to
 need adjusting next.
 
+**Named sources** (D250; same setup, W2 code): WHISPER_TOLD 45.9%, the learning
+WHISPER 45.2%, WHISPER_BLIND 44.7%; drift 0% 44.7%, 25% 45.5%; 30 years 53.6%
+learning against 54.8% told. Hiding the rating is worth about a point to this
+reader: the levers are still the odds and weights. New levers:
+`--source-drift=P` (published 10) and `--claim-honesty=P` (published 60), and the
+strategies WHISPER_TOLD and WHISPER_BLIND.
+
 The older tables below are as measured at the time.
 
 WHISPER is **not** one of the default ten, so the baseline in §1 is unchanged (and

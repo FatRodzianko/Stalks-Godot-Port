@@ -123,6 +123,14 @@ const WHISPERS: String = (
 )
 const NPC_CHATTER: String = "What each desk trader said about what it did last year."
 const WHISPER_HISTORY: String = "Every whisper heard so far, year by year, and what came of it."
+const SOURCES: String = (
+	"How each source's whispers to you came out, once their year was played.
+"
+	+ "Exact +2, one band off +1, two off -1, three off -2, the opposite -4. "
+	+ "LAST 3 is the newest first. A source's reliability can change during a match."
+)
+const SOURCES_NEAR: String = "Whispers one band off what happened."
+const SOURCES_FAR: String = "Whispers two or more bands off what happened."
 
 # ------------------------------------------------------------- the panel
 

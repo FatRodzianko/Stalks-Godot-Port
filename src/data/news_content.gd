@@ -15,6 +15,8 @@ var industry_reports: Array[IndustryReport] = []
 var company_news: Array[CompanyNews] = []
 var whispers: Array[Whisper] = []
 var chatter: Array[NpcChatter] = []
+## Every book's whisper source names, sorted, without repeats (D250).
+var source_names: PackedStringArray = []
 
 
 ## The books' lines plus every trader's own chatter. A trader's line for a
@@ -29,6 +31,9 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 		content.company_news.append_array(book.company_news)
 		content.whispers.append_array(book.whispers)
 		content.chatter.append_array(book.chatter)
+		for name: String in book.source_names:
+			if not name.strip_edges().is_empty() and not content.source_names.has(name):
+				content.source_names.append(name)
 	for trader: NpcTraderDefinition in traders:
 		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
 			var text: String = trader.chatter_for(situation)
@@ -47,6 +52,7 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 	content.company_news.sort_custom(_by_id)
 	content.whispers.sort_custom(_by_id)
 	content.chatter.sort_custom(_by_id)
+	content.source_names.sort()
 	return content
 
 

@@ -398,9 +398,9 @@ decisions.md D199-D215):
 
   Before D249 a whisper was about growth against what the regime led one to expect,
   so a company in distress could "do much better than expected" and still fall.
-- **Each whisper has a source**, one of five, shown beside it: Rock Solid 15% of
-  the time, Credible 15%, Hit-or-miss 25%, Questionable 25%, Gossip 20% (D238). The
-  source decides how far the outcome the whisper tells is from the truth:
+- **Each whisper has a source**, one of five, heard Rock Solid 15% of the time,
+  Credible 15%, Hit-or-miss 25%, Questionable 25%, Gossip 20% (D238). The source
+  decides how far the outcome the whisper tells is from the truth:
 
   | Source | True band | One band off | Two or more off |
   |---|---|---|---|
@@ -416,6 +416,24 @@ decisions.md D199-D215):
   squeezes still move it. In a probe of 9,656 company-years, value moved the same
   way as the price 93% of the time. The history shows each settled outcome with its
   figure: "Outcome: rose sharply (+24%)".
+- **Named sources and their reputation** (design §8.7, D250). The five sources are
+  people, dealt at match start one of each rating, each with a name, in a new order
+  every match. **Their ratings are hidden.**
+  - The rating a source was dealt fixes how often it is heard all match, by the
+    weights above.
+  - **Drift:** at the end of each year from year 2, each source has a 10% chance to
+    move one rating, up or down evenly; Rock Solid can only move down, Gossip only
+    up. Its record plays no part. How far a whisper is bent is its source's rating
+    when it is heard.
+  - **The claim:** each whisper shows its source's name and a rating the source
+    claims for it: its true rating 60% of the time, otherwise a better one picked
+    evenly, never worse. Rock Solid always claims Rock Solid.
+  - **Reputation:** VIEW HISTORY opens with a SOURCES list, one row a source,
+    counting the settled whispers this player heard from it - the shared ones and
+    their own personal ones, never another player's. Score per whisper by bands
+    off: 0 is +2, 1 is +1, 2 is -1, 3 is -2, 4 (the opposite) is -4; a plain sum,
+    with the last three beside it, newest first.
+  - Squeeze and crash whispers have no name and say Questionable, as before.
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
   whisper that its squeeze is ending is heard as often as the squeeze would end
