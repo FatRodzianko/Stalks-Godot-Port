@@ -33,4 +33,4 @@ const ORDER: Array[NpcChatLine.Topic] = [
 @export var topic: NpcChatLine.Topic = NpcChatLine.Topic.GREETING
 
 ## Lower-case letters and digits only, one word each.
-@export var words: PackedStringArray = []
+@export var words: PackedStringArray = PackedStringArray()

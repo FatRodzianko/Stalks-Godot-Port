@@ -20,4 +20,4 @@ extends Resource
 ## order of reliability: Rock Solid, Credible, Hit-or-miss, Questionable,
 ## Gossip. Each rating has one name, the same every match. Set it in one book
 ## only; with no names, placeholders are used (`WhisperRules.PLACEHOLDER_NAMES`).
-@export var source_names: PackedStringArray = []
+@export var source_names: PackedStringArray = PackedStringArray()

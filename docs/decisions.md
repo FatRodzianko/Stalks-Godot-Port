@@ -9588,3 +9588,33 @@ leaving the match exactly as it was.
 
 **Rules out:** matching phrases or word order beyond a company's whole name;
 spelling correction; a stop-word list (the five-letter rule does that job).
+
+### D257 - Exported Packed arrays default to `PackedStringArray()`, never `[]`
+
+**2026-11-29 · Accepted** (the editor showed the shipped keywords as empty)
+
+**What happened.** `src/data/chat/keywords.tres` holds every keyword, and
+the game and the tests read them, but the editor's Inspector showed every
+`Words` list as empty. Reloading the project and restarting the editor did
+not help. The cause was the default in the script:
+`@export var words: PackedStringArray = []`. In Godot 4.7.2 the editor does
+not run scripts without `@tool`, and for such a script it dropped the
+file's value for that field and showed the default instead. Other fields
+(`topic`, the typed `Array[NpcChatKeywords]`) loaded fine.
+
+**Proven** with the editor run headless on a copy of the project, loading
+the file from an editor plugin: with `= []` every list came back empty; with
+`= PackedStringArray()` every list came back as written. A two-script
+scratch project showed the same.
+
+**Decided.** An exported `Packed...Array` defaults to its own constructor,
+`= PackedStringArray()`, never to `[]`. Fixed in `npc_chat_keywords.gd` and
+in `news_book.gd` (`source_names`, which no book sets yet). Checked by
+`test_conventions.gd`, which fails on an `@export` line with a Packed type and
+`= [`.
+
+**Why it matters.** Saving the file from the editor while it showed empty
+lists would have written the empty lists over the real ones.
+
+**Rules out:** `= []` on exported Packed arrays. Typed `Array[...] = []`
+exports are unaffected and stay as they are.

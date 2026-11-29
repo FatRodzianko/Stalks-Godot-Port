@@ -147,6 +147,27 @@ func test_no_conditional_expression_is_split_across_lines() -> void:
 	assert_eq(offenders, PackedStringArray(), "conditional expressions split over lines")
 
 
+func test_no_exported_packed_array_defaults_to_an_array_literal() -> void:
+	# `@export var words: PackedStringArray = []` works in the game, but the
+	# editor shows the field as empty: the Inspector never shows what the
+	# `.tres` file holds, and saving the file from the editor writes the empty
+	# list back over it. Seen in Godot 4.7.2 on scripts without `@tool`, which
+	# the editor does not run. Write `= PackedStringArray()` (or the matching
+	# Packed type) and the editor shows the file's values. Typed
+	# `Array[...] = []` exports are not affected. Found when
+	# src/data/chat/keywords.tres showed no words (decisions.md D257).
+	var offenders: PackedStringArray = _offenders(
+		func(line: String) -> bool:
+			if not line.begins_with("@export"):
+				return false
+			var at: int = line.find(": Packed")
+			if at == -1:
+				return false
+			return line.substr(at).replace(" ", "").contains("Array=[")
+	)
+	assert_eq(offenders, PackedStringArray(), "exported Packed arrays defaulting to []")
+
+
 func test_no_source_file_has_a_leftover_placeholder() -> void:
 	# A substitution that did not happen. Thirteen literal "DASH" markers once
 	# shipped in doc comments this way, and later five "—" ones — a second
