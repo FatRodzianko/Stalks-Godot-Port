@@ -260,7 +260,9 @@ stock rather than a better one (§3.10a).
 
 **Squeezed / SQUEEZED** — a company whose price holds a squeeze's jump (`CompanyState.squeeze_premium`). Shown as SQUEEZED after its short interest percent. A SHORT trader does not short it again.
 
-**Chatter** — a one-line remark a trader makes about what it did this year (bought, sold, shorted, covered, held). Shown under its name on the Company tab and on the side panel's DESK page (S8). Written on the trader's own file, or for a whole strategy in a news book; placeholders until the owner writes them.
+**Chatter** — a one-line remark a trader makes about what it did this year (bought, sold, switched, shorted, covered, covered and shorted, held). Shown under its name on the Company tab and on the side panel's DESK page (S8). Written on the trader's own file, or for a whole strategy in a news book; placeholders until the owner writes them.
+
+**Switched** — a desk trader's year when its pick changed: it sold everything it held and bought the new pick. Its chatter names both ("Sold VDEO, bought GNKO"). A short seller's version is **covered and shorted**: it bought back its old short and shorted the new pick (decisions.md D258).
 
 **FOLLOW** — the balance-tool strategy that copies whichever NPC trader is worth most, holding what it holds. It reads nothing about companies, only the desk.
 

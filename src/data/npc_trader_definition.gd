@@ -11,7 +11,8 @@ extends Resource
 ## **The names and chatter are the owner's to write.** Until they are, the
 ## names are placeholders the owner chose, a letter and the desk role
 ## (`A. Value` to `C. Short`), and each chatter line says only what was traded:
-## `Bought {bought}` (decisions.md D255). `NewsContent` turns the chatter
+## `Bought {bought}` (decisions.md D255), `Sold {sold}, bought {bought}` for a
+## switch (D258). `NewsContent` turns the chatter
 ## into `NpcChatter` lines and `NewsSelector` chooses one a year (phase S8);
 ## it shows on the Company tab and the side panel's DESK page.
 
@@ -19,7 +20,7 @@ extends Resource
 ## What a trader did in a year, as the desk reports it (`NpcDeskYear.actions`).
 ## Each has one chatter line.
 enum Situation {
-	## Bought shares (it may also have sold others to do it).
+	## Bought more of what it already held, selling nothing.
 	BOUGHT,
 	## Sold what it held and bought nothing back.
 	SOLD,
@@ -29,6 +30,12 @@ enum Situation {
 	COVERED,
 	## Traded nothing.
 	HELD,
+	## Sold what it held and bought something else: its target changed
+	## (decisions.md D258). Added after HELD so saved numbers keep their meaning.
+	SWITCHED,
+	## Bought back a short and shorted something else: the SHORT trader's
+	## target changed (D258).
+	COVERED_AND_SHORTED,
 }
 
 
@@ -52,6 +59,8 @@ enum Situation {
 @export_multiline var chatter_shorted: String = ""
 @export_multiline var chatter_covered: String = ""
 @export_multiline var chatter_held: String = ""
+@export_multiline var chatter_switched: String = ""
+@export_multiline var chatter_covered_and_shorted: String = ""
 
 
 ## The chatter line for what it did. Empty when none is written, which §8.2
@@ -68,6 +77,10 @@ func chatter_for(situation: Situation) -> String:
 			return chatter_covered
 		Situation.HELD:
 			return chatter_held
+		Situation.SWITCHED:
+			return chatter_switched
+		Situation.COVERED_AND_SHORTED:
+			return chatter_covered_and_shorted
 	return ""
 
 

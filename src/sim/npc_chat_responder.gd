@@ -223,7 +223,7 @@ func _last_move(state: GameState, trader: NpcTraderState, slots: Dictionary[Stri
 	var desk: NpcDeskYear = _latest_desk(state)
 	if desk == null:
 		return NpcChatLine.Case.HELD
-	var action: NpcTraderDefinition.Situation = desk.actions.get(trader.id, NpcTraderDefinition.Situation.HELD)
+	var action: NpcTraderDefinition.Situation = _as_single_move(desk.actions.get(trader.id, NpcTraderDefinition.Situation.HELD))
 	var traded: Array[StringName] = []
 	match action:
 		NpcTraderDefinition.Situation.BOUGHT, NpcTraderDefinition.Situation.COVERED:
@@ -244,6 +244,18 @@ func _last_move(state: GameState, trader: NpcTraderState, slots: Dictionary[Stri
 		NpcTraderDefinition.Situation.COVERED:
 			return NpcChatLine.Case.COVERED
 	return NpcChatLine.Case.HELD
+
+
+## A switch answers as what it bought and a covered-and-shorted as what it
+## shorted: LAST_MOVE has no case of its own for them, and the new position is
+## the move worth talking about (D258).
+static func _as_single_move(action: NpcTraderDefinition.Situation) -> NpcTraderDefinition.Situation:
+	match action:
+		NpcTraderDefinition.Situation.SWITCHED:
+			return NpcTraderDefinition.Situation.BOUGHT
+		NpcTraderDefinition.Situation.COVERED_AND_SHORTED:
+			return NpcTraderDefinition.Situation.SHORTED
+	return action
 
 
 ## HOLDS_SOME or HOLDS_NONE; `{company}` and `{shares}` are its largest

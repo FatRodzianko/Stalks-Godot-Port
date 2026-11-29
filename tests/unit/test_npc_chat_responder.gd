@@ -160,7 +160,8 @@ func test_last_move_names_the_company_and_shares_traded() -> void:
 	var desk: NpcDeskYear = _latest_desk()
 	var checked: int = 0
 	for trader: NpcTraderState in _state().market.desk.traders:
-		if desk.actions[trader.id] != NpcTraderDefinition.Situation.BOUGHT:
+		var action: NpcTraderDefinition.Situation = desk.actions[trader.id]
+		if action != NpcTraderDefinition.Situation.BOUGHT and action != NpcTraderDefinition.Situation.SWITCHED:
 			continue
 		var target: StringName = desk.targets[trader.id]
 		var shares: int = desk.trades[trader.id][target]

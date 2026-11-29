@@ -479,14 +479,16 @@ static func npc_holder_count(state: GameState, company_id: StringName) -> int:
 	return count
 
 
-## A situation as one lower-case word, for a line about what a trader did.
+## A situation as one lower-case word, for a line about what a trader did to
+## its target. A switch bought the target and a covered-and-shorted shorted it,
+## so they read as "bought" and "shorted" here (D258).
 static func situation_word(situation: NpcTraderDefinition.Situation) -> String:
 	match situation:
-		NpcTraderDefinition.Situation.BOUGHT:
+		NpcTraderDefinition.Situation.BOUGHT, NpcTraderDefinition.Situation.SWITCHED:
 			return "bought"
 		NpcTraderDefinition.Situation.SOLD:
 			return "sold"
-		NpcTraderDefinition.Situation.SHORTED:
+		NpcTraderDefinition.Situation.SHORTED, NpcTraderDefinition.Situation.COVERED_AND_SHORTED:
 			return "shorted"
 		NpcTraderDefinition.Situation.COVERED:
 			return "covered"

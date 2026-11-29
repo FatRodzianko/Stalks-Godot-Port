@@ -101,7 +101,7 @@ func test_the_shipped_news_loads_and_validates_clean() -> void:
 			)
 	assert_eq(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
 	assert_gte(library.news.whispers.size(), 12, "at least five outcomes for a company and an industry, a squeeze and a crash")
-	assert_eq(library.news.chatter.size(), 24 * 5, "every trader's five lines")
+	assert_eq(library.news.chatter.size(), 24 * 7, "every trader's seven lines (D258)")
 
 
 func test_every_base_event_of_a_stalkleheads_company_is_its_company_news() -> void:
@@ -355,10 +355,15 @@ func test_chatter_names_the_tickers_a_trader_traded() -> void:
 					expected = "Shorted %s" % _symbols(state, sells)
 				NpcTraderDefinition.Situation.COVERED:
 					expected = "Covered %s" % _symbols(state, buys)
+				NpcTraderDefinition.Situation.SWITCHED:
+					expected = "Sold %s, bought %s" % [_symbols(state, sells), _symbols(state, buys)]
+				NpcTraderDefinition.Situation.COVERED_AND_SHORTED:
+					expected = "Covered %s, shorted %s" % [_symbols(state, buys), _symbols(state, sells)]
 			assert_eq(chatter.get(trader_id, ""), expected, "%s in year %d" % [trader_id, year])
 			checked[situation] = checked.get(situation, 0) + 1
 	assert_true(checked.has(NpcTraderDefinition.Situation.BOUGHT), "somebody bought")
 	assert_true(checked.has(NpcTraderDefinition.Situation.SHORTED), "somebody shorted")
+	assert_true(checked.has(NpcTraderDefinition.Situation.SWITCHED), "somebody switched")
 
 
 func _symbols(state: GameState, stalk_ids: Array[StringName]) -> String:

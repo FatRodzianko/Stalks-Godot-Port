@@ -280,7 +280,7 @@ loans off) and `test_state_sync.gd` (it travels in the snapshot).
 
 | Item | What is asserted |
 |---|---|
-| The content | 24 traders, three per strategy, sorted by id; every name is its placeholder `A. Value` to `C. Short` and every chatter line its placeholder `Bought {bought}` and so on (D255); each trader's own trades add up to the desk's net, and a trader that bought bought its target (D255); a duplicate id, a conviction over 100 and a zero starting cash are refused; the base-game library loads no traders; the squeeze template exists and names no target |
+| The content | 24 traders, three per strategy, sorted by id; every name is its placeholder `A. Value` to `C. Short` and every chatter line its placeholder `Bought {bought}` and so on (D255, D258); a switch and a covered-and-shorted each reported as such (D258); each trader's own trades add up to the desk's net, and a trader that bought bought its target (D255); a duplicate id, a conviction over 100 and a zero starting cash are refused; the base-game library loads no traders; the squeeze template exists and names no target |
 | Sorted order (§5.4) | A desk built from the content reversed still acts in id order |
 | Fixed draw count (§5.4) | A desk on a live market and one on a market where every company is bankrupt leave the RNG in the same state, and that state is exactly two bounded draws per trader |
 | The appetite draw | Stays within 70-130 over twenty years |

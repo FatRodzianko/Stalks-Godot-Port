@@ -85,6 +85,8 @@ func test_names_and_chatter_are_the_owners_placeholders() -> void:
 		NpcTraderDefinition.Situation.SHORTED: "Shorted {shorted}",
 		NpcTraderDefinition.Situation.COVERED: "Covered {covered}",
 		NpcTraderDefinition.Situation.HELD: "Held",
+		NpcTraderDefinition.Situation.SWITCHED: "Sold {sold}, bought {bought}",
+		NpcTraderDefinition.Situation.COVERED_AND_SHORTED: "Covered {covered}, shorted {shorted}",
 	}
 	for trader: NpcTraderDefinition in _library.traders:
 		var letter: String = "ABC"[int(String(trader.id).right(1)) - 1]
@@ -317,7 +319,7 @@ func test_a_long_trader_sells_the_rest_and_buys_its_target() -> void:
 	assert_eq(trader.cash, cash_after_sale - bought * 100)
 	assert_eq(year.net_shares[&"mafia"], -10)
 	assert_eq(year.net_shares[&"pillows"], bought)
-	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.BOUGHT)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.SWITCHED, "sold mafia and bought pillows (D258)")
 
 
 func test_a_short_trader_sells_short_without_changing_its_worth() -> void:
@@ -347,6 +349,7 @@ func test_a_short_trader_covers_when_its_target_moves() -> void:
 	assert_eq(trader.short_of(elsewhere), 0, "bought back")
 	assert_eq(year.net_shares[elsewhere], 30, "covering is buying")
 	assert_gt(trader.short_of(target), 0)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED_AND_SHORTED, "D258")
 
 
 func test_short_interest_sums_the_desk() -> void:
@@ -729,15 +732,27 @@ func test_a_trader_that_bought_has_bought_its_target_and_one_that_held_traded_no
 	var played: WireMatch = WireMatch.start(4242, 3, 30)
 	played.play(30)
 	var bought_seen: int = 0
+	var switched_seen: int = 0
 	for result: YearResult in played.state.history:
 		var desk: NpcDeskYear = (result as EarningsYearResult).desk
 		for trader_id: StringName in desk.trader_ids:
 			match desk.actions[trader_id]:
 				NpcTraderDefinition.Situation.BOUGHT:
 					assert_eq(desk.traded_by(trader_id, true), [desk.targets[trader_id]] as Array[StringName])
+					assert_eq(desk.traded_by(trader_id, false), [] as Array[StringName], "%s bought and sold nothing" % trader_id)
 					bought_seen += 1
+				NpcTraderDefinition.Situation.SWITCHED:
+					# D258: sold the old holding, bought the new target.
+					assert_eq(desk.traded_by(trader_id, true), [desk.targets[trader_id]] as Array[StringName])
+					assert_false(desk.traded_by(trader_id, false).is_empty(), "%s sold something" % trader_id)
+					assert_does_not_have(desk.traded_by(trader_id, false), desk.targets[trader_id])
+					switched_seen += 1
+				NpcTraderDefinition.Situation.COVERED_AND_SHORTED:
+					assert_has(desk.traded_by(trader_id, false), desk.targets[trader_id])
+					assert_false(desk.traded_by(trader_id, true).is_empty(), "%s bought back a short" % trader_id)
 				NpcTraderDefinition.Situation.HELD:
 					assert_false(desk.trades.has(trader_id), "%s held" % trader_id)
 				NpcTraderDefinition.Situation.SHORTED:
 					assert_has(desk.traded_by(trader_id, false), desk.targets[trader_id])
 	assert_gt(bought_seen, 0)
+	assert_gt(switched_seen, 0, "somebody's target changed")

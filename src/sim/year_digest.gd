@@ -141,7 +141,8 @@ func _find_desk_pick(state: GameState, result: EarningsYearResult) -> void:
 	for trader_id: StringName in result.desk.trader_ids:
 		if result.desk.targets.get(trader_id, &"") != desk_pick_id:
 			continue
-		if result.desk.actions.get(trader_id, -1) != NpcTraderDefinition.Situation.BOUGHT:
+		var action: int = result.desk.actions.get(trader_id, -1)
+		if action != NpcTraderDefinition.Situation.BOUGHT and action != NpcTraderDefinition.Situation.SWITCHED:
 			continue
 		var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
 		if trader != null and not desk_pick_strategies.has(trader.strategy):

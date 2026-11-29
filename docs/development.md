@@ -289,7 +289,7 @@ Chart** row. Then close and reopen the project.
 | Whisper | `src/data/news/market.tres`, the `whispers` list | outcome it foretells, for a company or for an industry; or a squeeze or a crash |
 | Industry headline (FROM THE HEADLINES) | `src/data/news/<industry>.tres` (`energy.tres` and so on), the `industry_reports` list | move band |
 | The short squeeze's words | `src/data/squeeze/short_squeeze.tres`, `flavour_text` | (one line; `{company}` is the squeezed company) |
-| NPC name and chatter | `src/data/traders/<trader>.tres`: `display_name` and `chatter_bought`, `chatter_sold`, `chatter_shorted`, `chatter_covered`, `chatter_held` | trader |
+| NPC name and chatter | `src/data/traders/<trader>.tres`: `display_name` and `chatter_bought`, `chatter_sold`, `chatter_shorted`, `chatter_covered`, `chatter_held`, `chatter_switched`, `chatter_covered_and_shorted` | trader |
 
 The game loads **every** `.tres` in `src/data/news/`, so a new file there (made as
 below) is picked up too, and a line can sit in any of them. Its own fields say what
@@ -541,8 +541,12 @@ Each trader is one file in `src/data/traders/`, for example `value_1.tres`.
    not repeat it. A line may use `{trader}` (its name), `{company}` (what its
    rule picked), and `{bought}`, `{sold}`, `{shorted}`, `{covered}`: the tickers
    it traded that way that year, comma-separated. The placeholder for buying is
-   `Bought {bought}`, which shows as "Bought GNKO". A trader that bought may also
-   have sold something else to pay for it; `{sold}` names that.
+   `Bought {bought}`, which shows as "Bought GNKO". `chatter_bought` is only for
+   buying more of what it already held. When its pick changed it sold the old
+   holding and bought the new one, and `chatter_switched` is used instead
+   (placeholder `Sold {sold}, bought {bought}`). The short seller's version is
+   `chatter_covered_and_shorted` (`Covered {covered}, shorted {shorted}`)
+   (decisions.md D258).
 4. Save and run the tests.
 
 Never change `id`, `strategy`, `starting_cash` or `conviction` to rename a trader:

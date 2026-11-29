@@ -3930,6 +3930,34 @@ ticker.
 
 **Report:** any step that did not match, and any name or line that is cut off.
 
+### AP - StalkleHeads chatter for a trader that switched stalks (decisions.md D258)
+
+One machine, no Steam. Run on a locally exported build containing D258. To check a
+checkout before exporting: `src/data/traders/value_1.tres` has a
+`chatter_switched` line.
+
+When a trader's pick changes it sells its old stalk and buys the new one. Its
+chatter now names both instead of only the buy.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Press **Ready for New Year**.
+8. Click **Close** on the news.
+9. Press **Ready for New Year**.
+10. Click **Close** on the news.
+11. On **EXCHANGE**, click **DESK** at the top right.
+12. Scroll the panel down to **CHATTER**.
+13. Check at least one line reads **Sold**, a ticker, then **, bought** and a different ticker.
+14. Check no line reads **Bought** and then also names a sale.
+15. Check a **Short** trader's line, if it names two tickers, reads **Covered** one ticker **, shorted** another.
+16. If step 13 found no such line, press **Ready for New Year**, click **Close**, and check again, up to year 6.
+
+**Report:** any step that did not match, and the year you reached if step 16 never found a switch.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

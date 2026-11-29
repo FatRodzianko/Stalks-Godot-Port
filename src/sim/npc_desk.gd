@@ -276,6 +276,8 @@ func _trade_long(
 		trader.cash -= bought * price
 		trader.set_shares(target, trader.shares_of(target) + bought)
 		year.add_trade(trader.id, target, bought)
+		if sold:
+			return NpcTraderDefinition.Situation.SWITCHED
 		return NpcTraderDefinition.Situation.BOUGHT
 	if sold:
 		return NpcTraderDefinition.Situation.SOLD
@@ -331,6 +333,8 @@ func _trade_short(
 		trader.cash += change * price
 		trader.set_short(target, wanted)
 		year.add_trade(trader.id, target, -change)
+		if covered:
+			return NpcTraderDefinition.Situation.COVERED_AND_SHORTED
 		return NpcTraderDefinition.Situation.SHORTED
 	if change < 0:
 		trader.cash += change * price

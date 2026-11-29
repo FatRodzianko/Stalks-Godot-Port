@@ -9618,3 +9618,42 @@ lists would have written the empty lists over the real ones.
 
 **Rules out:** `= []` on exported Packed arrays. Typed `Array[...] = []`
 exports are unaffected and stay as they are.
+
+### D258 - Two more trader outcomes: SWITCHED and COVERED_AND_SHORTED
+
+**2026-11-29 · Accepted** (the owner asked for both)
+
+**The gap.** A desk trader holds one pick at a time. When the pick changes it
+sells the old holding and buys the new one in the same year, but the desk
+reported that year as BOUGHT, and the chatter said only "Bought GNKO". The
+sale was invisible. SOLD was almost never used: a trader only got it when it
+sold and then could not afford one share of its new pick. The SHORT trader
+hid its buy-backs the same way behind SHORTED.
+
+**Decided.** Two new values of `NpcTraderDefinition.Situation`:
+
+- **SWITCHED**: sold something and bought the pick. BOUGHT now means it
+  bought more of what it already held and sold nothing.
+- **COVERED_AND_SHORTED**: bought back a short and shorted the pick.
+  SHORTED now means it shorted without buying any short back.
+
+Each trader file has a line for each, placeholders `Sold {sold}, bought
+{bought}` and `Covered {covered}, shorted {shorted}`, for the owner to write.
+A new outcome was chosen over a rule that drops ", sold {sold}" when nothing
+was sold, so every line stays plain text with no special case.
+
+**Where the old meaning is kept.** The Company tab's LAST YEAR column is
+about what a trader did to *that* company, which is its pick, so it still
+reads "Bought" for a switch and "Shorted" for a covered-and-shorted
+(`MarketReadouts.situation_word`). The trader chat's LAST_MOVE answers a
+switch as BOUGHT and a covered-and-shorted as SHORTED: the new position is the
+move worth talking about, and the chat lines have no case for a switch. The
+year digest counts a switch as buying the desk's pick.
+
+**Nothing moves.** The values are added after HELD, so numbers already
+saved in `.tres` files and sent in the year record keep their meaning. The
+outcome is a label on what the desk did: no decision, draw or price
+changes, and the golden history test passes unchanged.
+
+**Rules out:** a trader doing more than one thing a year beyond these pairs;
+the desk's trading is unchanged.
