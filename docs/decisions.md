@@ -9892,7 +9892,12 @@ a fixed width per year in pixels, which would not fit a long match.
 restores the charts and these docs as they were.
 
 ### D265 - Trading on margin in StalkleHeads: which option, and does it replace the loans?
-**2026-11-29 · Open, for the owner** · full study in margin-trading-study.md
+**2026-11-29 · Accepted (option (b), replacing the loans in StalkleHeads), not yet built** · full study in margin-trading-study.md, build plan in its §11
+
+**Answered.** Asked "Do you accept option (b), a margin account at 1.5x and 8%,
+replacing loans in StalkleHeads?", the owner answered "Yes, plan the build". The
+build is planned as phases M0-M5 in margin-trading-study.md §11. What follows is the
+question as it was put.
 
 **The question.** The loans were meant to stand in for trading on margin. Should
 StalkleHeads do it properly, and how? Study §5 sets out three options: (a) keep the
@@ -9917,7 +9922,11 @@ even in StalkleHeads where D159 allows one (`LoanPanel.refresh` hides BORROW onc
 loan exists). Not fixed by the study; (b) would make it moot.
 
 ### D266 - Margin: the borrowing limit, maintenance, the level a call clears at, the rate
-**2026-11-29 · Open, for the owner** · margin-trading-study.md §6, §8
+**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §6, §8
+
+**Answered** in the same answer as D265: 1.5x and 8%, with the recommended call at 30%
+cleared at 40%. Phase M0 re-measures them at 4,000 seeds before any game code is
+written, and stops for the owner if the leading strategy gains more than a point.
 
 **Recommended:** margin owed at most **50% of equity** (1.5x leverage); a call when
 equity is below **30%** of holdings value at a year end; a call cleared at **40%**;

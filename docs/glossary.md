@@ -368,10 +368,10 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
-### Margin terms (proposed, not built)
+### Margin terms (accepted, not built)
 
 These come from [margin-trading-study.md](margin-trading-study.md), a study for
-StalkleHeads that is waiting for the owner's answers (decisions.md D265-D270).
+StalkleHeads whose option (b) the owner accepted (decisions.md D265, D266).
 **Nothing here exists in the game yet.**
 
 **Trading on margin** — buying stalks partly with borrowed money, where the loan is

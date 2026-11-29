@@ -1,10 +1,10 @@
 # Trading on margin in StalkleHeads — a study
 
-**Status: a study, not a build. Nothing in it is implemented.** Written 2026-11-29 for
-the owner, who asked whether StalkleHeads should do trading on margin properly. The
-loans were always meant to stand in for it. Every decision this document needs is
-recorded as **open** in [decisions.md](decisions.md) D265-D270. When the owner has
-answered them, §11 is the build plan.
+**Status: approved, not yet built.** Written 2026-11-29 for the owner, who asked
+whether StalkleHeads should do trading on margin properly. The loans were always meant
+to stand in for it. On the same day the owner accepted option (b), a margin account at
+1.5x and 8%, replacing the loans in StalkleHeads ([decisions.md](decisions.md) D265,
+D266). D267-D270 are still open, each with a recommendation. §11 is the build plan.
 
 The base game is not touched by anything here. Its loans stay exactly as
 [game-rules.md §9](game-rules.md) describes, and the golden-history test
@@ -22,7 +22,7 @@ The base game is not touched by anything here. Its loans stay exactly as
 8. [Recommendation](#8-recommendation)
 9. [What must be redesigned](#9-what-must-be-redesigned)
 10. [Can the loans interface carry it?](#10-can-the-loans-interface-carry-it)
-11. [Build plan, once approved](#11-build-plan-once-approved)
+11. [Build plan](#11-build-plan)
 12. [Mockups](#12-mockups)
 13. [Open questions for the owner](#13-open-questions-for-the-owner)
 
@@ -653,21 +653,64 @@ would want a new HOLDINGS section, not a bigger loan dialog. Not recommended now
 
 ---
 
-## 11. Build plan, once approved
+## 11. Build plan
 
-Each phase is green before the next starts, and the golden hash is run in every one.
+**Approved 2026-11-29.** The owner accepted option (b) with the recommended numbers,
+replacing the loans in StalkleHeads (D265, D266). The build follows the rules of
+§5 (b), which also give D267-D270's recommendations; each of those four is confirmed
+before the first phase that depends on it (the **Needs** column below).
 
-| Phase | Delivers | Tests |
-|---|---|---|
-| **M0 — Measure** | The balance tool learns to borrow (`--margin`, `--margin-rate`, and the current loans as a mode), behind D150's override rule. The real P4 with each recommended number, 4,000 seeds | `test_balance_smoke.gd`: margin at 1 gives exactly the published matches |
-| **M1 — Rules** | `MarginRules`, `MarginYearChange`, `PlayerState.margin_owed`, `GameSettings.margin_enabled`, `MatchSetup` | `test_margin_rules.gd`: every formula with worked figures; the call edge exactly at 30%; the forced sale's order and rounding; a split changes no ratio; a bankrupt holding; wipe-out at exactly 0; the bond never profits; integer truncation of interest. Golden hash |
-| **M2 — The year** | `YearSettlement.process_margin`, step 0 in `EarningsYearResolver`, the authority's requests and the buy path, flow from forced sales | `test_earnings_year_resolver.gd`: a seeded match with a borrower called, cured; called, not cured; wiped out; away; in the final year. The D152 scan still passes. A client's pre-check equals the host's verdict |
-| **M3 — The wire** | `StateSync`, the year result, rejoin and a promoted host | `test_wire.gd`: a client's account equals the host's field by field; the call is the same readout on both; a rejoining client sees its call |
-| **M4 — The interface** | The dialog's margin mode, the bottom bar, the side panel, READY, the digest | `test_stalkleheads_screen.gd`: every new line fits the 640 x 360 grid; the dialog's states; the confirmation; then a manual section in manual-testing.md, on local exports |
-| **M5 — Docs** | The per-phase gate of CLAUDE.md: rules, design, architecture, decisions, testing, glossary, tuning | `test_conventions.gd` (no leftover placeholders) |
+### Ground rules for every phase
 
-Size: about phase 2 (loans) plus a balance pass. M0 can be done first and alone: it
-answers D266 with real numbers before any game code exists.
+- **The base game does not move.** `test_golden_history.gd` runs in every phase and
+  its hash must not change. `LoanRules`, `LoanState`, `LoanYearChange` and
+  `YearResolver` are not edited.
+- **One toggle, no mode checks.** Everything new runs only when
+  `GameSettings.margin_enabled` is true. `YearSettlement` may read the toggle, never the
+  mode (D152, as D159 does). Only `MatchSetup` decides that StalkleHeads sets it.
+- **No new random draws.** The forced sale's order is fixed (largest value, then board
+  order), so a StalkleHeads match in which nobody borrows draws exactly the same
+  stream as today. The balance smoke test and the resolver tests prove it.
+- **Integers only.** Every figure is `int`; every division says which way it rounds.
+- **The whole suite is green at the end of every phase**, and the test count is
+  reported.
+- **Each phase is one commit,** rebase-merged to `main`, so any one can be reverted
+  alone.
+
+### The phases
+
+| Phase | Needs | Delivers | Tests | Done when |
+|---|---|---|---|---|
+| **M0 — Measure** | D266 (accepted) | The balance tool learns to borrow, as tool-only overrides (D150): `--margin=L` (leverage, 1 = off), `--margin-rate=F`, `--margin-call=F`, `--margin-clear=F`, `--margin-who=S` (one strategy, or all). The probe's loop moves into `tools/balance/balance_match.gd` and `levers.gd`, now with the call at 30%, cleared at 40%, and the call window as one year's delay before the sale. Runs at 4,000 seeds: the baseline, TREND alone and everyone at 1.5x and 8%, at ten and 25 years | `test_balance_smoke.gd`: `--margin=1` plays exactly the matches it plays today; a levered match is reproducible from its seed | A new row in stalkleheads-tuning.md. **Stop and report to the owner** if TREND alone at 1.5x and 8% wins more than 1 point above the baseline at 4,000 seeds |
+| **M1 — Rules** | D267, D268 | `src/sim/margin_rules.gd` (static, pure): `equity`, `borrow_limit`, `buying_power`, `is_in_call`, `call_amount`, `validate_borrow` / `borrow`, `validate_repay` / `repay`, `validate_buy` / `buy_on_margin`, `year_end` (interest, the check, wipe-out), `forced_sale_plan`. The numbers are constants beside the rules, as `LoanRules` holds its own. `src/sim/margin_year_change.gd`. `PlayerState.margin_owed: int = 0`, added in `owes()`. `GameSettings.margin_enabled: bool = false`. `MatchSetup`: StalkleHeads with loans on sets `margin_enabled` and no longer sets `multiple_loans_enabled` (D159 superseded in part) | New `tests/unit/test_margin_rules.gd`: each formula against the figures worked in §12 (A, C, E); the call exactly at 30% and one below; the clear amount reaching exactly 40%; the sale's order, ties by board order, shares rounded up; a split changes no ratio; a held company going bankrupt; wipe-out at exactly 0 and below; interest truncated; 8% above the bond's 3%. The setup test for the toggle. Golden hash | Every rule in §5 (b) has a test that names it |
+| **M2 — The year and the actions** | D267, D268, D270 | `YearSettlement.process_margin` beside `process_loans`, behind the toggle: interest, the check, wipe-out. Step 0 in `EarningsYearResolver.advance_year`, before the year opens: forced sales for players still in a call, at the current prices, recorded with `record_trade` so they enter this year's flow like any trade in the window. Wipe-out sales recorded after the settlement, as the desk's trades are. `MatchAuthority`: `borrow` and `repay`; `buy` takes the margin branch when the toggle is on and cash is short; BUY refused in a call; `TradeRules` unchanged. `MarginYearChange` in the year result. `YearDigest`'s margin lines (pure, so testable here) | `test_earnings_year_resolver.gd`, seeded: a borrower called, then cured in the window; called and not cured (the sale, its price, its flow); wiped out; an away player sold for; a call at the final year end with no sale after it; nobody borrowing gives today's results exactly. Authority tests: a buy that borrows, one over buying power, buying in a call, repaying more than cash. The D152 scan in `test_conventions.gd` still passes | A full seeded StalkleHeads match with a borrower runs headless to the end |
+| **M3 — The wire** | D270 | `StateSync`: `margin_owed` per player, `margin_enabled` in the settings, the year result's margin changes. Two client requests, borrow and repay, through `ClientSession`, `HostSession`, `LocalSession` and `NetworkedSession`, with explicit `@rpc` modes and the authority check first. Away handover and a promoted host (D104) carry `margin_owed`; the call is recomputed on arrival, never sent. `tools/wire_report.gd` re-measured | `test_state_sync.gd`: the account round-trips field by field. `test_wire.gd`: a client's account and call equal the host's; a rejoining client sees its call; a promoted host enforces the same sale; a client's pre-check refuses exactly what the host refuses | The measured bytes are written into stalkleheads-design.md §9.2 |
+| **M4 — The interface** | the labels (§13) | `LoanPanel` margin mode (§12 B, B2). Bottom bar: **MARGIN**, the year's interest under it, the call on the reminder line (`gameplay_screen.gd`). StalkleHeads side panel: MARGIN OWED, BUYING POWER, EQUITY % turning into MARGIN CALL in `Danger` (§12 A, C). The Exchange's BUY pre-check and quantity maximum from buying power. READY's confirmation in a call (§12 D). YOUR MARGIN ACCOUNT in the year in review (§12 E). `tools/loan_shot.gd` gains a margin mode for screenshots | `test_stalkleheads_screen.gd`: every new line fits the grid; the panel's states (nothing owed, owed, at the limit, in a call); BUY refused in a call with its reason; the confirmation's text. A new manual section in manual-testing.md: local exports, numbered steps | Screenshots of every state, checked against §12 |
+| **M5 — Docs** | — | The per-phase gate of CLAUDE.md: game-rules.md gains "Margin (StalkleHeads)" and §9 says it does not apply there; stalkleheads-design.md §4 (step 0, step 11), §7, §9 and §11; architecture.md; decisions.md (D265-D270 marked built); glossary.md (the margin terms no longer "not built"); testing.md; this document marked built | `test_conventions.gd` | A reader with only `docs/` can explain a margin call and find its code |
+
+M0 can run first and alone: it changes only `tools/`. M1 to M4 run in order, each
+needing the one before. M5's updates are written as each phase lands; M5 itself is the
+check that none was missed.
+
+### What is deliberately left out
+
+- **Shorting** (D269). Option (b) is its foundation; it would be its own study.
+- **Margin numbers in the lobby.** They are constants, like the loans' 6% and 25%.
+  Lobby settings could be added later as a small change.
+- **Public calls.** Private to the player (D270). If holdings become public, revisit.
+- **The loan dialog's second-loan gap** (D265, "Also found"). Moot in StalkleHeads
+  once margin replaces loans there, and the base game allows only one loan.
+
+### Risks
+
+- **The balance tool and the game must measure the same rules.** M0's borrowing is the
+  tool's own approximation. After M2 the tool calls `MarginRules` and the real step 0
+  instead, and M2 repeats M0's runs. If the figures differ by more than the noise, the
+  build's are the true ones and stalkleheads-tuning.md is updated.
+- **Rejoin and host promotion** are where the loans needed fixes before (D104, D110).
+  M3 tests both explicitly.
+
+Size: about phase 2 (the loans) plus a balance pass.
 
 ---
 
@@ -884,12 +927,13 @@ for loan interest now: "Margin call sale $2,788 . Margin interest $208".
 
 ## 13. Open questions for the owner
 
-Each is an open entry in [decisions.md](decisions.md) with the recommendation.
+Each is an entry in [decisions.md](decisions.md) with the recommendation. D265 and D266
+were accepted on 2026-11-29; D267-D270 are still open.
 
 | # | Question | Recommended | Decision |
 |---|---|---|---|
-| 1 | Which option: (a) loans against holdings, (b) a margin account with calls, (c) automatic deleveraging, or none? And does it replace the loans in StalkleHeads? | (b), replacing the loans in StalkleHeads only | D265 |
-| 2 | The numbers: borrowing limit, maintenance, interest rate | 50% of equity (1.5x); call below 30%, cleared at 40%; 8% | D266 |
+| 1 | Which option: (a) loans against holdings, (b) a margin account with calls, (c) automatic deleveraging, or none? And does it replace the loans in StalkleHeads? | (b), replacing the loans in StalkleHeads only | D265, **accepted** |
+| 2 | The numbers: borrowing limit, maintenance, interest rate | 50% of equity (1.5x); call below 30%, cleared at 40%; 8% | D266, **accepted** |
 | 3 | When a call is enforced, what is sold, and what being wiped out means | Fixed in the next window or sold at those prices, largest holding first; wiped out is bankrupt | D267 |
 | 4 | Does BUY borrow automatically, or only the dialog? | BUY borrows within buying power; the dialog can borrow too | D268 |
 | 5 | Should players be able to short? | No; (b) is the foundation if ever wanted, as its own study | D269 |
