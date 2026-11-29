@@ -36,6 +36,7 @@ documentation on one date. Valve decides what its rules mean.
 5. [Content plan](#5-content-plan)
 6. [How it would be built](#6-how-it-would-be-built)
 7. [Open questions for the owner](#7-open-questions-for-the-owner)
+8. [Build plan for option A](#8-build-plan-for-option-a)
 
 ---
 
@@ -456,9 +457,144 @@ MESSAGES tab.
 Recorded in [decisions.md](decisions.md) D240.
 
 1. **Which option**: A (recommended), B, C, or A with C's yearly line?
+   *2026-11-28: the owner asked for A to be planned (§8).*
 2. **May a trader say what it holds?** Every machine already has the desk's
-   positions, but the screens show only each strategy's return and short
-   interest. HOLDINGS and COMPANY `likes` reveal positions. (Holdings becoming
-   public is a direction the owner has mentioned before.)
+   positions, and the screens already show part of them: the Company tab lists
+   each trader that picked the company last year with what it holds now
+   (`MarketReadouts.desk_activity`), and the company list counts the traders
+   holding each company. HOLDINGS and COMPANY `likes` would show a trader's
+   whole book, which no screen does today. (Holdings becoming public is a
+   direction the owner has mentioned before.)
 3. **Ask Steam Partner support before release?** §2.5 point 5.
 4. **The topics.** Are twelve right? Too many to write, or one missing?
+
+---
+
+## 8. Build plan for option A
+
+**Status (2026-11-28): planned, not started.** The owner asked for option A
+to be planned. D240's other questions (§7) are still open; the ones the build
+needs answered are marked **[OPEN]** where they come up.
+
+### 8.1 The shape
+
+```
+player types to a trader
+        |
+MessagesTab -> GameSession.send_message(trader_id, text)
+        |   (a trader is not a player: no host, no RPC)
+        |-- MessageBook.record_sent(you, trader_id, text)
+        |-- NpcChatResponder.reply(...)          pure, in src/sim/
+        |       1. topic  from the words    (keywords, company names)
+        |       2. case   from the state    (desk, market, your trades)
+        |       3. line   from the content  (trader's own, else strategy's; bag)
+        |       4. slots  filled            ({company}, {shares}, ...)
+        '-- MessageBook.record_received(trader_id, reply)
+```
+
+Three rules hold the shape in place:
+
+- **The responder is pure.** It reads the `GameState` it is given and writes
+  nothing to it. It lives in `src/sim/`, has no node dependencies, and is tested
+  without a scene, like every other rule in the game.
+- **It has its own random generator.** Choosing among a slot's lines uses a
+  `RandomNumberGenerator` the session creates for the chat and hands in, never
+  the match's. A test proves that asking every trader every topic leaves the
+  match exactly as it was, as `test_news.gd` does for the news.
+- **It only knows what this machine knows.** Every input is client-side state
+  the screens already read (`MarketReadouts`, the replayed desk, this player's
+  own holdings). The host's early draws for next year (D205) are never reached,
+  so a trader cannot leak them.
+
+### 8.2 How each step works
+
+**1. Topic, from the words.**
+
+1. Clean the text as any message is cleaned (`MessageRules.clean`),
+   lower-case it, drop apostrophes (so "what's" is `whats`), and split it into
+   words on anything that is not a letter or a digit (so "hi!!" is `hi`).
+2. **A named company wins.** Each company's ticker (as a whole word) and
+   display name (its words, in order) are looked for; the longest match wins,
+   so a company whose name contains another's is found correctly. My Mutuals
+   and Me Inc. and BERRY BONDS count, since a player can trade them. A message
+   naming a company is a COMPANY question whatever else it says.
+3. Otherwise, the first topic in table order (§5.4) with a keyword among the
+   words.
+4. Otherwise, NOT_UNDERSTOOD.
+
+**2. Case, from the state.** One small function per topic, each tested on its
+own:
+
+| Topic | Case is read from |
+|---|---|
+| LAST_MOVE | `latest.desk.actions[trader_id]` (HELD before the desk has acted) |
+| HOLDINGS | the trader's `held_ids()` and `shorted_ids()` |
+| COMPANY | the trader's shares and short in that company, and last year's action and target |
+| MARKET | the mood of the latest year; before any year is played there is none, and BULL is used, as market news does in year 1 |
+| MY_TRADES | this player's trades this year (below) against the trader's positions |
+
+**This player's trades this year.** Nothing in `GameState` records them per
+player; the market keeps only the total flow. So the chat keeps its own short
+record: the gameplay screen tells it about each of this player's buys and
+sells as they are confirmed, and it forgets them when a year is played. It is
+local and outside the game, like the rest of the chat. A rejoin starts it
+empty, so MY_TRADES says NO_TRADES until the player trades again: the same
+known limit as the book (D192).
+
+**3. Line, from the content.** The trader's own lines for the slot (`npc_id`)
+if there are any, else its strategy's. Chosen by the news's bag rule (design
+§8.2): without replacement, so a slot with three lines repeats only after all
+three have been said, kept per trader and slot. TIP has one extra rule: when
+the trader's own rule picks nothing, or picks by a random draw the chat cannot
+repeat (PANIC in a bull year), it answers with a STRATEGY line instead.
+
+**4. Slots, filled.** From the state, by the table in §5.3. `{player}` is
+this player's display name. Money must go through the game's one formatting
+helper, `Palette.format_money`, which lives in the UI layer where a `src/sim/`
+class may not reach; C1 settles whether the responder is handed a formatter or
+the helper moves somewhere both layers can use. **Nothing the player typed is ever put in a slot.** A test feeds the
+responder random strings and checks that every reply is an authored line with
+game values in it.
+
+### 8.3 What changes outside `src/sim/`
+
+| Where | Change |
+|---|---|
+| `src/data/chat/keywords.tres` | New: one keyword list per topic (`NpcChatKeywords`, a resource with `topic` and `words`), filled from §5.4. Validated: lower-case words only, no word in two topics |
+| `NpcChatContent.validate` | Also refuses a line that is not plain printable ASCII (`MessageRules.clean(text) == text`), because `record_received` turns anything else into `?` on screen. Curly quotes or accented letters in a line would otherwise show as question marks |
+| `ContentLibrary` | Loads the chat with the rest of StalkleHeads' content and adds its problems to `validate()`. **Not** in `EarningsMarket.content_key_of`: the chat moves nothing, so two players with different chat files can still play together. A test pins that the key ignores it, and the golden hash must not move |
+| `GameSession` | Holds the responder and its generator beside the book. `send_message` to a trader takes the local path: the same cleaning and send limit, then the reply, with no relay. A trader is recognised by its id being on the desk; no trader id can look like a player's (`p0`-`p9`) or the room's (`*all`) |
+| `MessagesTab` | Under the players, a heading and one button per desk trader, in desk order. A trader's chat has no BLOCK? button. The chat header gives the trader's name and its strategy, so the player knows which personality they are talking to. `ChatPanel` needs only the traders' names added to the names it is given |
+| `GameplayScreen` | Tells the chat about this player's confirmed buys and sells, and that a year was played |
+
+A host migration keeps trader chats for free: they are in the book, which the
+next session adopts (D197). A rematch clears them with the book.
+
+**[OPEN] The heading over the traders.** The side panel already has a page
+called DESK, so reusing that word is the obvious choice, but the heading is the
+owner's to name.
+
+### 8.4 Phases
+
+Each phase ends with the suite green and the golden hash unchanged.
+
+| Phase | Delivers | Tests |
+|---|---|---|
+| **C1. Responder** | `NpcChatResponder` and `NpcChatKeywords`; the keyword file; the ASCII check. Nothing on screen | Each topic from the words; a company beating a keyword, the longest name winning, a ticker only as a whole word; each case from the state, for each strategy; the bag, and a trader's own lines first; TIP falling back; no echo, by fuzz; **asking never moves the match** |
+| **C2. Content in the library** | The chat loaded and validated with the StalkleHeads content | The shipped chat clean; the content key ignoring it; the base game loading none of it |
+| **C3. Session** | `send_message` to a trader; the trade record | A reply landing in the book as from the trader; the send limit applying; nothing sent over ENet (a test host receives no message); a migrated book keeping a trader chat |
+| **C4. The tab** | Traders in the list, their chats, the header | Scene tests on the real `messages_tab.tscn`: the list, opening a trader, a reply drawn, no BLOCK? |
+| **C5. Docs and manual test** | architecture.md (the chat, outside the game), decisions.md (C1-C4's choices), game-rules.md §5.1, testing.md, the glossary, and a manual-testing.md section that types to each topic | none |
+
+**Size, roughly:** the responder about 250 lines and 30 tests; the session and
+tab about 100 lines; C5 is writing. One session's work.
+
+### 8.5 Not in this build
+
+- **Option C's yearly line in a trader's chat.** Better decided after C4 has
+  been played: 24 chats each gaining a line a year may be noise. **[OPEN]**
+- **A delay before a reply**, so it feels typed. A presentation detail for C4,
+  cheap to add if the instant reply feels wrong in play.
+- **OFF_TOPIC keywords.** The list ships empty (§5.4); until the owner adds
+  words, off-topic messages get NOT_UNDERSTOOD, which the validator allows.
+- **Buttons for the common questions (option B)**, unless typing proves poor.

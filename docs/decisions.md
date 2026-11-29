@@ -8928,6 +8928,9 @@ readouts, a reply cannot leak the host's early draws (D205).
 **Kept out of `ContentLibrary` until built**, so no unused files are loaded into a
 match. The golden hash and every match are unchanged.
 
+**2026-11-28:** the owner asked for option A to be planned; the build plan is
+npc-chat-feasibility.md §8. Not started.
+
 **Open for the owner:** the option (A, B, C, or A with C's yearly line); whether a
 trader may say what it holds, which the screens do not show today; whether to ask
 Steam Partner support before release; whether the twelve topics are right.
