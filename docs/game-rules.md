@@ -451,6 +451,34 @@ news ported from the base game's events, and the two reports, which code writes
 in distress." and "Energy fell again, worse than expected. Expected to rise next
 year."
 
+### 5.2 Messaging the desk traders — **not in the original**
+
+In StalkleHeads a player can message any of the 24 desk traders on the MESSAGES
+tab, under the heading DESK, and the trader answers at once (decisions.md D240,
+D256-D261; the full design is npc-chat-feasibility.md). **It is not a rule of the
+game**: like messages between players (D192), it changes nothing in the match.
+A reply uses only what every machine already has, never what the host knows
+early. Asking what a trader owns does name its largest position, which no
+screen lists in full; whether traders may say that is still open (D240).
+
+- **Every reply is a line the owner wrote**, picked by rules. Nothing is
+  composed, and nothing the player typed is ever repeated back.
+- **What the player asked** is read from keywords (`src/data/chat/keywords.tres`)
+  or a company named by its ticker, its whole name or a long word of its name. A
+  named company wins over every keyword. Anything else is "not understood".
+- **What the trader says** depends on its desk role and on the match: what it did
+  last year, what it holds, whether it holds or is short a company or sold it
+  last year, the latest year's mood, and the player's own latest trade this year,
+  which it agrees with when the player bought what it holds or sold what it is
+  against.
+- **Answered on the player's own machine.** Nothing is sent to the host, so the
+  same message can get a different line on another machine. The same limit as
+  any message applies: five in ten seconds.
+- **No BLOCK?** for a trader.
+
+Every reply is a placeholder naming what was understood, such as
+`GREETING (VALUE): placeholder`, until the owner writes them.
+
 ---
 
 ## 6. Splits

@@ -558,11 +558,13 @@ trader's own line, when it has one, is preferred.
 
 #### Desk-trader chat replies
 
-**Not used by the game yet.** These are replies for a planned feature in which a
-player messages a desk trader (decisions.md D240, open). They can be written now;
-nothing on screen shows them until the chat is built. They are loaded and checked
-with the rest of StalkleHeads' content (D259), so a broken reply is reported
-the same way a broken news line is. What each kind of reply is
+These are what a desk trader says when a player messages it on the MESSAGES
+tab (game-rules.md §5.2, decisions.md D240, D256-D261). Every one ships as a
+placeholder. They are loaded and checked with the rest of StalkleHeads'
+content (D259), so a broken reply is reported the same way a broken news line
+is, and the game will not start with one. To see a reply in the game, start a
+StalkleHeads match, click **MESSAGES**, click a trader's name under **DESK**,
+and type a message. What each kind of reply is
 for, and how many are worth writing, is in
 [npc-chat-feasibility.md](npc-chat-feasibility.md) §5.
 

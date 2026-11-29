@@ -1,12 +1,10 @@
 # Messaging the desk traders: feasibility and content plan
 
-**Status (2026-11-29): phases C1 to C4 of the build are done (§8.4): the
-MESSAGES tab lists the desk traders, and a message to one gets its reply. Every
-reply is still a placeholder for the owner to write.**
-What exists is the content it will need: a resource for one reply
-(`NpcChatLine`), placeholder replies for every slot in `src/data/chat/`, and a
-validator with tests. Nothing in a match reads them. The proposed decision is
-[decisions.md](decisions.md) D240, **open** for the owner.
+**Status (2026-11-29): built.** All five phases of §8.4 are done (decisions.md
+D256, D259-D261): the MESSAGES tab lists the desk traders, and a message to one
+gets its reply. Every reply is still a placeholder for the owner to write, and
+D240's other questions (§7) are still open. Sections 1 to 7 are the study as
+it was written before the build; §8 is how it was built.
 
 The question: can a StalkleHeads player send a private message to an NPC desk
 trader on the MESSAGES tab and get an automatic reply, **without** having to
@@ -430,7 +428,8 @@ replies".
 
 ## 6. How it would be built
 
-Not built. This is the shape proposed, so the content above fits it.
+Written before the build; §8 is what was built, and this section still
+describes it.
 
 **It runs on the asking player's machine only.** A message to a trader is not
 a message to a player: there is nobody to relay it to. So it never reaches
@@ -487,7 +486,7 @@ Recorded in [decisions.md](decisions.md) D240.
 
 ## 8. Build plan for option A
 
-**Status (2026-11-29): C1 to C4 built** (decisions.md D256, D259, D260, D261); C5 not started.
+**Status (2026-11-29): built**, C1 to C5 (decisions.md D256, D259, D260, D261).
 The owner asked for option A to be planned on 2026-11-28. D240's other questions (§7) are still open; the ones the build
 needs answered are marked **[OPEN]** where they come up.
 
@@ -599,7 +598,7 @@ Each phase ends with the suite green and the golden hash unchanged.
 | **C2. Content in the library** (done 2026-11-29, D259) | The chat loaded and validated with the StalkleHeads content | The shipped chat clean; the content key ignoring it; the base game loading none of it |
 | **C3. Session** (done 2026-11-29, D260) | `send_message` to a trader; the trade record | A reply landing in the book as from the trader; the send limit applying; nothing sent over ENet (a test host receives no message); a migrated book keeping a trader chat |
 | **C4. The tab** (done 2026-11-29, D261) | Traders in the list, their chats, the header | Scene tests on the real `messages_tab.tscn`: the list, opening a trader, a reply drawn, no BLOCK? |
-| **C5. Docs and manual test** | architecture.md (the chat, outside the game), decisions.md (C1-C4's choices), game-rules.md §5.1, testing.md, the glossary, and a manual-testing.md section that types to each topic | none |
+| **C5. Docs and manual test** (done 2026-11-29: manual section AQ passed) | architecture.md (the chat, outside the game), decisions.md (C1-C4's choices), game-rules.md §5.1, testing.md, the glossary, and a manual-testing.md section that types to each topic | none |
 
 **Size, roughly:** the responder about 250 lines and 30 tests; the session and
 tab about 100 lines; C5 is writing. One session's work.

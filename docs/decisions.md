@@ -8902,7 +8902,7 @@ hidden until its year is played, and is shown in the history as before (D206).
 every whisper's height, and the words would become decoration.
 
 ### D240 - Players may message the desk traders; replies are authored lines picked by rules
-**2026-11-28 · Proposed, OPEN for the owner** · full study in npc-chat-feasibility.md
+**2026-11-28 · Option A accepted and built 2026-11-29 (D256, D259-D261); questions 2-4 of npc-chat-feasibility.md §7 still OPEN** · full study in npc-chat-feasibility.md
 
 **Proposed.** On the StalkleHeads MESSAGES tab a player can write to any desk
 trader and get an automatic reply (option A of npc-chat-feasibility.md §3). The
@@ -8910,10 +8910,10 @@ reply is always an authored `NpcChatLine`: keyword matching on the player's word
 picks one of twelve topics, the trader's state picks the case (what it did last
 year, whether it holds a company, the market's mood), the trader's strategy picks
 the voice, and code fills slots such as `{company}` and `{shares}` from the game.
-Nothing is composed and nothing the player typed is repeated. **Not built**; what
-exists is the content resource (`NpcChatLine`, `NpcChatBook`), one placeholder per
-slot in `src/data/chat/` (159), and `NpcChatContent.validate`, tested in
-`test_npc_chat.gd`.
+Nothing is composed and nothing the player typed is repeated. **Built** on
+2026-11-29 in five phases: the responder (D256), the content in the library
+(D259), the session (D260), the tab (D261), and the docs with manual section
+AQ. The 159 replies in `src/data/chat/` are placeholders.
 
 **Why.** The owner wants bots, obviously bots, restricted to the game, and wants to
 avoid Steam's disclosure of AI content generated during gameplay. Valve's
@@ -9782,4 +9782,4 @@ heading, and a trader's chat works like any other. Choices:
 **Seen:** `tools/messages_shot.tscn`, frame 41, rendered on 2026-11-29: the
 DESK heading and the traders under the players, a trader's chat with its
 replies and no BLOCK?. **Tested** in `test_messages.gd` (testing.md, "Private
-messages"). **To be checked by hand** as manual-testing.md section AQ.
+messages"). **Checked by hand** as manual-testing.md section AQ: passed 2026-11-29.

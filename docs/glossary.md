@@ -234,7 +234,7 @@ stock rather than a better one (§3.10a).
 
 **NPC strategy** — the published rule a trader follows: VALUE (lowest P/E), MOMENTUM (rose most last year), CONTRARIAN (fell most), INCOME (highest dividend yield), INDEXER (only My Mutuals and Me Inc.), PANIC (the bond in a bear year, a company in a bull one), GROWTH (earnings grew fastest), SHORT (sells short whichever company has the highest P/E). Three traders follow each. Not the same thing as a balance-tool strategy, though several share a rule.
 
-**Trader chat (desk-trader chat)** — a proposed, **not yet built** StalkleHeads feature: a player messages a desk trader on the MESSAGES tab and gets an automatic reply, always a line the owner wrote, picked by rules (decisions.md D240, [npc-chat-feasibility.md](npc-chat-feasibility.md)). Not a language model and not "AI" in Steam's sense. The lines are `NpcChatLine`s in `src/data/chat/`.
+**Trader chat (desk-trader chat)** — a StalkleHeads feature: a player messages a desk trader on the MESSAGES tab, under the DESK heading, and gets an automatic reply, always a line the owner wrote, picked by rules (decisions.md D240, D256-D261, [npc-chat-feasibility.md](npc-chat-feasibility.md), game-rules.md §5.2). Answered on the player's own machine and outside the game. Not a language model and not "AI" in Steam's sense. The lines are `NpcChatLine`s in `src/data/chat/`.
 
 **Topic (trader chat)** — what a player asked a trader, such as GREETING, LAST_MOVE or COMPANY: one kind of reply the owner writes. Twelve exist (`NpcChatLine.Topic`).
 

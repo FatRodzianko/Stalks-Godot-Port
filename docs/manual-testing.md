@@ -3958,7 +3958,7 @@ chatter now names both instead of only the buy.
 
 **Report:** any step that did not match, and the year you reached if step 16 never found a switch.
 
-### AQ - StalkleHeads: messaging the desk traders (decisions.md D260, D261)
+### AQ - StalkleHeads: messaging the desk traders (decisions.md D260, D261) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D261. To check a
 checkout before exporting: `src/ui/screens/stalkleheads/messages_tab.gd` has a
