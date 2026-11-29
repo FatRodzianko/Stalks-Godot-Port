@@ -211,6 +211,10 @@ func _draw_chats() -> void:
 		)
 		if other_id != _local_id and other_id != MessageRules.ALL_PLAYERS and not _traders.has(other_id):
 			panel.show_block_state(_book.is_blocked(other_id))
+		if _book.is_typing(other_id):
+			panel.show_typing(names.get(other_id, "?"))
+		else:
+			panel.show_typing("")
 	_no_chat.visible = _open.is_empty()
 
 

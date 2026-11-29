@@ -51,7 +51,7 @@ words = PackedStringArray("bye", "goodbye", "thanks", "thank", "thx", "ty", "lat
 [sub_resource type="Resource" id="off_topic"]
 script = ExtResource("keywords_script")
 topic = 11
-words = PackedStringArray()
+words = PackedStringArray("weather", "rain", "snow", "sunny", "food", "lunch", "dinner", "breakfast", "hungry", "eat", "drink", "beer", "coffee", "sports", "football", "soccer", "baseball", "basketball", "hockey", "golf", "movie", "movies", "film", "tv", "music", "song", "songs", "band", "book", "books", "politics", "election", "president", "vote", "religion", "god", "love", "girlfriend", "boyfriend", "wife", "husband", "family", "kids", "dog", "cat", "pet", "car", "vacation", "holiday", "travel", "joke", "jokes", "funny", "meaning", "life", "age", "birthday", "christmas", "weekend", "hobby", "hobbies", "school", "homework", "sleep", "tired")
 
 [resource]
 script = ExtResource("book_script")

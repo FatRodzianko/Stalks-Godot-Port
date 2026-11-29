@@ -153,8 +153,20 @@ func test_the_shipped_keywords_cover_every_topic_that_has_them() -> void:
 		if not entry.words.is_empty():
 			covered[entry.topic] = true
 	for topic: NpcChatLine.Topic in NpcChatKeywords.ORDER:
-		if topic != NpcChatLine.Topic.OFF_TOPIC:
-			assert_true(covered.has(topic), NpcChatLine.topic_label(topic))
+		assert_true(covered.has(topic), NpcChatLine.topic_label(topic))
+
+
+func test_no_off_topic_word_is_a_company_word_or_ticker() -> void:
+	var company_words: Dictionary[String, bool] = {}
+	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	for stalk: StalkDefinition in library.stalks:
+		company_words[String(stalk.ticker).to_lower()] = true
+		for word: String in NpcChatResponder.words_of(stalk.display_name):
+			company_words[word] = true
+	for entry: NpcChatKeywords in _shipped().keywords:
+		if entry.topic == NpcChatLine.Topic.OFF_TOPIC:
+			for word: String in entry.words:
+				assert_false(company_words.has(word), "%s would stop naming a company" % word)
 
 
 func _keywords(topic: NpcChatLine.Topic, words: PackedStringArray) -> NpcChatKeywords:

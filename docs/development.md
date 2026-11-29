@@ -559,7 +559,7 @@ trader's own line, when it has one, is preferred.
 #### Desk-trader chat replies
 
 These are what a desk trader says when a player messages it on the MESSAGES
-tab (game-rules.md §5.2, decisions.md D240, D256-D261). Every one ships as a
+tab (game-rules.md §5.2, decisions.md D240, D256-D262). Every one ships as a
 placeholder. They are loaded and checked with the rest of StalkleHeads'
 content (D259), so a broken reply is reported the same way a broken news line
 is, and the game will not start with one. To see a reply in the game, start a

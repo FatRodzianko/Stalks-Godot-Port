@@ -4016,6 +4016,34 @@ Each trader answers with a placeholder that names what it understood, such as
 
 **Report:** any step that did not match, and any trader name or reply that is cut off.
 
+### AR - StalkleHeads: a desk trader types its reply; off-topic words (decisions.md D262)
+
+One machine, no Steam. Run on a locally exported build containing D262. To check a
+checkout before exporting: `src/ui/screens/main/main.gd` has a line
+`const TRADER_TYPING_MAX_SEC`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Click **A. Value** under **DESK**.
+8. Click the box at the bottom of the chat.
+9. Type `hi` and press Enter.
+10. Check that **A. Value.** appears under the chat, above the box, with its dots going from one to three and back.
+11. Check that after a second or two the dots disappear and the reply **A. Value: GREETING (VALUE): placeholder** appears.
+12. Type `what is the weather like` and press Enter.
+13. Wait for the dots to disappear.
+14. Check the reply starts **A. Value: OFF TOPIC (VALUE)**.
+15. Type `hi` and press Enter, then at once type `bye` and press Enter.
+16. Check the dots stay until both replies are in, the last starting **A. Value: SIGN OFF (VALUE)**.
+17. Type `hi` and press Enter, then at once click **B. Short** in the list.
+18. Click **A. Value** in the list.
+19. Check its reply to that last `hi` is there, and no dots are showing.
+
+**Report:** any step that did not match, and whether the pause feels too short or too long.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

@@ -298,6 +298,52 @@ func test_a_message_to_a_trader_gets_its_reply() -> void:
 	assert_eq(session.messages().unread_from(trader.id), 1, "the reply is unread until the chat is opened")
 
 
+func test_a_trader_reply_waits_for_its_pause() -> void:
+	var session: LocalSession = _local()
+	session.trader_reply_delay_sec = 0.2
+	var trader: NpcTraderState = _trader(session)
+	assert_eq(session.send_message(trader.id, "hi"), "")
+	assert_eq(session.messages().lines(trader.id).size(), 1, "only what was sent, at first")
+	assert_true(session.messages().is_typing(trader.id), "typing meanwhile")
+	await wait_seconds(0.4)
+	var chat: Array[MessageBook.Line] = session.messages().lines(trader.id)
+	assert_eq(chat.size(), 2, "the reply arrives after the pause")
+	assert_eq(chat[1].from_id, trader.id)
+	assert_false(session.messages().is_typing(trader.id), "and the typing stops")
+
+
+func test_a_trader_types_until_its_last_reply_is_in() -> void:
+	var book := MessageBook.new()
+	book.set_typing(&"t", true)
+	book.set_typing(&"t", true)
+	book.set_typing(&"t", false)
+	assert_true(book.is_typing(&"t"), "one reply still to come")
+	book.set_typing(&"t", false)
+	assert_false(book.is_typing(&"t"))
+
+
+func test_an_adopted_book_forgets_replies_that_will_never_come() -> void:
+	var book := MessageBook.new()
+	book.set_typing(&"t", true)
+	var session: LocalSession = _local()
+	session.adopt_messages(book)
+	assert_false(book.is_typing(&"t"))
+
+
+func test_a_longer_reply_takes_longer_to_type_up_to_a_cap() -> void:
+	var short: float = GameSession.typing_seconds(10, 0.5, 0.1, 3.0)
+	var long: float = GameSession.typing_seconds(20, 0.5, 0.1, 3.0)
+	assert_almost_eq(short, 1.5, 0.001)
+	assert_almost_eq(long, 2.5, 0.001)
+	assert_almost_eq(GameSession.typing_seconds(500, 0.5, 0.1, 3.0), 3.0, 0.001, "capped")
+
+
+func test_the_game_gives_traders_a_pause() -> void:
+	assert_gt(Main.TRADER_REPLY_DELAY_SEC, 0.0)
+	assert_gt(Main.TRADER_TYPING_SEC_PER_CHARACTER, 0.0)
+	assert_gt(Main.TRADER_TYPING_MAX_SEC, Main.TRADER_REPLY_DELAY_SEC)
+
+
 func test_a_trader_is_told_apart_from_players_and_the_room() -> void:
 	var session: LocalSession = _local()
 	assert_true(session.is_trader(_trader(session).id))
@@ -847,6 +893,25 @@ func test_a_message_to_a_trader_draws_its_reply_and_leaves_no_dot() -> void:
 	assert_eq(chat.field().text, "")
 	assert_eq(_session.messages().unread_from(trader.id), 0, "read as it was drawn in the open chat")
 	assert_eq(tab.player_button(trader.id).icon, StatusDot.unread(false))
+
+
+func test_a_trader_chat_shows_the_trader_typing_with_moving_dots() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	var trader: NpcTraderState = _first_trader()
+	_session.trader_reply_delay_sec = 1.0
+	tab.open_chat(trader.id)
+	var chat: ChatPanel = tab.chat_with(trader.id)
+	chat.field().text = "hi"
+	chat.send_button().pressed.emit()
+	var name: String = trader.definition.display_name
+	assert_eq(chat.typing_text(), name + ".")
+	await wait_seconds(1.5 / ChatPanel.TYPING_DOTS_PER_SECOND)
+	assert_ne(chat.typing_text(), name + ".", "the dots move")
+	assert_true(chat.typing_text().begins_with(name + "."))
+	await wait_seconds(0.8)
+	assert_eq(chat.typing_text(), "", "gone once the reply is in")
+	assert_eq(chat.line_texts().size(), 2)
 
 
 func test_a_solo_game_lists_your_notes_and_the_traders() -> void:

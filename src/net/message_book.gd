@@ -19,8 +19,8 @@ extends RefCounted
 ## sync and nothing that could tell them. It lasts as long as the book.
 
 
-## A line was added, a player was blocked or unblocked, or the book was
-## cleared. Marking a conversation read does not fire it: that is the reader's
+## A line was added, a player was blocked or unblocked, a desk trader started
+## or stopped typing, or the book was cleared. Marking a conversation read does not fire it: that is the reader's
 ## own act, and the reader redraws.
 signal changed
 
@@ -44,6 +44,9 @@ class Line:
 var _chats: Dictionary[StringName, Array] = {}
 var _unread: Dictionary[StringName, int] = {}
 var _blocked: Dictionary[StringName, bool] = {}
+## Replies a desk trader is still "typing", by trader (D262). A count, because
+## a second message can be sent before the first is answered.
+var _typing: Dictionary[StringName, int] = {}
 
 
 ## Something this machine's player wrote to `recipient_id` - or a note, when
@@ -114,12 +117,41 @@ func mark_read(other_id: StringName) -> bool:
 	return had_unread
 
 
+## A desk trader started (`typing`) or finished one reply to this player.
+func set_typing(trader_id: StringName, typing: bool) -> void:
+	var count: int = _typing.get(trader_id, 0)
+	if typing:
+		count += 1
+	else:
+		count -= 1
+	if count > 0:
+		_typing[trader_id] = count
+	else:
+		_typing.erase(trader_id)
+	changed.emit()
+
+
+## Whether `other_id` is a desk trader with a reply on its way.
+func is_typing(other_id: StringName) -> bool:
+	return _typing.has(other_id)
+
+
+## Forgets every reply on its way, for a book whose session is gone and so
+## will never deliver them (D197, D262).
+func clear_typing() -> void:
+	if _typing.is_empty():
+		return
+	_typing.clear()
+	changed.emit()
+
+
 ## Forgets everything. A rematch starts a new book, because its seats need not
 ## be the same people as the last match's.
 func clear() -> void:
 	_chats.clear()
 	_unread.clear()
 	_blocked.clear()
+	_typing.clear()
 	changed.emit()
 
 

@@ -32,6 +32,11 @@ const YOU: String = "You"
 const BLOCK_CAPTION: String = "BLOCK?"
 const UNBLOCK_CAPTION: String = "UNBLOCK"
 
+## The typing line's dots: one, two, three, then one again, this many times a
+## second (D262).
+const TYPING_DOTS_PER_SECOND: float = 3.0
+const TYPING_MAX_DOTS: int = 3
+
 
 var _recipient_id: StringName = &""
 ## The last line drawn, so a redraw with nothing new does nothing. A count
@@ -40,6 +45,9 @@ var _recipient_id: StringName = &""
 var _last_line: MessageBook.Line = null
 var _line_count: int = 0
 var _is_blocked: bool = false
+## Who is typing in this chat, or empty; the dots are added as time passes.
+var _typing_name: String = ""
+var _typing_elapsed: float = 0.0
 
 @onready var _title: Label = %Title
 @onready var _block_button: Button = %BlockButton
@@ -49,6 +57,7 @@ var _is_blocked: bool = false
 @onready var _field: LineEdit = %Field
 @onready var _send_button: Button = %SendButton
 @onready var _refusal: Label = %Refusal
+@onready var _typing: Label = %Typing
 
 
 func _ready() -> void:
@@ -58,6 +67,13 @@ func _ready() -> void:
 	_field.text_submitted.connect(_on_field_text_submitted)
 	_field.focus_entered.connect(_on_field_focus_entered)
 	_scroll.get_v_scroll_bar().changed.connect(_on_scroll_bar_changed)
+	set_process(false)
+
+
+## Only runs while somebody is typing, to move the dots.
+func _process(delta: float) -> void:
+	_typing_elapsed += delta
+	_draw_typing()
 
 
 ## Shows the conversation with `recipient_id`. `names` maps every player id to
@@ -111,6 +127,30 @@ func show_chat(
 			label.theme_type_variation = &"Muted"
 		label.text = "%s: %s" % [writer, line.text]
 		_lines.add_child(label)
+
+
+## Shows `writer_name` followed by moving dots under the conversation, as a
+## desk trader "types" its reply (D262). An empty name hides it.
+func show_typing(writer_name: String) -> void:
+	if writer_name == _typing_name:
+		return
+	_typing_name = writer_name
+	_typing_elapsed = 0.0
+	_typing.visible = not writer_name.is_empty()
+	set_process(_typing.visible)
+	_draw_typing()
+
+
+## The typing line as drawn, empty while hidden.
+func typing_text() -> String:
+	if not _typing.visible:
+		return ""
+	return _typing.text
+
+
+func _draw_typing() -> void:
+	var dots: int = int(_typing_elapsed * TYPING_DOTS_PER_SECOND) % TYPING_MAX_DOTS + 1
+	_typing.text = _typing_name + ".".repeat(dots)
 
 
 ## Shows BLOCK? or UNBLOCK for the player this chat is with.

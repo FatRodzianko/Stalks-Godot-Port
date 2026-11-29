@@ -8902,7 +8902,7 @@ hidden until its year is played, and is shown in the history as before (D206).
 every whisper's height, and the words would become decoration.
 
 ### D240 - Players may message the desk traders; replies are authored lines picked by rules
-**2026-11-28 · Option A accepted and built 2026-11-29 (D256, D259-D261); questions 2-4 of npc-chat-feasibility.md §7 still OPEN** · full study in npc-chat-feasibility.md
+**2026-11-28 · Option A accepted and built 2026-11-29 (D256, D259-D262); whether the twelve topics are right is still OPEN** · full study in npc-chat-feasibility.md
 
 **Proposed.** On the StalkleHeads MESSAGES tab a player can write to any desk
 trader and get an automatic reply (option A of npc-chat-feasibility.md §3). The
@@ -8915,20 +8915,12 @@ Nothing is composed and nothing the player typed is repeated. **Built** on
 (D259), the session (D260), the tab (D261), and the docs with manual section
 AQ. The 159 replies in `src/data/chat/` are placeholders.
 
-**Why.** The owner wants bots, obviously bots, restricted to the game, and wants to
-avoid Steam's disclosure of AI content generated during gameplay. Valve's
-Steamworks Content Survey page (read 2026-11-28) puts that disclosure under
-"Generative Artificial Intelligence Content" and defines the live kind as content
-made "with the help of AI tools while the game is running"; its stated concern is
-content nobody can review in advance. Authored lines picked by rules use no AI tool
-and can all be reviewed before release, so this document reads them as outside it.
-Valve does not define "AI", so the reading is not certain; the feasibility doc §2.5
-lists what a cautious developer does about that (no echo, no "AI" in the store text,
-optionally asking Steam Partner support). Not legal advice.
+**Why.** The owner wants bots, obviously bots, restricted to the game, saying only
+what the owner wrote. Authored lines picked by rules do exactly that, and every one
+can be read before release.
 
-**Why A over a question menu (B) or yearly lines only (C).** The disclosure answer
-is the same for A and B, since both pick authored lines; A is what the owner
-described. Moderation is contained by design rather than by a word list: a message
+**Why A over a question menu (B) or yearly lines only (C).** A and B say the same
+authored lines; A is what the owner described. Moderation is contained by design rather than by a word list: a message
 to a trader never leaves the player's machine and is never echoed. B stays available
 on the same content if typing feels poor.
 
@@ -8944,9 +8936,10 @@ match. The golden hash and every match are unchanged.
 **2026-11-28:** the owner asked for option A to be planned; the build plan is
 npc-chat-feasibility.md §8. Not started.
 
-**Open for the owner:** the option (A, B, C, or A with C's yearly line); whether a
-trader may say what it holds, which the screens do not show today; whether to ask
-Steam Partner support before release; whether the twelve topics are right.
+**Answered 2026-11-29:** a trader may say what it holds; no yearly line in a
+trader's chat, so a trader speaks only when the player writes first.
+
+**Open for the owner:** whether the twelve topics are right.
 
 **Rules out:** any language model, local or cloud; Markov or other statistical
 text; fragment grammars; echoing the player's text in a reply; sending a message to
@@ -9783,3 +9776,34 @@ heading, and a trader's chat works like any other. Choices:
 DESK heading and the traders under the players, a trader's chat with its
 replies and no BLOCK?. **Tested** in `test_messages.gd` (testing.md, "Private
 messages"). **Checked by hand** as manual-testing.md section AQ: passed 2026-11-29.
+
+### D262 - Trader chat: a typing pause before a reply, OFF_TOPIC words, no yearly line
+
+**2026-11-29 · Accepted** (the owner's answers to D240's questions) · builds on D240, D260
+
+- **A trader may say what it holds.** HOLDINGS and COMPANY `likes` stay as
+  built.
+- **No yearly line in a trader's chat.** For now a trader speaks only when the
+  player writes to it first; its yearly chatter stays on the desk and the
+  Company tab.
+- **A reply is "typed".** Under the chat the trader's name shows with one, two,
+  then three dots, over and over ("A. Value..."), until the reply appears. The
+  owner asked for this, and for a longer reply to take longer: 0.6 seconds
+  plus 0.04 a character, at most 4 (`Main.TRADER_*` constants), so about 1.6
+  seconds for a 25-character reply. The reply is worked out when the message
+  is sent and shown later, through a `SceneTreeTimer`; a session freed in
+  between takes its timer's connection with it, so a late reply never reaches
+  another match. Who is typing is kept in the `MessageBook` as a count per
+  trader, since a second message can go before the first is answered; a book
+  handed to a new session after a host migration forgets it, because those
+  replies will never come. The session's pause is zero unless the screen host
+  sets it, so tests and tools answer at once.
+- **OFF_TOPIC has words** (npc-chat-feasibility.md §5.4): weather, food, sport,
+  films, music, politics, family and the like. They are matching data, not
+  lines a trader says. None is a word of a company's name or a ticker, because
+  a keyword never names a company; `test_npc_chat.gd` checks it. Words often
+  about the game too ("game", "work", "hot", "show") were left out, since
+  OFF_TOPIC is tried before SIGN_OFF and GREETING.
+
+**Tested** in `test_messages.gd` and `test_npc_chat.gd` (testing.md). Not
+checked by hand yet.

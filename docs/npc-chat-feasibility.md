@@ -1,36 +1,33 @@
-# Messaging the desk traders: feasibility and content plan
+# Messaging the desk traders: design and content plan
 
 **Status (2026-11-29): built.** All five phases of §8.4 are done (decisions.md
-D256, D259-D261): the MESSAGES tab lists the desk traders, and a message to one
-gets its reply. Every reply is still a placeholder for the owner to write, and
-D240's other questions (§7) are still open. Sections 1 to 7 are the study as
-it was written before the build; §8 is how it was built.
+D240, D256, D259-D261): the MESSAGES tab lists the desk traders, and a message
+to one gets its reply after a short pause. Every reply is still a placeholder
+for the owner to write. Sections 1 to 7 are the study as it was written before
+the build, with the owner's answers; §8 is how it was built.
 
 The question: can a StalkleHeads player send a private message to an NPC desk
-trader on the MESSAGES tab and get an automatic reply, **without** having to
-declare "AI-generated content during gameplay" on Steam?
+trader on the MESSAGES tab and get an automatic reply that stays in character,
+stays on the game, and is always something the owner wrote?
 
 Short answer:
 
-- **Yes, very probably**, if every reply is a line the developer wrote, picked
-  and filled in by ordinary code from the game's state. That is not what
-  Valve's disclosure is about. §2 gives the reasoning and where the doubt is.
-- **Recommended:** a deliberately small, rule-based bot (option A, §3): the
+- **Yes**, if every reply is a line the owner wrote, picked and filled in by
+  ordinary code from the game's state. §2 says why the replies are built
+  that way.
+- **Chosen:** a deliberately small, rule-based bot (option A, §3): the
   player types, simple keyword matching picks one of twelve topics, and the
   reply is an authored line for that topic, the trader's strategy and one fact
   about the game. §4 says why.
 - **The owner writes every reply.** 159 slots, one placeholder each, ship now;
   about 365 lines makes them feel varied (§5.3).
 
-**This is not legal advice.** It is one developer's reading of Valve's public
-documentation on one date. Valve decides what its rules mean.
-
 ---
 
 ## Contents
 
 1. [What the feature would be](#1-what-the-feature-would-be)
-2. [The Steam disclosure](#2-the-steam-disclosure)
+2. [Why every reply is an authored line](#2-why-every-reply-is-an-authored-line)
 3. [The options](#3-the-options)
 4. [Recommendation](#4-recommendation)
 5. [Content plan](#5-content-plan)
@@ -50,8 +47,7 @@ in the game (stalks, the market, industries), and each trader's personality
 comes from its desk strategy, so a PANIC trader and a VALUE trader answer the
 same question differently.
 
-If the disclosure could not be avoided any other way, the owner's fallback was
-fixed lines picked by what the trader is doing: a heavy buyer saying it loves
+The owner's fallback was fixed lines picked by what the trader is doing: a heavy buyer saying it loves
 a company, a short seller saying a company is a disaster. Lines written by the
 owner and picked by code are acceptable to the owner in any case.
 
@@ -73,115 +69,19 @@ What already exists that this builds on:
 
 ---
 
-## 2. The Steam disclosure
+## 2. Why every reply is an authored line
 
-### 2.1 What was read, and when
-
-All read on **2026-11-28**.
-
-| Source | URL | Read? |
-|---|---|---|
-| Steamworks documentation, "Content Survey" | https://partner.steamgames.com/doc/gettingstarted/contentsurvey | **Yes**, in full; no login needed. No date shown on the page |
-| Valve's announcement "AI Content on Steam", January 2024 | https://store.steampowered.com/news/group/4145017/view/3862463747997849618 | **No.** The page builds itself with JavaScript and an automated fetch got only its navigation. Its content is known from the documentation above and from press |
-| The survey form itself, in the Steamworks partner site | (inside the partner site) | **No**; it needs a developer login. The question the owner pasted is taken from it |
-| Video Games Chronicle, 17 January 2026, on Valve's rewrite of the form | https://videogameschronicle.com/news/valve-has-significantly-rewritten-steams-rules-for-how-developers-much-disclose-ai-use | Yes (press, not Valve) |
-| GamingOnLinux, 17 January 2026 | https://www.gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players/ | Yes (press, not Valve) |
-
-The wording the owner pasted ("Content Generated During Gameplay ... guard
-rails ... Does this game use artificial intelligence to generate content or
-code during gameplay?") is the survey form's. It could not be read here, so
-it is taken as pasted.
-
-### 2.2 What Valve's documentation says
-
-Short excerpts from the Steamworks Content Survey page:
-
-- The section is headed **"Generative Artificial Intelligence Content"**.
-- It is concerned with AI used in creating "content that ships with your game,
-  and is consumed by players".
-- On tools used behind the scenes: "Efficiency gains through the use of these
-  tools is not the focus of this section." (Added in January 2026, per the
-  press above.)
-- **Pre-Generated**: content that ships with the game and was made "with the
-  help of AI tools during development".
-- **Live-Generated**: "content created with the help of AI tools while the game
-  is running".
-- For live generation, the developer must say "what kind of guardrails you're
-  putting on your AI" so it does not generate illegal content.
-
-What the page **does not** say:
-
-- It never defines "AI". It says "AI", "AI tools" and "AI services", under a
-  heading that says *generative*.
-- It never mentions procedural generation, rule-based systems, algorithms,
-  machine learning or NPCs, either to include or to exclude them.
-
-The reason Valve gives for the live category, in the owner's paste, is that
-live generation "can produce novel images, audio, text and other content which
-neither the developer, nor the Steam review process, can verify".
-
-### 2.3 The verdict
-
-**A rule-based responder whose every reply is an authored line with game
-values in its slots does not fall under "Live-Generated" AI content, on the
-most natural reading of Valve's text.** Three reasons:
-
-1. **It is not generative AI.** There is no model, no training, no learned
-   weights, nothing that produces text that was not written. The section's own
-   heading is "Generative Artificial Intelligence Content", and every rule in it
-   hangs on "AI tools" or "AI services".
-2. **Its output is not novel.** Valve's stated worry is content "neither the
-   developer, nor the Steam review process, can verify". Every reply this bot
-   can give is a line in a `.tres` file, with a company name, a share count or
-   a player's name in a slot. The complete set can be listed, read and
-   reviewed before release, like any other text in the game. That is exactly
-   what the validator does.
-3. **It is the oldest technique in games.** Choosing an authored line by
-   matching what the player typed against keywords is how text adventures
-   have worked since the 1970s, and picking a line from game state is how every
-   sports commentator and shopkeeper in a game works. If that were generative
-   AI, nearly every game on Steam would need the disclosure.
-
-**Where the doubt is.** Valve does not define "AI", and players and developers
-loosely call any scripted character "AI" ("the enemy AI"). Read with no
-context, "content created ... while the game is running" could cover any text
-assembled at run time. And a feature presented as "chat with the traders" looks
-like an LLM feature to a reviewer skimming a store page, whatever it is
-underneath. So the risk is not that the rule plainly covers this. It is that
-somebody reads it that way.
-
-### 2.4 Where the line falls
-
-From clearly outside the disclosure to clearly inside it:
-
-| Technique | What it is | Disclosure? |
-|---|---|---|
-| **Authored lines picked by state** | The owner's fallback: one written line per situation, chosen by code | No. Indistinguishable from any game's dialogue |
-| **Templates with slots** | Authored lines with `{company}`, `{shares}` filled from game values | No. The words are all written; the values are the game's |
-| **Keyword or intent matching** | The player's text is matched against word lists to pick which authored line to show | No, in this document's reading. The player's text only chooses; it is never answered by new text |
-| **Procedural grammars** (Tracery-style) | Authored fragments combined by rules into sentences nobody wrote whole | Probably not, since every fragment is authored and the grammar is reviewable, but it produces sentences the author never read, which is the start of Valve's concern. Not needed here |
-| **Markov chains** | Text produced by statistics over a body of example text | Uncertain, leaning yes. Statistical, novel, and impossible to review in advance. Avoid |
-| **A small local language model** | A model shipped inside the game, generating replies | **Yes.** Generative AI, live. Needs the disclosure and guardrails |
-| **A cloud language model** (an LLM over the network) | Replies generated by a service | **Yes**, plus a network dependency, running costs, and the content being out of the developer's control |
-
-### 2.5 What a cautious developer would do
-
-1. **Keep every reply authored.** No grammar that combines fragments, no
-   Markov text, no model of any size. The validator lists every line, so the
-   whole output can be shown to anyone who asks.
-2. **Never repeat the player's words.** A reply contains only authored text and
-   game values: company names, numbers, the trader's name, the player's display
-   name. Then nothing typed can come back out of a bot's mouth.
-3. **Do not call the traders "AI"** on the store page, in the game, or in
-   marketing. "Desk traders" or "bots" is accurate and does not invite the
-   question.
-4. **Answer "no" to live-generated content**, and keep a short written
-   description of how replies are chosen (§6 of this document will do), in
-   case Valve asks.
-5. **If certainty is wanted before release, ask Steam Partner support**,
-   through the Steamworks partner site, describing the feature as in §6. It
-   costs nothing but a short wait, and Valve's answer is the only one that
-   settles it.
+- **The traders are obviously bots, and should read that way.** A line the
+  owner wrote for a topic and a strategy keeps each trader's voice exactly as
+  intended, and never wanders off the game.
+- **Every word can be read before release.** There is nothing a trader can say
+  that is not in `src/data/chat/`, so nothing can surprise the owner or a
+  player.
+- **Nothing the player types is repeated.** A reply never quotes the message,
+  so a player cannot make a trader say anything. Abuse and gibberish get a
+  NOT_UNDERSTOOD line.
+- **It is small.** Keyword matching and a table of lines need no model, no
+  network service and no download, and are tested like any other rule.
 
 ---
 
@@ -219,19 +119,18 @@ year; option C only shows it in the MESSAGES tab as well.
 ### Option D: other approaches
 
 - **Procedural grammar (Tracery-style).** Variety from fragments. Rejected:
-  more disclosure doubt (§2.4) for variety that more authored lines give
-  anyway, and fragments are much harder to write well than whole lines.
+  more authored lines give the same variety, and fragments are much harder to
+  write well than whole lines.
 - **A hybrid of A and B.** A text box plus buttons for the common questions.
   Viable later; it is A plus B's buttons, using the same content.
-- **Any language model, local or cloud.** Rejected: needs the disclosure the
-  owner wants to avoid, needs guardrails, adds hundreds of megabytes or a
-  network service, and cannot promise the trader stays on topic.
+- **Any language model, local or cloud.** Rejected: its replies are not the
+  owner's words, it needs guardrails, it adds hundreds of megabytes or a
+  network service, and it cannot promise the trader stays on topic.
 
 ### Compared
 
 | | A: rule-based bot | B: question menu | C: unprompted lines | D: grammar | D: language model |
 |---|---|---|---|---|---|
-| **Disclosure risk** | Very low; small doubt from the look of a chat box (§2.3) | Lowest; plainly a dialogue menu | Lowest; plainly game dialogue | Low to uncertain | Certain |
 | **Moderation risk** | Very low: what a player types to a trader never leaves their machine and is never echoed | None: nothing is typed | None | As A | High: the model can be led off topic |
 | **Fit with MESSAGES and multiplayer** | Good: runs only on the asking player's machine; no host work, nothing on the wire (§6) | Good, same | Best: chatter is already chosen deterministically on every machine | As A | Poor: network and timing on every reply |
 | **Build size** | Medium: matcher, reply chooser, a trader list in the tab | Small to medium: buttons and a company picker instead of the matcher | Small: show existing chatter in the tab | Larger than A | Large |
@@ -247,9 +146,8 @@ authored, nothing echoed.
 
 - **It is what the owner described**: a bot to type at, obviously a bot,
   restricted to the game, with a personality per strategy.
-- **The disclosure answer is the same for A and B.** Both pick authored lines
-  with code; the menu changes how the topic is chosen, not where the words come
-  from. So there is nothing to gain on that front by giving up typing.
+- **A and B say the same things.** Both pick authored lines with code; the
+  menu changes how the topic is chosen, not where the words come from.
 - **Moderation is contained by design, not by a word list.** A player's message
   to a trader is never sent to the host or anyone else, is never stored past the
   match, and is never repeated in a reply. A player who types abuse to a bot
@@ -258,9 +156,9 @@ authored, nothing echoed.
 - **B is a cheap fallback, not a rewrite.** The content is organised by topic,
   not by keyword, so if A's matching feels poor in play, buttons for the same
   topics can replace or join the text box with the same lines.
-- **C is worth doing anyway**, separately: a trader's yearly chatter could open
-  its chat, so a trader with nothing asked of it still says something. That is
-  a few lines of UI on content that exists.
+- **C was ruled out by the owner on 2026-11-29**: for now a trader speaks
+  only when the player writes to it first. Its yearly chatter stays on the
+  desk and the Company tab.
 
 ---
 
@@ -313,7 +211,7 @@ strategy needs at least one line for each case.
 | `MY_TRADES` | What it thinks of the player's trades | `agrees`, `disagrees`, `no trades` | `agrees`: the player's last trade this year bought what the trader holds or sold what it is short. `disagrees`: the reverse. `no trades`: the player has not traded this year |
 | `SIGN_OFF` | Goodbye or thanks | — | |
 | `NOT_UNDERSTOOD` | Nothing recognised | — | Also what abuse and gibberish get |
-| `OFF_TOPIC` | About something outside the game | — | Used only once OFF_TOPIC has keywords (§5.4); until then off-topic messages get NOT_UNDERSTOOD |
+| `OFF_TOPIC` | About something outside the game | — | Asked by the words in §5.4: weather, food, sport, films, family and the like |
 
 Why two cases are missing: a SHORT trader never holds a company long, so it
 has no COMPANY `likes`; and it shorts and covers where other traders buy and
@@ -392,10 +290,16 @@ change them like any content. They are in `src/data/chat/keywords.tres`, one
 | TIP | tip, tips, should, recommend, advice, suggest, pick |
 | MY_TRADES | my, mine |
 | SIGN_OFF | bye, goodbye, thanks, thank, thx, ty, later, cya |
-| OFF_TOPIC | (none yet: words the owner considers outside the game) |
+| OFF_TOPIC | weather, rain, snow, sunny, food, lunch, dinner, breakfast, hungry, eat, drink, beer, coffee, sports, football, soccer, baseball, basketball, hockey, golf, movie, movies, film, tv, music, song, songs, band, book, books, politics, election, president, vote, religion, god, love, girlfriend, boyfriend, wife, husband, family, kids, dog, cat, pet, car, vacation, holiday, travel, joke, jokes, funny, meaning, life, age, birthday, christmas, weekend, hobby, hobbies, school, homework, sleep, tired |
 
 "me" was dropped from MY_TRADES while building: "tell me what you own" is a
 HOLDINGS question, not one about the player's trades.
+
+The OFF_TOPIC words were chosen on 2026-11-29 (D262) to stay clear of the
+companies: none is a word of a company's name or a ticker, because a keyword
+never names a company, so "pizza" would stop naming Chicen Pizza. Words that are
+often about the game too ("game", "work", "hot", "show", "job") were left out,
+since OFF_TOPIC is tried before SIGN_OFF and GREETING.
 
 **How a message is read** (`NpcChatResponder.understand`):
 
@@ -470,17 +374,15 @@ MESSAGES tab.
 
 Recorded in [decisions.md](decisions.md) D240.
 
-1. **Which option**: A (recommended), B, C, or A with C's yearly line?
-   *2026-11-28: the owner asked for A to be planned (§8).*
-2. **May a trader say what it holds?** Every machine already has the desk's
-   positions, and the screens already show part of them: the Company tab lists
-   each trader that picked the company last year with what it holds now
-   (`MarketReadouts.desk_activity`), and the company list counts the traders
-   holding each company. HOLDINGS and COMPANY `likes` would show a trader's
-   whole book, which no screen does today. (Holdings becoming public is a
-   direction the owner has mentioned before.)
-3. **Ask Steam Partner support before release?** §2.5 point 5.
-4. **The topics.** Are twelve right? Too many to write, or one missing?
+1. **Which option**: A, B, C, or A with C's yearly line?
+   *Answered 2026-11-28: A. On 2026-11-29 the owner ruled out C's yearly
+   line: a trader speaks only when the player writes first.*
+2. **May a trader say what it holds?** HOLDINGS and COMPANY `likes` show a
+   trader's whole book, which no screen lists in full.
+   *Answered 2026-11-29: yes.*
+3. **The topics.** Are twelve right? Too many to write, or one missing? They
+   are listed in §5.2, and in code as `NpcChatLine.Topic`
+   (`src/data/npc_chat_line.gd`). **Open.**
 
 ---
 
@@ -605,10 +507,8 @@ tab about 100 lines; C5 is writing. One session's work.
 
 ### 8.5 Not in this build
 
-- **Option C's yearly line in a trader's chat.** Better decided after C4 has
-  been played: 24 chats each gaining a line a year may be noise. **[OPEN]**
-- **A delay before a reply**, so it feels typed. A presentation detail for C4,
-  cheap to add if the instant reply feels wrong in play.
-- **OFF_TOPIC keywords.** The list ships empty (§5.4); until the owner adds
-  words, off-topic messages get NOT_UNDERSTOOD, which the validator allows.
+- **Option C's yearly line in a trader's chat.** Ruled out by the owner on
+  2026-11-29: a trader speaks only when the player writes first.
+- **A delay before a reply** was added on 2026-11-29 (decisions.md D262).
+- **OFF_TOPIC keywords** were added on 2026-11-29 (§5.4, D262).
 - **Buttons for the common questions (option B)**, unless typing proves poor.

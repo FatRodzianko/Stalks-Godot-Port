@@ -41,6 +41,8 @@ func _ready() -> void:
 	var main: Main = _stage.game()
 	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
 	main._mount_session(LocalSession.create(settings, library, ["You", "Ann", "Bob"]))
+	main.session().trader_reply_delay_sec = 0.0
+	main.session().trader_typing_sec_per_character = 0.0
 	main._show_gameplay()
 
 

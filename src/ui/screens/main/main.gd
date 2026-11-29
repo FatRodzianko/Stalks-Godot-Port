@@ -23,6 +23,13 @@ const SplashScene: PackedScene = preload("res://src/ui/screens/splash/splash_scr
 ## underneath a screen. Godot sorts canvas layers by this number.
 const DEV_OVERLAY_LAYER: int = 128
 
+## How long a desk trader "types" its answer to a message, in seconds (D262):
+## a pause, then a little more for each character of the reply, up to a cap.
+## About 1.6 seconds for a 25-character reply.
+const TRADER_REPLY_DELAY_SEC: float = 0.6
+const TRADER_TYPING_SEC_PER_CHARACTER: float = 0.04
+const TRADER_TYPING_MAX_SEC: float = 4.0
+
 var _screen: Control
 
 ## The live session, whichever kind it is. Typed as the interface, not
@@ -1482,6 +1489,9 @@ func _mount_session(session: GameSession) -> void:
 	_session = session
 	add_child(_session)
 	_session.use_money_format(Palette.format_money)
+	_session.trader_reply_delay_sec = TRADER_REPLY_DELAY_SEC
+	_session.trader_typing_sec_per_character = TRADER_TYPING_SEC_PER_CHARACTER
+	_session.trader_typing_max_sec = TRADER_TYPING_MAX_SEC
 	# Connected here rather than on the result screen, because the screen this
 	# answer changes is not the one that asked: a client taking a seat in a
 	# rematch lobby leaves the result screen behind. The rejoin's `joined`

@@ -587,7 +587,10 @@ D261). On the tab, the traders are listed under the players beneath a DESK
 heading; a trader's chat has no BLOCK? and its header names the trader's role. The session
 keeps the library as `_library`, set by each kind of session when it is made;
 a joining client's is topped up in place, so the chat is read from it when a
-trader is first messaged.
+trader is first messaged. A reply is held back for a typing pause the screen
+host sets (`Main.TRADER_*`, D262): the book marks the trader as typing
+(`MessageBook.is_typing`), the chat panel draws its name with moving dots, and
+a `SceneTreeTimer` puts the reply in the book.
 
 **The book lives on the session**, because the session is what receives. The
 screen listens to `messages().changed` and redraws the tab and its dot. A session
@@ -1052,7 +1055,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | data | `news_content.gd` | **S8.** Every news line, one sorted list per category, the traders' own chatter turned into `NpcChatter` lines. `ContentLibrary.news`, `EarningsMarket.news` |
 | data | `npc_chat_line.gd`, `npc_chat_keywords.gd`, `npc_chat_book.gd` + `chat/*.tres` | **Trader chat (D240, D256).** One reply a desk trader can give, by topic, strategy and case; the words that make a message one topic; a file holding either. Every `.tres` in `src/data/chat/` is loaded; all replies are placeholders |
 | data | `npc_chat_content.gd` | **C1-C2 (D256, D259).** Every chat reply and keyword list, and the check that they are fit to use. Loaded by `ContentLibrary.load_fundamentals` into `ContentLibrary.chat`, checked by its `validate()`. **Not** in `EarningsMarket` or its content key: the chat moves nothing |
-| sim | `npc_chat_responder.gd` | **C1 (D256).** Works out a trader's reply to a typed message: the topic from keywords or a company's name, the case from the match, a line from a bag on its own generator. Reads the match, never changes it. Nothing on screen calls it yet (C3, C4) |
+| sim | `npc_chat_responder.gd` | **C1 (D256).** Works out a trader's reply to a typed message: the topic from keywords or a company's name, the case from the match, a line from a bag on its own generator. Reads the match, never changes it. Called by the session (C3, D260) |
 | sim | `news_selector.gd` | **S8.** Chooses a year's news from the history (bands, the bag), and each round of whispers: the shared round (`shared_whispers_for`), each player's personal round (`personal_whispers_for`, its own generator seeded with the player's id), and what one player hears (`whispers_for(state, year, player_id)`, D245, D246). Its own seeded generators, never the match's (D200, D205). Since D244 a line whose `requires_same_year` were all drawn this year comes first for its slot |
 | sim | `same_year_rules.gd` | **D244.** `SameYearRules`: which kind of news line may require which in the same year (market news, then headlines, then company news, then chatter), and the subject an "(any)" follower is drawn for. Shared by the selector, the validator and the News Flow tab |
 | sim | `year_news.gd` | **S8.** One year's chosen lines with their tokens filled in, kept on `EarningsYearResult.news` |

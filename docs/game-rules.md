@@ -454,8 +454,9 @@ year."
 ### 5.2 Messaging the desk traders — **not in the original**
 
 In StalkleHeads a player can message any of the 24 desk traders on the MESSAGES
-tab, under the heading DESK, and the trader answers at once (decisions.md D240,
-D256-D261; the full design is npc-chat-feasibility.md). **It is not a rule of the
+tab, under the heading DESK, and the trader answers after a short pause, its name and moving dots
+("A. Value...") showing under the chat meanwhile (decisions.md D240,
+D256-D262; the full design is npc-chat-feasibility.md). **It is not a rule of the
 game**: like messages between players (D192), it changes nothing in the match.
 A reply uses only what every machine already has, never what the host knows
 early. Asking what a trader owns does name its largest position, which no

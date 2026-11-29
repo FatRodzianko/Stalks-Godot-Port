@@ -88,6 +88,16 @@ var _own_trade_id: StringName = &""
 var _own_trade_shares: int = 0
 var _own_trade_year: int = -1
 
+## How long a desk trader "types" before its reply shows, in seconds (D262):
+## `trader_reply_delay_sec`, plus `trader_typing_sec_per_character` for each
+## character of the reply, never more than `trader_typing_max_sec`. All zero
+## answers at once, which is what tests rely on; the screen host sets the real
+## pause (`Main`). The reply is worked out when the message is sent and only
+## shown later, with the book saying the trader is typing until then.
+var trader_reply_delay_sec: float = 0.0
+var trader_typing_sec_per_character: float = 0.0
+var trader_typing_max_sec: float = 0.0
+
 
 ## The live match state. Read-only as far as the UI is concerned: look at it to
 ## render, never write to it.
@@ -162,6 +172,8 @@ func messages() -> MessageBook:
 ## screen reads `messages()`, because a screen holds on to the book it was given.
 func adopt_messages(book: MessageBook) -> void:
 	_messages = book
+	# The old session's pauses died with it, so their replies never come.
+	_messages.clear_typing()
 
 
 ## Sends `raw` from this machine's player to `recipient_id`, or writes it as a
@@ -234,9 +246,38 @@ func _message_trader(writer_id: StringName, trader_id: StringName, text: String)
 		return "Too many messages. Wait a few seconds."
 	_messages.record_sent(writer_id, trader_id, text)
 	var answer: String = _trader_reply(writer_id, trader_id, text)
-	if not answer.is_empty():
+	if answer.is_empty():
+		return ""
+	var seconds: float = typing_seconds(
+		answer.length(), trader_reply_delay_sec,
+		trader_typing_sec_per_character, trader_typing_max_sec,
+	)
+	if seconds <= 0.0 or not is_inside_tree():
 		_messages.record_received(trader_id, answer)
+		return ""
+	_messages.set_typing(trader_id, true)
+	# A freed session's timer finds nothing connected: Godot drops an object's
+	# connections when it is freed, so a reply never lands in a later match.
+	var pause: SceneTreeTimer = get_tree().create_timer(seconds)
+	pause.timeout.connect(_deliver_trader_reply.bind(_messages, trader_id, answer))
 	return ""
+
+
+## How long a reply of `characters` characters takes to "type": `base`, plus
+## `per_character` for each one, capped at `most` when `most` is above zero.
+static func typing_seconds(characters: int, base: float, per_character: float, most: float) -> float:
+	var seconds: float = base + per_character * characters
+	if most > 0.0:
+		seconds = minf(seconds, most)
+	return seconds
+
+
+## Puts a trader's reply in the book it was asked in, after its pause. The
+## book is bound when the pause starts, so a reply belongs to that book even
+## if another is adopted meanwhile.
+func _deliver_trader_reply(book: MessageBook, trader_id: StringName, answer: String) -> void:
+	book.set_typing(trader_id, false)
+	book.record_received(trader_id, answer)
 
 
 func _trader_reply(writer_id: StringName, trader_id: StringName, text: String) -> String:
