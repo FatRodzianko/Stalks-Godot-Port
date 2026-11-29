@@ -2172,6 +2172,192 @@ client could compute next year anyway.
 - **Industries:** yes. A whisper may be about an industry - a rumor of new
   regulation affects every company in it - as well as a company.
 
+### 8.5 Shared and personal whispers — **proposed 2026-11-28, awaiting the owner**
+
+The owner asked (§14, 2026-11-27) that in every match each player hears **one
+whisper the same for everyone** and **one whisper only they hear**, with the squeeze
+and crash whispers exactly as they are. The owner also raised **named sources**,
+players **tracking how reliable** each one is, and, as a stretch, a source's
+**reputation** changing with its record. This section is the design for all of it,
+with a recommendation on each idea and the questions still open. Nothing here is
+built yet.
+
+#### What a player hears in a round
+
+| Whisper | Who hears it | As now? |
+|---|---|---|
+| A squeeze or crash whisper, when there is one | everyone | **Unchanged** (D214, D218, D220): same subject, same chance, same Questionable source, on top of the rest |
+| **The shared whisper** | everyone | Today's first ordinary slot, drawn exactly as now |
+| **The personal whisper** | that player alone | New |
+
+So every player still hears **two** ordinary whispers a round, as today
+(`WHISPERS_PER_YEAR` = 2); only the second is now theirs alone. A player alone in
+a match hears both. The amount each player learns a round is unchanged, which is
+why the WHISPER strategy's 35.5% (D238) should move little; the balance tool will
+say (below).
+
+#### How each is chosen, deterministically
+
+Both are worked out on every peer from what it already holds, as D200 and D205
+require. **Nothing new travels.**
+
+- **The shared whisper** is today's round with one ordinary slot instead of two:
+  the same generator (`NewsSelector.whisper_rng`, seeded from the draws it is
+  about), the squeeze or crash whisper first, then one subject, source and line.
+  Its slot draws the same numbers as today's first slot, so a seed's shared whisper
+  is today's first whisper.
+- **The personal whisper** has a generator of its own per player: seeded like
+  `whisper_rng` but with the player's id (`PlayerState.id`, `p0` to `p9`) in the
+  seed. Its subject is picked evenly from every industry and company still trading
+  **except** the shared whisper's and the squeeze whisper's subjects, so it always
+  tells a player something new. Then a source and a line, exactly as an ordinary
+  whisper does now.
+- **Each player's choice depends only on the year, the draws and that player's
+  id**, never on who else is in the match. So a player who leaves changes nobody
+  else's whispers, a rejoiner (same id, D111) hears exactly what they heard before,
+  and a promoted host hears its own as before.
+- **Two players may hear about the same subject**, from different sources, perhaps
+  saying different things. That is allowed, and is how a rumor mill behaves.
+  Forcing every personal subject to differ would tie each player's whisper to the
+  whole roster, which breaks the rule above.
+- **The line bag** (D200): the shared whisper counts the shared rounds before it,
+  as now; a personal whisper counts the shared rounds and that player's own personal
+  rounds. Another player's lines are never counted, for the same reason.
+- **Cached, never sent:** shared rounds on `EarningsMarket.whisper_rounds` as now;
+  personal ones beside them by player id, worked out only when a screen (or the
+  balance tool) asks for that player.
+
+#### Private on screen, not on the wire — recommended
+
+A personal whisper is computable by any peer, as next year's kept draws already are
+(D205). Making it truly secret is not possible while host migration works:
+
+- If each player's whisper depended on a secret the host held, a promoted host
+  would need everyone's secret to carry on, so every snapshot would carry them all
+  (D105 sends every client the whole match for exactly this reason), and the secret
+  would be public again.
+- Sending each player only their own lines would need the host to keep and resend
+  every player's history on a rejoin, and a promoted host to rebuild them - from
+  the same public inputs.
+
+So the recommendation: **private on screen only.** The game never works out another
+player's personal whisper on a client and never shows one, and a test checks that
+the screens show only the local player's. Reading a rival's from memory would take
+a modified client, which could already work out next year's earnings (D205).
+
+#### On screen
+
+- **Market tab, WHISPERS:** the squeeze or crash whisper, the shared whisper, then
+  the personal one, marked as heard by this player only. Until the owner words the
+  mark, a plain faint label `PERSONAL` beside it: an explanation of what the row is,
+  not a voice.
+- **VIEW HISTORY:** each round shows the shared whispers and **this player's own**
+  personal whisper, marked the same way, with outcomes as now. Never anyone else's.
+- **Company tab, NEWS:** the current whispers about the company or its industry,
+  shared and this player's personal.
+- **D239's tooltip** is unchanged.
+- **Who "this player" is:** the tab's `TradeContext.player`, which every tab
+  already has.
+
+#### The owner's ideas, with recommendations
+
+**1. Named sources — recommended, alongside the five ratings, with the rating
+hidden.**
+
+- At match start, deal **five sources, one of each rating**, each given a name from
+  a pool the owner writes. Until then the names are clearly marked placeholders
+  (`SOURCE NAME 1`, `SOURCE NAME 2`, ...), never invented names. Dealt from a
+  generator seeded from year 1's kept draws, which every peer holds, so nothing new
+  travels.
+- A whisper's source is still picked by rating, by D238's weights, and shown by its
+  **name only**. Each name keeps one rating for the whole match.
+- **Why one of each rating.** It keeps every number D238 measured: the same odds,
+  heard as often. And no match can deal a table of only bad sources, which answers
+  "players should not feel stuck with bad sources" without a mechanism.
+- **Why hide the rating.** Shown beside the name, the name is decoration and there
+  is nothing to track. Hidden, working out whom to trust is the skill, and it lowers
+  what reading whispers is worth early in a match, which is the direction D234-D238
+  were already pushing.
+- **The squeeze and crash whispers keep showing "Questionable"**, not a name.
+  Requirement 3 says they behave exactly as now, and giving them the Questionable
+  person's name would tell every player which name that is.
+
+**2. Tracking reliability — recommended, as a SOURCES list in VIEW HISTORY.**
+
+- Each named source; how many of its whispers this player has heard and seen
+  settled; how they came out: true, one band off, two or more off. Counted from this
+  player's own history (shared and own personal), so it reveals nothing they did
+  not hear.
+- It is arithmetic a player could do from the history panel by hand; doing it for
+  them keeps tier 3 of §6.1 readable without a notebook.
+- **How much there is to learn**, honestly: in a ten-year match a player hears
+  about twenty ordinary whispers, so a source heard 15% of the time is heard about
+  three times. Thin, but the outcomes are graded: one "two or more off" rules out
+  Rock Solid at once. And players may compare notes in MESSAGES, which makes a
+  personal whisper something to trade.
+
+**3. Pool size — recommended five, whatever the number of players.**
+
+- Each player hears two whispers a round however many players there are, so a
+  larger match does not make anyone learn faster or slower. More sources would make
+  each one rarer and harder to learn.
+- Fewer than five (the owner's three to five) means dropping ratings. Three named
+  sources would each be heard more often and learned faster, but the odds would
+  change and must be measured. A choice for the owner, below.
+
+**4. Reputation that changes — recommended, as a later phase, after play.**
+
+- The owner's idea: a source's record changes its reputation, and its reputation
+  changes how often it is right. The risk is a loop: a lucky source becomes more
+  reliable and so luckier, and over a long match every source drifts to always
+  right or always wrong. It can be bounded (at most one step a year, a chance not a
+  certainty, never past Rock Solid or Gossip), and long matches rewarding the best
+  reader more is D235's design anyway.
+- It also breaks "one of each rating", so the table a player has worked out stops
+  being true. That may be the point - a source "goes stale" - but it should wait
+  until named sources have been played and it is known whether learning a fixed
+  table is already enough.
+- When built, it is computed on every peer from the settled history, like
+  everything above, and measured with the balance tool first.
+
+#### Balance
+
+Measured with the balance tool before the owner tests:
+
+- **WHISPER with shared and personal whispers**, against D238's 35.5%, 4,000
+  ten-year seeds. Expected close: the same two whispers a round.
+- **What the personal whisper is worth on its own:** WHISPER hearing only the
+  shared whisper against WHISPER hearing both (a tool lever through a trailing
+  default argument, no mutable static: D150).
+- **Two WHISPER players in one match**, who now hear different personal whispers.
+- **With named sources:** WHISPER can no longer read the rating, so it learns: it
+  scores each source by its settled record so far, starting every source at the
+  average odds. A second strategy told the ratings marks the ceiling; the gap
+  between them is what hiding the rating costs a perfect reader.
+
+#### Phase plan
+
+| Phase | What | Changes |
+|---|---|---|
+| **W1** | Shared and personal whispers, the five ratings shown as now. `NewsSelector` (one shared slot, a personal round per player id), the three views, tests (determinism per player; a rejoiner and a promoted host hear the same; no screen shows another player's; a lone player hears two), the balance-tool lever and runs, decisions, docs, a manual test section | StalkleHeads whispers only. No price moves; golden hash unchanged |
+| **W2** | Named sources: the dealt table, placeholder names, the rating hidden, the SOURCES list, the learning WHISPER, measurement, decisions, docs, a manual test section | Whispers' display only |
+| **W3** | Reputation, if play of W2 asks for it | Whispers only; designed and measured first |
+
+The squeeze and crash whispers are untouched in every phase. The base game has no
+whispers and is untouched.
+
+#### Open questions for the owner
+
+1. **Privacy:** private on screen only, as recommended, since true secrecy cannot
+   survive host migration?
+2. **A lone player:** hears both whispers (recommended), or only one?
+3. **The personal mark:** a plain `PERSONAL` label until the owner words it?
+4. **Named sources:** a hidden rating with one of each dealt per match
+   (recommended), the rating shown beside the name, or no named sources?
+5. **Pool size:** five, one per rating (recommended), or three?
+6. **The SOURCES list** in VIEW HISTORY: build it (recommended)?
+7. **Scope of this task:** W1 and W2 now, W3 after play (recommended)?
+
 ---
 
 ## 9. Reaching the client
@@ -2820,7 +3006,8 @@ name ([D187](decisions.md)). Questions when it is taken up:
 Until it is designed, nothing in S8 or S9 should assume a company has no officers;
 the Company tab has room below NPC ACTIVITY.
 
-**Shared and personal whispers: asked for on 2026-11-27, not scheduled.** In a
+**Shared and personal whispers: asked for on 2026-11-27; designed in §8.5 on
+2026-11-28, awaiting the owner's answers there.** In a
 multiplayer match each player should hear two whispers a round: **one shared**, the
 same for every player, and **one personal**, unique to that player. Today every
 player hears the same round (§8.4, D205), worked out on every peer from the history,
