@@ -2,7 +2,6 @@
 
 [ext_resource type="FontFile" uid="uid://ccfps8600otkd" path="res://assets/fonts/Terminus.ttf" id="1_pr7vg"]
 [ext_resource type="FontFile" uid="uid://blbk8q2rlet0o" path="res://assets/fonts/Terminus-Bold.ttf" id="2_8rq4n"]
-[ext_resource type="FontFile" uid="uid://cel5keookrhyi" path="res://assets/fonts/Terminus-Outline.ttf" id="3_outline"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a5imo"]
 content_margin_left = 2.0
@@ -375,10 +374,6 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
 
-[sub_resource type="FontVariation" id="FontVariation_italic"]
-base_font = ExtResource("3_outline")
-variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sugitem"]
 content_margin_left = 4.0
 content_margin_top = 1.0
@@ -576,13 +571,13 @@ VScrollBar/styles/scroll = SubResource("StyleBoxFlat_slo7k")
 SuggestionBox/base_type = &"PanelContainer"
 SuggestionBox/styles/panel = SubResource("StyleBoxFlat_8hiay")
 SuggestionItem/base_type = &"Button"
-SuggestionItem/colors/font_color = Color(0.43137255, 0.90588236, 0.627451, 1)
-SuggestionItem/colors/font_focus_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+SuggestionItem/colors/font_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
+SuggestionItem/colors/font_focus_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
 SuggestionItem/colors/font_hover_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
 SuggestionItem/colors/font_hover_pressed_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
 SuggestionItem/colors/font_pressed_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
 SuggestionItem/font_sizes/font_size = 12
-SuggestionItem/fonts/font = SubResource("FontVariation_italic")
+SuggestionItem/fonts/font = ExtResource("1_pr7vg")
 SuggestionItem/styles/focus = SubResource("StyleBoxEmpty_sugitem")
 SuggestionItem/styles/hover = SubResource("StyleBoxFlat_suglit")
 SuggestionItem/styles/hover_pressed = SubResource("StyleBoxFlat_suglit")
