@@ -3861,7 +3861,7 @@ the same person.
 
 **Report:** any step that did not match.
 
-### AN - StalkleHeads dividers and the Industries news scroll (decisions.md D254) — **open**
+### AN - StalkleHeads dividers and the Industries news scroll (decisions.md D254) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D254. To check a
 checkout before exporting: the file `src/ui/dividers.gd` exists.

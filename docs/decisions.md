@@ -9504,6 +9504,7 @@ break them up, both from the shared theme, and on INDUSTRIES only the news scrol
 - **Fit.** The tab's whole height is now on screen at once, so it must fit:
   `test_every_tab_fits_the_picture` still passes at 640 x 360. The rules add height
   in whole pixels; the tabs that grow (DESK, COMPANY) were already scrolling.
+- **Checked by hand** as section AN of manual-testing.md: passed 2026-11-29.
 - **Base game unchanged.** No base screen uses either variation; the golden hash
   does not move.
 
