@@ -1116,7 +1116,8 @@ the screen attaches to a session, and sent with each BUY as `allow_borrow`. A BU
 that would borrow asks first through a second `ConfirmPanel` with a Don't show again
 box (`UserSettings.confirm_margin_buys`; Settings turns it back on). READY in a call
 asks through the first one. `SidePanel` shows MARGIN OWED, BUYING POWER and EQUITY %
-(MARGIN CALL in a call); the bottom bar shows **MARGIN**, the year's interest and the
+(MARGIN CALL in a call), and under them a REPAY line that emits `repay_requested`,
+relayed by `MarketTabs` to the screen's repay errand; the bottom bar shows **MARGIN**, the year's interest and the
 call; `YearDigestPanel.show_digest` takes the viewer's id and adds YOUR MARGIN ACCOUNT
 for that player only. Every figure on screen is a `MarginRules` readout:
 `holdings_at_call`, `interest_due` and `forced_sale_value` were added for these lines.

@@ -340,7 +340,7 @@ func _refresh_margin(player: PlayerState) -> void:
 	_pay_field.placeholder_text = "any amount"
 	# "Repay All" only when cash covers everything owed; otherwise it fills in
 	# what cash allows, and says Max, so nobody thinks the debt is cleared.
-	var most: int = mini(player.cash, player.margin_owed)
+	var most: int = MarginRules.most_repayable(player)
 	_repay_max_button.text = "Repay All"
 	if player.cash < player.margin_owed:
 		_repay_max_button.text = "Repay Max"

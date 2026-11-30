@@ -693,6 +693,54 @@ func test_a_call_line_above_todays_value_is_named_as_a_rise() -> void:
 		))
 
 
+# ------------------------------------------------- REPAY on HOLDINGS
+
+## Asked for in the manual run of AU: repay without opening MARGIN.
+func test_holdings_repay_shows_only_while_owing() -> void:
+	_start()
+	var side: SidePanel = _screen.market_tabs().side_panel()
+	assert_false(side.repay_row().visible, "nothing owed")
+	_session.request_margin_borrow(&"p0", 1000)
+	_screen.refresh()
+	assert_true(side.repay_row().visible)
+	assert_eq(side.repay_field().placeholder_text, str(MarginRules.most_repayable(_player())))
+	assert_true(side.repay_button().disabled, "nothing typed")
+
+
+func test_holdings_repay_pays_and_empties_the_box() -> void:
+	_start()
+	_session.request_margin_borrow(&"p0", 1000)
+	_screen.refresh()
+	var side: SidePanel = _screen.market_tabs().side_panel()
+	side.repay_field().text = "400"
+	side.repay_field().text_changed.emit("400")
+	assert_false(side.repay_button().disabled)
+
+	side.repay_button().pressed.emit()
+
+	assert_eq(_player().margin_owed, 600)
+	assert_eq(side.repay_field().text, "", "emptied")
+	assert_eq(_screen.current_message(), "Repaid. $600 still owed on margin.")
+
+	side.repay_field().text = "600"
+	side.repay_field().text_submitted.emit("600")
+	assert_eq(_player().margin_owed, 0, "Enter pays too")
+	assert_false(side.repay_row().visible, "nothing left to repay")
+
+
+func test_holdings_repay_refuses_more_than_cash() -> void:
+	_start()
+	_session.request_margin_borrow(&"p0", 1000)
+	_screen.refresh()
+	var side: SidePanel = _screen.market_tabs().side_panel()
+	var too_much: String = str(_player().cash + 1)
+	side.repay_field().text = too_much
+	side.repay_field().text_changed.emit(too_much)
+	assert_true(side.repay_button().disabled)
+	assert_eq(side.repay_field().theme_type_variation, &"InvalidLineEdit")
+	assert_string_starts_with(side.repay_button().tooltip_text, "A repayment of %s is more" % too_much)
+
+
 ## Every other question shows plain, with nothing in red.
 func test_other_questions_are_not_emphasized() -> void:
 	_start()

@@ -44,6 +44,34 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="RepayRow" type="HBoxContainer" parent="Pages/HoldingsPage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"TightHBox"
+
+[node name="RepayCaption" type="Label" parent="Pages/HoldingsPage/RepayRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "REPAY"
+
+[node name="RepayAmount" type="LineEdit" parent="Pages/HoldingsPage/RepayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+alignment = 2
+
+[node name="RepayButton" type="Button" parent="Pages/HoldingsPage/RepayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+size_flags_vertical = 4
+disabled = true
+text = "PAY"
+
 [node name="HoldingsTitle" type="Label" parent="Pages/HoldingsPage"]
 layout_mode = 2
 theme_type_variation = &"SubHeading"

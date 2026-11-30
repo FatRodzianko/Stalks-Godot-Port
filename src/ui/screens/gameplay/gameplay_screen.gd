@@ -466,6 +466,8 @@ func _ensure_market_tabs() -> void:
 	_market_tabs.set_trade_checks(_why_not_buy_mine, _why_not_sell_mine)
 	_market_tabs.buy_requested.connect(_on_buy_requested)
 	_market_tabs.sell_requested.connect(_on_sell_requested)
+	# HOLDINGS' REPAY line repays as the MARGIN dialog's Repay does (D274).
+	_market_tabs.repay_requested.connect(_on_payment_requested)
 	# Private messages (decisions.md D192): the tab shows the session's book
 	# and hands back what the player typed.
 	_market_tabs.set_message_book(_session.messages())

@@ -49,6 +49,8 @@ extends VBoxContainer
 
 signal buy_requested(stalk_id: StringName, shares: int)
 signal sell_requested(stalk_id: StringName, shares: int)
+## PAY on HOLDINGS' REPAY line (D274).
+signal repay_requested(amount: int)
 ## The player typed a message on the Messages tab.
 signal message_submitted(recipient_id: StringName, text: String)
 
@@ -134,6 +136,7 @@ func _ready() -> void:
 	_company.buy_requested.connect(_on_page_buy_requested)
 	_company.sell_requested.connect(_on_page_sell_requested)
 	_side.sell_requested.connect(_on_page_sell_requested)
+	_side.repay_requested.connect(_on_side_repay_requested)
 	_exchange.company_requested.connect(show_company)
 	_industries.company_requested.connect(show_company)
 	_side.company_requested.connect(show_company)
@@ -339,6 +342,10 @@ func _on_page_buy_requested(stalk_id: StringName, shares: int) -> void:
 
 func _on_page_sell_requested(stalk_id: StringName, shares: int) -> void:
 	sell_requested.emit(stalk_id, shares)
+
+
+func _on_side_repay_requested(amount: int) -> void:
+	repay_requested.emit(amount)
 
 
 func _on_messages_message_submitted(recipient_id: StringName, text: String) -> void:

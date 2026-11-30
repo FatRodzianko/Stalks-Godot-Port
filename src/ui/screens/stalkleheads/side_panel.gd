@@ -22,6 +22,9 @@ signal sell_requested(stalk_id: StringName, shares: int)
 ## A holding was clicked: open that company on the Company tab.
 signal company_requested(stalk_id: StringName)
 
+## PAY on the REPAY line: repay this much on margin (D274).
+signal repay_requested(amount: int)
+
 
 enum Page { HOLDINGS, RANKINGS, DESK }
 
@@ -66,6 +69,9 @@ var _context: TradeContext
 @onready var _loan_row: CellRow = %LoanRow
 @onready var _power_row: CellRow = %BuyingPowerRow
 @onready var _equity_row: CellRow = %EquityRow
+@onready var _repay_row: HBoxContainer = %RepayRow
+@onready var _repay_field: LineEdit = %RepayAmount
+@onready var _repay_button: Button = %RepayButton
 @onready var _holdings_header: HoldingRow = %HoldingsHeader
 @onready var _holdings_list: VBoxContainer = %HoldingsList
 @onready var _holdings_none: Label = %HoldingsNone
@@ -101,6 +107,9 @@ func _ready() -> void:
 	_equity_row.visible = false
 	_holdings_header.set_compact()
 	_holdings_header.configure_as_header()
+	_repay_field.text_changed.connect(_on_repay_amount_changed)
+	_repay_field.text_submitted.connect(_on_repay_amount_submitted)
+	_repay_button.pressed.connect(_on_repay_button_pressed)
 	_desk_title.tooltip_text = TermTips.fit(TermTips.DESK)
 	_short_title.tooltip_text = TermTips.fit(TermTips.short_interest())
 	_chatter_title.tooltip_text = TermTips.fit(TermTips.NPC_CHATTER)
@@ -150,6 +159,8 @@ func _refresh_margin(state: GameState, player: PlayerState) -> void:
 	var margin_on: bool = state.settings != null and state.settings.margin_enabled
 	_power_row.visible = margin_on
 	_equity_row.visible = margin_on and player.margin_owed > 0
+	_repay_row.visible = _equity_row.visible
+	_refresh_repay(player)
 	if not margin_on:
 		_loan_row.set_cell(0, "LOAN")
 		_loan_row.set_cell_tooltip(0, "")
@@ -168,6 +179,48 @@ func _refresh_margin(state: GameState, player: PlayerState) -> void:
 		_equity_row.set_cell_variation(0, &"Faint")
 		_equity_row.set_cell_variation(1, &"")
 		_equity_row.set_cell_tooltip(0, TermTips.EQUITY_PERCENT)
+
+
+## The REPAY line under EQUITY % (owner, manual run of AU): repaying without
+## opening the MARGIN dialog. The box offers, greyed, the most that can be
+## repaid now; PAY stays greyed until something repayable is typed.
+func _refresh_repay(player: PlayerState) -> void:
+	if not _repay_row.visible:
+		_repay_field.text = ""
+		return
+	_repay_field.placeholder_text = str(MarginRules.most_repayable(player))
+	_validate_repay()
+
+
+func _validate_repay() -> void:
+	var player: PlayerState = null
+	if _context != null:
+		player = _context.player
+	var amount: int = _repay_field.text.strip_edges().to_int()
+	if player == null or amount <= 0:
+		_repay_button.disabled = true
+		_repay_button.tooltip_text = ""
+		_repay_field.theme_type_variation = &""
+		return
+	var reason: String = MarginRules.validate_repay(player, amount)
+	_repay_button.disabled = not reason.is_empty()
+	_repay_button.tooltip_text = TermTips.fit(reason)
+	_repay_field.theme_type_variation = &""
+	if not reason.is_empty():
+		_repay_field.theme_type_variation = &"InvalidLineEdit"
+
+
+## The REPAY line, for tests.
+func repay_row() -> HBoxContainer:
+	return _repay_row
+
+
+func repay_field() -> LineEdit:
+	return _repay_field
+
+
+func repay_button() -> Button:
+	return _repay_button
 
 
 ## The HOLDINGS page's money lines as text, for tests: cash, net, and whichever
@@ -409,6 +462,26 @@ func _on_row_amount_changed(stalk_id: StringName, _shares: int) -> void:
 
 func _on_row_info_requested(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
+
+
+func _on_repay_amount_changed(_text: String) -> void:
+	_validate_repay()
+
+
+## Enter in the box does what PAY does, when PAY would.
+func _on_repay_amount_submitted(_text: String) -> void:
+	_validate_repay()
+	if not _repay_button.disabled:
+		_on_repay_button_pressed()
+
+
+## Asks once and empties the box: the year's state comes back through refresh,
+## and a refusal is shown on the message line.
+func _on_repay_button_pressed() -> void:
+	var amount: int = _repay_field.text.strip_edges().to_int()
+	_repay_field.text = ""
+	_validate_repay()
+	repay_requested.emit(amount)
 
 
 func _on_short_row_pressed(stalk_id: StringName) -> void:

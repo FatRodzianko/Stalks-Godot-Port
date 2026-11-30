@@ -10400,3 +10400,14 @@ after a wipe-out, saying "the user is kind of blind to it still".
   centred at its own width, and a `MinorRule` line runs between rows, so the eye can
   follow a row across. The owner: "Everything is spread so far apart horizontally it
   can be hard to track what row you are looking at."
+
+**Added after the owner asked (2026-11-30): REPAY on HOLDINGS.** A line under EQUITY %,
+shown only while something is owed: REPAY, an amount box and PAY, from the owner's
+mockup. The empty box offers, greyed, the most that can be repaid now
+(`MarginRules.most_repayable`, now also used by the dialog's Repay Max). PAY, or Enter
+in the box, sends the same request as the dialog's Repay, so the host checks it the
+same way and the message line says "Repaid." The box turns red and PAY's tooltip says
+why when the amount is more than cash.
+- **Rules out:** a Max button (the greyed number already says the most, and the panel
+  is 26 characters wide) and borrowing from HOLDINGS (that stays in MARGIN, where the
+  terms are).

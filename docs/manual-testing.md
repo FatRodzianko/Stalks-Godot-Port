@@ -4197,35 +4197,45 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 61. Type `100` into the box under **REPAY**.
 62. Click **Repay**.
 63. Check the dialog closes and the message line reads **Repaid.** and how much is still owed on margin.
-64. Click **Ready for New Year**.
-65. Check the news shows a section **YOUR MARGIN ACCOUNT** with a **Margin owed** line and an **Equity at year end** line.
-66. Turn the mouse scroll wheel over the news.
-67. Check the news is still open and nothing behind it moved.
-68. Click **Close** on the news.
-69. Check the line beside the **MARGIN** button names **Margin interest** and an amount.
-70. Press **Esc**.
-71. Click **SETTINGS** on the pause menu.
-72. Check **Margin** shows **Ask before a buy borrows on margin**, not ticked.
-73. Tick it.
-74. Click **BACK**.
-75. Click **BACK TO THE GAME**.
-76. Click **MARGIN**.
-77. Check **Buy on margin** is still ticked.
-78. Click **Close**.
-79. Type the greyed red number shown in the highest-priced company's box into that box.
-80. Click **BUY**.
-81. Check the question appears again.
-82. Click **Go back**.
-83. Press **Esc**.
-84. Click **LEAVE TO TITLE SCREEN**, and confirm if asked.
-85. Click **SINGLE PLAYER**.
-86. Set **Game** to **StalkleHeads**.
-87. Click **START**.
-88. Click **Close** on the news, if it is open.
-89. Click **Ready for New Year**.
-90. Click **Close** on the news.
-91. Click **MARGIN**.
-92. Check **Buy on margin** is not ticked: it starts off in every game.
+64. Check **HOLDINGS** shows a **REPAY** line under **EQUITY %**, with a greyed number in its box and a greyed **PAY**.
+65. Check the greyed number is your **CASH**, or **MARGIN OWED** if that is less.
+66. Type your **CASH** plus one into the box beside **REPAY**.
+67. Check the box turns red and **PAY** stays greyed.
+68. Hover over **PAY**.
+69. Check its tooltip says the repayment is more than your cash.
+70. Clear the box beside **REPAY**.
+71. Type `50` into the box beside **REPAY**.
+72. Click **PAY**.
+73. Check the box empties, the message line reads **Repaid.** and how much is still owed, and **MARGIN OWED** went down by 50.
+74. Click **Ready for New Year**.
+75. Check the news shows a section **YOUR MARGIN ACCOUNT** with a **Margin owed** line and an **Equity at year end** line.
+76. Turn the mouse scroll wheel over the news.
+77. Check the news is still open and nothing behind it moved.
+78. Click **Close** on the news.
+79. Check the line beside the **MARGIN** button names **Margin interest** and an amount.
+80. Press **Esc**.
+81. Click **SETTINGS** on the pause menu.
+82. Check **Margin** shows **Ask before a buy borrows on margin**, not ticked.
+83. Tick it.
+84. Click **BACK**.
+85. Click **BACK TO THE GAME**.
+86. Click **MARGIN**.
+87. Check **Buy on margin** is still ticked.
+88. Click **Close**.
+89. Type the greyed red number shown in the highest-priced company's box into that box.
+90. Click **BUY**.
+91. Check the question appears again.
+92. Click **Go back**.
+93. Press **Esc**.
+94. Click **LEAVE TO TITLE SCREEN**, and confirm if asked.
+95. Click **SINGLE PLAYER**.
+96. Set **Game** to **StalkleHeads**.
+97. Click **START**.
+98. Click **Close** on the news, if it is open.
+99. Click **Ready for New Year**.
+100. Click **Close** on the news.
+101. Click **MARGIN**.
+102. Check **Buy on margin** is not ticked: it starts off in every game.
 
 **Report:** any step that did not match, and any line that is cut off or runs off its box.
 

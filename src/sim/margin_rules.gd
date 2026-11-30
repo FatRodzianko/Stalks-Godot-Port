@@ -273,6 +273,12 @@ static func validate_repay(player: PlayerState, amount: int) -> String:
 	return ""
 
 
+## The most that can be repaid right now: cash, or what is owed if that is
+## less. What the repay boxes offer when empty (D274).
+static func most_repayable(player: PlayerState) -> int:
+	return maxi(mini(player.cash, player.margin_owed), 0)
+
+
 ## Repays from cash. Caller must have validated. Repaying more than is owed is
 ## clamped, so nothing is ever owed below 0. Returns what was actually repaid.
 static func repay(player: PlayerState, amount: int) -> int:
