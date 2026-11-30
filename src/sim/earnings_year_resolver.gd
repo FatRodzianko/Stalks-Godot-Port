@@ -126,13 +126,16 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	result.squeeze_cover_roll = rng.randi_range(ShortInterestRules.COVER_MIN, ShortInterestRules.COVER_MAX)
 	result.short_interest_flagged = market.desk.flagged_companies(state)
 	var any_flagged: bool = not result.short_interest_flagged.is_empty()
-	if _short_squeeze != null and result.squeeze_roll <= squeeze_chance_percent(any_flagged):
-		result.squeezed = true
-		var squeezed_id: StringName = result.short_interest_flagged[0]
-		var squeezed: CompanyState = market.company_by_id(squeezed_id)
-		var percent: float = ShortInterestRules.percent_of(
-			market.desk.short_interest(squeezed_id), squeezed.shares_outstanding
+	# The most shorted flagged company is the one a squeeze would hit.
+	var squeezed: CompanyState = null
+	var percent: float = 0.0
+	if any_flagged:
+		squeezed = market.company_by_id(result.short_interest_flagged[0])
+		percent = ShortInterestRules.percent_of(
+			market.desk.short_interest(squeezed.id), squeezed.shares_outstanding
 		)
+	if _short_squeeze != null and result.squeeze_roll <= squeeze_chance_percent(any_flagged, percent):
+		result.squeezed = true
 		result.squeeze_spike = squeeze_spike(squeezed.price, percent)
 	result.market_news = MarketNewsRules.draw(state, shown, rng)
 
@@ -376,10 +379,12 @@ func draw_company_earnings(
 	return Vector2i(int(next), rng.randi_range(band.x, band.y))
 
 
-## §5.3: the chance, in percent, of a squeeze this year. **A seam for the
-## balance tool only**, which overrides it to sweep the chance (decisions.md
-## D166); nothing in the game overrides it.
-func squeeze_chance_percent(any_flagged: bool) -> int:
+## §5.3: the chance, in percent, of a squeeze this year. `top_short_percent`
+## is the most shorted flagged company's short interest, in percent of its
+## shares; the game's chance does not depend on it. **A seam for the balance
+## tool only**, which overrides it to sweep the chance (decisions.md D166,
+## D271); nothing in the game overrides it.
+func squeeze_chance_percent(any_flagged: bool, _top_short_percent: float = 0.0) -> int:
 	return ShortInterestRules.squeeze_chance_percent(any_flagged)
 
 

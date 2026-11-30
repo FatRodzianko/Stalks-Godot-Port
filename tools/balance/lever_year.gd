@@ -64,9 +64,13 @@ func flow_limit_fraction(state: GameState) -> float:
 	return levers.flow_limit_for(state.settings.max_years)
 
 
-func squeeze_chance_percent(any_flagged: bool) -> int:
-	if levers.squeeze_chance < 0 or not any_flagged:
-		return super(any_flagged)
+func squeeze_chance_percent(any_flagged: bool, top_short_percent: float = 0.0) -> int:
+	if not any_flagged:
+		return super(any_flagged, top_short_percent)
+	if not levers.squeeze_chance_curve.is_empty():
+		return levers.squeeze_chance_for(top_short_percent)
+	if levers.squeeze_chance < 0:
+		return super(any_flagged, top_short_percent)
 	return levers.squeeze_chance
 
 

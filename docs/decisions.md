@@ -10049,3 +10049,26 @@ order flow (D171) and pushes the price down a little, within the 5% clamp.
 future wish), announcing calls is the natural next step and adds pressure, but not a
 cap on leverage. Recording forced sales as flow is what a real liquidation does and
 needs no new rule.
+
+### D271 - A balance-tool lever for a squeeze chance that rises with short interest
+**2026-11-29 · Accepted** (the owner asked for it) · **extends** D166, D213
+
+The owner asked whether a company 75% shorted is more likely to be squeezed than one
+10% shorted. It is not: the chance is a flat 25% in any year something is flagged
+(`ShortInterestRules.squeeze_chance_percent`). Only which company is hit, the most
+shorted, and how far it jumps depend on the short percent.
+
+**The seam.** `EarningsYearResolver.squeeze_chance_percent` gained a trailing
+`top_short_percent`, the most shorted flagged company's short interest, which the
+game ignores. The resolver now works that company and its percent out before the
+roll instead of after; the roll was already drawn, so the stream is unchanged and so
+is the golden hash. `--squeeze-chance-curve=P1:C1,P2:C2` sets a chance from C1 at P1
+to C2 at P2, flat beyond each end; with nothing flagged it is still 0.
+
+**Measured** (4,000 ten-year seeds on `d8bb548`, the default ten): flat 25%,
+`TREND` 29.6%; 25% rising to 50% at 75% shorted, 29.6% with more squeezes (1.04 a
+match from 0.88); the chance equal to the short percent, 28.0%. Table in
+stalkleheads-tuning.md, lever 0. Nothing changed in the game.
+
+**Rules out:** a mutable static for the chance (D150).
+

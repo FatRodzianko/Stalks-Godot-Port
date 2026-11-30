@@ -36,6 +36,12 @@ var squeeze: bool = true
 ## (`ShortInterestRules.SQUEEZE_CHANCE_PERCENT`).
 var squeeze_chance: int = -1
 
+## The squeeze's chance by how shorted the most shorted flagged company is
+## (D271): two points, [short percent, chance percent], joined by a straight
+## line and flat beyond each end. Empty = `squeeze_chance` or the published
+## flat 25.
+var squeeze_chance_curve: Array[Vector2] = []
+
 ## The squeeze's lift, in percent of the price per point of short interest.
 ## -1 = the rule's (`ShortInterestRules.SPIKE_PERCENT_PER_POINT`, 4; D213, D233).
 var squeeze_size: int = -1
@@ -113,6 +119,19 @@ func changes_whispers() -> bool:
 	return whisper_count >= 0 or not whisper_odds.is_empty() or not squeeze_whispers
 
 
+## The squeeze chance on `squeeze_chance_curve` for a company `short_percent`
+## shorted, rounded down, 0 to 100.
+func squeeze_chance_for(short_percent: float) -> int:
+	var low: Vector2 = squeeze_chance_curve[0]
+	var high: Vector2 = squeeze_chance_curve[1]
+	if short_percent <= low.x:
+		return clampi(int(low.y), 0, 100)
+	if short_percent >= high.x:
+		return clampi(int(high.y), 0, 100)
+	var along: float = (short_percent - low.x) / (high.x - low.x)
+	return clampi(int(low.y + along * (high.y - low.y)), 0, 100)
+
+
 ## The odds table in use: `WhisperRules.ODDS`, or the override.
 func whisper_odds_table() -> Dictionary[WhisperRules.Source, Vector2i]:
 	if whisper_odds.is_empty() and whisper_near.is_empty():
@@ -171,6 +190,8 @@ func changes_anything() -> bool:
 	if changes_retention() or flow_limit >= 0.0 or flow_limit_at_99 >= 0.0 or flag_at >= 0.0:
 		return true
 	if changes_whispers():
+		return true
+	if not squeeze_chance_curve.is_empty():
 		return true
 	return squeeze_chance >= 0 or squeeze_size >= 0 or short_target != &"highpe"
 
@@ -273,6 +294,8 @@ func describe() -> String:
 		parts.append("no short squeeze")
 	if squeeze_chance >= 0:
 		parts.append("squeeze chance %d%%" % squeeze_chance)
+	if not squeeze_chance_curve.is_empty():
+		parts.append("squeeze chance %s" % [squeeze_chance_curve])
 	if squeeze_size >= 0:
 		parts.append("squeeze %d%% a point" % squeeze_size)
 	if short_target != &"highpe":

@@ -707,6 +707,7 @@ it is changed there as an ordinary code change (decisions.md D150).
 | `--ageing=N` | Points a year added to the regime roll in GROWTH and SLOWING | 10 |
 | `--no-squeeze` | No short squeeze can fire (design §5.3) | squeeze on |
 | `--squeeze-chance=N` | The chance of a squeeze in a year when a company's short interest is flagged, in percent. Still 0 when nothing is flagged | 25 |
+| `--squeeze-chance-curve=P1:C1,P2:C2` | The chance by how shorted the most shorted flagged company is: C1 at P1% shorted or less, C2 at P2% or more, a straight line between. `10:25,75:50` rises from 25 to 50; `10:10,100:100` makes the chance the short percent. Still 0 when nothing is flagged (D271) | flat 25 |
 | `--squeeze-size=N` | The squeeze's jump, in percent of the price for every point of short interest (capped at 150%) | 5 |
 | `--short-target=T` | What the NPC desk's SHORT traders bet against: `highpe` (the highest P/E, the published rule) or `slowest` (the company whose earnings grew slowest, S4's first rule). The squeeze lands on that company | `highpe` |
 | `--retention-slope=F` | The slope of the income trade-off (design §3.10a): retention is `1 + F * (35 - policy) / 100`. 0.5 halves it, 0 removes it, 0 to 2 allowed. Applied by rescaling the growth roll to a whole number, so a value other than 1 is accurate to about half a point of growth (D232) | 1 |

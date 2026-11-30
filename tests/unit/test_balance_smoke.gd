@@ -16,6 +16,7 @@ extends GutTest
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
 const LeverDesk := preload("res://tools/balance/lever_desk.gd")
+const LeverYear := preload("res://tools/balance/lever_year.gd")
 
 const SEEDS: int = 30
 const YEARS: int = 10
@@ -239,6 +240,29 @@ func test_the_whisper_levers_at_their_published_values_change_nothing() -> void:
 			_library, match_seed, YEARS, players, BalanceMatch.FLOW_ALL, levers
 		)
 		assert_eq(forced.net_worth, real.net_worth, "seed %d" % match_seed)
+
+
+func test_the_squeeze_chance_curve_follows_its_two_points() -> void:
+	# D271. 25 at 10% or less, 50 at 75% or more, a straight line between.
+	var levers: Levers = Levers.new()
+	levers.squeeze_chance_curve = [Vector2(10, 25), Vector2(75, 50)]
+	assert_eq(levers.squeeze_chance_for(5.0), 25)
+	assert_eq(levers.squeeze_chance_for(10.0), 25)
+	assert_eq(levers.squeeze_chance_for(42.5), 37)
+	assert_eq(levers.squeeze_chance_for(75.0), 50)
+	assert_eq(levers.squeeze_chance_for(90.0), 50)
+	# The year still needs a flag: with nothing flagged the chance is 0.
+	var year: EarningsYearResolver = LeverYear.new(levers)
+	assert_eq(year.squeeze_chance_percent(false, 80.0), 0)
+	assert_eq(year.squeeze_chance_percent(true, 80.0), 50)
+	# A flat curve at 25 is the published rule.
+	var flat: Levers = Levers.new()
+	flat.squeeze_chance_curve = [Vector2(10, 25), Vector2(100, 25)]
+	for match_seed: int in [0, 7, 19]:
+		var forced: BalanceMatch.Result = BalanceMatch.play(
+			_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, flat
+		)
+		assert_eq(forced.final_prices, _runs[match_seed].final_prices, "seed %d" % match_seed)
 
 
 func test_weighted_sources_are_picked_by_weight_with_one_draw() -> void:

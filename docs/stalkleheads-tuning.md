@@ -128,7 +128,8 @@ checks the flag lever. Rows marked 4,000 are confirmations.
   `SQUEEZE_CHANCE_PERCENT` (`src/sim/short_interest_rules.gd`).
 - **Value:** 4% a point since D233 (5% before); a 25% chance in a flagged year.
 - **Sweeps:** `--squeeze-size=N` (percent a point), `--squeeze-chance=N`,
-  `--no-squeeze`.
+  `--no-squeeze`, and (D271) `--squeeze-chance-curve=P1:C1,P2:C2`, the chance by
+  how shorted the most shorted flagged company is.
 
 | Setting | Seeds | Leader | LOWPE | FOLLOW | Squeezes / match | Contenders | P3 | P4 |
 |---|---|---|---|---|---|---|---|---|
@@ -147,6 +148,25 @@ passes. At 2% a point or less it costs about two points; at 3% or 4% it costs mo
 of what 5% does. **Decided (D233):** the owner's rule was to take 4% if it measured
 lower than 5% over the same 4,000 seeds. It did, by 0.6, so the squeeze is 4% a
 point. P4 still fails by 0.5.
+
+**Does a more shorted company get squeezed more often?** (D271, 2026-11-29). No: the
+chance is a flat 25% in any year something is flagged, at 10% shorted or at 75%. Only
+which company is hit (the most shorted) and how far it jumps depend on the short
+percent. Measured on `main` at `d8bb548`, which had moved on since S9 (the published
+row differs from §1), 4,000 ten-year seeds, the default ten:
+
+| Squeeze chance | Leader | LOWPE | FOLLOW | Squeezes / match | Contenders | P3 | P4 |
+|---|---|---|---|---|---|---|---|
+| **flat 25% (published)** | `TREND` 29.6 | 21.3 | 16.2 | 0.88 | 6 | 0.58 | holds by 0.4 |
+| 25% at 10% shorted, rising to 50% at 75% or more (`10:25,75:50`) | `TREND` 29.6 | 20.8 | 16.0 | 1.04 | 7 | 0.58 | holds by 0.4 |
+| the short percent: 10% at 10%, 50% at 50% (`10:10,100:100`) | `TREND` 28.0 | 21.1 | 16.2 | 0.87 | 7 | 0.58 | holds by 2.0 |
+
+- **The ramp** adds squeezes (1.04 a match from 0.88) and changes nothing else:
+  `TREND` is the same 29.6.
+- **The chance as the short percent** squeezes about as often overall (0.87), but
+  fewer lightly shorted companies and more heavily shorted ones. `TREND` drops 1.6
+  points, more than the noise (about ±0.7). Nothing else moves.
+- Neither is in the game. Adopting one would change §5.3 and `ShortInterestRules`.
 
 ### Lever 1 — the slope of the income trade-off (design §3.10a) — **closed by D235: kept at 1**
 
@@ -461,6 +481,7 @@ further.
 | 2026-11-27 | Source weights added to the tool and swept (lever 5) | D237 (tool only) | §1, unchanged |
 | 2026-11-28 | Whisper sources heard 15/15/25/25/20 instead of evenly | D238 | §1 unchanged (`TREND` 30.5%); WHISPER 35.5% |
 | 2026-11-28 | Two last source weightings checked at 4,000 seeds, both within noise. **S9 closed** | — | as above |
+| 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
 
 ## Whisper retune after D249 (2026-11-29, D253)

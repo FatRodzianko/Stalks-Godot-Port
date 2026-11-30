@@ -25,6 +25,9 @@ extends SceneTree
 ##   --ageing=N            ageing points a year in GROWTH and SLOWING (published 10)
 ##   --no-squeeze          no short squeeze can fire (§5.3)
 ##   --squeeze-chance=N    squeeze chance in a flagged year, percent (published 25)
+##   --squeeze-chance-curve=P1:C1,P2:C2  the chance by the most shorted flagged
+##                         company's short percent: C1 at P1 or less, C2 at P2
+##                         or more, a straight line between (D271)
 ##   --squeeze-size=N      squeeze price change (published +25, the template's)
 ##   --short-target=T      what the SHORT traders bet against: highpe (published)
 ##                         or slowest (decisions.md D168, D169)
@@ -78,6 +81,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --ageing=N            ageing points a year in GROWTH and SLOWING (published 10)
   --no-squeeze          no short squeeze can fire
   --squeeze-chance=N    squeeze chance in a flagged year, 0-100 (published 25)
+  --squeeze-chance-curve=P1:C1,P2:C2  chance by short percent (published flat 25)
   --squeeze-size=N      squeeze price change, 0 or more (published 25)
   --short-target=T      highpe (published) or slowest
   --retention-slope=F   income trade-off slope (published 1)
@@ -123,6 +127,21 @@ func _init() -> void:
 				levers.squeeze_chance = value.to_int()
 				if levers.squeeze_chance < 0 or levers.squeeze_chance > 100:
 					_fail("--squeeze-chance must be 0 to 100.")
+					return
+			"--squeeze-chance-curve":
+				var points: PackedStringArray = value.split(",", false)
+				if points.size() != 2:
+					_fail("--squeeze-chance-curve needs two points, P1:C1,P2:C2.")
+					return
+				levers.squeeze_chance_curve = []
+				for point: String in points:
+					var pair: PackedStringArray = point.split(":", false)
+					if pair.size() != 2:
+						_fail("--squeeze-chance-curve points are short percent:chance.")
+						return
+					levers.squeeze_chance_curve.append(Vector2(pair[0].to_float(), pair[1].to_float()))
+				if levers.squeeze_chance_curve[1].x <= levers.squeeze_chance_curve[0].x:
+					_fail("--squeeze-chance-curve's second short percent must be above the first.")
 					return
 			"--squeeze-size":
 				levers.squeeze_size = value.to_int()
