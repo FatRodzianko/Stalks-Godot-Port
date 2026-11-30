@@ -72,8 +72,9 @@ Taken from the owner's mockup (`owner-proposed-messages-top-bar.webp`):
 ```
 
 - **The avatar is 16 x 16 game pixels**, the same as a lobby row's (the owner's
-  instruction, 2026-11-30). That is one line of text, so **the bar is one line
-  tall**: no taller than today's header. Nothing in the chat loses space.
+  instruction, 2026-11-30), inside a 1 px bright green frame (`AvatarFrame`,
+  2.4), so 18 x 18 in all. **The bar is that tall**: two pixels more than a line
+  of text, so the chat loses almost nothing.
 - **The name** is a `MarqueeLabel` in the `SubHeading` style, filling the space
   between the avatar and the buttons.
 - **What sits after the name** depends on the chat:
@@ -126,14 +127,22 @@ width when the picture arrives. A blank square is the alternative (question Q2).
 | Asset work | None | One 16 x 16 PNG, drawn by the owner |
 | At 16 px | Crisp, it is the font | **Loses its face.** The source is 25 x 25 with very little contrast between face and body; shrunk to 16 the eyes and mouth blur into one tone (mockup 11) |
 
-**Decided by the owner (2026-11-30): B, redrawn by the owner.** The shrunk and
-recolored sprite looked bad at 16 px, in both the bright and the dark greens
-(mockups 03 and 11). The owner redraws it at 16 x 16 in the theme's colors
-(`src/ui/palette.gd`). It goes into the repo as `assets/sprites/bot_avatar.png`
-and is used as drawn: **no conversion script**, since nothing is converted.
-`docs/decisions.md` records that the icon is the owner's own work, first made for
-another of their games. The path of the original on one machine goes only into
-`docs/development.md`, if anywhere.
+**Decided by the owner (2026-11-30): B, redrawn by the owner, the third
+version (`Bot-icon_alt2.png`).** The shrunk and recolored original looked bad at
+16 px, in both the bright and the dark greens (mockups 03 and 11). The owner then
+drew three 16 x 16 versions in the theme's colors (`src/ui/palette.gd`; the
+Aseprite palette is `assets/palettes/stalks_theme.gpl`) and chose the third after
+seeing all three in the bar (mockups 17 to 22). It goes into the repo as
+`assets/sprites/bot_avatar.png` and is used as drawn: **no conversion script**,
+since nothing is converted. `docs/decisions.md` records that the icon is the
+owner's own work, first made for another of their games.
+
+**Every avatar has a 1 px bright green border** (the owner's request,
+2026-11-30): `Palette.ACCENT` around the 16 x 16 picture, making the square
+18 x 18. It is a theme type variation (`AvatarFrame`, a `PanelContainer` style
+with a 1 px `ACCENT` border and 1 px content margin), not a per-node override.
+The bar grows by those 2 px. Without the frame the dark icon disappeared into the
+panel.
 
 ### 2.5 What the bar replaces in code
 
@@ -296,7 +305,8 @@ untouched, a render from `tools/messages_shot.gd` looked at, the docs gate from
 
 ### Part 1: the top bar
 
-**T1. The bar, without pictures.** `ChatPanel` header becomes avatar slot +
+**T1. The bar, without pictures.** The `AvatarFrame` theme variation;
+`ChatPanel` header becomes framed avatar slot +
 `MarqueeLabel` + after-name text + buttons; `ChatHeading` value; every chat kind
 in the table in 2.1; the initial-letter square for everybody.
 - Tests (`test_messages.gd`): each chat kind shows the right name, after-name
@@ -312,8 +322,9 @@ in the table in 2.1; the initial-letter square for everybody.
   second ask is served from the cache. Tab test: a texture arriving after the
   chat is open replaces the letter. Lobby tests unchanged and passing.
 
-**T3. The bot avatar.** The owner's 16 x 16 PNG in `assets/sprites/`, imported
-with nearest filtering; the provenance decision. Waits for the owner's drawing.
+**T3. The bot avatar.** The owner's `Bot-icon_alt2.png` as
+`assets/sprites/bot_avatar.png`, imported with nearest filtering; the provenance
+decision. (The `AvatarFrame` border is part of T1, since every avatar has it.)
 - Tests: the asset loads and is 16 x 16; a trader's chat shows it and a player's
   does not.
 
@@ -387,6 +398,9 @@ committed). The copies the owner reviews are in the session notes folder, under
 | `09-room-with-four-members.png` | A room with four members, ROOMS in the list |
 | `10-members-invite-kick.png` | The MEMBERS panel: KICK, INVITE, LEAVE ROOM |
 | `11-bot-sprite-16px-enlarged-x8.png` | The recolored sprite at 16 x 16, enlarged 8x |
+| `12` to `16` | The owner's first two 16 x 16 drawings in the bar, unframed |
+| `17-bordered-bot-icon.png` to `19-bordered-bot-icon-alt2.png` | All three drawings in the bar with the green frame; 19 is the chosen one |
+| `20` to `22` | The three framed, enlarged 8x |
 
 The room chat in 05 and 06 is drawn over another conversation's lines; only its
 bar matters there.
