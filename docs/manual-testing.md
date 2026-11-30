@@ -4130,8 +4130,8 @@ checkout before exporting: `src/ui/widgets/loan_panel.gd` has a function
 `_refresh_margin`.
 
 A margin call cannot be arranged by hand in a few steps; the call, READY's question
-in a call, READY's wipe-out warning below 40%, the dialog's colours in every band and
-the forced sale are covered by
+in a call, READY's wipe-out warning below 40% (its wording and red words), the
+dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are covered by
 `tests/unit/test_margin_screen.gd`.
 
 1. Start the game.

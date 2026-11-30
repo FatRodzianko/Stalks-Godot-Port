@@ -443,6 +443,11 @@ func test_margin_changes_round_trip() -> void:
 	change.written_off = 75
 	change.wipe_out_sales.append(MarginYearChange.Sale.make(&"mutuals", 9, 12))
 	change.wipe_out_sales.append(MarginYearChange.Sale.make(&"stryker", 3, 40))
+	change.holdings_before.append(MarginYearChange.Sale.make(&"stryker", 3, 55))
+	change.cash_before = 120
+	change.owed_at_start = 5000
+	change.cash_at_wipe_out = 130
+	change.owed_at_wipe_out = 5400
 	var result: YearResult = YearResult.new()
 	result.margin_changes.append(change)
 
@@ -466,6 +471,12 @@ func test_margin_changes_round_trip() -> void:
 	assert_eq(copy.wipe_out_sales[1].stalk_id, &"stryker")
 	assert_eq(copy.wipe_out_sales[1].shares, 3)
 	assert_eq(copy.wipe_out_sales[1].price, 40)
+	assert_eq(copy.holdings_before.size(), 1)
+	assert_eq(copy.holdings_before[0].price, 55)
+	assert_eq(copy.cash_before, 120)
+	assert_eq(copy.owed_at_start, 5000)
+	assert_eq(copy.cash_at_wipe_out, 130)
+	assert_eq(copy.owed_at_wipe_out, 5400)
 
 
 func test_a_year_with_no_margin_record_sends_none() -> void:

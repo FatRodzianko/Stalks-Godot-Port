@@ -27,7 +27,8 @@ extends Control
 ## other arguments for a StalkleHeads match with a margin account instead, in
 ## one of the states of the study's §12: `owed` (A: borrowed and bought),
 ## `dialog` (B), `fresh` (the dialog before borrowing anything), `call` (C: the board in a margin call), `call_dialog` (B2),
-## `ready` (D: READY's question in a call), `buy` (the first borrowing BUY's
+## `ready` (D: READY's question in a call), `wipe_ready` (READY's
+## wipe-out question, equity 35% and no call), `wiped` (YOU WERE WIPED OUT), `buy` (the first borrowing BUY's
 ## question) or `review` (E: the year in review after a forced sale).
 ##
 ## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
@@ -120,6 +121,13 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 		session.request_buy(&"p0", dear.id, player.cash / dear.price)
 		session.request_margin_borrow(&"p0", MarginRules.borrowing_room(player, state))
 		session.request_buy(&"p0", dear.id, player.cash / dear.price)
+	if _margin in ["wipe_ready", "wiped"]:
+		# Owing 65% of a holding with no cash: equity 35%, no call yet. For
+		# `wiped`, 150%, which only a rise of half again could survive.
+		player.set_shares(dear.id, 100)
+		player.cash = 0
+		player.margin_owed = dear.price * 100 * (150 if _margin == "wiped" else 65) / 100
+		player.net_worth = TradeRules.net_worth(player, state)
 	if _margin in ["call", "call_dialog", "ready", "review"]:
 		player.set_shares(dear.id, 100)
 		player.cash = 0
@@ -131,8 +139,11 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 	match _margin:
 		"dialog", "call_dialog", "fresh":
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
-		"ready":
+		"ready", "wipe_ready":
 			ready_button.pressed.emit()
+		"wiped":
+			ready_button.pressed.emit()
+			(screen.confirm_panel().get_node("%ConfirmButton") as Button).pressed.emit()
 		"review":
 			ready_button.pressed.emit()
 			(screen.confirm_panel().get_node("%ConfirmButton") as Button).pressed.emit()

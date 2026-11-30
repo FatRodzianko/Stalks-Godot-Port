@@ -474,15 +474,15 @@ func _one_share_owing_5000(price: int) -> void:
 ## D274, after a wipe-out arrived with no warning: the figure the dialog and
 ## READY name is exactly the line year_end draws.
 func test_the_wipe_out_line_is_where_year_end_wipes_out() -> void:
-	_one_share_owing_5000(5400)
-	assert_eq(MarginRules.holdings_at_wipe_out(_player), 5400, "5,000 plus 8%")
+	_one_share_owing_5000(5401)
+	assert_eq(MarginRules.holdings_at_wipe_out(_player), 5401, "5,000 plus 8%, plus one")
 	MarginRules.year_end(_player, _state)
-	assert_true(_player.is_bankrupt, "at the line: equity 0, wiped out")
+	assert_false(_player.is_bankrupt, "at the line: survives")
 
 	before_each()
-	_one_share_owing_5000(5401)
+	_one_share_owing_5000(5400)
 	MarginRules.year_end(_player, _state)
-	assert_false(_player.is_bankrupt, "a coin above it survives")
+	assert_true(_player.is_bankrupt, "a coin below it: equity 0, wiped out")
 
 
 ## The call line counts this year's interest too, as year_end checks after it.
@@ -501,20 +501,21 @@ func test_the_call_line_counts_this_years_interest() -> void:
 	assert_true(_player.margin_call, "a coin below it: a call")
 
 
-func test_the_fall_that_wipes_out_is_rounded_up() -> void:
-	# Worth 10,000, wiped out at 5,400 or below: a fall of 46% or more.
+func test_the_fall_that_wipes_out_is_rounded_down() -> void:
+	# Worth 10,000, wiped out below 5,401: a fall of more than 45.99%, so 45.
 	_one_share_owing_5000(10000)
-	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 46)
-	_one_share_owing_5000(9000)
-	# 3,600 of 9,000 is exactly 40%.
-	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 40)
+	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 45)
+	# Worth 10,801: a fall of exactly 5,400 is exactly 50% (to 5,401, which
+	# survives), so more than 50%.
+	_one_share_owing_5000(10802)
+	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 50)
 
 
-func test_the_fall_to_a_call_is_rounded_up() -> void:
-	# Worth 10,000, a call below 7,715 (5,400 × 100 / 70, rounded up): 22.85%, so 23.
+func test_the_fall_to_a_call_is_rounded_down() -> void:
+	# Worth 10,000, a call below 7,715 (5,400 × 100 / 70, rounded up): 22.85%, so 22.
 	_one_share_owing_5000(10000)
 	assert_eq(MarginRules.holdings_at_call(_player), 7715)
-	assert_eq(MarginRules.call_fall_percent(_player, _state), 23)
+	assert_eq(MarginRules.call_fall_percent(_player, _state), 22)
 	# Already past the line: no fall is needed, as for the wipe-out.
 	_one_share_owing_5000(7000)
 	assert_eq(MarginRules.call_fall_percent(_player, _state), 0)

@@ -806,11 +806,14 @@ call to wiped out. So:
 
 - The dialog says how far the stalks can fall before a call and before a wipe-out, as
   two rows of its figures list: **Fall to before margin call** $X and **Fall to before
-  wipe-out** $Y, each with the fall in percent of today's value, rounded up
-  (`call_fall_percent`, `wipe_out_fall_percent`). Both count this year end's interest,
-  as the checks do: $Y is what will be owed less cash (`holdings_at_wipe_out`), $X is
-  that × 100 / 70, rounded up (`holdings_at_call`). "None" when cash covers what will
-  be owed, "Now" for the call line in a call, "--" when nothing is owed.
+  wipe-out** $Y, each with the fall in percent of today's value. Both are "below
+  this" lines: at $X there is no call and at $Y no wipe-out, one coin less makes it.
+  Both count this year end's interest, as the checks do: $Y is what will be owed less
+  cash, plus one (`holdings_at_wipe_out`), $X is what will be owed less cash × 100 /
+  70, rounded up (`holdings_at_call`). The percents (`call_fall_percent`,
+  `wipe_out_fall_percent`) are rounded **down**, so "a fall of more than P%" is never
+  safe when it says it is not. "None" when cash covers what will be owed, "Now" for the
+  call line in a call, "--" when nothing is owed.
 - **Colours** (presentation only; no rule depends on them): Equity % is green at 55% or
   more, yellow from 40% (where a call clears and READY starts warning) to 54%, red
   below 40% and always red in a call. A fall line is green when it is 40% or more
@@ -818,9 +821,17 @@ call to wiped out. So:
 - The terms end with a sentence saying what a wipe-out is and that one year can bring
   it without a call.
 - READY asks first whenever something is owed, no call is open, and equity is below
-  40% (`is_wipe_out_close`): it names the fall, in percent rounded up, that would wipe
-  the player out this year (`wipe_out_fall_percent`), and the call line. Never a block;
-  Go back opens the margin account.
+  40% (`is_wipe_out_close`), in the owner's words: "Your equity is N% of your stalks.
+  You will be wiped out if your stalks fall by more than P%, or they have a combined
+  value below $Y. Everything will be sold and you will be bankrupt." then, as a
+  paragraph of its own, "There will be a margin call if your stalks fall by more than
+  Q% to below $X in value." "You will be wiped out" is in red. Never a block; Go back
+  opens the margin account.
+- **After a wipe-out, YOU WERE WIPED OUT** shows in front of the news: each holding
+  at the year's start and end, the cash, the total, what was owed (with the year's
+  interest) and the equity, with a sentence saying the stalks and cash were worth less
+  than what was owed. The year's start is recorded at step 0 for everyone who owes
+  (`MarginRules.record_year_start`), after any forced sale.
 
 **The forced sale**, at the very start of the next year, before anything is drawn
 (StalkleHeads step 0; `forced_sale_plan`, `apply_forced_sale`): for each player whose

@@ -58,6 +58,92 @@ var written_off: int = 0
 ## What a wipe-out sold: everything, at the year's closing prices.
 var wipe_out_sales: Array[Sale] = []
 
+## What was held when the year began, after any forced sale, at the prices then
+## (`price` is the year's opening price). Recorded for everyone who owed, so a
+## wipe-out can show what each holding was worth before and after (D274).
+var holdings_before: Array[Sale] = []
+
+## Cash when the year began, after any forced sale.
+var cash_before: int = 0
+
+## What was owed when the year began, after any forced sale, before interest.
+var owed_at_start: int = 0
+
+## A wipe-out's cash: what the player had at the year end before it was taken.
+var cash_at_wipe_out: int = 0
+
+## A wipe-out's debt: what was owed at the year end, this year's interest
+## included. Everything held and all the cash were worth no more than this.
+var owed_at_wipe_out: int = 0
+
+
+## One holding through a wiped-out year: shares and price at the start, and at
+## the end, where the wipe-out sold it. A stalk that went bankrupt in the year
+## ends with nothing, as it was not there to sell.
+class WipeOutLine:
+	extends RefCounted
+	var stalk_id: StringName = &""
+	var shares_before: int = 0
+	var price_before: int = 0
+	var shares_after: int = 0
+	var price_after: int = 0
+
+	func value_before() -> int:
+		return shares_before * price_before
+
+	func value_after() -> int:
+		return shares_after * price_after
+
+	func change() -> int:
+		return value_after() - value_before()
+
+
+## Each holding through a wiped-out year, largest at the start first: the
+## start from `holdings_before`, the end from `wipe_out_sales`. Bought during a
+## year cannot happen (trading is between years), so every sale has a start,
+## except a holding split into more shares, which keeps its line.
+func wipe_out_lines() -> Array[WipeOutLine]:
+	var lines: Array[WipeOutLine] = []
+	for held: Sale in holdings_before:
+		var line: WipeOutLine = WipeOutLine.new()
+		line.stalk_id = held.stalk_id
+		line.shares_before = held.shares
+		line.price_before = held.price
+		lines.append(line)
+	for sold: Sale in wipe_out_sales:
+		var line: WipeOutLine = null
+		for existing: WipeOutLine in lines:
+			if existing.stalk_id == sold.stalk_id:
+				line = existing
+		if line == null:
+			line = WipeOutLine.new()
+			line.stalk_id = sold.stalk_id
+			lines.append(line)
+		line.shares_after = sold.shares
+		line.price_after = sold.price
+	lines.sort_custom(_bigger_start_first)
+	return lines
+
+
+## Stalks and cash at the year's start.
+func worth_before() -> int:
+	var total: int = cash_before
+	for held: Sale in holdings_before:
+		total += held.proceeds()
+	return total
+
+
+## Stalks and cash at the year end, before the wipe-out sold them.
+func worth_at_wipe_out() -> int:
+	var total: int = cash_at_wipe_out
+	for sold: Sale in wipe_out_sales:
+		total += sold.proceeds()
+	return total
+
+
+static func _bigger_start_first(a: WipeOutLine, b: WipeOutLine) -> bool:
+	return a.value_before() > b.value_before()
+
 
 ## What the forced sale raised, all of it applied to what was owed first.
 func forced_sale_proceeds() -> int:

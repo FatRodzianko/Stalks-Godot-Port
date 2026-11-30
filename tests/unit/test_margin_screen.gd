@@ -651,12 +651,70 @@ func test_ready_below_the_clearing_level_warns_about_a_wipe_out() -> void:
 	var confirm: ConfirmPanel = _screen.confirm_panel()
 	assert_true(confirm.is_open())
 	assert_eq(_state().year, year, "not until answered")
-	assert_string_contains(_message(confirm), "If your stalks fall by %d%% or more this year" % (
-		MarginRules.wipe_out_fall_percent(player, _state())
-	))
-	assert_string_contains(_message(confirm), "you will be wiped out")
+	# The owner's wording (manual run of AU).
+	var held: int = TradeRules.holdings_value(player, _state())
+	assert_lt(MarginRules.holdings_at_wipe_out(player), held, "a fall can still be survived")
+	assert_string_contains(_message(confirm), "Your equity is %d%% of your stalks. You will be wiped out if your stalks fall by more than %d%%, or they have a combined value below %s. Everything will be sold and you will be bankrupt." % [
+		MarginRules.equity_percent(player, _state()),
+		MarginRules.wipe_out_fall_percent(player, _state()),
+		Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+	])
+	assert_true(_message(confirm).contains("\n\nThere will be a margin call"), "a paragraph of its own")
+	assert_true(confirm.is_emphasized(), "You will be wiped out, in red")
+	assert_string_contains(confirm.rich_message_text(), "[color=#%s]You will be wiped out[/color]" % Palette.DANGER.to_html(false))
 	_press(confirm, "%CancelButton")
 	assert_true(_screen.loan_panel().is_showing(), "Go back opens the margin account")
+
+
+## Every other question shows plain, with nothing in red.
+func test_other_questions_are_not_emphasized() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	assert_true(_screen.confirm_panel().is_open())
+	assert_false(_screen.confirm_panel().is_emphasized())
+
+
+## A wipe-out says so in front of the news, with the year that did it (owner,
+## manual run of AU).
+func test_a_wipe_out_shows_what_did_it() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = 0
+	@warning_ignore("integer_division")
+	player.margin_owed = row.price * 100 * 3
+	player.net_worth = TradeRules.net_worth(player, _state())
+	_screen.refresh()
+	var start_value: int = row.price * 100
+
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+
+	var change: MarginYearChange = _state().history[-1].margin_change_for(&"p0")
+	assert_true(change.wiped_out, "owing three times the holding")
+	var panel: WipeOutPanel = _screen.wipe_out_panel()
+	assert_not_null(panel)
+	if panel == null:
+		return
+	assert_true(panel.is_showing())
+	assert_eq(_screen.get_child(-1), panel, "in front of the news")
+	assert_string_starts_with(panel.why_text(), "At the end of the year your stalks and cash were worth %s." % (
+		Palette.format_money(change.worth_at_wipe_out())
+	))
+	assert_string_contains(panel.why_text(), "you owed %s" % Palette.format_money(change.owed_at_wipe_out))
+	var rows: PackedStringArray = panel.rows_text()
+	assert_string_starts_with(rows[0], "%s x100: " % String(row.definition.ticker))
+	assert_eq(rows.size(), 5, "the holding, cash, the total, owed and equity")
+	assert_string_starts_with(rows[3], "Owed: %s" % Palette.format_money(change.owed_at_wipe_out))
+	assert_string_starts_with(rows[4], "Equity: %s" % Palette.format_money(
+		change.worth_at_wipe_out() - change.owed_at_wipe_out
+	))
+	assert_eq(change.worth_before(), start_value)
+
+	panel.hide_panel()
+	assert_false(panel.is_showing())
 
 
 func test_ready_above_the_clearing_level_asks_nothing() -> void:

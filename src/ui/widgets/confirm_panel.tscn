@@ -51,6 +51,17 @@ text = ""
 autowrap_mode = 3
 horizontal_alignment = 1
 
+[node name="RichMessage" type="RichTextLabel" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MessageRich"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+horizontal_alignment = 1
+
 [node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
 visible = false

@@ -202,6 +202,23 @@ func test_a_wipe_out_bankrupts_and_its_sales_are_next_years_flow() -> void:
 	assert_eq(player.margin_owed, 0)
 	assert_eq(result.net_worths[player.id], 0)
 	assert_gt(change.written_off, 0)
+	# What the report shows (D274): the start, the end, and the debt.
+	var opening_price: int = change.holdings_before[0].price
+	assert_eq(change.holdings_before.size(), 1)
+	assert_eq(change.holdings_before[0].shares, 10)
+	assert_eq(change.cash_before, 0)
+	assert_eq(change.owed_at_start, 1000000)
+	assert_eq(change.owed_at_wipe_out, 1000000 + change.interest_added)
+	assert_eq(change.worth_before(), 10 * opening_price)
+	assert_eq(change.owed_at_wipe_out - change.worth_at_wipe_out(), change.written_off,
+		"what the sale and the cash could not repay was written off")
+	var lines: Array[MarginYearChange.WipeOutLine] = change.wipe_out_lines()
+	assert_eq(lines.size(), 1)
+	assert_eq(lines[0].value_before(), 10 * opening_price)
+	if row.has_value():
+		assert_eq(lines[0].value_after(), change.wipe_out_sales[0].proceeds())
+	else:
+		assert_eq(lines[0].value_after(), 0, "bankrupt in the year: nothing to sell")
 	if row.has_value():
 		assert_eq(change.wipe_out_sales[0].shares, 10)
 		assert_eq(
@@ -209,6 +226,25 @@ func test_a_wipe_out_bankrupts_and_its_sales_are_next_years_flow() -> void:
 			result.desk.net_shares.get(row.id, 0) - 10,
 			"the desk's trades and the wipe-out's, both next year's flow",
 		)
+
+
+func test_everyone_owing_has_the_year_start_recorded_and_nobody_else() -> void:
+	var setup: Array = _one_year_in()
+	var state: GameState = setup[0]
+	var owing: PlayerState = state.players[0]
+	var row: StalkState = _two_dear_rows(state)[0]
+	owing.set_shares(row.id, 3)
+	owing.margin_owed = 100
+	var cash: int = owing.cash
+	var price: int = row.price
+	var result: EarningsYearResult = (setup[1] as EarningsYearResolver).advance_year(state, setup[2])
+	var change: MarginYearChange = result.margin_change_for(owing.id)
+	assert_eq(change.holdings_before.size(), 1)
+	assert_eq(change.holdings_before[0].price, price, "the price the player saw")
+	assert_eq(change.cash_before, cash)
+	assert_eq(change.owed_at_start, 100)
+	assert_false(change.wiped_out)
+	assert_null(result.margin_change_for(state.players[1].id), "owing nothing, no record")
 
 
 func test_a_call_at_the_final_year_end_ends_the_match_with_what_is_owed_subtracted() -> void:

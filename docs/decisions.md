@@ -10348,3 +10348,36 @@ The owner: the middle of the dialog was "just another block of text". So:
 - **Rules out:** colouring Owed, Equity or Stalks (they are amounts, not measures of
   danger), and rows that appear only when owing (the list keeps its shape; "--"
   stands in).
+
+**Changed after another wipe-out in play (2026-11-30): READY's words, and a report
+afterwards.** The owner reworded READY's wipe-out question and asked for a prompt
+after a wipe-out, saying "the user is kind of blind to it still".
+- **READY's question is the owner's wording**, with "You will be wiped out" in red.
+  The game's pixel font has no bold, so colour is the emphasis: `ConfirmPanel` gained
+  `ask_with_emphasis`, which shows the question in a `RichTextLabel` (theme
+  `MessageRich`) with that phrase in `Palette.DANGER`. The plain text stays in the
+  hidden `Message` label so the question is read back from one place.
+- **Both lines now mean "below this".** The owner's words say "below $Y" and "fall by
+  more than P%". `holdings_at_call` was already the lowest value with no call;
+  `holdings_at_wipe_out` was the highest value that wipes out, one coin lower. It is
+  now the lowest that survives (plus one), so both figures read the same way, and the
+  dialog's "Fall to before wipe-out" is a value the player can actually fall to.
+  The percents are rounded **down**: "more than 45%" when the exact figure is 45.99%
+  overstates the danger by under a point, where rounding up understated it.
+- A case the owner's sentence cannot say: when this year's interest alone wipes the
+  player out, there is no fall to name. That sentence is mine: "You will be wiped out
+  unless your stalks rise this year: this year's interest alone is more than your
+  equity."
+- **YOU WERE WIPED OUT** (`WipeOutPanel`, one `WipeOutRow` per line), in front of the
+  news. The owner asked for the holdings and cash, the change in each over the year,
+  how that compares to what was owed, and why. It needs what was held at the year's
+  start, which nothing kept, so `MarginYearChange` now records it at step 0 for every
+  player who owes (`record_year_start`): holdings at the opening prices, cash and what
+  was owed. Recorded for every borrower, not only those later wiped out, because who
+  is wiped out is not known until the year end. A borrower therefore always has a
+  record, where before one with nothing sold was only given one at the year end; the
+  year end continues it either way. The new fields travel in `state_sync` like the
+  rest. The title is the owner's; the sentence explaining it is mine.
+- **Rules out:** a per-holding price column (the value change says the same in less
+  width), and reporting a wipe-out for other players (each player is shown only their
+  own margin record, as in the year digest).

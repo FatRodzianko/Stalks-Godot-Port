@@ -800,7 +800,10 @@ than parts of a screen:
 - **`LobbyBrowser`** — the list of online games, inside the title screen's Join
   Game panel. It was a screen of its own until 2026-11-16 (D86).
 - **`ConfirmPanel`** — any yes/no question, including the display revert
-  countdown.
+  countdown. `ask_with_emphasis` shows one phrase of the question in red.
+- **`WipeOutPanel`** — YOU WERE WIPED OUT, after a margin wipe-out (D274): one
+  `WipeOutRow` per holding, then cash, the total, what was owed and the equity, from
+  the year's `MarginYearChange`.
 
 A widget knows nothing about the screen holding it: each emits what was asked
 for and the owner decides. `SettingsPanel` is the one exception, and knowingly

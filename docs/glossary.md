@@ -419,7 +419,7 @@ settled call buys nothing that would take equity below 40% again until the next 
 not cleared: largest holding first, at the prices the player saw, before the next
 year's prices are set.
 
-**Wiped out** — margin owed at or above everything the player has at a year end.
+**Wiped out** — margin owed at or above everything the player has at a year end. The year it happens, YOU WERE WIPED OUT shows what each holding was worth at the year's start and end against what was owed.
 Everything is sold, the rest is written off, and the player is bankrupt, as a third
 missed loan payment makes them now.
 

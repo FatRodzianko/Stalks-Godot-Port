@@ -24,8 +24,12 @@ const NewsPanelScene: PackedScene = preload("res://src/ui/widgets/news_panel.tsc
 const StalkPanelScene: PackedScene = preload("res://src/ui/widgets/stalk_panel.tscn")
 const MarketTabsScene: PackedScene = preload("res://src/ui/screens/stalkleheads/market_tabs.tscn")
 const YearDigestScene: PackedScene = preload("res://src/ui/widgets/year_digest_panel.tscn")
+const WipeOutPanelScene: PackedScene = preload("res://src/ui/widgets/wipe_out_panel.tscn")
 
 const MESSAGE_SECONDS: float = 5.0
+
+## The words READY's wipe-out question shows in red (owner, manual run of AU).
+const WIPED_OUT_WARNING: String = "You will be wiped out"
 
 ## The greyed BUY's tooltip with margin on and the switch off: the cost, then cash.
 const SWITCH_HINT: String = (
@@ -108,6 +112,10 @@ var _pending_margin_buy_shares: int = 0
 
 ## The year's news, put in front of the player when the year turns.
 var _news_panel: NewsPanel
+
+## YOU WERE WIPED OUT (D274). Built the first time it is needed, so it is
+## added after the news and sits in front of it.
+var _wipe_out_panel: WipeOutPanel
 
 ## A company's details, opened by clicking its row.
 var _stalk_panel: StalkPanel
@@ -414,6 +422,25 @@ func _build_news_panel() -> void:
 ## The year's news. For tests.
 func news_panel() -> NewsPanel:
 	return _news_panel
+
+
+## The year the local player was wiped out on margin: say so, in front of the
+## news, with the figures that did it (D274). A bare "WIPED OUT" in the news
+## left the player blind to why.
+func _report_a_wipe_out(result: YearResult) -> void:
+	var change: MarginYearChange = result.margin_change_for(_session.local_player_id())
+	if change == null or not change.wiped_out:
+		return
+	if _wipe_out_panel == null:
+		_wipe_out_panel = WipeOutPanelScene.instantiate()
+		add_child(_wipe_out_panel)
+	move_child(_wipe_out_panel, -1)
+	_wipe_out_panel.show_report(change, _session.state())
+
+
+## The wipe-out report, or null before one was needed. For tests.
+func wipe_out_panel() -> WipeOutPanel:
+	return _wipe_out_panel
 
 
 ## Puts the StalkleHeads tabs where the boards were, the first time the match
@@ -1107,22 +1134,35 @@ func _is_wipe_out_close(player: PlayerState) -> bool:
 
 ## READY below the clearing level with no call open (D274): one year's fall can
 ## go straight past the call to a wipe-out, and nothing else says so. Never a
-## block. Explains, so not the owner's wording.
+## block. The owner's wording (manual run of AU), figures from the rules, with
+## "You will be wiped out" in red. Both figures are "below this" lines and both
+## percents are rounded down, so "more than" is exact (MarginRules).
 func _ask_about_the_wipe_out(player: PlayerState) -> void:
 	var game: GameState = _session.state()
 	var fall: int = MarginRules.wipe_out_fall_percent(player, game)
-	var wipe: String = "If your stalks fall by %d%% or more this year, to %s or below, you will be wiped out: everything is sold and you are bankrupt." % [
-		fall, Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
-	]
-	if fall <= 0:
-		wipe = "This year's interest alone will wipe you out unless your stalks rise: everything is sold and you are bankrupt."
-	_confirm_panel.ask(
-		"Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
-		+ wipe
-		+ " A fall to %s makes a margin call." % Palette.format_money(MarginRules.holdings_at_call(player)),
-		"Ready anyway",
-		"Go back",
-	)
+	var call_fall: int = MarginRules.call_fall_percent(player, game)
+	var question: String = "Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
+	if fall > 0:
+		question += (
+			"%s if your stalks fall by more than %d%%, or they have a combined value below %s. " % [
+				WIPED_OUT_WARNING, fall, Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+			]
+			+ "Everything will be sold and you will be bankrupt."
+		)
+	else:
+		# Not the owner's wording: the case their sentence cannot say, where
+		# prices holding is not enough.
+		question += (
+			"%s unless your stalks rise this year: this year's interest alone is more than your equity. " % WIPED_OUT_WARNING
+			+ "Everything will be sold and you will be bankrupt."
+		)
+	if call_fall > 0:
+		question += "\n\nThere will be a margin call if your stalks fall by more than %d%% to below %s in value." % [
+			call_fall, Palette.format_money(MarginRules.holdings_at_call(player)),
+		]
+	elif fall > 0:
+		question += "\n\nThere will be a margin call unless your stalks rise this year."
+	_confirm_panel.ask_with_emphasis(question, WIPED_OUT_WARNING, "Ready anyway", "Go back")
 
 
 ## Names the penalty, because "are you sure?" without a consequence is noise.
@@ -1331,6 +1371,7 @@ func _on_year_resolved(result: YearResult) -> void:
 	# is easy to miss and this is the one thing each year that moves the market
 	# under them. Every year, including the quiet ones. See decisions.md D101.
 	_announce_the_news(result)
+	_report_a_wipe_out(result)
 
 
 ## Tells the trader chat about a confirmed trade: whichever holding changed

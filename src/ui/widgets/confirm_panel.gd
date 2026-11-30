@@ -37,6 +37,7 @@ var _question: String = ""
 var _countdown: Timer
 
 @onready var _message: Label = %Message
+@onready var _rich_message: RichTextLabel = %RichMessage
 @onready var _dont_show_again: CheckBox = %DontShowAgain
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _cancel_button: Button = %CancelButton
@@ -64,6 +65,8 @@ func ask(question: String, confirm_text: String, cancel_text: String) -> void:
 	_stop_countdown()
 	_question = question
 	_message.text = question
+	_message.visible = true
+	_rich_message.visible = false
 	_dont_show_again.visible = false
 	_dont_show_again.button_pressed = false
 	_confirm_button.text = confirm_text
@@ -95,6 +98,43 @@ func ask_with_countdown(
 func ask_with_dont_show_again(question: String, confirm_text: String, cancel_text: String) -> void:
 	ask(question, confirm_text, cancel_text)
 	_dont_show_again.visible = true
+
+
+## Asks, with the first `emphasis` in the question shown in red (the theme's
+## Danger colour): for the one phrase a player must not miss, such as "You will
+## be wiped out" (D274). The game's pixel font has no bold, so colour is the
+## emphasis.
+##
+## The plain question stays in `Message`, hidden, so whoever reads the question
+## back reads it in one place; `RichMessage` is what shows.
+func ask_with_emphasis(question: String, emphasis: String, confirm_text: String, cancel_text: String) -> void:
+	ask(question, confirm_text, cancel_text)
+	var at: int = question.find(emphasis)
+	if emphasis.is_empty() or at < 0:
+		return
+	_rich_message.text = "%s[color=#%s]%s[/color]%s" % [
+		_escaped(question.substr(0, at)),
+		Palette.DANGER.to_html(false),
+		_escaped(emphasis),
+		_escaped(question.substr(at + emphasis.length())),
+	]
+	_message.visible = false
+	_rich_message.visible = true
+
+
+## Whether the question's emphasis is showing in red, for tests.
+func is_emphasized() -> bool:
+	return _rich_message.visible
+
+
+## The question as the rich label shows it, markup included, for tests.
+func rich_message_text() -> String:
+	return _rich_message.text
+
+
+## Text made safe for BBCode: an opening square bracket would start a tag.
+static func _escaped(text: String) -> String:
+	return text.replace("[", "[lb]")
 
 
 ## Whether the box was ticked when the player answered. False when the

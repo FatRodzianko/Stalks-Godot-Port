@@ -159,16 +159,22 @@ static func holdings_at_call(player: PlayerState) -> int:
 
 
 ## What the stalks held could fall to, in total, before the year end wipes the
-## player out: at or below this value, equity after this year's interest is 0
-## or less (`year_end`). 0 when cash covers what will be owed, because then no
-## fall can do it. Asked for after a wipe-out arrived with no warning (D274).
+## player out: at this value they survive, and below it equity after this
+## year's interest is 0 or less (`year_end`). So it is what will be owed less
+## cash, plus one. The same sense as `holdings_at_call`, so both read "below
+## this" (READY's question says so). 0 when cash covers what will be owed,
+## because then no fall can do it. Asked for after a wipe-out arrived with no
+## warning (D274).
 static func holdings_at_wipe_out(player: PlayerState) -> int:
-	return maxi(_owed_at_year_end(player) - player.cash, 0)
+	var uncovered: int = _owed_at_year_end(player) - player.cash
+	if uncovered <= 0:
+		return 0
+	return uncovered + 1
 
 
 ## How far, in percent of today's value, the stalks held would have to fall this
-## year to wipe the player out: rounded up, so a fall of this much or more does
-## it. 0 when nothing could (nothing held, or cash covers what will be owed);
+## year to wipe the player out: a fall of more than this does it. Rounded down,
+## so the figure never says a fall is safe when it is not. 0 when nothing could (nothing held, or cash covers what will be owed);
 ## 0 too when it would happen even if prices held, which `holdings_at_wipe_out`
 ## at or above today's value shows.
 static func wipe_out_fall_percent(player: PlayerState, state: GameState) -> int:
@@ -177,19 +183,20 @@ static func wipe_out_fall_percent(player: PlayerState, state: GameState) -> int:
 
 ## The same for the call line (`holdings_at_call`): how far, in percent of
 ## today's value, the stalks would have to fall this year for the year end to
-## make a margin call, rounded up. 0 in the same cases. For the dialog's
+## make a margin call: more than this does it, rounded down. 0 in the same cases. For the dialog's
 ## figures, which colour the line by how close it is (D274).
 static func call_fall_percent(player: PlayerState, state: GameState) -> int:
 	return _fall_percent(TradeRules.holdings_value(player, state), holdings_at_call(player))
 
 
-## The fall from `held` to `floor_value`, in percent of `held`, rounded up.
+## The fall from `held` to `floor_value`, in percent of `held`, rounded down:
+## a fall of more than this goes below the floor.
 static func _fall_percent(held: int, floor_value: int) -> int:
 	if held <= 0 or floor_value <= 0 or floor_value >= held:
 		return 0
 	var fall: int = held - floor_value
 	@warning_ignore("integer_division")
-	return (fall * 100 + held - 1) / held
+	return fall * 100 / held
 
 
 ## Whether READY should warn about being wiped out: something is owed, no call
@@ -334,6 +341,19 @@ static func buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
 
 # ------------------------------------------------------------- the year end
 
+## What a player owing on margin starts the year with, written into `change`
+## so a wipe-out can be explained against it (D274): every holding at the
+## year's opening price, the cash, and what is owed. After any forced sale.
+static func record_year_start(player: PlayerState, state: GameState, change: MarginYearChange) -> void:
+	change.holdings_before.clear()
+	for row: StalkState in state.stalks:
+		var held: int = player.shares_of(row.id)
+		if held > 0:
+			change.holdings_before.append(MarginYearChange.Sale.make(row.id, held, row.price))
+	change.cash_before = player.cash
+	change.owed_at_start = player.margin_owed
+
+
 ## Step 11 of the StalkleHeads year, after dividends: interest, then wiped out or
 ## the call line. `change` is this year's record if step 0 already began one (a
 ## forced sale); it is filled in and returned. Returns null only when nothing is
@@ -366,6 +386,8 @@ static func year_end(
 
 	if equity(player, state) <= 0:
 		change.wiped_out = true
+		change.cash_at_wipe_out = player.cash
+		change.owed_at_wipe_out = player.margin_owed
 		var raised: int = player.cash
 		for row: StalkState in state.stalks:
 			var held: int = player.shares_of(row.id)

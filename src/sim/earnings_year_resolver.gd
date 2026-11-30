@@ -92,6 +92,7 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	#    other, so they are this year's flow (margin-trading-study.md §5 (b)).
 	if state.settings.margin_enabled:
 		_sell_for_margin_calls(state, result)
+		_record_margin_year_start(state, result)
 
 	# What news has been shown before this year, for market news that requires
 	# some (D210). Read before the year opens, while `next_draws` still holds
@@ -252,6 +253,22 @@ func _sell_for_margin_calls(state: GameState, result: EarningsYearResult) -> voi
 		result.margin_changes.append(change)
 		for sale: MarginYearChange.Sale in sold:
 			state.market.record_trade(sale.stalk_id, -sale.shares)
+
+
+## Also step 0, after the sales: everyone who owes starts this year's record
+## with what they hold, so a wipe-out can show the year that did it (D274).
+## The year end continues the same record.
+func _record_margin_year_start(state: GameState, result: EarningsYearResult) -> void:
+	for player: PlayerState in state.players:
+		if player.margin_owed <= 0:
+			continue
+		var change: MarginYearChange = result.margin_change_for(player.id)
+		if change == null:
+			change = MarginYearChange.new()
+			change.player_id = player.id
+			change.owed_before = player.margin_owed
+			result.margin_changes.append(change)
+		MarginRules.record_year_start(player, state, change)
 
 
 ## What a year carries from its opening to its prices: every row's change

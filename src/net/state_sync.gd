@@ -513,6 +513,11 @@ static func _encode_margin_changes(changes: Array[MarginYearChange]) -> Array[Di
 			"wiped_out": change.wiped_out,
 			"written_off": change.written_off,
 			"wipe_out_sales": _encode_sales(change.wipe_out_sales),
+			"holdings_before": _encode_sales(change.holdings_before),
+			"cash_before": change.cash_before,
+			"owed_at_start": change.owed_at_start,
+			"cash_at_wipe_out": change.cash_at_wipe_out,
+			"owed_at_wipe_out": change.owed_at_wipe_out,
 		})
 	return out
 
@@ -530,6 +535,11 @@ static func _decode_margin_change(entry: Dictionary) -> MarginYearChange:
 	change.wiped_out = bool(entry.get("wiped_out", false))
 	change.written_off = int(entry.get("written_off", 0))
 	change.wipe_out_sales = _decode_sales(entry.get("wipe_out_sales", []))
+	change.holdings_before = _decode_sales(entry.get("holdings_before", []))
+	change.cash_before = int(entry.get("cash_before", 0))
+	change.owed_at_start = int(entry.get("owed_at_start", 0))
+	change.cash_at_wipe_out = int(entry.get("cash_at_wipe_out", 0))
+	change.owed_at_wipe_out = int(entry.get("owed_at_wipe_out", 0))
 	return change
 
 
