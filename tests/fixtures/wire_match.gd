@@ -12,6 +12,13 @@ extends RefCounted
 ## The players trade on a fixed script that buys something every year, sells
 ## out now and then, and borrows, so flow, loans, splits and bankruptcies all
 ## happen. Not a strategy; a way of making the match do things.
+##
+## **On margin** (`start(..., true)`, margin-trading-study.md M3) loans are off,
+## as they are in a StalkleHeads match with margin, and the script borrows
+## instead: p0 buys with the Buy on margin switch on, p1 borrows all the room it
+## has every year and spends it, and p2 repays now and then. p1 is in a call
+## within a few years and is sold for, and usually wiped out, so every margin
+## path crosses the wire.
 
 
 var authority: MatchAuthority
@@ -19,13 +26,19 @@ var library: ContentLibrary
 
 
 ## A fresh match at year 0. `players` seats p0, p1 and so on.
-static func start(seed_value: int, players: int = 3, max_years: int = 99) -> WireMatch:
+static func start(
+	seed_value: int,
+	players: int = 3,
+	max_years: int = 99,
+	on_margin: bool = false,
+) -> WireMatch:
 	var match_: WireMatch = WireMatch.new()
 	var settings: GameSettings = GameSettings.new()
 	settings.mode = GameMode.Value.STALKLEHEADS
 	settings.rng_seed = seed_value
 	settings.max_years = max_years
-	settings.loans_enabled = true
+	settings.loans_enabled = not on_margin
+	settings.margin_enabled = on_margin
 	match_.library = MatchSetup.load_library(settings.mode)
 	var names: Array[String] = []
 	for index: int in players:
@@ -44,11 +57,14 @@ var state: GameState:
 static func trade(on: MatchAuthority) -> void:
 	var played: GameState = on.state
 	var year: int = played.year
+	var on_margin: bool = played.settings.margin_enabled
 	for index: int in played.players.size():
 		var player: PlayerState = played.players[index]
 		var row: StalkState = played.stalks[(year * 3 + index * 7) % played.stalks.size()]
 		if row.has_value():
-			on.buy(player.id, row.id, 1 + (year % 5) * (index + 1))
+			on.buy(player.id, row.id, 1 + (year % 5) * (index + 1), on_margin and index == 0)
+		if on_margin:
+			_trade_on_margin(on, player, index, row)
 		if year % 4 == index:
 			for held: StringName in player.holdings.keys():
 				on.sell(player.id, held, player.shares_of(held))
@@ -56,6 +72,24 @@ static func trade(on: MatchAuthority) -> void:
 			on.take_loan(player.id, 1000)
 		if index == 2 and player.loan != null and year % 3 == 0:
 			on.pay_loan(player.id, mini(player.cash, 150))
+
+
+## The margin part of the script. Refusals (a call, no room) are ignored, as
+## the loan calls above ignore theirs.
+static func _trade_on_margin(on: MatchAuthority, player: PlayerState, index: int, row: StalkState) -> void:
+	var played: GameState = on.state
+	if index == 1:
+		var room: int = MarginRules.borrowing_room(player, played)
+		if room > 0:
+			on.borrow_on_margin(player.id, room)
+		if row.has_value() and row.price > 0:
+			@warning_ignore("integer_division")
+			on.buy(player.id, row.id, player.cash / row.price)
+	if index == 2:
+		if played.year % 3 == 1:
+			on.borrow_on_margin(player.id, 500)
+		if played.year % 3 == 0 and player.margin_owed > 0:
+			on.repay_margin(player.id, mini(player.cash, player.margin_owed))
 
 
 ## Trades, readies everybody and advances one year.
@@ -92,9 +126,9 @@ static func state_lines(played: GameState, with_presence: bool = true) -> Packed
 			row.id, row.price, row.last_yearly_change, row.is_bankrupt, row.did_split,
 		])
 	for player: PlayerState in played.players:
-		var line: String = "player %s cash %d worth %d bankrupt %s holdings %s loan %s" % [
+		var line: String = "player %s cash %d worth %d bankrupt %s holdings %s loan %s margin %d call %s" % [
 			player.id, player.cash, player.net_worth, player.is_bankrupt,
-			_sorted(player.holdings), _loan(player.loan),
+			_sorted(player.holdings), _loan(player.loan), player.margin_owed, player.margin_call,
 		]
 		if with_presence:
 			line += " ready %s away %s" % [player.is_ready, player.is_away]
@@ -188,6 +222,12 @@ static func result_lines(result: YearResult) -> PackedStringArray:
 			change.missed_payments, change.penalty_added, change.interest_added,
 			change.balance_after, change.min_payment_after, change.defaulted,
 		])
+	for change: MarginYearChange in result.margin_changes:
+		lines.append("result margin %s %d sold %s +%d -> %d call %s %d%% %d wiped %s off %d sold %s" % [
+			change.player_id, change.owed_before, _sales(change.forced_sales),
+			change.interest_added, change.owed_after, change.in_call, change.equity_percent,
+			change.call_amount, change.wiped_out, change.written_off, _sales(change.wipe_out_sales),
+		])
 	lines.append("result dividends %s worths %s" % [_sorted(result.dividends), _sorted(result.net_worths)])
 	lines.append("result rankings %s winners %s" % [result.rankings, result.winners])
 	if not result is EarningsYearResult:
@@ -256,6 +296,13 @@ static func _keys(source: Dictionary) -> Array:
 
 static func _by_text(a: Variant, b: Variant) -> bool:
 	return str(a) < str(b)
+
+
+static func _sales(sales: Array[MarginYearChange.Sale]) -> String:
+	var parts: PackedStringArray = []
+	for sale: MarginYearChange.Sale in sales:
+		parts.append("%s x%d @%d" % [sale.stalk_id, sale.shares, sale.price])
+	return "[%s]" % ", ".join(parts)
 
 
 static func _loan(loan: LoanState) -> String:

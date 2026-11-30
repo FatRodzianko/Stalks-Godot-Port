@@ -23,6 +23,11 @@ extends SceneTree
 ## change, every company's fundamentals and readouts, the ledgers and the desk
 ## as dictionaries keyed by name. It is built here and measured, not guessed,
 ## so the saving the packed format claims is a measured one too.
+##
+## **On margin** (margin-trading-study.md M3) is a third match: StalkleHeads with
+## margin on and loans off, the script borrowing as `WireMatch` describes. Its
+## line gives the same figures, so what margin adds can be read off against the
+## StalkleHeads column.
 
 
 const SEED: int = 4242
@@ -43,6 +48,9 @@ func _report(players: int) -> PackedStringArray:
 	var out: PackedStringArray = ["== %d player%s" % [players, "" if players == 1 else "s"]]
 	var base: MatchAuthority = _authority(GameMode.Value.BASE, players)
 	var earnings: MatchAuthority = _authority(GameMode.Value.STALKLEHEADS, players)
+	var margin: MatchAuthority = _authority(GameMode.Value.STALKLEHEADS, players, true)
+	var margin_year: int = 0
+	var margin_records: int = 0
 
 	var rows: Array[Array] = []
 	var base_year: int = 0
@@ -56,6 +64,10 @@ func _report(players: int) -> PackedStringArray:
 			earnings_year, _size(StateSync.encode_year_result(earnings_result, earnings.state))
 		)
 		naive_year = maxi(naive_year, _size(_naive_year(earnings_result, earnings.state)))
+		if not margin.state.is_over:
+			var margin_result: YearResult = _play_year(margin)
+			margin_records += margin_result.margin_changes.size()
+			margin_year = maxi(margin_year, _size(StateSync.encode_year_result(margin_result, margin.state)))
 		if year + 1 in [1, 10, 99]:
 			rows.append([year + 1, base, earnings])
 			rows.back().append_array([
@@ -81,6 +93,11 @@ func _report(players: int) -> PackedStringArray:
 		base_year, earnings_year, naive_year,
 	])
 
+	out.append("on margin, year %d: snapshot %d, largest year packet %d, welcome history %d (%d margin records in all)" % [
+		margin.state.year, _size(StateSync.encode_state(margin.state, 0)), margin_year,
+		_size(StateSync.encode_history(margin.state)), margin_records,
+	])
+
 	var history: Array = StateSync.encode_history(earnings.state)
 	var inputs_bytes: int = 0
 	for entry: Dictionary in history:
@@ -101,12 +118,13 @@ func _report(players: int) -> PackedStringArray:
 	return out
 
 
-func _authority(mode: GameMode.Value, players: int) -> MatchAuthority:
+func _authority(mode: GameMode.Value, players: int, on_margin: bool = false) -> MatchAuthority:
 	var settings: GameSettings = GameSettings.new()
 	settings.mode = mode
 	settings.rng_seed = SEED
 	settings.max_years = 99
-	settings.loans_enabled = true
+	settings.loans_enabled = not on_margin
+	settings.margin_enabled = on_margin
 	var names: Array[String] = []
 	for index: int in players:
 		names.append("Player %d" % index)

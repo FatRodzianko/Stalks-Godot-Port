@@ -97,7 +97,7 @@ static func encode_player(player: PlayerState) -> Dictionary:
 	for stalk_id: StringName in player.holdings:
 		holdings[String(stalk_id)] = player.holdings[stalk_id]
 
-	return {
+	var data: Dictionary = {
 		"id": String(player.id),
 		"display_name": player.display_name,
 		"steam_id": player.steam_id,
@@ -112,6 +112,15 @@ static func encode_player(player: PlayerState) -> Dictionary:
 		"holdings": holdings,
 		"loan": encode_loan(player.loan),
 	}
+	# The margin account (margin-trading-study.md M3). Only when it holds
+	# anything, so the base game's snapshot carries nothing new; absent reads
+	# back as nothing owed and no call. The call flag must travel (D273): a
+	# promoted host has to make the same forced sale, and a rejoining player
+	# has to see their own call.
+	if player.margin_owed != 0 or player.margin_call:
+		data["margin_owed"] = player.margin_owed
+		data["margin_call"] = player.margin_call
+	return data
 
 
 static func encode_loan(loan: LoanState) -> Variant:
@@ -141,7 +150,7 @@ static func encode_stalk(stalk: StalkState) -> Dictionary:
 static func encode_settings(settings: GameSettings) -> Dictionary:
 	if settings == null:
 		return {}
-	return {
+	var data: Dictionary = {
 		"game_name": settings.game_name,
 		"mode": int(settings.mode),
 		"invite_only": settings.invite_only,
@@ -151,6 +160,10 @@ static func encode_settings(settings: GameSettings) -> Dictionary:
 		"multiple_loans_enabled": settings.multiple_loans_enabled,
 		"rng_seed": settings.rng_seed,
 	}
+	# Only when on, so the base game's settings carry nothing new.
+	if settings.margin_enabled:
+		data["margin_enabled"] = true
+	return data
 
 
 # ------------------------------------------------------------------- applying it
@@ -233,6 +246,8 @@ static func apply_settings(state: GameState, data: Dictionary) -> void:
 		data.get("multiple_loans_enabled", state.settings.multiple_loans_enabled)
 	)
 	state.settings.rng_seed = int(data.get("rng_seed", state.settings.rng_seed))
+	# Absent means off, not "keep": a rematch without margin must not inherit it.
+	state.settings.margin_enabled = bool(data.get("margin_enabled", false))
 
 
 static func apply_stalk(stalk: StalkState, data: Dictionary) -> void:
@@ -261,6 +276,8 @@ static func apply_player(player: PlayerState, data: Dictionary) -> void:
 		player.set_shares(StringName(key), int(holdings[key]))
 
 	player.loan = decode_loan(data.get("loan"))
+	player.margin_owed = int(data.get("margin_owed", 0))
+	player.margin_call = bool(data.get("margin_call", false))
 
 
 ## How far the random stream had run when this snapshot was taken.
@@ -418,6 +435,10 @@ static func encode_year_result(result: YearResult, state: GameState = null) -> D
 		"winners": _ids_to_strings(result.winners),
 		"is_final_year": result.is_final_year,
 	}
+	# Only in a year that touched a margin account, so the base game's year
+	# carries nothing new.
+	if not result.margin_changes.is_empty():
+		data["margin_changes"] = _encode_margin_changes(result.margin_changes)
 	# A StalkleHeads year goes as its inputs instead of its outcome (D178).
 	if result is EarningsYearResult and state != null and state.market != null:
 		MarketSync.encode_year_into(data, result as EarningsYearResult, state)
@@ -465,10 +486,70 @@ static func _decode_into(result: YearResult, data: Dictionary, library: ContentL
 		change.defaulted = bool(entry.get("defaulted", false))
 		result.loan_changes.append(change)
 
+	for entry: Dictionary in data.get("margin_changes", []) as Array:
+		result.margin_changes.append(_decode_margin_change(entry))
+
 	result.dividends = _to_id_int_dictionary(data.get("dividends", {}))
 	result.net_worths = _to_id_int_dictionary(data.get("net_worths", {}))
 	result.rankings = _to_id_array(data.get("rankings", []))
 	result.winners = _to_id_array(data.get("winners", []))
+
+
+## What a year did to the margin accounts, field for field. Sales go as
+## [stalk id, shares, price] triples: a forced sale is one or two rows, a
+## wipe-out at most the whole board.
+static func _encode_margin_changes(changes: Array[MarginYearChange]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for change: MarginYearChange in changes:
+		out.append({
+			"player_id": String(change.player_id),
+			"owed_before": change.owed_before,
+			"forced_sales": _encode_sales(change.forced_sales),
+			"interest_added": change.interest_added,
+			"owed_after": change.owed_after,
+			"in_call": change.in_call,
+			"equity_percent": change.equity_percent,
+			"call_amount": change.call_amount,
+			"wiped_out": change.wiped_out,
+			"written_off": change.written_off,
+			"wipe_out_sales": _encode_sales(change.wipe_out_sales),
+		})
+	return out
+
+
+static func _decode_margin_change(entry: Dictionary) -> MarginYearChange:
+	var change: MarginYearChange = MarginYearChange.new()
+	change.player_id = StringName(entry.get("player_id", ""))
+	change.owed_before = int(entry.get("owed_before", 0))
+	change.forced_sales = _decode_sales(entry.get("forced_sales", []))
+	change.interest_added = int(entry.get("interest_added", 0))
+	change.owed_after = int(entry.get("owed_after", 0))
+	change.in_call = bool(entry.get("in_call", false))
+	change.equity_percent = int(entry.get("equity_percent", 100))
+	change.call_amount = int(entry.get("call_amount", 0))
+	change.wiped_out = bool(entry.get("wiped_out", false))
+	change.written_off = int(entry.get("written_off", 0))
+	change.wipe_out_sales = _decode_sales(entry.get("wipe_out_sales", []))
+	return change
+
+
+static func _encode_sales(sales: Array[MarginYearChange.Sale]) -> Array:
+	var out: Array = []
+	for sale: MarginYearChange.Sale in sales:
+		out.append([String(sale.stalk_id), sale.shares, sale.price])
+	return out
+
+
+static func _decode_sales(source: Variant) -> Array[MarginYearChange.Sale]:
+	var sales: Array[MarginYearChange.Sale] = []
+	if not source is Array:
+		return sales
+	for entry: Variant in source as Array:
+		if not entry is Array or (entry as Array).size() != 3:
+			continue
+		var triple: Array = entry
+		sales.append(MarginYearChange.Sale.make(StringName(triple[0]), int(triple[1]), int(triple[2])))
+	return sales
 
 
 # ------------------------------------------------------------------------ helpers

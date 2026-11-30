@@ -218,10 +218,13 @@ func controls(player_id: StringName) -> bool:
 # not sent: the host derives the actor from the peer id. A client asking to act as
 # somebody else is refused here *and* could not express it on the wire anyway.
 
-func request_buy(player_id: StringName, stalk_id: StringName, shares: int) -> void:
+func request_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> void:
 	if not _may_act(player_id):
 		return
-	_rpc_buy.rpc_id(HOST_PEER_ID, String(stalk_id), shares)
+	if allow_borrow:
+		_rpc_buy_on_margin.rpc_id(HOST_PEER_ID, String(stalk_id), shares)
+	else:
+		_rpc_buy.rpc_id(HOST_PEER_ID, String(stalk_id), shares)
 
 
 func request_sell(player_id: StringName, stalk_id: StringName, shares: int) -> void:
@@ -240,6 +243,18 @@ func pay_loan(player_id: StringName, amount: int) -> void:
 	if not _may_act(player_id):
 		return
 	_rpc_pay_loan.rpc_id(HOST_PEER_ID, amount)
+
+
+func request_margin_borrow(player_id: StringName, amount: int) -> void:
+	if not _may_act(player_id):
+		return
+	_rpc_margin_borrow.rpc_id(HOST_PEER_ID, amount)
+
+
+func request_margin_repay(player_id: StringName, amount: int) -> void:
+	if not _may_act(player_id):
+		return
+	_rpc_margin_repay.rpc_id(HOST_PEER_ID, amount)
 
 
 func set_ready(player_id: StringName, is_ready: bool) -> void:

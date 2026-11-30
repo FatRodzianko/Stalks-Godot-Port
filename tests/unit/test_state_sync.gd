@@ -375,6 +375,103 @@ func test_loan_changes_round_trip() -> void:
 	assert_eq(copy.missed_payments, 2)
 
 
+# ------------------------------------------------------------ trading on margin
+#
+# margin-trading-study.md phase M3. The account and the call flag (D273) travel
+# with the player; the setting travels with the settings; a year's margin
+# record travels with the year. None of it is sent when there is nothing to say,
+# which is what keeps the base game's wire as it was.
+
+func test_a_margin_account_and_its_call_round_trip() -> void:
+	var state: GameState = _state_with_two_players()
+	state.players[1].margin_owed = 2612
+	state.players[1].margin_call = true
+
+	var replica: GameState = _replica_of(state)
+
+	assert_eq(replica.player_by_id(&"p1").margin_owed, 2612)
+	assert_true(replica.player_by_id(&"p1").margin_call, "the call flag travels")
+	assert_eq(replica.player_by_id(&"p0").margin_owed, 0)
+	assert_false(replica.player_by_id(&"p0").margin_call)
+
+
+func test_a_player_owing_nothing_sends_no_margin_fields() -> void:
+	var state: GameState = _state_with_two_players()
+
+	var data: Dictionary = StateSync.encode_player(state.players[0])
+
+	assert_false(data.has("margin_owed"))
+	assert_false(data.has("margin_call"))
+
+
+func test_a_snapshot_without_margin_clears_a_stale_account() -> void:
+	var state: GameState = _state_with_two_players()
+	var replica: GameState = _replica_of(state)
+	replica.players[0].margin_owed = 900
+	replica.players[0].margin_call = true
+
+	StateSync.apply_state(replica, StateSync.encode_state(state), _library)
+
+	assert_eq(replica.players[0].margin_owed, 0)
+	assert_false(replica.players[0].margin_call)
+
+
+func test_the_margin_setting_arrives_and_a_later_snapshot_without_it_turns_it_off() -> void:
+	var state: GameState = _state_with_two_players()
+	state.settings.margin_enabled = true
+	var replica: GameState = _replica_of(state)
+	assert_true(replica.settings.margin_enabled, "a client's pre-checks run the margin rules")
+
+	state.settings.margin_enabled = false
+	StateSync.apply_state(replica, StateSync.encode_state(state), _library)
+
+	assert_false(replica.settings.margin_enabled, "absent means off, not keep")
+	assert_false(StateSync.encode_settings(state.settings).has("margin_enabled"))
+
+
+func test_margin_changes_round_trip() -> void:
+	var change: MarginYearChange = MarginYearChange.new()
+	change.player_id = &"p1"
+	change.owed_before = 5400
+	change.forced_sales.append(MarginYearChange.Sale.make(&"mafia", 82, 34))
+	change.interest_added = 208
+	change.owed_after = 2820
+	change.in_call = true
+	change.equity_percent = 27
+	change.call_amount = 610
+	change.wiped_out = true
+	change.written_off = 75
+	change.wipe_out_sales.append(MarginYearChange.Sale.make(&"mutuals", 9, 12))
+	change.wipe_out_sales.append(MarginYearChange.Sale.make(&"stryker", 3, 40))
+	var result: YearResult = YearResult.new()
+	result.margin_changes.append(change)
+
+	var data: Dictionary = StateSync.encode_year_result(result)
+	var decoded: YearResult = StateSync.decode_year_result(data, _library)
+	var copy: MarginYearChange = decoded.margin_change_for(&"p1")
+
+	assert_eq(_objects_in(data, "year"), PackedStringArray(), "sales go as plain triples")
+	assert_not_null(copy)
+	if copy == null:
+		return
+	assert_eq(str(copy), str(change))
+	assert_eq(copy.owed_before, 5400)
+	assert_eq(copy.forced_sales.size(), 1)
+	assert_eq(copy.forced_sales[0].stalk_id, &"mafia")
+	assert_eq(copy.forced_sale_proceeds(), 2788)
+	assert_eq(copy.equity_percent, 27)
+	assert_eq(copy.call_amount, 610)
+	assert_eq(copy.written_off, 75)
+	assert_eq(copy.wipe_out_sales.size(), 2)
+	assert_eq(copy.wipe_out_sales[1].stalk_id, &"stryker")
+	assert_eq(copy.wipe_out_sales[1].shares, 3)
+	assert_eq(copy.wipe_out_sales[1].price, 40)
+
+
+func test_a_year_with_no_margin_record_sends_none() -> void:
+	assert_false(StateSync.encode_year_result(YearResult.new()).has("margin_changes"))
+
+
 # ------------------------------------------------------------------- the wire itself
 
 func test_nothing_but_built_in_types_crosses_the_wire() -> void:

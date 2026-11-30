@@ -509,8 +509,8 @@ func _on_rematch_wanted(peer: int) -> void:
 
 # ------------------------------------------- the host's own requests (no wire)
 
-func request_buy(player_id: StringName, stalk_id: StringName, shares: int) -> void:
-	_apply_buy(player_id, stalk_id, shares)
+func request_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> void:
+	_apply_buy(player_id, stalk_id, shares, allow_borrow)
 
 
 func request_sell(player_id: StringName, stalk_id: StringName, shares: int) -> void:
@@ -523,6 +523,14 @@ func request_loan(player_id: StringName, amount: int) -> void:
 
 func pay_loan(player_id: StringName, amount: int) -> void:
 	_apply_payment(player_id, amount)
+
+
+func request_margin_borrow(player_id: StringName, amount: int) -> void:
+	_apply_margin_borrow(player_id, amount)
+
+
+func request_margin_repay(player_id: StringName, amount: int) -> void:
+	_apply_margin_repay(player_id, amount)
 
 
 func set_ready(player_id: StringName, is_ready: bool) -> void:
@@ -542,10 +550,10 @@ func give_yeehaw(giver_id: StringName) -> void:
 # Each resolves the sender to a player and then calls the identical method the
 # host's own UI calls. A peer with no player assigned is ignored entirely.
 
-func _on_buy_requested(peer: int, stalk_id: StringName, shares: int) -> void:
+func _on_buy_requested(peer: int, stalk_id: StringName, shares: int, allow_borrow: bool) -> void:
 	var player_id: StringName = _require_player(peer)
 	if not player_id.is_empty():
-		_apply_buy(player_id, stalk_id, shares)
+		_apply_buy(player_id, stalk_id, shares, allow_borrow)
 
 
 func _on_sell_requested(peer: int, stalk_id: StringName, shares: int) -> void:
@@ -564,6 +572,18 @@ func _on_payment_requested(peer: int, amount: int) -> void:
 	var player_id: StringName = _require_player(peer)
 	if not player_id.is_empty():
 		_apply_payment(player_id, amount)
+
+
+func _on_margin_borrow_requested(peer: int, amount: int) -> void:
+	var player_id: StringName = _require_player(peer)
+	if not player_id.is_empty():
+		_apply_margin_borrow(player_id, amount)
+
+
+func _on_margin_repay_requested(peer: int, amount: int) -> void:
+	var player_id: StringName = _require_player(peer)
+	if not player_id.is_empty():
+		_apply_margin_repay(player_id, amount)
 
 
 func _on_ready_requested(peer: int, is_ready: bool) -> void:
@@ -649,8 +669,8 @@ func _route_to_room(sender_id: StringName, text: String) -> void:
 
 # ------------------------------------------------------------ one path per action
 
-func _apply_buy(player_id: StringName, stalk_id: StringName, shares: int) -> void:
-	_settle(player_id, _authority.buy(player_id, stalk_id, shares))
+func _apply_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool) -> void:
+	_settle(player_id, _authority.buy(player_id, stalk_id, shares, allow_borrow))
 
 
 func _apply_sell(player_id: StringName, stalk_id: StringName, shares: int) -> void:
@@ -663,6 +683,14 @@ func _apply_loan(player_id: StringName, amount: int) -> void:
 
 func _apply_payment(player_id: StringName, amount: int) -> void:
 	_settle(player_id, _authority.pay_loan(player_id, amount))
+
+
+func _apply_margin_borrow(player_id: StringName, amount: int) -> void:
+	_settle(player_id, _authority.borrow_on_margin(player_id, amount))
+
+
+func _apply_margin_repay(player_id: StringName, amount: int) -> void:
+	_settle(player_id, _authority.repay_margin(player_id, amount))
 
 
 func _apply_ready(player_id: StringName, is_ready: bool) -> void:

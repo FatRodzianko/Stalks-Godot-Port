@@ -83,8 +83,8 @@ func seed_value() -> int:
 
 # ------------------------------------------------------------------ the requests
 
-func request_buy(player_id: StringName, stalk_id: StringName, shares: int) -> void:
-	_settle(player_id, _authority.buy(player_id, stalk_id, shares))
+func request_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> void:
+	_settle(player_id, _authority.buy(player_id, stalk_id, shares, allow_borrow))
 
 
 func request_sell(player_id: StringName, stalk_id: StringName, shares: int) -> void:
@@ -97,6 +97,14 @@ func request_loan(player_id: StringName, amount: int) -> void:
 
 func pay_loan(player_id: StringName, amount: int) -> void:
 	_settle(player_id, _authority.pay_loan(player_id, amount))
+
+
+func request_margin_borrow(player_id: StringName, amount: int) -> void:
+	_settle(player_id, _authority.borrow_on_margin(player_id, amount))
+
+
+func request_margin_repay(player_id: StringName, amount: int) -> void:
+	_settle(player_id, _authority.repay_margin(player_id, amount))
 
 
 ## Marks a player ready. Once every player is ready the year advances.

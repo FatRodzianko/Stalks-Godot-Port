@@ -60,7 +60,14 @@ func _rpc_introduce(player_name: String, steam_id: int = 0) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_buy(stalk_id: String, shares: int) -> void:
-	_on_buy_requested(_sender(), StringName(stalk_id), shares)
+	_on_buy_requested(_sender(), StringName(stalk_id), shares, false)
+
+
+## A BUY with the sender's Buy on margin switch on (D268). Its own RPC rather
+## than a flag on `_rpc_buy`, so the base game's BUY is the bytes it always was.
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_buy_on_margin(stalk_id: String, shares: int) -> void:
+	_on_buy_requested(_sender(), StringName(stalk_id), shares, true)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -76,6 +83,16 @@ func _rpc_take_loan(amount: int) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_pay_loan(amount: int) -> void:
 	_on_payment_requested(_sender(), amount)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_margin_borrow(amount: int) -> void:
+	_on_margin_borrow_requested(_sender(), amount)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_margin_repay(amount: int) -> void:
+	_on_margin_repay_requested(_sender(), amount)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -223,7 +240,7 @@ func _rpc_message(sender_id: String, text: String, in_room: bool) -> void:
 # the host simply has nobody sending it the host-to-client ones. They are no-ops
 # rather than errors so that a stray late packet during shutdown is harmless.
 
-func _on_buy_requested(_peer: int, _stalk_id: StringName, _shares: int) -> void:
+func _on_buy_requested(_peer: int, _stalk_id: StringName, _shares: int, _allow_borrow: bool) -> void:
 	pass
 
 
@@ -236,6 +253,14 @@ func _on_loan_requested(_peer: int, _amount: int) -> void:
 
 
 func _on_payment_requested(_peer: int, _amount: int) -> void:
+	pass
+
+
+func _on_margin_borrow_requested(_peer: int, _amount: int) -> void:
+	pass
+
+
+func _on_margin_repay_requested(_peer: int, _amount: int) -> void:
 	pass
 
 

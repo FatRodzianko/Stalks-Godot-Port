@@ -249,18 +249,22 @@ func state() -> GameState                    # read to render; never write
 func local_player_id() -> StringName
 func controls(player_id: StringName) -> bool
 
-func request_buy(player_id: StringName, stalk_id: StringName, shares: int) -> void
+func request_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> void
 func request_sell(player_id: StringName, stalk_id: StringName, shares: int) -> void
 func request_loan(player_id: StringName, amount: int) -> void
 func pay_loan(player_id: StringName, amount: int) -> void
+func request_margin_borrow(player_id: StringName, amount: int) -> void
+func request_margin_repay(player_id: StringName, amount: int) -> void
 func set_ready(player_id: StringName, is_ready: bool) -> void
 func request_yeehaw(player_id: StringName) -> void
 func give_yeehaw(giver_id: StringName) -> void
 
 # Pre-checks for live UI feedback. Presentation only — see §5.1.
-func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int) -> String
+func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> String
 func why_not_sell(player_id: StringName, stalk_id: StringName, shares: int) -> String
 func why_not_loan(player_id: StringName, amount: int) -> String
+func why_not_margin_borrow(player_id: StringName, amount: int) -> String
+func why_not_margin_repay(player_id: StringName, amount: int) -> String
 func why_not_request_yeehaw(player_id: StringName) -> String
 func why_not_give_yeehaw(giver_id: StringName) -> String
 func max_affordable(player_id: StringName, stalk_id: StringName) -> int
@@ -1088,6 +1092,18 @@ step 0 and records the sales as flow; `MatchAuthority` has `borrow_on_margin`,
 `repay_margin`, and a `buy` that borrows only when the request's `allow_borrow` says
 the player switched it on (D268). The year's records are `YearResult.margin_changes`,
 and `YearDigest.margin_for(player_id)` gives a player their own (D270).
+
+Since phase M3 it crosses the wire. `StateSync` sends `margin_owed` and the call flag
+with each player, `margin_enabled` with the settings and `margin_changes` with the
+year, sales as `[stalk id, shares, price]` triples. **Each only when there is
+something to say**, so the base game's snapshot and year record are the bytes they
+were (a test pins it); an absent field reads back as nothing owed, no call, margin
+off. Because the flag travels, a promoted host makes the same forced sale and a
+rejoining player sees their own call. The requests are `request_margin_borrow`,
+`request_margin_repay` and `request_buy(..., allow_borrow)`; a client sends a BUY
+with the switch on as its own RPC, `_rpc_buy_on_margin`, so the base game's
+`_rpc_buy` is unchanged. `why_not_buy` takes the same margin branch the authority
+takes, so a client's pre-check is the host's verdict.
 
 ### One year: `EarningsYearResolver.advance_year`
 

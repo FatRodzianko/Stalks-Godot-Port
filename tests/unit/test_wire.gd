@@ -189,6 +189,136 @@ func test_a_rejoiner_holds_the_same_match_as_a_player_who_stayed() -> void:
 		)
 
 
+# ------------------------------------------------------- trading on margin
+#
+# margin-trading-study.md phase M3: the same properties, on a match where the
+# scripted players borrow (`WireMatch.start(..., true)`). The account, the call
+# flag (D273), the forced sale and the wipe-out must all reach a client exactly,
+# and a host that takes over must make the same forced sale.
+
+## A margin match long enough that something happens to an account: the
+## first year a player is in a call after the year end, or -1.
+func _first_call(played: WireMatch, years: int) -> int:
+	for _year: int in years:
+		if played.state.is_over:
+			return -1
+		WireMatch.play_year(played.authority)
+		for player: PlayerState in played.state.players:
+			if player.margin_call:
+				return played.state.year
+	return -1
+
+
+## Every snapshot and every live year of three margin matches: the client's
+## account and call are the host's, and so is every year's margin record.
+func test_on_margin_every_snapshot_and_year_is_the_hosts() -> void:
+	var library: ContentLibrary = _client_library()
+	var calls: int = 0
+	var forced: int = 0
+	var wiped: int = 0
+	for seed_value: int in SEEDS:
+		var played: WireMatch = WireMatch.start(seed_value, 3, 99, true)
+		var replica: GameState = _welcomed(played.state, library)
+		assert_true(replica.settings.margin_enabled, "the setting reaches the client")
+		for _year: int in 30:
+			if played.state.is_over:
+				break
+			var result: EarningsYearResult = WireMatch.play_year(played.authority)
+			var data: Dictionary = StateSync.encode_year_result(result, played.state)
+			var replayed: YearResult = StateSync.decode_live_year(replica, data, library)
+			assert_not_null(replayed)
+			StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), library)
+			for change: MarginYearChange in result.margin_changes:
+				calls += int(change.in_call)
+				forced += int(not change.forced_sales.is_empty())
+				wiped += int(change.wiped_out)
+			if not _assert_same(
+				WireMatch.result_lines(result), WireMatch.result_lines(replayed),
+				"seed %d year %d result" % [seed_value, result.year],
+			):
+				return
+			if not _assert_same(
+				WireMatch.state_lines(played.state), WireMatch.state_lines(replica),
+				"seed %d year %d state" % [seed_value, result.year],
+			):
+				return
+	# The test is only worth something if the matches did what it is about.
+	assert_gt(calls, 0, "some player was in a call")
+	assert_gt(forced, 0, "some call was sold for")
+	assert_gt(wiped, 0, "some player was wiped out")
+
+
+## A player who leaves while in a call and is welcomed back sees the call, and
+## the whole record of what margin did, year for year.
+func test_a_rejoiner_sees_their_margin_call() -> void:
+	var played: WireMatch = WireMatch.start(4242, 3, 99, true)
+	var year: int = _first_call(played, 40)
+	assert_gt(year, 0, "the script puts somebody in a call")
+	if year < 0:
+		return
+
+	var rejoined: GameState = _welcomed(played.state, _client_library())
+
+	for player: PlayerState in played.state.players:
+		var copy: PlayerState = rejoined.player_by_id(player.id)
+		assert_eq(copy.margin_owed, player.margin_owed, "%s owes the same" % player.id)
+		assert_eq(copy.margin_call, player.margin_call, "%s has the same call" % player.id)
+		assert_eq(
+			MarginRules.call_amount(copy, rejoined), MarginRules.call_amount(player, played.state),
+			"and the same amount to settle it",
+		)
+	for index: int in played.state.history.size():
+		_assert_same(
+			WireMatch.result_lines(played.state.history[index]),
+			WireMatch.result_lines(rejoined.history[index]),
+			"year %d" % (index + 1),
+		)
+
+
+## A host leaves with a player in a call: the client that takes over must make
+## the forced sale the old host would have made, and every year after it.
+func test_a_promoted_host_enforces_the_same_margin_call() -> void:
+	var taken_over: int = 0
+	for seed_value: int in SEEDS:
+		var played: WireMatch = WireMatch.start(seed_value, 3, 99, true)
+		var year: int = _first_call(played, 60)
+		# Not every seed calls somebody (one goes straight to a wipe-out); the
+		# count after the loop makes sure most do.
+		if year < 0:
+			continue
+		taken_over += 1
+		var replica: GameState = _welcomed(played.state, _client_library())
+
+		var promoted: MatchAuthority = _take_over(replica, played.authority.rng_state())
+
+		var expected: EarningsYearResult = WireMatch.play_year(played.authority)
+		var actual: EarningsYearResult = WireMatch.play_year(promoted)
+		var sold: bool = false
+		for change: MarginYearChange in expected.margin_changes:
+			sold = sold or not change.forced_sales.is_empty()
+		assert_true(sold, "seed %d: the year after the call opens with a forced sale" % seed_value)
+		if not _assert_same(
+			WireMatch.result_lines(expected), WireMatch.result_lines(actual),
+			"seed %d year %d result" % [seed_value, expected.year],
+		):
+			return
+		for _more: int in 10:
+			if played.state.is_over:
+				break
+			expected = WireMatch.play_year(played.authority)
+			actual = WireMatch.play_year(promoted)
+			if not _assert_same(
+				WireMatch.result_lines(expected), WireMatch.result_lines(actual),
+				"seed %d year %d result" % [seed_value, expected.year],
+			):
+				return
+		_assert_same(
+			WireMatch.state_lines(played.state, false), WireMatch.state_lines(promoted.state, false),
+			"seed %d state" % seed_value,
+		)
+	assert_gt(taken_over, 1, "at least two seeds handed a match over mid-call")
+
+
 # --------------------------------------------------------------- migration
 
 ## **The round trip that matters.** The host plays ten years; a client welcomed
@@ -305,6 +435,80 @@ func test_over_enet_the_client_holds_the_hosts_match() -> void:
 			WireMatch.result_lines(client.history[index]),
 			"year %d" % (index + 1),
 		)
+
+
+## Margin through the real sessions: a client borrows, buys over cash with and
+## without the switch, and repays. Before each request the client's pre-check
+## must give the host's verdict, and after it the two copies must agree.
+func test_over_enet_margin_requests_reach_the_host() -> void:
+	var harness: NetHarness = NetHarness.new()
+	add_child_autofree(harness)
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.rng_seed = 4242
+	settings.max_years = 10
+	settings.margin_enabled = true
+	var error: String = harness.start(settings, MatchSetup.load_library(settings.mode))
+	assert_eq(error, "", "the harness should start")
+	if not error.is_empty():
+		return
+	assert_true(await harness.await_join(self), "the client should join")
+	await harness.begin_match(self)
+	# Trading opens in year 1.
+	harness.client.set_ready(&"p1", true)
+	await harness.settle(self)
+	harness.host.set_ready(&"p0", true)
+	await harness.settle(self)
+
+	var host: GameState = harness.host.state()
+	assert_eq(host.year, 1)
+	assert_true(harness.client.state().settings.margin_enabled, "the client knows the match has margin")
+	var me: PlayerState = host.player_by_id(&"p1")
+	var row: StalkState = host.stalks[0]
+	var over_cash: int = me.cash / row.price + 2
+
+	# Over cash with the switch off: refused on both, nothing changes.
+	assert_eq(
+		harness.client.why_not_buy(&"p1", row.id, over_cash, false),
+		harness.host.why_not_buy(&"p1", row.id, over_cash, false),
+	)
+	assert_ne(harness.client.why_not_buy(&"p1", row.id, over_cash, false), "")
+	harness.client.request_buy(&"p1", row.id, over_cash, false)
+	await harness.settle(self)
+	assert_eq(me.margin_owed, 0, "the switch off never borrows")
+	assert_eq(me.shares_of(row.id), 0)
+
+	# The same BUY with the switch on borrows the shortfall.
+	assert_eq(harness.client.why_not_buy(&"p1", row.id, over_cash, true), "")
+	assert_eq(harness.host.why_not_buy(&"p1", row.id, over_cash, true), "")
+	harness.client.request_buy(&"p1", row.id, over_cash, true)
+	await harness.settle(self)
+	assert_eq(me.shares_of(row.id), over_cash)
+	assert_gt(me.margin_owed, 0, "the switch on borrowed the rest")
+
+	# Borrowing cash, then repaying some of it.
+	assert_eq(harness.client.why_not_margin_borrow(&"p1", 300), harness.host.why_not_margin_borrow(&"p1", 300))
+	var owed: int = me.margin_owed
+	harness.client.request_margin_borrow(&"p1", 300)
+	await harness.settle(self)
+	assert_eq(me.margin_owed, owed + 300)
+	assert_eq(harness.client.why_not_margin_repay(&"p1", 200), harness.host.why_not_margin_repay(&"p1", 200))
+	harness.client.request_margin_repay(&"p1", 200)
+	await harness.settle(self)
+	assert_eq(me.margin_owed, owed + 100)
+
+	# A borrow beyond the limit: the same refusal on both.
+	var too_much: int = MarginRules.owed_limit(me, host) + 1
+	assert_ne(harness.host.why_not_margin_borrow(&"p1", too_much), "")
+	assert_eq(
+		harness.client.why_not_margin_borrow(&"p1", too_much),
+		harness.host.why_not_margin_borrow(&"p1", too_much),
+	)
+
+	_assert_same(
+		WireMatch.state_lines(host, false), WireMatch.state_lines(harness.client.state(), false),
+		"state after the margin requests",
+	)
 
 
 # ----------------------------------------------------------------- refusals
@@ -451,6 +655,10 @@ func test_the_base_games_wire_carries_nothing_new() -> void:
 		snapshot.keys(),
 		["year", "is_over", "rng_state", "hosted_by", "yeehaw_requested_by", "stalks", "players", "settings"],
 	)
+	# Margin (margin-trading-study.md M3) adds nothing where there is none.
+	var player_keys: Array = (snapshot["players"] as Array)[0].keys()
+	assert_false("margin_owed" in player_keys or "margin_call" in player_keys, "no margin account")
+	assert_false((snapshot["settings"] as Dictionary).has("margin_enabled"), "no margin setting")
 	assert_eq(
 		year.keys(),
 		["year", "mood", "event_id", "stalk_changes", "dividends", "loan_changes", "net_worths", "rankings", "winners", "is_final_year"],

@@ -123,7 +123,9 @@ func controls(player_id: StringName) -> bool:
 # Each takes the acting player's id explicitly rather than assuming the local
 # one, because the host executes requests on behalf of other players too.
 
-func request_buy(_player_id: StringName, _stalk_id: StringName, _shares: int) -> void:
+## `allow_borrow` is the player's Buy on margin switch (decisions.md D268): a
+## BUY over cash borrows the rest only when it is on. Meaningless without margin.
+func request_buy(_player_id: StringName, _stalk_id: StringName, _shares: int, _allow_borrow: bool = false) -> void:
 	push_error("GameSession.request_buy is abstract")
 
 
@@ -137,6 +139,16 @@ func request_loan(_player_id: StringName, _amount: int) -> void:
 
 func pay_loan(_player_id: StringName, _amount: int) -> void:
 	push_error("GameSession.pay_loan is abstract")
+
+
+## Borrows cash on margin (MarginRules.borrow).
+func request_margin_borrow(_player_id: StringName, _amount: int) -> void:
+	push_error("GameSession.request_margin_borrow is abstract")
+
+
+## Repays margin from cash (MarginRules.repay).
+func request_margin_repay(_player_id: StringName, _amount: int) -> void:
+	push_error("GameSession.request_margin_repay is abstract")
 
 
 func set_ready(_player_id: StringName, _is_ready: bool) -> void:
@@ -367,7 +379,7 @@ func rematch_asked_for_by() -> PackedStringArray:
 # presentation only: a client is never a second source of truth.
 
 ## Empty string means the action would be allowed.
-func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int) -> String:
+func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> String:
 	var game: GameState = state()
 	if game == null:
 		return "No game in progress."
@@ -375,7 +387,30 @@ func why_not_buy(player_id: StringName, stalk_id: StringName, shares: int) -> St
 	var stalk: StalkState = game.stalk_by_id(stalk_id)
 	if player == null or stalk == null:
 		return "Unknown player or stalk."
+	# The same branch MatchAuthority.buy takes.
+	if game.settings != null and game.settings.margin_enabled:
+		return MarginRules.validate_buy(player, stalk, shares, game, allow_borrow)
 	return TradeRules.validate_buy(player, stalk, shares, game)
+
+
+func why_not_margin_borrow(player_id: StringName, amount: int) -> String:
+	var game: GameState = state()
+	if game == null:
+		return "No game in progress."
+	var player: PlayerState = game.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+	return MarginRules.validate_borrow(player, amount, game)
+
+
+func why_not_margin_repay(player_id: StringName, amount: int) -> String:
+	var game: GameState = state()
+	if game == null:
+		return "No game in progress."
+	var player: PlayerState = game.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+	return MarginRules.validate_repay(player, amount)
 
 
 func why_not_sell(player_id: StringName, stalk_id: StringName, shares: int) -> String:

@@ -2813,6 +2813,21 @@ What the estimates missed, and why it does not change the design:
 - **Worth knowing beside it:** the base game's ten-player 99-year welcome is 300 KB.
   Not a StalkleHeads problem, and the base game's wire was deliberately left alone.
 
+**Trading on margin, measured 2026-11-29** (margin-trading-study.md phase M3). The
+same report runs a third match: margin on, loans off, the scripted players borrowing
+to their limit, so calls, forced sales and wipe-outs all happen. Seed 4242, 99 years:
+
+| | 10 players | 4 players | 1 player |
+|---|---|---|---|
+| Per-trade snapshot, year 99 | **11.2 KB** | 7.3 KB | 6.4 KB |
+| Largest year packet | 2.7 KB | 2.4 KB | 1.5 KB |
+| Welcome history | **224 KB** (98 margin records) | 185 KB (88) | 140 KB (0) |
+
+Each player owing anything adds two fields to the snapshot; a year that touched an
+account adds a record of eleven fields and its sales. The heaviest welcome, snapshot
+and history together, is about 235 KB, still under half the 512 KB limit. The year
+packet is smaller than the loans match's only because no player carries a loan.
+
 ### 9.3 Migration, rejoining, and a player who is away
 
 All three already work and all three constrain this design. Nothing below is new
