@@ -31,7 +31,8 @@ extends Control
 ## wipe-out question, equity 35% and no call), `wiped` (YOU WERE WIPED OUT, after a
 ## fall that could happen in play), `buy` (the first borrowing BUY's
 ## question), `review` (E: the year in review after a forced sale) or `capped` (a
-## settled call: the boxes cut to the 40% limit).
+## settled call: the boxes cut to the 40% limit, with the dearest box's tooltip
+## drawn beside it).
 ##
 ## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
 ## picture with the loan dialog open over it.
@@ -52,6 +53,10 @@ var _margin: String = ""
 
 ## Whether the loans picture has the loan dialog open (`--loans=dialog`).
 var _loans_dialog: bool = false
+
+## A drawn tooltip and the control it belongs to, placed once layout has run.
+var _tooltip: Control = null
+var _tooltip_of: Control = null
 
 
 func _ready() -> void:
@@ -77,6 +82,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
+	if _tooltip != null:
+		var rect: Rect2 = _tooltip_of.get_global_rect()
+		_tooltip.global_position = rect.position + Vector2(rect.size.x * 0.5, rect.size.y)
 	if _frames != 3:
 		return
 
@@ -176,6 +184,8 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
 			screen.loan_panel().buy_on_margin_switch().toggled.emit(true)
 			screen.loan_panel().hide_panel()
+		"capped":
+			_draw_tooltip_of(screen.market_tabs().exchange().row_for(dear.id).trade_box().get_node("%Amount"))
 		"buy":
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
 			screen.loan_panel().buy_on_margin_switch().toggled.emit(true)
@@ -183,3 +193,21 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 			var row: CompanyRow = screen.market_tabs().exchange().row_for(dear.id)
 			row.type_amount(str(player.cash / dear.price + 1))
 			row.press_buy()
+
+
+## Movie Maker draws no tooltips (nothing hovers), so this draws one: the
+## control's own tooltip text in the theme's TooltipPanel and TooltipLabel, where
+## a hover just inside its bottom-left corner would put it.
+func _draw_tooltip_of(target: Control) -> void:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = &"TooltipPanel"
+	var label: Label = Label.new()
+	label.theme_type_variation = &"TooltipLabel"
+	label.text = target.tooltip_text
+	panel.add_child(label)
+	# Beside the control, so the game's theme reaches it; drawn on top.
+	panel.top_level = true
+	panel.z_index = 100
+	target.add_child(panel)
+	_tooltip = panel
+	_tooltip_of = target
