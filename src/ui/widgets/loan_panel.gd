@@ -10,13 +10,27 @@ extends Control
 ## this panel with a payment outstanding, ready up, and take the penalty. That is
 ## deliberate: the game must never penalise a player for something it hid from
 ## them, but it must also never take the choice away. See docs/game-rules.md §9.5.
+##
+## **The margin account** (margin-trading-study.md §10, §12 B and B2) is the same
+## dialog in a second mode, chosen by the match's `margin_enabled`: the same
+## boxes, other words. BORROW is always there except in a margin call, the
+## payment half is REPAY with no minimum, and the big button repays all that
+## cash allows. It also carries the **Buy on margin** switch (D268), which the
+## screen owns: it is off at the start of every match, and this panel only
+## shows it and reports a click.
 
 
 signal borrow_requested(amount: int)
 signal payment_requested(amount: int)
 
+## The player clicked the Buy on margin switch.
+signal buy_on_margin_toggled(on: bool)
 
+
+@onready var _title_label: Label = %Title
 @onready var _terms_label: Label = %Terms
+@onready var _switch: CheckBox = %BuyOnMargin
+@onready var _pay_label: Label = %PayLabel
 @onready var _status_label: Label = %Status
 @onready var _borrow_box: VBoxContainer = %BorrowBox
 @onready var _borrow_field: LineEdit = %BorrowAmount
@@ -31,6 +45,9 @@ signal payment_requested(amount: int)
 
 var _session: GameSession
 
+## The screen's Buy on margin switch, as last told (`set_buy_on_margin`).
+var _buy_on_margin: bool = false
+
 
 func _ready() -> void:
 	_borrow_button.pressed.connect(_on_borrow_pressed)
@@ -40,10 +57,19 @@ func _ready() -> void:
 	_close_button.pressed.connect(hide_panel)
 	_borrow_field.text_changed.connect(_on_borrow_amount_changed)
 	_pay_field.text_changed.connect(_on_pay_amount_changed)
+	_switch.toggled.connect(_on_switch_toggled)
 
 
 func setup(session: GameSession) -> void:
 	_session = session
+
+
+## What the screen's Buy on margin switch is. The panel does not keep it: the
+## screen does, so it starts off in every match.
+func set_buy_on_margin(on: bool) -> void:
+	_buy_on_margin = on
+	if _switch != null:
+		_switch.set_pressed_no_signal(on)
 
 
 func show_panel() -> void:
@@ -106,10 +132,20 @@ func refresh() -> void:
 	if player == null:
 		return
 
-	_terms_label.text = _terms_text()
-
 	# Any refusal on screen belongs to the last attempt, not to this redraw.
 	_warning_label.theme_type_variation = &""
+
+	if _is_margin():
+		_refresh_margin(player)
+		_validate_borrow()
+		_validate_pay()
+		return
+
+	_title_label.text = "Loans"
+	_pay_label.text = "MAKE A PAYMENT"
+	_pay_button.text = "Pay"
+	_switch.visible = false
+	_terms_label.text = _terms_text()
 
 	# The two halves are mutually exclusive: a player either has no loan and may
 	# borrow, or has one and may pay.
@@ -210,6 +246,88 @@ func _show_borrowing(player: PlayerState) -> void:
 	_max_button.disabled = maximum < LoanRules.MIN_PRINCIPAL
 
 
+# ------------------------------------------------------------- the margin mode
+
+func _is_margin() -> bool:
+	var game: GameState = _session.state()
+	return game != null and game.settings != null and game.settings.margin_enabled
+
+
+## The margin account: what is owed against what is held, what more may be
+## borrowed, and the cushion or the call (study §12 B, B2). Every figure comes
+## from `MarginRules`; this only writes them down.
+func _refresh_margin(player: PlayerState) -> void:
+	var game: GameState = _session.state()
+	_title_label.text = "Margin account"
+	_pay_label.text = "REPAY"
+	_pay_button.text = "Repay"
+	_terms_label.text = _margin_terms_text()
+	_switch.visible = true
+	_switch.set_pressed_no_signal(_buy_on_margin)
+
+	var in_call: bool = MarginRules.is_in_call(player, game)
+	var room: int = MarginRules.borrowing_room(player, game)
+	_borrow_box.visible = not in_call and not player.is_bankrupt
+	_pay_box.visible = player.margin_owed > 0
+
+	_status_label.text = "%s\n%s" % [
+		"Owed %s · equity %s · stalks %s · equity %d%% (call below %d%%)" % [
+			Palette.format_money(player.margin_owed),
+			Palette.format_money(MarginRules.equity(player, game)),
+			Palette.format_money(TradeRules.holdings_value(player, game)),
+			MarginRules.equity_percent(player, game),
+			MarginRules.CALL_BELOW_PERCENT,
+		],
+		"Buying power %s · you may borrow %s more" % [
+			Palette.format_money(MarginRules.buying_power(player, game)),
+			Palette.format_money(room),
+		],
+	]
+
+	if in_call:
+		_warning_label.text = (
+			"MARGIN CALL. Sell %s of stalks by the end of this year, to bring your equity back to %d%%. " % [
+				Palette.format_money(MarginRules.call_amount(player, game)),
+				MarginRules.CLEAR_AT_PERCENT,
+			]
+			+ "If you do not, stalks are sold for you at this year's prices, largest holding first."
+		)
+		_warning_label.theme_type_variation = &"Danger"
+	elif player.margin_owed > 0:
+		var floor_value: int = MarginRules.holdings_at_call(player)
+		if floor_value > 0:
+			_warning_label.text = "Your stalks can fall to %s before a margin call." % (
+				Palette.format_money(floor_value)
+			)
+		else:
+			_warning_label.text = "Your cash covers what you owe, so no fall in prices can make a margin call."
+	else:
+		_warning_label.text = ""
+
+	_borrow_field.placeholder_text = "max %d" % room
+	_max_button.disabled = room <= 0
+	_pay_field.placeholder_text = "any amount"
+	var repay_all: int = mini(player.cash, player.margin_owed)
+	_pay_minimum_button.text = "Repay all (%s)" % Palette.format_money(repay_all)
+	_pay_minimum_button.disabled = repay_all <= 0
+	_pay_minimum_button.tooltip_text = ""
+	if repay_all <= 0:
+		_pay_minimum_button.tooltip_text = "You have no cash to repay with. Sell stalks first."
+
+
+## The standing terms, from the rules' own constants (study §12 B).
+func _margin_terms_text() -> String:
+	var per_hundred: int = 100 + MarginRules.MAX_OWED_PERCENT_OF_EQUITY
+	return (
+		"Borrow against everything you own, up to %d%% of your equity, " % MarginRules.MAX_OWED_PERCENT_OF_EQUITY
+		+ "so you can buy up to $%d of stalks for every $100 you own. " % per_hundred
+		+ "Interest %d%% a year, added to what you owe at year end. " % MarginRules.INTEREST_PERCENT
+		+ "No minimum payment and no term. "
+		+ "If your equity falls below %d%% of your stalks' value at year end, that is a margin call: " % MarginRules.CALL_BELOW_PERCENT
+		+ "sell until it is back to %d%% by the next year end, or stalks are sold for you." % MarginRules.CLEAR_AT_PERCENT
+	)
+
+
 # ------------------------------------------------------------------- validation
 
 func _validate_borrow() -> void:
@@ -222,6 +340,8 @@ func _validate_borrow() -> void:
 		_borrow_field.theme_type_variation = &""
 		return
 	var reason: String = _session.why_not_loan(_session.local_player_id(), amount)
+	if _is_margin():
+		reason = _session.why_not_margin_borrow(_session.local_player_id(), amount)
 	_borrow_button.disabled = not reason.is_empty()
 	_borrow_button.tooltip_text = reason
 	_borrow_field.theme_type_variation = &"InvalidLineEdit" if not reason.is_empty() else &""
@@ -238,7 +358,11 @@ func _validate_pay() -> void:
 		_pay_button.tooltip_text = ""
 		_pay_field.theme_type_variation = &""
 		return
-	var reason: String = LoanRules.validate_payment(player, amount)
+	var reason: String = ""
+	if _is_margin():
+		reason = _session.why_not_margin_repay(_session.local_player_id(), amount)
+	else:
+		reason = LoanRules.validate_payment(player, amount)
 	_pay_button.disabled = not reason.is_empty()
 	_pay_button.tooltip_text = reason
 	_pay_field.theme_type_variation = &"InvalidLineEdit" if not reason.is_empty() else &""
@@ -262,7 +386,10 @@ func _on_max_pressed() -> void:
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
 	if player == null:
 		return
-	_borrow_field.text = str(LoanRules.max_loan_for(player))
+	if _is_margin():
+		_borrow_field.text = str(MarginRules.borrowing_room(player, _session.state()))
+	else:
+		_borrow_field.text = str(LoanRules.max_loan_for(player))
 	_validate_borrow()
 
 
@@ -272,9 +399,19 @@ func _on_pay_pressed() -> void:
 
 func _on_pay_minimum_pressed() -> void:
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
-	if player == null or player.loan == null:
+	if player == null:
+		return
+	if _is_margin():
+		payment_requested.emit(mini(player.cash, player.margin_owed))
+		return
+	if player.loan == null:
 		return
 	payment_requested.emit(player.loan.min_payment)
+
+
+func _on_switch_toggled(on: bool) -> void:
+	_buy_on_margin = on
+	buy_on_margin_toggled.emit(on)
 
 
 # ------------------------------------------------------------------- for tests
@@ -285,3 +422,23 @@ func status_text() -> String:
 
 func warning_text() -> String:
 	return _warning_label.text
+
+
+func title_text() -> String:
+	return _title_label.text
+
+
+func is_borrow_shown() -> bool:
+	return _borrow_box.visible
+
+
+func is_repay_shown() -> bool:
+	return _pay_box.visible
+
+
+func repay_all_text() -> String:
+	return _pay_minimum_button.text
+
+
+func buy_on_margin_switch() -> CheckBox:
+	return _switch

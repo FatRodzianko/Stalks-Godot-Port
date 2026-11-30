@@ -9982,7 +9982,7 @@ which is kinder than the loans, where every year away is a missed payment.
 survives a wipe-out as negative net worth.
 
 ### D268 - Margin: does BUY borrow automatically?
-**2026-11-29 · Accepted, amended twice the same day; the second amendment is the rule, not yet built** · margin-trading-study.md §5 (b), §10
+**2026-11-29 · Accepted, amended twice the same day; the second amendment is the rule, built in M2 and M4 (D274)** · margin-trading-study.md §5 (b), §10
 
 **The rule (second amendment): buying on margin is a switch, off by default, and the
 first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
@@ -10161,3 +10161,44 @@ snapshot (phase M3), so a promoted host and a rejoining client know about the ca
 
 **Revisit if.** The call and the clearing level are ever made the same number, when
 the flag would carry nothing a readout does not.
+
+### D274 - Margin on screen: the lobby's Loans switch, the call's wording, the switch's home
+**2026-11-29 · Accepted** (build decisions in phase M4) · margin-trading-study.md §12, `src/sim/match_setup.gd`, `src/ui/screens/gameplay/gameplay_screen.gd`
+
+**The decisions.**
+
+1. **The lobby's Loans switch turns the margin account on in StalkleHeads.**
+   `MatchSetup.apply_mode_rules` sets `margin_enabled` and clears `loans_enabled`
+   when a StalkleHeads match is created with Loans on (D265: margin replaces the
+   loans in this mode). Written to give the same answer when run twice, because a
+   rematch runs it again on settings that already have loans off. With Loans off
+   there is neither. The switch's label is unchanged for now; it still says
+   **Loans**.
+2. **The call is worded as "sell", not "repay".** The mockups (§12 B2, C) say
+   "repay $2,760". Under D273 a call is settled by selling: repaying from cash
+   lowers what is owed and cash by the same amount and leaves the equity ratio
+   where it was. So the dialog, the reminder line and the year in review say
+   "Sell $2,760 of stalks", and the dialog's big button is always **Repay all**
+   (as much as cash allows), never "Repay the call", which would have repaid
+   without settling anything.
+3. **The Buy on margin switch lives on the playing screen**, as a plain variable
+   set false whenever the screen attaches to a session. Every match builds a new
+   screen, so it starts off in every match (D268) with no match state and nothing
+   on the wire; the BUY request carries it as `allow_borrow`.
+4. **The first borrowing BUY's question has its own panel**, a second
+   `ConfirmPanel`, because the first one's two answers are already wired to "ready"
+   and "pay first". `ConfirmPanel` gained an optional Don't show again box. The
+   choice is `UserSettings.confirm_margin_buys`, saved when the player confirms
+   with the box ticked (Go back keeps nothing), and Settings has the way back, as
+   the year's news does (D102).
+5. **READY's question names what the forced sale would raise**, from
+   `MarginRules.forced_sale_value` (the plan's proceeds, shares rounded up), not
+   the call amount, so the figure is the one the year in review will show.
+6. **EQUITY % shows only while something is owed**; BUYING POWER whenever the
+   match has margin. With nothing owed no call can come, and a line that always
+   read 100% would be noise.
+
+**Rules out.** A separate lobby switch for margin in this mode; "Repay the call".
+
+**Revisit if.** The owner wants the lobby switch relabelled in StalkleHeads, or other
+words on any of the new lines (the study's §12 words are labels and can be changed).

@@ -8,7 +8,7 @@ extends RefCounted
 ## | Which content | the stalks | the stalks, plus companies, industries, traders and the squeeze (`load_fundamentals`) |
 ## | Which board | `ContentLibrary.build_stalk_states` | `EarningsMarket.new_game_state`, with the market beside it |
 ## | Which year | `YearResolver` | `EarningsYearResolver`, with the squeeze template |
-## | Which settings it forces | none | `multiple_loans_enabled` on (decisions.md D159) |
+## | Which settings it forces | none | the loans become a margin account (D265; `multiple_loans_enabled` on as well, D159) |
 ##
 ## After this, nothing asks. `MatchAuthority` holds a `YearPipeline` and calls
 ## it; the board is `GameState.stalks` in both modes. If a later change needs
@@ -56,8 +56,16 @@ static func board_definition(library: ContentLibrary, stalk_id: StringName) -> S
 ## left exactly as they were chosen.
 static func apply_mode_rules(settings: GameSettings) -> void:
 	if settings.mode == GameMode.Value.STALKLEHEADS:
-		# Borrow again once a loan is settled (§14 q2).
+		# Borrow again once a loan is settled (§14 q2). Moot while the loans
+		# are replaced, below, but left on so a match without margin keeps D159.
 		settings.multiple_loans_enabled = true
+		# The lobby's Loans switch means a margin account in this mode
+		# (decisions.md D265): the loans are off and margin is on. Written so
+		# that running it twice - a rematch on the same settings - gives the
+		# same answer, since loans_enabled is already off by then.
+		if settings.loans_enabled or settings.margin_enabled:
+			settings.margin_enabled = true
+			settings.loans_enabled = false
 
 
 ## A match at year 0 with no players seated: the board, and in StalkleHeads

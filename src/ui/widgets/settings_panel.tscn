@@ -88,6 +88,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Show the year's news"
 
+[node name="MarginRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="MarginLabel" type="Label" parent="MarginRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Margin"
+
+[node name="MarginCheck" type="CheckBox" parent="MarginRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ask before a buy borrows on margin"
+
 [node name="SettingsNote" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"Faint"

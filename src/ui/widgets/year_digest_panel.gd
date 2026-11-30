@@ -23,6 +23,12 @@ extends VBoxContainer
 ## event is already in the news panel around this one; the headline and the
 ## whispers (phase S8) are on the Market tab, beside the narrow copy of this
 ## panel, rather than repeated here (decisions.md D203).
+##
+## **YOUR MARGIN ACCOUNT** (margin-trading-study.md §12 E) is a section at the
+## foot, under a bright rule, only for the player it is shown to and only in a
+## year their account had anything happen: a forced sale, interest, a call or a
+## wipe-out. Private (D270), so it needs the viewer's id; without one, and in a
+## year with nothing to say, it is not there.
 
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
@@ -62,6 +68,11 @@ var _outlier_rows: Array[CellRow] = []
 var _narrow: bool = false
 var _market_second: CellRow
 var _outlier_details: Array[CellRow] = []
+
+## The margin section: its rule, title and lines, built on first use.
+var _margin_rule: HSeparator
+var _margin_title: CellRow
+var _margin_rows: Array[CellRow] = []
 
 
 func _ready() -> void:
@@ -108,7 +119,7 @@ func set_narrow() -> void:
 
 
 ## Lays out `digest`. `state` is what names the companies and industries.
-func show_digest(digest: YearDigest, state: GameState) -> void:
+func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &"") -> void:
 	_title.set_texts(["THE YEAR IN REVIEW", "Year %d" % digest.year])
 
 	var move: String = Palette.format_percent_change(digest.index_move_percent)
@@ -138,6 +149,10 @@ func show_digest(digest: YearDigest, state: GameState) -> void:
 		cut += ", now in distress"
 	_show_outlier(2, digest.dividend_cut_id, state, cut)
 	_show_outlier(3, digest.desk_pick_id, state, _desk_detail(digest))
+	var margin: MarginYearChange = null
+	if not viewer_id.is_empty():
+		margin = digest.margin_for(viewer_id)
+	_show_margin(margin, state)
 
 
 func _show_industries(digest: YearDigest) -> void:
@@ -181,6 +196,74 @@ func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: S
 	row.set_texts([captions[index], name, detail])
 
 
+## The viewer's own margin lines, or nothing (study §12 E).
+func _show_margin(change: MarginYearChange, state: GameState) -> void:
+	if _margin_rule == null:
+		if change == null:
+			return
+		_margin_rule = Dividers.major()
+		add_child(_margin_rule)
+		_margin_title = CellRowScene.instantiate()
+		add_child(_margin_title)
+		_margin_title.configure([0])
+		_margin_title.set_cell_variation(0, &"SubHeading")
+		_margin_title.set_texts(["YOUR MARGIN ACCOUNT"])
+		for _line: int in 3:
+			var row: CellRow = CellRowScene.instantiate()
+			add_child(row)
+			row.configure([CAPTION_CHARS, COMPANY_CHARS, 0])
+			row.set_cell_variation(0, &"Faint")
+			_margin_rows.append(row)
+	var shown: bool = change != null
+	_margin_rule.visible = shown
+	_margin_title.visible = shown
+	for row: CellRow in _margin_rows:
+		row.visible = false
+	if not shown:
+		return
+
+	var lines: Array[PackedStringArray] = []
+	if not change.forced_sales.is_empty():
+		var sold: PackedStringArray = []
+		for sale: MarginYearChange.Sale in change.forced_sales:
+			sold.append("%s %d at %d" % [_ticker(sale.stalk_id, state), sale.shares, sale.price])
+		lines.append(PackedStringArray([
+			"Sold for the margin call", ", ".join(sold),
+			"= %s" % Palette.format_money(change.forced_sale_proceeds()),
+		]))
+	if change.wiped_out:
+		lines.append(PackedStringArray([
+			"Wiped out", "everything sold",
+			"%s written off" % Palette.format_money(change.written_off),
+		]))
+	else:
+		lines.append(PackedStringArray([
+			"Margin owed",
+			"%s -> %s" % [Palette.format_money(change.owed_before), Palette.format_money(change.owed_after)],
+			"+ interest %s" % Palette.format_money(change.interest_added),
+		]))
+		var verdict: String = "no margin call"
+		if change.in_call:
+			verdict = "MARGIN CALL: sell %s" % Palette.format_money(change.call_amount)
+		lines.append(PackedStringArray([
+			"Equity at year end", "%d%% of your stalks" % change.equity_percent, verdict,
+		]))
+	for index: int in mini(lines.size(), _margin_rows.size()):
+		_margin_rows[index].visible = true
+		_margin_rows[index].set_texts(lines[index])
+		_margin_rows[index].set_cell_variation(2, &"")
+		if change.in_call and index == lines.size() - 1:
+			_margin_rows[index].set_cell_variation(2, &"Danger")
+
+
+## The board's short code for a row (`board_symbol`), or its id if it is gone.
+static func _ticker(stalk_id: StringName, state: GameState) -> String:
+	var stalk: StalkState = state.stalk_by_id(stalk_id)
+	if stalk == null or stalk.definition == null:
+		return String(stalk_id)
+	return stalk.definition.board_symbol()
+
+
 func _desk_detail(digest: YearDigest) -> String:
 	var names: PackedStringArray = []
 	for strategy: NpcStrategy.Value in digest.desk_pick_strategies:
@@ -199,4 +282,9 @@ func lines_text() -> PackedStringArray:
 		lines.append((row as CellRow).line_text())
 	for row: Node in _outliers.get_children():
 		lines.append((row as CellRow).line_text())
+	if _margin_title != null and _margin_title.visible:
+		lines.append(_margin_title.line_text())
+		for row: CellRow in _margin_rows:
+			if row.visible:
+				lines.append(row.line_text())
 	return lines

@@ -49,6 +49,7 @@ var _revert_prompt: ConfirmPanel
 @onready var _fullscreen_check: CheckBox = %FullscreenCheck
 @onready var _crt_check: CheckBox = %CrtCheck
 @onready var _news_check: CheckBox = %NewsCheck
+@onready var _margin_check: CheckBox = %MarginCheck
 
 
 func _ready() -> void:
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_crt_check.toggled.connect(_on_crt_toggled)
 	_news_check.toggled.connect(_on_news_toggled)
+	_margin_check.toggled.connect(_on_margin_check_toggled)
 	refresh()
 
 
@@ -256,6 +258,7 @@ func _on_crt_toggled(on: bool) -> void:
 
 func _show_current_news() -> void:
 	_news_check.set_pressed_no_signal(UserSettings.load_from().show_news)
+	_margin_check.set_pressed_no_signal(UserSettings.load_from().confirm_margin_buys)
 
 
 ## **The only way back.** The panel itself offers "Don't show again", and
@@ -265,6 +268,14 @@ func _show_current_news() -> void:
 func _on_news_toggled(on: bool) -> void:
 	var stored: UserSettings = UserSettings.load_from()
 	stored.show_news = on
+	stored.save_to()
+
+
+## The way back from the margin BUY's "Don't show again", for the same reason
+## as the news (decisions.md D268).
+func _on_margin_check_toggled(on: bool) -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.confirm_margin_buys = on
 	stored.save_to()
 
 

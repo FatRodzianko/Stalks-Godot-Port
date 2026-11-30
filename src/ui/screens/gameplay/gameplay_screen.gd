@@ -85,6 +85,21 @@ var _stalk_rows: Dictionary[StringName, StalkRow] = {}
 var _loan_panel: LoanPanel
 var _confirm_panel: ConfirmPanel
 
+## The question a BUY that would borrow on margin asks first (decisions.md
+## D268). Its own panel rather than `_confirm_panel`, whose two answers already
+## mean "ready" and "pay first".
+var _margin_buy_confirm: ConfirmPanel
+
+## **Buy on margin**, the switch in the margin account dialog (D268). Off at
+## the start of every match, whatever was chosen in the last one: it lives on
+## this screen, which every match builds afresh, and nowhere else. Sent with
+## each BUY as `allow_borrow`; the host never borrows without it.
+var _buy_on_margin: bool = false
+
+## The BUY waiting on `_margin_buy_confirm`'s answer.
+var _pending_margin_buy_id: StringName = &""
+var _pending_margin_buy_shares: int = 0
+
 ## The year's news, put in front of the player when the year turns.
 var _news_panel: NewsPanel
 
@@ -223,7 +238,9 @@ func _attach(session: GameSession) -> void:
 		_host.player_joined.connect(_on_player_joined)
 
 	_build_stalk_rows()
+	_buy_on_margin = false
 	_build_loan_panel()
+	_loan_panel.set_buy_on_margin(false)
 	_build_confirm_panel()
 	_build_news_panel()
 	_build_stalk_panel()
@@ -506,6 +523,11 @@ func _build_confirm_panel() -> void:
 	# close the question and leave them to find the button themselves.
 	_confirm_panel.cancelled.connect(_on_pay_first_chosen)
 
+	_margin_buy_confirm = ConfirmPanelScene.instantiate()
+	add_child(_margin_buy_confirm)
+	_margin_buy_confirm.confirmed.connect(_on_margin_buy_confirmed)
+	_margin_buy_confirm.cancelled.connect(_on_margin_buy_cancelled)
+
 
 func _build_loan_panel() -> void:
 	if _loan_panel != null:
@@ -515,6 +537,7 @@ func _build_loan_panel() -> void:
 	_loan_panel.setup(_session)
 	_loan_panel.borrow_requested.connect(_on_borrow_requested)
 	_loan_panel.payment_requested.connect(_on_payment_requested)
+	_loan_panel.buy_on_margin_toggled.connect(_on_loan_panel_buy_on_margin_toggled)
 	_loan_panel.hide_panel()
 
 
@@ -643,7 +666,7 @@ func _refresh_market(game: GameState, player: PlayerState) -> void:
 ## The StalkleHeads trade boxes' two checks (TradeContext): why this player's
 ## buy or sell would be refused, from the same rules the authority enforces.
 func _why_not_buy_mine(stalk_id: StringName, shares: int) -> String:
-	return _session.why_not_buy(_session.local_player_id(), stalk_id, shares)
+	return _session.why_not_buy(_session.local_player_id(), stalk_id, shares, _buy_on_margin)
 
 
 func _why_not_sell_mine(stalk_id: StringName, shares: int) -> String:
@@ -780,6 +803,9 @@ func _refresh_yeehaw(game: GameState) -> void:
 ## and go blank, so neither the bar's height nor the button's position changes.
 ## `test_the_message_and_both_buttons_share_the_bar_middle` keeps it honest.
 func _refresh_loan_controls(game: GameState, player: PlayerState) -> void:
+	if game.settings != null and game.settings.margin_enabled:
+		_refresh_margin_controls(game, player)
+		return
 	var loans_on: bool = game.settings != null and game.settings.loans_enabled
 	_loan_box.visible = loans_on and not game.is_over
 
@@ -824,6 +850,31 @@ func _refresh_loan_controls(game: GameState, player: PlayerState) -> void:
 		_loan_panel.refresh()
 
 
+## The same corner in a match with a margin account (margin-trading-study.md
+## §12 A, C): **MARGIN** on the button, this year end's interest under it, and
+## the call, when there is one, on the reminder line. The same three fixed
+## lines (D175), so nothing moves when a call opens or closes.
+func _refresh_margin_controls(game: GameState, player: PlayerState) -> void:
+	_loan_box.visible = not game.is_over
+	_loan_button.text = "MARGIN"
+	if player == null:
+		_loan_nag.text = ""
+		_loan_min_label.text = ""
+		return
+	var interest: int = MarginRules.interest_due(player)
+	_loan_min_label.text = ""
+	if interest > 0:
+		_loan_min_label.text = "Int %s" % Palette.format_money(interest)
+	_loan_nag.text = ""
+	if MarginRules.is_in_call(player, game):
+		# Short enough for the line at 640 px: the longer wording was cut off.
+		_loan_nag.text = "MARGIN CALL: sell %s of stalks by READY, or they are sold." % (
+			Palette.format_money(MarginRules.call_amount(player, game))
+		)
+	if _loan_panel != null and _loan_panel.is_showing():
+		_loan_panel.refresh()
+
+
 # --------------------------------------------------------------- live validation
 
 func _validate_buy_row(row: StalkRow, shares: int) -> void:
@@ -831,7 +882,7 @@ func _validate_buy_row(row: StalkRow, shares: int) -> void:
 		row.set_buy_blocked("")
 		return
 	row.set_buy_blocked(
-		_session.why_not_buy(_session.local_player_id(), row.stalk_id(), shares)
+		_session.why_not_buy(_session.local_player_id(), row.stalk_id(), shares, _buy_on_margin)
 	)
 
 
@@ -870,7 +921,71 @@ func _on_buy_requested(stalk_id: StringName, shares: int) -> void:
 	if shares <= 0:
 		_show_error("Enter how many shares to buy.")
 		return
-	_session.request_buy(_session.local_player_id(), stalk_id, shares)
+	var borrowed: int = _borrowed_by(stalk_id, shares)
+	if borrowed > 0 and UserSettings.load_from().confirm_margin_buys:
+		_ask_about_borrowing(stalk_id, shares, borrowed)
+		return
+	_session.request_buy(_session.local_player_id(), stalk_id, shares, _buy_on_margin)
+
+
+## What this BUY would borrow on margin: 0 unless the switch is on, the buy
+## would be allowed, and it costs more than cash. A BUY that would be refused
+## anyway is sent as it is, so the refusal is the host's to give.
+func _borrowed_by(stalk_id: StringName, shares: int) -> int:
+	if not _buy_on_margin:
+		return 0
+	var game: GameState = _session.state()
+	var player: PlayerState = game.player_by_id(_session.local_player_id())
+	var stalk: StalkState = game.stalk_by_id(stalk_id)
+	if player == null or stalk == null:
+		return 0
+	if not _session.why_not_buy(player.id, stalk_id, shares, true).is_empty():
+		return 0
+	return MarginRules.borrowed_by_buy(player, stalk, shares)
+
+
+## The first borrowing BUY asks (D268): how much it borrows and at what rate,
+## with a Don't show again box that is kept as a local setting.
+func _ask_about_borrowing(stalk_id: StringName, shares: int, borrowed: int) -> void:
+	_pending_margin_buy_id = stalk_id
+	_pending_margin_buy_shares = shares
+	var stalk: StalkState = _session.state().stalk_by_id(stalk_id)
+	var cost: int = TradeRules.purchase_cost(stalk, shares)
+	_margin_buy_confirm.ask_with_dont_show_again(
+		"This buy costs %s and you have %s in cash, so %s will be borrowed on margin, at %d%% interest a year." % [
+			Palette.format_money(cost),
+			Palette.format_money(cost - borrowed),
+			Palette.format_money(borrowed),
+			MarginRules.INTEREST_PERCENT,
+		],
+		"Buy on margin",
+		"Go back",
+	)
+
+
+func _on_margin_buy_confirmed() -> void:
+	if _margin_buy_confirm.dont_show_again():
+		var stored: UserSettings = UserSettings.load_from()
+		stored.confirm_margin_buys = false
+		stored.save_to()
+	var stalk_id: StringName = _pending_margin_buy_id
+	var shares: int = _pending_margin_buy_shares
+	_pending_margin_buy_id = &""
+	_pending_margin_buy_shares = 0
+	if not stalk_id.is_empty():
+		_session.request_buy(_session.local_player_id(), stalk_id, shares, true)
+
+
+## Go back: nothing is bought and nothing borrowed, and a ticked box is not
+## kept, since the player did not go ahead.
+func _on_margin_buy_cancelled() -> void:
+	_pending_margin_buy_id = &""
+	_pending_margin_buy_shares = 0
+
+
+func _on_loan_panel_buy_on_margin_toggled(on: bool) -> void:
+	_buy_on_margin = on
+	refresh()
 
 
 func _on_sell_requested(stalk_id: StringName, shares: int) -> void:
@@ -914,6 +1029,9 @@ func _on_ready_pressed() -> void:
 	if now_ready and _payment_is_due(player):
 		_ask_about_the_unpaid_loan(player)
 		return
+	if now_ready and _is_in_margin_call(player):
+		_ask_about_the_margin_call(player)
+		return
 
 	_session.set_ready(_session.local_player_id(), now_ready)
 
@@ -923,6 +1041,30 @@ func _payment_is_due(player: PlayerState) -> bool:
 	if game.settings == null or not game.settings.loans_enabled:
 		return false
 	return player != null and player.has_outstanding_loan() and not player.loan.paid_this_year
+
+
+func _is_in_margin_call(player: PlayerState) -> bool:
+	var game: GameState = _session.state()
+	if player == null or game.settings == null or not game.settings.margin_enabled:
+		return false
+	return MarginRules.is_in_call(player, game)
+
+
+## READY with a call open (study §12 D): never a block, as the loan reminder is
+## not; it says what will be sold.
+func _ask_about_the_margin_call(player: PlayerState) -> void:
+	var game: GameState = _session.state()
+	_confirm_panel.ask(
+		"You have a margin call: your equity is %d%% of your stalks, and a call comes below %d%%. " % [
+			MarginRules.equity_percent(player, game), MarginRules.CALL_BELOW_PERCENT,
+		]
+		+ "If you ready now, %s of stalks will be sold at today's prices, largest holding first, " % (
+			Palette.format_money(MarginRules.forced_sale_value(player, game))
+		)
+		+ "and the money repays your margin, bringing your equity back to %d%%." % MarginRules.CLEAR_AT_PERCENT,
+		"Ready anyway",
+		"Go back",
+	)
 
 
 ## Names the penalty, because "are you sure?" without a consequence is noise.
@@ -972,7 +1114,7 @@ func _on_ready_confirmed() -> void:
 ## questions later, and opening the loan screen out of nowhere would be strange.
 func _on_pay_first_chosen() -> void:
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
-	if _payment_is_due(player) and _loan_panel != null:
+	if (_payment_is_due(player) or _is_in_margin_call(player)) and _loan_panel != null:
 		_loan_panel.show_panel()
 
 
@@ -995,12 +1137,23 @@ func _on_yeehaw_pressed() -> void:
 
 func _on_borrow_requested(amount: int) -> void:
 	_pending_loan_action = &"borrow"
+	if _is_margin_match():
+		_session.request_margin_borrow(_session.local_player_id(), amount)
+		return
 	_session.request_loan(_session.local_player_id(), amount)
 
 
 func _on_payment_requested(amount: int) -> void:
 	_pending_loan_action = &"pay"
+	if _is_margin_match():
+		_session.request_margin_repay(_session.local_player_id(), amount)
+		return
 	_session.pay_loan(_session.local_player_id(), amount)
+
+
+func _is_margin_match() -> bool:
+	var game: GameState = _session.state()
+	return game != null and game.settings != null and game.settings.margin_enabled
 
 
 ## Borrowing or paying is a finished errand, so the panel gets out of the way
@@ -1014,6 +1167,9 @@ func _finish_loan_action() -> void:
 	_pending_loan_action = &""
 
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
+	if player != null and _is_margin_match():
+		_finish_margin_action(action, player)
+		return
 	if player == null or player.loan == null:
 		return
 
@@ -1029,6 +1185,19 @@ func _finish_loan_action() -> void:
 		# overpayment is clamped to the balance.
 		_show_info("Payment made. %s still owed." % Palette.format_money(player.loan.balance))
 
+	if _loan_panel != null:
+		_loan_panel.hide_panel()
+
+
+## The margin account's errands end the same way: the panel closes and the
+## board says where the account stands.
+func _finish_margin_action(action: StringName, player: PlayerState) -> void:
+	if action == &"borrow":
+		_show_info("Borrowed on margin. %s owed." % Palette.format_money(player.margin_owed))
+	elif player.margin_owed <= 0:
+		_show_info("Margin repaid. Nothing owed.")
+	else:
+		_show_info("Repaid. %s still owed on margin." % Palette.format_money(player.margin_owed))
 	if _loan_panel != null:
 		_loan_panel.hide_panel()
 
@@ -1281,7 +1450,7 @@ func _refresh_digest() -> void:
 		return
 	var digest: YearDigest = YearDigest.for_latest_year(_session.state())
 	if digest != null:
-		_year_digest.show_digest(digest, _session.state())
+		_year_digest.show_digest(digest, _session.state(), _session.local_player_id())
 
 
 ## Two labels, matching the original: the flavour text, then what it did.
@@ -1368,6 +1537,17 @@ func _summarise(result: YearResult) -> String:
 			if loan_change.interest_added > 0:
 				parts.append("Loan interest %s"
 					% Palette.format_money(loan_change.interest_added))
+
+	var margin: MarginYearChange = result.margin_change_for(me)
+	if margin != null:
+		if not margin.forced_sales.is_empty():
+			parts.append("Margin call sale %s" % Palette.format_money(margin.forced_sale_proceeds()))
+		if margin.wiped_out:
+			parts.append("WIPED OUT on margin — everything sold")
+		elif margin.interest_added > 0:
+			parts.append("Margin interest %s" % Palette.format_money(margin.interest_added))
+		if margin.in_call:
+			parts.append("MARGIN CALL")
 
 	return " · ".join(parts)
 
@@ -1469,3 +1649,19 @@ func ranking_row_count() -> int:
 
 func loan_panel() -> LoanPanel:
 	return _loan_panel
+
+
+func margin_buy_confirm() -> ConfirmPanel:
+	return _margin_buy_confirm
+
+
+func is_buying_on_margin() -> bool:
+	return _buy_on_margin
+
+
+func loan_button_text() -> String:
+	return _loan_button.text
+
+
+func loan_nag_text() -> String:
+	return _loan_nag.text

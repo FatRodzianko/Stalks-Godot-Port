@@ -122,6 +122,23 @@ const WHISPERS: String = (
 	+ "Most are true, but some are not. Can you find the truth?"
 )
 const NPC_CHATTER: String = "What each desk trader said about what it did last year."
+
+# The margin account (margin-trading-study.md §12 A, C). Explanations of the
+# terms, worded from the rules (decisions.md D266).
+const MARGIN_OWED: String = (
+	"What you have borrowed on margin, with its interest. 8% is added to it at every year end."
+)
+const BUYING_POWER: String = (
+	"Your cash plus what you may still borrow: the most a BUY may cost with Buy on margin switched on."
+)
+const EQUITY_PERCENT: String = (
+	"Your equity (cash plus stalks, less what you owe) as a share of your stalks' value. "
+	+ "Below 30% at a year end is a margin call; back to 40% clears it."
+)
+const MARGIN_CALL: String = (
+	"Your equity fell below 30% of your stalks at the year end. Sell stalks to bring it back to 40% "
+	+ "before you ready, or stalks are sold for you, largest holding first. You cannot buy until it is cleared."
+)
 const WHISPER_HISTORY: String = "Every whisper heard so far, year by year, and what came of it."
 
 # ------------------------------------------------------------- the panel

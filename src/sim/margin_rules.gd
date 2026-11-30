@@ -144,6 +144,37 @@ static func call_amount(player: PlayerState, state: GameState) -> int:
 
 ## What a BUY of `shares` would borrow: the part of its cost above cash. 0 when
 ## cash covers it.
+## What the stalks held could fall to, in total, before the year end makes a
+## margin call: the holdings value H at which equity is 30% of H. Equity is
+## cash + H - owed, so H = (owed - cash) * 100 / 70, rounded up so that a value
+## at this figure is still clear of the line. 0 when cash covers what is owed,
+## because then no fall can make a call. For the dialog's cushion line (§12 B).
+static func holdings_at_call(player: PlayerState) -> int:
+	var uncovered: int = player.margin_owed - player.cash
+	if uncovered <= 0:
+		return 0
+	var keep: int = 100 - CALL_BELOW_PERCENT
+	@warning_ignore("integer_division")
+	return (uncovered * 100 + keep - 1) / keep
+
+
+## This year end's interest on what is owed now, as `year_end` will charge it
+## if nothing is borrowed or repaid first. For the bottom bar.
+static func interest_due(player: PlayerState) -> int:
+	@warning_ignore("integer_division")
+	return player.margin_owed * INTEREST_PERCENT / 100
+
+
+## What the forced sale would raise if the year ended now: the proceeds of
+## `forced_sale_plan`, which rounds shares up, so a little more than
+## `call_amount`. 0 with no open call. For READY's confirmation (§12 D).
+static func forced_sale_value(player: PlayerState, state: GameState) -> int:
+	var total: int = 0
+	for sale: MarginYearChange.Sale in forced_sale_plan(player, state):
+		total += sale.proceeds()
+	return total
+
+
 static func borrowed_by_buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
 	return maxi(0, TradeRules.purchase_cost(stalk, shares) - player.cash)
 

@@ -37,6 +37,7 @@ var _question: String = ""
 var _countdown: Timer
 
 @onready var _message: Label = %Message
+@onready var _dont_show_again: CheckBox = %DontShowAgain
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _cancel_button: Button = %CancelButton
 
@@ -63,6 +64,8 @@ func ask(question: String, confirm_text: String, cancel_text: String) -> void:
 	_stop_countdown()
 	_question = question
 	_message.text = question
+	_dont_show_again.visible = false
+	_dont_show_again.button_pressed = false
 	_confirm_button.text = confirm_text
 	_cancel_button.text = cancel_text
 	visible = true
@@ -84,6 +87,20 @@ func ask_with_countdown(
 	_remaining = maxi(seconds, 1)
 	_show_remaining()
 	_countdown.start()
+
+
+## Asks, with a "Don't show again" box under the question, unticked. The
+## caller reads `dont_show_again()` when the answer comes and keeps the choice
+## where it belongs; this panel remembers nothing.
+func ask_with_dont_show_again(question: String, confirm_text: String, cancel_text: String) -> void:
+	ask(question, confirm_text, cancel_text)
+	_dont_show_again.visible = true
+
+
+## Whether the box was ticked when the player answered. False when the
+## question had no box.
+func dont_show_again() -> bool:
+	return _dont_show_again.visible and _dont_show_again.button_pressed
 
 
 func hide_panel() -> void:

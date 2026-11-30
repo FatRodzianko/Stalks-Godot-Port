@@ -51,6 +51,13 @@ text = ""
 autowrap_mode = 3
 horizontal_alignment = 1
 
+[node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Don't show again"
+
 [node name="Buttons" type="HBoxContainer" parent="Centre/Dialog/Body"]
 layout_mode = 2
 

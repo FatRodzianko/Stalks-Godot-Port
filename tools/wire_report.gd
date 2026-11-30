@@ -128,7 +128,13 @@ func _authority(mode: GameMode.Value, players: int, on_margin: bool = false) -> 
 	var names: Array[String] = []
 	for index: int in players:
 		names.append("Player %d" % index)
-	return LocalSession.build_authority(settings, MatchSetup.load_library(mode), names)
+	var built: MatchAuthority = LocalSession.build_authority(settings, MatchSetup.load_library(mode), names)
+	if not on_margin:
+		# Kept on loans, as WireMatch keeps its matches (D274), so the figures
+		# in stalkleheads-design.md §9.2 measure the match they always did.
+		settings.loans_enabled = true
+		settings.margin_enabled = false
+	return built
 
 
 ## A year of the scripted trading, every player borrowing when they can.

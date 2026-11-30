@@ -32,6 +32,7 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "Loans"
@@ -58,6 +59,13 @@ layout_mode = 2
 theme_type_variation = &"Bear"
 text = ""
 autowrap_mode = 3
+
+[node name="BuyOnMargin" type="CheckBox" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "On: a BUY that costs more than your cash borrows the rest on margin, within your buying power. Off: BUY spends only cash. Off at the start of every game."
+text = "Buy on margin"
 
 [node name="BorrowBox" type="VBoxContainer" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
@@ -97,6 +105,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PayLabel" type="Label" parent="Centre/Dialog/Body/PayBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "MAKE A PAYMENT"

@@ -368,11 +368,12 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
-### Margin terms (accepted; the rules are built, not yet in a match)
+### Margin terms (built; in every StalkleHeads match with Loans on)
 
 These come from [margin-trading-study.md](margin-trading-study.md), a study for
 StalkleHeads whose option (b) the owner accepted (decisions.md D265-D270). The rules
-are `MarginRules` (phase M1); **no match turns them on yet** (phase M4 does).
+are `MarginRules` (phase M1). Since phase M4 a StalkleHeads match created with
+**Loans** on has a margin account instead of loans (D274).
 
 **Trading on margin** — buying stalks partly with borrowed money, where the loan is
 secured by what you hold rather than repaid on a schedule. The loans were meant to
@@ -392,6 +393,10 @@ worth; the margin rules talk about it as a share of holdings.
 recommends at most 1.5; real United States rules allow 2.
 
 **Buying power** — cash plus whatever could still be borrowed. What BUY could spend.
+
+**Buy on margin** — the switch in the margin account dialog that lets BUY spend
+buying power rather than only cash (D268). Off at the start of every match. The first
+BUY that borrows asks first, unless the player ticked **Don't show again**.
 
 **Initial margin** — the share of a purchase a player must pay from their own equity.
 In the study it is written as a borrowing limit: margin owed at most 50% of equity,

@@ -34,6 +34,16 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="BuyingPowerRow" parent="Pages/HoldingsPage" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="EquityRow" parent="Pages/HoldingsPage" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="HoldingsTitle" type="Label" parent="Pages/HoldingsPage"]
 layout_mode = 2
 theme_type_variation = &"SubHeading"

@@ -44,6 +44,13 @@ static func start(
 	for index: int in players:
 		names.append("Player %d" % index)
 	match_.authority = LocalSession.build_authority(settings, match_.library, names)
+	if not on_margin:
+		# Since M4 a StalkleHeads match with Loans on has a margin account
+		# instead (`MatchSetup.apply_mode_rules`, D274). These matches keep the
+		# loans they were written with, so every seed plays the match it always
+		# did and the tests pinned to those matches keep their meaning.
+		settings.loans_enabled = true
+		settings.margin_enabled = false
 	return match_
 
 

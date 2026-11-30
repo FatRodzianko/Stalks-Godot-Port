@@ -92,6 +92,12 @@ func set_cell_variation(index: int, variation: StringName) -> void:
 		_labels[index].theme_type_variation = variation
 
 
+func cell_variation(index: int) -> StringName:
+	if index >= 0 and index < _labels.size():
+		return _labels[index].theme_type_variation
+	return &""
+
+
 ## A cell's colour for a dynamic reason the theme cannot express - a move is
 ## green or red by its sign (Palette's rule, not a per-node override in a
 ## scene file).

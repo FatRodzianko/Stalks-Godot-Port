@@ -64,6 +64,8 @@ var _context: TradeContext
 @onready var _cash_row: CellRow = %CashRow
 @onready var _net_row: CellRow = %NetRow
 @onready var _loan_row: CellRow = %LoanRow
+@onready var _power_row: CellRow = %BuyingPowerRow
+@onready var _equity_row: CellRow = %EquityRow
 @onready var _holdings_header: HoldingRow = %HoldingsHeader
 @onready var _holdings_list: VBoxContainer = %HoldingsList
 @onready var _holdings_none: Label = %HoldingsNone
@@ -85,7 +87,7 @@ func _ready() -> void:
 		Page.RANKINGS: _rankings_page,
 		Page.DESK: _desk_page,
 	}
-	for row: CellRow in [_cash_row, _net_row, _loan_row]:
+	for row: CellRow in [_cash_row, _net_row, _loan_row, _power_row, _equity_row]:
 		row.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
 		row.set_cell_variation(0, &"Faint")
 	_cash_row.set_cell(0, "CASH")
@@ -93,6 +95,10 @@ func _ready() -> void:
 	_net_row.set_cell_tooltip(0, TermTips.NET_WORTH)
 	_loan_row.set_cell(0, "LOAN")
 	_loan_row.set_cell_variation(1, &"Bear")
+	_power_row.set_cell(0, "BUYING POWER")
+	_power_row.set_cell_tooltip(0, TermTips.BUYING_POWER)
+	_power_row.visible = false
+	_equity_row.visible = false
 	_holdings_header.set_compact()
 	_holdings_header.configure_as_header()
 	_desk_title.tooltip_text = TermTips.fit(TermTips.DESK)
@@ -128,11 +134,55 @@ func refresh(
 		_net_row.set_cell(1, Palette.format_money(player.net_worth))
 		_loan_row.visible = player.owes() > 0
 		_loan_row.set_cell(1, Palette.format_money(player.owes()))
+		_refresh_margin(state, player)
 	_refresh_holdings(state, board_order)
 	_refresh_rankings(state, ranking_order, local_id, host_id)
 	_refresh_desk(state)
 	_refresh_short_interest(state)
 	_refresh_chatter(state)
+
+
+## The margin lines (margin-trading-study.md §12 A, C): LOAN reads MARGIN
+## OWED, BUYING POWER shows whenever the match has margin, and EQUITY % shows
+## while anything is owed, turning into MARGIN CALL in `Danger` while a call is
+## open. All three hidden in a match without margin.
+func _refresh_margin(state: GameState, player: PlayerState) -> void:
+	var margin_on: bool = state.settings != null and state.settings.margin_enabled
+	_power_row.visible = margin_on
+	_equity_row.visible = margin_on and player.margin_owed > 0
+	if not margin_on:
+		_loan_row.set_cell(0, "LOAN")
+		_loan_row.set_cell_tooltip(0, "")
+		return
+	_loan_row.set_cell(0, "MARGIN OWED")
+	_loan_row.set_cell_tooltip(0, TermTips.MARGIN_OWED)
+	_power_row.set_cell(1, Palette.format_money(MarginRules.buying_power(player, state)))
+	var percent: String = "%d%%" % MarginRules.equity_percent(player, state)
+	if MarginRules.is_in_call(player, state):
+		_equity_row.set_texts(["MARGIN CALL", percent])
+		_equity_row.set_cell_variation(0, &"Danger")
+		_equity_row.set_cell_variation(1, &"Danger")
+		_equity_row.set_cell_tooltip(0, TermTips.MARGIN_CALL)
+	else:
+		_equity_row.set_texts(["EQUITY %", percent])
+		_equity_row.set_cell_variation(0, &"Faint")
+		_equity_row.set_cell_variation(1, &"")
+		_equity_row.set_cell_tooltip(0, TermTips.EQUITY_PERCENT)
+
+
+## The HOLDINGS page's money lines as text, for tests: cash, net, and whichever
+## of the loan and margin lines are showing.
+func money_lines() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for row: CellRow in [_cash_row, _net_row, _loan_row, _power_row, _equity_row]:
+		if row.visible:
+			lines.append(row.line_text())
+	return lines
+
+
+## The variation of the EQUITY % line's caption: `Danger` in a margin call.
+func equity_caption_variation() -> StringName:
+	return _equity_row.cell_variation(0)
 
 
 func clear_amounts() -> void:

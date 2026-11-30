@@ -5,8 +5,8 @@ extends RefCounted
 ##
 ## **Only things a player sets once and expects to stay set.** Right now that
 ## is the effect volume, the display size and mode, and whether the CRT effect
-## is on, and whether the year's news panel appears. The bar for adding
-## anything else is high.
+## is on, whether the year's news panel appears, and whether a BUY that
+## borrows on margin asks first. The bar for adding anything else is high.
 ##
 ## **Match settings are not kept here, on purpose.** An earlier version
 ## remembered the Create Game fields — years, starting cash, loans, the game's
@@ -61,6 +61,12 @@ const SECTION_GAME: String = "game"
 ## from Settings. See docs/decisions.md D102.
 const DEFAULT_SHOW_NEWS: bool = true
 
+## **On until a player turns it off.** A StalkleHeads BUY that would borrow on
+## margin asks first; the question has a "Don't show again" box, and Settings
+## turns it back on. Kept between matches; the Buy on margin switch itself is
+## not, and starts off in every match. See decisions.md D268.
+const DEFAULT_CONFIRM_MARGIN_BUYS: bool = true
+
 
 var volume_percent: int = DEFAULT_VOLUME
 
@@ -75,6 +81,9 @@ var crt_effect: bool = DEFAULT_CRT_EFFECT
 
 ## Whether the year's news comes up in a panel when the year turns.
 var show_news: bool = DEFAULT_SHOW_NEWS
+
+## Whether a BUY that borrows on margin asks first.
+var confirm_margin_buys: bool = DEFAULT_CONFIRM_MARGIN_BUYS
 
 
 ## Reads the file, or returns the defaults above if there is not one.
@@ -100,6 +109,9 @@ static func load_from(path: String = PATH) -> UserSettings:
 	settings.show_news = bool(
 		file.get_value(SECTION_GAME, "show_news", DEFAULT_SHOW_NEWS)
 	)
+	settings.confirm_margin_buys = bool(
+		file.get_value(SECTION_GAME, "confirm_margin_buys", DEFAULT_CONFIRM_MARGIN_BUYS)
+	)
 	# Stored as two integers rather than a Vector2i so the file stays something
 	# a person can read and correct by hand after a bad resolution has locked
 	# them out of the settings screen.
@@ -118,6 +130,7 @@ func save_to(path: String = PATH) -> void:
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
 	file.set_value(SECTION_GAME, "show_news", show_news)
+	file.set_value(SECTION_GAME, "confirm_margin_buys", confirm_margin_buys)
 	file.set_value(SECTION_DISPLAY, "resolution_width", resolution.x)
 	file.set_value(SECTION_DISPLAY, "resolution_height", resolution.y)
 	file.save(path)

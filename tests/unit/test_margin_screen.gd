@@ -1,0 +1,482 @@
+extends GutTest
+## Trading on margin, on screen (margin-trading-study.md phase M4, §12; decisions.md
+## D265-D270, D273): the real playing screen with a StalkleHeads match whose Loans
+## switch was on, which `MatchSetup` turns into a margin account.
+##
+## What a person would check by looking: the bottom bar says MARGIN and the year's
+## interest; the side panel's margin lines; the dialog's states (nothing owed, owed,
+## at the limit, in a call); the Buy on margin switch, off at the start, and the
+## first borrowing BUY's question with its Don't show again box; READY's question in
+## a call; the year in review's own section; and that it all fits the picture.
+
+
+const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
+const SettingsScene: PackedScene = preload("res://src/ui/widgets/settings_panel.tscn")
+
+const SEED: int = 20261129
+
+var _screen: GameplayScreen
+var _session: LocalSession
+var _saved_user: UserSettings
+
+
+func before_each() -> void:
+	_saved_user = UserSettings.load_from()
+	var known: UserSettings = UserSettings.load_from()
+	known.show_news = true
+	known.confirm_margin_buys = true
+	known.save_to()
+
+
+func after_each() -> void:
+	_saved_user.save_to()
+
+
+## A one-player StalkleHeads match at year 1, Loans on in the lobby.
+func _start(mode: GameMode.Value = GameMode.Value.STALKLEHEADS, loans: bool = true) -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = mode
+	settings.max_years = 20
+	settings.player_count = 1
+	settings.loans_enabled = loans
+	settings.rng_seed = SEED
+	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
+	_screen = ScreenScene.instantiate()
+	_screen.setup(_session)
+	add_child_autofree(_screen)
+	add_child_autofree(_session)
+	_session.set_ready(&"p0", true)
+	_close_news()
+
+
+func _close_news() -> void:
+	if _screen.news_panel() != null:
+		_screen.news_panel().close()
+
+
+func _state() -> GameState:
+	return _session.state()
+
+
+func _player() -> PlayerState:
+	return _state().player_by_id(&"p0")
+
+
+## The dearest company still trading, so a few shares cost more than cash.
+func _dear_company() -> StalkState:
+	var best: StalkState = null
+	for company: CompanyState in _state().market.companies:
+		var row: StalkState = _state().stalk_by_id(company.id)
+		if row.is_bankrupt or row.price <= 0:
+			continue
+		if best == null or row.price > best.price:
+			best = row
+	return best
+
+
+## Shares of `row` that cost more than cash but stay within buying power.
+func _over_cash(row: StalkState) -> int:
+	@warning_ignore("integer_division")
+	return _player().cash / row.price + 1
+
+
+## Holds `row`, owes 80% of the holding and has no cash, called at the last year
+## end: equity is 20% of holdings, below the 30% line, so the call is open.
+func _put_in_call(row: StalkState) -> void:
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = 0
+	@warning_ignore("integer_division")
+	player.margin_owed = row.price * 100 * 80 / 100
+	player.margin_call = true
+	player.net_worth = TradeRules.net_worth(player, _state())
+	_screen.refresh()
+
+
+func _row(stalk_id: StringName) -> CompanyRow:
+	return _screen.market_tabs().exchange().row_for(stalk_id)
+
+
+func _message(panel: ConfirmPanel) -> String:
+	return (panel.get_node("%Message") as Label).text
+
+
+func _press(panel: ConfirmPanel, button: String) -> void:
+	(panel.get_node(button) as Button).pressed.emit()
+
+
+func _open_margin_panel() -> LoanPanel:
+	(_screen.get_node("%LoanButton") as Button).pressed.emit()
+	return _screen.loan_panel()
+
+
+# ------------------------------------------------------------------ setup
+
+func test_stalkleheads_with_loans_on_gets_a_margin_account_instead() -> void:
+	_start()
+	assert_true(_state().settings.margin_enabled)
+	assert_false(_state().settings.loans_enabled, "the loans are replaced (D265)")
+
+
+func test_stalkleheads_with_loans_off_has_neither() -> void:
+	_start(GameMode.Value.STALKLEHEADS, false)
+	assert_false(_state().settings.margin_enabled)
+	assert_false(_state().settings.loans_enabled)
+
+
+func test_the_base_game_keeps_its_loans() -> void:
+	_start(GameMode.Value.BASE)
+	assert_false(_state().settings.margin_enabled)
+	assert_true(_state().settings.loans_enabled)
+
+
+## A rematch runs the mode's rules on the same settings again.
+func test_turning_margin_on_twice_gives_the_same_settings() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.loans_enabled = true
+	MatchSetup.apply_mode_rules(settings)
+	MatchSetup.apply_mode_rules(settings)
+	assert_true(settings.margin_enabled)
+	assert_false(settings.loans_enabled)
+
+
+# ------------------------------------------------------------- bottom bar
+
+func test_the_bottom_bar_says_margin_and_the_years_interest() -> void:
+	_start()
+	assert_eq(_screen.loan_button_text(), "MARGIN")
+	assert_eq(_screen.loan_minimum_text(), "", "nothing owed, no interest")
+	assert_eq(_screen.loan_nag_text(), "")
+
+	_session.request_margin_borrow(&"p0", 1000)
+
+	assert_eq(_screen.loan_minimum_text(), "Int $80", "8% of 1,000")
+	assert_eq(_screen.loan_nag_text(), "", "no call")
+
+
+func test_a_call_is_on_the_reminder_line() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	var amount: int = MarginRules.call_amount(_player(), _state())
+	assert_gt(amount, 0)
+	assert_eq(
+		_screen.loan_nag_text(),
+		"MARGIN CALL: sell %s of stalks by READY, or they are sold." % Palette.format_money(amount),
+	)
+
+
+# ------------------------------------------------------------- side panel
+
+func test_the_side_panel_shows_buying_power_and_no_margin_owed_at_first() -> void:
+	_start()
+	var lines: PackedStringArray = _screen.market_tabs().side_panel().money_lines()
+	assert_eq(lines.size(), 3, "cash, net and buying power: %s" % [lines])
+	assert_string_contains(lines[2], "BUYING POWER")
+	assert_string_contains(lines[2], Palette.format_money(MarginRules.buying_power(_player(), _state())))
+
+
+func test_the_side_panel_shows_what_is_owed_and_equity() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_session.request_buy(&"p0", row.id, 1)
+	_session.request_margin_borrow(&"p0", 500)
+
+	var lines: PackedStringArray = _screen.market_tabs().side_panel().money_lines()
+
+	assert_eq(lines.size(), 5, "%s" % [lines])
+	assert_string_contains(lines[2], "MARGIN OWED")
+	assert_string_contains(lines[2], "$500")
+	assert_string_contains(lines[4], "EQUITY %")
+	assert_string_contains(lines[4], "%d%%" % MarginRules.equity_percent(_player(), _state()))
+	assert_eq(_screen.market_tabs().side_panel().equity_caption_variation(), &"Faint")
+
+
+func test_equity_turns_into_margin_call_in_danger() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	var lines: PackedStringArray = _screen.market_tabs().side_panel().money_lines()
+	assert_string_contains(lines[4], "MARGIN CALL")
+	assert_string_contains(lines[4], "20%")
+	assert_eq(_screen.market_tabs().side_panel().equity_caption_variation(), &"Danger")
+
+
+# ------------------------------------------------------------- the dialog
+
+func test_the_dialog_with_nothing_owed() -> void:
+	_start()
+	var panel: LoanPanel = _open_margin_panel()
+	assert_eq(panel.title_text(), "Margin account")
+	assert_true(panel.is_borrow_shown())
+	assert_false(panel.is_repay_shown(), "nothing to repay")
+	assert_true(panel.buy_on_margin_switch().visible)
+	assert_false(panel.buy_on_margin_switch().button_pressed, "off at the start of the match")
+	assert_string_contains(panel.status_text(), "Owed $0")
+	assert_string_contains(panel.status_text(), "you may borrow %s more" % Palette.format_money(
+		MarginRules.borrowing_room(_player(), _state())
+	))
+	assert_eq(panel.warning_text(), "")
+
+
+func test_the_dialog_while_owing_shows_the_cushion() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var shares: int = _player().cash / row.price
+	_session.request_buy(&"p0", row.id, shares)
+	_session.request_margin_borrow(&"p0", 2000)
+	_session.request_buy(&"p0", row.id, 2000 / row.price)
+	var panel: LoanPanel = _open_margin_panel()
+
+	assert_true(panel.is_repay_shown())
+	assert_true(panel.is_borrow_shown())
+	var floor_value: int = MarginRules.holdings_at_call(_player())
+	assert_gt(floor_value, 0, "cash no longer covers what is owed")
+	assert_eq(panel.warning_text(), "Your stalks can fall to %s before a margin call." % Palette.format_money(floor_value))
+	assert_eq(panel.repay_all_text(), "Repay all (%s)" % Palette.format_money(mini(_player().cash, _player().margin_owed)))
+
+
+func test_the_dialog_at_the_limit_offers_nothing_more() -> void:
+	_start()
+	var room: int = MarginRules.borrowing_room(_player(), _state())
+	_session.request_margin_borrow(&"p0", room)
+	var panel: LoanPanel = _open_margin_panel()
+	assert_eq(_player().margin_owed, room)
+	assert_string_contains(panel.status_text(), "you may borrow $0 more")
+	assert_eq(_session.why_not_margin_borrow(&"p0", 1).is_empty(), false, "the limit is reached")
+
+
+func test_the_dialog_in_a_call_hides_borrow_and_says_what_to_sell() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	var panel: LoanPanel = _open_margin_panel()
+	assert_false(panel.is_borrow_shown(), "nothing can be borrowed in a call")
+	assert_true(panel.is_repay_shown())
+	assert_string_starts_with(panel.warning_text(), "MARGIN CALL. Sell %s of stalks" % Palette.format_money(
+		MarginRules.call_amount(_player(), _state())
+	))
+
+
+func test_borrowing_and_repaying_from_the_dialog() -> void:
+	_start()
+	var panel: LoanPanel = _open_margin_panel()
+	panel.borrow_requested.emit(700)
+	assert_eq(_player().margin_owed, 700)
+	assert_false(panel.is_showing(), "an errand done closes the panel")
+	assert_eq(_screen.current_message(), "Borrowed on margin. $700 owed.")
+
+	panel = _open_margin_panel()
+	panel.payment_requested.emit(200)
+	assert_eq(_player().margin_owed, 500)
+	assert_eq(_screen.current_message(), "Repaid. $500 still owed on margin.")
+
+
+# ---------------------------------------------------- the switch and BUY
+
+func test_with_the_switch_off_a_buy_over_cash_is_refused_as_before() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var shares: int = _over_cash(row)
+	var box: CompanyRow = _row(row.id)
+	box.type_amount(str(shares))
+	assert_true(box.buy_is_blocked(), "the board greys it, as without margin")
+
+	box.press_buy()
+
+	assert_eq(_player().shares_of(row.id), 0)
+	assert_eq(_player().margin_owed, 0, "the switch off never borrows")
+	assert_false(_screen.margin_buy_confirm().is_open(), "and never asks")
+
+
+func test_switched_on_the_first_borrowing_buy_asks_and_go_back_borrows_nothing() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var shares: int = _over_cash(row)
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	assert_true(_screen.is_buying_on_margin())
+	var box: CompanyRow = _row(row.id)
+	box.type_amount(str(shares))
+	assert_false(box.buy_is_blocked(), "within buying power, so the board allows it")
+
+	box.press_buy()
+
+	var confirm: ConfirmPanel = _screen.margin_buy_confirm()
+	assert_true(confirm.is_open(), "the first borrowing BUY asks")
+	var cost: int = TradeRules.purchase_cost(row, shares)
+	assert_eq(_message(confirm), "This buy costs %s and you have %s in cash, so %s will be borrowed on margin, at 8%% interest a year." % [
+		Palette.format_money(cost), Palette.format_money(_player().cash),
+		Palette.format_money(cost - _player().cash),
+	])
+	assert_true((confirm.get_node("%DontShowAgain") as CheckBox).visible)
+	assert_eq((confirm.get_node("%ConfirmButton") as Button).text, "Buy on margin")
+	assert_eq((confirm.get_node("%CancelButton") as Button).text, "Go back")
+
+	_press(confirm, "%CancelButton")
+
+	assert_eq(_player().shares_of(row.id), 0, "nothing bought")
+	assert_eq(_player().margin_owed, 0, "nothing borrowed")
+	assert_true(UserSettings.load_from().confirm_margin_buys, "still asks next time")
+
+
+func test_confirming_borrows_and_dont_show_again_stops_the_question() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	_screen.loan_panel().hide_panel()
+	var shares: int = _over_cash(row)
+	var cash: int = _player().cash
+	var box: CompanyRow = _row(row.id)
+	box.type_amount(str(shares))
+	box.press_buy()
+	var confirm: ConfirmPanel = _screen.margin_buy_confirm()
+	(confirm.get_node("%DontShowAgain") as CheckBox).button_pressed = true
+
+	_press(confirm, "%ConfirmButton")
+
+	assert_eq(_player().shares_of(row.id), shares)
+	assert_eq(_player().margin_owed, TradeRules.purchase_cost(row, shares) - cash, "borrowed only the shortfall")
+	assert_false(UserSettings.load_from().confirm_margin_buys, "kept as a local setting")
+
+	box.type_amount("1")
+	box.press_buy()
+	assert_false(confirm.is_open(), "a later borrowing BUY goes straight through")
+	assert_eq(_player().shares_of(row.id), shares + 1)
+
+
+func test_a_buy_within_cash_never_asks() -> void:
+	_start()
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	var row: StalkState = _dear_company()
+	_row(row.id).type_amount("1")
+	_row(row.id).press_buy()
+	assert_false(_screen.margin_buy_confirm().is_open())
+	assert_eq(_player().shares_of(row.id), 1)
+	assert_eq(_player().margin_owed, 0)
+
+
+func test_max_stays_at_cash_with_the_switch_on() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var before: int = TradeRules.max_affordable(_player(), row)
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	assert_eq(TradeRules.max_affordable(_player(), row), before)
+	assert_eq(before, _player().cash / row.price, "Max is what cash buys")
+
+
+func test_the_switch_is_off_on_a_new_screen() -> void:
+	_start()
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	var next: GameplayScreen = ScreenScene.instantiate()
+	next.setup(_session)
+	add_child_autofree(next)
+	assert_false(next.is_buying_on_margin(), "off at the start of every match (D268)")
+
+
+func test_a_buy_in_a_call_is_refused_with_its_reason() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
+	assert_eq(_session.why_not_buy(&"p0", row.id, 1, true), MarginRules.CALL_REASON)
+	assert_eq(_session.why_not_buy(&"p0", row.id, 1, false), MarginRules.CALL_REASON)
+	_row(row.id).type_amount("1")
+	assert_true(_row(row.id).buy_is_blocked())
+
+
+# ---------------------------------------------------------------- READY
+
+func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	var year: int = _state().year
+	var sold: int = MarginRules.forced_sale_value(_player(), _state())
+
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+
+	var confirm: ConfirmPanel = _screen.confirm_panel()
+	assert_true(confirm.is_open())
+	assert_eq(_state().year, year, "not until answered")
+	assert_eq(_message(confirm), (
+		"You have a margin call: your equity is 20% of your stalks, and a call comes below 30%. "
+		+ "If you ready now, %s of stalks will be sold at today's prices, largest holding first, " % Palette.format_money(sold)
+		+ "and the money repays your margin, bringing your equity back to 40%."
+	))
+	assert_eq((confirm.get_node("%ConfirmButton") as Button).text, "Ready anyway")
+
+	_press(confirm, "%ConfirmButton")
+	assert_eq(_state().year, year + 1, "never a block")
+
+
+func test_go_back_from_ready_opens_the_margin_account() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%CancelButton")
+	assert_true(_screen.loan_panel().is_showing())
+	assert_false(_player().is_ready)
+
+
+# ------------------------------------------------------- year in review
+
+func test_the_year_in_review_shows_the_forced_sale() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+
+	var lines: PackedStringArray = _screen.year_digest().lines_text()
+	var text: String = "\n".join(lines)
+	assert_string_contains(text, "YOUR MARGIN ACCOUNT")
+	assert_string_contains(text, "Sold for the margin call")
+	assert_string_contains(text, row.definition.board_symbol())
+	assert_string_contains(text, "Margin owed")
+	assert_string_contains(_screen.info_text(), "Margin call sale")
+
+
+func test_a_year_with_nothing_on_margin_has_no_section() -> void:
+	_start()
+	_session.set_ready(&"p0", true)
+	_close_news()
+	var text: String = "\n".join(_screen.year_digest().lines_text())
+	assert_false(text.contains("YOUR MARGIN ACCOUNT"))
+
+
+func test_interest_is_in_the_years_summary() -> void:
+	_start()
+	_session.request_margin_borrow(&"p0", 1000)
+	_session.set_ready(&"p0", true)
+	assert_string_contains(_screen.info_text(), "Margin interest $80")
+
+
+# ---------------------------------------------------------------- fit
+
+## The new lines fit the 640 x 360 picture: the board with the margin lines and
+## the call, and the dialog in a call, the longest it gets.
+func test_the_margin_lines_and_dialog_fit_the_picture() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	_screen.size = Vector2(640, 360)
+	await wait_physics_frames(2)
+	var needed: Vector2 = _screen.get_combined_minimum_size()
+	assert_true(needed.x <= 640.0, "the board needs %d px across" % needed.x)
+	assert_true(needed.y <= 360.0, "the board needs %d px down" % needed.y)
+	var panel: LoanPanel = _open_margin_panel()
+	await wait_physics_frames(2)
+	var dialog: Control = panel.get_node("Centre/Dialog")
+	var size: Vector2 = dialog.get_combined_minimum_size()
+	assert_true(size.x <= 640.0, "the dialog needs %d px across" % size.x)
+	assert_true(size.y <= 360.0, "the dialog needs %d px down" % size.y)
+
+
+## Settings is the way back from Don't show again.
+func test_settings_turns_the_question_back_on() -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.confirm_margin_buys = false
+	stored.save_to()
+	var panel: SettingsPanel = SettingsScene.instantiate()
+	add_child_autofree(panel)
+	var check: CheckBox = panel.get_node("%MarginCheck")
+	assert_false(check.button_pressed, "shows the setting as it is")
+	check.button_pressed = true
+	assert_true(UserSettings.load_from().confirm_margin_buys)

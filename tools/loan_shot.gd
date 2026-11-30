@@ -23,6 +23,13 @@ extends Control
 ## The frames land as `f00000001.png` onwards; the last one is the one to look
 ## at. To photograph a different state, change what `_process` does below.
 ##
+## **Margin** (margin-trading-study.md M4): add `-- --margin=STATE` after the
+## other arguments for a StalkleHeads match with a margin account instead, in
+## one of the states of the study's §12: `owed` (A: borrowed and bought),
+## `dialog` (B), `call` (C: the board in a margin call), `call_dialog` (B2),
+## `ready` (D: READY's question in a call), `buy` (the first borrowing BUY's
+## question) or `review` (E: the year in review after a forced sale).
+##
 ## This is a developer tool, not part of the game: `tools/` is excluded from the
 ## export (see `export_presets.cfg`) so none of it ships.
 
@@ -34,13 +41,22 @@ var _stage: Stage
 ## exist before anything can be pressed on it.
 var _frames: int = 0
 
+## The margin state asked for, or empty for the loans picture.
+var _margin: String = ""
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stage = StageScene.instantiate()
 	add_child(_stage)
 
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--margin="):
+			_margin = arg.trim_prefix("--margin=")
+
 	var settings: GameSettings = GameSettings.new()
+	if not _margin.is_empty():
+		settings.mode = GameMode.Value.STALKLEHEADS
 	settings.max_years = 10
 	settings.player_count = 1
 	settings.loans_enabled = true
@@ -55,6 +71,9 @@ func _process(_delta: float) -> void:
 
 	var screen: GameplayScreen = _stage.game().current_screen()
 	var ready_button: Button = screen.get_node("%ReadyButton")
+	if not _margin.is_empty():
+		_show_margin(screen, ready_button)
+		return
 
 	# Loans only become available from year 2.
 	for _step: int in 2:
@@ -68,3 +87,52 @@ func _process(_delta: float) -> void:
 	# A loan taken this year counts as paid, so one more year is what makes a
 	# payment fall due and the reminder appear.
 	ready_button.pressed.emit()
+
+
+## One of the margin states (see the header). Year 1, then the state arranged
+## through the session as a player would, except a call, which is set directly
+## (owing 80% of a holding with no cash), as test_margin_screen.gd does.
+func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
+	var session: LocalSession = _stage.game().session()
+	ready_button.pressed.emit()
+	if screen.news_panel() != null:
+		screen.news_panel().close()
+	var state: GameState = session.state()
+	var player: PlayerState = state.player_by_id(&"p0")
+	var dear: StalkState = null
+	for row: StalkState in state.stalks:
+		if row.is_bankrupt or state.market.company_by_id(row.id) == null:
+			continue
+		if dear == null or row.price > dear.price:
+			dear = row
+
+	if _margin in ["owed", "dialog"]:
+		session.request_buy(&"p0", dear.id, player.cash / dear.price)
+		session.request_margin_borrow(&"p0", MarginRules.borrowing_room(player, state))
+		session.request_buy(&"p0", dear.id, player.cash / dear.price)
+	if _margin in ["call", "call_dialog", "ready", "review"]:
+		player.set_shares(dear.id, 100)
+		player.cash = 0
+		player.margin_owed = dear.price * 100 * 80 / 100
+		player.margin_call = true
+		player.net_worth = TradeRules.net_worth(player, state)
+	screen.refresh()
+
+	match _margin:
+		"dialog", "call_dialog":
+			(screen.get_node("%LoanButton") as Button).pressed.emit()
+		"ready":
+			ready_button.pressed.emit()
+		"review":
+			ready_button.pressed.emit()
+			(screen.confirm_panel().get_node("%ConfirmButton") as Button).pressed.emit()
+			# Opened by hand, as clicking the event does, in case this machine
+			# has the year's news turned off.
+			screen.call("_on_more_requested")
+		"buy":
+			(screen.get_node("%LoanButton") as Button).pressed.emit()
+			screen.loan_panel().buy_on_margin_switch().toggled.emit(true)
+			screen.loan_panel().hide_panel()
+			var row: CompanyRow = screen.market_tabs().exchange().row_for(dear.id)
+			row.type_amount(str(player.cash / dear.price + 1))
+			row.press_buy()

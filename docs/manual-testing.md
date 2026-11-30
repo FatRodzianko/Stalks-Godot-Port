@@ -4123,6 +4123,92 @@ match drawn, so the charts start narrow on the left and grow rightward.
 
 **Report:** any step that did not match, and any chart that still looks stretched.
 
+### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **not yet run**
+
+One machine, no Steam. Run on a locally exported build containing M4. To check a
+checkout before exporting: `src/ui/widgets/loan_panel.gd` has a function
+`_refresh_margin`.
+
+A margin call cannot be arranged by hand in a few steps; the call, READY's question
+in a call and the forced sale are covered by `tests/unit/test_margin_screen.gd`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Check **Loans** is ticked.
+5. Click **START**.
+6. Click **Close** on the news, if it is open.
+7. Check the button at the bottom left reads **MARGIN**.
+8. Check **HOLDINGS** on the right shows **CASH**, **NET** and **BUYING POWER**, and no **MARGIN OWED**.
+9. Check **BUYING POWER** is one and a half times **CASH**.
+10. Click **Ready for New Year**.
+11. Click **Close** on the news.
+12. Click **MARGIN**.
+13. Check the dialog's title reads **Margin account**.
+14. Check the **Buy on margin** box is not ticked.
+15. Check the first line under the terms starts **Owed $0**.
+16. Check there is a **BORROW** section and no **REPAY** section.
+17. Click **Close**.
+18. On **EXCHANGE**, pick the company with the highest **PRICE**.
+19. Hover over its quantity box and note the number in the tooltip **Most you can afford**.
+20. Type that number plus one into its quantity box.
+21. Check its **BUY** button is greyed.
+22. Click **MARGIN**.
+23. Tick **Buy on margin**.
+24. Click **Close**.
+25. Check the same **BUY** button is no longer greyed.
+26. Click **BUY**.
+27. Check a question appears starting **This buy costs**, naming how much will be borrowed on margin at **8%** interest a year.
+28. Check it has an unticked **Don't show again** box and the buttons **Go back** and **Buy on margin**.
+29. Click **Go back**.
+30. Check the company's **HELD** is still **0** and **HOLDINGS** shows no **MARGIN OWED**.
+31. Click **BUY** again.
+32. Tick **Don't show again**.
+33. Click **Buy on margin**.
+34. Check the company's **HELD** is the number you typed.
+35. Check **HOLDINGS** now shows **MARGIN OWED** in red, and **EQUITY %** under **BUYING POWER**.
+36. Check the line under the **MARGIN** button reads **Int** and an amount.
+37. Type `1` into the same quantity box.
+38. Click **BUY**.
+39. Check no question appears and **HELD** goes up by one.
+40. Click **MARGIN**.
+41. Check the first line under the terms starts with the **Owed** amount from **MARGIN OWED**.
+42. Check the line under it starts **Buying power**.
+43. Check the next line starts **Your stalks can fall to**.
+44. Check there is a **REPAY** section with a **Repay all** button.
+45. Type `100` into the box under **REPAY**.
+46. Click **Repay**.
+47. Check the dialog closes and the message line reads **Repaid.** and how much is still owed on margin.
+48. Click **Ready for New Year**.
+49. Check the news shows a section **YOUR MARGIN ACCOUNT** with a **Margin owed** line and an **Equity at year end** line.
+50. Click **Close** on the news.
+51. Check the line beside the **MARGIN** button names **Margin interest** and an amount.
+52. Press **Esc**.
+53. Click **SETTINGS** on the pause menu.
+54. Check **Margin** shows **Ask before a buy borrows on margin**, not ticked.
+55. Tick it.
+56. Click **BACK**.
+57. Click **BACK TO THE GAME**.
+58. Click **MARGIN**.
+59. Check **Buy on margin** is still ticked.
+60. Click **Close**.
+61. Type into the highest-priced company's box the number from its tooltip **Most you can afford**, plus one.
+62. Click **BUY**.
+63. Check the question appears again.
+64. Click **Go back**.
+65. Press **Esc**.
+66. Click **LEAVE TO TITLE SCREEN**, and confirm if asked.
+67. Click **SINGLE PLAYER**.
+68. Set **Game** to **StalkleHeads**.
+69. Click **START**.
+70. Click **Close** on the news, if it is open.
+71. Click **Ready for New Year**.
+72. Click **Close** on the news.
+73. Click **MARGIN**.
+74. Check **Buy on margin** is not ticked: it starts off in every game.
+
+**Report:** any step that did not match, and any line that is cut off or runs off its box.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until
