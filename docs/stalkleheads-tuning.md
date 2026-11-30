@@ -490,7 +490,7 @@ further.
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
-| 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 29.2% against 29.6% |
+| 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 28.8% against 29.1% (after D272) |
 
 ## Whisper retune after D249 (2026-11-29, D253)
 
@@ -521,19 +521,22 @@ The balance tool's own model of the accepted margin rules (margin-trading-study.
 a call below 30% of holdings at year end, a call not cleared sold for at the next
 year's start back to 40%, and a player at 0 equity or below wiped out. The game has no
 margin account yet. 4,000 seeds a row, the default ten strategies, flow from the desk
-and the players. Every row was run on the same code, so they compare with each other;
-the base row is not §1's table, which was measured before later work moved the market.
+and the players. The rows in each table were run on the same code, so they compare
+with each other.
 
-**Ten years**
+**Ten years, after D272** (the squeeze chance by short interest)
 
 | Run | Who borrows | Leader | TREND | LOWPE | FOLLOW | RANDOM | BOND | Borrowers wiped out |
 |---|---|---|---|---|---|---|---|---|
-| base | nobody | `TREND` 29.6% | 29.6 | 21.3 | 16.2 | 9.8 | 2.9 | — |
-| trend | `TREND` | `TREND` 29.2% | 29.2 | 21.7 | 15.4 | 9.4 | 4.0 | 0.1% |
-| random | `RANDOM` | `TREND` 28.3% | 28.3 | 21.4 | 16.1 | 10.1 | 3.3 | 0.4% |
-| all | everyone | `TREND` **31.1%**, P4 fails | 31.1 | 18.6 | 12.2 | 9.8 | 4.8 | 2.4% (FOLLOW 17.7%) |
+| base | nobody | `TREND` 29.1% | 29.1 | 21.3 | 16.0 | 10.1 | 2.8 | — |
+| trend | `TREND` | `TREND` 28.8% | 28.8 | 21.9 | 15.0 | 9.7 | 3.9 | 0.1% |
+| random | `RANDOM` | `TREND` 27.9% | 27.9 | 21.4 | 15.9 | 10.1 | 3.5 | 0.4% |
+| all | everyone | `TREND` **31.2%**, P4 fails | 31.2 | 19.0 | 11.8 | 9.7 | 4.8 | 2.4% (FOLLOW 18.1%) |
 
-**25 years**
+The same four runs just before D272 gave 29.6, 29.2, 28.3 and 31.1: D272 moved the
+baseline and left every difference within the noise.
+
+**25 years, before D272**
 
 | Run | Who borrows | Leader | TREND | LOWPE | FOLLOW | Borrowers wiped out |
 |---|---|---|---|---|---|---|
@@ -543,15 +546,15 @@ the base row is not §1's table, which was measured before later work moved the 
 
 **What it says.**
 
-- **The M0 gate passes.** The leading reader borrowing alone wins 29.2% against
-  29.6% without borrowing, within the noise (about ±0.7 points at 4,000 seeds). 8% is
+- **The M0 gate passes.** The leading reader borrowing alone wins 28.8% against
+  29.1% without borrowing, within the noise (about ±0.7 points at 4,000 seeds). 8% is
   the rate at which 1.5x gives the leader nothing, as the 1,000-seed probe found
   (29.1% against 29.0%).
 - **Borrowing does not help the player who reads nothing.** RANDOM borrowing alone
-  goes from 9.8% to 10.1%, within the noise, and its median falls from 12,652 to
-  8,205: more often ruined, occasionally lucky.
-- **When everyone borrows, TREND gains 1.5 points and P4 fails, at 31.1%.** Every
-  strategy's median falls (TREND 21,664 to 18,599, FOLLOW 11,061 to 2,806), so those
+  stays at 10.1%, and its median falls from 12,650 to 8,205: more often ruined,
+  occasionally lucky.
+- **When everyone borrows, TREND gains 2.1 points and P4 fails, at 31.2%.** Every
+  strategy's median falls (TREND 21,784 to 18,701, FOLLOW 10,944 to 2,751), so those
   who borrow worst drop out of contention and the best reader inherits their wins.
   That is a field of ten identical borrowers, which no real match is; it is recorded,
   not acted on.

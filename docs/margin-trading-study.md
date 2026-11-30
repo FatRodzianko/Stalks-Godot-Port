@@ -504,14 +504,14 @@ forced sale back to 40% at the next year's start, wipe-out, all at 1.5x and 8%. 
 tables in [stalkleheads-tuning.md](stalkleheads-tuning.md), "Trading on margin, phase
 M0".
 
-| Ten years, 4,000 seeds | Leader | TREND |
+| Ten years, 4,000 seeds, after D272 | Leader | TREND |
 |---|---|---|
-| Nobody borrows | `TREND` 29.6% | 29.6 |
-| TREND alone borrows | `TREND` 29.2% | 29.2 |
-| RANDOM alone borrows | `TREND` 28.3% | 28.3 (RANDOM 9.8 to 10.1) |
-| Everyone borrows | `TREND` 31.1%, P4 fails | 31.1 |
+| Nobody borrows | `TREND` 29.1% | 29.1 |
+| TREND alone borrows | `TREND` 28.8% | 28.8 |
+| RANDOM alone borrows | `TREND` 27.9% | 27.9 (RANDOM 10.1 to 10.1) |
+| Everyone borrows | `TREND` 31.2%, P4 fails | 31.2 |
 
-**The gate passes:** the leading reader gains nothing from borrowing alone (−0.4,
+**The gate passes:** the leading reader gains nothing from borrowing alone (−0.3,
 within the ±0.7 noise), so the build goes on to M1 with the numbers unchanged. The
 everyone-borrows row is a field of ten identical borrowers, recorded and not acted on.
 At 25 years a borrower who never trades again (HOLD) is wiped out in 80% of matches by
