@@ -114,10 +114,12 @@ func _why_text(change: MarginYearChange) -> String:
 		+ "Your equity was %s, meaning you owe more than you own. " % (
 			Palette.format_money(worth - change.owed_at_wipe_out)
 		)
-		+ "All your stalks were sold and your cash was seized. You are bankrupt."
+		+ "All your stalks were sold and your cash was seized. You are bankrupt. You are worthless."
 	)
 	if change.written_off > 0:
-		text += " The %s you could not repay has been written off." % Palette.format_money(change.written_off)
+		text += " The %s you could not repay has been written off, thanks to the generosity of your broker." % (
+			Palette.format_money(change.written_off)
+		)
 	return text
 
 

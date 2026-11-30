@@ -736,8 +736,10 @@ func test_a_wipe_out_shows_what_did_it() -> void:
 		+ "Your equity was %s, meaning you owe more than you own. " % Palette.format_money(
 			change.worth_at_wipe_out() - change.owed_at_wipe_out
 		)
-		+ "All your stalks were sold and your cash was seized. You are bankrupt. "
-		+ "The %s you could not repay has been written off." % Palette.format_money(change.written_off)
+		+ "All your stalks were sold and your cash was seized. You are bankrupt. You are worthless. "
+		+ "The %s you could not repay has been written off, thanks to the generosity of your broker." % (
+			Palette.format_money(change.written_off)
+		)
 	))
 	var rows: PackedStringArray = panel.rows_text()
 	assert_string_starts_with(rows[0], "%s x100: " % String(row.definition.ticker))

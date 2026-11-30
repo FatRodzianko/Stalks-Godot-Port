@@ -10392,7 +10392,10 @@ after a wipe-out, saying "the user is kind of blind to it still".
   say and the question said only "unless your stalks rise this year". It now names the
   value: "There will be a margin call unless your stalks rise to at least $X this
   year." My wording.
-- **YOU WERE WIPED OUT's explanation is the owner's wording.**
+- **YOU WERE WIPED OUT's explanation is the owner's wording**, ending "You are
+  worthless" and "thanks to the generosity of your broker". "Broker" is the plain word
+  for whoever lends on margin ("broker-dealer" is the legal term). The forgiveness is
+  the game's, not the real world's: a real broker would pursue the shortfall.
 - **The figures are a table**: the row's name column no longer stretches, the table is
   centred at its own width, and a `MinorRule` line runs between rows, so the eye can
   follow a row across. The owner: "Everything is spread so far apart horizontally it
