@@ -10129,3 +10129,35 @@ by 0.9. The roll is drawn every year as before, so the random stream is unchange
 
 **Rules out:** a flat squeeze chance. `--squeeze-chance=N` still measures one.
 
+### D273 - A margin call is a stored flag plus a readout; selling settles it
+**2026-11-29 · Accepted** (a build decision in phase M1) · margin-trading-study.md §5 (b), `src/sim/margin_rules.gd`
+
+**The decision.** `PlayerState.margin_call` records one thing: this player was put in
+a call at the last year end. Whether the call is **still open** is a readout,
+`MarginRules.is_in_call`: the flag, and equity still below 40% of holdings. The flag
+is set or cleared at every year end and cleared by the forced sale at the next year's
+start.
+
+**Why a flag at all.** The study wanted the call to be purely a readout of cash,
+holdings, prices and what is owed, recomputed on every machine. That cannot carry
+the accepted rule (D266) that a call is made below 30% and settled only at 40%:
+between the two, the same figures mean "still in a call" for a player who was called
+and "fine" for one who was not. One boolean is the least state that tells them apart.
+
+**Why settling is a readout.** Selling raises equity's share of holdings even with no
+repayment, because the cash from a sale counts in equity and not in holdings. So a
+player who sells the call amount has settled the call; repaying afterwards only turns
+that cash into less owed. Had settling been a stored event, triggered by repaying, a
+player who sold enough would still have been refused every BUY until they found the
+repay box. The screen can still say "sell and repay"; either order works.
+
+**What follows.** While the flag is set and the call is settled, a BUY that would take
+equity back below 40% is refused ("That would put you back in a margin call."), or a
+player could settle by selling and undo it by buying. Borrowing cash does not move the
+ratio and is allowed once settled. The flag must travel with `margin_owed` in the
+snapshot (phase M3), so a promoted host and a rejoining client know about the call.
+
+**Rules out.** A call that is purely recomputed; a call settled only by repaying.
+
+**Revisit if.** The call and the clearing level are ever made the same number, when
+the flag would carry nothing a readout does not.

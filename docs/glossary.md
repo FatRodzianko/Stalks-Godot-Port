@@ -368,11 +368,11 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
-### Margin terms (accepted, not built)
+### Margin terms (accepted; the rules are built, not yet in a match)
 
 These come from [margin-trading-study.md](margin-trading-study.md), a study for
-StalkleHeads whose option (b) the owner accepted (decisions.md D265-D270).
-**Nothing here exists in the game yet.**
+StalkleHeads whose option (b) the owner accepted (decisions.md D265-D270). The rules
+are `MarginRules` (phase M1); **no match turns them on yet** (phase M4 does).
 
 **Trading on margin** — buying stalks partly with borrowed money, where the loan is
 secured by what you hold rather than repaid on a schedule. The loans were meant to
@@ -402,8 +402,13 @@ before a margin call: 30% in the study.
 
 **Margin call** — the state of a player whose equity has fallen below maintenance at a
 year end. They have the next trading window to sell and repay until equity is back to
-40%; otherwise stalks are sold for them. Not stored: it is worked out from cash,
-holdings, prices and margin owed.
+40%; otherwise stalks are sold for them. Selling settles it as surely as repaying,
+since sale money counts in equity and not in holdings. Code: the flag
+`PlayerState.margin_call` (called at the last year end) and `MarginRules.is_in_call`
+(the flag, and equity still below 40%), D273.
+
+**Settled** (a margin call) — equity back to 40% of holdings, or nothing owed. A
+settled call buys nothing that would take equity below 40% again until the next year.
 
 **Forced sale (forced liquidation)** — the sale made for a player whose margin call was
 not cleared: largest holding first, at the prices the player saw, before the next

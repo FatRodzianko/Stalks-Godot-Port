@@ -64,8 +64,14 @@ static func validate_buy(
 		return "%s is bankrupt." % stalk.definition.display_name
 	var cost: int = purchase_cost(stalk, shares)
 	if cost > player.cash:
-		return "That costs %d, and you have %d." % [cost, player.cash]
+		return unaffordable_reason(cost, player.cash)
 	return ""
+
+
+## The reason `validate_buy` gives when cash is short. Its own function so that
+## MarginRules can tell this refusal, the one borrowing can meet, from the others.
+static func unaffordable_reason(cost: int, cash: int) -> String:
+	return "That costs %d, and you have %d." % [cost, cash]
 
 
 static func validate_sell(

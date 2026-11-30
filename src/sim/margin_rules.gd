@@ -1,0 +1,344 @@
+class_name MarginRules
+extends RefCounted
+## Trading on margin, StalkleHeads only: the borrowing limit, buying power, the
+## margin call and the sale that settles one, interest, and being wiped out. All
+## static, all pure. See docs/margin-trading-study.md §5 (b) for the rules and
+## decisions.md D265-D268 and D273 for why they are these.
+##
+## **What a margin account is.** One number per player, `PlayerState.margin_owed`:
+## money borrowed against everything they hold, with no term and no minimum
+## payment. Interest is added to it at every year end. The danger is not a
+## calendar but the price of what you hold: when equity (net worth) falls below
+## `CALL_BELOW_PERCENT` of your holdings' value at a year end, you are in a
+## **margin call**, and if you do not sell and repay during the next trading
+## window, stalks are sold for you when the next year advances.
+##
+## **Integers throughout.** Every figure is a whole number and every percentage
+## is applied with integer division, which truncates. Where the direction of
+## rounding matters it is said at the place it happens.
+##
+## As with TradeRules and LoanRules, the validation functions are the single
+## implementation shared by the host's enforcement and a client's instant
+## pre-check. They return an empty string for "allowed", or a player-facing
+## reason why not.
+##
+## Nothing here runs unless `GameSettings.margin_enabled` is on, which only
+## StalkleHeads sets. The base game's loans (LoanRules) are untouched by it.
+
+
+## What may be owed, at most, as a share of equity: 50 means holdings can reach
+## 1.5 times equity (decisions.md D266).
+const MAX_OWED_PERCENT_OF_EQUITY: int = 50
+
+## Yearly interest on what is owed, added at year end. Kept above the bond's 3%
+## yield, or borrowing to hold the bond would be free money (study §5 (b) rule 11).
+const INTEREST_PERCENT: int = 8
+
+## A margin call when equity is below this share of holdings at a year end.
+const CALL_BELOW_PERCENT: int = 30
+
+## A call is settled when equity is back to this share of holdings. Above the call
+## line on purpose: settling only to 30% left the prototype's player in a call the
+## next year from interest alone (study §5 (b) rule 8).
+const CLEAR_AT_PERCENT: int = 40
+
+const CALL_REASON: String = "You have a margin call. Sell and repay first."
+const BACK_INTO_CALL_REASON: String = "That would put you back in a margin call."
+
+
+# ------------------------------------------------------------------- readouts
+
+## Equity: cash plus holdings minus everything owed. The same figure as net
+## worth, computed now rather than read from the last year end.
+static func equity(player: PlayerState, state: GameState) -> int:
+	return TradeRules.net_worth(player, state)
+
+
+## The most that may be owed with this equity. Borrowing cash, or borrowing to
+## buy, leaves equity where it is, so this does not move as you borrow.
+## Truncated, so a borrower never goes over the limit by rounding. 0 when equity
+## is 0 or below.
+static func owed_limit(player: PlayerState, state: GameState) -> int:
+	var current: int = equity(player, state)
+	if current <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	var limit: int = current * MAX_OWED_PERCENT_OF_EQUITY / 100
+	return limit
+
+
+## How much more may be borrowed now. Nothing in a margin call, nothing for a
+## bankrupt player, never below 0.
+static func borrowing_room(player: PlayerState, state: GameState) -> int:
+	if player.is_bankrupt or is_in_call(player, state):
+		return 0
+	return maxi(0, owed_limit(player, state) - player.margin_owed)
+
+
+## Cash plus what could still be borrowed: the most a BUY may cost, when the
+## player allows BUY to borrow (D268).
+static func buying_power(player: PlayerState, state: GameState) -> int:
+	return player.cash + borrowing_room(player, state)
+
+
+## Equity as a whole percentage of holdings' value, truncated: the number a call
+## is about. 100 when nothing is held, since there is then nothing to call.
+static func equity_percent(player: PlayerState, state: GameState) -> int:
+	var held: int = TradeRules.holdings_value(player, state)
+	if held <= 0:
+		return 100
+	@warning_ignore("integer_division")
+	var percent: int = equity(player, state) * 100 / held
+	return percent
+
+
+## Whether equity is below the call line now: something is owed, something is
+## held, and equity × 100 < holdings × 30. Compared in whole numbers, so exactly
+## 30% is not a call.
+static func is_below_call_line(player: PlayerState, state: GameState) -> bool:
+	if player.margin_owed <= 0:
+		return false
+	var held: int = TradeRules.holdings_value(player, state)
+	if held <= 0:
+		return false
+	return equity(player, state) * 100 < held * CALL_BELOW_PERCENT
+
+
+## Whether a margin call is settled now: nothing is owed, or equity is back to
+## `CLEAR_AT_PERCENT` of holdings.
+static func is_call_settled(player: PlayerState, state: GameState) -> bool:
+	if player.margin_owed <= 0:
+		return true
+	var held: int = TradeRules.holdings_value(player, state)
+	if held <= 0:
+		return true
+	return equity(player, state) * 100 >= held * CLEAR_AT_PERCENT
+
+
+## Whether a margin call is open now: the player was called at the last year end
+## (`PlayerState.margin_call`) and the call is not yet settled. Selling settles
+## it as surely as repaying does, because cash counts in equity and not in
+## holdings; repaying then only turns the cash into less owed. D273.
+static func is_in_call(player: PlayerState, state: GameState) -> bool:
+	return player.margin_call and not is_call_settled(player, state)
+
+
+## How much must be sold and repaid to settle a call: the smallest S with
+## (holdings − S) × 40 ≤ equity × 100. Selling S and repaying S leaves equity as
+## it is, so S is the whole answer. Never more than what is owed, since repaying
+## everything settles any call. 0 when there is nothing to settle.
+##
+## Prices do not move between year ends, so during a trading window this figure
+## changes only by the player's own trades.
+static func call_amount(player: PlayerState, state: GameState) -> int:
+	if is_call_settled(player, state):
+		return 0
+	var held: int = TradeRules.holdings_value(player, state)
+	var current: int = equity(player, state)
+	if current <= 0:
+		return player.margin_owed
+	@warning_ignore("integer_division")
+	var may_hold: int = current * 100 / CLEAR_AT_PERCENT
+	return clampi(held - may_hold, 0, player.margin_owed)
+
+
+## What a BUY of `shares` would borrow: the part of its cost above cash. 0 when
+## cash covers it.
+static func borrowed_by_buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
+	return maxi(0, TradeRules.purchase_cost(stalk, shares) - player.cash)
+
+
+# ------------------------------------------------------------------ borrowing
+
+static func validate_borrow(player: PlayerState, amount: int, state: GameState) -> String:
+	if state.settings == null or not state.settings.margin_enabled:
+		return "Margin is not available in this game."
+	if not state.is_trading_open():
+		return "Trading is closed."
+	if player.is_bankrupt:
+		return "You are bankrupt."
+	if is_in_call(player, state):
+		return CALL_REASON
+	if amount <= 0:
+		return "Enter an amount to borrow."
+	var room: int = borrowing_room(player, state)
+	if amount > room:
+		return "You can borrow up to %d more." % room
+	return ""
+
+
+## Borrows cash. Caller must have validated.
+static func borrow(player: PlayerState, amount: int) -> void:
+	player.margin_owed += amount
+	player.cash += amount
+
+
+static func validate_repay(player: PlayerState, amount: int) -> String:
+	if player.margin_owed <= 0:
+		return "You owe nothing on margin."
+	if amount <= 0:
+		return "Enter an amount to repay."
+	if amount > player.cash:
+		return "A repayment of %d is more than your cash of %d." % [amount, player.cash]
+	return ""
+
+
+## Repays from cash. Caller must have validated. Repaying more than is owed is
+## clamped, so nothing is ever owed below 0. Returns what was actually repaid.
+static func repay(player: PlayerState, amount: int) -> int:
+	var repaid: int = mini(amount, player.margin_owed)
+	player.margin_owed -= repaid
+	player.cash -= repaid
+	return repaid
+
+
+# -------------------------------------------------------------------- buying
+
+## A BUY with margin on. `allow_borrow` is the player's own switch (D268): off,
+## BUY never borrows and is refused for want of cash exactly as TradeRules
+## refuses it; on, it may borrow up to buying power.
+##
+## In an open margin call every BUY is refused, even one cash covers (study
+## §5 (b) rule 7). After a call is settled in the window, a BUY that would take
+## equity back below the clearing level is refused too, or a player could settle
+## a call by selling and undo it by buying. With margin off this is
+## TradeRules.validate_buy and nothing else.
+static func validate_buy(
+	player: PlayerState,
+	stalk: StalkState,
+	shares: int,
+	state: GameState,
+	allow_borrow: bool,
+) -> String:
+	var reason: String = TradeRules.validate_buy(player, stalk, shares, state)
+	if state.settings == null or not state.settings.margin_enabled:
+		return reason
+	var cost: int = TradeRules.purchase_cost(stalk, shares)
+	if state.is_trading_open() and not player.is_ready:
+		if is_in_call(player, state):
+			return CALL_REASON
+		if player.margin_call and not _settled_after_buying(player, state, cost):
+			return BACK_INTO_CALL_REASON
+	# Only the last check, cash, can be met by borrowing; any other refusal stands.
+	if reason != TradeRules.unaffordable_reason(cost, player.cash) or not allow_borrow:
+		return reason
+	var power: int = buying_power(player, state)
+	if cost > power:
+		return "That costs %d, and your buying power is %d." % [cost, power]
+	return ""
+
+
+## Applies a BUY, borrowing whatever cash does not cover. Caller must have
+## validated. Returns what was borrowed.
+static func buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
+	var borrowed: int = borrowed_by_buy(player, stalk, shares)
+	if borrowed > 0:
+		borrow(player, borrowed)
+	TradeRules.apply_buy(player, stalk, shares)
+	return borrowed
+
+
+# ------------------------------------------------------------- the year end
+
+## Step 11 of the StalkleHeads year, after dividends: interest, then wiped out or
+## the call line. Returns what happened, or null when nothing is owed (a player
+## who owes nothing is never in a call).
+##
+## **Wiped out** (equity 0 or below): everything is sold at the year's closing
+## prices, the money repays what it can, the rest is written off, and the player
+## is bankrupt, as a third missed loan payment makes them (game-rules.md §9.3).
+static func year_end(player: PlayerState, state: GameState) -> MarginYearChange:
+	if player.margin_owed <= 0:
+		player.margin_call = false
+		return null
+	var change: MarginYearChange = MarginYearChange.new()
+	change.player_id = player.id
+	change.owed_before = player.margin_owed
+	# Truncated: 8% of 1,249 is 99.
+	@warning_ignore("integer_division")
+	var interest: int = player.margin_owed * INTEREST_PERCENT / 100
+	player.margin_owed += interest
+	change.interest_added = interest
+
+	if equity(player, state) <= 0:
+		change.wiped_out = true
+		var raised: int = player.cash
+		for row: StalkState in state.stalks:
+			var held: int = player.shares_of(row.id)
+			if held > 0 and row.has_value():
+				change.sales.append(MarginYearChange.Sale.make(row.id, held, row.price))
+				raised += held * row.price
+		change.written_off = player.margin_owed - raised
+		player.clear_holdings()
+		player.cash = 0
+		player.margin_owed = 0
+		player.margin_call = false
+		player.is_bankrupt = true
+	else:
+		player.margin_call = is_below_call_line(player, state)
+	change.owed_after = player.margin_owed
+	change.in_call = player.margin_call
+	change.equity_percent = equity_percent(player, state)
+	change.call_amount = call_amount(player, state)
+	return change
+
+
+# --------------------------------------------------------- the forced sale
+
+## What a call not settled in the window sells, at the current prices (study
+## §5 (b) rule 9): the largest holding by value first, then the next; equal
+## values in board order; whole shares, rounded up, until `call_amount` is
+## raised. Changes nothing. Empty when there is no open call.
+static func forced_sale_plan(player: PlayerState, state: GameState) -> Array[MarginYearChange.Sale]:
+	var plan: Array[MarginYearChange.Sale] = []
+	if not is_in_call(player, state):
+		return plan
+	var to_raise: int = call_amount(player, state)
+	if to_raise <= 0:
+		return plan
+	var order: Array[Array] = []
+	for index: int in state.stalks.size():
+		var row: StalkState = state.stalks[index]
+		var held: int = player.shares_of(row.id)
+		if held > 0 and row.has_value():
+			order.append([held * row.price, index, row])
+	order.sort_custom(_bigger_value_first)
+	for entry: Array in order:
+		if to_raise <= 0:
+			break
+		var row: StalkState = entry[2]
+		var shares: int = mini(player.shares_of(row.id), ceili(float(to_raise) / float(row.price)))
+		plan.append(MarginYearChange.Sale.make(row.id, shares, row.price))
+		to_raise -= shares * row.price
+	return plan
+
+
+## Carries out `forced_sale_plan`: sells, repays from the proceeds, puts any
+## surplus in cash, and ends the call, whether it needed a sale or had already
+## been settled in the window. Returns what was sold, for the year result
+## and for the order flow.
+static func apply_forced_sale(player: PlayerState, state: GameState) -> Array[MarginYearChange.Sale]:
+	var plan: Array[MarginYearChange.Sale] = forced_sale_plan(player, state)
+	for sale: MarginYearChange.Sale in plan:
+		var proceeds: int = sale.shares * sale.price
+		player.add_shares(sale.stalk_id, -sale.shares)
+		var repaid: int = mini(proceeds, player.margin_owed)
+		player.margin_owed -= repaid
+		player.cash += proceeds - repaid
+	player.margin_call = false
+	return plan
+
+
+## Whether a called player stays at the clearing level after buying `cost` of
+## stalks: buying, with cash or borrowed money, leaves equity as it is and raises
+## holdings by the cost.
+static func _settled_after_buying(player: PlayerState, state: GameState, cost: int) -> bool:
+	var held: int = TradeRules.holdings_value(player, state) + cost
+	return equity(player, state) * 100 >= held * CLEAR_AT_PERCENT
+
+
+## Largest value first; equal values in board order.
+static func _bigger_value_first(a: Array, b: Array) -> bool:
+	if a[0] != b[0]:
+		return a[0] > b[0]
+	return a[1] < b[1]

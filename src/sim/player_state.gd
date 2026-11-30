@@ -35,6 +35,20 @@ var holdings: Dictionary[StringName, int] = {}
 ## amount outstanding. See LoanState and docs/game-rules.md §9.
 var loan: LoanState = null
 
+## Money borrowed on margin and not yet repaid (StalkleHeads only; see
+## MarginRules). 0 in the base game, which has no margin account. Subtracted
+## from net worth by `owes()`, like a loan balance.
+var margin_owed: int = 0
+
+## Whether this player was put in a margin call at the last year end. Set or
+## cleared at every year end, and cleared by the forced sale at the next
+## year's start. **Whether the call is still open is not this flag**: it is
+## `MarginRules.is_in_call`, the flag and equity still below the clearing level.
+## Stored because between the two levels (30% and 40%) the same figures mean
+## "in a call" for a player who was called and "fine" for one who was not.
+## decisions.md D273.
+var margin_call: bool = false
+
 ## Last value computed by the year resolver. Never derive gameplay from this —
 ## recompute with TradeRules.net_worth() when the answer must be current.
 var net_worth: int = 0
@@ -71,10 +85,12 @@ func _init(player_id: StringName = &"", name_to_show: String = "", starting_cash
 	net_worth = starting_cash
 
 
-## The loan balance currently subtracted from net worth. Zero when there is no
-## loan, or when it has been paid off or written off by a default.
+## Everything currently subtracted from net worth: the loan balance and what is
+## owed on margin. Zero when there is no loan, or when it has been paid off or
+## written off by a default, and nothing is owed on margin.
 func owes() -> int:
-	return loan.amount_owed() if loan != null else 0
+	var on_loan: int = loan.amount_owed() if loan != null else 0
+	return on_loan + margin_owed
 
 
 ## Whether this player currently has money outstanding on a loan.
