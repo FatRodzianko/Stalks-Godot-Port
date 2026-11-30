@@ -748,7 +748,7 @@ So holdings can reach 1.5 times equity: $150 of stalks for every $100 owned.
 
 **Borrowing**, two ways (D268):
 
-1. The **Margin account** dialog's BORROW box borrows cash, up to the room.
+1. The **Margin Account** dialog's BORROW box borrows cash, up to the room.
 2. A **BUY** that costs more than cash borrows the shortfall, within buying power, but
    **only when the player has switched on Buy on margin** in the dialog. The switch is
    off at the start of every match. With it off, a BUY over cash is refused as

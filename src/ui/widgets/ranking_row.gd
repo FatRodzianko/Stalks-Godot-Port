@@ -49,7 +49,7 @@ func display(
 	# tooltip, so hovering a truncated row told you less than the row did.
 	var full: String = player.display_name + _tags_for(player, is_local, is_host)
 	_name_label.text = full
-	_name_label.tooltip_text = full
+	_name_label.tooltip_text = TermTips.fit(full)
 
 	if player.is_bankrupt:
 		_net_worth_label.text = "BANKRUPT"

@@ -158,7 +158,7 @@ func set_buy_blocked(reason: String) -> void:
 		return
 	var blocked: bool = not reason.is_empty()
 	_buy_button.disabled = blocked
-	_buy_button.tooltip_text = reason
+	_buy_button.tooltip_text = TermTips.fit(reason)
 	_amount_field.theme_type_variation = (
 		&"InvalidLineEdit" if blocked and not _amount_field.text.is_empty() else &""
 	)

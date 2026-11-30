@@ -31,7 +31,7 @@ func test_it_shows_the_whole_name_by_default() -> void:
 
 func test_the_full_name_is_always_available_on_hover() -> void:
 	_label.set_full_text(LONG)
-	assert_eq(_label.tooltip_text, LONG)
+	assert_eq(_label.tooltip_text, TermTips.fit(LONG), "whole, wrapped like every tooltip")
 
 
 func test_a_long_name_is_reported_as_overflowing() -> void:

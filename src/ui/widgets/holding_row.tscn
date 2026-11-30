@@ -51,4 +51,3 @@ custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 size_flags_vertical = 4
 text = "ALL"
-tooltip_text = "Sell every share you hold of this stalk"

@@ -863,8 +863,13 @@ func _refresh_margin_controls(game: GameState, player: PlayerState) -> void:
 		return
 	var interest: int = MarginRules.interest_due(player)
 	_loan_min_label.text = ""
+	_loan_min_label.tooltip_text = ""
 	if interest > 0:
-		_loan_min_label.text = "Int %s" % Palette.format_money(interest)
+		# "Int." with its period, so it reads as short for interest: the box is
+		# 84 px wide and one line tall (D175), so the word in full does not fit.
+		# The tooltip says it in full.
+		_loan_min_label.text = "Int. %s" % Palette.format_money(interest)
+		_loan_min_label.tooltip_text = TermTips.fit(TermTips.margin_interest())
 	_loan_nag.text = ""
 	if MarginRules.is_in_call(player, game):
 		# Short enough for the line at 640 px: the longer wording was cut off.

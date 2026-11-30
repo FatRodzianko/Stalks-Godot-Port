@@ -139,6 +139,19 @@ const MARGIN_CALL: String = (
 	"Your equity fell below 30% of your stalks at the year end. Sell stalks to bring it back to 40% "
 	+ "before you ready, or stalks are sold for you, largest holding first. You cannot buy until it is cleared."
 )
+const BUY_ON_MARGIN: String = (
+	"On: a BUY that costs more than your cash borrows the rest on margin, within your buying power. "
+	+ "Off: BUY spends only cash. Off at the start of every game."
+)
+
+
+## The line under the MARGIN button.
+static func margin_interest() -> String:
+	return "Interest: %d%% of what you owe on margin, added to it at this year end." % (
+		MarginRules.INTEREST_PERCENT
+	)
+
+
 const WHISPER_HISTORY: String = "Every whisper heard so far, year by year, and what came of it."
 
 # ------------------------------------------------------------- the panel

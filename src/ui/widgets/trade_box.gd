@@ -62,19 +62,20 @@ func set_open(is_open: bool, held: int = 0) -> void:
 
 
 ## The refusals for what is typed, empty when allowed. Greys a button with the
-## reason as its tooltip, as the base board does.
+## reason as its tooltip, as the base board does, wrapped by `TermTips.fit` so
+## a long reason stays beside the pointer.
 func set_checks(buy_reason: String, sell_reason: String) -> void:
 	if not _open:
 		return
 	var shares: int = shares_entered()
 	_buy.disabled = shares > 0 and not buy_reason.is_empty()
-	_buy.tooltip_text = buy_reason if _buy.disabled else "Buy"
+	_buy.tooltip_text = TermTips.fit(buy_reason) if _buy.disabled else "Buy"
 	_sell.disabled = _held <= 0 or (shares > 0 and not sell_reason.is_empty())
 	_sell.tooltip_text = "Sell"
 	if _held <= 0:
 		_sell.tooltip_text = "Nothing to sell"
 	elif _sell.disabled:
-		_sell.tooltip_text = sell_reason
+		_sell.tooltip_text = TermTips.fit(sell_reason)
 	_amount.theme_type_variation = &""
 	if _buy.disabled and shares > 0 and _sell.disabled:
 		_amount.theme_type_variation = &"InvalidLineEdit"

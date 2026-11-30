@@ -151,7 +151,7 @@ func test_the_bottom_bar_says_margin_and_the_years_interest() -> void:
 
 	_session.request_margin_borrow(&"p0", 1000)
 
-	assert_eq(_screen.loan_minimum_text(), "Int $80", "8% of 1,000")
+	assert_eq(_screen.loan_minimum_text(), "Int. $80", "8% of 1,000; the period marks it as short")
 	assert_eq(_screen.loan_nag_text(), "", "no call")
 
 
@@ -207,13 +207,13 @@ func test_equity_turns_into_margin_call_in_danger() -> void:
 func test_the_dialog_with_nothing_owed() -> void:
 	_start()
 	var panel: LoanPanel = _open_margin_panel()
-	assert_eq(panel.title_text(), "Margin account")
+	assert_eq(panel.title_text(), "Margin Account")
 	assert_true(panel.is_borrow_shown())
 	assert_false(panel.is_repay_shown(), "nothing to repay")
 	assert_true(panel.buy_on_margin_switch().visible)
 	assert_false(panel.buy_on_margin_switch().button_pressed, "off at the start of the match")
-	assert_string_contains(panel.status_text(), "Owed $0")
-	assert_string_contains(panel.status_text(), "you may borrow %s more" % Palette.format_money(
+	assert_string_contains(panel.status_text(), "Owed: $0")
+	assert_string_contains(panel.status_text(), "Max you can borrow: %s" % Palette.format_money(
 		MarginRules.borrowing_room(_player(), _state())
 	))
 	assert_eq(panel.warning_text(), "")
@@ -242,7 +242,7 @@ func test_the_dialog_at_the_limit_offers_nothing_more() -> void:
 	_session.request_margin_borrow(&"p0", room)
 	var panel: LoanPanel = _open_margin_panel()
 	assert_eq(_player().margin_owed, room)
-	assert_string_contains(panel.status_text(), "you may borrow $0 more")
+	assert_string_contains(panel.status_text(), "Max you can borrow: $0")
 	assert_eq(_session.why_not_margin_borrow(&"p0", 1).is_empty(), false, "the limit is reached")
 
 
@@ -286,6 +286,51 @@ func test_with_the_switch_off_a_buy_over_cash_is_refused_as_before() -> void:
 	assert_eq(_player().shares_of(row.id), 0)
 	assert_eq(_player().margin_owed, 0, "the switch off never borrows")
 	assert_false(_screen.margin_buy_confirm().is_open(), "and never asks")
+
+
+## Every tooltip on the margin account's screens is wrapped at TermTips.MAX_CHARS,
+## the standard every other tooltip keeps (D184): the dialog, its switch, the
+## side panel and the bottom bar, owing and in a call.
+func test_every_margin_tooltip_is_wrapped() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_player().margin_owed = 1000
+	_player().cash = 0
+	_screen.refresh()
+	var panel: LoanPanel = _open_margin_panel()
+	(panel.get_node("%BorrowAmount") as LineEdit).text = "999999"
+	(panel.get_node("%BorrowAmount") as LineEdit).text_changed.emit("999999")
+	_assert_tooltips_wrapped(_screen)
+	panel.hide_panel()
+	_put_in_call(row)
+	_assert_tooltips_wrapped(_screen)
+
+
+func _assert_tooltips_wrapped(node: Node) -> void:
+	var control: Control = node as Control
+	if control != null:
+		for line: String in control.tooltip_text.split("
+"):
+			assert_lte(line.length(), TermTips.MAX_CHARS, "%s: %s" % [control.get_path(), line])
+	for child: Node in node.get_children():
+		_assert_tooltips_wrapped(child)
+
+
+## The greyed BUY's tooltip names the switch, and is wrapped like every other
+## tooltip so it stays beside the pointer (AU, D268 addendum).
+func test_the_greyed_buy_names_the_switch_in_a_wrapped_tooltip() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var box: CompanyRow = _row(row.id)
+	box.type_amount(str(_over_cash(row)))
+	var tip: String = (box.trade_box().get_node("%BuyButton") as Button).tooltip_text
+	assert_eq(tip.replace("
+", " "), _session.why_not_buy(&"p0", row.id, _over_cash(row), false))
+	assert_string_contains(tip.replace("
+", " "), "Tick Buy on margin under MARGIN")
+	for line: String in tip.split("
+"):
+		assert_lte(line.length(), TermTips.MAX_CHARS, "line: %s" % line)
 
 
 func test_switched_on_the_first_borrowing_buy_asks_and_go_back_borrows_nothing() -> void:

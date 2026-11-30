@@ -282,6 +282,27 @@ func test_it_blocks_the_board_behind_it() -> void:
 	)
 
 
+## The scroll wheel neither closes it nor reaches the board behind (AU): Godot
+## sends each notch as a mouse button press, and the first used to close it.
+func test_the_scroll_wheel_does_not_close_it() -> void:
+	var screen: Control = _two_player_screen()
+	await wait_process_frames(2)
+	var panel: NewsPanel = screen.news_panel()
+	panel.show_news("Monorail train cars installed with no brakes.", "")
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var notch := InputEventMouseButton.new()
+		notch.button_index = button
+		notch.pressed = true
+		panel._gui_input(notch)
+	assert_true(panel.is_open(), "still open after the wheel")
+
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	panel._gui_input(click)
+	assert_false(panel.is_open(), "a click still closes it")
+
+
 # ------------------------------------------ not showing the news again
 
 func test_ticking_dont_show_again_is_remembered() -> void:
@@ -902,7 +923,7 @@ func test_long_stalk_names_are_not_hard_clipped() -> void:
 		var label: Label = row.get_node("%Name")
 		assert_eq(label.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS,
 			"%s name should ellipsize rather than clip" % stalk.id)
-		assert_eq(label.tooltip_text, stalk.definition.display_name,
+		assert_eq(label.tooltip_text, TermTips.fit(stalk.definition.display_name),
 			"the full name should always be available on hover")
 
 

@@ -196,7 +196,7 @@ func _show_repayment(loan: LoanState) -> void:
 	_pay_field.placeholder_text = "min %d" % loan.min_payment
 	_pay_minimum_button.text = "Pay minimum (%s)" % Palette.format_money(loan.min_payment)
 	_pay_minimum_button.disabled = loan.paid_this_year
-	_pay_minimum_button.tooltip_text = _why_minimum_is_disabled(loan)
+	_pay_minimum_button.tooltip_text = TermTips.fit(_why_minimum_is_disabled(loan))
 	_warning_label.text = _consequence_of_not_paying(loan)
 
 
@@ -258,11 +258,12 @@ func _is_margin() -> bool:
 ## from `MarginRules`; this only writes them down.
 func _refresh_margin(player: PlayerState) -> void:
 	var game: GameState = _session.state()
-	_title_label.text = "Margin account"
+	_title_label.text = "Margin Account"
 	_pay_label.text = "REPAY"
 	_pay_button.text = "Repay"
 	_terms_label.text = _margin_terms_text()
 	_switch.visible = true
+	_switch.tooltip_text = TermTips.fit(TermTips.BUY_ON_MARGIN)
 	_switch.set_pressed_no_signal(_buy_on_margin)
 
 	var in_call: bool = MarginRules.is_in_call(player, game)
@@ -271,14 +272,14 @@ func _refresh_margin(player: PlayerState) -> void:
 	_pay_box.visible = player.margin_owed > 0
 
 	_status_label.text = "%s\n%s" % [
-		"Owed %s · equity %s · stalks %s · equity %d%% (call below %d%%)" % [
+		"Owed: %s · Equity: %s · Stalks: %s · Equity %%: %d%% (call below %d%%)" % [
 			Palette.format_money(player.margin_owed),
 			Palette.format_money(MarginRules.equity(player, game)),
 			Palette.format_money(TradeRules.holdings_value(player, game)),
 			MarginRules.equity_percent(player, game),
 			MarginRules.CALL_BELOW_PERCENT,
 		],
-		"Buying power %s · you may borrow %s more" % [
+		"Buying power: %s · Max you can borrow: %s" % [
 			Palette.format_money(MarginRules.buying_power(player, game)),
 			Palette.format_money(room),
 		],
@@ -312,19 +313,22 @@ func _refresh_margin(player: PlayerState) -> void:
 	_pay_minimum_button.disabled = repay_all <= 0
 	_pay_minimum_button.tooltip_text = ""
 	if repay_all <= 0:
-		_pay_minimum_button.tooltip_text = "You have no cash to repay with. Sell stalks first."
+		_pay_minimum_button.tooltip_text = TermTips.fit("You have no cash to repay with. Sell stalks first.")
 
 
 ## The standing terms, from the rules' own constants (study §12 B).
 func _margin_terms_text() -> String:
 	var per_hundred: int = 100 + MarginRules.MAX_OWED_PERCENT_OF_EQUITY
+	# The owner's wording (manual run of AU), with the figures read from the rules.
 	return (
-		"Borrow against everything you own, up to %d%% of your equity, " % MarginRules.MAX_OWED_PERCENT_OF_EQUITY
-		+ "so you can buy up to $%d of stalks for every $100 you own. " % per_hundred
-		+ "Interest %d%% a year, added to what you owe at year end. " % MarginRules.INTEREST_PERCENT
-		+ "No minimum payment and no term. "
-		+ "If your equity falls below %d%% of your stalks' value at year end, that is a margin call: " % MarginRules.CALL_BELOW_PERCENT
-		+ "sell until it is back to %d%% by the next year end, or stalks are sold for you." % MarginRules.CLEAR_AT_PERCENT
+		"Borrow against everything you own, up to %d%% of your equity. " % MarginRules.MAX_OWED_PERCENT_OF_EQUITY
+		+ "You can buy up to $%d worth of stalks for every $100 you own. " % per_hundred
+		+ "Interest is %d%% a year, added to what you owe at year end. " % MarginRules.INTEREST_PERCENT
+		+ "No minimum payment required, and no fixed loan term.
+"
+		+ "If your equity falls below %d%% of your stalks' value at the end of the year, there will be a margin call. " % MarginRules.CALL_BELOW_PERCENT
+		+ "You must sell stalks until equity is back to %d%% by year end. " % MarginRules.CLEAR_AT_PERCENT
+		+ "If you don't, stalks will be sold for you, starting with your largest holding."
 	)
 
 
@@ -343,7 +347,7 @@ func _validate_borrow() -> void:
 	if _is_margin():
 		reason = _session.why_not_margin_borrow(_session.local_player_id(), amount)
 	_borrow_button.disabled = not reason.is_empty()
-	_borrow_button.tooltip_text = reason
+	_borrow_button.tooltip_text = TermTips.fit(reason)
 	_borrow_field.theme_type_variation = &"InvalidLineEdit" if not reason.is_empty() else &""
 
 
@@ -364,7 +368,7 @@ func _validate_pay() -> void:
 	else:
 		reason = LoanRules.validate_payment(player, amount)
 	_pay_button.disabled = not reason.is_empty()
-	_pay_button.tooltip_text = reason
+	_pay_button.tooltip_text = TermTips.fit(reason)
 	_pay_field.theme_type_variation = &"InvalidLineEdit" if not reason.is_empty() else &""
 
 

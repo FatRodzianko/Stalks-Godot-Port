@@ -1753,7 +1753,7 @@ reach, not as a default.
 shows MARGIN OWED in place of LOAN, BUYING POWER, and EQUITY % while anything is
 owed, which reads MARGIN CALL in `Danger` while a call is open. The bottom bar's
 button reads **MARGIN**, with this year end's interest under it and the call on the
-reminder line. The loan dialog becomes the **Margin account**, with the **Buy on
+reminder line. The loan dialog becomes the **Margin Account**, with the **Buy on
 margin** switch. The year in review gains YOUR MARGIN ACCOUNT, for the viewer only.
 
 **Holdings fold into the board as a HELD column**, so buying and selling one company

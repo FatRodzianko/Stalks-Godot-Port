@@ -985,7 +985,7 @@ func test_the_tooltip_says_everything_the_row_says() -> void:
 	if rows.is_empty():
 		return
 	var label: Label = rows[0].get_node("%Name")
-	assert_eq(label.tooltip_text, label.text)
+	assert_eq(label.tooltip_text, TermTips.fit(label.text))
 	assert_string_contains(label.tooltip_text, "(Host)")
 
 

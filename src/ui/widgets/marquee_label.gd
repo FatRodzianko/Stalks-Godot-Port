@@ -62,7 +62,7 @@ func set_full_text(value: String) -> void:
 	if value == _full_text:
 		return
 	_full_text = value
-	tooltip_text = value
+	tooltip_text = TermTips.fit(value)
 	_reset()
 	# A name that fits has nothing to scroll, so the timer stops rather than
 	# running until its next tick notices. Matters when a row is reused for a

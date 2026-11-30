@@ -64,7 +64,6 @@ autowrap_mode = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-tooltip_text = "On: a BUY that costs more than your cash borrows the rest on margin, within your buying power. Off: BUY spends only cash. Off at the start of every game."
 text = "Buy on margin"
 
 [node name="BorrowBox" type="VBoxContainer" parent="Centre/Dialog/Body"]

@@ -33,6 +33,7 @@ var _compact: bool = false
 func _ready() -> void:
 	_sell_button.pressed.connect(_on_sell_pressed)
 	_sell_all_button.pressed.connect(_on_sell_all_pressed)
+	_sell_all_button.tooltip_text = TermTips.fit("Sell every share you hold of this stalk")
 	_amount_field.text_changed.connect(_on_amount_changed)
 	_amount_field.text_submitted.connect(_on_amount_submitted)
 	_name_label.gui_input.connect(_on_name_input)
@@ -97,7 +98,7 @@ func set_sell_blocked(reason: String) -> void:
 		return
 	var blocked: bool = not reason.is_empty()
 	_sell_button.disabled = blocked
-	_sell_button.tooltip_text = reason
+	_sell_button.tooltip_text = TermTips.fit(reason)
 	_amount_field.theme_type_variation = (
 		&"InvalidLineEdit" if blocked and not _amount_field.text.is_empty() else &""
 	)

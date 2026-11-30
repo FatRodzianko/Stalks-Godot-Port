@@ -128,12 +128,25 @@ func description_text() -> String:
 ## once a year, every year, and hunting for a small target each time would be a
 ## toll. The whole panel takes mouse input, so a click that lands on the dim,
 ## on the text, or on the heading all do the same thing.
+##
+## **The scroll wheel is not a click.** Godot reports each wheel notch as a
+## mouse button press, so the first notch used to close the panel and the next
+## ones scrolled whatever list was behind it. The wheel is now swallowed while
+## the panel is open: it neither closes it nor reaches the screen behind.
 func _gui_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click == null or not click.pressed:
+	if click == null:
 		return
 	accept_event()
+	if not click.pressed or _is_wheel(click.button_index):
+		return
 	close()
+
+
+static func _is_wheel(button: MouseButton) -> bool:
+	return button in [
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT,
+	]
 
 
 ## The tick box. For tests.

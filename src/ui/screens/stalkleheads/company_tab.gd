@@ -251,7 +251,7 @@ func refresh(context: TradeContext) -> void:
 	var stalk: StalkState = state.stalk_by_id(_stalk_id)
 	var company: CompanyState = state.market.company_by_id(_stalk_id)
 	_name.text = stalk.definition.display_name
-	_name.tooltip_text = stalk.definition.display_name
+	_name.tooltip_text = TermTips.fit(stalk.definition.display_name)
 	_description.text = stalk.definition.description
 	_held_label.text = "HELD %d " % context.held(_stalk_id)
 	context.prepare(_trade, _stalk_id)

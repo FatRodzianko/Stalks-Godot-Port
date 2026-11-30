@@ -10209,3 +10209,31 @@ the flag would carry nothing a readout does not.
 
 **Revisit if.** The owner wants the lobby switch relabelled in StalkleHeads, or other
 words on any of the new lines (the study's §12 words are labels and can be changed).
+
+**Changed after the first manual run of section AU (2026-11-29).**
+- **Refusal tooltips are wrapped.** A greyed BUY or SELL's tooltip is the refusal
+  passed through `TermTips.fit`, on the StalkleHeads trade boxes and the base board's
+  rows alike, so a long reason (the Buy on margin hint) stays beside the pointer like
+  every other tooltip (D184).
+- **"Int." with a period** under the MARGIN button, with a tooltip saying it in full.
+  The owner asked whether it should be "Int." or "Interest:" over two lines. Two lines
+  would make the bottom bar taller, which its fixed lines exist to prevent (D175); the
+  box is 84 px wide, too narrow for the word in full.
+- **The dialog's figures are labelled**: "Owed: $X · Equity: $X · Stalks: $X · Equity %:
+  N%", then "Buying power: $X · Max you can borrow: $X" in place of "you may borrow $X
+  more".
+- **The scroll wheel no longer closes the news.** Godot sends each wheel notch as a
+  mouse button press, so the first notch closed the panel and the rest scrolled the
+  screen behind. `NewsPanel._gui_input` now takes the wheel and does nothing with it.
+- **"Margin Account"**, title case, by D185's rule: a title is capitalized like a title.
+- **The dialog's terms are the owner's words**, with the figures still read from
+  `MarginRules`. Checked against the rules, two changes: "If you don't," before "stalks
+  will be sold for you" (the sale only happens to a call left open), and "starting with
+  your largest holding" for "starting with highest value stalks" (the order is by the
+  value of the holding, not the price of one share).
+- **Every tooltip is wrapped, and now checked.** The Buy on margin switch's tooltip was
+  set in the scene, unwrapped, and ran off the screen. It and every refusal in the dialog
+  now go through `TermTips.fit`. `test_every_margin_tooltip_is_wrapped` walks the whole
+  match screen, owing and in a call, and fails on any tooltip line over `MAX_CHARS`. It
+  also caught two older ones, the scrolling company name and the holdings row's sell-all,
+  which are wrapped too.
