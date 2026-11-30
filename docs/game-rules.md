@@ -797,7 +797,9 @@ Dividends are paid at step 10, before this, so they count toward equity.
 - **BUY is refused** ("You have a margin call. Sell and repay first.") and so is
   borrowing. Selling and repaying are allowed.
 - Once settled, a BUY that would take equity back below 40% is refused ("That would put
-  you back in a margin call.") until the next year end.
+  you back in a margin call.") until the next year end. The quantity boxes' "most you
+  can buy" is cut to the same limit (`shares_within_call_limit`): (equity × 100 −
+  holdings × 40) / (40 × price) shares, rounded down.
 - READY asks first, saying what will be sold, and never blocks (as §9.5's loan reminder
   does not).
 

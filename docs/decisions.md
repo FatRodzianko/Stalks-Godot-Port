@@ -10411,3 +10411,17 @@ why when the amount is more than cash.
 - **Rules out:** a Max button (the greyed number already says the most, and the panel
   is 26 characters wide) and borrowing from HOLDINGS (that stays in MARGIN, where the
   terms are).
+
+**Fixed after play (2026-11-30): the boxes' "most you can afford" after a call.** The
+owner settled a call by buying, then found a box offering 262 shares (what cash buys)
+while BUY refused anything past 17, with the tooltip still saying "Most you can afford:
+262". The rule that refuses a BUY taking equity back below 40% after a call was in
+`validate_buy` but not in the number the boxes show. `MarginRules.shares_within_call_limit`
+now cuts that number to what the check allows: none while the call is open, and after it
+is settled the shares that keep equity at 40%, (equity × 100 − holdings × 40) / (40 ×
+price). The cash and margin numbers are both cut, and when either is, the tooltip reads
+"Most you can buy: N" with "More would put you back in a margin call." (my wording, the
+owner's to change). Regression tests in `test_margin_rules.gd` and
+`test_margin_screen.gd`.
+- **Rules out:** a separate third number for the limit (one number, the one BUY
+  accepts, is what the box is for).

@@ -294,6 +294,29 @@ func test_a_settled_call_refuses_a_buy_that_would_reopen_it() -> void:
 	assert_eq(MarginRules.validate_buy(_player, _pillows, 1, _state, false), MarginRules.BACK_INTO_CALL_REASON)
 
 
+## Regression (owner, after AU): the boxes offered what cash buys while BUY
+## refused it. The limit is exactly what validate_buy allows.
+func test_the_most_a_settled_call_may_buy_is_what_validate_buy_allows() -> void:
+	_after_the_crash()
+	MarginRules.year_end(_player, _state)
+	TradeRules.apply_sell(_player, _mafia, 82)
+	# As above: 28 of room. MONORAIL at 11: 2 shares; PILLOWS at 35: none.
+	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 1000), 2)
+	assert_eq(MarginRules.shares_within_call_limit(_player, _pillows, _state, 1000), 0)
+	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 1), 1, "never more than asked")
+	assert_eq(MarginRules.validate_buy(_player, _monorail, 2, _state, false), "")
+	assert_eq(MarginRules.validate_buy(_player, _monorail, 3, _state, false), MarginRules.BACK_INTO_CALL_REASON)
+
+
+func test_the_call_limit_is_none_in_an_open_call_and_absent_without_one() -> void:
+	_after_the_crash()
+	MarginRules.year_end(_player, _state)
+	assert_true(MarginRules.is_in_call(_player, _state))
+	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 50), 0, "every BUY refused")
+	_player.margin_call = false
+	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 50), 50, "not called: no limit")
+
+
 # ------------------------------------------------ the forced sale (§12 E)
 
 func test_the_forced_sale_sells_the_largest_holding_first_rounded_up() -> void:

@@ -539,6 +539,33 @@ func test_the_quantity_hint_shows_margin_only_where_cash_buys_none() -> void:
 	assert_true(box.buy_is_blocked(), "and one more cannot")
 
 
+## Regression (owner, after AU): after settling a call, the box offered all
+## cash would buy while BUY refused anything past the clearing level. Holdings
+## 100 shares, cash 50 shares' worth, owed 95: equity 55 of 100 held, so 1,500
+## of room at 40%, 37 shares, where cash buys 50.
+func test_after_a_call_the_box_offers_only_what_keeps_forty_percent() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = row.price * 50
+	player.margin_owed = row.price * 95
+	player.margin_call = true
+	player.net_worth = TradeRules.net_worth(player, _state())
+	_screen.refresh()
+	assert_false(MarginRules.is_in_call(player, _state()), "settled: 55%")
+
+	var box: TradeBox = _row(row.id).trade_box()
+	var amount: LineEdit = box.get_node("%Amount")
+	assert_eq(amount.placeholder_text, "37")
+	assert_eq(amount.tooltip_text, "Most you can buy: 37
+" + TermTips.fit(MarginRules.CALL_LIMIT_HINT))
+	box.type_amount("37")
+	assert_false(box.buy_is_blocked(), "the number shown can be bought")
+	box.type_amount("38")
+	assert_true(box.buy_is_blocked(), "and one more cannot")
+
+
 func test_the_switch_is_off_on_a_new_screen() -> void:
 	_start()
 	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)

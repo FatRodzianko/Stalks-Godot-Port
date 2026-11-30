@@ -58,10 +58,18 @@ func prepare(box: TradeBox, stalk_id: StringName) -> void:
 		var with_margin: int = 0
 		if on_margin and state.settings != null and state.settings.margin_enabled:
 			with_margin = MarginRules.max_affordable_on_margin(player, stalk, state)
+		# After a margin call, what may be bought is cut to keep equity at the
+		# clearing level, as the BUY check does.
+		var limit: String = ""
+		var most: int = maxi(with_cash, with_margin)
+		if MarginRules.shares_within_call_limit(player, stalk, state, most) < most:
+			limit = MarginRules.CALL_LIMIT_HINT
+			with_cash = MarginRules.shares_within_call_limit(player, stalk, state, with_cash)
+			with_margin = MarginRules.shares_within_call_limit(player, stalk, state, with_margin)
 		if with_cash == 0 and with_margin > 0:
-			box.set_affordable_hint(with_margin, true)
+			box.set_affordable_hint(with_margin, true, 0, limit)
 		else:
-			box.set_affordable_hint(with_cash, false, with_margin)
+			box.set_affordable_hint(with_cash, false, with_margin, limit)
 	check(box, stalk_id)
 
 

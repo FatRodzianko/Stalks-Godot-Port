@@ -44,6 +44,8 @@ const CLEAR_AT_PERCENT: int = 40
 
 const CALL_REASON: String = "You have a margin call. Sell and repay first."
 const BACK_INTO_CALL_REASON: String = "That would put you back in a margin call."
+## Why a quantity box offers fewer shares than the money buys, after a call.
+const CALL_LIMIT_HINT: String = "More would put you back in a margin call."
 
 
 # ------------------------------------------------------------------- readouts
@@ -333,6 +335,33 @@ static func max_affordable_on_margin(player: PlayerState, stalk: StalkState, sta
 	@warning_ignore("integer_division")
 	var most: int = buying_power(player, state) / stalk.price
 	return most
+
+
+## `shares` cut to what `validate_buy` would let a player called at the last
+## year end buy of `stalk`: none while the call is open, and after it is settled
+## no more than keeps equity at `CLEAR_AT_PERCENT` of holdings. Buying leaves
+## equity as it is and raises holdings by the cost, so the room is
+## equity × 100 / 40 − holdings, in whole shares. `shares` unchanged for anyone
+## not called, with margin off, or outside the trading window, as the check is.
+##
+## The quantity boxes' "most you can afford" goes through this (owner, after AU:
+## the box offered what cash buys while BUY refused it).
+static func shares_within_call_limit(
+	player: PlayerState, stalk: StalkState, state: GameState, shares: int
+) -> int:
+	if state.settings == null or not state.settings.margin_enabled:
+		return shares
+	if not player.margin_call or not state.is_trading_open() or player.is_ready:
+		return shares
+	if is_in_call(player, state) or not stalk.has_value():
+		return 0
+	var held: int = TradeRules.holdings_value(player, state)
+	var room: int = equity(player, state) * 100 - held * CLEAR_AT_PERCENT
+	if room <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	var most: int = room / (CLEAR_AT_PERCENT * stalk.price)
+	return mini(shares, most)
 
 
 ## Applies a BUY, borrowing whatever cash does not cover. Caller must have

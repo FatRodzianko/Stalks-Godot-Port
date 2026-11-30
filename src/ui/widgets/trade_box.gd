@@ -86,11 +86,15 @@ func set_checks(buy_reason: String, sell_reason: String) -> void:
 ## number counts borrowing, so it is drawn in the margin colour (a greyed red,
 ## `MarginLineEdit`) and the tooltip says so. `margin_most`: with cash shown,
 ## what buying power would buy, added to the tooltip when it is more.
-func set_affordable_hint(maximum: int, on_margin: bool = false, margin_most: int = 0) -> void:
+## `limit`: why fewer than the money buys may be bought (after a margin call,
+## the clearing level), shown in place of the money.
+func set_affordable_hint(maximum: int, on_margin: bool = false, margin_most: int = 0, limit: String = "") -> void:
 	_margin_hint = on_margin
 	_amount.placeholder_text = str(maximum)
 	_amount.tooltip_text = "Most you can afford: %d" % maximum
-	if on_margin:
+	if not limit.is_empty():
+		_amount.tooltip_text = "Most you can buy: %d" % maximum + "\n" + TermTips.fit(limit)
+	elif on_margin:
 		_amount.tooltip_text = TermTips.fit("Most you can afford on margin: %d" % maximum)
 	elif margin_most > maximum:
 		_amount.tooltip_text = "Most you can afford: %d\nOn margin: %d" % [maximum, margin_most]
