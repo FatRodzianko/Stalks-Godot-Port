@@ -233,7 +233,44 @@ func test_the_dialog_while_owing_shows_the_cushion() -> void:
 	var floor_value: int = MarginRules.holdings_at_call(_player())
 	assert_gt(floor_value, 0, "cash no longer covers what is owed")
 	assert_eq(panel.warning_text(), "Your stalks can fall to %s before a margin call." % Palette.format_money(floor_value))
-	assert_eq(panel.repay_all_text(), "Repay all (%s)" % Palette.format_money(mini(_player().cash, _player().margin_owed)))
+	assert_lt(_player().cash, _player().margin_owed)
+	assert_eq(panel.repay_max_button().text, "Repay Max", "cash does not cover it all")
+
+
+## The repay row works as the borrow row does: the button fills in the amount,
+## and only Repay repays (manual run of AU).
+func test_repay_max_fills_in_and_only_repay_repays() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	@warning_ignore("integer_division")
+	_session.request_buy(&"p0", row.id, 2000 / row.price)
+	_player().margin_owed = 50000
+	_screen.refresh()
+	var panel: LoanPanel = _open_margin_panel()
+	var cash: int = _player().cash
+	assert_true(panel.repay_button().disabled, "nothing typed yet")
+
+	panel.repay_max_button().pressed.emit()
+
+	assert_eq(panel.repay_amount_text(), str(cash), "the most cash can repay")
+	assert_eq(_player().margin_owed, 50000, "nothing repaid yet")
+	assert_false(panel.repay_button().disabled, "Repay is ready to press")
+	assert_eq(panel.repay_button().theme_type_variation, &"PrimaryButton")
+
+	panel.repay_button().pressed.emit()
+
+	assert_eq(_player().margin_owed, 50000 - cash)
+	assert_eq(_player().cash, 0)
+
+
+func test_it_says_repay_all_only_when_cash_covers_everything() -> void:
+	_start()
+	_player().margin_owed = 100
+	_screen.refresh()
+	var panel: LoanPanel = _open_margin_panel()
+	assert_eq(panel.repay_max_button().text, "Repay All")
+	panel.repay_max_button().pressed.emit()
+	assert_eq(panel.repay_amount_text(), "100", "all of it")
 
 
 func test_the_dialog_at_the_limit_offers_nothing_more() -> void:

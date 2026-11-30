@@ -40,6 +40,7 @@ signal buy_on_margin_toggled(on: bool)
 @onready var _pay_field: LineEdit = %PayAmount
 @onready var _pay_button: Button = %PayButton
 @onready var _pay_minimum_button: Button = %PayMinimumButton
+@onready var _repay_max_button: Button = %RepayMaxButton
 @onready var _close_button: Button = %CloseButton
 @onready var _warning_label: Label = %Warning
 
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_max_button.pressed.connect(_on_max_pressed)
 	_pay_button.pressed.connect(_on_pay_pressed)
 	_pay_minimum_button.pressed.connect(_on_pay_minimum_pressed)
+	_repay_max_button.pressed.connect(_on_repay_max_pressed)
 	_close_button.pressed.connect(hide_panel)
 	_borrow_field.text_changed.connect(_on_borrow_amount_changed)
 	_pay_field.text_changed.connect(_on_pay_amount_changed)
@@ -144,6 +146,9 @@ func refresh() -> void:
 	_title_label.text = "Loans"
 	_pay_label.text = "MAKE A PAYMENT"
 	_pay_button.text = "Pay"
+	_pay_button.theme_type_variation = &""
+	_pay_minimum_button.visible = true
+	_repay_max_button.visible = false
 	_switch.visible = false
 	_terms_label.text = _terms_text()
 
@@ -261,6 +266,11 @@ func _refresh_margin(player: PlayerState) -> void:
 	_title_label.text = "Margin Account"
 	_pay_label.text = "REPAY"
 	_pay_button.text = "Repay"
+	# The repay row is laid out as the borrow row is: amount, a button that
+	# fills it in, and the button that acts, highlighted (manual run of AU).
+	_pay_button.theme_type_variation = &"PrimaryButton"
+	_pay_minimum_button.visible = false
+	_repay_max_button.visible = true
 	_terms_label.text = _margin_terms_text()
 	_switch.visible = true
 	_switch.tooltip_text = TermTips.fit(TermTips.BUY_ON_MARGIN)
@@ -308,12 +318,16 @@ func _refresh_margin(player: PlayerState) -> void:
 	_borrow_field.placeholder_text = "max %d" % room
 	_max_button.disabled = room <= 0
 	_pay_field.placeholder_text = "any amount"
-	var repay_all: int = mini(player.cash, player.margin_owed)
-	_pay_minimum_button.text = "Repay all (%s)" % Palette.format_money(repay_all)
-	_pay_minimum_button.disabled = repay_all <= 0
-	_pay_minimum_button.tooltip_text = ""
-	if repay_all <= 0:
-		_pay_minimum_button.tooltip_text = TermTips.fit("You have no cash to repay with. Sell stalks first.")
+	# "Repay All" only when cash covers everything owed; otherwise it fills in
+	# what cash allows, and says Max, so nobody thinks the debt is cleared.
+	var most: int = mini(player.cash, player.margin_owed)
+	_repay_max_button.text = "Repay All"
+	if player.cash < player.margin_owed:
+		_repay_max_button.text = "Repay Max"
+	_repay_max_button.disabled = most <= 0
+	_repay_max_button.tooltip_text = ""
+	if most <= 0:
+		_repay_max_button.tooltip_text = TermTips.fit("You have no cash to repay with. Sell stalks first.")
 
 
 ## The standing terms, from the rules' own constants (study §12 B).
@@ -400,12 +414,19 @@ func _on_pay_pressed() -> void:
 	payment_requested.emit(_pay_field.text.strip_edges().to_int())
 
 
-func _on_pay_minimum_pressed() -> void:
+## Fills in the most cash can repay, as Max does for borrowing. The player
+## then presses Repay; nothing is repaid by this button.
+func _on_repay_max_pressed() -> void:
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
 	if player == null:
 		return
-	if _is_margin():
-		payment_requested.emit(mini(player.cash, player.margin_owed))
+	_pay_field.text = str(mini(player.cash, player.margin_owed))
+	_validate_pay()
+
+
+func _on_pay_minimum_pressed() -> void:
+	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
+	if player == null:
 		return
 	if player.loan == null:
 		return
@@ -439,8 +460,16 @@ func is_repay_shown() -> bool:
 	return _pay_box.visible
 
 
-func repay_all_text() -> String:
-	return _pay_minimum_button.text
+func repay_max_button() -> Button:
+	return _repay_max_button
+
+
+func repay_button() -> Button:
+	return _pay_button
+
+
+func repay_amount_text() -> String:
+	return _pay_field.text
 
 
 func buy_on_margin_switch() -> CheckBox:

@@ -10192,7 +10192,7 @@ the flag would carry nothing a readout does not.
    where it was. So the dialog, the reminder line and the year in review say
    "Sell $2,760 of stalks", and the dialog's big button is always **Repay all**
    (as much as cash allows), never "Repay the call", which would have repaid
-   without settling anything.
+   without settling anything. *(Replaced after the third manual run: see below.)*
 3. **The Buy on margin switch lives on the playing screen**, as a plain variable
    set false whenever the screen attaches to a session. Every match builds a new
    screen, so it starts off in every match (D268) with no match state and nothing
@@ -10257,3 +10257,17 @@ are the owner's wording requests.
   cash. You will need to borrow $Z on margin, at 8% interest per year, to complete this
   purchase." The owner asked "buy" or "purchase": "purchase" is the usual word for the
   transaction, and avoids "buy" twice in one sentence.
+
+**Changed after the third manual run (2026-11-30): the repay row works like the borrow
+row.** The owner found the two halves of the dialog inconsistent: BORROW had Max on the
+amount's line, which only fills the amount in, while REPAY had a full-width "Repay all"
+on a line of its own that repaid at once. And "Repay all" repaid only what cash
+allowed, so a player could press it and find debt still owed next year.
+- REPAY is now amount, **Repay All** or **Repay Max**, then **Repay**, highlighted
+  (`PrimaryButton`) as Borrow is. Max and Repay Max are the same width, Borrow and
+  Repay the same width, so the two rows line up.
+- **Repay All / Repay Max fills in the amount and repays nothing.** The player then
+  presses Repay.
+- It reads **Repay All** only when cash covers everything owed, **Repay Max** otherwise.
+- The base game's loan dialog keeps its **Pay minimum** button, which pays at once, as
+  the original did.
