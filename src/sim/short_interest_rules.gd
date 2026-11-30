@@ -35,11 +35,15 @@ extends RefCounted
 ## against the highest P/E (decisions.md D169).
 const FLAG_AT_PERCENT: float = 10.0
 
-## The chance, in percent, that a flagged company's squeeze is the year's event
-## instead of a draw from the mood bag. **0 when nothing is flagged**: the
-## squeeze is not in the bag at all, so without the flag it cannot happen.
-## Asserted as a constant in a test.
-const SQUEEZE_CHANCE_PERCENT: int = 25
+## The chance, in percent, that the most shorted flagged company is squeezed
+## this year, when it is shorted `FLAG_AT_PERCENT` (just flagged). It rises in a
+## straight line to `SQUEEZE_CHANCE_MAX_PERCENT` at
+## `SQUEEZE_CHANCE_MAX_AT_PERCENT` shorted, and stays there (D272; a flat 25
+## before). **0 when nothing is flagged**: without the flag it cannot happen.
+## Asserted as constants in a test.
+const SQUEEZE_CHANCE_PERCENT: int = 20
+const SQUEEZE_CHANCE_MAX_PERCENT: int = 50
+const SQUEEZE_CHANCE_MAX_AT_PERCENT: float = 75.0
 
 
 ## The squeeze's lift is this percent of the price per percentage point of
@@ -147,10 +151,19 @@ static func is_flagged(short_interest: int, shares_outstanding: int) -> bool:
 	return short_interest > 0 and percent_of(short_interest, shares_outstanding) >= FLAG_AT_PERCENT
 
 
-## The squeeze chance for a year: SQUEEZE_CHANCE_PERCENT when any company is
-## flagged, else 0. A squeeze fires when the year's roll (1-100, drawn every year
+## The squeeze chance for a year, 0 when nothing is flagged. Otherwise it
+## follows the most shorted flagged company's short interest,
+## `top_short_percent` in percent of its shares: `SQUEEZE_CHANCE_PERCENT` at the
+## flag, `SQUEEZE_CHANCE_MAX_PERCENT` at `SQUEEZE_CHANCE_MAX_AT_PERCENT` or more,
+## a straight line between, rounded down. So 10% shorted is 20, 42.5% is 35, 75%
+## or more is 50. A squeeze fires when the year's roll (1-100, drawn every year
 ## whether or not it is used) is at most this.
-static func squeeze_chance_percent(any_flagged: bool) -> int:
-	if any_flagged:
+static func squeeze_chance_percent(any_flagged: bool, top_short_percent: float = 0.0) -> int:
+	if not any_flagged:
+		return 0
+	if top_short_percent <= FLAG_AT_PERCENT:
 		return SQUEEZE_CHANCE_PERCENT
-	return 0
+	if top_short_percent >= SQUEEZE_CHANCE_MAX_AT_PERCENT:
+		return SQUEEZE_CHANCE_MAX_PERCENT
+	var along: float = (top_short_percent - FLAG_AT_PERCENT) / (SQUEEZE_CHANCE_MAX_AT_PERCENT - FLAG_AT_PERCENT)
+	return int(float(SQUEEZE_CHANCE_PERCENT) + along * float(SQUEEZE_CHANCE_MAX_PERCENT - SQUEEZE_CHANCE_PERCENT))

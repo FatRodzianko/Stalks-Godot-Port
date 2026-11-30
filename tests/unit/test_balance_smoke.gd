@@ -255,9 +255,12 @@ func test_the_squeeze_chance_curve_follows_its_two_points() -> void:
 	var year: EarningsYearResolver = LeverYear.new(levers)
 	assert_eq(year.squeeze_chance_percent(false, 80.0), 0)
 	assert_eq(year.squeeze_chance_percent(true, 80.0), 50)
-	# A flat curve at 25 is the published rule.
+	# The published rule as a curve (D272) reproduces the real matches.
 	var flat: Levers = Levers.new()
-	flat.squeeze_chance_curve = [Vector2(10, 25), Vector2(100, 25)]
+	flat.squeeze_chance_curve = [
+		Vector2(ShortInterestRules.FLAG_AT_PERCENT, ShortInterestRules.SQUEEZE_CHANCE_PERCENT),
+		Vector2(ShortInterestRules.SQUEEZE_CHANCE_MAX_AT_PERCENT, ShortInterestRules.SQUEEZE_CHANCE_MAX_PERCENT),
+	]
 	for match_seed: int in [0, 7, 19]:
 		var forced: BalanceMatch.Result = BalanceMatch.play(
 			_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, flat

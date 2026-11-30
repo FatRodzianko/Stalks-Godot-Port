@@ -381,11 +381,11 @@ func draw_company_earnings(
 
 ## §5.3: the chance, in percent, of a squeeze this year. `top_short_percent`
 ## is the most shorted flagged company's short interest, in percent of its
-## shares; the game's chance does not depend on it. **A seam for the balance
-## tool only**, which overrides it to sweep the chance (decisions.md D166,
-## D271); nothing in the game overrides it.
-func squeeze_chance_percent(any_flagged: bool, _top_short_percent: float = 0.0) -> int:
-	return ShortInterestRules.squeeze_chance_percent(any_flagged)
+## shares; the chance rises with it (D272). **A seam for the balance tool
+## only**, which overrides it to sweep the chance (decisions.md D166, D271);
+## nothing in the game overrides it.
+func squeeze_chance_percent(any_flagged: bool, top_short_percent: float = 0.0) -> int:
+	return ShortInterestRules.squeeze_chance_percent(any_flagged, top_short_percent)
 
 
 ## The squeeze's lift for a company priced at `price` with `short_percent`

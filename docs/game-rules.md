@@ -297,7 +297,9 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > **StalkleHeads: the short squeeze (decisions.md D213).** While some company's
   > short interest (the shares the NPC desk has sold short) is at least 10% of its
   > shares outstanding - FLAGGED - a roll of 1-100 made every year fires a squeeze on
-  > the most shorted such company when it comes up 25 or less. With nothing flagged
+  > the most shorted such company when it comes up at or under its chance: 20 at
+  > 10% shorted, rising in a straight line to 50 at 75% shorted or more, rounded
+  > down, so 42.5% shorted is 35 (D272; a flat 25 until then). With nothing flagged
   > it cannot happen. Players cannot sell short. The squeeze:
   >
   > - lifts the price by **4% for every point of short interest, at most 150%** (D233; 5% until then);

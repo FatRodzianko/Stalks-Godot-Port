@@ -256,7 +256,7 @@ stock rather than a better one (§3.10a).
 
 **Flagged / FLAGGED** — a company whose short interest is at least 10% of its shares outstanding, and not already squeezed. Only while some company is flagged can a short squeeze happen (decisions.md D165). Shown as FLAGGED after the percent in the short interest list and on the Company tab (D213).
 
-**Short squeeze** — in StalkleHeads, what happens to the most shorted flagged company 25% of the time: its price jumps by 4% for every point of short interest (at most 150%), and does not fall that year. After that, each year it either ends - the jump comes off all at once - or holds and the jump drifts a little up or down. It ends more likely as the short sellers buy back (an uneven part each year) and after a bear year; there is no fixed length. Modeled on a meme stock (decisions.md D213, D220, D233). With nothing flagged it never happens.
+**Short squeeze** — in StalkleHeads, what happens to the most shorted flagged company with a chance that rises with its short interest, from 20% a year at 10% shorted to 50% at 75% or more (decisions.md D272): its price jumps by 4% for every point of short interest (at most 150%), and does not fall that year. After that, each year it either ends - the jump comes off all at once - or holds and the jump drifts a little up or down. It ends more likely as the short sellers buy back (an uneven part each year) and after a bear year; there is no fixed length. Modeled on a meme stock (decisions.md D213, D220, D233). With nothing flagged it never happens.
 
 **Squeezed / SQUEEZED** — a company whose price holds a squeeze's jump (`CompanyState.squeeze_premium`). Shown as SQUEEZED after its short interest percent. A SHORT trader does not short it again.
 

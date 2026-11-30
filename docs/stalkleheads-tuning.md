@@ -122,11 +122,14 @@ checks the flag lever. Rows marked 4,000 are confirmations.
 
 ### Lever 0 — the squeeze's size and chance (D213, D220): what P4 now turns on
 
-- **What it is.** A flagged company is squeezed one year in four, jumping 5% of its
-  price per point of short interest, at most 150%. It then holds or ends each year.
-- **Where:** `ShortInterestRules.SPIKE_PERCENT_PER_POINT` and
-  `SQUEEZE_CHANCE_PERCENT` (`src/sim/short_interest_rules.gd`).
-- **Value:** 4% a point since D233 (5% before); a 25% chance in a flagged year.
+- **What it is.** The most shorted flagged company is squeezed with a chance that
+  rises with its short interest (D272), jumping 4% of its price per point of short
+  interest, at most 150%. It then holds or ends each year.
+- **Where:** `ShortInterestRules.SPIKE_PERCENT_PER_POINT`,
+  `SQUEEZE_CHANCE_PERCENT`, `SQUEEZE_CHANCE_MAX_PERCENT` and
+  `SQUEEZE_CHANCE_MAX_AT_PERCENT` (`src/sim/short_interest_rules.gd`).
+- **Value:** 4% a point since D233 (5% before); the chance 20% when the most shorted flagged company is 10% shorted, rising in a straight line to 50% at 75% shorted or more (D272;
+  a flat 25% before).
 - **Sweeps:** `--squeeze-size=N` (percent a point), `--squeeze-chance=N`,
   `--no-squeeze`, and (D271) `--squeeze-chance-curve=P1:C1,P2:C2`, the chance by
   how shorted the most shorted flagged company is.
@@ -157,7 +160,8 @@ row differs from §1), 4,000 ten-year seeds, the default ten:
 
 | Squeeze chance | Leader | LOWPE | FOLLOW | Squeezes / match | Contenders | P3 | P4 |
 |---|---|---|---|---|---|---|---|
-| **flat 25% (published)** | `TREND` 29.6 | 21.3 | 16.2 | 0.88 | 6 | 0.58 | holds by 0.4 |
+| flat 25% (published before D272) | `TREND` 29.6 | 21.3 | 16.2 | 0.88 | 6 | 0.58 | holds by 0.4 |
+| **20% at 10% shorted, rising to 50% at 75% or more (published since D272)** | `TREND` 29.1 | 21.3 | 16.0 | 0.91 | 7 | 0.58 | holds by 0.9 |
 | 25% at 10% shorted, rising to 50% at 75% or more (`10:25,75:50`) | `TREND` 29.6 | 20.8 | 16.0 | 1.04 | 7 | 0.58 | holds by 0.4 |
 | the short percent: 10% at 10%, 50% at 50% (`10:10,100:100`) | `TREND` 28.0 | 21.1 | 16.2 | 0.87 | 7 | 0.58 | holds by 2.0 |
 
@@ -166,7 +170,9 @@ row differs from §1), 4,000 ten-year seeds, the default ten:
 - **The chance as the short percent** squeezes about as often overall (0.87), but
   fewer lightly shorted companies and more heavily shorted ones. `TREND` drops 1.6
   points, more than the noise (about ±0.7). Nothing else moves.
-- Neither is in the game. Adopting one would change §5.3 and `ShortInterestRules`.
+- **Decided (D272):** the owner chose a ramp from 20% at 10% shorted to 50% at 75%.
+  `TREND` 29.1%, seven contenders, a few more squeezes than the flat 25% (0.91 a
+  match from 0.88).
 
 ### Lever 1 — the slope of the income trade-off (design §3.10a) — **closed by D235: kept at 1**
 
@@ -482,6 +488,7 @@ further.
 | 2026-11-28 | Whisper sources heard 15/15/25/25/20 instead of evenly | D238 | §1 unchanged (`TREND` 30.5%); WHISPER 35.5% |
 | 2026-11-28 | Two last source weightings checked at 4,000 seeds, both within noise. **S9 closed** | — | as above |
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
+| 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
 
 ## Whisper retune after D249 (2026-11-29, D253)

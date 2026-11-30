@@ -10072,3 +10072,23 @@ stalkleheads-tuning.md, lever 0. Nothing changed in the game.
 
 **Rules out:** a mutable static for the chance (D150).
 
+### D272 - The squeeze chance rises with short interest
+**2026-11-29 · Accepted** (the owner's choice) · **changes** D165, D213 · design §5.3
+
+The chance of a squeeze in a flagged year was a flat 25%, the same for a company 10%
+shorted as for one 75% shorted. It now follows the most shorted flagged company's
+short interest: 20% at 10% shorted (the flag), rising in a straight line to 50% at 75%
+or more, rounded down (`ShortInterestRules.squeeze_chance_percent`,
+`SQUEEZE_CHANCE_PERCENT`, `SQUEEZE_CHANCE_MAX_PERCENT`,
+`SQUEEZE_CHANCE_MAX_AT_PERCENT`). With nothing flagged it is still 0.
+
+**Why.** The owner saw a company 75% shorted and expected it to be likelier to be
+squeezed than one just flagged. A heavy short is now close to a coin flip, and a
+light one a little less likely than before.
+
+**Measured** (4,000 ten-year seeds, the default ten): `TREND` 29.1%, from 29.6% with
+the flat 25%; seven contenders from six; 0.91 squeezes a match from 0.88. P4 holds
+by 0.9. The roll is drawn every year as before, so the random stream is unchanged.
+
+**Rules out:** a flat squeeze chance. `--squeeze-chance=N` still measures one.
+

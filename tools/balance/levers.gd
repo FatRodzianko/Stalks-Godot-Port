@@ -32,14 +32,14 @@ var ageing: float = -1.0
 ## number in src/sim/: the tool builds the resolver without the template.
 var squeeze: bool = true
 
-## The squeeze's chance in a flagged year, in percent. -1 = the published 25
-## (`ShortInterestRules.SQUEEZE_CHANCE_PERCENT`).
+## A flat squeeze chance in a flagged year, in percent. -1 = the published rule
+## (`ShortInterestRules.squeeze_chance_percent`, 20 rising to 50; D272).
 var squeeze_chance: int = -1
 
 ## The squeeze's chance by how shorted the most shorted flagged company is
 ## (D271): two points, [short percent, chance percent], joined by a straight
 ## line and flat beyond each end. Empty = `squeeze_chance` or the published
-## flat 25.
+## rule.
 var squeeze_chance_curve: Array[Vector2] = []
 
 ## The squeeze's lift, in percent of the price per point of short interest.

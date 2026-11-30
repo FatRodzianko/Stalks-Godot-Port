@@ -460,12 +460,19 @@ func test_record_trade_adds_players_and_npcs_alike() -> void:
 
 func test_the_flag_and_the_squeeze_chance_are_the_documented_amounts() -> void:
 	assert_eq(ShortInterestRules.FLAG_AT_PERCENT, 10.0)
-	assert_eq(ShortInterestRules.SQUEEZE_CHANCE_PERCENT, 25)
+	assert_eq(ShortInterestRules.SQUEEZE_CHANCE_PERCENT, 20)
+	assert_eq(ShortInterestRules.SQUEEZE_CHANCE_MAX_PERCENT, 50)
+	assert_eq(ShortInterestRules.SQUEEZE_CHANCE_MAX_AT_PERCENT, 75.0)
 	assert_false(ShortInterestRules.is_flagged(99, 1000))
 	assert_true(ShortInterestRules.is_flagged(100, 1000))
 	assert_false(ShortInterestRules.is_flagged(0, 0))
 	assert_eq(ShortInterestRules.squeeze_chance_percent(false), 0, "not eligible without the flag")
-	assert_eq(ShortInterestRules.squeeze_chance_percent(true), 25)
+	assert_eq(ShortInterestRules.squeeze_chance_percent(false, 80.0), 0, "nor with a big short and no flag")
+	# D272: 20 at the flag, rising in a straight line to 50 at 75% shorted.
+	assert_eq(ShortInterestRules.squeeze_chance_percent(true, 10.0), 20)
+	assert_eq(ShortInterestRules.squeeze_chance_percent(true, 42.5), 35)
+	assert_eq(ShortInterestRules.squeeze_chance_percent(true, 75.0), 50)
+	assert_eq(ShortInterestRules.squeeze_chance_percent(true, 99.0), 50)
 
 
 func test_flagged_companies_are_most_shorted_first() -> void:
@@ -494,17 +501,30 @@ func test_the_squeeze_happens_only_while_the_flag_is_set() -> void:
 		if resolver.advance_year(quiet, StalksFixture.rng(seed_value)).squeezed:
 			squeezes_unflagged += 1
 	assert_eq(squeezes_unflagged, 0, "never without the flag")
-	assert_between(squeezes_flagged, 70, 130, "about 25% of 400 with it")
+	# The chance follows how shorted stryker is (D272); about that share of 400.
+	var expected: int = _chance_for_shorted(_new_state(), &"stryker", 400) * 4
+	assert_between(squeezes_flagged, expected - 30, expected + 30, "about the chance of 400 with it")
 
 
 func test_a_squeeze_is_exactly_the_roll_against_the_chance() -> void:
 	var resolver: EarningsYearResolver = _shipped_resolver()
 	for seed_value: int in 60:
 		var state: GameState = _new_state()
-		_shorted(state, &"stryker", 400)
+		var chance: int = _chance_for_shorted(state, &"stryker", 400)
 		var result: EarningsYearResult = resolver.advance_year(state, StalksFixture.rng(seed_value))
 		assert_between(result.squeeze_roll, 1, 100)
-		assert_eq(result.squeezed, result.squeeze_roll <= ShortInterestRules.SQUEEZE_CHANCE_PERCENT)
+		assert_eq(result.squeezed, result.squeeze_roll <= chance)
+
+
+## Shorts `shares` of `company_id` in `state` and returns the squeeze chance
+## that sets, from the short percent (D272).
+func _chance_for_shorted(state: GameState, company_id: StringName, shares: int) -> int:
+	_shorted(state, company_id, shares)
+	var company: CompanyState = state.market.company_by_id(company_id)
+	var percent: float = ShortInterestRules.percent_of(
+		state.market.desk.short_interest(company_id), company.shares_outstanding
+	)
+	return ShortInterestRules.squeeze_chance_percent(true, percent)
 
 
 ## A state whose stryker is squeezed in year 1, with the seed that did it, or

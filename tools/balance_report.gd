@@ -24,7 +24,8 @@ extends SceneTree
 ##   --growth-stay=N       GROWTH's stay chance in percent (published 42)
 ##   --ageing=N            ageing points a year in GROWTH and SLOWING (published 10)
 ##   --no-squeeze          no short squeeze can fire (§5.3)
-##   --squeeze-chance=N    squeeze chance in a flagged year, percent (published 25)
+##   --squeeze-chance=N    a flat squeeze chance in a flagged year, percent
+##                         (published: 20 at the flag rising to 50 at 75% shorted)
 ##   --squeeze-chance-curve=P1:C1,P2:C2  the chance by the most shorted flagged
 ##                         company's short percent: C1 at P1 or less, C2 at P2
 ##                         or more, a straight line between (D271)
@@ -80,8 +81,8 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --growth-stay=N       GROWTH's stay chance, 0-100 (published 42)
   --ageing=N            ageing points a year in GROWTH and SLOWING (published 10)
   --no-squeeze          no short squeeze can fire
-  --squeeze-chance=N    squeeze chance in a flagged year, 0-100 (published 25)
-  --squeeze-chance-curve=P1:C1,P2:C2  chance by short percent (published flat 25)
+  --squeeze-chance=N    a flat squeeze chance in a flagged year, 0-100
+  --squeeze-chance-curve=P1:C1,P2:C2  chance by short percent (published 10:20,75:50)
   --squeeze-size=N      squeeze price change, 0 or more (published 25)
   --short-target=T      highpe (published) or slowest
   --retention-slope=F   income trade-off slope (published 1)

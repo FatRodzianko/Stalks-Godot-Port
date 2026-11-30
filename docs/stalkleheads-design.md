@@ -1479,6 +1479,10 @@ squeeze the year's event, in place of the bag draw, one time in four; with nothi
 flagged it never happens. The squeeze is +25 on the most shorted flagged company
 ([D165](decisions.md)).
 
+**Since 2026-11-29 ([D272](decisions.md)),** the chance follows how shorted that
+company is: 20% at 10% shorted, rising in a straight line to 50% at 75% or more. A
+heavily shorted company is more likely to be squeezed, as well as jumping further.
+
 **What the squeeze foreshadows is an overvalued company, not a failing one.** The
 SHORT traders bet against the highest P/E ([D169](decisions.md)), so the squeeze lands
 on the company the market has priced highest against its earnings. S4 first built
