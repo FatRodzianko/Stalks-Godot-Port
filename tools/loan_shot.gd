@@ -30,7 +30,8 @@ extends Control
 ## `ready` (D: READY's question in a call), `wipe_ready` (READY's
 ## wipe-out question, equity 35% and no call), `wiped` (YOU WERE WIPED OUT, after a
 ## fall that could happen in play), `buy` (the first borrowing BUY's
-## question) or `review` (E: the year in review after a forced sale).
+## question), `review` (E: the year in review after a forced sale) or `capped` (a
+## settled call: the boxes cut to the 40% limit).
 ##
 ## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
 ## picture with the loan dialog open over it.
@@ -139,6 +140,14 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 		player.set_shares(faller.id, 100)
 		player.cash = 0
 		player.margin_owed = faller.price * 100 * 62 / 100
+		player.net_worth = TradeRules.net_worth(player, state)
+	if _margin == "capped":
+		# Called last year and settled this one: holdings 100 shares, cash 50
+		# shares' worth, owed 95, so equity is 55% and 37 more keep 40%.
+		player.set_shares(dear.id, 100)
+		player.cash = dear.price * 50
+		player.margin_owed = dear.price * 95
+		player.margin_call = true
 		player.net_worth = TradeRules.net_worth(player, state)
 	if _margin in ["call", "call_dialog", "ready", "review"]:
 		player.set_shares(dear.id, 100)
