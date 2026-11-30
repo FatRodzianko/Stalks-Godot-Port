@@ -320,6 +320,21 @@ func test_choosing_stalkleheads_is_in_the_settings_on_either_tab() -> void:
 		assert_eq(menu.chosen_settings().mode, GameMode.Value.STALKLEHEADS)
 
 
+## D274 addendum: in StalkleHeads the Loans switch turns on margin accounts, so
+## the row says so; back on the base game it says loans again. Picked from the
+## list as a player would, so the list's own signal is what changes it.
+func test_the_loans_row_says_margin_in_stalkleheads() -> void:
+	var menu: MainMenu = _menu()
+	var option: OptionButton = menu.get_node("%GameModeOption")
+	assert_eq(menu.loans_wording(), PackedStringArray(["Loans", "Enabled from year 2"]))
+	var index: int = option.get_item_index(int(GameMode.Value.STALKLEHEADS))
+	option.select(index)
+	option.item_selected.emit(index)
+	assert_eq(menu.loans_wording(), PackedStringArray(["Margin", "Enable Margin Accounts"]))
+	menu.choose_game_mode(GameMode.Value.BASE)
+	assert_eq(menu.loans_wording(), PackedStringArray(["Loans", "Enabled from year 2"]))
+
+
 ## D86 and D125: the card is one fixed size, decided up front. The new row
 ## must fit inside it on the tab with the most rows, not grow it.
 func test_the_mode_row_does_not_grow_the_panel() -> void:

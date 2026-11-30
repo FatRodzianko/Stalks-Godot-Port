@@ -324,8 +324,7 @@ func _margin_terms_text() -> String:
 		"Borrow against everything you own, up to %d%% of your equity. " % MarginRules.MAX_OWED_PERCENT_OF_EQUITY
 		+ "You can buy up to $%d worth of stalks for every $100 you own. " % per_hundred
 		+ "Interest is %d%% a year, added to what you owe at year end. " % MarginRules.INTEREST_PERCENT
-		+ "No minimum payment required, and no fixed loan term.
-"
+		+ "No minimum payment required, and no fixed loan term.\n"
 		+ "If your equity falls below %d%% of your stalks' value at the end of the year, there will be a margin call. " % MarginRules.CALL_BELOW_PERCENT
 		+ "You must sell stalks until equity is back to %d%% by year end. " % MarginRules.CLEAR_AT_PERCENT
 		+ "If you don't, stalks will be sold for you, starting with your largest holding."

@@ -727,8 +727,9 @@ Asked for by the owner as "trading on margin", studied in
 rule below names a function of. All money is whole numbers and every division
 truncates, as everywhere else in the game.
 
-**When.** Only in StalkleHeads, and only when the match was created with **Loans**
-ticked: `MatchSetup.apply_mode_rules` then turns `GameSettings.margin_enabled` on and
+**When.** Only in StalkleHeads, and only when the match was created with **Enable
+Margin Accounts** ticked (the base game's Loans switch, which the title screen words
+that way when StalkleHeads is chosen): `MatchSetup.apply_mode_rules` then turns `GameSettings.margin_enabled` on and
 the loans off. The base game never has a margin account. Trading opens in year 1, so
 borrowing does too (the loans wait until year 2).
 
@@ -752,10 +753,10 @@ So holdings can reach 1.5 times equity: $150 of stalks for every $100 owned.
 2. A **BUY** that costs more than cash borrows the shortfall, within buying power, but
    **only when the player has switched on Buy on margin** in the dialog. The switch is
    off at the start of every match. With it off, a BUY over cash is refused as
-   without margin; when buying power would cover it, the refusal (the greyed BUY's
-   tooltip) adds "Tick Buy on margin under MARGIN to borrow the rest.", so the
-   player learns the switch exists. The first BUY that would borrow asks first, saying how much it
-   borrows and at what rate; a **Don't show again** box, kept on this machine between
+   without margin; when buying power would cover it, the greyed BUY's tooltip says
+   what it costs and what cash there is, and to tick "Buy on margin" in the MARGIN
+   menu, so the player learns the switch exists. The first BUY that would borrow asks
+   first, saying how much it borrows and at what rate; a **Don't show again** box, kept on this machine between
    matches, stops the question, and Settings turns it back on. A BUY within cash never
    borrows. The quantity box's most-affordable hint stays at what cash buys.
 

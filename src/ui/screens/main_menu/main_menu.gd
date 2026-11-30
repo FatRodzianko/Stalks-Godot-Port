@@ -78,6 +78,7 @@ enum Mode { SINGLE, HOST, JOIN, SETTINGS }
 @onready var _cash_spin: SpinBox = %CashSpin
 @onready var _players_label: Label = %PlayersLabel
 @onready var _players_spin: SpinBox = %PlayersSpin
+@onready var _loans_label: Label = %LoansLabel
 @onready var _loans_check: CheckBox = %LoansCheck
 @onready var _privacy_label: Label = %PrivacyLabel
 @onready var _invite_only_check: CheckBox = %InviteOnlyCheck
@@ -116,6 +117,8 @@ func _ready() -> void:
 	for game_mode: GameMode.Value in GameMode.ALL:
 		_game_mode_option.add_item(GameMode.label(game_mode), int(game_mode))
 	_game_mode_option.select(_game_mode_option.get_item_index(int(GameMode.Value.BASE)))
+	_game_mode_option.item_selected.connect(_on_game_mode_option_item_selected)
+	_refresh_loans_wording()
 
 	show_mode(Mode.SINGLE)
 
@@ -234,6 +237,24 @@ func show_online_games(service: SteamService) -> void:
 ## can choose one without opening the list.
 func choose_game_mode(game_mode: GameMode.Value) -> void:
 	_game_mode_option.select(_game_mode_option.get_item_index(int(game_mode)))
+	_refresh_loans_wording()
+
+
+## The Loans row's words for the chosen game. One switch, `loans_enabled`, either
+## way: in StalkleHeads it turns on margin accounts instead of loans
+## (`MatchSetup.apply_mode_rules`, decisions.md D274), so it says so there.
+func _refresh_loans_wording() -> void:
+	if MatchSetup.loans_switch_means_margin(GameMode.from_int(_game_mode_option.get_selected_id())):
+		_loans_label.text = "Margin"
+		_loans_check.text = "Enable Margin Accounts"
+	else:
+		_loans_label.text = "Loans"
+		_loans_check.text = "Enabled from year 2"
+
+
+## The words of the Loans row. For tests.
+func loans_wording() -> PackedStringArray:
+	return PackedStringArray([_loans_label.text, _loans_check.text])
 
 
 ## The settings the player chose. Public so a test can read them back.
@@ -325,6 +346,10 @@ func show_status(status: String) -> void:
 
 
 # ------------------------------------------------------------------ pressing
+
+func _on_game_mode_option_item_selected(_index: int) -> void:
+	_refresh_loans_wording()
+
 
 func _on_single_tab_pressed() -> void:
 	show_mode(Mode.SINGLE)

@@ -45,10 +45,6 @@ const CLEAR_AT_PERCENT: int = 40
 const CALL_REASON: String = "You have a margin call. Sell and repay first."
 const BACK_INTO_CALL_REASON: String = "That would put you back in a margin call."
 
-## Added to the refusal of a BUY over cash when the Buy on margin switch is off
-## and buying power would cover it, so the player learns the switch exists.
-const SWITCH_HINT: String = " Tick Buy on margin under MARGIN to borrow the rest."
-
 
 # ------------------------------------------------------------------- readouts
 
@@ -238,10 +234,6 @@ static func repay(player: PlayerState, amount: int) -> int:
 ## equity back below the clearing level is refused too, or a player could settle
 ## a call by selling and undo it by buying. With margin off this is
 ## TradeRules.validate_buy and nothing else.
-##
-## With the switch off, a BUY over cash that buying power would cover is refused
-## with `SWITCH_HINT` after the usual reason: the BUY button is greyed then, so
-## its tooltip is the only place to say the switch exists.
 static func validate_buy(
 	player: PlayerState,
 	stalk: StalkState,
@@ -259,13 +251,9 @@ static func validate_buy(
 		if player.margin_call and not _settled_after_buying(player, state, cost):
 			return BACK_INTO_CALL_REASON
 	# Only the last check, cash, can be met by borrowing; any other refusal stands.
-	if reason != TradeRules.unaffordable_reason(cost, player.cash):
+	if reason != TradeRules.unaffordable_reason(cost, player.cash) or not allow_borrow:
 		return reason
 	var power: int = buying_power(player, state)
-	if not allow_borrow:
-		if cost <= power:
-			return reason + SWITCH_HINT
-		return reason
 	if cost > power:
 		return "That costs %d, and your buying power is %d." % [cost, power]
 	return ""

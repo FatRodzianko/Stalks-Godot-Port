@@ -4123,7 +4123,7 @@ match drawn, so the charts start narrow on the left and grow rightward.
 
 **Report:** any step that did not match, and any chart that still looks stretched.
 
-### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **run 2026-11-29 with findings, fixed (D274); re-run**
+### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **passed 2026-11-30, wording changes since (D274); re-run in full**
 
 One machine, no Steam. Run on a locally exported build containing M4. To check a
 checkout before exporting: `src/ui/widgets/loan_panel.gd` has a function
@@ -4135,7 +4135,7 @@ in a call and the forced sale are covered by `tests/unit/test_margin_screen.gd`.
 1. Start the game.
 2. Click **SINGLE PLAYER**.
 3. Set **Game** to **StalkleHeads**.
-4. Check **Loans** is ticked.
+4. Check the **Margin** row's box reads **Enable Margin Accounts** and is ticked.
 5. Click **START**.
 6. Click **Close** on the news, if it is open.
 7. Check the button at the bottom left reads **MARGIN**.
@@ -4147,7 +4147,7 @@ in a call and the forced sale are covered by `tests/unit/test_margin_screen.gd`.
 13. Check the dialog's title reads **Margin Account**.
 14. Check the **Buy on margin** box is not ticked.
 15. Hover over **Buy on margin**.
-16. Check its tooltip is a narrow box beside the pointer, with no text off the screen.
+16. Check its tooltip is a narrow box beside the pointer, with **Off:** starting a new line.
 17. Check the first line under the terms starts **Owed: $0 · Equity:**.
 18. Check there is a **BORROW** section and no **REPAY** section.
 19. Click **Close**.
@@ -4156,13 +4156,13 @@ in a call and the forced sale are covered by `tests/unit/test_margin_screen.gd`.
 22. Type that number plus one into its quantity box.
 23. Check its **BUY** button is greyed.
 24. Hover over that **BUY** button.
-25. Check its tooltip ends **Tick Buy on margin under MARGIN to borrow the rest.**
+25. Check its tooltip starts **This BUY costs** and ends **Tick the "Buy on margin" option in the MARGIN menu to enable buying on margin.**
 26. Click **MARGIN**.
 27. Tick **Buy on margin**.
 28. Click **Close**.
 29. Check the same **BUY** button is no longer greyed.
 30. Click **BUY**.
-31. Check a question appears starting **This buy costs**, naming how much will be borrowed on margin at **8%** interest a year.
+31. Check a question appears starting **This buy costs**, naming how much you will need to borrow on margin at **8%** interest per year, and ending **to complete this purchase.**
 32. Check it has an unticked **Don't show again** box and the buttons **Go back** and **Buy on margin**.
 33. Click **Go back**.
 34. Check the company's **HELD** is still **0** and **HOLDINGS** shows no **MARGIN OWED**.

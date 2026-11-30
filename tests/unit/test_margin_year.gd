@@ -239,8 +239,8 @@ func test_buy_borrows_only_when_the_request_allows_it() -> void:
 	var shares: int = player.cash / row.price + 1
 	assert_eq(
 		authority.buy(player.id, row.id, shares, false),
-		TradeRules.unaffordable_reason(row.price * shares, player.cash) + MarginRules.SWITCH_HINT,
-		"switch off: refused, with the hint that the switch exists",
+		TradeRules.unaffordable_reason(row.price * shares, player.cash),
+		"switch off: refused as today",
 	)
 	assert_eq(player.margin_owed, 0)
 	var cash_before: int = player.cash

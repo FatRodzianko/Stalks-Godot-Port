@@ -9986,10 +9986,15 @@ survives a wipe-out as negative net worth.
 
 **Added after M5 (the owner asked: is the player told the switch exists?).** With the
 switch off, a BUY over cash greys the button, so it cannot ask a question when clicked.
-Instead the refusal, which is the greyed button's tooltip, ends "Tick Buy on margin
-under MARGIN to borrow the rest." whenever buying power would cover the buy
-(`MarginRules.SWITCH_HINT`). Past buying power the switch would not help, so the hint
-is left off. A match without margin never shows it.
+Instead the greyed button's tooltip names the switch whenever buying power would cover
+the buy. In the owner's words (second manual run): 'This BUY costs $X, but you only
+have $Y in cash. Tick the "Buy on margin" option in the MARGIN menu to enable buying
+on margin.' ("buying on margin" is the usual term for buying with borrowed money, so it
+replaced the owner's "borrowing on margin".) Past buying power the switch would not
+help, so the tooltip is the plain refusal. A match without margin never shows it.
+The wording is the screen's (`GameplayScreen.SWITCH_HINT`, built in
+`_why_not_buy_mine`), because it shows money as $X,XXX and only the interface formats
+money; the host's refusal stays the plain "That costs X, and you have Y."
 
 **The rule (second amendment): buying on margin is a switch, off by default, and the
 first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
@@ -10237,3 +10242,18 @@ words on any of the new lines (the study's §12 words are labels and can be chan
   match screen, owing and in a call, and fails on any tooltip line over `MAX_CHARS`. It
   also caught two older ones, the scrolling company name and the holdings row's sell-all,
   which are wrapped too.
+
+**Changed after the second manual run of AU (2026-11-30).** AU passed in full; these
+are the owner's wording requests.
+- **The title screen words the Loans switch for StalkleHeads.** With StalkleHeads
+  chosen the row reads **Margin** and the box **Enable Margin Accounts**; with the base
+  game it is **Loans** and **Enabled from year 2** as before. Still the one setting,
+  `loans_enabled`. Which mode means margin is asked of
+  `MatchSetup.loans_switch_means_margin`, since only MatchSetup may test the mode. This
+  settles the first point under "Revisit if" above.
+- **The Buy on margin switch's tooltip** puts "Off:" on its own line.
+- **The greyed BUY's tooltip** is the owner's sentence (D268 addendum).
+- **The question before a borrowing BUY:** "This buy costs $X, but you only have $Y in
+  cash. You will need to borrow $Z on margin, at 8% interest per year, to complete this
+  purchase." The owner asked "buy" or "purchase": "purchase" is the usual word for the
+  transaction, and avoids "buy" twice in one sentence.

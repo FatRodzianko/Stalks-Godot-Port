@@ -137,15 +137,8 @@ func test_with_the_switch_off_a_buy_over_cash_is_refused_as_today() -> void:
 	# D268: BUY borrows only when the player has switched it on.
 	_mafia.price = 101
 	var refused: String = MarginRules.validate_buy(_player, _mafia, 100, _state, false)
-	assert_eq(refused, TradeRules.unaffordable_reason(10100, 10000) + MarginRules.SWITCH_HINT)
-	assert_true(refused.begins_with(TradeRules.validate_buy(_player, _mafia, 100, _state)))
-
-
-func test_with_the_switch_off_the_hint_only_shows_when_borrowing_would_cover_it() -> void:
-	# Buying power is 15000 here: past it the switch would not help, so no hint.
-	_mafia.price = 200
-	var refused: String = MarginRules.validate_buy(_player, _mafia, 100, _state, false)
-	assert_eq(refused, TradeRules.unaffordable_reason(20000, 10000))
+	assert_eq(refused, TradeRules.unaffordable_reason(10100, 10000))
+	assert_eq(refused, TradeRules.validate_buy(_player, _mafia, 100, _state))
 
 
 func test_without_margin_a_buy_over_cash_never_mentions_it() -> void:

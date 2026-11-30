@@ -309,8 +309,7 @@ func test_every_margin_tooltip_is_wrapped() -> void:
 func _assert_tooltips_wrapped(node: Node) -> void:
 	var control: Control = node as Control
 	if control != null:
-		for line: String in control.tooltip_text.split("
-"):
+		for line: String in control.tooltip_text.split("\n"):
 			assert_lte(line.length(), TermTips.MAX_CHARS, "%s: %s" % [control.get_path(), line])
 	for child: Node in node.get_children():
 		_assert_tooltips_wrapped(child)
@@ -324,12 +323,14 @@ func test_the_greyed_buy_names_the_switch_in_a_wrapped_tooltip() -> void:
 	var box: CompanyRow = _row(row.id)
 	box.type_amount(str(_over_cash(row)))
 	var tip: String = (box.trade_box().get_node("%BuyButton") as Button).tooltip_text
-	assert_eq(tip.replace("
-", " "), _session.why_not_buy(&"p0", row.id, _over_cash(row), false))
-	assert_string_contains(tip.replace("
-", " "), "Tick Buy on margin under MARGIN")
-	for line: String in tip.split("
-"):
+	var cost: int = TradeRules.purchase_cost(row, _over_cash(row))
+	assert_eq(tip.replace("\n", " "), GameplayScreen.SWITCH_HINT % [
+		Palette.format_money(cost), Palette.format_money(_player().cash),
+	])
+	assert_eq(_session.why_not_buy(&"p0", row.id, _over_cash(row), false), TradeRules.unaffordable_reason(
+		cost, _player().cash
+	), "the host's refusal stays the plain one")
+	for line: String in tip.split("\n"):
 		assert_lte(line.length(), TermTips.MAX_CHARS, "line: %s" % line)
 
 
@@ -348,7 +349,7 @@ func test_switched_on_the_first_borrowing_buy_asks_and_go_back_borrows_nothing()
 	var confirm: ConfirmPanel = _screen.margin_buy_confirm()
 	assert_true(confirm.is_open(), "the first borrowing BUY asks")
 	var cost: int = TradeRules.purchase_cost(row, shares)
-	assert_eq(_message(confirm), "This buy costs %s and you have %s in cash, so %s will be borrowed on margin, at 8%% interest a year." % [
+	assert_eq(_message(confirm), "This buy costs %s, but you only have %s in cash. You will need to borrow %s on margin, at 8%% interest per year, to complete this purchase." % [
 		Palette.format_money(cost), Palette.format_money(_player().cash),
 		Palette.format_money(cost - _player().cash),
 	])

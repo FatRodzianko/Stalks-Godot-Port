@@ -140,7 +140,7 @@ const MARGIN_CALL: String = (
 	+ "before you ready, or stalks are sold for you, largest holding first. You cannot buy until it is cleared."
 )
 const BUY_ON_MARGIN: String = (
-	"On: a BUY that costs more than your cash borrows the rest on margin, within your buying power. "
+	"On: a BUY that costs more than your cash borrows the rest on margin, within your buying power.\n"
 	+ "Off: BUY spends only cash. Off at the start of every game."
 )
 

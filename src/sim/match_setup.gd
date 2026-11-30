@@ -68,6 +68,12 @@ static func apply_mode_rules(settings: GameSettings) -> void:
 			settings.loans_enabled = false
 
 
+## Whether the Loans switch means margin accounts in `mode` (D265), as
+## `apply_mode_rules` makes it. The title screen asks, to word the switch.
+static func loans_switch_means_margin(mode: GameMode.Value) -> bool:
+	return mode == GameMode.Value.STALKLEHEADS
+
+
 ## A match at year 0 with no players seated: the board, and in StalkleHeads
 ## the market beside it. `library` must come from `load_library` for the same
 ## mode.

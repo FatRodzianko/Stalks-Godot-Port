@@ -27,6 +27,12 @@ const YearDigestScene: PackedScene = preload("res://src/ui/widgets/year_digest_p
 
 const MESSAGE_SECONDS: float = 5.0
 
+## The greyed BUY's tooltip with margin on and the switch off: the cost, then cash.
+const SWITCH_HINT: String = (
+	"This BUY costs %s, but you only have %s in cash. "
+	+ "Tick the \"Buy on margin\" option in the MARGIN menu to enable buying on margin."
+)
+
 signal match_finished(winners: Array[StringName])
 
 ## The player is done looking at the finished board and wants the result
@@ -665,8 +671,24 @@ func _refresh_market(game: GameState, player: PlayerState) -> void:
 
 ## The StalkleHeads trade boxes' two checks (TradeContext): why this player's
 ## buy or sell would be refused, from the same rules the authority enforces.
+## Why this player's BUY would be refused, empty when allowed. With margin on
+## and the Buy on margin switch off, a BUY that borrowing would allow is refused
+## with the switch named instead (D268 addendum): the button is greyed, so its
+## tooltip is the only place to say the switch exists. The host's own refusal
+## stays the plain one; this is wording, not a rule.
 func _why_not_buy_mine(stalk_id: StringName, shares: int) -> String:
-	return _session.why_not_buy(_session.local_player_id(), stalk_id, shares, _buy_on_margin)
+	var me: StringName = _session.local_player_id()
+	var reason: String = _session.why_not_buy(me, stalk_id, shares, _buy_on_margin)
+	if reason.is_empty() or _buy_on_margin or not _is_margin_match():
+		return reason
+	if not _session.why_not_buy(me, stalk_id, shares, true).is_empty():
+		return reason
+	var player: PlayerState = _session.state().player_by_id(me)
+	var stalk: StalkState = _session.state().stalk_by_id(stalk_id)
+	return SWITCH_HINT % [
+		Palette.format_money(TradeRules.purchase_cost(stalk, shares)),
+		Palette.format_money(player.cash),
+	]
 
 
 func _why_not_sell_mine(stalk_id: StringName, shares: int) -> String:
@@ -886,9 +908,7 @@ func _validate_buy_row(row: StalkRow, shares: int) -> void:
 	if shares <= 0 or row.is_bankrupt_row():
 		row.set_buy_blocked("")
 		return
-	row.set_buy_blocked(
-		_session.why_not_buy(_session.local_player_id(), row.stalk_id(), shares, _buy_on_margin)
-	)
+	row.set_buy_blocked(_why_not_buy_mine(row.stalk_id(), shares))
 
 
 # ------------------------------------------------------------------- UI handlers
@@ -957,7 +977,7 @@ func _ask_about_borrowing(stalk_id: StringName, shares: int, borrowed: int) -> v
 	var stalk: StalkState = _session.state().stalk_by_id(stalk_id)
 	var cost: int = TradeRules.purchase_cost(stalk, shares)
 	_margin_buy_confirm.ask_with_dont_show_again(
-		"This buy costs %s and you have %s in cash, so %s will be borrowed on margin, at %d%% interest a year." % [
+		"This buy costs %s, but you only have %s in cash. You will need to borrow %s on margin, at %d%% interest per year, to complete this purchase." % [
 			Palette.format_money(cost),
 			Palette.format_money(cost - borrowed),
 			Palette.format_money(borrowed),
