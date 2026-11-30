@@ -9892,7 +9892,7 @@ a fixed width per year in pixels, which would not fit a long match.
 restores the charts and these docs as they were.
 
 ### D265 - Trading on margin in StalkleHeads: which option, and does it replace the loans?
-**2026-11-29 · Accepted (option (b), replacing the loans in StalkleHeads), not yet built** · full study in margin-trading-study.md, build plan in its §11
+**2026-11-29 · Accepted (option (b), replacing the loans in StalkleHeads); built in M0-M5 (game-rules.md §9.7)** · full study in margin-trading-study.md, build plan in its §11
 
 **Answered.** Asked "Do you accept option (b), a margin account at 1.5x and 8%,
 replacing loans in StalkleHeads?", the owner answered "Yes, plan the build". The
@@ -9922,7 +9922,7 @@ even in StalkleHeads where D159 allows one (`LoanPanel.refresh` hides BORROW onc
 loan exists). Not fixed by the study; (b) would make it moot.
 
 ### D266 - Margin: the borrowing limit, maintenance, the level a call clears at, the rate
-**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §6, §8
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · margin-trading-study.md §6, §8
 
 **Answered** in the same answer as D265: 1.5x and 8%, with the recommended call at 30%
 cleared at 40%. Phase M0 re-measures them at 4,000 seeds before any game code is
@@ -9955,7 +9955,7 @@ accepting about three points on P4 (which today's loans already cost, unmeasured
 borrowing to hold the bond is free money.
 
 ### D267 - Margin calls: when enforced, what is sold, what being wiped out means
-**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b)
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · margin-trading-study.md §5 (b)
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all". What follows is the recommendation as it was put, now the rule.
@@ -10059,7 +10059,7 @@ spend. Real margin accounts borrow on purchase.
 player has to borrow and then buy, and buying power is only informational.
 
 ### D269 - Short selling stays closed to players
-**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §7
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · margin-trading-study.md §7
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all". What follows is the recommendation as it was put, now the rule.
@@ -10072,7 +10072,7 @@ negative holding in the same account with its own maintenance. That would be its
 study and its own balance probe.
 
 ### D270 - Margin: are calls public, and do forced sales move prices?
-**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b), §12 E
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · margin-trading-study.md §5 (b), §12 E
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all". What follows is the recommendation as it was put, now the rule.

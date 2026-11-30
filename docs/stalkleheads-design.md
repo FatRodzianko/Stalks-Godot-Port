@@ -1324,6 +1324,7 @@ front half and leaves the back half alone.
 | 1 | Industry year | — | **new**: per industry, persistent roll leaning on last year's sentiment (§3.4) |
 | 2 | Earnings season | — | **new**: per company, regime advances, revenue and margin move, earnings per share recomputed (§3.3) |
 | 3 | Valuation | — | **new**: multiple per company from sentiment, standing and regime; then fair value (§3.4) |
+| 0 | Forced sales | — | **new, with margin** (D267): any player still in a margin call from the last year end has stalks sold at the prices they saw, largest holding first, before anything is drawn. The sales are this year's flow ([game-rules.md §9.7](game-rules.md)) |
 | 4 | Draw the event | step 4, after prices moved | **moved earlier**: drawn now, so it is an input to the price rather than a correction to it |
 | 5 | Set prices | steps 1–3: mood roll, base move, bankruptcy pass | **replaced**: the identity, once, including last year's flow (§3.5) |
 | 6 | Recompute the index | — | **new**: Mutuals from the constituents' pre-split moves (§3.9) |
@@ -1331,7 +1332,7 @@ front half and leaves the back half alone.
 | 8 | Bankruptcy | two passes, steps 3 and 5 | **one pass** — one price-setting step needs one (§3.6) |
 | 9 | Splits | step 6, above 150, rounding up, exactly once, after the event | above **300**; `shares_outstanding`, `event_carry` and `flow` all halve with it (§3.6) |
 | 10 | Dividends | step 7, on post-split counts, fixed figure by mood | **from a payout ratio of earnings** (§3.10a) |
-| 11 | Loans | step 8 | **unchanged** |
+| 11 | Loans | step 8 | **unchanged** without margin; **with margin** (Loans on in the lobby, D265, D274) the margin account instead: interest, then a wipe-out or the call check (`YearSettlement.process_margin`, [game-rules.md §9.7](game-rules.md)) |
 | 12 | Net worth and standings | step 9 | **unchanged** |
 | 13 | NPC traders act | — | **new**: after prices settle, on the published state. Their flow becomes next year's `flow` term (§5) |
 | 14 | News selection | — | **new**: describe what happened, flag what is building (§8) |
@@ -1340,7 +1341,11 @@ front half and leaves the back half alone.
 **Four things about this table are load-bearing.**
 
 **Steps 11, 12 and 15 are untouched.** Loans, net worth, standings, tie-breaking and
-the game-end condition are the base game's, unmodified. Step 9 keeps both orderings
+the game-end condition are the base game's, unmodified. *Since the margin phases
+(2026-11-29) a match with Loans on runs the margin account at step 11 instead of the
+loans, behind the `margin_enabled` setting rather than a mode check (D152), and step 0
+before step 1; the loans' code itself is untouched and the base game's golden hash did
+not move.* Step 9 keeps both orderings
 that [year_resolver.gd](../src/sim/year_resolver.gd) marks must-preserve — splits are
 still checked exactly once and still after the event, and dividends are still paid after
 splits — with only the threshold changed.
@@ -1647,7 +1652,7 @@ The row budget for all four tabs:
 | 1 | Tab strip |
 | 3 | Top bar: year, mood, the year's event, the yeehaw corner |
 | 22 | Tab content |
-| 3 | Bottom bar: loan nag, messages, errors, READY |
+| 3 | Bottom bar: loan nag (the margin call, with margin), messages, errors, READY |
 | **30** | |
 
 The tab strip costs **one row** against the current board, which has 23 rows of
@@ -1743,6 +1748,13 @@ model thinks the price will go. The comparison *is* the gameplay and labelling i
 hand the player the answer. A marker is specified in question 9 of
 [§14](#14-open-questions-for-the-owner) as a fallback if play shows tier 2 is too hard to
 reach, not as a default.
+
+**With margin** (margin-trading-study.md §12, D274): the side panel's HOLDINGS page
+shows MARGIN OWED in place of LOAN, BUYING POWER, and EQUITY % while anything is
+owed, which reads MARGIN CALL in `Danger` while a call is open. The bottom bar's
+button reads **MARGIN**, with this year end's interest under it and the call on the
+reminder line. The loan dialog becomes the **Margin account**, with the **Buy on
+margin** switch. The year in review gains YOUR MARGIN ACCOUNT, for the viewer only.
 
 **Holdings fold into the board as a HELD column**, so buying and selling one company
 happens in one row and the base game's separate "Your Stalks" panel is not needed. This
@@ -2845,6 +2857,7 @@ travel with the market ([D177](decisions.md)).
 | **Steam picks the new host** ([D104](decisions.md)) | A promoted host adopts the random stream's position (`rng_state`) and carries on. The NPC desk's draws are in that stream, so this works unchanged — provided §5.4's fixed draw count holds |
 | **The year record travels with the welcome** ([D118](decisions.md)) | A rejoining player gets the full fundamentals history, not just the years they were present for. This is the payload §9.2 is about |
 | **An away player is still in the match** ([D110](decisions.md), [game-rules.md §4.6](game-rules.md)) | The year pays them, splits and bankrupts their stalks and ranks them, and the ready gate skips them. Nothing in this mode changes that. **NPC traders are not players** and are never in `state.players`, so they never affect the ready gate |
+| **A margin account travels** (margin-trading-study.md M3, D273) | `margin_owed` and the call flag go with each player, only when there is something to say, so a promoted host makes the same forced sale and a rejoining player sees their own call; `test_wire.gd` proves both. The year's margin records go with the year |
 | **Content must match** | `apply_state` refuses a snapshot naming a stalk it cannot resolve, because a client running different content from the host is worth failing loudly over. The same must apply to industries and NPC traders |
 
 ### 9.4 Mode selection
@@ -3000,6 +3013,7 @@ is now an input to every price through `flow`, so it cannot come last.
 | **S9 — Balance, properly** ✅ **Done 2026-11-28** | Play it. Tune. Repeat. **The working file is [stalkleheads-tuning.md](stalkleheads-tuning.md)**: the baseline, every open lever with its value, its measured figures and the tool argument that sweeps it, and the decisions waiting for the owner. **So far:** four levers added to the balance tool - the income slope, the flow clamp, the clamp scaled by match length, the flag threshold - with one seam for the clamp in `src/sim/`, no published value changed ([D232](decisions.md)); the baseline on `29ab7a9`, `TREND` 31.1%, P4 failing because of the squeeze; every lever swept; a playtest guide, section AD of [manual-testing.md](manual-testing.md). **Then** ([D233](decisions.md)): the squeeze at 4% a point instead of 5%, by the owner's rule; `TREND` 30.5%, P4 still failing by 0.5. **Then** ([D234](decisions.md)-[D238](decisions.md)): a WHISPER player and whisper levers in the tool; whisper sources heard 15/15/25/25/20 instead of evenly, WHISPER 35.5% from 38.2%. **Delivered:** the baseline and every lever measured, with the tool arguments to re-run them; two changes to the game, both the owner's (D233, D238); the rest kept as shipped by the owner's decision (D235). **Left as shipped:** P4 misses by half a point with the default ten (`TREND` 30.5%), and a player who reads every whisper wins 35.5% as an eleventh, both accepted by the owner. **Still open:** play reports, section AD of manual-testing.md, which can reopen any lever; shared and personal whispers, built as W1 below | Unbounded | Yes | 13 |
 | **W1 — Shared and personal whispers** ✅ **Done 2026-11-28** | §8.5. **Delivered:** `NewsSelector` hears one shared round (`shared_whispers_for`, the old first slot) and a personal round per player (`personal_whispers_for`, its own generator seeded with the player's id, about a subject the shared round does not name), and `whispers_for(state, year, player_id)` places the personal whisper before or after the shared one by that generator; the Market tab, VIEW HISTORY and the Company tab show the local player's, unlabeled; nothing new on the wire ([D245](decisions.md)-[D247](decisions.md)). The balance tool's WHISPER hears its own, WHISPER2 is a second reader, `--personal-whispers=N` a lever ([D248](decisions.md)). 1,630 tests; the golden hash did not move. **Measured:** WHISPER 37.2%, unchanged from the old two-whisper round on the same code (37.5%). **Scope:** named sources (W2) and reputation (W3) not built; checked by hand as section AJ of [manual-testing.md](manual-testing.md), passed 2026-11-28, a host's rejoin included. Decisions D245-D248 | Small | Yes | — |
 | **W1b — Whispers about how next year moves** ✅ **Done 2026-11-28** | §8.6. **Delivered:** a whisper's truth is next year's change in a company's value (fair value times shares, worked out by the real code on a copy) or an industry's whole performance, in five `NewsBands.Outlook` bands (falls sharply ... rises sharply, edges ±5/±20 and ±3/±10); tooltips "{name} will rise" and so on, history "Outcome: rose sharply (+24%)"; content bits, sources and odds unchanged ([D249](decisions.md)). 1,632 tests; the golden hash did not move. **Measured:** WHISPER 45.0% from 37.2%; not retuned, by the owner's word. **Scope:** checked by hand as section AK of [manual-testing.md](manual-testing.md), passed 2026-11-28; source weights to retune later | Small | No | — |
+| **M0-M5 — Trading on margin** ✅ **Done 2026-11-29** | A margin account in place of the loans, [margin-trading-study.md](margin-trading-study.md) §11. **Delivered:** M0 the balance tool's margin levers (the gate: TREND within noise of no borrowing); M1 `MarginRules` and `PlayerState.margin_owed` and `margin_call` ([D273](decisions.md)); M2 step 0 and step 11 in the year, borrow, repay and a BUY that borrows in `MatchAuthority`; M3 the wire, the requests and the bytes in §9.2; M4 the screens, `MatchSetup` turning it on for Loans ([D274](decisions.md)); M5 [game-rules.md §9.7](game-rules.md) and these sections. Tests: `test_margin_rules.gd`, `test_margin_year.gd`, `test_margin_screen.gd`, margin cases in `test_wire.gd`, `test_state_sync.gd` and `test_balance_smoke.gd`. Manual section AU. Decisions D265-D270, D273, D274 | Medium | No | — |
 | **W2 — Named sources and reputation** ↩ **Reversed 2026-11-28** | §8.7. **Delivered:** five named sources a match, one of each rating, hidden, dealt from year 1's draws; drift 10% a year, one step, not by the record; each whisper's claimed rating (true 60%, otherwise better); a SOURCES list in VIEW HISTORY, each player's own, scored +2/+1/-1/-2/-4 with the last three; placeholder names from the books' `source_names`; the balance tool's learning WHISPER, WHISPER_TOLD, WHISPER_BLIND, `--source-drift`, `--claim-honesty` ([D250](decisions.md)). The golden hash did not move. **Measured:** told 45.9%, learning 45.2%, blind 44.7%: hiding the rating does not move the balance. **Scope:** to be checked by hand as section AL of [manual-testing.md](manual-testing.md); names and the "says:" wording the owner's **Then** ([D251](decisions.md)): simplified on the owner's word - no claim, no SOURCES table; a whisper shows its source's name and the reputation word it has earned (Hit-or-miss to start, a step up when one comes true, down when not, two steps a word); the history says Came true or Wrong **Then** ([D252](decisions.md)): reversed on the owner's word; whispers show their source's rating again, and each rating keeps one fixed name (placeholders `A. Whisper` to `E. Whisper`), shown above it. Checked by hand as section AM, passed 2026-11-29 | Medium | No | — |
 
 **S0 comes first because it is the cheapest insurance in the plan.** Every later phase

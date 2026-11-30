@@ -1076,7 +1076,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 immutable content, the `RefCounted` is what changes during a match. The `*Rules`
 classes are static functions with no state, like `TradeRules` and `LoanRules`.
 
-**Trading on margin (phase M1 of margin-trading-study.md, not yet in a match).**
+**Trading on margin (phase M1 of margin-trading-study.md; in every StalkleHeads match with Loans on since M4).**
 `MarginRules` is one more of those: the borrowing limit, buying power, the margin
 call, interest, the forced sale and being wiped out, all on two fields of
 `PlayerState`, `margin_owed` and `margin_call` (D273). `owes()` adds `margin_owed`

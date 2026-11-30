@@ -1,6 +1,6 @@
 # Trading on margin in StalkleHeads — a study
 
-**Status: approved; phases M0 (the balance tool), M1 (the rules), M2 (the year and the actions), M3 (the wire) and M4 (the interface) done: in every StalkleHeads match with Loans on. M5 (the rules documents) remains.** Written 2026-11-29 for the owner, who asked
+**Status: built, 2026-11-29: phases M0-M5 done, in every StalkleHeads match with Loans on. The rules as built are [game-rules.md §9.7](game-rules.md); where this study and that section differ, the section is right (D273 and D274 changed a few details: a call is a stored flag, selling settles it, and the call flag travels).** Written 2026-11-29 for the owner, who asked
 whether StalkleHeads should do trading on margin properly. The loans were always meant
 to stand in for it. On the same day the owner accepted option (b), a margin account at
 1.5x and 8%, replacing the loans in StalkleHeads ([decisions.md](decisions.md) D265,
@@ -295,7 +295,8 @@ at the prices you saw. A crash big enough can wipe you out in one year.
 - *The final year:* the check runs at the last year end, but there is no next window,
   so no forced sale follows; net worth already subtracts what is owed. A player cannot
   escape a call by the match ending, because equity is what is ranked either way.
-- *A promoted host* (D104): a call is not stored, it is worked out (below), so a new
+- *A promoted host* (D104): ~~a call is not stored, it is worked out (below)~~
+  *superseded by D273: the call flag is stored and travels in the snapshot,* so a new
   host sees the same calls.
 
 **Host authority and determinism.** Every figure is integer arithmetic on state the
@@ -314,7 +315,7 @@ cash. One list in the year result: per player, interest added, any forced sale (
 stalk, how many shares, at what price) and whether they were wiped out, so a client's
 year in review can show it. The setting itself travels with the other settings, as
 `multiple_loans_enabled` does. A rejoining player receives the snapshot, so their call
-is recomputed on arrival. A few dozen bytes a year (compare the measured payloads in
+arrives with it (*D273: the flag travels; the study first said it was recomputed*). A few dozen bytes a year (compare the measured payloads in
 [stalkleheads-design.md §9.2](stalkleheads-design.md)).
 
 **Build size.** Medium: about the size of phase 2's loans. A new pure class with full
@@ -713,7 +714,7 @@ each phase rests on.
 | **M2 — The year and the actions** (**done** 2026-11-29; tests in `test_margin_year.gd`) | D267, D268, D270 | `YearSettlement.process_margin` beside `process_loans`, behind the toggle: interest, the check, wipe-out. Step 0 in `EarningsYearResolver.advance_year`, before the year opens: forced sales for players still in a call, at the current prices, recorded with `record_trade` so they enter this year's flow like any trade in the window. Wipe-out sales recorded after the settlement, as the desk's trades are. `MatchAuthority`: `borrow` and `repay`; `buy` takes the margin branch only when the toggle is on, cash is short and the request says the player allows borrowing (D268); BUY refused in a call; `TradeRules` unchanged. `MarginYearChange` in the year result. `YearDigest`'s margin lines (pure, so testable here) | `test_earnings_year_resolver.gd`, seeded: a borrower called, then cured in the window; called and not cured (the sale, its price, its flow); wiped out; an away player sold for; a call at the final year end with no sale after it; nobody borrowing gives today's results exactly. Authority tests: a buy that borrows, the same buy refused when the request does not allow borrowing, one over buying power, buying in a call, repaying more than cash. The D152 scan in `test_conventions.gd` still passes | A full seeded StalkleHeads match with a borrower runs headless to the end |
 | **M3 — The wire** (**done** 2026-11-29; the call flag travels, per D273, instead of being recomputed) | D270 | `StateSync`: `margin_owed` per player, `margin_enabled` in the settings, the year result's margin changes. Two client requests, borrow and repay, through `ClientSession`, `HostSession`, `LocalSession` and `NetworkedSession`, with explicit `@rpc` modes and the authority check first. Away handover and a promoted host (D104) carry `margin_owed` and the call flag (D273). `tools/wire_report.gd` re-measured; the figures are in stalkleheads-design.md §9.2 | `test_state_sync.gd`: the account round-trips field by field. `test_wire.gd`: a client's account and call equal the host's; a rejoining client sees its call; a promoted host enforces the same sale; a client's pre-check refuses exactly what the host refuses | The measured bytes are written into stalkleheads-design.md §9.2 |
 | **M4 — The interface** (**done** 2026-11-29; tests in `test_margin_screen.gd`, the call worded "sell" and the other choices in D274; manual section AU) | the labels (§13) | `LoanPanel` margin mode (§12 B, B2). Bottom bar: **MARGIN**, the year's interest under it, the call on the reminder line (`gameplay_screen.gd`). StalkleHeads side panel: MARGIN OWED, BUYING POWER, EQUITY % turning into MARGIN CALL in `Danger` (§12 A, C). The dialog's **Buy on margin** switch, off at match start; the Exchange's BUY pre-check from it; **Max** at cash; the first-time confirmation with **Don't show again**, kept as a local setting (D268). READY's confirmation in a call (§12 D). YOUR MARGIN ACCOUNT in the year in review (§12 E). `tools/loan_shot.gd` gains a margin mode for screenshots | `test_stalkleheads_screen.gd`: every new line fits the grid; the panel's states (nothing owed, owed, at the limit, in a call); BUY refused in a call with its reason; with the switch off a BUY over cash is refused as today; on, the first one asks, borrows nothing on **Go back**, and asks no more once Don't show again is ticked; the confirmations' text. A new manual section in manual-testing.md: local exports, numbered steps | Screenshots of every state, checked against §12 |
-| **M5 — Docs** | — | The per-phase gate of CLAUDE.md: game-rules.md gains "Margin (StalkleHeads)" and §9 says it does not apply there; stalkleheads-design.md §4 (step 0, step 11), §7, §9 and §11; architecture.md; decisions.md (D265-D270 marked built); glossary.md (the margin terms no longer "not built"); testing.md; this document marked built | `test_conventions.gd` | A reader with only `docs/` can explain a margin call and find its code |
+| **M5 — Docs** (**done** 2026-11-29) | — | The per-phase gate of CLAUDE.md: game-rules.md gains "Margin (StalkleHeads)" and §9 says it does not apply there; stalkleheads-design.md §4 (step 0, step 11), §7, §9 and §11; architecture.md; decisions.md (D265-D270 marked built); glossary.md (the margin terms no longer "not built"); testing.md; this document marked built | `test_conventions.gd` | A reader with only `docs/` can explain a margin call and find its code |
 
 M0 can run first and alone: it changes only `tools/`. M1 to M4 run in order, each
 needing the one before.
@@ -722,7 +723,7 @@ needing the one before.
 StalkleHeads match with margin on but no margin screen would be unplayable. So until
 M4 the setting exists and is off everywhere, and M2 and M3 test it by setting it
 directly. M5's updates are written as each phase lands; M5 itself is the
-check that none was missed.
+check that none was missed. *(M4 has turned it on: D274.)*
 
 ### What is deliberately left out
 

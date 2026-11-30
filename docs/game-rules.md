@@ -230,6 +230,11 @@ up in their words as "tough but fair":
   applies: 10% on the first miss, 15% on the second, and everything seized on
   the third (§9.2.2). Three years away with a loan outstanding wipes a player
   out.
+- **In StalkleHeads, a margin call is sold for.** A StalkleHeads match with Loans
+  on has a margin account instead of a loan (§9.7). An away player cannot settle a
+  margin call, so the forced sale at the next year's start happens for them, and
+  sells only as much as the call needs. Interest is charged every year as usual.
+  This is kinder to a dropped player than the loans' missed payments.
 - **They keep their place in the standings and can still win.** The rankings
   and the winner are computed from every player in the match (§1, §12), which
   means an absent player can win a match they were not present for, and can
@@ -539,6 +544,9 @@ pay nothing, because the bankruptcy pass has already zeroed the share count.
 
 Only when loans are enabled, and only from **Year 2** onward.
 
+**Not in StalkleHeads.** A StalkleHeads match created with Loans on has a **margin
+account** instead, and none of §9.1-§9.6 applies to it; see §9.7.
+
 **One loan per player for the entire game** — not one at a time. The original sets a
 "has a loan" flag when a loan is issued and **never clears it**; the only line that
 would reset it is commented out. So once a player has borrowed, they can never borrow
@@ -710,6 +718,102 @@ and dismissible, never a silent default.
 
 An outstanding loan balance is **subtracted from net worth**, and the balance is
 updated for the final year like any other.
+
+### 9.7 StalkleHeads: a margin account instead of loans — **not in the original**
+
+Asked for by the owner as "trading on margin", studied in
+[margin-trading-study.md](margin-trading-study.md) and accepted on 2026-11-29
+(decisions.md D265-D270, D273, D274). Built in `src/sim/margin_rules.gd`, which every
+rule below names a function of. All money is whole numbers and every division
+truncates, as everywhere else in the game.
+
+**When.** Only in StalkleHeads, and only when the match was created with **Loans**
+ticked: `MatchSetup.apply_mode_rules` then turns `GameSettings.margin_enabled` on and
+the loans off. The base game never has a margin account. Trading opens in year 1, so
+borrowing does too (the loans wait until year 2).
+
+**The account.** One whole number per player, `PlayerState.margin_owed`, starting at
+0. No term and no minimum payment.
+
+| Term | Rule | Function |
+|---|---|---|
+| Equity | cash + holdings value − margin owed. The same figure as net worth | `equity` |
+| Borrowing limit | margin owed at most **50% of equity**. Borrowing does not change equity, so the limit does not move as you borrow. Truncated | `owed_limit` |
+| Borrowing room | limit − owed, never below 0; **0 in a margin call** or when bankrupt | `borrowing_room` |
+| Buying power | cash + borrowing room | `buying_power` |
+| Equity % | equity × 100 / holdings value, truncated; 100 when nothing is held | `equity_percent` |
+| Interest | **8%** of margin owed, truncated, added at the year end | `interest_due`, `year_end` |
+
+So holdings can reach 1.5 times equity: $150 of stalks for every $100 owned.
+
+**Borrowing**, two ways (D268):
+
+1. The **Margin account** dialog's BORROW box borrows cash, up to the room.
+2. A **BUY** that costs more than cash borrows the shortfall, within buying power, but
+   **only when the player has switched on Buy on margin** in the dialog. The switch is
+   off at the start of every match. With it off, a BUY over cash is refused exactly as
+   without margin. The first BUY that would borrow asks first, saying how much it
+   borrows and at what rate; a **Don't show again** box, kept on this machine between
+   matches, stops the question, and Settings turns it back on. A BUY within cash never
+   borrows. The quantity box's most-affordable hint stays at what cash buys.
+
+The host never borrows for a player who has not switched it on: the BUY request
+carries the switch (`allow_borrow`), and the host checks the buy and the borrowing
+together.
+
+**Repaying** any amount up to cash and up to what is owed, at any time, from the
+dialog (`validate_repay`, `repay`). Selling does not repay by itself.
+
+**The year end** (StalkleHeads step 11, where loans would be; `year_end`):
+
+1. Interest, 8% of margin owed, is added to it.
+2. **Wiped out**, if equity is now 0 or less: everything is sold at the year's closing
+   prices, the money repays what it can, the rest is **written off**, and the player
+   is bankrupt, as a third missed loan payment makes them in the base game (§9.3).
+   Those sales enter next year's order flow.
+3. Otherwise the **margin call check**: a player who owes anything and whose equity is
+   **below 30%** of holdings value (equity × 100 < holdings × 30, so exactly 30% is
+   not a call) is put in a margin call (`PlayerState.margin_call` set). Anyone else
+   has it cleared.
+
+Dividends are paid at step 10, before this, so they count toward equity.
+
+**In a margin call**, through the next trading window (D273):
+
+- The call is **open** while the player was called at the last year end **and** equity
+  is still below **40%** of holdings (`is_in_call`). It is made at 30% and cleared at
+  40%, so interest alone does not put the player straight back into one next year.
+- **Selling settles it.** Sale money counts in equity and not in holdings, so selling
+  raises equity's share. The amount to sell is `call_amount`: holdings − equity × 100 /
+  40, clamped to between 0 and what is owed. Repaying from cash afterwards only lowers
+  what is owed; it does not change the ratio, so repaying alone never settles a call.
+- **BUY is refused** ("You have a margin call. Sell and repay first.") and so is
+  borrowing. Selling and repaying are allowed.
+- Once settled, a BUY that would take equity back below 40% is refused ("That would put
+  you back in a margin call.") until the next year end.
+- READY asks first, saying what will be sold, and never blocks (as §9.5's loan reminder
+  does not).
+
+**The forced sale**, at the very start of the next year, before anything is drawn
+(StalkleHeads step 0; `forced_sale_plan`, `apply_forced_sale`): for each player whose
+call is still open, stalks are sold at the prices the player saw, **largest holding by
+value first**, ties in board order, whole shares **rounded up**, until the call amount
+is raised. The money repays margin owed and any surplus is cash. The call flag is
+cleared, whether a sale was needed or the player had already settled. The sales are
+trades like any other, so they enter that year's order flow. An away player is sold
+for the same way.
+
+**At game end.** Net worth already subtracts margin owed. The last year end makes its
+check, but there is no next window, so no forced sale follows. A call cannot be escaped
+by the match ending, since equity is what is ranked either way.
+
+**Privacy** (D270). A player's margin record for the year (the sale, interest, the call,
+a wipe-out) is shown only to that player, in the year in review's YOUR MARGIN ACCOUNT
+section. The account itself travels in every snapshot like every other figure (D105),
+so a promoted host enforces the same sale.
+
+**Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3%),
+or borrowing to hold the bond is free money.
 
 ---
 
