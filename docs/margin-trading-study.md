@@ -235,8 +235,9 @@ at the prices you saw. A crash big enough can wipe you out in one year.
    So holdings can reach 1.5 times equity. **Buying power** = cash + (50% of equity −
    margin owed), never below cash.
 4. **Borrowing happens two ways:** a BUY that costs more than your cash borrows the
-   difference automatically, if it is within buying power; and the dialog's BORROW box
-   takes cash explicitly.
+   difference, if it is within buying power, **after a confirmation** saying how much
+   it borrows and at what rate (D268, amended); and the dialog's BORROW box takes cash
+   explicitly. A BUY within cash never asks, and **Max** stays at what cash buys.
 5. **Repaying** any amount up to cash, at any time, from the dialog. Selling does not
    repay by itself.
 6. **Year end, step 11** (where loans are processed now): interest, **8%** of margin
@@ -557,7 +558,7 @@ StalkleHeads only.**
 | Call cleared at | **40%** | maintenance or a little above | Clearing only to 30% re-calls the next year on interest alone |
 | A call | at year end; fix it during the next window; else sold at those prices, largest first | days | The fair version of "never penalize what was hidden" (game-rules.md §9.5) |
 | Wiped out | bankrupt, the rest written off | you still owe | The base game's existing ruin, rather than a negative net worth |
-| BUY | borrows any shortfall automatically | the same | Makes buying power mean something |
+| BUY | borrows any shortfall, after a confirmation (D268, amended) | borrows without asking | Makes buying power mean something, without debt by surprise |
 | Shorting | still not allowed | needs margin | §7 |
 | Loans in StalkleHeads | replaced by the margin account | — | Two ways to borrow would be one too many |
 
@@ -599,7 +600,7 @@ missed loan payment" line in game-rules.md §4.6 gains its StalkleHeads counterp
 | `LoanPanel` | A margin mode: title, terms, a two-line status, the cushion or the call on the warning line, BORROW kept, MAKE A PAYMENT becomes REPAY with no minimum, "Pay minimum" becomes "Repay all" or "Repay the call" |
 | Bottom bar | Button **MARGIN**; the line under it shows the year's interest; the reminder shows a call |
 | Side panel, HOLDINGS | LOAN becomes MARGIN OWED; new BUYING POWER and EQUITY % lines, EQUITY % turning into MARGIN CALL in red |
-| Exchange board | BUY's pre-check and the quantity box's maximum use buying power |
+| Exchange board | BUY's pre-check uses buying power; a BUY over cash asks first (D268); **Max** stays at cash |
 | READY | The confirmation (D53) asks when a call is open, saying what will be sold |
 | Year in review | A YOUR MARGIN ACCOUNT section when there is anything to say |
 
@@ -685,7 +686,7 @@ each phase rests on.
 | **M1 — Rules** | D267, D268 | `src/sim/margin_rules.gd` (static, pure): `equity`, `borrow_limit`, `buying_power`, `is_in_call`, `call_amount`, `validate_borrow` / `borrow`, `validate_repay` / `repay`, `validate_buy` / `buy_on_margin`, `year_end` (interest, the check, wipe-out), `forced_sale_plan`. The numbers are constants beside the rules, as `LoanRules` holds its own. `src/sim/margin_year_change.gd`. `PlayerState.margin_owed: int = 0`, added in `owes()`. `GameSettings.margin_enabled: bool = false`. `MatchSetup`: StalkleHeads with loans on sets `margin_enabled` and no longer sets `multiple_loans_enabled` (D159 superseded in part) | New `tests/unit/test_margin_rules.gd`: each formula against the figures worked in §12 (A, C, E); the call exactly at 30% and one below; the clear amount reaching exactly 40%; the sale's order, ties by board order, shares rounded up; a split changes no ratio; a held company going bankrupt; wipe-out at exactly 0 and below; interest truncated; 8% above the bond's 3%. The setup test for the toggle. Golden hash | Every rule in §5 (b) has a test that names it |
 | **M2 — The year and the actions** | D267, D268, D270 | `YearSettlement.process_margin` beside `process_loans`, behind the toggle: interest, the check, wipe-out. Step 0 in `EarningsYearResolver.advance_year`, before the year opens: forced sales for players still in a call, at the current prices, recorded with `record_trade` so they enter this year's flow like any trade in the window. Wipe-out sales recorded after the settlement, as the desk's trades are. `MatchAuthority`: `borrow` and `repay`; `buy` takes the margin branch when the toggle is on and cash is short; BUY refused in a call; `TradeRules` unchanged. `MarginYearChange` in the year result. `YearDigest`'s margin lines (pure, so testable here) | `test_earnings_year_resolver.gd`, seeded: a borrower called, then cured in the window; called and not cured (the sale, its price, its flow); wiped out; an away player sold for; a call at the final year end with no sale after it; nobody borrowing gives today's results exactly. Authority tests: a buy that borrows, one over buying power, buying in a call, repaying more than cash. The D152 scan in `test_conventions.gd` still passes | A full seeded StalkleHeads match with a borrower runs headless to the end |
 | **M3 — The wire** | D270 | `StateSync`: `margin_owed` per player, `margin_enabled` in the settings, the year result's margin changes. Two client requests, borrow and repay, through `ClientSession`, `HostSession`, `LocalSession` and `NetworkedSession`, with explicit `@rpc` modes and the authority check first. Away handover and a promoted host (D104) carry `margin_owed`; the call is recomputed on arrival, never sent. `tools/wire_report.gd` re-measured | `test_state_sync.gd`: the account round-trips field by field. `test_wire.gd`: a client's account and call equal the host's; a rejoining client sees its call; a promoted host enforces the same sale; a client's pre-check refuses exactly what the host refuses | The measured bytes are written into stalkleheads-design.md §9.2 |
-| **M4 — The interface** | the labels (§13) | `LoanPanel` margin mode (§12 B, B2). Bottom bar: **MARGIN**, the year's interest under it, the call on the reminder line (`gameplay_screen.gd`). StalkleHeads side panel: MARGIN OWED, BUYING POWER, EQUITY % turning into MARGIN CALL in `Danger` (§12 A, C). The Exchange's BUY pre-check and quantity maximum from buying power. READY's confirmation in a call (§12 D). YOUR MARGIN ACCOUNT in the year in review (§12 E). `tools/loan_shot.gd` gains a margin mode for screenshots | `test_stalkleheads_screen.gd`: every new line fits the grid; the panel's states (nothing owed, owed, at the limit, in a call); BUY refused in a call with its reason; the confirmation's text. A new manual section in manual-testing.md: local exports, numbered steps | Screenshots of every state, checked against §12 |
+| **M4 — The interface** | the labels (§13) | `LoanPanel` margin mode (§12 B, B2). Bottom bar: **MARGIN**, the year's interest under it, the call on the reminder line (`gameplay_screen.gd`). StalkleHeads side panel: MARGIN OWED, BUYING POWER, EQUITY % turning into MARGIN CALL in `Danger` (§12 A, C). The Exchange's BUY pre-check from buying power, **Max** at cash, and the confirmation before a BUY that borrows (D268). READY's confirmation in a call (§12 D). YOUR MARGIN ACCOUNT in the year in review (§12 E). `tools/loan_shot.gd` gains a margin mode for screenshots | `test_stalkleheads_screen.gd`: every new line fits the grid; the panel's states (nothing owed, owed, at the limit, in a call); BUY refused in a call with its reason; a BUY over cash asks and borrows nothing on **Go back**; the confirmations' text. A new manual section in manual-testing.md: local exports, numbered steps | Screenshots of every state, checked against §12 |
 | **M5 — Docs** | — | The per-phase gate of CLAUDE.md: game-rules.md gains "Margin (StalkleHeads)" and §9 says it does not apply there; stalkleheads-design.md §4 (step 0, step 11), §7, §9 and §11; architecture.md; decisions.md (D265-D270 marked built); glossary.md (the margin terms no longer "not built"); testing.md; this document marked built | `test_conventions.gd` | A reader with only `docs/` can explain a margin call and find its code |
 
 M0 can run first and alone: it changes only `tools/`. M1 to M4 run in order, each
@@ -730,7 +731,7 @@ recommendation). The prototype was not merged.
 ### A. The Exchange with a margin account
 
 The side panel's HOLDINGS page gains two lines and renames one. Nothing else on the
-board changes; BUY now spends buying power. The player started year 6 with 10,000
+board changes; BUY can now spend buying power, asking first when it would borrow. The player started year 6 with 10,000
 of equity, borrowed to the limit and bought MAFIA, FARM and GINK.
 
 ```
@@ -935,7 +936,7 @@ accepted as recommended on 2026-11-29.
 | 1 | Which option: (a) loans against holdings, (b) a margin account with calls, (c) automatic deleveraging, or none? And does it replace the loans in StalkleHeads? | (b), replacing the loans in StalkleHeads only | D265, **accepted** |
 | 2 | The numbers: borrowing limit, maintenance, interest rate | 50% of equity (1.5x); call below 30%, cleared at 40%; 8% | D266, **accepted** |
 | 3 | When a call is enforced, what is sold, and what being wiped out means | Fixed in the next window or sold at those prices, largest holding first; wiped out is bankrupt | D267, **accepted** |
-| 4 | Does BUY borrow automatically, or only the dialog? | BUY borrows within buying power; the dialog can borrow too | D268, **accepted** |
+| 4 | Does BUY borrow automatically, or only the dialog? | BUY borrows within buying power; the dialog can borrow too | D268, **accepted, amended**: a BUY that would borrow asks first |
 | 5 | Should players be able to short? | No; (b) is the foundation if ever wanted, as its own study | D269, **accepted** |
 | 6 | Are margin calls and forced sales announced to everyone, and do forced sales move prices through order flow? | Private to the player; yes, they enter flow like any sale | D270, **accepted** |
 

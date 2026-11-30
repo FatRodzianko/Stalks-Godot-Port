@@ -9977,10 +9977,34 @@ which is kinder than the loans, where every year away is a missed payment.
 survives a wipe-out as negative net worth.
 
 ### D268 - Margin: does BUY borrow automatically?
-**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b), §10
+**2026-11-29 · Accepted, amended the same day (a BUY that would borrow asks first), not yet built** · margin-trading-study.md §5 (b), §10
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
-"Yes, accept all". What follows is the recommendation as it was put, now the rule.
+"Yes, accept all".
+
+**Amended: a BUY that would borrow asks first.** The owner then asked whether a buy of
+$101 with $100 of cash would put a player $1 in debt without their knowing. As first
+written, it would have. Three fixes were offered: (1) a confirmation before any BUY
+that would borrow; (2) a margin switch on the Exchange; (3) borrowing only in the
+dialog. The owner answered "Go with option 1, the confirmation. 3 sounds like a better
+solution to me though". So the rule is:
+
+- A BUY within cash works exactly as now and never asks.
+- A BUY that costs more than cash, but is within buying power, opens the existing
+  confirmation (`ConfirmPanel`, D53) saying how much it borrows and at what rate, with
+  **Go back** and **Buy on margin**. Nothing is borrowed until the player confirms.
+- The quantity box's **Max** stays at what cash buys. A player borrows on BUY only by
+  typing a larger amount and confirming.
+- The host still validates the buy and the borrowing; the confirmation is the client's.
+  A buy that borrows is sent as one request, so the purchase and the borrowing land
+  together or not at all.
+
+**If option 3 is preferred later** (the owner leans that way): remove the margin branch
+from `MatchAuthority.buy` and the confirmation; borrowing stays in the dialog's BORROW
+box, and buying power becomes information only. Every other margin rule is unchanged,
+so the switch is small at any phase.
+
+The original recommendation, as it was put:
 
 **Recommended: yes.** A BUY that costs more than cash borrows the difference if it is
 within buying power (cash plus what could still be borrowed), checked on the host by
