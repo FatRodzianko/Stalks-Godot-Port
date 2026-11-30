@@ -719,6 +719,25 @@ it is changed there as an ordinary code change (decisions.md D150).
 | `--no-squeeze-whisper` | No squeeze or crash whisper is heard | heard |
 | `--whisper-sources=A,B,C,D,E` | How often each source is heard, as weights, in the same order. `5,15,25,30,25` makes Rock Solid one whisper in twenty. Each source keeps its honesty (D237). `1,1,1,1,1` is the even pick the game had before D238 | `5,10,25,30,30` |
 
+**Trading on margin** (margin-trading-study.md, phase M0). The game has no margin
+account yet, so these are not overrides of a published number: they are the tool's
+own model of the accepted rules (decisions.md D266), kept in `balance_match.gd`. A
+borrowing strategy re-borrows to its leverage every time it rebalances, which always
+clears a call, so the strategy a call can actually catch is `HOLD`, which never trades
+after year 1. A wiped-out strategy ends at 0 and plays no more.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--margin=L` | Leverage a borrowing strategy rebalances to: holdings up to L times equity. 1 is no borrowing; 1.5 is the accepted limit, owing half of equity | 1 |
+| `--margin-rate=F` | Yearly interest on what is owed, added at year end and truncated | 0.08 |
+| `--margin-call=F` | A call when equity is below this share of holdings at year end | 0.30 |
+| `--margin-clear=F` | A call not cleared is sold for at the next year's start, largest holding first, back to this share | 0.40 |
+| `--margin-who=A,B` | Which strategies borrow; each must be playing | every strategy playing |
+
+With `--margin` above 1 the report adds a table of the borrowers' calls, forced sales,
+wipe-outs and what they still owed at the end, and the `summary:` line gains the
+margin numbers and the share of borrowers wiped out.
+
 The output's `levers:` line says what was overridden, and its last line, starting
 `summary:`, has every figure a sweep compares on one line, for searching.
 

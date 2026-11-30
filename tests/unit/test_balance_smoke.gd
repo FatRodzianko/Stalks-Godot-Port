@@ -361,3 +361,99 @@ func test_the_slowest_short_target_bets_against_the_slowest_grower() -> void:
 		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
 	)
 	assert_ne(moved.final_prices, _runs[0].final_prices)
+
+
+# ----------------------------------------------------- margin (study phase M0)
+# The tool's own model of the accepted margin rules (docs/margin-trading-study.md
+# §5 (b), decisions.md D266). The game has no margin account until phase M1.
+
+
+func test_no_borrowing_plays_exactly_the_matches_it_plays_today() -> void:
+	# Leverage 1 is off: the other margin numbers then reach nothing.
+	var levers: Levers = Levers.new()
+	levers.margin = 1.0
+	levers.margin_rate = 0.5
+	levers.margin_call = 0.9
+	levers.margin_clear = 0.95
+	assert_false(levers.changes_margin())
+	for match_seed: int in [0, 7, 19]:
+		var same: BalanceMatch.Result = BalanceMatch.play(
+			_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+		)
+		assert_eq(same.net_worth, _runs[match_seed].net_worth, "seed %d" % match_seed)
+		assert_eq(same.final_prices, _runs[match_seed].final_prices, "seed %d" % match_seed)
+		assert_true(same.margin_owed.is_empty(), "nobody borrows")
+
+
+func test_a_levered_match_is_reproducible_and_differs_from_an_unlevered_one() -> void:
+	var levers: Levers = Levers.new()
+	levers.margin = 1.5
+	levers.margin_who = [&"TREND", &"HOLD"]
+	var first: BalanceMatch.Result = BalanceMatch.play(
+		_library, 3, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+	)
+	var again: BalanceMatch.Result = BalanceMatch.play(
+		_library, 3, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+	)
+	assert_eq(again.net_worth, first.net_worth)
+	assert_eq(again.margin_owed, first.margin_owed)
+	assert_eq(again.margin_calls, first.margin_calls)
+	assert_ne(first.net_worth[&"TREND"], _runs[3].net_worth[&"TREND"])
+	assert_eq(first.margin_owed.keys().size(), 2, "only the two named strategies borrow")
+
+
+func test_borrowing_to_hold_the_bond_loses_at_8_percent() -> void:
+	# Study §5 (b) rule 11: the rate is above the bond's 3% yield, so the bond
+	# bought on margin ends below the 13,426 it earns unlevered.
+	var levers: Levers = Levers.new()
+	levers.margin = 1.5
+	levers.margin_who = [&"BOND"]
+	var levered: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, [&"BOND"] as Array[StringName], BalanceMatch.FLOW_ALL, levers
+	)
+	assert_lt(levered.net_worth[&"BOND"], 13426)
+
+
+func test_a_borrower_never_ends_below_zero_and_a_wipe_out_ends_at_zero() -> void:
+	var levers: Levers = Levers.new()
+	levers.margin = 3.0
+	levers.margin_rate = 0.3
+	var wiped_any: bool = false
+	for match_seed: int in 8:
+		var run: BalanceMatch.Result = BalanceMatch.play(
+			_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+		)
+		for strategy: StringName in run.wiped_out:
+			assert_gte(run.margin_owed[strategy], 0, "%s owes nothing negative" % strategy)
+			if run.wiped_out[strategy]:
+				wiped_any = true
+				assert_eq(run.net_worth[strategy], 0, "%s wiped out, seed %d" % [strategy, match_seed])
+				assert_eq(run.margin_owed[strategy], 0, "the rest is written off")
+	assert_true(wiped_any, "3x at 30% wipes somebody out in eight matches")
+
+
+func test_a_forced_sale_sells_the_largest_holding_first_back_to_40_percent() -> void:
+	# The figures of study §12 C's kind: holdings 5,500, owed 4,000, no cash, so
+	# equity 1,500 is 27% of holdings. Back to 40% needs 1,750 sold and repaid;
+	# the larger holding goes first, 52 shares at 34 (1,750 / 34 rounded up).
+	var state: GameState = EarningsMarket.new_game_state(_library, GameSettings.new())
+	var big: StalkState = state.stalks[0]
+	var small: StalkState = state.stalks[1]
+	big.price = 34
+	small.price = 35
+	var player: PlayerState = PlayerState.new(&"P", "P", 0)
+	player.set_shares(big.id, 100)
+	player.set_shares(small.id, 60)
+	var owed: Dictionary[StringName, int] = {&"P": 4000}
+	var flow: Dictionary[StringName, int] = {}
+	assert_true(BalanceMatch._forced_sale(player, state, 0.40, owed, flow))
+	assert_eq(player.shares_of(big.id), 48)
+	assert_eq(player.shares_of(small.id), 60, "the smaller holding is untouched")
+	assert_eq(owed[&"P"], 4000 - 52 * 34)
+	assert_eq(player.cash, 0, "all of the sale repaid")
+	assert_eq(flow[big.id], -52, "the sale enters the flow")
+	var held: int = TradeRules.holdings_value(player, state)
+	var equity: int = player.cash + held - owed[&"P"]
+	assert_eq(equity, 1500, "selling and repaying leaves equity as it was")
+	assert_gte(float(equity) / float(held), 0.40)
+	assert_false(BalanceMatch._forced_sale(player, state, 0.40, owed, flow), "nothing more to sell")

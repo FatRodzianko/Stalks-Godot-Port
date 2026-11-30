@@ -9928,6 +9928,11 @@ loan exists). Not fixed by the study; (b) would make it moot.
 cleared at 40%. Phase M0 re-measures them at 4,000 seeds before any game code is
 written, and stops for the owner if the leading strategy gains more than a point.
 
+**Measured, M0 (2026-11-29).** TREND borrowing alone at 1.5x and 8%: 29.2% of
+ten-year matches against 29.6% without, on the same code at 4,000 seeds. The gate
+passes and the numbers stand. Everyone borrowing: TREND 31.1%, recorded and not
+acted on (stalkleheads-tuning.md, "Trading on margin, phase M0").
+
 **Recommended:** margin owed at most **50% of equity** (1.5x leverage); a call when
 equity is below **30%** of holdings value at a year end; a call cleared at **40%**;
 interest **8%** a year on margin owed, added at year end, truncated.

@@ -51,6 +51,17 @@ extends SceneTree
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
 ##                         Rock Solid to Gossip (published 5,10,25,30,30)
 ##
+## Trading on margin (docs/margin-trading-study.md, phase M0). The game has no
+## margin account yet, so these are not overrides of a published number but the
+## tool's own model of the accepted rules (decisions.md D266):
+##
+##   --margin=L            leverage a borrowing strategy rebalances to (1 = no
+##                         borrowing, the default; 1.5 = the accepted limit)
+##   --margin-rate=F       yearly interest on what is owed (default 0.08)
+##   --margin-call=F       a call below this share of holdings (default 0.30)
+##   --margin-clear=F      a forced sale back to this share (default 0.40)
+##   --margin-who=A,B      which strategies borrow (default every one playing)
+##
 ## The year is the game's own, `EarningsYearResolver`, since S3 (through
 ## tools/balance/lever_year.gd, which only adds the levers), and so is the NPC
 ## desk, since S4. See docs/development.md and docs/testing.md for what the
@@ -94,7 +105,12 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --whisper-odds=A,B,C,D,E  sources' truth chances (published 65,40,30,20,10)
   --whisper-near=A,B,C,D,E  sources' one-band-off chances (published 35,35,35,35,30)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
-  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 5,10,25,30,30)"""
+  --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 5,10,25,30,30)
+  --margin=L            leverage when borrowing on margin (1 = none, default)
+  --margin-rate=F       yearly margin interest (default 0.08)
+  --margin-call=F       call below this share of holdings (default 0.30)
+  --margin-clear=F      forced sale back to this share (default 0.40)
+  --margin-who=A,B      which strategies borrow (default all playing)"""
 
 
 func _init() -> void:
@@ -244,6 +260,30 @@ func _init() -> void:
 				if levers.ageing < 0.0:
 					_fail("--ageing must be 0 or more.")
 					return
+			"--margin":
+				levers.margin = value.to_float()
+				if levers.margin < 1.0:
+					_fail("--margin must be 1 or more.")
+					return
+			"--margin-rate":
+				levers.margin_rate = value.to_float()
+				if levers.margin_rate < 0.0:
+					_fail("--margin-rate must be 0 or more.")
+					return
+			"--margin-call":
+				levers.margin_call = value.to_float()
+				if levers.margin_call <= 0.0 or levers.margin_call >= 1.0:
+					_fail("--margin-call must be between 0 and 1.")
+					return
+			"--margin-clear":
+				levers.margin_clear = value.to_float()
+				if levers.margin_clear <= 0.0 or levers.margin_clear >= 1.0:
+					_fail("--margin-clear must be between 0 and 1.")
+					return
+			"--margin-who":
+				levers.margin_who = []
+				for name: String in value.to_upper().split(",", false):
+					levers.margin_who.append(StringName(name))
 			"--strategies":
 				strategies = []
 				for name: String in value.to_upper().split(",", false):
@@ -260,6 +300,13 @@ func _init() -> void:
 			return
 	if strategies.is_empty():
 		_fail("--strategies named none.")
+		return
+	for strategy: StringName in levers.margin_who:
+		if strategy not in strategies:
+			_fail("--margin-who names a strategy not playing: %s" % strategy)
+			return
+	if levers.margin_clear < levers.margin_call:
+		_fail("--margin-clear must be at least --margin-call.")
 		return
 
 	var library: ContentLibrary = ContentLibrary.load_from()
@@ -388,6 +435,9 @@ func _print_report(
 	if medians.has(&"RANDOM") and medians[leader] != 0:
 		random_vs_leader = "%.2f" % (float(medians[&"RANDOM"]) / float(medians[leader]))
 		print("  RANDOM median / leader median (P3): %s" % random_vs_leader)
+	var margin_note: String = ""
+	if levers.changes_margin():
+		margin_note = _print_margin(runs, strategies, levers)
 
 	# One line with every figure a sweep compares, for grep.
 	var share: Dictionary[StringName, String] = {}
@@ -400,7 +450,39 @@ func _print_report(
 		share[&"INCOME"], share[&"BOND"], share[&"WHISPER"], contenders,
 		bull_rate / count, splits / count, bankruptcies / count, squeezes / count, flagged / count,
 		random_vs_leader,
-	])
+	] + margin_note)
+
+
+## The borrowing strategies' calls, forced sales and wipe-outs, per match.
+## Returns the summary line's margin part.
+func _print_margin(runs: Array[BalanceMatch.Result], strategies: Array[StringName], levers: Levers) -> String:
+	var count: float = float(runs.size())
+	print("  margin: %s" % levers.describe())
+	print("  borrower        calls/match  forced sales/match  wiped out  owed at end (mean)")
+	var wiped_total: float = 0.0
+	var borrowers: int = 0
+	for strategy: StringName in strategies:
+		if not levers.borrows(strategy):
+			continue
+		borrowers += 1
+		var calls: float = 0.0
+		var sales: float = 0.0
+		var wiped: float = 0.0
+		var owed: float = 0.0
+		for run: BalanceMatch.Result in runs:
+			calls += run.margin_calls.get(strategy, 0)
+			sales += run.forced_sales.get(strategy, 0)
+			owed += run.margin_owed.get(strategy, 0)
+			if run.wiped_out.get(strategy, false):
+				wiped += 1.0
+		wiped_total += wiped
+		print("  %-14s  %10.2f  %18.2f  %8.1f%%  %18d" % [
+			strategy, calls / count, sales / count, 100.0 * wiped / count, int(owed / count),
+		])
+	return " margin=%.2f rate=%.3f call=%.2f clear=%.2f wiped=%.1f" % [
+		levers.margin, levers.margin_rate, levers.margin_call, levers.margin_clear,
+		100.0 * wiped_total / maxf(1.0, count * borrowers),
+	]
 
 
 func _mean_of(values: Array[int]) -> float:

@@ -1,6 +1,6 @@
 # Trading on margin in StalkleHeads — a study
 
-**Status: approved, not yet built.** Written 2026-11-29 for the owner, who asked
+**Status: approved; phase M0 (the balance tool) done, the game not yet built.** Written 2026-11-29 for the owner, who asked
 whether StalkleHeads should do trading on margin properly. The loans were always meant
 to stand in for it. On the same day the owner accepted option (b), a margin account at
 1.5x and 8%, replacing the loans in StalkleHeads ([decisions.md](decisions.md) D265,
@@ -497,6 +497,26 @@ to "what does leverage do to P4": the best reader, choosing to borrow.
   are wiped out. P4 is scoped to ten years (design §1), so these are recorded, not
   judged; M0 of the build plan repeats them at 4,000 seeds.
 
+### Phase M0: the same questions at 4,000 seeds (2026-11-29)
+
+The balance tool now models the accepted rules itself (§11 M0): the call at 30%, the
+forced sale back to 40% at the next year's start, wipe-out, all at 1.5x and 8%. Full
+tables in [stalkleheads-tuning.md](stalkleheads-tuning.md), "Trading on margin, phase
+M0".
+
+| Ten years, 4,000 seeds | Leader | TREND |
+|---|---|---|
+| Nobody borrows | `TREND` 29.6% | 29.6 |
+| TREND alone borrows | `TREND` 29.2% | 29.2 |
+| RANDOM alone borrows | `TREND` 28.3% | 28.3 (RANDOM 9.8 to 10.1) |
+| Everyone borrows | `TREND` 31.1%, P4 fails | 31.1 |
+
+**The gate passes:** the leading reader gains nothing from borrowing alone (−0.4,
+within the ±0.7 noise), so the build goes on to M1 with the numbers unchanged. The
+everyone-borrows row is a field of ten identical borrowers, recorded and not acted on.
+At 25 years a borrower who never trades again (HOLD) is wiped out in 80% of matches by
+compounding interest.
+
 ### What has to cap leverage
 
 Leverage multiplies whatever is already dominant, and it rewards variance in a game
@@ -683,7 +703,7 @@ each phase rests on.
 
 | Phase | Needs | Delivers | Tests | Done when |
 |---|---|---|---|---|
-| **M0 — Measure** | D266 | The balance tool learns to borrow, as tool-only overrides (D150): `--margin=L` (leverage, 1 = off), `--margin-rate=F`, `--margin-call=F`, `--margin-clear=F`, `--margin-who=S` (one strategy, or all). The probe's loop moves into `tools/balance/balance_match.gd` and `levers.gd`, now with the call at 30%, cleared at 40%, and the call window as one year's delay before the sale. Runs at 4,000 seeds: the baseline, TREND alone and everyone at 1.5x and 8%, at ten and 25 years | `test_balance_smoke.gd`: `--margin=1` plays exactly the matches it plays today; a levered match is reproducible from its seed | A new row in stalkleheads-tuning.md. **Stop and report to the owner** if TREND alone at 1.5x and 8% wins more than 1 point above the baseline at 4,000 seeds |
+| **M0 — Measure** (**done** 2026-11-29: gate passed, §6) | D266 | The balance tool learns to borrow, as tool-only overrides (D150): `--margin=L` (leverage, 1 = off), `--margin-rate=F`, `--margin-call=F`, `--margin-clear=F`, `--margin-who=S` (one strategy, or all). The probe's loop moves into `tools/balance/balance_match.gd` and `levers.gd`, now with the call at 30%, cleared at 40%, and the call window as one year's delay before the sale. Runs at 4,000 seeds: the baseline, TREND alone and everyone at 1.5x and 8%, at ten and 25 years | `test_balance_smoke.gd`: `--margin=1` plays exactly the matches it plays today; a levered match is reproducible from its seed | A new row in stalkleheads-tuning.md. **Stop and report to the owner** if TREND alone at 1.5x and 8% wins more than 1 point above the baseline at 4,000 seeds |
 | **M1 — Rules** | D267, D268 | `src/sim/margin_rules.gd` (static, pure): `equity`, `borrow_limit`, `buying_power`, `is_in_call`, `call_amount`, `validate_borrow` / `borrow`, `validate_repay` / `repay`, `validate_buy` / `buy_on_margin`, `year_end` (interest, the check, wipe-out), `forced_sale_plan`. The numbers are constants beside the rules, as `LoanRules` holds its own. `src/sim/margin_year_change.gd`. `PlayerState.margin_owed: int = 0`, added in `owes()`. `GameSettings.margin_enabled: bool = false`. `MatchSetup`: StalkleHeads with loans on sets `margin_enabled` and no longer sets `multiple_loans_enabled` (D159 superseded in part) | New `tests/unit/test_margin_rules.gd`: each formula against the figures worked in §12 (A, C, E); the call exactly at 30% and one below; the clear amount reaching exactly 40%; the sale's order, ties by board order, shares rounded up; a split changes no ratio; a held company going bankrupt; wipe-out at exactly 0 and below; interest truncated; 8% above the bond's 3%. The setup test for the toggle. Golden hash | Every rule in §5 (b) has a test that names it |
 | **M2 — The year and the actions** | D267, D268, D270 | `YearSettlement.process_margin` beside `process_loans`, behind the toggle: interest, the check, wipe-out. Step 0 in `EarningsYearResolver.advance_year`, before the year opens: forced sales for players still in a call, at the current prices, recorded with `record_trade` so they enter this year's flow like any trade in the window. Wipe-out sales recorded after the settlement, as the desk's trades are. `MatchAuthority`: `borrow` and `repay`; `buy` takes the margin branch only when the toggle is on, cash is short and the request says the player allows borrowing (D268); BUY refused in a call; `TradeRules` unchanged. `MarginYearChange` in the year result. `YearDigest`'s margin lines (pure, so testable here) | `test_earnings_year_resolver.gd`, seeded: a borrower called, then cured in the window; called and not cured (the sale, its price, its flow); wiped out; an away player sold for; a call at the final year end with no sale after it; nobody borrowing gives today's results exactly. Authority tests: a buy that borrows, the same buy refused when the request does not allow borrowing, one over buying power, buying in a call, repaying more than cash. The D152 scan in `test_conventions.gd` still passes | A full seeded StalkleHeads match with a borrower runs headless to the end |
 | **M3 — The wire** | D270 | `StateSync`: `margin_owed` per player, `margin_enabled` in the settings, the year result's margin changes. Two client requests, borrow and repay, through `ClientSession`, `HostSession`, `LocalSession` and `NetworkedSession`, with explicit `@rpc` modes and the authority check first. Away handover and a promoted host (D104) carry `margin_owed`; the call is recomputed on arrival, never sent. `tools/wire_report.gd` re-measured | `test_state_sync.gd`: the account round-trips field by field. `test_wire.gd`: a client's account and call equal the host's; a rejoining client sees its call; a promoted host enforces the same sale; a client's pre-check refuses exactly what the host refuses | The measured bytes are written into stalkleheads-design.md §9.2 |

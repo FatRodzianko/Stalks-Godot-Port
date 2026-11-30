@@ -23,6 +23,16 @@ extends RefCounted
 ##
 ## **The NPC desk is the game's own** (since S4): `EarningsMarket.desk`, acting at
 ## the end of every year advance. FOLLOW reads it.
+##
+## **Borrowing on margin is the tool's own** (phase M0 of
+## docs/margin-trading-study.md), switched on by `Levers.margin` above 1. The
+## game has no margin account yet, so what is owed is kept here, not on
+## `PlayerState`, and subtracted from net worth at the end. A borrowing strategy
+## re-borrows to its leverage every time it rebalances, which always clears a
+## call; HOLD, which never trades after year 1, is the one a call can catch, and
+## is sold for at the next year's start. The rules are study §5 (b): interest at
+## year end, then a call below `margin_call` of holdings, a forced sale back to
+## `margin_clear`, and a player at 0 equity or below wiped out.
 
 
 const LeverDesk := preload("res://tools/balance/lever_desk.gd")
@@ -94,6 +104,13 @@ class Result:
 	var flagged_years: int = 0
 	## The strategy of the desk's best trader at the end of the match.
 	var best_npc_strategy: String = ""
+	## Borrowing on margin, per borrowing strategy: year ends that left it in a
+	## call, forced sales made for it, whether it was wiped out, and what it
+	## still owed at the end (already taken off `net_worth`).
+	var margin_calls: Dictionary[StringName, int] = {}
+	var forced_sales: Dictionary[StringName, int] = {}
+	var wiped_out: Dictionary[StringName, bool] = {}
+	var margin_owed: Dictionary[StringName, int] = {}
 
 
 ## What the strategies read: the published state, plus the two figures a report
@@ -164,15 +181,37 @@ static func play(
 
 	var result: Result = Result.new()
 	result.years = years
+	var called: Dictionary[StringName, bool] = {}
+	for player: PlayerState in view.state.players:
+		if levers.borrows(player.id):
+			result.margin_owed[player.id] = 0
+			result.margin_calls[player.id] = 0
+			result.forced_sales[player.id] = 0
+			result.wiped_out[player.id] = false
 	for year: int in range(1, years + 1):
 		var net_shares: Dictionary[StringName, int] = {}
 		for player: PlayerState in view.state.players:
+			if result.wiped_out.get(player.id, false):
+				continue
 			if player.id == &"HOLD" and year > 1:
 				continue
 			var targets: Array[StringName] = _targets(player.id, view, player_rng)
 			if targets.is_empty():
 				continue
-			_rebalance(player, targets, view.state, net_shares)
+			if levers.borrows(player.id):
+				_sell_everything(player, view.state, net_shares)
+				_borrow_to(player, levers.margin, result.margin_owed)
+				_buy_equally(player, targets, view.state, net_shares)
+			else:
+				_rebalance(player, targets, view.state, net_shares)
+
+		# Step 0: a call left open through the window is sold for, at the
+		# prices the player saw, and enters this year's flow like any trade.
+		for player: PlayerState in view.state.players:
+			if called.get(player.id, false):
+				if _forced_sale(player, view.state, levers.margin_clear, result.margin_owed, net_shares):
+					result.forced_sales[player.id] += 1
+		called = {}
 
 		# The desk recorded its own trades at the end of last year's advance.
 		if flow == FLOW_NONE:
@@ -200,8 +239,33 @@ static func play(
 		if not outcome.short_interest_flagged.is_empty():
 			result.flagged_years += 1
 
+		# Year end, after dividends: interest, then wipe-out or the call.
+		for player: PlayerState in view.state.players:
+			if result.margin_owed.get(player.id, 0) <= 0:
+				continue
+			var owed: int = result.margin_owed[player.id]
+			owed += int(floor(float(owed) * levers.margin_rate))
+			result.margin_owed[player.id] = owed
+			var held: int = TradeRules.holdings_value(player, view.state)
+			var equity: int = player.cash + held - owed
+			if equity <= 0:
+				# Everything sold at the closing prices; the rest written off.
+				var sold: Dictionary[StringName, int] = {}
+				_sell_everything(player, view.state, sold)
+				if flow == FLOW_ALL:
+					for asset_id: StringName in sold:
+						view.state.market.record_trade(asset_id, sold[asset_id])
+				player.cash = 0
+				result.margin_owed[player.id] = 0
+				result.wiped_out[player.id] = true
+			elif held > 0 and float(equity) < levers.margin_call * float(held):
+				called[player.id] = true
+				result.margin_calls[player.id] += 1
+
 	for player: PlayerState in view.state.players:
-		result.net_worth[player.id] = TradeRules.net_worth(player, view.state)
+		result.net_worth[player.id] = (
+			TradeRules.net_worth(player, view.state) - result.margin_owed.get(player.id, 0)
+		)
 	for company: CompanyState in view.state.market.companies:
 		result.final_prices.append(company.price)
 	var best: NpcTraderState = view.state.market.desk.best_trader(view.state)
@@ -217,6 +281,16 @@ static func _rebalance(
 	state: GameState,
 	net_shares: Dictionary[StringName, int],
 ) -> void:
+	_sell_everything(player, state, net_shares)
+	_buy_equally(player, targets, state, net_shares)
+
+
+## Sell every holding at the current price, into cash.
+static func _sell_everything(
+	player: PlayerState,
+	state: GameState,
+	net_shares: Dictionary[StringName, int],
+) -> void:
 	for asset_id: StringName in player.held_stalk_ids():
 		var amount: int = player.shares_of(asset_id)
 		var price: int = state.stalk_by_id(asset_id).price
@@ -225,6 +299,14 @@ static func _rebalance(
 			net_shares[asset_id] = net_shares.get(asset_id, 0) - amount
 		player.set_shares(asset_id, 0)
 
+
+## Spend the cash equally across `targets`, in whole shares.
+static func _buy_equally(
+	player: PlayerState,
+	targets: Array[StringName],
+	state: GameState,
+	net_shares: Dictionary[StringName, int],
+) -> void:
 	var each: int = player.cash / targets.size()
 	for asset_id: StringName in targets:
 		var price: int = state.stalk_by_id(asset_id).price
@@ -475,3 +557,68 @@ static func _score_then_id(a: Array, b: Array) -> bool:
 	if a[0] != b[0]:
 		return a[0] < b[0]
 	return String(a[1]) < String(b[1])
+
+
+## With everything sold, borrow or repay so that what is owed is `leverage - 1`
+## times equity: 1.5 borrows half of it. Truncated, so never above the limit.
+static func _borrow_to(
+	player: PlayerState,
+	leverage: float,
+	owed: Dictionary[StringName, int],
+) -> void:
+	var equity: int = player.cash - owed[player.id]
+	var wanted: int = 0
+	if equity > 0:
+		wanted = int(floor(float(equity) * (leverage - 1.0)))
+	player.cash += wanted - owed[player.id]
+	owed[player.id] = wanted
+
+
+## The forced sale of study §5 (b) rule 9: if equity is below `clear` of
+## holdings, sell the largest holding by value first (ties by board order),
+## whole shares rounded up, until it is not; the money repays what is owed and
+## anything over goes to cash. Returns whether anything was sold.
+static func _forced_sale(
+	player: PlayerState,
+	state: GameState,
+	clear: float,
+	owed: Dictionary[StringName, int],
+	net_shares: Dictionary[StringName, int],
+) -> bool:
+	var held: int = TradeRules.holdings_value(player, state)
+	var equity: int = player.cash + held - owed[player.id]
+	if equity <= 0:
+		return false
+	# Selling S and repaying S leaves equity as it is, so the sale needs
+	# (held - S) * clear <= equity.
+	var to_sell: int = held - int(floor(float(equity) / clear))
+	if to_sell <= 0:
+		return false
+	var order: Array[Array] = []
+	for index: int in state.stalks.size():
+		var row: StalkState = state.stalks[index]
+		var shares: int = player.shares_of(row.id)
+		if shares > 0 and row.price > 0:
+			order.append([shares * row.price, index, row.id])
+	order.sort_custom(_bigger_value_first)
+	for entry: Array in order:
+		if to_sell <= 0:
+			break
+		var asset_id: StringName = entry[2]
+		var price: int = state.stalk_by_id(asset_id).price
+		var shares: int = mini(player.shares_of(asset_id), ceili(float(to_sell) / float(price)))
+		var proceeds: int = shares * price
+		player.add_shares(asset_id, -shares)
+		net_shares[asset_id] = net_shares.get(asset_id, 0) - shares
+		var repaid: int = mini(proceeds, owed[player.id])
+		owed[player.id] -= repaid
+		player.cash += proceeds - repaid
+		to_sell -= proceeds
+	return true
+
+
+## Largest value first; equal values in board order.
+static func _bigger_value_first(a: Array, b: Array) -> bool:
+	if a[0] != b[0]:
+		return a[0] > b[0]
+	return a[1] < b[1]

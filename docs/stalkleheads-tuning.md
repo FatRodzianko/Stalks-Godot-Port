@@ -490,6 +490,7 @@ further.
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
+| 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 29.2% against 29.6% |
 
 ## Whisper retune after D249 (2026-11-29, D253)
 
@@ -512,3 +513,52 @@ WHISPER (odds are the true chance, Rock Solid to Gossip; "as now" is
 **Shipped: s8 with Rock Solid never two bands off** (`--whisper-near=35,35,35,35,30`):
 WHISPER 30.1% (base on the same code 45.0%), `TREND` 19.2%, `LOWPE` 16.3%, 6 of 11
 strategies winning at least 4%, `RANDOM` to the leader 0.59.
+
+## Trading on margin, phase M0 (2026-11-29, D266)
+
+The balance tool's own model of the accepted margin rules (margin-trading-study.md
+§5 (b) and §11 M0; development.md lists the options): leverage 1.5, interest 8% a year,
+a call below 30% of holdings at year end, a call not cleared sold for at the next
+year's start back to 40%, and a player at 0 equity or below wiped out. The game has no
+margin account yet. 4,000 seeds a row, the default ten strategies, flow from the desk
+and the players. Every row was run on the same code, so they compare with each other;
+the base row is not §1's table, which was measured before later work moved the market.
+
+**Ten years**
+
+| Run | Who borrows | Leader | TREND | LOWPE | FOLLOW | RANDOM | BOND | Borrowers wiped out |
+|---|---|---|---|---|---|---|---|---|
+| base | nobody | `TREND` 29.6% | 29.6 | 21.3 | 16.2 | 9.8 | 2.9 | — |
+| trend | `TREND` | `TREND` 29.2% | 29.2 | 21.7 | 15.4 | 9.4 | 4.0 | 0.1% |
+| random | `RANDOM` | `TREND` 28.3% | 28.3 | 21.4 | 16.1 | 10.1 | 3.3 | 0.4% |
+| all | everyone | `TREND` **31.1%**, P4 fails | 31.1 | 18.6 | 12.2 | 9.8 | 4.8 | 2.4% (FOLLOW 17.7%) |
+
+**25 years**
+
+| Run | Who borrows | Leader | TREND | LOWPE | FOLLOW | Borrowers wiped out |
+|---|---|---|---|---|---|---|
+| base | nobody | `LOWPE` 41.8% | 30.7 | 41.8 | 17.6 | — |
+| trend | `TREND` | `LOWPE` 40.1% | 33.0 | 40.1 | 16.0 | 0.2% |
+| all | everyone | `TREND` 41.2% | 41.2 | 34.3 | 9.4 | 12.1% (HOLD 79.8%, FOLLOW 32.9%) |
+
+**What it says.**
+
+- **The M0 gate passes.** The leading reader borrowing alone wins 29.2% against
+  29.6% without borrowing, within the noise (about ±0.7 points at 4,000 seeds). 8% is
+  the rate at which 1.5x gives the leader nothing, as the 1,000-seed probe found
+  (29.1% against 29.0%).
+- **Borrowing does not help the player who reads nothing.** RANDOM borrowing alone
+  goes from 9.8% to 10.1%, within the noise, and its median falls from 12,652 to
+  8,205: more often ruined, occasionally lucky.
+- **When everyone borrows, TREND gains 1.5 points and P4 fails, at 31.1%.** Every
+  strategy's median falls (TREND 21,664 to 18,599, FOLLOW 11,061 to 2,806), so those
+  who borrow worst drop out of contention and the best reader inherits their wins.
+  That is a field of ten identical borrowers, which no real match is; it is recorded,
+  not acted on.
+- **The bond bought on margin loses**: 10,503 against 13,426. The rate above the
+  bond's 3% yield holds (study §5 (b) rule 11).
+- **Calls are rare for a player who trades.** A borrowing strategy re-borrows to 1.5x
+  every year, which always clears a call, so only HOLD, which never trades after year
+  1, is ever sold for (0.33 forced sales a match at ten years). At 25 years HOLD on
+  margin is wiped out in 79.8% of matches: interest compounding for 24 years on a debt
+  it never repays. A player who borrows and walks away loses everything, slowly.

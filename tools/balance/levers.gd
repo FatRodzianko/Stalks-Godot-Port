@@ -99,6 +99,22 @@ var squeeze_whispers: bool = true
 ## Empty = `WhisperRules.SOURCE_WEIGHTS`, the game's rule (D238).
 var whisper_sources: Array[int] = []
 
+## Trading on margin (docs/margin-trading-study.md, phase M0). **Not a game
+## number yet**: the game has no margin account until phase M1, so these are the
+## tool's own, and the borrowing loop is in balance_match.gd. Leverage is how far
+## a borrowing strategy's holdings may go above its equity each year: 1.5 means
+## it borrows half its equity, the accepted limit (decisions.md D266). 1.0 is no
+## borrowing at all, and then nothing below has any effect.
+var margin: float = 1.0
+## Yearly interest on what is owed, added at year end and truncated (D266: 8%).
+var margin_rate: float = 0.08
+## A call when equity is below this share of holdings at year end (D266: 30%).
+var margin_call: float = 0.30
+## A forced sale brings equity back to this share of holdings (D266: 40%).
+var margin_clear: float = 0.40
+## Which strategies borrow. Empty = every strategy playing.
+var margin_who: Array[StringName] = []
+
 var _transition: Dictionary[EarningsRegime.Value, Array] = {}
 
 
@@ -182,6 +198,17 @@ func retained_roll(roll: int, payout_policy_percent: int) -> int:
 	var gap: float = float(DividendRules.NEUTRAL_POLICY_PERCENT - payout_policy_percent) / 100.0
 	var wanted: float = 1.0 + retention_slope * gap
 	return roundi(float(roll) * wanted / DividendRules.retention_factor(payout_policy_percent))
+
+
+## Whether `strategy` borrows in this run.
+func borrows(strategy: StringName) -> bool:
+	return margin > 1.0 and (margin_who.is_empty() or strategy in margin_who)
+
+
+## Kept apart from the market's levers: borrowing changes the players, not the
+## year, so `changes_anything` (which the year's stand-in reads) leaves it out.
+func changes_margin() -> bool:
+	return margin > 1.0
 
 
 func changes_anything() -> bool:
@@ -278,9 +305,18 @@ func valuation_performance(regime: EarningsRegime.Value, performance: float) -> 
 
 ## One line naming the overrides, for the report.
 func describe() -> String:
-	if not changes_anything():
-		return "published values"
 	var parts: PackedStringArray = []
+	if changes_margin():
+		var who: String = "everyone"
+		if not margin_who.is_empty():
+			who = ",".join(PackedStringArray(margin_who))
+		parts.append("margin %.2fx at %.1f%% for %s, call below %.0f%%, cleared at %.0f%%" % [
+			margin, margin_rate * 100.0, who, margin_call * 100.0, margin_clear * 100.0,
+		])
+	if not changes_anything():
+		if parts.is_empty():
+			return "published values"
+		return ", ".join(parts)
 	if not premium.is_empty():
 		var numbers: PackedStringArray = []
 		for value: float in premium:
