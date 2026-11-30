@@ -9984,6 +9984,13 @@ survives a wipe-out as negative net worth.
 ### D268 - Margin: does BUY borrow automatically?
 **2026-11-29 · Accepted, amended twice the same day; the second amendment is the rule, built in M2 and M4 (D274)** · margin-trading-study.md §5 (b), §10
 
+**Added after M5 (the owner asked: is the player told the switch exists?).** With the
+switch off, a BUY over cash greys the button, so it cannot ask a question when clicked.
+Instead the refusal, which is the greyed button's tooltip, ends "Tick Buy on margin
+under MARGIN to borrow the rest." whenever buying power would cover the buy
+(`MarginRules.SWITCH_HINT`). Past buying power the switch would not help, so the hint
+is left off. A match without margin never shows it.
+
 **The rule (second amendment): buying on margin is a switch, off by default, and the
 first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
 prompt them. Include a check box for 'don't show again'", and "have an option in the
