@@ -28,7 +28,8 @@ extends Control
 ## one of the states of the study's §12: `owed` (A: borrowed and bought),
 ## `dialog` (B), `fresh` (the dialog before borrowing anything), `call` (C: the board in a margin call), `call_dialog` (B2),
 ## `ready` (D: READY's question in a call), `wipe_ready` (READY's
-## wipe-out question, equity 35% and no call), `wiped` (YOU WERE WIPED OUT), `buy` (the first borrowing BUY's
+## wipe-out question, equity 35% and no call), `wiped` (YOU WERE WIPED OUT, after a
+## fall that could happen in play), `buy` (the first borrowing BUY's
 ## question) or `review` (E: the year in review after a forced sale).
 ##
 ## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
@@ -121,12 +122,23 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 		session.request_buy(&"p0", dear.id, player.cash / dear.price)
 		session.request_margin_borrow(&"p0", MarginRules.borrowing_room(player, state))
 		session.request_buy(&"p0", dear.id, player.cash / dear.price)
-	if _margin in ["wipe_ready", "wiped"]:
-		# Owing 65% of a holding with no cash: equity 35%, no call yet. For
-		# `wiped`, 150%, which only a rise of half again could survive.
+	if _margin == "wipe_ready":
+		# Owing 65% of a holding with no cash: equity 35%, no call yet.
 		player.set_shares(dear.id, 100)
 		player.cash = 0
-		player.margin_owed = dear.price * 100 * (150 if _margin == "wiped" else 65) / 100
+		player.margin_owed = dear.price * 100 * 65 / 100
+		player.net_worth = TradeRules.net_worth(player, state)
+	if _margin == "wiped":
+		# A wipe-out that could happen in play: equity 38%, above the call
+		# line, so no year end has yet called or wiped out the player, all in
+		# one stalk. With this seed, Boob Tube falls from 103 to 50 in year 2,
+		# which takes the holding below what is owed once interest is added.
+		# The stalk is named, not the dearest, because the picture depends on
+		# that fall; if the seed or the market changes, pick another faller.
+		var faller: StalkState = state.stalk_by_id(&"boobtube")
+		player.set_shares(faller.id, 100)
+		player.cash = 0
+		player.margin_owed = faller.price * 100 * 62 / 100
 		player.net_worth = TradeRules.net_worth(player, state)
 	if _margin in ["call", "call_dialog", "ready", "review"]:
 		player.set_shares(dear.id, 100)
