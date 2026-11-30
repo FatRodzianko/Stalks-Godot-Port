@@ -9999,7 +9999,10 @@ solution to me though". So the rule is:
   A buy that borrows is sent as one request, so the purchase and the borrowing land
   together or not at all.
 
-**If option 3 is preferred later** (the owner leans that way): remove the margin branch
+Asked once more whether to keep option 1 or switch to 3, the owner answered "Keep
+option 1". Option 1 is the rule.
+
+**If option 3 is preferred later:** remove the margin branch
 from `MatchAuthority.buy` and the confirmation; borrowing stays in the dialog's BORROW
 box, and buying power becomes information only. Every other margin rule is unchanged,
 so the switch is small at any phase.
