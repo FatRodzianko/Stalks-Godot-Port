@@ -4123,7 +4123,7 @@ match drawn, so the charts start narrow on the left and grow rightward.
 
 **Report:** any step that did not match, and any chart that still looks stretched.
 
-### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **passed 2026-11-30; changes since (D268, D274); re-run in full**
+### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **passed 2026-11-30; re-run in full after D274 (wipe-out question and report, REPAY on HOLDINGS) passed 2026-11-30**
 
 One machine, no Steam. Run on a locally exported build containing M4. To check a
 checkout before exporting: `src/ui/widgets/loan_panel.gd` has a function
