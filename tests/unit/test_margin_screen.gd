@@ -212,11 +212,28 @@ func test_the_dialog_with_nothing_owed() -> void:
 	assert_false(panel.is_repay_shown(), "nothing to repay")
 	assert_true(panel.buy_on_margin_switch().visible)
 	assert_false(panel.buy_on_margin_switch().button_pressed, "off at the start of the match")
-	assert_string_contains(panel.status_text(), "Owed: $0")
-	assert_string_contains(panel.status_text(), "Max you can borrow: %s" % Palette.format_money(
+	assert_string_contains(panel.figures_text(), "Owed: $0")
+	assert_string_contains(panel.figures_text(), "Borrowing max: %s" % Palette.format_money(
 		MarginRules.borrowing_room(_player(), _state())
 	))
+	assert_eq(panel.figure_label("EquityPercent").theme_type_variation, &"Bull", "owing nothing is safe")
+	assert_eq(panel.figure_label("CallFall").text, Palette.NO_FIGURE, "no line while nothing is owed")
+	assert_eq(panel.figure_label("WipeOutFall").text, Palette.NO_FIGURE)
 	assert_eq(panel.warning_text(), "")
+
+
+## The figures are a list, one to a row, in the owner's order (manual run of AU).
+func test_the_figures_are_one_to_a_row_in_order() -> void:
+	_start()
+	var panel: LoanPanel = _open_margin_panel()
+	var captions: Array[String] = []
+	for line: String in panel.figures_text().split("\n"):
+		captions.append(line.get_slice(":", 0))
+	assert_eq(captions, [
+		"Owed", "Equity", "Stalks", "Equity %", "Buying power", "Borrowing max",
+		"Fall to before margin call", "Fall to before wipe-out",
+	] as Array[String])
+	assert_eq(panel.status_text(), "", "the old two-line status is not used for margin")
 
 
 func test_the_dialog_while_owing_shows_the_cushion() -> void:
@@ -232,9 +249,14 @@ func test_the_dialog_while_owing_shows_the_cushion() -> void:
 	assert_true(panel.is_borrow_shown())
 	var floor_value: int = MarginRules.holdings_at_call(_player())
 	assert_gt(floor_value, 0, "cash no longer covers what is owed")
-	assert_eq(panel.warning_text(), "Your stalks can fall to %s before a margin call, and to %s before you are wiped out." % [
-		Palette.format_money(floor_value), Palette.format_money(MarginRules.holdings_at_wipe_out(_player())),
+	assert_eq(panel.figure_label("CallFall").text, "%s (-%d%%)" % [
+		Palette.format_money(floor_value), MarginRules.call_fall_percent(_player(), _state()),
 	])
+	assert_eq(panel.figure_label("WipeOutFall").text, "%s (-%d%%)" % [
+		Palette.format_money(MarginRules.holdings_at_wipe_out(_player())),
+		MarginRules.wipe_out_fall_percent(_player(), _state()),
+	])
+	assert_eq(panel.warning_text(), "", "the lines are figures now, not a sentence")
 	assert_lt(_player().cash, _player().margin_owed)
 	assert_eq(panel.repay_max_button().text, "Repay Max", "cash does not cover it all")
 
@@ -281,7 +303,7 @@ func test_the_dialog_at_the_limit_offers_nothing_more() -> void:
 	_session.request_margin_borrow(&"p0", room)
 	var panel: LoanPanel = _open_margin_panel()
 	assert_eq(_player().margin_owed, room)
-	assert_string_contains(panel.status_text(), "Max you can borrow: $0")
+	assert_string_contains(panel.figures_text(), "Borrowing max: $0")
 	assert_eq(_session.why_not_margin_borrow(&"p0", 1).is_empty(), false, "the limit is reached")
 
 
@@ -294,6 +316,44 @@ func test_the_dialog_in_a_call_hides_borrow_and_says_what_to_sell() -> void:
 	assert_string_starts_with(panel.warning_text(), "MARGIN CALL. Sell %s of stalks" % Palette.format_money(
 		MarginRules.call_amount(_player(), _state())
 	))
+	assert_eq(panel.figure_label("EquityPercent").theme_type_variation, &"Danger")
+	assert_eq(panel.figure_label("CallFall").text, "Now")
+	assert_eq(panel.figure_label("CallFall").theme_type_variation, &"Danger")
+
+
+## Equity % and the fall lines go green, yellow, red as the danger nears
+## (owner, manual run of AU). Owing is set directly so each band is exact.
+func test_the_figures_are_coloured_by_how_close_the_danger_is() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	@warning_ignore("integer_division")
+	var shares: int = 4000 / row.price
+	_session.request_buy(&"p0", row.id, shares)
+	var held: int = TradeRules.holdings_value(_player(), _state())
+	_player().cash = 0
+	var panel: LoanPanel = _open_margin_panel()
+	# [owed as a percent of holdings, Equity % colour, call line colour]
+	for case: Array in [[20, &"Bull", &"Bull"], [50, &"Caution", &"Caution"], [64, &"Danger", &"Danger"]]:
+		@warning_ignore("integer_division")
+		_player().margin_owed = held * (case[0] as int) / 100
+		panel.refresh()
+		var percent: int = MarginRules.equity_percent(_player(), _state())
+		assert_eq(panel.figure_label("EquityPercent").text, "%d%%" % percent)
+		assert_eq(panel.figure_label("EquityPercent").theme_type_variation, case[1],
+			"equity %d%%" % percent)
+		assert_eq(panel.figure_label("CallFall").theme_type_variation, case[2],
+			"a call %d%% away" % MarginRules.call_fall_percent(_player(), _state()))
+	assert_false(MarginRules.is_in_call(_player(), _state()), "still short of a call")
+
+
+func test_cash_that_covers_what_is_owed_shows_no_line() -> void:
+	_start()
+	_player().margin_owed = 100
+	_screen.refresh()
+	var panel: LoanPanel = _open_margin_panel()
+	assert_eq(panel.figure_label("CallFall").text, "None")
+	assert_eq(panel.figure_label("WipeOutFall").text, "None")
+	assert_eq(panel.figure_label("WipeOutFall").theme_type_variation, &"Bull")
 
 
 func test_borrowing_and_repaying_from_the_dialog() -> void:

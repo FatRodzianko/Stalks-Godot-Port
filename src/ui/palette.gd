@@ -43,6 +43,11 @@ const UNREAD: Color = Color("e7cf6e")
 # The theme's MarginLineEdit uses it as the placeholder colour.
 const MARGIN_HINT: Color = Color("955f4f")
 
+# The theme's `Caution` label: between Bull's green and Danger's red, for a
+# figure that is neither safe nor in danger (the margin account's equity and
+# fall lines, D274). The same yellow as UNREAD.
+const CAUTION: Color = Color("e7cf6e")
+
 
 ## Colour for a price movement: green up, red down, muted when nothing happened.
 static func for_change(delta: int) -> Color:

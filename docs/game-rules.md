@@ -804,11 +804,17 @@ Dividends are paid at step 10, before this, so they count toward equity.
 only checked at the year end, so a big enough fall in one year goes straight from no
 call to wiped out. So:
 
-- The dialog says how far the stalks can fall before a call and before a wipe-out:
-  "Your stalks can fall to $X before a margin call, and to $Y before you are wiped
-  out." Both count this year end's interest, as the checks do: $Y is what will be owed
-  less cash (`holdings_at_wipe_out`), $X is that × 100 / 70, rounded up
-  (`holdings_at_call`).
+- The dialog says how far the stalks can fall before a call and before a wipe-out, as
+  two rows of its figures list: **Fall to before margin call** $X and **Fall to before
+  wipe-out** $Y, each with the fall in percent of today's value, rounded up
+  (`call_fall_percent`, `wipe_out_fall_percent`). Both count this year end's interest,
+  as the checks do: $Y is what will be owed less cash (`holdings_at_wipe_out`), $X is
+  that × 100 / 70, rounded up (`holdings_at_call`). "None" when cash covers what will
+  be owed, "Now" for the call line in a call, "--" when nothing is owed.
+- **Colours** (presentation only; no rule depends on them): Equity % is green at 55% or
+  more, yellow from 40% (where a call clears and READY starts warning) to 54%, red
+  below 40% and always red in a call. A fall line is green when it is 40% or more
+  away, yellow from 20% to 39%, red closer than 20%. Owing nothing is always green.
 - The terms end with a sentence saying what a wipe-out is and that one year can bring
   it without a call.
 - READY asks first whenever something is owed, no call is open, and equity is below

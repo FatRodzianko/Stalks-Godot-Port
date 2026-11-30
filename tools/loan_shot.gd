@@ -26,9 +26,12 @@ extends Control
 ## **Margin** (margin-trading-study.md M4): add `-- --margin=STATE` after the
 ## other arguments for a StalkleHeads match with a margin account instead, in
 ## one of the states of the study's §12: `owed` (A: borrowed and bought),
-## `dialog` (B), `call` (C: the board in a margin call), `call_dialog` (B2),
+## `dialog` (B), `fresh` (the dialog before borrowing anything), `call` (C: the board in a margin call), `call_dialog` (B2),
 ## `ready` (D: READY's question in a call), `buy` (the first borrowing BUY's
 ## question) or `review` (E: the year in review after a forced sale).
+##
+## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
+## picture with the loan dialog open over it.
 ##
 ## This is a developer tool, not part of the game: `tools/` is excluded from the
 ## export (see `export_presets.cfg`) so none of it ships.
@@ -44,6 +47,9 @@ var _frames: int = 0
 ## The margin state asked for, or empty for the loans picture.
 var _margin: String = ""
 
+## Whether the loans picture has the loan dialog open (`--loans=dialog`).
+var _loans_dialog: bool = false
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -53,6 +59,8 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--margin="):
 			_margin = arg.trim_prefix("--margin=")
+		if arg == "--loans=dialog":
+			_loans_dialog = true
 
 	var settings: GameSettings = GameSettings.new()
 	if not _margin.is_empty():
@@ -87,6 +95,8 @@ func _process(_delta: float) -> void:
 	# A loan taken this year counts as paid, so one more year is what makes a
 	# payment fall due and the reminder appear.
 	ready_button.pressed.emit()
+	if _loans_dialog:
+		(screen.get_node("%LoanButton") as Button).pressed.emit()
 
 
 ## One of the margin states (see the header). Year 1, then the state arranged
@@ -119,7 +129,7 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 	screen.refresh()
 
 	match _margin:
-		"dialog", "call_dialog":
+		"dialog", "call_dialog", "fresh":
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
 		"ready":
 			ready_button.pressed.emit()

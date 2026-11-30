@@ -26,6 +26,16 @@ signal payment_requested(amount: int)
 ## The player clicked the Buy on margin switch.
 signal buy_on_margin_toggled(on: bool)
 
+## The margin figures' colours (D274). Equity % is green at or above
+## EQUITY_GOOD_PERCENT, yellow down to the level a call clears at
+## (MarginRules.CLEAR_AT_PERCENT, where READY starts warning), red below it.
+## A fall line is green when the stalks would have to fall FALL_GOOD_PERCENT or
+## more to reach it, yellow down to FALL_CLOSE_PERCENT, red closer than that.
+## Presentation only: no rule depends on them.
+const EQUITY_GOOD_PERCENT: int = 55
+const FALL_GOOD_PERCENT: int = 40
+const FALL_CLOSE_PERCENT: int = 20
+
 
 @onready var _title_label: Label = %Title
 @onready var _terms_label: Label = %Terms
@@ -43,6 +53,15 @@ signal buy_on_margin_toggled(on: bool)
 @onready var _repay_max_button: Button = %RepayMaxButton
 @onready var _close_button: Button = %CloseButton
 @onready var _warning_label: Label = %Warning
+@onready var _figures: GridContainer = %Figures
+@onready var _owed_value: Label = %OwedValue
+@onready var _equity_value: Label = %EquityValue
+@onready var _stalks_value: Label = %StalksValue
+@onready var _equity_percent_value: Label = %EquityPercentValue
+@onready var _buying_power_value: Label = %BuyingPowerValue
+@onready var _borrowing_max_value: Label = %BorrowingMaxValue
+@onready var _call_fall_value: Label = %CallFallValue
+@onready var _wipe_out_fall_value: Label = %WipeOutFallValue
 
 var _session: GameSession
 
@@ -150,6 +169,8 @@ func refresh() -> void:
 	_pay_minimum_button.visible = true
 	_repay_max_button.visible = false
 	_switch.visible = false
+	_status_label.visible = true
+	_figures.visible = false
 	_terms_label.text = _terms_text()
 
 	# The two halves are mutually exclusive: a player either has no loan and may
@@ -281,19 +302,26 @@ func _refresh_margin(player: PlayerState) -> void:
 	_borrow_box.visible = not in_call and not player.is_bankrupt
 	_pay_box.visible = player.margin_owed > 0
 
-	_status_label.text = "%s\n%s" % [
-		"Owed: %s · Equity: %s · Stalks: %s · Equity %%: %d%% (call below %d%%)" % [
-			Palette.format_money(player.margin_owed),
-			Palette.format_money(MarginRules.equity(player, game)),
-			Palette.format_money(TradeRules.holdings_value(player, game)),
-			MarginRules.equity_percent(player, game),
-			MarginRules.CALL_BELOW_PERCENT,
-		],
-		"Buying power: %s · Max you can borrow: %s" % [
-			Palette.format_money(MarginRules.buying_power(player, game)),
-			Palette.format_money(room),
-		],
-	]
+	# The figures, one to a row, the three that measure danger coloured by how
+	# close it is (owner, manual run of AU).
+	_status_label.visible = false
+	_figures.visible = true
+	_owed_value.text = Palette.format_money(player.margin_owed)
+	_equity_value.text = Palette.format_money(MarginRules.equity(player, game))
+	_stalks_value.text = Palette.format_money(TradeRules.holdings_value(player, game))
+	var percent: int = MarginRules.equity_percent(player, game)
+	_equity_percent_value.text = "%d%%" % percent
+	_equity_percent_value.theme_type_variation = _equity_colour(percent, player.margin_owed > 0, in_call)
+	_buying_power_value.text = Palette.format_money(MarginRules.buying_power(player, game))
+	_borrowing_max_value.text = Palette.format_money(room)
+	_show_fall_line(
+		_call_fall_value, player, in_call,
+		MarginRules.holdings_at_call(player), MarginRules.call_fall_percent(player, game)
+	)
+	_show_fall_line(
+		_wipe_out_fall_value, player, false,
+		MarginRules.holdings_at_wipe_out(player), MarginRules.wipe_out_fall_percent(player, game)
+	)
 
 	if in_call:
 		_warning_label.text = (
@@ -304,15 +332,6 @@ func _refresh_margin(player: PlayerState) -> void:
 			+ "If you do not, stalks are sold for you at this year's prices, largest holding first."
 		)
 		_warning_label.theme_type_variation = &"Danger"
-	elif player.margin_owed > 0:
-		var floor_value: int = MarginRules.holdings_at_call(player)
-		if floor_value > 0:
-			_warning_label.text = "Your stalks can fall to %s before a margin call, and to %s before you are wiped out." % [
-				Palette.format_money(floor_value),
-				Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
-			]
-		else:
-			_warning_label.text = "Your cash covers what you owe, so no fall in prices can make a margin call."
 	else:
 		_warning_label.text = ""
 
@@ -329,6 +348,47 @@ func _refresh_margin(player: PlayerState) -> void:
 	_repay_max_button.tooltip_text = ""
 	if most <= 0:
 		_repay_max_button.tooltip_text = TermTips.fit("You have no cash to repay with. Sell stalks first.")
+
+
+## Equity % in green, yellow or red (EQUITY_GOOD_PERCENT). Owing nothing is
+## no danger at all, whatever the figure; a call is always red.
+func _equity_colour(percent: int, owing: bool, in_call: bool) -> StringName:
+	if in_call:
+		return &"Danger"
+	if not owing or percent >= EQUITY_GOOD_PERCENT:
+		return &"Bull"
+	if percent >= MarginRules.CLEAR_AT_PERCENT:
+		return &"Caution"
+	return &"Danger"
+
+
+## One fall line: the value the stalks can fall to, and how far that is in
+## percent, coloured by that distance (FALL_GOOD_PERCENT). Nothing owed shows
+## no figure; cash that covers what is owed shows "None", since no fall can
+## reach the line; `reached` (a call already open) shows "Now".
+func _show_fall_line(
+	label: Label, player: PlayerState, reached: bool, floor_value: int, fall_percent: int
+) -> void:
+	if player.margin_owed <= 0:
+		label.text = Palette.NO_FIGURE
+		label.theme_type_variation = &"Faint"
+	elif reached:
+		label.text = "Now"
+		label.theme_type_variation = &"Danger"
+	elif floor_value <= 0:
+		label.text = "None"
+		label.theme_type_variation = &"Bull"
+	else:
+		label.text = "%s (-%d%%)" % [Palette.format_money(floor_value), fall_percent]
+		label.theme_type_variation = _fall_colour(fall_percent)
+
+
+func _fall_colour(fall_percent: int) -> StringName:
+	if fall_percent >= FALL_GOOD_PERCENT:
+		return &"Bull"
+	if fall_percent >= FALL_CLOSE_PERCENT:
+		return &"Caution"
+	return &"Danger"
 
 
 ## The standing terms, from the rules' own constants (study §12 B).
@@ -452,6 +512,24 @@ func status_text() -> String:
 
 func warning_text() -> String:
 	return _warning_label.text
+
+
+## The margin figures as "Caption: value" lines, for tests. Empty when the
+## figures are not shown (the base game's loans).
+func figures_text() -> String:
+	if not _figures.visible:
+		return ""
+	var lines: PackedStringArray = PackedStringArray()
+	var cells: Array[Node] = _figures.get_children()
+	for i: int in range(0, cells.size() - 1, 2):
+		lines.append("%s: %s" % [(cells[i] as Label).text, (cells[i + 1] as Label).text])
+	return "\n".join(lines)
+
+
+## One margin figure's value label, by the row's name in the scene
+## ("EquityPercent", "CallFall", ...), so tests can read its text and colour.
+func figure_label(row: String) -> Label:
+	return _figures.get_node(row + "Value") as Label
 
 
 func title_text() -> String:

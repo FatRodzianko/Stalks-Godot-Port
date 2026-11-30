@@ -10322,3 +10322,29 @@ at the year end, so one year can go straight past it.
   added, and `test_margin_rules.gd` checks each against `year_end` a coin either side.
 - **Not done:** a warning when the cushion is thin but above 40%. A 34% fall is unusual
   but not rare; a warning on every READY while owing would be noise.
+
+**Changed after the owner's look at the dialog (2026-11-30): two columns and a list.**
+The owner: the middle of the dialog was "just another block of text". So:
+- **The lower half is two columns.** Left: the figures. Right: **Buy on margin**,
+  BORROW and REPAY, which never needed the full width. The warning label (the MARGIN
+  CALL text, and any refusal) moved to the right column, under the controls it is
+  about; on the left it made a call's dialog taller than the screen. The base game's
+  loan dialog uses the same two columns: its status line left, borrowing or paying and
+  the warning right.
+- **The figures are a list, one to a row**, in the owner's order: Owed, Equity, Stalks,
+  Equity %, Buying power, Borrowing max, Fall to before margin call, Fall to before
+  wipe-out. Captions start with a capital only (D185). Fixed rows in
+  `loan_panel.tscn`, not rows built in code: there are always eight.
+- **The sentence "Your stalks can fall to ..." is gone**; its two figures are the last
+  two rows, each with the fall in percent. `MarginRules.call_fall_percent` was added
+  beside `wipe_out_fall_percent` for it; both share `_fall_percent`.
+- **Colours, asked for by the owner** ("Green = good equity. yellow = medium. red = in
+  danger"). The bands are mine; the owner may change them, and they are constants at
+  the top of `loan_panel.gd`. Equity %: red below 40%, because that is where READY
+  starts warning (above); green from 55%, because borrowing the most possible with
+  everything in stalks leaves about two thirds, and that should read as safe. Fall lines: green at
+  40% or more away, yellow from 20%, red below. A new theme label `Caution` (yellow,
+  `Palette.CAUTION`, the same colour as the unread dot) joins `Bull` and `Danger`.
+- **Rules out:** colouring Owed, Equity or Stalks (they are amounts, not measures of
+  danger), and rows that appear only when owing (the list keeps its shape; "--"
+  stands in).

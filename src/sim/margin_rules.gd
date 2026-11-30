@@ -172,8 +172,19 @@ static func holdings_at_wipe_out(player: PlayerState) -> int:
 ## 0 too when it would happen even if prices held, which `holdings_at_wipe_out`
 ## at or above today's value shows.
 static func wipe_out_fall_percent(player: PlayerState, state: GameState) -> int:
-	var held: int = TradeRules.holdings_value(player, state)
-	var floor_value: int = holdings_at_wipe_out(player)
+	return _fall_percent(TradeRules.holdings_value(player, state), holdings_at_wipe_out(player))
+
+
+## The same for the call line (`holdings_at_call`): how far, in percent of
+## today's value, the stalks would have to fall this year for the year end to
+## make a margin call, rounded up. 0 in the same cases. For the dialog's
+## figures, which colour the line by how close it is (D274).
+static func call_fall_percent(player: PlayerState, state: GameState) -> int:
+	return _fall_percent(TradeRules.holdings_value(player, state), holdings_at_call(player))
+
+
+## The fall from `held` to `floor_value`, in percent of `held`, rounded up.
+static func _fall_percent(held: int, floor_value: int) -> int:
 	if held <= 0 or floor_value <= 0 or floor_value >= held:
 		return 0
 	var fall: int = held - floor_value

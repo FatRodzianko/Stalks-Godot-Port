@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dialog" type="PanelContainer" parent="Centre"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 
 [node name="Body" type="VBoxContainer" parent="Centre/Dialog"]
@@ -47,51 +47,159 @@ autowrap_mode = 3
 [node name="Divider" type="HSeparator" parent="Centre/Dialog/Body"]
 layout_mode = 2
 
-[node name="Status" type="Label" parent="Centre/Dialog/Body"]
+[node name="Lower" type="HBoxContainer" parent="Centre/Dialog/Body"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Left" type="VBoxContainer" parent="Centre/Dialog/Body/Lower"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Status" type="Label" parent="Centre/Dialog/Body/Lower/Left"]
 unique_name_in_owner = true
 layout_mode = 2
 text = ""
 autowrap_mode = 3
 
-[node name="Warning" type="Label" parent="Centre/Dialog/Body"]
+[node name="Figures" type="GridContainer" parent="Centre/Dialog/Body/Lower/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 2
+
+[node name="OwedCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Owed"
+
+[node name="OwedValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Bear"
+size_flags_horizontal = 3
 text = ""
-autowrap_mode = 3
+horizontal_alignment = 2
 
-[node name="BuyOnMargin" type="CheckBox" parent="Centre/Dialog/Body"]
+[node name="EquityCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Equity"
+
+[node name="EquityValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="StalksCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Stalks"
+
+[node name="StalksValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="EquityPercentCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Equity %"
+
+[node name="EquityPercentValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="BuyingPowerCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Buying power"
+
+[node name="BuyingPowerValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="BorrowingMaxCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Borrowing max"
+
+[node name="BorrowingMaxValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="CallFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Fall to before margin call"
+
+[node name="CallFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="WipeOutFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Fall to before wipe-out"
+
+[node name="WipeOutFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+horizontal_alignment = 2
+
+[node name="Right" type="VBoxContainer" parent="Centre/Dialog/Body/Lower"]
+layout_mode = 2
+custom_minimum_size = Vector2(270, 0)
+
+[node name="BuyOnMargin" type="CheckBox" parent="Centre/Dialog/Body/Lower/Right"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Buy on margin"
 
-[node name="BorrowBox" type="VBoxContainer" parent="Centre/Dialog/Body"]
+[node name="BorrowBox" type="VBoxContainer" parent="Centre/Dialog/Body/Lower/Right"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BorrowLabel" type="Label" parent="Centre/Dialog/Body/BorrowBox"]
+[node name="BorrowLabel" type="Label" parent="Centre/Dialog/Body/Lower/Right/BorrowBox"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "BORROW"
 
-[node name="BorrowRow" type="HBoxContainer" parent="Centre/Dialog/Body/BorrowBox"]
+[node name="BorrowRow" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Right/BorrowBox"]
 layout_mode = 2
 
-[node name="BorrowAmount" type="LineEdit" parent="Centre/Dialog/Body/BorrowBox/BorrowRow"]
+[node name="BorrowAmount" type="LineEdit" parent="Centre/Dialog/Body/Lower/Right/BorrowBox/BorrowRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "amount"
 alignment = 2
 
-[node name="MaxButton" type="Button" parent="Centre/Dialog/Body/BorrowBox/BorrowRow"]
+[node name="MaxButton" type="Button" parent="Centre/Dialog/Body/Lower/Right/BorrowBox/BorrowRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 text = "Max"
 
-[node name="BorrowButton" type="Button" parent="Centre/Dialog/Body/BorrowBox/BorrowRow"]
+[node name="BorrowButton" type="Button" parent="Centre/Dialog/Body/Lower/Right/BorrowBox/BorrowRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
@@ -99,45 +207,52 @@ theme_type_variation = &"PrimaryButton"
 disabled = true
 text = "Borrow"
 
-[node name="PayBox" type="VBoxContainer" parent="Centre/Dialog/Body"]
+[node name="PayBox" type="VBoxContainer" parent="Centre/Dialog/Body/Lower/Right"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PayLabel" type="Label" parent="Centre/Dialog/Body/PayBox"]
+[node name="PayLabel" type="Label" parent="Centre/Dialog/Body/Lower/Right/PayBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "MAKE A PAYMENT"
 
-[node name="PayRow" type="HBoxContainer" parent="Centre/Dialog/Body/PayBox"]
+[node name="PayRow" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Right/PayBox"]
 layout_mode = 2
 
-[node name="PayAmount" type="LineEdit" parent="Centre/Dialog/Body/PayBox/PayRow"]
+[node name="PayAmount" type="LineEdit" parent="Centre/Dialog/Body/Lower/Right/PayBox/PayRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "amount"
 alignment = 2
 
-[node name="RepayMaxButton" type="Button" parent="Centre/Dialog/Body/PayBox/PayRow"]
+[node name="RepayMaxButton" type="Button" parent="Centre/Dialog/Body/Lower/Right/PayBox/PayRow"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 text = "Repay Max"
 
-[node name="PayButton" type="Button" parent="Centre/Dialog/Body/PayBox/PayRow"]
+[node name="PayButton" type="Button" parent="Centre/Dialog/Body/Lower/Right/PayBox/PayRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 disabled = true
 text = "Pay"
 
-[node name="PayMinimumButton" type="Button" parent="Centre/Dialog/Body/PayBox"]
+[node name="PayMinimumButton" type="Button" parent="Centre/Dialog/Body/Lower/Right/PayBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Pay minimum"
+
+[node name="Warning" type="Label" parent="Centre/Dialog/Body/Lower/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Bear"
+text = ""
+autowrap_mode = 3
 
 [node name="CloseRow" type="HBoxContainer" parent="Centre/Dialog/Body"]
 layout_mode = 2
