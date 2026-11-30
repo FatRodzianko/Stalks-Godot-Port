@@ -142,20 +142,59 @@ static func call_amount(player: PlayerState, state: GameState) -> int:
 	return clampi(held - may_hold, 0, player.margin_owed)
 
 
-## What a BUY of `shares` would borrow: the part of its cost above cash. 0 when
-## cash covers it.
 ## What the stalks held could fall to, in total, before the year end makes a
 ## margin call: the holdings value H at which equity is 30% of H. Equity is
-## cash + H - owed, so H = (owed - cash) * 100 / 70, rounded up so that a value
-## at this figure is still clear of the line. 0 when cash covers what is owed,
-## because then no fall can make a call. For the dialog's cushion line (§12 B).
+## cash + H - owed, and the call is checked after this year's interest is added,
+## so owed here includes it: H = (owed + interest - cash) * 100 / 70, rounded up
+## so that a value at this figure is still clear of the line. 0 when cash covers
+## what will be owed, because then no fall can make a call. For the dialog's
+## cushion line (§12 B) and READY's warning.
 static func holdings_at_call(player: PlayerState) -> int:
-	var uncovered: int = player.margin_owed - player.cash
+	var uncovered: int = _owed_at_year_end(player) - player.cash
 	if uncovered <= 0:
 		return 0
 	var keep: int = 100 - CALL_BELOW_PERCENT
 	@warning_ignore("integer_division")
 	return (uncovered * 100 + keep - 1) / keep
+
+
+## What the stalks held could fall to, in total, before the year end wipes the
+## player out: at or below this value, equity after this year's interest is 0
+## or less (`year_end`). 0 when cash covers what will be owed, because then no
+## fall can do it. Asked for after a wipe-out arrived with no warning (D274).
+static func holdings_at_wipe_out(player: PlayerState) -> int:
+	return maxi(_owed_at_year_end(player) - player.cash, 0)
+
+
+## How far, in percent of today's value, the stalks held would have to fall this
+## year to wipe the player out: rounded up, so a fall of this much or more does
+## it. 0 when nothing could (nothing held, or cash covers what will be owed);
+## 0 too when it would happen even if prices held, which `holdings_at_wipe_out`
+## at or above today's value shows.
+static func wipe_out_fall_percent(player: PlayerState, state: GameState) -> int:
+	var held: int = TradeRules.holdings_value(player, state)
+	var floor_value: int = holdings_at_wipe_out(player)
+	if held <= 0 or floor_value <= 0 or floor_value >= held:
+		return 0
+	var fall: int = held - floor_value
+	@warning_ignore("integer_division")
+	return (fall * 100 + held - 1) / held
+
+
+## Whether READY should warn about being wiped out: something is owed, no call
+## is open (that has its own question), and equity is below the level a call
+## clears at, where one bad year can go straight past the call to a wipe-out.
+static func is_wipe_out_close(player: PlayerState, state: GameState) -> bool:
+	if player.margin_owed <= 0 or is_in_call(player, state):
+		return false
+	if holdings_at_wipe_out(player) <= 0:
+		return false
+	return equity_percent(player, state) < CLEAR_AT_PERCENT
+
+
+## What is owed once this year end's interest is added, as `year_end` adds it.
+static func _owed_at_year_end(player: PlayerState) -> int:
+	return player.margin_owed + interest_due(player)
 
 
 ## This year end's interest on what is owed now, as `year_end` will charge it
@@ -175,6 +214,8 @@ static func forced_sale_value(player: PlayerState, state: GameState) -> int:
 	return total
 
 
+## What a BUY of `shares` would borrow: the part of its cost above cash. 0 when
+## cash covers it.
 static func borrowed_by_buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
 	return maxi(0, TradeRules.purchase_cost(stalk, shares) - player.cash)
 

@@ -1059,6 +1059,9 @@ func _on_ready_pressed() -> void:
 	if now_ready and _is_in_margin_call(player):
 		_ask_about_the_margin_call(player)
 		return
+	if now_ready and _is_wipe_out_close(player):
+		_ask_about_the_wipe_out(player)
+		return
 
 	_session.set_ready(_session.local_player_id(), now_ready)
 
@@ -1090,6 +1093,33 @@ func _ask_about_the_margin_call(player: PlayerState) -> void:
 		)
 		+ "starting with your largest holdings. "
 		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT,
+		"Ready anyway",
+		"Go back",
+	)
+
+
+func _is_wipe_out_close(player: PlayerState) -> bool:
+	var game: GameState = _session.state()
+	if player == null or game.settings == null or not game.settings.margin_enabled:
+		return false
+	return MarginRules.is_wipe_out_close(player, game)
+
+
+## READY below the clearing level with no call open (D274): one year's fall can
+## go straight past the call to a wipe-out, and nothing else says so. Never a
+## block. Explains, so not the owner's wording.
+func _ask_about_the_wipe_out(player: PlayerState) -> void:
+	var game: GameState = _session.state()
+	var fall: int = MarginRules.wipe_out_fall_percent(player, game)
+	var wipe: String = "If your stalks fall by %d%% or more this year, to %s or below, you will be wiped out: everything is sold and you are bankrupt." % [
+		fall, Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+	]
+	if fall <= 0:
+		wipe = "This year's interest alone will wipe you out unless your stalks rise: everything is sold and you are bankrupt."
+	_confirm_panel.ask(
+		"Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
+		+ wipe
+		+ " A fall to %s makes a margin call." % Palette.format_money(MarginRules.holdings_at_call(player)),
 		"Ready anyway",
 		"Go back",
 	)
@@ -1142,7 +1172,7 @@ func _on_ready_confirmed() -> void:
 ## questions later, and opening the loan screen out of nowhere would be strange.
 func _on_pay_first_chosen() -> void:
 	var player: PlayerState = _session.state().player_by_id(_session.local_player_id())
-	if (_payment_is_due(player) or _is_in_margin_call(player)) and _loan_panel != null:
+	if (_payment_is_due(player) or _is_in_margin_call(player) or _is_wipe_out_close(player)) and _loan_panel != null:
 		_loan_panel.show_panel()
 
 

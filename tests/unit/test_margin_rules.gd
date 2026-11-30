@@ -457,3 +457,70 @@ func test_the_base_game_never_sees_margin() -> void:
 	assert_eq(player.margin_owed, 0)
 	assert_false(player.margin_call)
 	assert_eq(player.owes(), 0)
+
+
+# ------------------------------------------------------------ the wipe-out line
+
+## One share, no cash, 5,000 owed: 5,400 once 8% is added at the year end.
+func _one_share_owing_5000(price: int) -> void:
+	_player.cash = 0
+	_player.set_shares(_mafia.id, 1)
+	_player.set_shares(_pillows.id, 0)
+	_player.set_shares(_monorail.id, 0)
+	_mafia.price = price
+	_player.margin_owed = 5000
+
+
+## D274, after a wipe-out arrived with no warning: the figure the dialog and
+## READY name is exactly the line year_end draws.
+func test_the_wipe_out_line_is_where_year_end_wipes_out() -> void:
+	_one_share_owing_5000(5400)
+	assert_eq(MarginRules.holdings_at_wipe_out(_player), 5400, "5,000 plus 8%")
+	MarginRules.year_end(_player, _state)
+	assert_true(_player.is_bankrupt, "at the line: equity 0, wiped out")
+
+	before_each()
+	_one_share_owing_5000(5401)
+	MarginRules.year_end(_player, _state)
+	assert_false(_player.is_bankrupt, "a coin above it survives")
+
+
+## The call line counts this year's interest too, as year_end checks after it.
+func test_the_call_line_counts_this_years_interest() -> void:
+	_one_share_owing_5000(1)
+	# (5,400 - 0) * 100 / 70, rounded up.
+	assert_eq(MarginRules.holdings_at_call(_player), 7715)
+
+	_one_share_owing_5000(7715)
+	MarginRules.year_end(_player, _state)
+	assert_false(_player.margin_call, "at the line: no call")
+
+	before_each()
+	_one_share_owing_5000(7714)
+	MarginRules.year_end(_player, _state)
+	assert_true(_player.margin_call, "a coin below it: a call")
+
+
+func test_the_fall_that_wipes_out_is_rounded_up() -> void:
+	# Worth 10,000, wiped out at 5,400 or below: a fall of 46% or more.
+	_one_share_owing_5000(10000)
+	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 46)
+	_one_share_owing_5000(9000)
+	# 3,600 of 9,000 is exactly 40%.
+	assert_eq(MarginRules.wipe_out_fall_percent(_player, _state), 40)
+
+
+func test_ready_warns_only_below_the_clearing_level_with_no_call() -> void:
+	_one_share_owing_5000(9000)
+	# Equity 4,000 of 9,000: 44%.
+	assert_false(MarginRules.is_wipe_out_close(_player, _state), "44% is above 40%")
+	_one_share_owing_5000(8000)
+	# Equity 3,000 of 8,000: 37%.
+	assert_true(MarginRules.is_wipe_out_close(_player, _state), "37%: one bad year from a wipe-out")
+	_player.margin_call = true
+	_one_share_owing_5000(6000)
+	_player.margin_call = true
+	assert_false(MarginRules.is_wipe_out_close(_player, _state), "a call has its own question")
+	_player.margin_call = false
+	_player.cash = 6000
+	assert_false(MarginRules.is_wipe_out_close(_player, _state), "cash covers it: nothing to wipe out")

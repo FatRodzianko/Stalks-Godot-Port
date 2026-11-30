@@ -307,9 +307,10 @@ func _refresh_margin(player: PlayerState) -> void:
 	elif player.margin_owed > 0:
 		var floor_value: int = MarginRules.holdings_at_call(player)
 		if floor_value > 0:
-			_warning_label.text = "Your stalks can fall to %s before a margin call." % (
-				Palette.format_money(floor_value)
-			)
+			_warning_label.text = "Your stalks can fall to %s before a margin call, and to %s before you are wiped out." % [
+				Palette.format_money(floor_value),
+				Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+			]
 		else:
 			_warning_label.text = "Your cash covers what you owe, so no fall in prices can make a margin call."
 	else:
@@ -341,7 +342,12 @@ func _margin_terms_text() -> String:
 		+ "No minimum payment required, and no fixed loan term.\n"
 		+ "If your equity falls below %d%% of your stalks' value at the end of the year, there will be a margin call. " % MarginRules.CALL_BELOW_PERCENT
 		+ "You must sell stalks until equity is back to %d%% by year end. " % MarginRules.CLEAR_AT_PERCENT
-		+ "If you don't, stalks will be sold for you, starting with your largest holding."
+		+ "If you don't, stalks will be sold for you, starting with your largest holding.\n"
+		# Added after a wipe-out arrived with no warning (D274); explains, so it
+		# is not the owner's wording and is theirs to change.
+		+ "If your stalks fall so far that they are worth less than you owe at the end of the year, "
+		+ "you are wiped out: everything is sold and you are bankrupt. "
+		+ "One bad year can do this without a margin call first."
 	)
 
 

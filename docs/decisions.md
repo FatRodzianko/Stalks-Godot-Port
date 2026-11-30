@@ -10302,3 +10302,23 @@ allowed, so a player could press it and find debt still owed next year.
 - It reads **Repay All** only when cash covers everything owed, **Repay Max** otherwise.
 - The base game's loan dialog keeps its **Pay minimum** button, which pays at once, as
   the original did.
+
+**Added after a wipe-out in play (2026-11-30): warnings before one.** The owner, trying
+for a margin call with everything in one stalk, was wiped out instead, with no warning.
+Worked back from the year in review ($89 written off, the stalk from $35 to $23), the
+rules did what they say: equity was about 39% or less before the year, and a 34% fall
+took it below nothing. But nothing had said that could happen. A call is checked only
+at the year end, so one year can go straight past it.
+- **The dialog names the wipe-out line** beside the call line: "Your stalks can fall to
+  $X before a margin call, and to $Y before you are wiped out."
+- **The terms say what a wipe-out is.** Asked for by the owner; the sentence explains
+  and is not in the owner's words, so it is theirs to change.
+- **READY asks below 40% with no call open**, naming the fall that would wipe the player
+  out this year. 40% because that is where a call clears: below it, the cushion is
+  thinner than a call would leave. Never a block, like every READY question.
+- **The call line now counts this year's interest.** `holdings_at_call` used what was
+  owed before the year end's interest, but the call is checked after it, so the figure
+  was slightly too generous. Both lines now use what will be owed once interest is
+  added, and `test_margin_rules.gd` checks each against `year_end` a coin either side.
+- **Not done:** a warning when the cushion is thin but above 40%. A 34% fall is unusual
+  but not rare; a warning on every READY while owing would be noise.

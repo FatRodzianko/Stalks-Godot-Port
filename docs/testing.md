@@ -111,7 +111,7 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-1827 tests in 67 scripts (measured 2026-11-30).
+1833 tests in 67 scripts (measured 2026-11-30).
 
 The networked tests account for most of that time — each one opens a real socket.
 

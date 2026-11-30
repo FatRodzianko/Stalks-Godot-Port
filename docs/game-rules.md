@@ -800,6 +800,22 @@ Dividends are paid at step 10, before this, so they count toward equity.
 - READY asks first, saying what will be sold, and never blocks (as §9.5's loan reminder
   does not).
 
+**Warnings before a wipe-out** (D274, added after one arrived unannounced). A call is
+only checked at the year end, so a big enough fall in one year goes straight from no
+call to wiped out. So:
+
+- The dialog says how far the stalks can fall before a call and before a wipe-out:
+  "Your stalks can fall to $X before a margin call, and to $Y before you are wiped
+  out." Both count this year end's interest, as the checks do: $Y is what will be owed
+  less cash (`holdings_at_wipe_out`), $X is that × 100 / 70, rounded up
+  (`holdings_at_call`).
+- The terms end with a sentence saying what a wipe-out is and that one year can bring
+  it without a call.
+- READY asks first whenever something is owed, no call is open, and equity is below
+  40% (`is_wipe_out_close`): it names the fall, in percent rounded up, that would wipe
+  the player out this year (`wipe_out_fall_percent`), and the call line. Never a block;
+  Go back opens the margin account.
+
 **The forced sale**, at the very start of the next year, before anything is drawn
 (StalkleHeads step 0; `forced_sale_plan`, `apply_forced_sale`): for each player whose
 call is still open, stalks are sold at the prices the player saw, **largest holding by

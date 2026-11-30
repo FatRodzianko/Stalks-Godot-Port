@@ -232,7 +232,9 @@ func test_the_dialog_while_owing_shows_the_cushion() -> void:
 	assert_true(panel.is_borrow_shown())
 	var floor_value: int = MarginRules.holdings_at_call(_player())
 	assert_gt(floor_value, 0, "cash no longer covers what is owed")
-	assert_eq(panel.warning_text(), "Your stalks can fall to %s before a margin call." % Palette.format_money(floor_value))
+	assert_eq(panel.warning_text(), "Your stalks can fall to %s before a margin call, and to %s before you are wiped out." % [
+		Palette.format_money(floor_value), Palette.format_money(MarginRules.holdings_at_wipe_out(_player())),
+	])
 	assert_lt(_player().cash, _player().margin_owed)
 	assert_eq(panel.repay_max_button().text, "Repay Max", "cash does not cover it all")
 
@@ -569,6 +571,49 @@ func test_interest_is_in_the_years_summary() -> void:
 
 ## The new lines fit the 640 x 360 picture: the board with the margin lines and
 ## the call, and the dialog in a call, the longest it gets.
+## D274: below 40% with no call, READY says how far a fall wipes the player
+## out, and Go back opens the margin account. Above 40% it asks nothing.
+func test_ready_below_the_clearing_level_warns_about_a_wipe_out() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = 0
+	@warning_ignore("integer_division")
+	player.margin_owed = row.price * 100 * 65 / 100
+	player.net_worth = TradeRules.net_worth(player, _state())
+	_screen.refresh()
+	assert_lt(MarginRules.equity_percent(player, _state()), MarginRules.CLEAR_AT_PERCENT)
+	var year: int = _state().year
+
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+
+	var confirm: ConfirmPanel = _screen.confirm_panel()
+	assert_true(confirm.is_open())
+	assert_eq(_state().year, year, "not until answered")
+	assert_string_contains(_message(confirm), "If your stalks fall by %d%% or more this year" % (
+		MarginRules.wipe_out_fall_percent(player, _state())
+	))
+	assert_string_contains(_message(confirm), "you will be wiped out")
+	_press(confirm, "%CancelButton")
+	assert_true(_screen.loan_panel().is_showing(), "Go back opens the margin account")
+
+
+func test_ready_above_the_clearing_level_asks_nothing() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = 0
+	@warning_ignore("integer_division")
+	player.margin_owed = row.price * 100 * 50 / 100
+	_screen.refresh()
+	var year: int = _state().year
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	assert_false(_screen.confirm_panel().is_open())
+	assert_eq(_state().year, year + 1)
+
+
 func test_the_margin_lines_and_dialog_fit_the_picture() -> void:
 	_start()
 	_put_in_call(_dear_company())
@@ -583,6 +628,16 @@ func test_the_margin_lines_and_dialog_fit_the_picture() -> void:
 	var size: Vector2 = dialog.get_combined_minimum_size()
 	assert_true(size.x <= 640.0, "the dialog needs %d px across" % size.x)
 	assert_true(size.y <= 360.0, "the dialog needs %d px down" % size.y)
+
+	# Owing and clear of a call: both warning lines and the repay row.
+	panel.hide_panel()
+	_player().margin_call = false
+	_player().cash = 100
+	_screen.refresh()
+	panel = _open_margin_panel()
+	await wait_physics_frames(2)
+	size = dialog.get_combined_minimum_size()
+	assert_true(size.y <= 360.0, "owing, the dialog needs %d px down" % size.y)
 
 
 ## Settings is the way back from Don't show again.
