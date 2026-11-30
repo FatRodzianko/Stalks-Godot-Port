@@ -1,0 +1,22 @@
+GIMP Palette
+Name: Stalks Stalks Stalks theme
+Columns: 5
+#
+# From src/ui/palette.gd. ACCENT is the same color as BULL, and CAUTION as UNREAD.
+# For drawing art in an image editor (Aseprite: Palette panel, Options, Load Palette).
+# Keep in step with src/ui/palette.gd by hand when a color there changes.
+ 13  20  17	BACKGROUND
+ 20  30  25	SURFACE
+ 30  43  36	SURFACE_RAISED
+ 42  58  50	BORDER
+ 60  80  72	BORDER_STRONG
+ 47 107  76	ACCENT_DIM
+110 231 160	ACCENT / BULL
+231 238 233	TEXT
+154 172 161	TEXT_MUTED
+110 129 118	TEXT_FAINT
+229 148 122	BEAR
+229  96  79	DANGER
+122  47  40	BANKRUPT
+149  95  79	MARGIN_HINT
+231 207 110	UNREAD / CAUTION
