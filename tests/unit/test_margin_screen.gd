@@ -661,9 +661,36 @@ func test_ready_below_the_clearing_level_warns_about_a_wipe_out() -> void:
 	])
 	assert_true(_message(confirm).contains("\n\nThere will be a margin call"), "a paragraph of its own")
 	assert_true(confirm.is_emphasized(), "You will be wiped out, in red")
-	assert_string_contains(confirm.rich_message_text(), "[color=#%s]You will be wiped out[/color]" % Palette.DANGER.to_html(false))
+	var red: String = "[color=#%s]" % Palette.DANGER.to_html(false)
+	assert_string_contains(confirm.rich_message_text(), red + "You will be wiped out[/color]")
+	assert_string_contains(confirm.rich_message_text(), "more than %s%d%%[/color]" % [
+		red, MarginRules.wipe_out_fall_percent(player, _state()),
+	], "the fall in red too")
+	assert_string_contains(confirm.rich_message_text(), "below %s%s[/color]" % [
+		red, Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+	], "and the value")
 	_press(confirm, "%CancelButton")
 	assert_true(_screen.loan_panel().is_showing(), "Go back opens the margin account")
+
+
+## Owing so much that prices holding already makes a call once interest is
+## added: no fall to name, so the question names the value to rise to.
+func test_a_call_line_above_todays_value_is_named_as_a_rise() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	var player: PlayerState = _player()
+	player.set_shares(row.id, 100)
+	player.cash = 0
+	@warning_ignore("integer_division")
+	player.margin_owed = row.price * 100 * 65 / 100
+	player.net_worth = TradeRules.net_worth(player, _state())
+	_screen.refresh()
+	assert_eq(MarginRules.call_fall_percent(player, _state()), 0, "set-up: the line is above today's value")
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	assert_string_ends_with(_message(_screen.confirm_panel()),
+		"There will be a margin call unless your stalks rise to at least %s this year." % (
+			Palette.format_money(MarginRules.holdings_at_call(player))
+		))
 
 
 ## Every other question shows plain, with nothing in red.
@@ -700,10 +727,18 @@ func test_a_wipe_out_shows_what_did_it() -> void:
 		return
 	assert_true(panel.is_showing())
 	assert_eq(_screen.get_child(-1), panel, "in front of the news")
-	assert_string_starts_with(panel.why_text(), "At the end of the year your stalks and cash were worth %s." % (
-		Palette.format_money(change.worth_at_wipe_out())
+	# The owner's wording (manual run of AU).
+	assert_eq(panel.why_text(), (
+		"At the end of the year, your stalks and cash were worth a combined %s. " % Palette.format_money(change.worth_at_wipe_out())
+		+ "Including this year's interest of %s, you owed %s on your margin account. " % [
+			Palette.format_money(change.interest_added), Palette.format_money(change.owed_at_wipe_out),
+		]
+		+ "Your equity was %s, meaning you owe more than you own. " % Palette.format_money(
+			change.worth_at_wipe_out() - change.owed_at_wipe_out
+		)
+		+ "All your stalks were sold and your cash was seized. You are bankrupt. "
+		+ "The %s you could not repay has been written off." % Palette.format_money(change.written_off)
 	))
-	assert_string_contains(panel.why_text(), "you owed %s" % Palette.format_money(change.owed_at_wipe_out))
 	var rows: PackedStringArray = panel.rows_text()
 	assert_string_starts_with(rows[0], "%s x100: " % String(row.definition.ticker))
 	assert_eq(rows.size(), 5, "the holding, cash, the total, owed and equity")

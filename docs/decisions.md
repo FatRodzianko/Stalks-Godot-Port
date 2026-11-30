@@ -10381,3 +10381,19 @@ after a wipe-out, saying "the user is kind of blind to it still".
 - **Rules out:** a per-holding price column (the value change says the same in less
   width), and reporting a wipe-out for other players (each player is shown only their
   own margin record, as in the year digest).
+
+**Changed after the owner's look at both (2026-11-30).**
+- **The wipe-out's percent and value are red too**, after "You will be wiped out".
+  `ask_with_emphasis` takes a list of phrases, each found after the one before, so a
+  figure that also appears earlier in the question is not the one coloured.
+- **The call line is named even when no fall is needed.** The owner asked where it had
+  gone. It had not been removed: with equity at 35% and no cash, this year's interest
+  alone puts the call line above today's value, so "fall by more than" had nothing to
+  say and the question said only "unless your stalks rise this year". It now names the
+  value: "There will be a margin call unless your stalks rise to at least $X this
+  year." My wording.
+- **YOU WERE WIPED OUT's explanation is the owner's wording.**
+- **The figures are a table**: the row's name column no longer stretches, the table is
+  centred at its own width, and a `MinorRule` line runs between rows, so the eye can
+  follow a row across. The owner: "Everything is spread so far apart horizontally it
+  can be hard to track what row you are looking at."

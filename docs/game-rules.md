@@ -825,12 +825,15 @@ call to wiped out. So:
   You will be wiped out if your stalks fall by more than P%, or they have a combined
   value below $Y. Everything will be sold and you will be bankrupt." then, as a
   paragraph of its own, "There will be a margin call if your stalks fall by more than
-  Q% to below $X in value." "You will be wiped out" is in red. Never a block; Go back
-  opens the margin account.
+  Q% to below $X in value." "You will be wiped out", P% and $Y are in red. When prices
+  holding already makes a call once this year's interest is added, there is no fall to
+  name and the second paragraph reads "There will be a margin call unless your stalks
+  rise to at least $X this year." Never a block; Go back opens the margin account.
 - **After a wipe-out, YOU WERE WIPED OUT** shows in front of the news: each holding
   at the year's start and end, the cash, the total, what was owed (with the year's
-  interest) and the equity, with a sentence saying the stalks and cash were worth less
-  than what was owed. The year's start is recorded at step 0 for everyone who owes
+  interest) and the equity, as a table ruled between rows, under the owner's
+  explanation: the combined worth, the interest and what was owed, the equity, that
+  everything was sold and the player is bankrupt, and what was written off. The year's start is recorded at step 0 for everyone who owes
   (`MarginRules.record_year_start`), after any forced sale.
 
 **The forced sale**, at the very start of the next year, before anything is drawn

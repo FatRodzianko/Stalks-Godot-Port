@@ -93,33 +93,42 @@ func why_text() -> String:
 ## Every row after the captions, as "holding: start -> end (change)".
 func rows_text() -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
-	for i: int in range(1, _rows.get_child_count()):
-		var row: WipeOutRow = _rows.get_child(i) as WipeOutRow
+	for child: Node in _rows.get_children():
+		var row: WipeOutRow = child as WipeOutRow
+		if row == null or row.holding_text().is_empty():
+			continue
 		lines.append("%s: %s (%s)" % [row.holding_text(), row.after_text(), row.change_text()])
 	return lines
 
 
 # -------------------------------------------------------------------- private
 
-## Explains, so it is not the owner's wording and is theirs to change.
+## The owner's wording (manual run of AU), figures from the year's record.
 func _why_text(change: MarginYearChange) -> String:
 	var worth: int = change.worth_at_wipe_out()
 	var text: String = (
-		"At the end of the year your stalks and cash were worth %s. " % Palette.format_money(worth)
-		+ "With this year's interest of %s, you owed %s. " % [
+		"At the end of the year, your stalks and cash were worth a combined %s. " % Palette.format_money(worth)
+		+ "Including this year's interest of %s, you owed %s on your margin account. " % [
 			Palette.format_money(change.interest_added), Palette.format_money(change.owed_at_wipe_out),
 		]
-		+ "That left your equity, what you own less what you owe, at %s, " % (
+		+ "Your equity was %s, meaning you owe more than you own. " % (
 			Palette.format_money(worth - change.owed_at_wipe_out)
 		)
-		+ "so everything was sold and you are bankrupt."
+		+ "All your stalks were sold and your cash was seized. You are bankrupt."
 	)
 	if change.written_off > 0:
-		text += " The sale could not repay %s, which was written off." % Palette.format_money(change.written_off)
+		text += " The %s you could not repay has been written off." % Palette.format_money(change.written_off)
 	return text
 
 
+## A row of the table, under a faint rule so the eye can follow it across
+## (owner, manual run of AU). The rule is built here, between rows, so the row
+## scene stays one line of figures.
 func _add_row() -> WipeOutRow:
+	if _rows.get_child_count() > 0:
+		var rule: HSeparator = HSeparator.new()
+		rule.theme_type_variation = &"MinorRule"
+		_rows.add_child(rule)
 	var row: WipeOutRow = WipeOutRowScene.instantiate()
 	_rows.add_child(row)
 	return row

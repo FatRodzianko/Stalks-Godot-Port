@@ -100,24 +100,31 @@ func ask_with_dont_show_again(question: String, confirm_text: String, cancel_tex
 	_dont_show_again.visible = true
 
 
-## Asks, with the first `emphasis` in the question shown in red (the theme's
-## Danger colour): for the one phrase a player must not miss, such as "You will
-## be wiped out" (D274). The game's pixel font has no bold, so colour is the
-## emphasis.
+## Asks, with each of `emphases` shown in red (the theme's Danger colour), in
+## the order given, each found after the one before: for what a player must not
+## miss, such as "You will be wiped out" and the figures that say when (D274).
+## The game's pixel font has no bold, so colour is the emphasis. A phrase not
+## found is skipped.
 ##
 ## The plain question stays in `Message`, hidden, so whoever reads the question
 ## back reads it in one place; `RichMessage` is what shows.
-func ask_with_emphasis(question: String, emphasis: String, confirm_text: String, cancel_text: String) -> void:
+func ask_with_emphasis(
+	question: String, emphases: PackedStringArray, confirm_text: String, cancel_text: String
+) -> void:
 	ask(question, confirm_text, cancel_text)
-	var at: int = question.find(emphasis)
-	if emphasis.is_empty() or at < 0:
+	var colour: String = Palette.DANGER.to_html(false)
+	var rich: String = ""
+	var from: int = 0
+	for phrase: String in emphases:
+		var at: int = question.find(phrase, from)
+		if phrase.is_empty() or at < 0:
+			continue
+		rich += _escaped(question.substr(from, at - from))
+		rich += "[color=#%s]%s[/color]" % [colour, _escaped(phrase)]
+		from = at + phrase.length()
+	if from == 0:
 		return
-	_rich_message.text = "%s[color=#%s]%s[/color]%s" % [
-		_escaped(question.substr(0, at)),
-		Palette.DANGER.to_html(false),
-		_escaped(emphasis),
-		_escaped(question.substr(at + emphasis.length())),
-	]
+	_rich_message.text = rich + _escaped(question.substr(from))
 	_message.visible = false
 	_rich_message.visible = true
 

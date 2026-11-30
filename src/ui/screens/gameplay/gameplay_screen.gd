@@ -1142,13 +1142,19 @@ func _ask_about_the_wipe_out(player: PlayerState) -> void:
 	var fall: int = MarginRules.wipe_out_fall_percent(player, game)
 	var call_fall: int = MarginRules.call_fall_percent(player, game)
 	var question: String = "Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
+	# The wipe-out's figures are red too, after "You will be wiped out" (owner).
+	var emphases: PackedStringArray = PackedStringArray([WIPED_OUT_WARNING])
 	if fall > 0:
+		var fall_text: String = "%d%%" % fall
+		var line_text: String = Palette.format_money(MarginRules.holdings_at_wipe_out(player))
 		question += (
-			"%s if your stalks fall by more than %d%%, or they have a combined value below %s. " % [
-				WIPED_OUT_WARNING, fall, Palette.format_money(MarginRules.holdings_at_wipe_out(player)),
+			"%s if your stalks fall by more than %s, or they have a combined value below %s. " % [
+				WIPED_OUT_WARNING, fall_text, line_text,
 			]
 			+ "Everything will be sold and you will be bankrupt."
 		)
+		emphases.append(fall_text)
+		emphases.append(line_text)
 	else:
 		# Not the owner's wording: the case their sentence cannot say, where
 		# prices holding is not enough.
@@ -1161,8 +1167,12 @@ func _ask_about_the_wipe_out(player: PlayerState) -> void:
 			call_fall, Palette.format_money(MarginRules.holdings_at_call(player)),
 		]
 	elif fall > 0:
-		question += "\n\nThere will be a margin call unless your stalks rise this year."
-	_confirm_panel.ask_with_emphasis(question, WIPED_OUT_WARNING, "Ready anyway", "Go back")
+		# Prices holding is already a call once this year's interest is added,
+		# so there is no fall to name; the line is above today's value.
+		question += "\n\nThere will be a margin call unless your stalks rise to at least %s this year." % (
+			Palette.format_money(MarginRules.holdings_at_call(player))
+		)
+	_confirm_panel.ask_with_emphasis(question, emphases, "Ready anyway", "Go back")
 
 
 ## Names the penalty, because "are you sure?" without a consequence is noise.
