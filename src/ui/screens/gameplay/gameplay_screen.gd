@@ -1010,6 +1010,8 @@ func _on_margin_buy_cancelled() -> void:
 
 func _on_loan_panel_buy_on_margin_toggled(on: bool) -> void:
 	_buy_on_margin = on
+	if _market_tabs != null:
+		_market_tabs.set_buy_on_margin(on)
 	refresh()
 
 
@@ -1079,14 +1081,15 @@ func _is_in_margin_call(player: PlayerState) -> bool:
 ## not; it says what will be sold.
 func _ask_about_the_margin_call(player: PlayerState) -> void:
 	var game: GameState = _session.state()
+	# The owner's wording (third manual run of AU), figures from the rules.
 	_confirm_panel.ask(
-		"You have a margin call: your equity is %d%% of your stalks, and a call comes below %d%%. " % [
-			MarginRules.equity_percent(player, game), MarginRules.CALL_BELOW_PERCENT,
-		]
-		+ "If you ready now, %s of stalks will be sold at today's prices, largest holding first, " % (
+		"You have a margin call: Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
+		+ "A call comes whenever your equity drops below %d%%. " % MarginRules.CALL_BELOW_PERCENT
+		+ "If you ready now and don't cover, %s of stalks will be sold at this year's prices, " % (
 			Palette.format_money(MarginRules.forced_sale_value(player, game))
 		)
-		+ "and the money repays your margin, bringing your equity back to %d%%." % MarginRules.CLEAR_AT_PERCENT,
+		+ "starting with your largest holdings. "
+		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT,
 		"Ready anyway",
 		"Go back",
 	)

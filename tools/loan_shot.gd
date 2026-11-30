@@ -129,6 +129,11 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 			# Opened by hand, as clicking the event does, in case this machine
 			# has the year's news turned off.
 			screen.call("_on_more_requested")
+		"hint":
+			# The quantity boxes with Buy on margin on: the margin maximum in red.
+			(screen.get_node("%LoanButton") as Button).pressed.emit()
+			screen.loan_panel().buy_on_margin_switch().toggled.emit(true)
+			screen.loan_panel().hide_panel()
 		"buy":
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
 			screen.loan_panel().buy_on_margin_switch().toggled.emit(true)

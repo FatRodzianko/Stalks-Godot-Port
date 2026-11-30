@@ -14,6 +14,11 @@ var state: GameState
 var player: PlayerState
 var trading: bool = false
 
+## The player's Buy on margin switch. With it on, a box whose most-affordable
+## number is larger on margin than with cash shows that number, marked as
+## margin (D268 addendum).
+var on_margin: bool = false
+
 ## (stalk_id: StringName, shares: int) -> String, empty when allowed.
 var _buy_check: Callable
 var _sell_check: Callable
@@ -48,7 +53,14 @@ func prepare(box: TradeBox, stalk_id: StringName) -> void:
 		return
 	box.set_open(trading and player != null, held(stalk_id))
 	if player != null:
-		box.set_affordable_hint(TradeRules.max_affordable(player, stalk))
+		var with_cash: int = TradeRules.max_affordable(player, stalk)
+		var with_margin: int = 0
+		if on_margin and state.settings != null and state.settings.margin_enabled:
+			with_margin = MarginRules.max_affordable_on_margin(player, stalk, state)
+		if with_margin > with_cash:
+			box.set_affordable_hint(with_margin, true)
+		else:
+			box.set_affordable_hint(with_cash)
 	check(box, stalk_id)
 
 

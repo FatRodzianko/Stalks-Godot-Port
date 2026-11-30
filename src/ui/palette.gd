@@ -38,6 +38,11 @@ const BANKRUPT: Color = Color("7a2f28")
 # Its "nothing unread" partner is TEXT_FAINT, the rankings' away dot.
 const UNREAD: Color = Color("e7cf6e")
 
+# A quantity box's most-affordable number when it counts borrowing on margin: a
+# greyed BEAR, so it reads as the faint hint, in the colour of owing (D268).
+# The theme's MarginLineEdit uses it as the placeholder colour.
+const MARGIN_HINT: Color = Color("955f4f")
+
 
 ## Colour for a price movement: green up, red down, muted when nothing happened.
 static func for_change(delta: int) -> Color:

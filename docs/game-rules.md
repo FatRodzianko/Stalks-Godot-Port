@@ -758,7 +758,8 @@ So holdings can reach 1.5 times equity: $150 of stalks for every $100 owned.
    menu, so the player learns the switch exists. The first BUY that would borrow asks
    first, saying how much it borrows and at what rate; a **Don't show again** box, kept on this machine between
    matches, stops the question, and Settings turns it back on. A BUY within cash never
-   borrows. The quantity box's most-affordable hint stays at what cash buys.
+   borrows. The quantity box's most-affordable number is what cash buys, except that
+   with the switch on, where buying power buys more, it shows that, in a greyed red.
 
 The host never borrows for a player who has not switched it on: the BUY request
 carries the switch (`allow_borrow`), and the host checks the buy and the borrowing

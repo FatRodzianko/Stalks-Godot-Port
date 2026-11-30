@@ -30,6 +30,7 @@ const WIDTH_CHARS: int = AMOUNT_CHARS + BUY_CHARS + SELL_CHARS
 
 var _open: bool = false
 var _held: int = 0
+var _margin_hint: bool = false
 
 @onready var _amount: LineEdit = %Amount
 @onready var _buy: Button = %BuyButton
@@ -76,15 +77,33 @@ func set_checks(buy_reason: String, sell_reason: String) -> void:
 		_sell.tooltip_text = "Nothing to sell"
 	elif _sell.disabled:
 		_sell.tooltip_text = TermTips.fit(sell_reason)
-	_amount.theme_type_variation = &""
+	_amount.theme_type_variation = _resting_variation()
 	if _buy.disabled and shares > 0 and _sell.disabled:
 		_amount.theme_type_variation = &"InvalidLineEdit"
 
 
-## The most this player can afford, as the box's placeholder.
-func set_affordable_hint(maximum: int) -> void:
+## The most this player can afford, as the box's placeholder. `on_margin`: the
+## number counts borrowing, so it is drawn in the margin colour (a greyed red,
+## `MarginLineEdit`) and the tooltip says so.
+func set_affordable_hint(maximum: int, on_margin: bool = false) -> void:
+	_margin_hint = on_margin
 	_amount.placeholder_text = str(maximum)
 	_amount.tooltip_text = "Most you can afford: %d" % maximum
+	if on_margin:
+		_amount.tooltip_text = TermTips.fit("Most you can afford on margin: %d" % maximum)
+	if _amount.theme_type_variation != &"InvalidLineEdit":
+		_amount.theme_type_variation = _resting_variation()
+
+
+## Whether the hint counts borrowing. For tests.
+func is_margin_hint() -> bool:
+	return _margin_hint
+
+
+func _resting_variation() -> StringName:
+	if _margin_hint:
+		return &"MarginLineEdit"
+	return &""
 
 
 ## Empty, greyed, and its hint cleared: a bankrupt company's row.

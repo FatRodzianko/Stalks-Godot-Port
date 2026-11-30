@@ -9996,6 +9996,19 @@ The wording is the screen's (`GameplayScreen.SWITCH_HINT`, built in
 `_why_not_buy_mine`), because it shows money as $X,XXX and only the interface formats
 money; the host's refusal stays the plain "That costs X, and you have Y."
 
+**Changed after the third manual run of AU (2026-11-30): the quantity box counts margin
+with the switch on.** The owner found it hard to tell how many shares could still be
+bought once cash was spent: the box's number and its tooltip both said 0. Now, with the
+Buy on margin switch on, a box whose most-affordable number is larger with buying power
+than with cash shows the larger one (`MarginRules.max_affordable_on_margin`: buying
+power divided by the price), drawn in a greyed red (`Palette.MARGIN_HINT`, the theme's
+`MarginLineEdit`) so it reads as "on margin", and its tooltip says "Most you can afford
+on margin". With the switch off, or where cash buys as many, the number is what cash
+buys, in the ordinary grey, as before. Showing it whenever it is larger, not only once
+cash is down to nothing, means the number on the box is always the most a BUY can take
+right then. This reverses the line above that kept Max at cash: that line was there so
+nobody borrowed without knowing, and the switch and the first-BUY question now do that.
+
 **The rule (second amendment): buying on margin is a switch, off by default, and the
 first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
 prompt them. Include a check box for 'don't show again'", and "have an option in the
@@ -10014,7 +10027,7 @@ margin/loans. Players have to choose to turn it on".
   through. Unticked, it asks every time.
 - **Don't show again** is a local setting kept between matches, like the year in
   review's. The switch is not: it starts off in every match.
-- The quantity box's **Max** stays at what cash buys, either way.
+- The quantity box's **Max** stays at what cash buys, either way. *(Changed after the third manual run: with the switch on it counts margin; see the addendum.)*
 - **The host never borrows for a player who has not switched it on.** A BUY request
   carries whether this player allows borrowing on it, so the switch needs no new match
   state and nothing else on the wire. The host still validates the buy and the
@@ -10042,7 +10055,7 @@ solution to me though". So the rule is:
 - A BUY that costs more than cash, but is within buying power, opens the existing
   confirmation (`ConfirmPanel`, D53) saying how much it borrows and at what rate, with
   **Go back** and **Buy on margin**. Nothing is borrowed until the player confirms.
-- The quantity box's **Max** stays at what cash buys. A player borrows on BUY only by
+- The quantity box's **Max** stays at what cash buys (*changed: see the addendum*). A player borrows on BUY only by
   typing a larger amount and confirming.
 - The host still validates the buy and the borrowing; the confirmation is the client's.
   A buy that borrows is sent as one request, so the purchase and the borrowing land
@@ -10257,6 +10270,11 @@ are the owner's wording requests.
   cash. You will need to borrow $Z on margin, at 8% interest per year, to complete this
   purchase." The owner asked "buy" or "purchase": "purchase" is the usual word for the
   transaction, and avoids "buy" twice in one sentence.
+- **The question READY asks in a call** (third manual run), in the owner's words: "You
+  have a margin call: Your equity is N% of your stalks. A call comes whenever your
+  equity drops below 30%. If you ready now and don't cover, $X of stalks will be sold at
+  this year's prices, starting with your largest holdings. Your stalks will be sold
+  until your equity is back up to 40%." $X is still `forced_sale_value`.
 
 **Changed after the third manual run (2026-11-30): the repay row works like the borrow
 row.** The owner found the two halves of the dialog inconsistent: BORROW had Max on the

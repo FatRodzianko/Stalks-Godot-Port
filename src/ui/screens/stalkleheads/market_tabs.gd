@@ -75,6 +75,7 @@ var _picker_open: bool = false
 
 ## The two checks every trade box asks, `GameplayScreen`'s (see TradeContext).
 var _buy_check: Callable
+var _buy_on_margin: bool = false
 var _sell_check: Callable
 var _context: TradeContext
 
@@ -152,6 +153,12 @@ func set_trade_checks(buy_check: Callable, sell_check: Callable) -> void:
 	_sell_check = sell_check
 
 
+## The player's Buy on margin switch, for the quantity boxes' hint. Takes
+## effect at the next refresh.
+func set_buy_on_margin(on: bool) -> void:
+	_buy_on_margin = on
+
+
 ## The book the Messages tab shows. Set once, before the first refresh.
 func set_message_book(book: MessageBook) -> void:
 	_book = book
@@ -185,6 +192,7 @@ func refresh(
 	_state = state
 	_local_id = local_id
 	_context = TradeContext.new(state, player, trading, _buy_check, _sell_check)
+	_context.on_margin = _buy_on_margin
 	_exchange.refresh(_context)
 	_side.refresh(_context, _exchange.board_order(), ranking_order, local_id, host_id)
 	_refresh_page(_current)

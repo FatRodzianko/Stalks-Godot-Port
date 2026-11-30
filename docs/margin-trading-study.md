@@ -238,7 +238,7 @@ at the prices you saw. A crash big enough can wipe you out in one year.
    difference, if it is within buying power, **only once the player has switched on
    Buy on margin** in the dialog (off at the start of every match), and the first such
    BUY asks, with a Don't show again box (D268); and the dialog's BORROW box takes cash
-   explicitly. A BUY within cash never asks, and **Max** stays at what cash buys.
+   explicitly. A BUY within cash never asks, and **Max** stays at what cash buys (*changed after AU: with the switch on it counts margin, D268 addendum*).
 5. **Repaying** any amount up to cash, at any time, from the dialog. Selling does not
    repay by itself.
 6. **Year end, step 11** (where loans are processed now): interest, **8%** of margin

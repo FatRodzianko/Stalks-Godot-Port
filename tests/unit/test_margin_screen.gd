@@ -437,13 +437,34 @@ func test_a_buy_within_cash_never_asks() -> void:
 	assert_eq(_player().margin_owed, 0)
 
 
-func test_max_stays_at_cash_with_the_switch_on() -> void:
+## Third manual run of AU: with the switch on, the quantity box's number is
+## what buying power buys, in the margin colour, wherever that is more than
+## cash buys. With it off, it is what cash buys, as before.
+func test_the_quantity_hint_counts_margin_only_with_the_switch_on() -> void:
 	_start()
 	var row: StalkState = _dear_company()
-	var before: int = TradeRules.max_affordable(_player(), row)
+	var box: TradeBox = _row(row.id).trade_box()
+	var amount: LineEdit = box.get_node("%Amount")
+	@warning_ignore("integer_division")
+	var with_cash: int = _player().cash / row.price
+	assert_eq(amount.placeholder_text, str(with_cash), "switch off: what cash buys")
+	assert_false(box.is_margin_hint())
+	assert_eq(amount.theme_type_variation, &"")
+
 	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
-	assert_eq(TradeRules.max_affordable(_player(), row), before)
-	assert_eq(before, _player().cash / row.price, "Max is what cash buys")
+
+	var with_margin: int = MarginRules.max_affordable_on_margin(_player(), row, _state())
+	assert_gt(with_margin, with_cash)
+	assert_eq(amount.placeholder_text, str(with_margin), "switch on: what buying power buys")
+	assert_true(box.is_margin_hint())
+	assert_eq(amount.theme_type_variation, &"MarginLineEdit")
+	assert_eq(amount.get_theme_color("font_placeholder_color"), Palette.MARGIN_HINT, "a greyed red")
+	assert_string_contains(amount.tooltip_text.replace("\n", " "), "on margin: %d" % with_margin)
+
+	box.type_amount(str(with_margin))
+	assert_false(box.buy_is_blocked(), "the number shown can be bought")
+	box.type_amount(str(with_margin + 1))
+	assert_true(box.buy_is_blocked(), "and one more cannot")
 
 
 func test_the_switch_is_off_on_a_new_screen() -> void:
@@ -480,9 +501,11 @@ func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
 	assert_true(confirm.is_open())
 	assert_eq(_state().year, year, "not until answered")
 	assert_eq(_message(confirm), (
-		"You have a margin call: your equity is 20% of your stalks, and a call comes below 30%. "
-		+ "If you ready now, %s of stalks will be sold at today's prices, largest holding first, " % Palette.format_money(sold)
-		+ "and the money repays your margin, bringing your equity back to 40%."
+		"You have a margin call: Your equity is 20% of your stalks. "
+		+ "A call comes whenever your equity drops below 30%. "
+		+ "If you ready now and don't cover, %s of stalks will be sold at this year's prices, " % Palette.format_money(sold)
+		+ "starting with your largest holdings. "
+		+ "Your stalks will be sold until your equity is back up to 40%."
 	))
 	assert_eq((confirm.get_node("%ConfirmButton") as Button).text, "Ready anyway")
 

@@ -259,6 +259,17 @@ static func validate_buy(
 	return ""
 
 
+## The most whole shares of `stalk` buying power pays for: what a BUY with the
+## Buy on margin switch on can reach. Borrowing does not change equity, so the
+## limit does not move as the shares are bought. 0 for a worthless stalk.
+static func max_affordable_on_margin(player: PlayerState, stalk: StalkState, state: GameState) -> int:
+	if not stalk.has_value():
+		return 0
+	@warning_ignore("integer_division")
+	var most: int = buying_power(player, state) / stalk.price
+	return most
+
+
 ## Applies a BUY, borrowing whatever cash does not cover. Caller must have
 ## validated. Returns what was borrowed.
 static func buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
