@@ -25,6 +25,8 @@ static func settle(state: GameState, result: YearResult) -> void:
 	# Loans: missed-payment penalties, then interest. Must run before net worth,
 	# since an outstanding balance is subtracted from it.
 	process_loans(state, result)
+	# Margin: interest, then the call or a wipe-out. Also before net worth.
+	process_margin(state, result)
 
 	# Net worth and standings.
 	for player: PlayerState in state.players:
@@ -42,6 +44,23 @@ static func settle(state: GameState, result: YearResult) -> void:
 
 	state.clear_ready_flags()
 	state.history.append(result)
+
+
+## Runs the year-end margin assessment (MarginRules.year_end) for every player.
+##
+## **Behind a setting, not a mode** (D152): skipped entirely unless
+## `margin_enabled`, which only StalkleHeads sets, so the base game never reaches
+## it and the golden hash cannot move. A forced sale made at the year's start
+## already began the player's record; this continues it.
+static func process_margin(state: GameState, result: YearResult) -> void:
+	if state.settings == null or not state.settings.margin_enabled:
+		return
+
+	for player: PlayerState in state.players:
+		var begun: MarginYearChange = result.margin_change_for(player.id)
+		var change: MarginYearChange = MarginRules.year_end(player, state, begun)
+		if change != null and begun == null:
+			result.margin_changes.append(change)
 
 
 ## Runs the year-end loan assessment for every player who owes money.

@@ -241,19 +241,29 @@ static func buy(player: PlayerState, stalk: StalkState, shares: int) -> int:
 # ------------------------------------------------------------- the year end
 
 ## Step 11 of the StalkleHeads year, after dividends: interest, then wiped out or
-## the call line. Returns what happened, or null when nothing is owed (a player
-## who owes nothing is never in a call).
+## the call line. `change` is this year's record if step 0 already began one (a
+## forced sale); it is filled in and returned. Returns null only when nothing is
+## owed and nothing was sold (a player who owes nothing is never in a call).
 ##
 ## **Wiped out** (equity 0 or below): everything is sold at the year's closing
 ## prices, the money repays what it can, the rest is written off, and the player
 ## is bankrupt, as a third missed loan payment makes them (game-rules.md §9.3).
-static func year_end(player: PlayerState, state: GameState) -> MarginYearChange:
+static func year_end(
+	player: PlayerState,
+	state: GameState,
+	change: MarginYearChange = null,
+) -> MarginYearChange:
 	if player.margin_owed <= 0:
 		player.margin_call = false
-		return null
-	var change: MarginYearChange = MarginYearChange.new()
-	change.player_id = player.id
-	change.owed_before = player.margin_owed
+		if change != null:
+			change.owed_after = 0
+			change.in_call = false
+			change.equity_percent = equity_percent(player, state)
+		return change
+	if change == null:
+		change = MarginYearChange.new()
+		change.player_id = player.id
+		change.owed_before = player.margin_owed
 	# Truncated: 8% of 1,249 is 99.
 	@warning_ignore("integer_division")
 	var interest: int = player.margin_owed * INTEREST_PERCENT / 100
@@ -266,7 +276,7 @@ static func year_end(player: PlayerState, state: GameState) -> MarginYearChange:
 		for row: StalkState in state.stalks:
 			var held: int = player.shares_of(row.id)
 			if held > 0 and row.has_value():
-				change.sales.append(MarginYearChange.Sale.make(row.id, held, row.price))
+				change.wipe_out_sales.append(MarginYearChange.Sale.make(row.id, held, row.price))
 				raised += held * row.price
 		change.written_off = player.margin_owed - raised
 		player.clear_holdings()
@@ -317,6 +327,10 @@ static func forced_sale_plan(player: PlayerState, state: GameState) -> Array[Mar
 ## surplus in cash, and ends the call, whether it needed a sale or had already
 ## been settled in the window. Returns what was sold, for the year result
 ## and for the order flow.
+##
+## Step 0 of the StalkleHeads year, before anything is drawn
+## (`EarningsYearResolver.advance_year`). An away player is sold for like any
+## other: they cannot settle a call, and only as much is sold as the call needs.
 static func apply_forced_sale(player: PlayerState, state: GameState) -> Array[MarginYearChange.Sale]:
 	var plan: Array[MarginYearChange.Sale] = forced_sale_plan(player, state)
 	for sale: MarginYearChange.Sale in plan:

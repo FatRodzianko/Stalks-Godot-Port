@@ -39,11 +39,23 @@ func _init(
 
 # -------------------------------------------------------------------- the actions
 
-func buy(player_id: StringName, stalk_id: StringName, shares: int) -> String:
+## `allow_borrow` is the player's own Buy on margin switch, carried by the
+## request (decisions.md D268): the host never borrows for a player who has not
+## switched it on. It means nothing unless the match has margin.
+func buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool = false) -> String:
 	var player: PlayerState = state.player_by_id(player_id)
 	var stalk: StalkState = state.stalk_by_id(stalk_id)
 	if player == null or stalk == null:
 		return "Unknown player or stalk."
+
+	if state.settings != null and state.settings.margin_enabled:
+		var on_margin: String = MarginRules.validate_buy(player, stalk, shares, state, allow_borrow)
+		if not on_margin.is_empty():
+			return on_margin
+		MarginRules.buy(player, stalk, shares)
+		_resolver.record_trade(state, stalk_id, shares)
+		player.net_worth = TradeRules.net_worth(player, state)
+		return ""
 
 	var reason: String = TradeRules.validate_buy(player, stalk, shares, state)
 	if not reason.is_empty():
@@ -67,6 +79,38 @@ func sell(player_id: StringName, stalk_id: StringName, shares: int) -> String:
 
 	TradeRules.apply_sell(player, stalk, shares)
 	_resolver.record_trade(state, stalk_id, -shares)
+	player.net_worth = TradeRules.net_worth(player, state)
+	return ""
+
+
+## Borrows cash on margin (MarginRules). Equity does not move, so neither does
+## net worth.
+func borrow_on_margin(player_id: StringName, amount: int) -> String:
+	var player: PlayerState = state.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+
+	var reason: String = MarginRules.validate_borrow(player, amount, state)
+	if not reason.is_empty():
+		return reason
+
+	MarginRules.borrow(player, amount)
+	player.net_worth = TradeRules.net_worth(player, state)
+	return ""
+
+
+## Repays margin from cash. Allowed whenever something is owed, trading open or
+## not, as a loan payment is.
+func repay_margin(player_id: StringName, amount: int) -> String:
+	var player: PlayerState = state.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+
+	var reason: String = MarginRules.validate_repay(player, amount)
+	if not reason.is_empty():
+		return reason
+
+	MarginRules.repay(player, amount)
 	player.net_worth = TradeRules.net_worth(player, state)
 	return ""
 

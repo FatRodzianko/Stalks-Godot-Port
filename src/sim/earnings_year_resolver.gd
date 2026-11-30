@@ -86,6 +86,13 @@ func _init(short_squeeze: SpecialEventDefinition = null) -> void:
 func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearResult:
 	var market: EarningsMarket = state.market
 	var result: EarningsYearResult = EarningsYearResult.new()
+
+	# 0. Margin calls not settled in the window are sold for, at the prices the
+	#    players saw, before anything is drawn. The sales are trades like any
+	#    other, so they are this year's flow (margin-trading-study.md §5 (b)).
+	if state.settings.margin_enabled:
+		_sell_for_margin_calls(state, result)
+
 	# What news has been shown before this year, for market news that requires
 	# some (D210). Read before the year opens, while `next_draws` still holds
 	# this year's draws for the last whisper round.
@@ -146,6 +153,12 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	_settle_prices(state, result, year)
 
 	YearSettlement.settle(state, result)
+
+	# A wipe-out at the year end sold everything at the closing prices: next
+	# year's flow, like the desk's trades below.
+	for change: MarginYearChange in result.margin_changes:
+		for sale: MarginYearChange.Sale in change.wipe_out_sales:
+			market.record_trade(sale.stalk_id, -sale.shares)
 
 	# 13. The NPC desk, on the settled state. Its net trading is next year's flow.
 	result.desk = market.desk.act(state, rng, result.squeeze_cover_roll)
@@ -220,6 +233,25 @@ func replay_year(state: GameState, result: EarningsYearResult) -> void:
 		)
 
 	_settle_prices(state, result, year)
+
+
+## Step 0: every player called at the last year end has the call ended, by a
+## sale if it was not settled in the window. Board order of players; no draw.
+func _sell_for_margin_calls(state: GameState, result: EarningsYearResult) -> void:
+	for player: PlayerState in state.players:
+		if not player.margin_call:
+			continue
+		var owed_before: int = player.margin_owed
+		var sold: Array[MarginYearChange.Sale] = MarginRules.apply_forced_sale(player, state)
+		if sold.is_empty():
+			continue
+		var change: MarginYearChange = MarginYearChange.new()
+		change.player_id = player.id
+		change.owed_before = owed_before
+		change.forced_sales = sold
+		result.margin_changes.append(change)
+		for sale: MarginYearChange.Sale in sold:
+			state.market.record_trade(sale.stalk_id, -sale.shares)
 
 
 ## What a year carries from its opening to its prices: every row's change

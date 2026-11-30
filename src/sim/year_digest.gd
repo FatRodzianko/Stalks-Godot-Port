@@ -52,6 +52,11 @@ var desk_pick_id: StringName = &""
 var desk_pick_shares: int = 0
 var desk_pick_strategies: Array[NpcStrategy.Value] = []
 
+## What the year did to each margin account (MarginRules), for the YOUR MARGIN
+## ACCOUNT section. **Each player is shown only their own** (decisions.md D270);
+## `margin_for` is how the screen asks.
+var margin_changes: Array[MarginYearChange] = []
+
 
 ## The digest of the latest year in `state`, or null before year 1 or in a
 ## match with no market.
@@ -76,7 +81,17 @@ static func for_latest_year(state: GameState) -> YearDigest:
 	digest._find_earnings_outliers(state, result)
 	digest._find_dividend_cut(state, result)
 	digest._find_desk_pick(state, result)
+	digest.margin_changes = result.margin_changes
 	return digest
+
+
+## This player's margin record for the year, or null when nothing happened to
+## their account.
+func margin_for(player_id: StringName) -> MarginYearChange:
+	for change: MarginYearChange in margin_changes:
+		if change.player_id == player_id:
+			return change
+	return null
 
 
 func _find_earnings_outliers(state: GameState, result: EarningsYearResult) -> void:

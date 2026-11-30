@@ -1081,6 +1081,14 @@ to the loan balance, so `TradeRules.net_worth` subtracts it with no other change
 `GameSettings.margin_enabled`, which nothing sets until phase M4, so neither the
 base game nor today's StalkleHeads reaches any of it.
 
+Since phase M2 the year runs it: `YearSettlement.process_margin`, beside
+`process_loans` and behind the same kind of setting (D152), charges interest and
+makes the call or the wipe-out; `EarningsYearResolver` sells for unsettled calls at
+step 0 and records the sales as flow; `MatchAuthority` has `borrow_on_margin`,
+`repay_margin`, and a `buy` that borrows only when the request's `allow_borrow` says
+the player switched it on (D268). The year's records are `YearResult.margin_changes`,
+and `YearDigest.margin_for(player_id)` gives a player their own (D270).
+
 ### One year: `EarningsYearResolver.advance_year`
 
 **Two halves since S6 (D178).** Everything up to step 4 is the year's *draws*, made
@@ -1090,6 +1098,8 @@ draw-then-settle; `replay_year`, which a client runs, takes the host's draws and
 settles with the same code.
 
 ```
+0   if margin_enabled: each player called at the last year end -> MarginRules.apply_forced_sale
+    (no draw; the sales go to market.record_trade, so they are this year's flow)
 shown = NewsSelector.shown_through(state, year)   # only when some market news has requires (D210)
 year += 1; open a StalkYearChange per row; copy() every living company
 market.sentiment_used = market.sentiment       # what this year is valued on
@@ -1119,7 +1129,8 @@ market.sentiment_used = market.sentiment       # what this year is valued on
 10  dividends: company from earnings, bond its coupon, index the mean of its constituents'
     (traders are paid on what they hold and pay on what they are short)
 --- end of _settle_prices; replay_year stops here ---
-YearSettlement.settle(state, result)                              # loans, net worth, game end
+YearSettlement.settle(state, result)                              # loans, margin, net worth, game end
+    market.record_trade(id, -shares) for each margin wipe-out's sales # next year's flow, like the desk's
 13  result.desk = desk.act(state, rng, cover roll)                # two draws per trader, id order
     market.record_trade(id, net) for each of the desk's trades    # next year's flow input
 14  market.next_draws = draw_ahead(state, rng)                    # one draw per industry, two per company

@@ -29,6 +29,11 @@ var dividends: Dictionary[StringName, int] = {}
 ## without a loan are absent entirely, so this is usually empty.
 var loan_changes: Array[LoanYearChange] = []
 
+## What the year did to each margin account that had anything happen: a forced
+## sale, interest, a call, a wipe-out (MarginRules). Always empty in the base
+## game, which has no margin account.
+var margin_changes: Array[MarginYearChange] = []
+
 ## Net worth after everything settled, keyed by player id.
 var net_worths: Dictionary[StringName, int] = {}
 
@@ -75,6 +80,13 @@ func loan_change_for(player_id: StringName) -> LoanYearChange:
 
 
 ## Players wiped out by a third missed loan payment this year.
+func margin_change_for(player_id: StringName) -> MarginYearChange:
+	for change: MarginYearChange in margin_changes:
+		if change.player_id == player_id:
+			return change
+	return null
+
+
 func defaulted_player_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for change: LoanYearChange in loan_changes:

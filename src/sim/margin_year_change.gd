@@ -26,8 +26,13 @@ class Sale:
 
 var player_id: StringName = &""
 
-## What was owed when the year end began, before interest.
+## What was owed when the year began: before the forced sale, if there was one,
+## and before interest.
 var owed_before: int = 0
+
+## What was sold at the year's start for a call not settled in the window
+## (step 0), at the prices the player saw. Empty in most years.
+var forced_sales: Array[Sale] = []
 
 ## Interest added this year end (8%, truncated).
 var interest_added: int = 0
@@ -50,8 +55,16 @@ var wiped_out: bool = false
 ## What a wipe-out could not repay and was written off. 0 otherwise.
 var written_off: int = 0
 
-## What was sold for the player: everything, on a wipe-out.
-var sales: Array[Sale] = []
+## What a wipe-out sold: everything, at the year's closing prices.
+var wipe_out_sales: Array[Sale] = []
+
+
+## What the forced sale raised, all of it applied to what was owed first.
+func forced_sale_proceeds() -> int:
+	var total: int = 0
+	for sale: Sale in forced_sales:
+		total += sale.proceeds()
+	return total
 
 
 func _to_string() -> String:
