@@ -9977,7 +9977,39 @@ which is kinder than the loans, where every year away is a missed payment.
 survives a wipe-out as negative net worth.
 
 ### D268 - Margin: does BUY borrow automatically?
-**2026-11-29 · Accepted, amended the same day (a BUY that would borrow asks first), not yet built** · margin-trading-study.md §5 (b), §10
+**2026-11-29 · Accepted, amended twice the same day; the second amendment is the rule, not yet built** · margin-trading-study.md §5 (b), §10
+
+**The rule (second amendment): buying on margin is a switch, off by default, and the
+first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
+prompt them. Include a check box for 'don't show again'", and "have an option in the
+'margin' UI to enable buying on margin. It is off by default, even if the game supports
+margin/loans. Players have to choose to turn it on".
+
+- The margin account dialog has a switch, **Buy on margin**. It is **off** for every
+  player at the start of every match, whatever the lobby set.
+- **Off:** BUY never borrows. A BUY that costs more than cash is refused exactly as it
+  is today. The dialog's BORROW box still borrows cash explicitly; the switch is only
+  about BUY.
+- **On:** a BUY that costs more than cash, but is within buying power, borrows the
+  difference. The **first** time a BUY would borrow, the confirmation (`ConfirmPanel`,
+  D53) says how much it borrows and at what rate, with **Go back**, **Buy on margin**
+  and a **Don't show again** check box. Ticked, later borrowing BUYs go straight
+  through. Unticked, it asks every time.
+- **Don't show again** is a local setting kept between matches, like the year in
+  review's. The switch is not: it starts off in every match.
+- The quantity box's **Max** stays at what cash buys, either way.
+- **The host never borrows for a player who has not switched it on.** A BUY request
+  carries whether this player allows borrowing on it, so the switch needs no new match
+  state and nothing else on the wire. The host still validates the buy and the
+  borrowing; the purchase and the borrowing land together or not at all.
+
+**Why it fits the plan.** Nothing in the rules (§5 (b)) changes: buying power, calls
+and interest are the same, and a player who never touches the switch can still borrow
+in the dialog. It is option 1 below plus a default that keeps BUY exactly as today
+until the player chooses otherwise, which also answers the owner's lean toward option
+3. Built in M2 (the request flag, the host check) and M4 (the switch, the prompt).
+
+**History.** The first amendment and the question behind it, kept as they were put:
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all".
