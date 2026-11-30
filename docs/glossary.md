@@ -371,7 +371,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 ### Margin terms (accepted, not built)
 
 These come from [margin-trading-study.md](margin-trading-study.md), a study for
-StalkleHeads whose option (b) the owner accepted (decisions.md D265, D266).
+StalkleHeads whose option (b) the owner accepted (decisions.md D265-D270).
 **Nothing here exists in the game yet.**
 
 **Trading on margin** — buying stalks partly with borrowed money, where the loan is

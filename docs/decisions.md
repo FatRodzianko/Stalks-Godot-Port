@@ -9950,7 +9950,10 @@ accepting about three points on P4 (which today's loans already cost, unmeasured
 borrowing to hold the bond is free money.
 
 ### D267 - Margin calls: when enforced, what is sold, what being wiped out means
-**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b)
+**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b)
+
+**Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
+"Yes, accept all". What follows is the recommendation as it was put, now the rule.
 
 **Recommended.** The maintenance check runs at step 11 of the StalkleHeads year, where
 loans run now, after interest. A player below 30% is in a margin call. During the next
@@ -9974,7 +9977,10 @@ which is kinder than the loans, where every year away is a missed payment.
 survives a wipe-out as negative net worth.
 
 ### D268 - Margin: does BUY borrow automatically?
-**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b), §10
+**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b), §10
+
+**Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
+"Yes, accept all". What follows is the recommendation as it was put, now the rule.
 
 **Recommended: yes.** A BUY that costs more than cash borrows the difference if it is
 within buying power (cash plus what could still be borrowed), checked on the host by
@@ -9989,7 +9995,10 @@ spend. Real margin accounts borrow on purchase.
 player has to borrow and then buy, and buying power is only informational.
 
 ### D269 - Short selling stays closed to players
-**2026-11-29 · Open, for the owner** · margin-trading-study.md §7
+**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §7
+
+**Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
+"Yes, accept all". What follows is the recommendation as it was put, now the rule.
 
 **Recommended: players still cannot short** (design §14 q10, D164), even with a margin
 account. With prices checked only at year end, a short in a squeezed company (D213,
@@ -9999,7 +10008,10 @@ negative holding in the same account with its own maintenance. That would be its
 study and its own balance probe.
 
 ### D270 - Margin: are calls public, and do forced sales move prices?
-**2026-11-29 · Open, for the owner** · margin-trading-study.md §5 (b), §12 E
+**2026-11-29 · Accepted as recommended, not yet built** · margin-trading-study.md §5 (b), §12 E
+
+**Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
+"Yes, accept all". What follows is the recommendation as it was put, now the rule.
 
 **Recommended.** A player's margin account, calls and forced sales are shown to that
 player only: in their side panel, their dialog and the YOUR MARGIN ACCOUNT section of
