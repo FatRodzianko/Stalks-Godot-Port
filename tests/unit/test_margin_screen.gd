@@ -437,25 +437,35 @@ func test_a_buy_within_cash_never_asks() -> void:
 	assert_eq(_player().margin_owed, 0)
 
 
-## Third manual run of AU: with the switch on, the quantity box's number is
-## what buying power buys, in the margin colour, wherever that is more than
-## cash buys. With it off, it is what cash buys, as before.
-func test_the_quantity_hint_counts_margin_only_with_the_switch_on() -> void:
+## Fourth request after AU: the box shows what cash buys while cash buys any;
+## only where cash buys none, and the switch is on, does it show what buying
+## power buys, in the margin colour. The tooltip carries the margin number
+## while cash is shown.
+func test_the_quantity_hint_shows_margin_only_where_cash_buys_none() -> void:
 	_start()
 	var row: StalkState = _dear_company()
 	var box: TradeBox = _row(row.id).trade_box()
 	var amount: LineEdit = box.get_node("%Amount")
 	@warning_ignore("integer_division")
 	var with_cash: int = _player().cash / row.price
+	assert_gt(with_cash, 0)
 	assert_eq(amount.placeholder_text, str(with_cash), "switch off: what cash buys")
-	assert_false(box.is_margin_hint())
-	assert_eq(amount.theme_type_variation, &"")
+	assert_eq(amount.tooltip_text, "Most you can afford: %d" % with_cash)
 
 	_open_margin_panel().buy_on_margin_switch().toggled.emit(true)
 
 	var with_margin: int = MarginRules.max_affordable_on_margin(_player(), row, _state())
-	assert_gt(with_margin, with_cash)
-	assert_eq(amount.placeholder_text, str(with_margin), "switch on: what buying power buys")
+	assert_eq(amount.placeholder_text, str(with_cash), "switch on, cash buys some: still cash")
+	assert_false(box.is_margin_hint())
+	assert_eq(amount.theme_type_variation, &"")
+	assert_eq(amount.tooltip_text, "Most you can afford: %d\nOn margin: %d" % [with_cash, with_margin])
+
+	_player().cash = row.price - 1
+	_screen.refresh()
+
+	with_margin = MarginRules.max_affordable_on_margin(_player(), row, _state())
+	assert_gt(with_margin, 0)
+	assert_eq(amount.placeholder_text, str(with_margin), "cash buys none: what buying power buys")
 	assert_true(box.is_margin_hint())
 	assert_eq(amount.theme_type_variation, &"MarginLineEdit")
 	assert_eq(amount.get_theme_color("font_placeholder_color"), Palette.MARGIN_HINT, "a greyed red")

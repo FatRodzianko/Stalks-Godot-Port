@@ -10009,6 +10009,19 @@ cash is down to nothing, means the number on the box is always the most a BUY ca
 right then. This reverses the line above that kept Max at cash: that line was there so
 nobody borrowed without knowing, and the switch and the first-BUY question now do that.
 
+**Narrowed the same day, at the owner's request: the red number only where cash buys
+none.** The owner did not want the red number whenever margin buys more: "If you have
+cash, it should show the max you can buy in cash. If you have no cash, then the max with
+your margin." So, with the switch on, a box shows what cash buys while cash buys at
+least one share of that company, in the ordinary grey; only where cash buys none does it
+show what buying power buys, in red. "No cash" is per company: $50 left buys none of a
+$118 stalk, so that box turns red while a $42 one still shows 1. The owner asked whether
+holding Shift or Ctrl should reveal the margin number while cash remains. Not built: a
+held key is something a player has to be told about, and nothing on the screen would
+tell them. Instead, the tooltip carries both while cash is shown ("Most you can afford:
+5", then "On margin: 8"), so hovering, which the player already does to read the
+number, gives the margin figure.
+
 **The rule (second amendment): buying on margin is a switch, off by default, and the
 first borrowing BUY asks.** The owner's words: "First time a user buys go into margin,
 prompt them. Include a check box for 'don't show again'", and "have an option in the

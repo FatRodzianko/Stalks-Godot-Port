@@ -4160,21 +4160,21 @@ in a call and the forced sale are covered by `tests/unit/test_margin_screen.gd`.
 26. Click **MARGIN**.
 27. Tick **Buy on margin**.
 28. Click **Close**.
-29. Check the company's quantity box now shows a larger number than in step 21, in a greyed red.
-30. Hover over its quantity box.
-31. Check the tooltip reads **Most you can afford on margin:** and that number.
-32. Check the same **BUY** button is no longer greyed.
-33. Click **BUY**.
-34. Check a question appears starting **This buy costs**, naming how much you will need to borrow on margin at **8%** interest per year, and ending **to complete this purchase.**
-35. Check it has an unticked **Don't show again** box and the buttons **Go back** and **Buy on margin**.
-36. Click **Go back**.
-37. Check the company's **HELD** is still **0** and **HOLDINGS** shows no **MARGIN OWED**.
-38. Click **BUY** again.
-39. Tick **Don't show again**.
-40. Click **Buy on margin**.
-41. Check the company's **HELD** is the number you typed.
-42. Check **HOLDINGS** now shows **MARGIN OWED** in red, and **EQUITY %** under **BUYING POWER**.
-43. Check the line under the **MARGIN** button reads **Int.** and an amount.
+29. Check the same **BUY** button is no longer greyed.
+30. Click **BUY**.
+31. Check a question appears starting **This buy costs**, naming how much you will need to borrow on margin at **8%** interest per year, and ending **to complete this purchase.**
+32. Check it has an unticked **Don't show again** box and the buttons **Go back** and **Buy on margin**.
+33. Click **Go back**.
+34. Check the company's **HELD** is still **0** and **HOLDINGS** shows no **MARGIN OWED**.
+35. Click **BUY** again.
+36. Tick **Don't show again**.
+37. Click **Buy on margin**.
+38. Check the company's **HELD** is the number you typed.
+39. Check **HOLDINGS** now shows **MARGIN OWED** in red, and **EQUITY %** under **BUYING POWER**.
+40. Check the line under the **MARGIN** button reads **Int.** and an amount.
+41. Check the same company's quantity box shows a number in a greyed red, where cash alone no longer buys a share.
+42. Hover over that quantity box.
+43. Check the tooltip reads **Most you can afford on margin:** and that number.
 44. Type `1` into the same quantity box.
 45. Click **BUY**.
 46. Check no question appears and **HELD** goes up by one.

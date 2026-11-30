@@ -84,13 +84,16 @@ func set_checks(buy_reason: String, sell_reason: String) -> void:
 
 ## The most this player can afford, as the box's placeholder. `on_margin`: the
 ## number counts borrowing, so it is drawn in the margin colour (a greyed red,
-## `MarginLineEdit`) and the tooltip says so.
-func set_affordable_hint(maximum: int, on_margin: bool = false) -> void:
+## `MarginLineEdit`) and the tooltip says so. `margin_most`: with cash shown,
+## what buying power would buy, added to the tooltip when it is more.
+func set_affordable_hint(maximum: int, on_margin: bool = false, margin_most: int = 0) -> void:
 	_margin_hint = on_margin
 	_amount.placeholder_text = str(maximum)
 	_amount.tooltip_text = "Most you can afford: %d" % maximum
 	if on_margin:
 		_amount.tooltip_text = TermTips.fit("Most you can afford on margin: %d" % maximum)
+	elif margin_most > maximum:
+		_amount.tooltip_text = "Most you can afford: %d\nOn margin: %d" % [maximum, margin_most]
 	if _amount.theme_type_variation != &"InvalidLineEdit":
 		_amount.theme_type_variation = _resting_variation()
 
