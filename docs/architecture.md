@@ -596,6 +596,14 @@ host sets (`Main.TRADER_*`, D262): the book marks the trader as typing
 (`MessageBook.is_typing`), the chat panel draws its name with moving dots, and
 a `SceneTreeTimer` puts the reply in the book.
 
+**The bar over each chat** (D275): `MessagesTab._heading_for` builds a
+`ChatHeading` (`src/ui/widgets/chat_heading.gd`: name, a faint detail, the letter
+for the square), and `ChatPanel` draws it as a 16 x 16 square in an `AvatarFrame`
+(a theme variation: 1 px `ACCENT` border), a `MarqueeLabel` for the name, the
+detail in `Faint`, and BLOCK?. The square holds the name's first letter; its
+hidden `Avatar` `TextureRect` is where Steam portraits and the bot icon go (plan
+phases T2, T3, docs/messages-chatrooms-plan.md).
+
 **The book lives on the session**, because the session is what receives. The
 screen listens to `messages().changed` and redraws the tab and its dot. A session
 replaced by a host migration is handed the old one's book

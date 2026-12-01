@@ -180,7 +180,7 @@ The networked tests account for most of that time — each one opens a real sock
 | `test_screens.gd` | **Scene tests** for the title screen (ranges, defaults, seed handling, and that single player, hosting online and hosting locally are all offered the same settings), the screen host (one screen at a time, session ownership, play-again), the result screen, the loan panel (borrowing, paying the minimum, the escalating warnings, and that a player may still ready up with a payment due), the minimum payment shown under the loan button, the bottom bar holding one height through a whole match, Escape as the way out, and the title screen's settings reaching a Steam match , and that the board actually asks for its sounds , and the result screen's year-by-year tab — a row per year including the eleventh settling one, a quiet year still saying something, and a solo winner told they *win* rather than that they *wins* | 72 |
 | `test_npc_desk.gd` | **The StalkleHeads NPC desk (S4)**: item by item in "StalkleHeads NPC desk" below | 50 |
 | `test_drawn_chart.gd` | **Drawn charts (D188)**: `ChartGeometry`'s placing and `DrawnChart`'s tooltip, message and split adjustment; see "StalkleHeads on screen" below | 13 |
-| `test_messages.gd` | **Private messages** (D192-D196): the sanitiser, rate limit, relay rules, the book, the ALL PLAYERS room, blocking, the send path and the tab; see "Private messages" below | 74 |
+| `test_messages.gd` | **Private messages** (D192-D196): the sanitiser, rate limit, relay rules, the book, the ALL PLAYERS room, blocking, the send path, the tab and the bar over a chat (D275); see "Private messages" below | 108 |
 | `test_messages_wire.gd` | Private messages over ENet: delivery both ways, the sender's own copy, notes staying local, the hostile cases sent straight through the RPC, the room and blocking with three players | 18 |
 | `test_crt_overlay.gd` | The CRT effect around the shader: built, switched on and off, the saved state, the Settings tick box, surviving a screen change; see "The CRT effect" below | 15 |
 | `test_stage.gd` | The display path: drawn at 640x360, whole-number enlargement, every rung of the ladder, letterboxing, and the stretch, subwindow and filtering properties; see "The display path" below | 12 |
@@ -459,7 +459,7 @@ a bankrupt row's word is not clipped.
 
 ### Private messages: what is covered and what is not
 
-`test_messages.gd` (101) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260-D262; three
+`test_messages.gd` (108) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260-D262; three
 `--game` cases in `test_launch_args.gd`; the DEV panel's game button (D194) in
 `test_title_screen_shape.gd` (it names and switches the game, HOST carries it) and
 `test_lobby_screen.gd` (HOST opens a StalkleHeads lobby with its market).
@@ -499,6 +499,13 @@ a bankrupt row's word is not clipped.
   traders; the screen tells the session about a confirmed buy and sale, and not
   about what a year did to a holding. How it looks: `tools/messages_shot.tscn`,
   frame 41, and manual section AQ.
+- **The bar over a chat** (D275): each kind of chat's name, faint detail and
+  letter (a player, notes with your own letter, the room's blank square, a
+  trader's role, away, blocked and unblocked); the `AvatarFrame` style in the
+  theme (bright green, 1 px); the square 18 x 18 and the bar no taller, on a
+  split-width panel; a 16-character name with one mark fits, a longer name is
+  cut, kept whole and scrolls on hover; no "Chat with". **Not covered:** how it
+  reads (manual section AV); pictures in the square (T2, T3).
 - **The reply's pause and typing line** (D262): with a pause set, only the
   message shows at first, the trader is typing, and the reply arrives after it;
   typing is counted per reply; an adopted book forgets it; a longer reply takes

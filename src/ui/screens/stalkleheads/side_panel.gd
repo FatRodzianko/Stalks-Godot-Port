@@ -414,8 +414,12 @@ func desk_lines() -> PackedStringArray:
 ## role in brackets, "A. Value (Value)" (the owner's format, decisions.md
 ## D255). The role is the strategy as the DESK page writes it.
 static func trader_caption(trader: NpcTraderDefinition) -> String:
-	var role: String = Palette.sentence_case(NpcStrategy.name_of(trader.strategy).to_lower())
-	return "%s (%s)" % [trader.display_name, role]
+	return "%s (%s)" % [trader.display_name, trader_role(trader)]
+
+
+## A trader's desk role alone, as `trader_caption` writes it: "Contrarian".
+static func trader_role(trader: NpcTraderDefinition) -> String:
+	return Palette.sentence_case(NpcStrategy.name_of(trader.strategy).to_lower())
 
 
 ## A company's short interest as the desk and the Company tab show it: the

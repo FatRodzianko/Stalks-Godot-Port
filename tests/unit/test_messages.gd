@@ -523,9 +523,12 @@ func test_the_chat_header_says_who_it_is_with() -> void:
 	var tab: MessagesTab = _show()
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
 	tab.open_chat(&"p1")
-	assert_eq(tab.chat_with(&"p1").title_text(), "Chat with Ann")
+	assert_eq(tab.chat_with(&"p1").title_text(), "Ann")
+	assert_eq(tab.chat_with(&"p1").detail_text(), "")
+	assert_eq(tab.chat_with(&"p1").avatar_letter(), "A")
 	tab.open_chat(&"p0")
-	assert_string_contains(tab.chat_with(&"p0").title_text(), "Notes")
+	assert_eq(tab.chat_with(&"p0").title_text(), MessagesTab.NOTES_CAPTION)
+	assert_eq(tab.chat_with(&"p0").avatar_letter(), "Y", "your own letter")
 
 
 func test_send_puts_the_line_in_the_chat_and_empties_the_box() -> void:
@@ -781,7 +784,8 @@ func test_the_room_has_its_own_unread_dot_and_header() -> void:
 	assert_eq(tab.player_button(MessageRules.ALL_PLAYERS).icon, StatusDot.unread(true))
 	assert_eq(tab.player_button(&"p1").icon, StatusDot.unread(false))
 	tab.open_chat(MessageRules.ALL_PLAYERS)
-	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).title_text(), "Chat with all players")
+	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).title_text(), MessagesTab.ALL_PLAYERS_TITLE)
+	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).avatar_letter(), "", "the room's square is blank")
 	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).line_texts(), PackedStringArray([
 		"Ann: hi all",
 	]))
@@ -815,7 +819,8 @@ func test_pressing_block_blocks_and_marks_the_name() -> void:
 	assert_true(_session.messages().is_blocked(&"p2"))
 	var chat: ChatPanel = tab.chat_with(&"p2")
 	assert_eq(chat.block_button().text, "UNBLOCK")
-	assert_eq(chat.title_text(), "Chat with Bob (blocked)")
+	assert_eq(chat.title_text(), "Bob")
+	assert_eq(chat.detail_text(), "(blocked)")
 	var listed: Button = tab.player_button(&"p2")
 	assert_string_contains(listed.text, "(blocked)")
 	assert_eq(listed.theme_type_variation, &"BlockedName")
@@ -831,7 +836,8 @@ func test_pressing_unblock_undoes_it() -> void:
 
 	assert_false(_session.messages().is_blocked(&"p2"))
 	assert_eq(tab.chat_with(&"p2").block_button().text, "BLOCK?")
-	assert_eq(tab.chat_with(&"p2").title_text(), "Chat with Bob")
+	assert_eq(tab.chat_with(&"p2").title_text(), "Bob")
+	assert_eq(tab.chat_with(&"p2").detail_text(), "")
 	assert_false(tab.player_button(&"p2").text.contains("(blocked)"))
 	assert_eq(tab.player_button(&"p2").theme_type_variation, &"")
 
@@ -840,6 +846,93 @@ func test_the_blocked_look_is_in_the_theme() -> void:
 	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
 	assert_eq(theme.get_type_variation_base(&"BlockedName"), &"Button")
 	assert_true(theme.get_color(&"font_color", &"BlockedName").is_equal_approx(Palette.TEXT_FAINT))
+
+
+# ------------------------------------------------- the bar over a chat (D275)
+
+const ChatPanelScene: PackedScene = preload("res://src/ui/widgets/chat_panel.tscn")
+
+## About the width of one of two chats side by side at 640 x 360.
+const SPLIT_WIDTH: float = 245.0
+
+
+func test_the_avatar_frame_is_in_the_theme() -> void:
+	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
+	assert_eq(theme.get_type_variation_base(&"AvatarFrame"), &"PanelContainer")
+	var style: StyleBoxFlat = theme.get_stylebox(&"panel", &"AvatarFrame") as StyleBoxFlat
+	assert_not_null(style)
+	assert_true(style.border_color.is_equal_approx(Palette.ACCENT), "bright green")
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		assert_eq(style.get_border_width(side), 1)
+
+
+func _split_panel(heading: ChatHeading, with_block: bool) -> ChatPanel:
+	var panel: ChatPanel = ChatPanelScene.instantiate()
+	# The game's theme is set on the stage, which a lone panel is not under.
+	panel.theme = load("res://assets/themes/stalks_theme.tres")
+	add_child_autofree(panel)
+	panel.size = Vector2(SPLIT_WIDTH, 200)
+	var lines: Array[MessageBook.Line] = []
+	var names: Dictionary[StringName, String] = {}
+	panel.show_chat(&"p1", heading, false, lines, names, &"p0")
+	if with_block:
+		panel.show_block_state(false)
+	return panel
+
+
+func test_the_bar_is_as_tall_as_the_framed_square() -> void:
+	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), true)
+	await wait_process_frames(2)
+	var frame: Control = panel.get_node("%AvatarFrame") as Control
+	assert_eq(frame.size, Vector2(18, 18), "16 x 16 inside a 1 px frame")
+	var header: Control = frame.get_parent() as Control
+	assert_lte(header.size.y, 18.0, "no taller than the square")
+
+
+func test_a_full_length_player_name_fits_a_split_chat() -> void:
+	# The host cuts names to 16 characters, so a name with one mark after it
+	# is not cut. Away and blocked at once can be; the bar then scrolls it.
+	var longest: String = "W".repeat(HostSession.MAX_NAME_LENGTH)
+	var panel: ChatPanel = _split_panel(ChatHeading.new(longest, MessagesTab.BLOCKED_MARK, "W"), true)
+	await wait_process_frames(2)
+	assert_false(panel.title_label().overflows())
+
+
+func test_a_name_too_long_for_the_bar_is_cut_and_scrolls_on_hover() -> void:
+	var long_name: String = "A name far too long for one half of the tab"
+	var panel: ChatPanel = _split_panel(ChatHeading.new(long_name, "", "A"), true)
+	await wait_process_frames(2)
+	var label: MarqueeLabel = panel.title_label()
+	assert_true(label.overflows())
+	assert_eq(panel.title_text(), long_name, "kept whole, only drawn cut")
+	label.mouse_entered.emit()
+	assert_true(label.is_scrolling(), "hovering scrolls it, as on the board")
+	label.mouse_exited.emit()
+	assert_false(label.is_scrolling())
+
+
+func test_an_away_player_is_marked_in_the_bar() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	_session.state().player_by_id(&"p1").is_away = true
+	tab.open_chat(&"p1")
+	assert_eq(tab.chat_with(&"p1").detail_text(), MessagesTab.AWAY_MARK)
+
+
+func test_the_bar_has_no_rich_text_and_no_words_chat_with() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	tab.open_chat(&"p1")
+	tab.open_chat(MessageRules.ALL_PLAYERS)
+	for id: StringName in [&"p1", MessageRules.ALL_PLAYERS]:
+		assert_false(tab.chat_with(id).title_text().begins_with("Chat with"))
+
+
+func test_letter_of_takes_the_first_character_upper_case() -> void:
+	assert_eq(ChatHeading.letter_of("ann"), "A")
+	assert_eq(ChatHeading.letter_of("  bob"), "B")
+	assert_eq(ChatHeading.letter_of("<(' ')>"), "<")
+	assert_eq(ChatHeading.letter_of(""), "")
 
 
 # ------------------------------------------- the desk traders on the tab (C4, D261)
@@ -872,7 +965,9 @@ func test_a_trader_chat_names_the_trader_and_its_role_and_has_no_block_button() 
 	tab.player_button(trader.id).pressed.emit()
 	var chat: ChatPanel = tab.chat_with(trader.id)
 	assert_not_null(chat)
-	assert_eq(chat.title_text(), "Chat with %s" % SidePanel.trader_caption(trader.definition))
+	assert_eq(chat.title_text(), trader.definition.display_name)
+	assert_eq(chat.detail_text(), SidePanel.trader_role(trader.definition))
+	assert_eq(chat.avatar_letter(), ChatHeading.letter_of(trader.definition.display_name))
 	assert_false(chat.block_button().visible)
 
 

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/ui/widgets/chat_panel.gd" id="1_chat"]
+[ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
 
 [node name="ChatPanel" type="PanelContainer"]
 size_flags_horizontal = 3
@@ -15,12 +16,43 @@ theme_type_variation = &"TightVBox"
 [node name="Header" type="HBoxContainer" parent="Box"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Box/Header"]
+[node name="AvatarFrame" type="PanelContainer" parent="Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"AvatarFrame"
+
+[node name="Avatar" type="TextureRect" parent="Box/Header/AvatarFrame"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Letter" type="Label" parent="Box/Header/AvatarFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
 theme_type_variation = &"SubHeading"
-text_overrun_behavior = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Box/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"SubHeading"
+script = ExtResource("2_marquee")
+
+[node name="Detail" type="Label" parent="Box/Header"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Faint"
 
 [node name="BlockButton" type="Button" parent="Box/Header"]
 unique_name_in_owner = true

@@ -10425,3 +10425,39 @@ owner's to change). Regression tests in `test_margin_rules.gd` and
 `test_margin_screen.gd`.
 - **Rules out:** a separate third number for the limit (one number, the one BUY
   accepts, is what the box is for).
+
+### D275 - MESSAGES: a bar over each chat with a framed square, the name and a faint word
+**2026-11-30 · Accepted** (the owner's mockup and instructions; phase T1 of docs/messages-chatrooms-plan.md) · `src/ui/widgets/chat_panel.gd`, `src/ui/widgets/chat_heading.gd`, `src/ui/screens/stalkleheads/messages_tab.gd`
+
+The plain header over a chat ("Chat with Ann") is replaced by a bar: a square on
+the left, the name, a faint word after it, and BLOCK? where it applies.
+
+**The decisions.**
+
+1. **The square is 16 x 16, the lobby row's avatar size** (the owner's instruction),
+   **inside a 1 px bright green frame** (`Palette.ACCENT`; the owner's request after
+   seeing the dark bot icon vanish into the panel). The frame is a theme type
+   variation, `AvatarFrame`, not an override. The bar is 18 px tall, two more than a
+   line of text.
+2. **Until there is a picture, the square holds the first letter of the name**
+   (plan question Q2, the plan's recommendation, taken when the owner said to start
+   T1). ALL PLAYERS' square is blank. Steam portraits (T2) and the bot icon (T3)
+   replace the letter; a local build keeps it.
+3. **"Chat with" is dropped** (plan Q4, likewise): beside a square with the person's
+   letter or face it says nothing. Notes keep their words, "Notes - only you see
+   these"; ALL PLAYERS reads "All players".
+4. **What used to be in brackets is a faint word after the name**: a trader's desk
+   role ("Contrarian"), and "(away)" and "(blocked)" for a player, written as the
+   list writes them. One constant each in `MessagesTab`.
+5. **The name is the board's `MarqueeLabel`**, unchanged: cut at the edge and
+   scrolled to its end on hover. A player's name never needs it in practice - the
+   host cuts names to 16 characters and that fits a split chat with one mark after
+   it - but a name with both marks, and the chat-room names planned next (24
+   characters), do. No second scroller.
+6. **`MessagesTab` builds a `ChatHeading`** (name, detail, letter) and `ChatPanel`
+   only draws it, because the tab is what knows whether a chat is with a player, a
+   trader, notes or the room. `SidePanel.trader_role` was split out of
+   `trader_caption` so the role is written one way in both places.
+
+**Rules out.** A taller bar with two lines (the owner chose the lobby's size); a
+per-avatar border color set in code.

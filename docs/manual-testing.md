@@ -4239,6 +4239,29 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 
 **Report:** any step that did not match, and any line that is cut off or runs off its box.
 
+### AV - StalkleHeads: the bar over a chat (decisions.md D275)
+
+One machine, no Steam. Run on a locally exported build containing D275. To check a
+checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Click **You** under **PLAYERS**.
+8. Check the top of the chat shows a small square with a bright green border holding the first letter of your name, then **Notes - only you see these**.
+9. Check the square is about as tall as one line of text, and the bar is no taller than the square.
+10. Click **A. Value** under **DESK**.
+11. Check that chat's bar shows a square with **A**, then **A. Value**, then **Value** in fainter text at the right, and no **BLOCK?** button.
+12. Check the two chats sit side by side and both bars line up.
+13. Click **B. Contrarian** under **DESK**.
+14. Check it replaces your notes, not **A. Value**, and its bar reads **B. Contrarian** with **Contrarian** in fainter text.
+15. Check no bar anywhere says **Chat with**.
+
+**Report:** any step that did not match, and a screenshot of the bars if anything looks off: a letter not centered, the border clipped, or the bar taller than the square.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

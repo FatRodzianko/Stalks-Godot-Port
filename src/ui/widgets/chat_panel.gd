@@ -3,6 +3,11 @@ extends PanelContainer
 ## One conversation on the Messages tab: who it is with, what has been said
 ## (scrolling once it is long), and a box to say more (decisions.md D192).
 ##
+## **The bar at the top** (D275) is one framed 16 x 16 square, the name, a
+## faint word after it, and BLOCK? where it applies. The square holds a letter
+## until there is a picture for it. The name is a `MarqueeLabel`, the board's
+## ticker: cut at the edge and scrolled to its end on hover.
+##
 ## **Every line is a plain `Label`.** A Label has no markup of any kind - no
 ## BBCode, no links, no meta tags - so a message reading `[url]...[/url]` or
 ## `\server\share` is drawn as exactly those characters and nothing on screen
@@ -57,7 +62,9 @@ var _typing_elapsed: float = 0.0
 var _suggestions: PackedStringArray = []
 var _suggestion_index: int = 0
 
-@onready var _title: Label = %Title
+@onready var _title: MarqueeLabel = %Title
+@onready var _detail: Label = %Detail
+@onready var _letter: Label = %Letter
 @onready var _block_button: Button = %BlockButton
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _lines: VBoxContainer = %Lines
@@ -90,14 +97,15 @@ func _process(delta: float) -> void:
 	_draw_typing()
 
 
-## Shows the conversation with `recipient_id`. `names` maps every player id to
-## the name to write before their lines; this machine's player is "You".
+## Shows the conversation with `recipient_id`, under `heading`. `names` maps
+## every player id to the name to write before their lines; this machine's
+## player is "You".
 ##
 ## Call `show_block_state` as well for a chat with one other player; a note or
 ## the ALL PLAYERS room has nobody to block, and shows no button.
 func show_chat(
 	recipient_id: StringName,
-	title: String,
+	heading: ChatHeading,
 	is_note: bool,
 	lines: Array[MessageBook.Line],
 	names: Dictionary[StringName, String],
@@ -110,8 +118,7 @@ func show_chat(
 		_last_line = null
 		_line_count = -1
 		close_suggestions()
-	_title.text = title
-	_title.tooltip_text = title
+	_draw_heading(heading)
 	_block_button.visible = false
 	if is_note:
 		_field.placeholder_text = "Type a note"
@@ -142,6 +149,13 @@ func show_chat(
 			label.theme_type_variation = &"Muted"
 		label.text = "%s: %s" % [writer, line.text]
 		_lines.add_child(label)
+
+
+func _draw_heading(heading: ChatHeading) -> void:
+	_title.set_full_text(heading.name)
+	_detail.text = heading.detail
+	_detail.visible = not heading.detail.is_empty()
+	_letter.text = heading.letter
 
 
 ## Shows `writer_name` followed by moving dots under the conversation, as a
@@ -285,8 +299,24 @@ func line_controls() -> Array[Control]:
 	return controls
 
 
+## The name in the bar, in full, however much of it is showing.
 func title_text() -> String:
-	return _title.text
+	return _title.full_text()
+
+
+## The faint words after the name, empty when there are none.
+func detail_text() -> String:
+	return _detail.text if _detail.visible else ""
+
+
+## The letter in the bar's square, empty when it is blank.
+func avatar_letter() -> String:
+	return _letter.text
+
+
+## The name label itself, for the tests of cutting and scrolling.
+func title_label() -> MarqueeLabel:
+	return _title
 
 
 func field() -> LineEdit:

@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: plan only. Nothing here is built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, with letters in the square) built 2026-11-30 (D275); the rest is planned, not built.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -305,7 +305,7 @@ untouched, a render from `tools/messages_shot.gd` looked at, the docs gate from
 
 ### Part 1: the top bar
 
-**T1. The bar, without pictures.** The `AvatarFrame` theme variation;
+**T1. The bar, without pictures. Done 2026-11-30 (D275), manual section AV.** The `AvatarFrame` theme variation;
 `ChatPanel` header becomes framed avatar slot +
 `MarqueeLabel` + after-name text + buttons; `ChatHeading` value; every chat kind
 in the table in 2.1; the initial-letter square for everybody.
@@ -367,9 +367,9 @@ bar; faint event lines; dots.
 | # | Question | Recommendation |
 |---|---|---|
 | Q1 | Robot: **decided**, the owner redraws the sprite at 16 x 16 in theme colors (2.4). | |
-| Q2 | Without Steam (local exports): the first letter of the name in the square (mockup 04), or an empty square? | First letter |
-| Q3 | ALL PLAYERS' bar: empty square, or something in it? | Empty |
-| Q4 | Words in the bar: drop "Chat with", keep "Notes - only you see these", shorten ALL PLAYERS' to "All players"? | Yes to all three |
+| Q2 | Without Steam: **decided**, the first letter (taken as recommended when the owner said to start T1; D275). | |
+| Q3 | ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
+| Q4 | Words in the bar: **decided** as recommended (D275). | |
 | Q5 | Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
 | Q6 | Invited players join at once and can leave, or must accept first? | Join at once |
 | Q7 | The heading over rooms: ROOMS? And the menu words "Open Chat", "Create Chat Room", "Members...", "Leave Room", buttons MEMBERS, INVITE, KICK, LEAVE ROOM? | Your words; these are placeholders |

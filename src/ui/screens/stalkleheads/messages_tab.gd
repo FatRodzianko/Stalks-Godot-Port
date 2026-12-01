@@ -24,8 +24,12 @@ extends HBoxContainer
 ## **The desk traders** (trader chat C4, decisions.md D261) are listed under
 ## the players, beneath the heading `DESK_CAPTION`, one name each, in desk
 ## order. A message to one is answered on this machine (`GameSession`, D260).
-## A trader's chat has no BLOCK?, and its header gives the trader's name and
+## A trader's chat has no BLOCK?, and its bar gives the trader's name and
 ## desk role, so the player knows which reading of the market is answering.
+##
+## **The bar at the top of each chat** (D275) is built here as a `ChatHeading`,
+## because this is what knows whether a chat is with a player, a trader, your
+## notes or ALL PLAYERS. The words are in the constants below.
 ##
 ## Open chats are read: whatever arrives in one while this tab is showing is
 ## marked read as it is drawn, so its dot never lights.
@@ -49,6 +53,17 @@ const ALL_PLAYERS_CAPTION: String = "ALL PLAYERS"
 ## The heading over the traders: the same word as the side panel's page about
 ## them, kept by the owner (D261).
 const DESK_CAPTION: String = "DESK"
+
+## The bar's name for your notes, kept from the header it replaced (D192).
+const NOTES_CAPTION: String = "Notes - only you see these"
+
+## The bar's name for the ALL PLAYERS room (D275; "Chat with all players"
+## before the bar).
+const ALL_PLAYERS_TITLE: String = "All players"
+
+## After a player's name in the bar, as the list writes them.
+const BLOCKED_MARK: String = "(blocked)"
+const AWAY_MARK: String = "(away)"
 
 
 ## The chat in each panel, left to right. At most MAX_OPEN.
@@ -206,7 +221,7 @@ func _draw_chats() -> void:
 			continue
 		var other_id: StringName = _open[index]
 		panel.show_chat(
-			other_id, _title_for(other_id, names), other_id == _local_id,
+			other_id, _heading_for(other_id, names), other_id == _local_id,
 			_book.lines(other_id), names, _local_id,
 		)
 		if other_id != _local_id and other_id != MessageRules.ALL_PLAYERS and not _traders.has(other_id):
@@ -222,16 +237,27 @@ func _draw_chats() -> void:
 	_no_chat.visible = _open.is_empty()
 
 
-func _title_for(other_id: StringName, names: Dictionary[StringName, String]) -> String:
-	if other_id == _local_id:
-		return "Notes - only you see these"
+## The bar over the chat with `other_id`: the name, the faint words after it,
+## and the letter in its square (D275).
+func _heading_for(other_id: StringName, names: Dictionary[StringName, String]) -> ChatHeading:
 	if other_id == MessageRules.ALL_PLAYERS:
-		return "Chat with all players"
+		return ChatHeading.new(ALL_PLAYERS_TITLE)
 	if _traders.has(other_id):
-		return "Chat with %s" % SidePanel.trader_caption(_traders[other_id])
+		var trader: NpcTraderDefinition = _traders[other_id]
+		return ChatHeading.new(
+			trader.display_name, SidePanel.trader_role(trader),
+			ChatHeading.letter_of(trader.display_name),
+		)
+	var player_name: String = names.get(other_id, "?")
+	if other_id == _local_id:
+		return ChatHeading.new(NOTES_CAPTION, "", ChatHeading.letter_of(player_name))
+	var marks: PackedStringArray = []
+	var player: PlayerState = _state.player_by_id(other_id)
+	if player != null and player.is_away:
+		marks.append(AWAY_MARK)
 	if _book.is_blocked(other_id):
-		return "Chat with %s (blocked)" % names.get(other_id, "?")
-	return "Chat with %s" % names.get(other_id, "?")
+		marks.append(BLOCKED_MARK)
+	return ChatHeading.new(player_name, " ".join(marks), ChatHeading.letter_of(player_name))
 
 
 func _draw_dots() -> void:
@@ -253,10 +279,10 @@ func _draw_dots() -> void:
 			if player.display_name.to_lower() != "you":
 				label += " (you)"
 		elif player.is_away:
-			label += " (away)"
+			label += " " + AWAY_MARK
 		var blocked: bool = _book.is_blocked(player.id)
 		if blocked:
-			label += " (blocked)"
+			label += " " + BLOCKED_MARK
 			button.theme_type_variation = &"BlockedName"
 		else:
 			button.theme_type_variation = &""

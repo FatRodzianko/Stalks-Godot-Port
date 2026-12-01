@@ -227,6 +227,18 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.16470589, 0.22745098, 0.19607843, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avfrm"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.078431375, 0.11764706, 0.09803922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ovrly"]
 content_margin_left = 2.0
 content_margin_top = 1.0
@@ -390,6 +402,8 @@ bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
+AvatarFrame/base_type = &"PanelContainer"
+AvatarFrame/styles/panel = SubResource("StyleBoxFlat_avfrm")
 BankruptCard/base_type = &"PanelContainer"
 BankruptCard/styles/panel = SubResource("StyleBoxFlat_a5imo")
 BareRow/base_type = &"PanelContainer"
