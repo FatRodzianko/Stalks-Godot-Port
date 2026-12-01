@@ -503,6 +503,10 @@ drag is saved when let go.
 **After the first play (D294):** the buses are rebuilt in code if the layout
 fails to load, and every track is levelled to the preview sound.
 
+**The second look (D295, D296):** symbol buttons, a shuffle button, a speaker
+for mute, a progress bar, green sliders, a meter in four colors scaled to the
+soundtrack, and LO-FI, a bitcrusher, below the equalizer.
+
 ### M7 — Documentation
 
 The per-phase gate in CLAUDE.md: `architecture.md` (a §5.9 for music),

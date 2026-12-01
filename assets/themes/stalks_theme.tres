@@ -423,6 +423,104 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.43137255, 0.90588236, 0.627451, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.078431373, 0.11764706, 0.098039216, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.31372549, 0.28235294, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slfill"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.18431373, 0.41960784, 0.29803922, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slfillhi"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.22745098, 0.51764706, 0.37647059, 1)
+
+[sub_resource type="Gradient" id="Tex_grab_g"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.43137255, 0.90588235, 0.62745098, 1)
+
+[sub_resource type="GradientTexture2D" id="Tex_grab"]
+gradient = SubResource("Tex_grab_g")
+width = 5
+height = 10
+
+[sub_resource type="Gradient" id="Tex_grabhi_g"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.72156863, 0.96078431, 0.81568627, 1)
+
+[sub_resource type="GradientTexture2D" id="Tex_grabhi"]
+gradient = SubResource("Tex_grabhi_g")
+width = 5
+height = 10
+
+[sub_resource type="Gradient" id="Tex_grabdis_g"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.43137255, 0.50588235, 0.4627451, 1)
+
+[sub_resource type="GradientTexture2D" id="Tex_grabdis"]
+gradient = SubResource("Tex_grabdis_g")
+width = 5
+height = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progbg"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.078431373, 0.11764706, 0.098039216, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.31372549, 0.28235294, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progfill"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.18431373, 0.41960784, 0.29803922, 1)
+border_width_right = 1
+border_color = Color(0.43137255, 0.90588235, 0.62745098, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_readout"]
+content_margin_left = 3.0
+content_margin_top = 0.0
+content_margin_right = 3.0
+content_margin_bottom = 0.0
+bg_color = Color(0.050980392, 0.078431373, 0.066666667, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.31372549, 0.28235294, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_minorframe"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.050980393, 0.078431375, 0.06666667, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
@@ -639,3 +737,34 @@ SuggestionItem/styles/hover = SubResource("StyleBoxFlat_suglit")
 SuggestionItem/styles/hover_pressed = SubResource("StyleBoxFlat_suglit")
 SuggestionItem/styles/normal = SubResource("StyleBoxEmpty_sugitem")
 SuggestionItem/styles/pressed = SubResource("StyleBoxFlat_suglit")
+HSlider/icons/grabber = SubResource("Tex_grab")
+HSlider/icons/grabber_highlight = SubResource("Tex_grabhi")
+HSlider/icons/grabber_disabled = SubResource("Tex_grabdis")
+HSlider/styles/slider = SubResource("StyleBoxFlat_slider")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_slfill")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slfillhi")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_progbg")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_progfill")
+MusicButton/base_type = &"Button"
+MusicButton/colors/icon_normal_color = Color(0.90588235, 0.93333333, 0.91372549, 1)
+MusicButton/colors/icon_focus_color = Color(0.90588235, 0.93333333, 0.91372549, 1)
+MusicButton/colors/icon_hover_color = Color(0.050980392, 0.078431373, 0.066666667, 1)
+MusicButton/colors/icon_pressed_color = Color(0.43137255, 0.90588235, 0.62745098, 1)
+MusicButton/colors/icon_hover_pressed_color = Color(0.050980392, 0.078431373, 0.066666667, 1)
+MusicButton/colors/icon_disabled_color = Color(0.43137255, 0.50588235, 0.4627451, 1)
+ShuffleButton/base_type = &"MusicButton"
+ShuffleButton/colors/icon_normal_color = Color(0.43137255, 0.50588235, 0.4627451, 1)
+ShuffleButton/colors/icon_focus_color = Color(0.43137255, 0.50588235, 0.4627451, 1)
+MuteButton/base_type = &"MusicButton"
+MuteButton/colors/icon_pressed_color = Color(0.90588235, 0.93333333, 0.91372549, 1)
+MuteButton/styles/pressed = SubResource("StyleBoxFlat_g55ww")
+ReadoutBox/base_type = &"PanelContainer"
+ReadoutBox/styles/panel = SubResource("StyleBoxFlat_readout")
+ReadoutValue/base_type = &"Label"
+ReadoutValue/colors/font_color = Color(0.43137255, 0.90588235, 0.62745098, 1)
+ReadoutValue/font_sizes/font_size = 12
+ReadoutValue/fonts/font = ExtResource("2_8rq4n")
+ReadoutValueCrushed/base_type = &"ReadoutValue"
+ReadoutValueCrushed/colors/font_color = Color(0.90588235, 0.81176471, 0.43137255, 1)
+MinorFrame/base_type = &"PanelContainer"
+MinorFrame/styles/panel = SubResource("StyleBoxFlat_minorframe")

@@ -294,9 +294,9 @@ func test_the_transport_buttons() -> void:
 
 func test_shuffle_from_the_tab() -> void:
 	_start()
-	_music().shuffle_check().button_pressed = true
+	_music().shuffle_button().button_pressed = true
 	assert_true(_session.music().is_shuffling())
-	assert_true(_music().shuffle_check().button_pressed)
+	assert_true(_music().shuffle_button().button_pressed)
 
 
 func test_the_position_reads_minutes_and_seconds() -> void:
@@ -321,7 +321,7 @@ func test_an_empty_soundtrack_turns_the_controls_off() -> void:
 	_start()
 	_session.use_soundtrack(SoundtrackCatalog.new())
 	assert_true(_music().button(GameSession.MusicRequest.PLAY).disabled)
-	assert_true(_music().shuffle_check().disabled)
+	assert_true(_music().shuffle_button().disabled)
 	assert_eq(_music().rows().size(), 0)
 
 
@@ -373,3 +373,98 @@ func test_every_match_is_shown_muted_and_the_menu_is_silent() -> void:
 	main.show_menu()
 	assert_eq(Audio.music_path(), "", "and the title screen is silent")
 	main._discard_session(true)
+
+
+# ------------------------------------------------------ the deck row (D295)
+
+func test_the_controls_are_symbols_not_words() -> void:
+	_start()
+	for kind: GameSession.MusicRequest in [
+		GameSession.MusicRequest.BACK, GameSession.MusicRequest.PLAY, GameSession.MusicRequest.PAUSE,
+		GameSession.MusicRequest.STOP, GameSession.MusicRequest.NEXT,
+	]:
+		assert_eq(_music().button(kind).text, "", "no word on %d" % kind)
+		assert_not_null(_music().button(kind).icon)
+		assert_ne(_music().button(kind).tooltip_text, "", "a tooltip says what it is")
+	assert_eq(_music().shuffle_button().text, "")
+	assert_same(_music().shuffle_button().icon, MusicIcon.texture(MusicIcon.Shape.SHUFFLE, Color.WHITE))
+
+
+func test_the_lit_button_is_the_decks_state() -> void:
+	_start()
+	var play: Button = _music().button(GameSession.MusicRequest.PLAY)
+	var pause: Button = _music().button(GameSession.MusicRequest.PAUSE)
+	var stop: Button = _music().button(GameSession.MusicRequest.STOP)
+	assert_true(stop.button_pressed, "a new match is stopped")
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	assert_true(play.button_pressed)
+	assert_false(stop.button_pressed)
+	_session.request_music(GameSession.MusicRequest.PAUSE)
+	assert_true(pause.button_pressed)
+	assert_false(play.button_pressed)
+	stop.pressed.emit()
+	assert_true(stop.button_pressed)
+	assert_false(pause.button_pressed)
+
+
+func test_pressing_stop_again_keeps_it_lit() -> void:
+	_start()
+	var stop: Button = _music().button(GameSession.MusicRequest.STOP)
+	stop.button_pressed = false
+	stop.pressed.emit()
+	assert_true(stop.button_pressed)
+
+
+func test_shuffle_is_gray_off_and_green_on() -> void:
+	_start()
+	var shuffle: Button = _music().shuffle_button()
+	assert_eq(shuffle.theme_type_variation, &"ShuffleButton")
+	assert_true(shuffle.get_theme_color(&"icon_normal_color").is_equal_approx(Palette.TEXT_FAINT), "gray off")
+	assert_true(shuffle.get_theme_color(&"icon_pressed_color").is_equal_approx(Palette.ACCENT), "green on")
+	assert_true(shuffle.toggle_mode)
+
+
+func test_the_progress_bar_follows_the_track() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	await wait_process_frames(2)
+	assert_eq(_music().progress_bar().value, 0.0, "stopped: empty")
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	_session.music_time_shift_msec = 50_000
+	await wait_process_frames(2)
+	assert_almost_eq(_music().progress_bar().value, 50_000.0 / LENGTH, 0.02)
+	assert_eq(_music().progress_bar().mouse_filter, Control.MOUSE_FILTER_IGNORE, "it shows; it cannot be dragged")
+
+
+func test_the_speaker_is_crossed_out_while_muted() -> void:
+	_start()
+	Audio.set_music_muted(false)
+	var mute: Button = _music().mute_button()
+	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE))
+	mute.button_pressed = true
+	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.MUTED, Palette.TEXT_FAINT, Palette.DANGER))
+	assert_lt(_music().volume_slider().modulate.a, 1.0, "the slider dims")
+	Audio.set_music_muted(false)
+	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE))
+	assert_eq(_music().volume_slider().modulate.a, 1.0)
+
+
+func test_the_new_shapes_are_drawn() -> void:
+	assert_eq(MusicIcon.width_of(MusicIcon.Shape.SHUFFLE), MusicIcon.WIDE)
+	assert_eq(MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE).get_width(), MusicIcon.WIDE)
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SHUFFLE, 3, 3), "the arrows cross in the middle")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SPEAKER, 8, 3), "the speaker's sound")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.MUTED, 8, 1), "silenced")
+	assert_true(MusicIcon.is_mark(MusicIcon.Shape.MUTED, 5, 2), "the cross")
+	assert_false(MusicIcon.is_mark(MusicIcon.Shape.SPEAKER, 5, 2))
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 2, 3), "a left-pointing triangle")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 1, 0))
+
+
+func test_the_volume_slider_is_green_in_the_theme() -> void:
+	_start()
+	var slider: HSlider = _music().volume_slider()
+	var fill: StyleBoxFlat = slider.get_theme_stylebox(&"grabber_area") as StyleBoxFlat
+	assert_true(fill.bg_color.is_equal_approx(Palette.ACCENT_DIM))
+	var grabber: Texture2D = slider.get_theme_icon(&"grabber")
+	assert_true(grabber.get_image().get_pixel(2, 5).is_equal_approx(Palette.ACCENT), "a green block for a handle")

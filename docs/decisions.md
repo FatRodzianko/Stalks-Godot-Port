@@ -11026,3 +11026,82 @@ and are the released masters); boosting quiet tracks, which could clip.
 
 **Not covered.** Whether the levelled music *sounds* right next to the
 effects is manual test BB.
+
+
+### D295 - The MUSIC tab's second look: symbols, a progress bar, green sliders, and a meter scaled to the soundtrack
+**2026-12-01 · Accepted** (the owner's notes after the first play, with a Winamp screenshot "as a guide of sorts", and the mockup they approved) · `src/ui/screens/stalkleheads/music_tab.tscn`, `src/ui/screens/stalkleheads/music_tab.gd`, `src/ui/music_icon.gd`, `src/ui/widgets/music_meter.gd`, `src/audio/meter_levels.gd`, `src/ui/palette.gd`, `assets/themes/stalks_theme.tres`, `tools/measure_meter_range.gd`
+
+1. **The deck sits under the list only**, so the middle column runs the
+   tab's full height (meter, equalizer, LO-FI). The deck is three lines:
+   the track's name with its time at the right; a progress bar; and one row
+   of buttons with the volume slider. The owner drew the borders: the list
+   and deck in a bright green frame (the theme's `OverlayFrame`, as the
+   side panel), the middle column in a frame of the separator lines' dark color
+   (`MinorFrame`), and a line of that color under TRACK and LENGTH.
+2. **Symbols, not words**, on square buttons: back, play, pause, stop,
+   next. Each has a tooltip naming it. The button for the deck's state -
+   play, pause or stop - stays lit; stop became a toggle so it can.
+   The icons are drawn white and the theme's `MusicButton` tints them by
+   state, so on the bright hover fill they show dark.
+3. **Shuffle is a button with two crossed arrows**, gray off and green on
+   (theme `ShuffleButton`), instead of a checkbox that took a whole row.
+4. **Mute is a speaker**, crossed out in red while muted, and the volume
+   slider dims. Its pressed look is its normal one (theme `MuteButton`):
+   a lit button would read as "on".
+5. **The progress bar only shows.** It ignores the mouse; seeking was not
+   asked for, and on a shared player it would mean a new kind of request.
+   Empty while stopped.
+6. **Sliders are green everywhere** - the tab, the title screen and the Esc
+   menu - from the theme: a dark track, a green fill, and a green block for
+   a handle (a `GradientTexture2D` of one color, so the theme stays text).
+7. **The meter climbs green, yellow, orange, red**, changing at 55%, 75% and
+   90% of the bar. `Palette.METER_HOT` is the orange. The equalizer's bands
+   are unchanged and still grow up or down from the middle.
+8. **The meter is scaled to the soundtrack.** Before, a bar ran from -60 dB
+   to 0 dB, and the music never passed halfway: every track is turned down to
+   the effects' level (D294). `tools/measure_meter_range.gd` runs the same
+   analysis as Godot's analyzer over every track at the level the game plays
+   it, offline; checked against the real analyzer on one track, it read about
+   2 dB low, and the 2 dB is added back. The loudest band anywhere in the
+   soundtrack, -27 dB, is put at 90% of a bar, so it just touches red.
+   A bar spans 40 dB, so the loudest band at an ordinary moment (the
+   median, -41.6 dB) sits about halfway, where green turns yellow; louder
+   passages climb into yellow and orange. A new or changed track means
+   running the tool again and updating `MeterLevels.LOUDEST_DB`.
+
+**Rules out.** Seeking by the progress bar; text labels on the transport
+buttons; a meter scale that moves with each track (the owner asked for one
+fixed to the soundtrack's loudest).
+
+**Not covered.** Whether the meter looks lively enough by eye; manual test BB.
+
+### D296 - LO-FI: a bitcrusher of Godot's own effects, this machine's only
+**2026-12-01 · Accepted** (the owner: "not required", "treat it like volume, if it is added") · `src/audio/lofi_rules.gd`, `src/ui/widgets/music_lofi.gd`, `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `assets/audio/bus_layout.tres`
+
+1. **Bits by `AudioEffectDistortion` in LoFi mode**, which rounds every
+   sample to `2 ^ (2 + (1 - drive) * 14)` steps per unit (read from Godot's
+   source); `LoFiRules.drive_for_bits` solves that for 16, 12, 8, 6 or 4
+   bits. `keep_hf_hz` is at its top, 20500 Hz: below it, Godot passes the
+   treble round the crusher untouched.
+2. **Turned up 24 dB before rounding and down 24 dB after.** The player
+   turns every track down about that much (D294); rounding the quiet signal
+   would use only the bottom steps, and 8 bits would be near silence.
+3. **Rate by a low-pass filter** at half the rate (44, 22, 11 or 8 kHz).
+   Godot has no sample-rate reducer, and one cannot be written in GDScript
+   (effects run on the audio thread, in C++). A filter takes away what a
+   lower rate takes away, the high pitches, so it sounds muffled; it does not
+   add the metallic grit of real rate reduction.
+4. **Each effect is on only while it changes something**: LO-FI on at 16
+   bits leaves the distortion off. Both sit after the equalizer and before
+   the meter, so the meter shows the music as crushed.
+5. **This machine's own and saved**, like volume and the equalizer. Off,
+   16 bits and 44 kHz on a first run; off keeps the numbers.
+6. **Laid out in two rows** - LO-FI beside the bits, then the rate - each
+   readout with an arrow either side; the left arrow is cleaner, the right
+   cruder. The mockup's three rows did not fit under the equalizer, and the
+   lit LO-FI button replaced its "on"/"off" label.
+
+**Rules out.** Sharing LO-FI with other players; true sample-rate
+reduction (it would need a compiled GDExtension).
+
+**Not covered.** How it sounds; manual test BB.

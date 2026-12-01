@@ -705,19 +705,24 @@ GameplayScreen              music_requested -> session.request_music;
                             session.music_changed -> MarketTabs.set_music
 ```
 
-The middle column (D292, D293), this machine's only:
+The middle column (D292, D293, D296), this machine's only:
 
 ```
-Music bus:  AudioEffectEQ10 (off until ON) -> AudioEffectSpectrumAnalyzer
+Music bus:  AudioEffectEQ10 (off until ON) -> AudioEffectDistortion (LO-FI
+            bits) -> AudioEffectLowPassFilter (LO-FI rate) -> AudioEffectSpectrumAnalyzer
 MusicMeter        each frame: Audio.music_levels(bands) -> MeterLevels.step
                   -> _draw. Zeros when stopped, paused, muted or at 0%
 MusicEqualizer    ON, presets, ten drawn bands -> Audio.set_music_equalizer_*
                   -> the effect, and UserSettings (saved)
-EqualizerCurve, MeterLevels   pure rules: ranges, presets, heights, motion
+MusicLoFi         LO-FI, bits and rate readouts with arrows
+                  -> Audio.set_music_lofi_* -> both effects, and UserSettings
+EqualizerCurve, MeterLevels, LoFiRules   pure rules: ranges, presets, the
+                  meter's scale (measured, D295), heights, motion, bit steps
 ```
 
-Volume and MUTE on the page go straight to `Audio`, as the Settings row does;
-the tab's icon, MUTE and Settings all listen to `Audio`'s signals, so they
+Volume and the speaker button on the page go straight to `Audio`, as the
+Settings row does; the tab's icon, the speaker and Settings all listen to
+`Audio`'s signals, so they
 agree without knowing of each other.
 
 **Why the deck keeps its own clock.** The position is "where it was at the

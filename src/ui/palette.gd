@@ -48,6 +48,10 @@ const MARGIN_HINT: Color = Color("955f4f")
 # fall lines, D274). The same yellow as UNREAD.
 const CAUTION: Color = Color("e7cf6e")
 
+# The MUSIC tab's level meter climbs green, CAUTION, this orange, then DANGER
+# as a bar nears the top (D295). Only the meter uses it.
+const METER_HOT: Color = Color("e7a05e")
+
 
 ## Colour for a price movement: green up, red down, muted when nothing happened.
 static func for_change(delta: int) -> Color:

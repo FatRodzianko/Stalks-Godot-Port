@@ -41,22 +41,40 @@ func test_the_bands_are_even_steps_in_pitch() -> void:
 
 # ---------------------------------------------------------------- the heights
 
-func test_full_scale_is_a_full_bar() -> void:
-	assert_almost_eq(MeterLevels.height_of(1.0), 1.0, 0.0001)
+func test_the_top_is_a_full_bar() -> void:
+	assert_almost_eq(MeterLevels.height_of(db_to_linear(MeterLevels.TOP_DB)), 1.0, 0.0001)
 
 
 func test_the_floor_and_below_are_empty() -> void:
 	assert_eq(MeterLevels.height_of(0.0), 0.0)
-	assert_eq(MeterLevels.height_of(db_to_linear(MeterLevels.FLOOR_DB)), 0.0)
+	assert_almost_eq(MeterLevels.height_of(db_to_linear(MeterLevels.FLOOR_DB)), 0.0, 0.0001)
 	assert_eq(MeterLevels.height_of(db_to_linear(MeterLevels.FLOOR_DB - 20.0)), 0.0)
 
 
 func test_half_way_in_decibels_is_half_a_bar() -> void:
-	assert_almost_eq(MeterLevels.height_of(db_to_linear(MeterLevels.FLOOR_DB / 2.0)), 0.5, 0.001)
+	var middle: float = (MeterLevels.FLOOR_DB + MeterLevels.TOP_DB) / 2.0
+	assert_almost_eq(MeterLevels.height_of(db_to_linear(middle)), 0.5, 0.001)
 
 
-func test_louder_than_full_is_still_full() -> void:
+func test_louder_than_the_top_is_still_full() -> void:
+	assert_eq(MeterLevels.height_of(1.0), 1.0)
 	assert_eq(MeterLevels.height_of(4.0), 1.0)
+
+
+## D295: the scale is the soundtrack's own. The loudest band anywhere in it,
+## as the game plays it, reaches 90% of a bar, so the colors are all used and
+## red is rare.
+func test_the_soundtracks_loudest_moment_reaches_ninety_percent() -> void:
+	assert_almost_eq(MeterLevels.height_of(db_to_linear(MeterLevels.LOUDEST_DB)), 0.9, 0.001)
+	assert_almost_eq(MeterLevels.TOP_DB - MeterLevels.FLOOR_DB, MeterLevels.RANGE_DB, 0.001)
+
+
+func test_the_colors_climb_green_yellow_orange_red() -> void:
+	assert_eq(MusicMeter.color_at(0.1), Palette.ACCENT)
+	assert_eq(MusicMeter.color_at(0.55), Palette.ACCENT)
+	assert_eq(MusicMeter.color_at(0.6), Palette.CAUTION)
+	assert_eq(MusicMeter.color_at(0.8), Palette.METER_HOT)
+	assert_eq(MusicMeter.color_at(0.95), Palette.DANGER)
 
 
 # ----------------------------------------------------------------- the motion

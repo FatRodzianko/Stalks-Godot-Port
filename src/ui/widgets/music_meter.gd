@@ -20,8 +20,13 @@ const BAR_GAP: int = 1
 const BLOCK: int = 2
 const BLOCK_GAP: int = 1
 
-## The share of the height, from the top, drawn in the warning color.
-const HOT_SHARE: float = 0.25
+## Where each color ends, as a share of the bar's height from the bottom
+## (D295): green to 55%, yellow to 75%, orange to 90%, red above. The loudest
+## moment in the soundtrack reaches 90% (`MeterLevels.CEILING_DB`), so red is
+## rare and means it.
+const GREEN_TO: float = 0.55
+const YELLOW_TO: float = 0.75
+const ORANGE_TO: float = 0.90
 
 
 var _levels: MeterLevels = MeterLevels.new()
@@ -40,6 +45,17 @@ func levels() -> MeterLevels:
 	return _levels
 
 
+## The color of a lit block whose top is `height` (0 to 1) up the bar.
+static func color_at(height: float) -> Color:
+	if height <= GREEN_TO:
+		return Palette.ACCENT
+	if height <= YELLOW_TO:
+		return Palette.CAUTION
+	if height <= ORANGE_TO:
+		return Palette.METER_HOT
+	return Palette.DANGER
+
+
 func _draw() -> void:
 	var bars: int = MeterLevels.BANDS
 	var bar_width: int = int((size.x - BAR_GAP * (bars - 1)) / bars)
@@ -50,7 +66,6 @@ func _draw() -> void:
 	if blocks < 1:
 		return
 	var left: float = floorf((size.x - (bar_width * bars + BAR_GAP * (bars - 1))) / 2.0)
-	var hot_from: int = blocks - int(ceilf(blocks * HOT_SHARE))
 	for bar: int in bars:
 		var x: float = left + bar * (bar_width + BAR_GAP)
 		var lit: int = int(roundf(_levels.levels[bar] * blocks))
@@ -63,9 +78,7 @@ func _draw() -> void:
 			var y: float = size.y - (block + 1) * pitch + BLOCK_GAP
 			var color: Color = Palette.SURFACE_RAISED
 			if block < lit:
-				color = Palette.ACCENT
-				if block >= hot_from:
-					color = Palette.CAUTION
+				color = color_at(float(block + 1) / blocks)
 			elif block == peak_block:
 				color = Palette.TEXT
 			draw_rect(Rect2(x, y, bar_width, BLOCK), color)

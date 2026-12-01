@@ -9,7 +9,9 @@ extends RefCounted
 ## split in hertz would spend most bars on treble.
 ##
 ## **The height** of a bar is the loudest the band has been this frame, in
-## decibels, mapped so `FLOOR_DB` is empty and 0 dB is full.
+## decibels, mapped so `FLOOR_DB` is empty and `TOP_DB` is full. The scale is
+## the soundtrack's own (D295): its loudest moment, `LOUDEST_DB`, reaches 90%
+## of a bar.
 ##
 ## **The motion** is what makes it read as a meter: a bar jumps up at once
 ## and falls back at `FALL_PER_SEC`; above each bar a peak mark stays for
@@ -20,8 +22,21 @@ const BANDS: int = 16
 const LOW_HZ: float = 40.0
 const HIGH_HZ: float = 16000.0
 
+## The loudest any band gets anywhere in the soundtrack, as the game plays it
+## (each track turned down to the effects' level, D294), in the analyzer's
+## dB. Measured by `tools/measure_meter_range.gd`, plus the 2 dB that the
+## tool reads low against the real analyzer. Measure again if the soundtrack
+## changes.
+const LOUDEST_DB: float = -27.0
+
+## How many decibels a bar spans, from empty to full.
+const RANGE_DB: float = 40.0
+
+## The top of a bar: `LOUDEST_DB` sits at 90% of it.
+const TOP_DB: float = LOUDEST_DB + RANGE_DB * 0.1
+
 ## Quieter than this is an empty bar.
-const FLOOR_DB: float = -60.0
+const FLOOR_DB: float = TOP_DB - RANGE_DB
 
 ## How much of the bar's height it loses in a second, falling.
 const FALL_PER_SEC: float = 1.8
@@ -60,7 +75,7 @@ static func height_of(magnitude: float) -> float:
 	if magnitude <= 0.0:
 		return 0.0
 	var db: float = linear_to_db(magnitude)
-	return clampf((db - FLOOR_DB) / -FLOOR_DB, 0.0, 1.0)
+	return clampf((db - FLOOR_DB) / RANGE_DB, 0.0, 1.0)
 
 
 ## Moves the bars on by `delta` seconds towards `targets` (heights, 0 to 1,

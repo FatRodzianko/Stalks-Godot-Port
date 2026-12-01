@@ -38,6 +38,9 @@ signal music_volume_changed(percent: int)
 ## The equalizer was turned on or off, or a band or preset was changed.
 signal music_equalizer_changed
 
+## LO-FI was turned on or off, or its bits or rate stepped (D296).
+signal music_lofi_changed
+
 
 ## Where the clips live. Named for what they are rather than what they sound
 ## like, except where the file name is already the joke.
@@ -119,6 +122,12 @@ var _music: AudioStreamPlayer = null
 ## again.
 var _music_path: String = ""
 
+## LO-FI as it was last set (D296): kept here, because two effects carry it
+## and neither can say which bits it stands for.
+var _lofi_on: bool = false
+var _lofi_bits: int = LoFiRules.CLEAN_BITS
+var _lofi_rate_khz: int = LoFiRules.CLEAN_RATE_KHZ
+
 
 func _ready() -> void:
 	_ensure_buses()
@@ -139,6 +148,7 @@ func _ready() -> void:
 	var stored: UserSettings = UserSettings.load_from()
 	_apply_to_bus(MUSIC_BUS, stored.music_volume_percent)
 	_apply_equalizer(stored.music_eq_on, stored.music_eq_gains)
+	_apply_lofi(stored.music_lofi_on, stored.music_lofi_bits, stored.music_lofi_rate_khz)
 
 
 ## The year's mood, as two clips at once.
@@ -383,6 +393,33 @@ func music_equalizer_gains() -> Array[int]:
 	return EqualizerCurve.clean(gains)
 
 
+## Turns LO-FI on or off (D296). Saved, like the equalizer.
+func set_music_lofi_on(on: bool) -> void:
+	_save_and_apply_lofi(on, _lofi_bits, _lofi_rate_khz)
+
+
+## Sets LO-FI's bits, one of `LoFiRules.BITS`. Saved.
+func set_music_lofi_bits(bits: int) -> void:
+	_save_and_apply_lofi(_lofi_on, LoFiRules.clean(LoFiRules.BITS, bits), _lofi_rate_khz)
+
+
+## Sets LO-FI's rate in kHz, one of `LoFiRules.RATES_KHZ`. Saved.
+func set_music_lofi_rate_khz(rate_khz: int) -> void:
+	_save_and_apply_lofi(_lofi_on, _lofi_bits, LoFiRules.clean(LoFiRules.RATES_KHZ, rate_khz))
+
+
+func is_music_lofi_on() -> bool:
+	return _lofi_on
+
+
+func music_lofi_bits() -> int:
+	return _lofi_bits
+
+
+func music_lofi_rate_khz() -> int:
+	return _lofi_rate_khz
+
+
 ## Whether the Music bus carries the meter's analyzer. For tests.
 func has_music_analyzer() -> bool:
 	return _music_effect_index(&"AudioEffectSpectrumAnalyzer") >= 0
@@ -450,6 +487,14 @@ func _ensure_buses() -> void:
 	if _music_effect_index(&"AudioEffectEQ10") < 0:
 		AudioServer.add_bus_effect(music, AudioEffectEQ10.new(), 0)
 		AudioServer.set_bus_effect_enabled(music, 0, false)
+	if _music_effect_index(&"AudioEffectDistortion") < 0:
+		var crusher: AudioEffectDistortion = AudioEffectDistortion.new()
+		crusher.mode = AudioEffectDistortion.MODE_LOFI
+		AudioServer.add_bus_effect(music, crusher, _music_effect_index(&"AudioEffectEQ10") + 1)
+		AudioServer.set_bus_effect_enabled(music, _music_effect_index(&"AudioEffectDistortion"), false)
+	if _music_effect_index(&"AudioEffectLowPassFilter") < 0:
+		AudioServer.add_bus_effect(music, AudioEffectLowPassFilter.new(), _music_effect_index(&"AudioEffectDistortion") + 1)
+		AudioServer.set_bus_effect_enabled(music, _music_effect_index(&"AudioEffectLowPassFilter"), false)
 	if _music_effect_index(&"AudioEffectSpectrumAnalyzer") < 0:
 		AudioServer.add_bus_effect(music, AudioEffectSpectrumAnalyzer.new())
 
@@ -506,6 +551,47 @@ func _music_equalizer() -> AudioEffectEQ:
 		return null
 	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
 	return AudioServer.get_bus_effect(bus_index, index) as AudioEffectEQ
+
+
+func _save_and_apply_lofi(on: bool, bits: int, rate_khz: int) -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.music_lofi_on = on
+	stored.music_lofi_bits = bits
+	stored.music_lofi_rate_khz = rate_khz
+	stored.save_to()
+	_apply_lofi(on, bits, rate_khz)
+	music_lofi_changed.emit()
+
+
+## Sets the bitcrusher's two effects from LO-FI's settings (`LoFiRules`).
+## Each is switched on only while it changes something: on, but at 16 bits,
+## the distortion is off; at 44 kHz, the filter is.
+##
+## The distortion turns the music up by `MAKEUP_DB` before rounding and back
+## down after, so it crushes the music at the level it was mastered rather
+## than the quiet level the player levels it to. `keep_hf_hz` at its top
+## sends every pitch through the crusher; lower, Godot passes the treble round
+## it untouched.
+func _apply_lofi(on: bool, bits: int, rate_khz: int) -> void:
+	_lofi_on = on
+	_lofi_bits = bits
+	_lofi_rate_khz = rate_khz
+	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
+	var crusher_index: int = _music_effect_index(&"AudioEffectDistortion")
+	if crusher_index >= 0:
+		var crusher: AudioEffectDistortion = AudioServer.get_bus_effect(bus_index, crusher_index) as AudioEffectDistortion
+		crusher.mode = AudioEffectDistortion.MODE_LOFI
+		crusher.drive = LoFiRules.drive_for_bits(bits)
+		crusher.pre_gain = LoFiRules.MAKEUP_DB
+		crusher.post_gain = -LoFiRules.MAKEUP_DB
+		crusher.keep_hf_hz = 20500.0
+		AudioServer.set_bus_effect_enabled(bus_index, crusher_index, on and LoFiRules.crushes_bits(bits))
+	var filter_index: int = _music_effect_index(&"AudioEffectLowPassFilter")
+	if filter_index >= 0:
+		var filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(bus_index, filter_index) as AudioEffectLowPassFilter
+		filter.cutoff_hz = LoFiRules.cutoff_hz(rate_khz)
+		filter.db = AudioEffectFilter.FILTER_24DB
+		AudioServer.set_bus_effect_enabled(bus_index, filter_index, on and LoFiRules.crushes_rate(rate_khz))
 
 
 ## Sets the equalizer effect's gains and switches it on or off. Off is the

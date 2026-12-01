@@ -84,6 +84,12 @@ var music_volume_percent: int = DEFAULT_MUSIC_VOLUME
 var music_eq_on: bool = false
 var music_eq_gains: Array[int] = EqualizerCurve.flat()
 
+## The MUSIC tab's LO-FI bitcrusher (`LoFiRules`, D296): on or off, and its
+## bits and rate in kHz. Off, 16 bits and 44 kHz on a first run.
+var music_lofi_on: bool = false
+var music_lofi_bits: int = LoFiRules.CLEAN_BITS
+var music_lofi_rate_khz: int = LoFiRules.CLEAN_RATE_KHZ
+
 ## The size of the image the game renders, or `USE_NATIVE`. See
 ## `DisplaySettings` for what that means.
 var resolution: Vector2i = USE_NATIVE
@@ -121,6 +127,13 @@ static func load_from(path: String = PATH) -> UserSettings:
 	var gains: Variant = file.get_value(SECTION_AUDIO, "music_eq_gains", [])
 	if gains is Array:
 		settings.music_eq_gains = EqualizerCurve.clean(gains)
+	settings.music_lofi_on = bool(file.get_value(SECTION_AUDIO, "music_lofi_on", false))
+	settings.music_lofi_bits = LoFiRules.clean(
+		LoFiRules.BITS, file.get_value(SECTION_AUDIO, "music_lofi_bits", LoFiRules.CLEAN_BITS)
+	)
+	settings.music_lofi_rate_khz = LoFiRules.clean(
+		LoFiRules.RATES_KHZ, file.get_value(SECTION_AUDIO, "music_lofi_rate_khz", LoFiRules.CLEAN_RATE_KHZ)
+	)
 	settings.fullscreen = bool(
 		file.get_value(SECTION_DISPLAY, "fullscreen", DEFAULT_FULLSCREEN)
 	)
@@ -151,6 +164,9 @@ func save_to(path: String = PATH) -> void:
 	file.set_value(SECTION_AUDIO, "music_volume_percent", music_volume_percent)
 	file.set_value(SECTION_AUDIO, "music_eq_on", music_eq_on)
 	file.set_value(SECTION_AUDIO, "music_eq_gains", music_eq_gains)
+	file.set_value(SECTION_AUDIO, "music_lofi_on", music_lofi_on)
+	file.set_value(SECTION_AUDIO, "music_lofi_bits", music_lofi_bits)
+	file.set_value(SECTION_AUDIO, "music_lofi_rate_khz", music_lofi_rate_khz)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
 	file.set_value(SECTION_GAME, "show_news", show_news)

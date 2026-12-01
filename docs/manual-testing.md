@@ -4454,21 +4454,21 @@ are called **A** (the host) and **B**.
 
 **Report:** any step that did not match.
 
-### BB - StalkleHeads: the MUSIC tab (music-player-plan.md, decisions.md D287-D293)
+### BB - StalkleHeads: the MUSIC tab (music-player-plan.md, decisions.md D287-D296)
 
 One machine, two copies of the game, no Steam. Run on a locally exported debug
-build containing D294 (**Project → Reload Current Project** in the editor
+build containing D296 (**Project → Reload Current Project** in the editor
 before exporting; see exporting.md), **exported from a folder that has the music** in
 `assets/audio/soundtracks/` (it is gitignored, so a fresh clone has none; see
 development.md). To check a checkout before exporting:
-`src/ui/widgets/music_equalizer.gd` exists. Wear headphones or keep the
+`src/ui/widgets/music_lofi.gd` exists. Wear headphones or keep the
 speakers low: both copies play. The copies are called **A** (the host) and
 **B**.
 
 1. Open the folder holding the exported build (`stalks-build`) in File Explorer.
 2. Double-click `StalksStalksStalks.exe`. This is A.
 3. On A's title screen, click **SETTINGS**.
-4. Check there is a **Music** slider under the volume slider.
+4. Check there is a **Music** slider under the volume slider, and both sliders are green bars with a green block for a handle.
 5. Drag the **Music** slider to 80.
 6. Close the settings.
 7. Double-click `StalksStalksStalks.exe` again. This is B.
@@ -4483,78 +4483,92 @@ speakers low: both copies play. The copies are called **A** (the host) and
 16. On A, click the word **MUSIC**.
 17. Check the track list starts with **50** and the HOLDINGS panel is open on the right.
 18. Check the **Volume** slider reads 80%.
-19. On A, click **PLAY**.
+19. On A, click the play button (a triangle) in the row of buttons under the list.
 20. Check neither copy makes a sound, and the symbol on both MUSIC tabs is a gray triangle.
 21. On A, click the triangle on the **MUSIC** tab.
 22. Check A plays track 50, the triangle turns white, and A stays on the MUSIC tab.
 23. On B, click the triangle on B's **MUSIC** tab, not the word.
 24. Check B plays the same track at about the same point, and B is still on the EXCHANGE tab.
 25. On B, click the word **MUSIC**.
-26. Check the bars at the top of the middle column move with the music.
-27. On B, drag the **Volume** slider on the MUSIC tab to 100%.
-28. On B, press Esc.
-29. Drag the effects volume slider (the one above **Music**) to 100% and let go.
-30. Check the music is about as loud as the sound that played when you let go.
-31. Close the menu.
-32. On B, click **PAUSE**.
-33. Check both copies go quiet, both tabs show two bars, and the bars in the middle column fall.
-34. On A, click **PLAY**.
-35. Check both play again from where they paused.
-36. On B, click **NEXT**.
-37. Check both move to track 49.
-38. On A, click **BACK** within three seconds of the track starting.
-39. Check both go back to track 50.
-40. On B, double-click track **45** in the list.
-41. Check both play track 45, and both lists show the triangle beside 45.
-42. On A, scroll the list down until track **37** shows; its name ends in "...".
-43. Point at track 37's name and hold still.
-44. Check the name scrolls, then stops when the pointer leaves it.
-45. On B, drag track **40** up and drop it on the top half of track **49**.
-46. Check both lists show 40 between 50 and 49.
-47. On A, drag track **38** up and drop it on the top half of the first track in the list.
-48. Check both lists show 38 first.
-49. On B, tick **Shuffle**.
-50. Check A's Shuffle box is ticked too.
-51. On A, click **NEXT** three times.
-52. Check both play the same tracks, and not in list order.
-53. On B, untick **Shuffle**.
-54. On B, click **MUTE**.
-55. Check B goes quiet, B's tab symbol turns gray, and A keeps playing.
-56. On B, click **MUTE** again.
-57. On A, drag the **Volume** slider to 20%.
-58. Check A gets quieter and B does not.
-59. On A, press Esc.
-60. Check the **Music** row in the menu reads 20.
-61. Drag the effects volume slider to 30 and let go.
-62. Check the sound that plays is quieter than at 100.
-63. Close the menu.
-64. Press Esc.
-65. Check the effects slider reads 30 and **Music** reads 20.
-66. Close the menu.
-67. On A, click **ON** in the middle column.
-68. Click the list beside **ON** and pick **Bass**.
-69. Check A's music has more low end, and B's does not change.
-70. On A, drag across the ten bands from the top of the first to the bottom of the last.
-71. Check the bands follow the pointer and the list beside **ON** goes blank.
-72. Click the list and pick **Flat**.
-73. Check the bands are level.
-74. On A, click **STOP**.
-75. Check both go quiet and both tab symbols are gray squares.
-76. Close B.
-77. Close A.
-78. Double-click `StalksStalksStalks.exe`. This is A again.
-79. Check the title screen is silent.
-80. Click **SETTINGS** and check **Music** reads 20.
-81. Close the settings.
-82. If the button under **Port** on the DEV panel reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
-83. Click **HOST**.
-84. Click **START**.
-85. Click **Close** on the news if it is showing.
-86. Click **MUSIC**.
-87. Check **ON** is lit and the bands are flat, as they were left.
+26. Check the bars at the top of the middle column move with the music, mostly green, with the loudest moments reaching yellow and orange.
+27. Check the thin bar under the track name fills slowly from the left, and the time beside the name counts up.
+28. On B, drag the **Volume** slider on the MUSIC tab to 100%.
+29. On B, press Esc.
+30. Drag the effects volume slider (the one above **Music**) to 100% and let go.
+31. Check the music is about as loud as the sound that played when you let go.
+32. Close the menu.
+33. On B, click the pause button (two bars).
+34. Check both copies go quiet, both tabs show two bars, the pause button is lit, the bar under the track name stops, and the bars in the middle column fall.
+35. On A, click the play button.
+36. Check both play again from where they paused.
+37. On B, click the next button (a triangle and a bar).
+38. Check both move to track 49.
+39. On A, click the back button (a bar and a triangle, left of play) within three seconds of the track starting.
+40. Check both go back to track 50.
+41. On B, double-click track **45** in the list.
+42. Check both play track 45, and both lists show the triangle beside 45.
+43. On A, scroll the list down until track **37** shows; its name ends in "...".
+44. Point at track 37's name and hold still.
+45. Check the name scrolls, then stops when the pointer leaves it.
+46. On B, drag track **40** up and drop it on the top half of track **49**.
+47. Check both lists show 40 between 50 and 49.
+48. On A, drag track **38** up and drop it on the top half of the first track in the list.
+49. Check both lists show 38 first.
+50. On B, click the shuffle button (two crossed arrows, right of the next button).
+51. Check the shuffle button turns from gray to green with a green border, on both copies.
+52. On A, click **NEXT** three times.
+53. Check both play the same tracks, and not in list order.
+54. On B, click the shuffle button again.
+55. Check it turns gray on both copies.
+56. On B, click the speaker button left of the **Volume** slider.
+57. Check B goes quiet, the speaker shows a red cross, the slider dims, B's tab symbol turns gray, and A keeps playing.
+58. On B, click the speaker button again.
+59. On A, drag the **Volume** slider to 20%.
+60. Check A gets quieter and B does not.
+61. On A, press Esc.
+62. Check the **Music** row in the menu reads 20.
+63. Drag the effects volume slider to 30 and let go.
+64. Check the sound that plays is quieter than at 100.
+65. Close the menu.
+66. Press Esc.
+67. Check the effects slider reads 30 and **Music** reads 20.
+68. Close the menu.
+69. On A, click **ON** in the middle column.
+70. Click the list beside **ON** and pick **Bass**.
+71. Check A's music has more low end, and B's does not change.
+72. On A, drag across the ten bands from the top of the first to the bottom of the last.
+73. Check the bands follow the pointer and the list beside **ON** goes blank.
+74. Click the list and pick **Flat**.
+75. Check the bands are level.
+76. On A, click **LO-FI** at the bottom of the middle column.
+77. Check it lights, both numbers stay green (16 bit, 44 kHz), and the music does not change.
+78. Click the arrow right of **16 bit** twice.
+79. Check it reads **8 bit** in yellow, A's music sounds gritty, and B's does not change.
+80. Click the arrow right of **44 kHz** twice.
+81. Check it reads **11 kHz** in yellow and the music sounds muffled.
+82. Click **LO-FI**.
+83. Check the music sounds clean again, and the numbers turn green but still read 8 and 11.
+84. Click **LO-FI** again.
+85. On A, click the stop button (a square).
+86. Check both go quiet, both tab symbols are gray squares, the stop button is lit, and the bar under the track name is empty.
+87. Close B.
+88. Close A.
+89. Double-click `StalksStalksStalks.exe`. This is A again.
+90. Check the title screen is silent.
+91. Click **SETTINGS** and check **Music** reads 20.
+92. Close the settings.
+93. If the button under **Port** on the DEV panel reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+94. Click **HOST**.
+95. Click **START**.
+96. Click **Close** on the news if it is showing.
+97. Click **MUSIC**.
+98. Check **ON** is lit and the bands are flat, as they were left.
+99. Check **LO-FI** is lit and reads **8 bit** and **11 kHz**.
+100. Click **LO-FI** to turn it off.
 
-**Report:** any step that did not match, and whether the bars look like they
-follow the music.
+**Report:** any step that did not match; whether the bars look like they
+follow the music and reach yellow often enough; and whether LO-FI at 8 bits
+and 11 kHz sounds like a bitcrusher or only like noise.
 
 ### Known gaps, so they are not surprises
 

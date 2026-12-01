@@ -372,6 +372,8 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Level meter** — the bars at the top of the MUSIC tab's middle column that move with the music, loudest band by band; flat when this machine hears nothing (decisions.md D292).
 
+**LO-FI** — the MUSIC tab's bitcrusher, below the equalizer: fewer bits make the music gritty, a lower rate makes it muffled. This machine only (decisions.md D296).
+
 **Equalizer (EQ)** — the ten bands below the level meter that turn bass, middle and treble up or down for this machine only, with ON and presets; Flat resets it (decisions.md D293).
 
 **Soundtrack catalog** — `assets/audio/soundtrack_catalog.tres`: every track's file name and length, committed in place of the MP3s themselves, which are not in the repository (decisions.md D287).

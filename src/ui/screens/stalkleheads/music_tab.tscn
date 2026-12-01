@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/music_tab.gd" id="1_music"]
 [ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
 [ext_resource type="Script" path="res://src/ui/widgets/music_meter.gd" id="3_meter"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/music_equalizer.tscn" id="4_equalizer"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/music_lofi.tscn" id="5_lofi"]
 
 [node name="MusicTab" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -15,184 +16,225 @@ script = ExtResource("1_music")
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ListColumn" type="VBoxContainer" parent="Top"]
+[node name="ListFrame" type="PanelContainer" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OverlayFrame"
+
+[node name="ListColumn" type="VBoxContainer" parent="Top/ListFrame"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
 
-[node name="Header" type="HBoxContainer" parent="Top/ListColumn"]
+[node name="Header" type="HBoxContainer" parent="Top/ListFrame/ListColumn"]
 layout_mode = 2
 
-[node name="IconSpace" type="Control" parent="Top/ListColumn/Header"]
+[node name="IconSpace" type="Control" parent="Top/ListFrame/ListColumn/Header"]
 custom_minimum_size = Vector2(9, 0)
 layout_mode = 2
 
-[node name="TrackHeading" type="Label" parent="Top/ListColumn/Header"]
+[node name="TrackHeading" type="Label" parent="Top/ListFrame/ListColumn/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SubHeading"
 text = "TRACK"
 
-[node name="LengthHeading" type="Label" parent="Top/ListColumn/Header"]
+[node name="LengthHeading" type="Label" parent="Top/ListFrame/ListColumn/Header"]
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "LENGTH"
 horizontal_alignment = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Top/ListColumn"]
+[node name="HeaderRule" type="HSeparator" parent="Top/ListFrame/ListColumn"]
+layout_mode = 2
+theme_type_variation = &"MinorRule"
+
+[node name="Scroll" type="ScrollContainer" parent="Top/ListFrame/ListColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="Top/ListColumn/Scroll"]
+[node name="Rows" type="VBoxContainer" parent="Top/ListFrame/ListColumn/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
 
-[node name="Divider" type="VSeparator" parent="Top"]
-layout_mode = 2
-
-[node name="SideColumn" type="VBoxContainer" parent="Top"]
-custom_minimum_size = Vector2(116, 0)
-layout_mode = 2
-theme_type_variation = &"TightVBox"
-
-[node name="MeterSlot" type="MarginContainer" parent="Top/SideColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Meter" type="Control" parent="Top/SideColumn/MeterSlot"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("3_meter")
-
-[node name="SideRule" type="HSeparator" parent="Top/SideColumn"]
+[node name="DeckRule" type="HSeparator" parent="Top/ListFrame/ListColumn"]
 layout_mode = 2
 theme_type_variation = &"MinorRule"
 
-[node name="EqualizerSlot" type="MarginContainer" parent="Top/SideColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Equalizer" parent="Top/SideColumn/EqualizerSlot" instance=ExtResource("4_equalizer")]
-unique_name_in_owner = true
+[node name="NowRow" type="HBoxContainer" parent="Top/ListFrame/ListColumn"]
 layout_mode = 2
 
-[node name="Rule" type="HSeparator" parent="."]
-layout_mode = 2
-theme_type_variation = &"MinorRule"
-
-[node name="Bottom" type="HBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="Controls" type="VBoxContainer" parent="Bottom"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TightVBox"
-
-[node name="NowPlaying" type="Label" parent="Bottom/Controls"]
+[node name="NowPlaying" type="Label" parent="Top/ListFrame/ListColumn/NowRow"]
 unique_name_in_owner = true
 script = ExtResource("2_marquee")
 custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"SubHeading"
 text_overrun_behavior = 3
 
-[node name="Transport" type="HBoxContainer" parent="Bottom/Controls"]
-layout_mode = 2
-alignment = 1
-
-[node name="BackButton" type="Button" parent="Bottom/Controls/Transport"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "BACK"
-
-[node name="PlayButton" type="Button" parent="Bottom/Controls/Transport"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "PLAY"
-
-[node name="PauseButton" type="Button" parent="Bottom/Controls/Transport"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "PAUSE"
-
-[node name="StopButton" type="Button" parent="Bottom/Controls/Transport"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "STOP"
-
-[node name="NextButton" type="Button" parent="Bottom/Controls/Transport"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "NEXT"
-
-[node name="VolumeRow" type="HBoxContainer" parent="Bottom/Controls"]
-layout_mode = 2
-
-[node name="VolumeLabel" type="Label" parent="Bottom/Controls/VolumeRow"]
-layout_mode = 2
-text = "Volume"
-
-[node name="VolumeSlider" type="HSlider" parent="Bottom/Controls/VolumeRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_mode = 0
-max_value = 100.0
-step = 5.0
-value = 50.0
-
-[node name="BottomDivider" type="VSeparator" parent="Bottom"]
-layout_mode = 2
-
-[node name="SideControls" type="VBoxContainer" parent="Bottom"]
-custom_minimum_size = Vector2(116, 0)
-layout_mode = 2
-theme_type_variation = &"TightVBox"
-
-[node name="Position" type="Label" parent="Bottom/SideControls"]
+[node name="Position" type="Label" parent="Top/ListFrame/ListColumn/NowRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Numeric"
 text = "0:00 / 0:00"
 horizontal_alignment = 2
 
-[node name="ShuffleCheck" type="CheckBox" parent="Bottom/SideControls"]
+[node name="Progress" type="ProgressBar" parent="Top/ListFrame/ListColumn"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="Controls" type="HBoxContainer" parent="Top/ListFrame/ListColumn"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
-text = "Shuffle"
+theme_type_variation = &"MusicButton"
+icon_alignment = 1
 
-[node name="MuteRow" type="HBoxContainer" parent="Bottom/SideControls"]
+[node name="PlayButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
 layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+toggle_mode = true
+icon_alignment = 1
 
-[node name="VolumeValue" type="Label" parent="Bottom/SideControls/MuteRow"]
+[node name="PauseButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+toggle_mode = true
+icon_alignment = 1
+
+[node name="StopButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+toggle_mode = true
+icon_alignment = 1
+
+[node name="NextButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+icon_alignment = 1
+
+[node name="Gap" type="Control" parent="Top/ListFrame/ListColumn/Controls"]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ShuffleButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"ShuffleButton"
+toggle_mode = true
+icon_alignment = 1
+
+[node name="Spacer" type="Control" parent="Top/ListFrame/ListColumn/Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="MuteButton" type="Button" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 13)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"MuteButton"
+toggle_mode = true
+icon_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="Top/ListFrame/ListColumn/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 14)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 100.0
+step = 5.0
+value = 50.0
+
+[node name="VolumeValue" type="Label" parent="Top/ListFrame/ListColumn/Controls"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"Numeric"
 text = "50%"
 horizontal_alignment = 2
 
-[node name="MuteButton" type="Button" parent="Bottom/SideControls/MuteRow"]
+[node name="SideFrame" type="PanelContainer" parent="Top"]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "MUTE"
+theme_type_variation = &"MinorFrame"
+
+[node name="SideColumn" type="VBoxContainer" parent="Top/SideFrame"]
+custom_minimum_size = Vector2(116, 0)
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="MeterSlot" type="MarginContainer" parent="Top/SideFrame/SideColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Meter" type="Control" parent="Top/SideFrame/SideColumn/MeterSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_meter")
+
+[node name="SideRule" type="HSeparator" parent="Top/SideFrame/SideColumn"]
+layout_mode = 2
+theme_type_variation = &"MinorRule"
+
+[node name="EqualizerSlot" type="MarginContainer" parent="Top/SideFrame/SideColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Equalizer" parent="Top/SideFrame/SideColumn/EqualizerSlot" instance=ExtResource("4_equalizer")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LoFiRule" type="HSeparator" parent="Top/SideFrame/SideColumn"]
+layout_mode = 2
+theme_type_variation = &"MinorRule"
+
+[node name="LoFi" parent="Top/SideFrame/SideColumn" instance=ExtResource("5_lofi")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LoFiFoot" type="Control" parent="Top/SideFrame/SideColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2

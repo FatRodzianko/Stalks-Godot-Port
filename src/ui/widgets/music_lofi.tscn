@@ -1,0 +1,102 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/widgets/music_lofi.gd" id="1_lofi"]
+
+[node name="MusicLoFi" type="VBoxContainer"]
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_lofi")
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 2
+columns = 4
+
+[node name="LoFiButton" type="Button" parent="Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "LO-FI"
+
+[node name="BitsCleaner" type="Button" parent="Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(11, 13)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+icon_alignment = 1
+
+[node name="BitsBox" type="PanelContainer" parent="Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ReadoutBox"
+
+[node name="Row" type="HBoxContainer" parent="Grid/BitsBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BitsValue" type="Label" parent="Grid/BitsBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ReadoutValue"
+text = "16"
+horizontal_alignment = 2
+
+[node name="Unit" type="Label" parent="Grid/BitsBox/Row"]
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+theme_type_variation = &"Muted"
+text = "bit"
+
+[node name="BitsCruder" type="Button" parent="Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(11, 13)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+icon_alignment = 1
+
+[node name="Blank" type="Control" parent="Grid"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RateCleaner" type="Button" parent="Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(11, 13)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+icon_alignment = 1
+
+[node name="RateBox" type="PanelContainer" parent="Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ReadoutBox"
+
+[node name="Row" type="HBoxContainer" parent="Grid/RateBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RateValue" type="Label" parent="Grid/RateBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ReadoutValue"
+text = "16"
+horizontal_alignment = 2
+
+[node name="Unit" type="Label" parent="Grid/RateBox/Row"]
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+theme_type_variation = &"Muted"
+text = "kHz"
+
+[node name="RateCruder" type="Button" parent="Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(11, 13)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MusicButton"
+icon_alignment = 1

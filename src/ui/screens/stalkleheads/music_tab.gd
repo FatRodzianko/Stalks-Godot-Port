@@ -3,8 +3,13 @@ extends VBoxContainer
 ## The MUSIC tab (docs/music-player-plan.md §3.3 and §3.4, decisions.md D291):
 ## the soundtrack's list on top and the player's controls below, laid out as
 ## the owner drew it - three columns, with the side panel open on the right as
-## on EXCHANGE, and a narrow middle column for the level meter and the
-## equalizer.
+## on EXCHANGE, and a narrow middle column for the level meter, the
+## equalizer and LO-FI.
+##
+## **The deck under the list** (D295): the track's name and time, a progress
+## bar that only shows (it cannot be dragged), and one row of square symbol
+## buttons - back, play, pause, stop, next, shuffle, mute - with the volume
+## slider. The button for the deck's state (play, pause or stop) stays lit.
 ##
 ## **It decides nothing.** It draws the session's `MusicDeck` and sends every
 ## control out as `music_requested`, which reaches `GameSession.request_music`
@@ -13,8 +18,8 @@ extends VBoxContainer
 ## and the session does that.
 ##
 ## **Volume and mute are this machine's own** and go straight to `Audio`. The
-## Volume slider is the same value as the Settings panel's Music row, and MUTE
-## the same state as the tab's icon (`Audio.music_mute_changed` keeps them all
+## Volume slider is the same value as the Settings panel's Music row, and the
+## speaker button the same state as the tab's icon (`Audio.music_mute_changed` keeps them all
 ## in step).
 
 
@@ -22,6 +27,9 @@ extends VBoxContainer
 ## SELECT and MOVE, `value` is MOVE's index or SHUFFLE's 1 or 0.
 signal music_requested(kind: int, track_id: StringName, value: int)
 
+
+## How visible the volume slider is while the music is muted.
+const MUTED_SLIDER_ALPHA: float = 0.45
 
 const TrackRowScene: PackedScene = preload("res://src/ui/widgets/music_track_row.tscn")
 
@@ -51,7 +59,8 @@ var _scroll_pending: bool = false
 @onready var _pause: Button = %PauseButton
 @onready var _stop: Button = %StopButton
 @onready var _next: Button = %NextButton
-@onready var _shuffle: CheckBox = %ShuffleCheck
+@onready var _shuffle: Button = %ShuffleButton
+@onready var _progress: ProgressBar = %Progress
 @onready var _volume: HSlider = %VolumeSlider
 @onready var _volume_value: Label = %VolumeValue
 @onready var _mute: Button = %MuteButton
@@ -59,14 +68,24 @@ var _scroll_pending: bool = false
 @onready var _equalizer_slot: Control = %EqualizerSlot
 @onready var _meter: MusicMeter = %Meter
 @onready var _equalizer: MusicEqualizer = %Equalizer
+@onready var _lofi: MusicLoFi = %LoFi
 
 
 func _ready() -> void:
-	_back.icon = MusicIcon.texture(MusicIcon.Shape.BACK, Palette.TEXT)
-	_play.icon = MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT)
-	_pause.icon = MusicIcon.texture(MusicIcon.Shape.PAUSE, Palette.TEXT)
-	_stop.icon = MusicIcon.texture(MusicIcon.Shape.STOP, Palette.TEXT)
-	_next.icon = MusicIcon.texture(MusicIcon.Shape.NEXT, Palette.TEXT)
+	# White, so the theme's MusicButton colors tint them by state.
+	_back.icon = MusicIcon.texture(MusicIcon.Shape.BACK, Color.WHITE)
+	_play.icon = MusicIcon.texture(MusicIcon.Shape.PLAY, Color.WHITE)
+	_pause.icon = MusicIcon.texture(MusicIcon.Shape.PAUSE, Color.WHITE)
+	_stop.icon = MusicIcon.texture(MusicIcon.Shape.STOP, Color.WHITE)
+	_next.icon = MusicIcon.texture(MusicIcon.Shape.NEXT, Color.WHITE)
+	_shuffle.icon = MusicIcon.texture(MusicIcon.Shape.SHUFFLE, Color.WHITE)
+	_back.tooltip_text = TermTips.fit("Back: the start of this track, or the one before.")
+	_play.tooltip_text = TermTips.fit("Play")
+	_pause.tooltip_text = TermTips.fit("Pause")
+	_stop.tooltip_text = TermTips.fit("Stop")
+	_next.tooltip_text = TermTips.fit("Next track")
+	_shuffle.tooltip_text = TermTips.fit("Shuffle: green when on. Everyone shares it.")
+	_mute.tooltip_text = TermTips.fit("Mute the music. Only for you.")
 	_back.pressed.connect(_on_back_pressed)
 	_play.pressed.connect(_on_play_pressed)
 	_pause.pressed.connect(_on_pause_pressed)
@@ -78,7 +97,7 @@ func _ready() -> void:
 	Audio.music_volume_changed.connect(_on_audio_music_volume_changed)
 	Audio.music_mute_changed.connect(_on_audio_music_mute_changed)
 	_show_volume(Audio.music_volume_percent())
-	_mute.set_pressed_no_signal(Audio.is_music_muted())
+	_show_mute(Audio.is_music_muted())
 
 
 func _process(_delta: float) -> void:
@@ -125,6 +144,7 @@ func refresh() -> void:
 	_now_playing.set_full_text(String(_deck.current()))
 	_play.set_pressed_no_signal(_deck.status() == MusicDeck.Status.PLAYING)
 	_pause.set_pressed_no_signal(_deck.status() == MusicDeck.Status.PAUSED)
+	_stop.set_pressed_no_signal(not empty and _deck.status() == MusicDeck.Status.STOPPED)
 	_shuffle.set_pressed_no_signal(_deck.is_shuffling())
 	_show_position()
 	if _deck.current() != _shown_current:
@@ -148,6 +168,11 @@ func equalizer() -> MusicEqualizer:
 
 func equalizer_slot() -> Control:
 	return _equalizer_slot
+
+
+## LO-FI (D296). For tests.
+func lofi() -> MusicLoFi:
+	return _lofi
 
 
 # ---------------------------------------------------------------- for tests
@@ -180,8 +205,12 @@ func button(kind: GameSession.MusicRequest) -> Button:
 	return null
 
 
-func shuffle_check() -> CheckBox:
+func shuffle_button() -> Button:
 	return _shuffle
+
+
+func progress_bar() -> ProgressBar:
+	return _progress
 
 
 func volume_slider() -> HSlider:
@@ -226,6 +255,9 @@ func _show_position() -> void:
 	var length: int = _deck.catalog().length_msec(_deck.current())
 	var at: int = _deck.position_msec(int(_clock.call()))
 	_position.text = "%s / %s" % [SoundtrackCatalog.format_time(at), SoundtrackCatalog.format_time(length)]
+	_progress.value = 0.0
+	if length > 0 and _deck.status() != MusicDeck.Status.STOPPED:
+		_progress.value = clampf(float(at) / length, 0.0, 1.0)
 
 
 func _show_volume(percent: int) -> void:
@@ -249,13 +281,14 @@ func _on_pause_pressed() -> void:
 
 func _on_stop_pressed() -> void:
 	music_requested.emit(GameSession.MusicRequest.STOP, &"", 0)
+	refresh()
 
 
 func _on_next_pressed() -> void:
 	music_requested.emit(GameSession.MusicRequest.NEXT, &"", 0)
 
 
-## The box shows the host's answer, not the click: put it back until then.
+## The button shows the host's answer, not the click: put it back until then.
 func _on_shuffle_toggled(on: bool) -> void:
 	_shuffle.set_pressed_no_signal(not on)
 	music_requested.emit(GameSession.MusicRequest.SHUFFLE, &"", int(on))
@@ -295,7 +328,22 @@ func _on_audio_music_volume_changed(percent: int) -> void:
 
 func _on_mute_toggled(on: bool) -> void:
 	Audio.set_music_muted(on)
+	_show_mute(on)
 
 
 func _on_audio_music_mute_changed(muted: bool) -> void:
+	_show_mute(muted)
+
+
+## The speaker, crossed out in red while muted, and the volume slider dimmed.
+## The button stays pressed while muted, but its pressed look is its normal
+## one (the theme's MuteButton): the icon says it, and a lit button would read
+## as "on".
+func _show_mute(muted: bool) -> void:
 	_mute.set_pressed_no_signal(muted)
+	_volume.modulate.a = 1.0
+	if muted:
+		_volume.modulate.a = MUTED_SLIDER_ALPHA
+		_mute.icon = MusicIcon.texture(MusicIcon.Shape.MUTED, Palette.TEXT_FAINT, Palette.DANGER)
+	else:
+		_mute.icon = MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE)
