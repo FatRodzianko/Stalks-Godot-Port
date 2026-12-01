@@ -16,7 +16,8 @@ extends RefCounted
 ## 3. **Line, from the content**: the trader's own lines for that slot if it has
 ##    any, else its strategy's, drawn without replacement (the news's bag), so
 ##    a slot repeats only after every line of it has been said.
-## 4. **Slots, filled.** Nothing the player typed is ever put in one.
+## 4. **Slots, filled.** Nothing the player typed is ever put in one. Every
+##    slot and where its value comes from: docs/text-slots.md.
 ##
 ## **Pure, and outside the game.** It reads the `GameState` it is handed and
 ## changes nothing in it; its only random draws are from the generator it is
@@ -44,19 +45,30 @@ const NAME_WORD_MIN_LENGTH: int = 5
 var _content: NpcChatContent
 var _rng: RandomNumberGenerator
 var _format_money: Callable
+var _format_percent: Callable
 var _keyword_topics: Dictionary[String, NpcChatLine.Topic] = {}
 ## The lines of a slot not yet said, per trader, keyed by `_bag_key`.
 var _bags: Dictionary[String, Array] = {}
 
 
 ## `rng` is the chat's own, never the match's. `format_money` turns a whole
-## amount into the text the game shows for money; it is handed in because the
-## game's one helper for it, `Palette.format_money`, is the UI's, which a
-## `src/sim/` class may not reach.
-func _init(content: NpcChatContent, rng: RandomNumberGenerator, format_money: Callable) -> void:
+## amount into the text the game shows for money, and `format_percent` a
+## percent move (`Palette.format_percent_change`, `+7%`); they are handed in
+## because the game's one helper for each is the UI's, which a `src/sim/` class
+## may not reach. Without `format_percent`, a move is written as a signed whole
+## number and `%`, which is what the game's helper writes too.
+func _init(
+	content: NpcChatContent,
+	rng: RandomNumberGenerator,
+	format_money: Callable,
+	format_percent: Callable = Callable(),
+) -> void:
 	_content = content
 	_rng = rng
 	_format_money = format_money
+	_format_percent = format_percent
+	if not _format_percent.is_valid():
+		_format_percent = _bare_percent
 	for entry: NpcChatKeywords in content.keywords:
 		for word: String in entry.words:
 			_keyword_topics[word] = entry.topic
@@ -96,6 +108,7 @@ func reply(
 			_company_slots(state, understood.company_id, slots)
 		NpcChatLine.Topic.MARKET:
 			value = market_case(state)
+			_year_slots(state, slots)
 		NpcChatLine.Topic.TIP:
 			var pick: StringName = tip_for(state, trader)
 			if pick == &"":
@@ -104,7 +117,7 @@ func reply(
 				_company_slots(state, pick, slots)
 		NpcChatLine.Topic.MY_TRADES:
 			value = _my_trades(state, trader, last_trade_id, last_trade_shares, slots)
-	var line: NpcChatLine = _draw(trader, topic, value)
+	var line: NpcChatLine = _draw(trader, topic, value, state.latest_result() != null)
 	if line == null:
 		return ""
 	return _fill(line.text, slots)
@@ -309,15 +322,25 @@ func _my_trades(
 # ------------------------------------------------------------- lines, slots
 
 ## The next line of the slot for `trader`: its own lines if it has any, else
-## its strategy's, each said once before any is said again.
-func _draw(trader: NpcTraderState, topic: NpcChatLine.Topic, value: NpcChatLine.Case) -> NpcChatLine:
-	var key: String = "%s|%d|%d" % [trader.id, topic, value]
+## its strategy's, each said once before any is said again. Until a year has
+## been played (`year_played` false), lines using a year slot are left out
+## (`NpcChatLine.uses_year_slots`), in a bag of their own, so the full bag is
+## untouched once the year is in.
+func _draw(
+	trader: NpcTraderState,
+	topic: NpcChatLine.Topic,
+	value: NpcChatLine.Case,
+	year_played: bool,
+) -> NpcChatLine:
+	var key: String = "%s|%d|%d|%s" % [trader.id, topic, value, year_played]
 	var bag: Array = _bags.get(key, [])
 	if bag.is_empty():
 		var own: Array[NpcChatLine] = []
 		var general: Array[NpcChatLine] = []
 		for line: NpcChatLine in _content.lines:
 			if line.topic != topic or line.case != value:
+				continue
+			if not year_played and NpcChatLine.uses_year_slots(line.text):
 				continue
 			if line.npc_id == trader.id:
 				own.append(line)
@@ -359,6 +382,40 @@ func _company_slots(state: GameState, stalk_id: StringName, slots: Dictionary[St
 			slots["{industry}"] = industry.definition.display_name
 
 
+## MARKET's year slots (`NpcChatLine.YEAR_SLOTS`), from the latest year
+## played. Left unset before year 1, when no line using them is drawn.
+## Gainer and loser are among the companies alive at the start of the year (a
+## company that went bankrupt in it is a -100% move); ties go to the company
+## higher on the board. In a year where everything fell, the gainer is the one
+## that fell least.
+func _year_slots(state: GameState, slots: Dictionary[String, String]) -> void:
+	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
+	if latest == null:
+		return
+	slots["{mood}"] = "bull"
+	if latest.mood == MarketMood.Value.BEAR:
+		slots["{mood}"] = "bear"
+	slots["{move}"] = str(_format_percent.call(latest.index_move_percent))
+	var gainer: StringName = &""
+	var loser: StringName = &""
+	var best: float = 0.0
+	var worst: float = 0.0
+	for row: StalkState in state.stalks:
+		if not latest.ledgers.has(row.id):
+			continue
+		var move: float = NewsSelector.company_move_percent(latest, row.id)
+		if gainer == &"" or move > best:
+			gainer = row.id
+			best = move
+		if loser == &"" or move < worst:
+			loser = row.id
+			worst = move
+	slots["{gainer}"] = _stalk_name(state, gainer)
+	slots["{gainer_move}"] = str(_format_percent.call(best))
+	slots["{loser}"] = _stalk_name(state, loser)
+	slots["{loser_move}"] = str(_format_percent.call(worst))
+
+
 static func _fill(text: String, slots: Dictionary[String, String]) -> String:
 	var filled: String = text
 	for slot: String in slots:
@@ -396,6 +453,15 @@ static func _stalk_name(state: GameState, stalk_id: StringName) -> String:
 	if row == null:
 		return ""
 	return row.definition.display_name
+
+
+## A percent move as a signed whole number, for a responder nobody handed the
+## game's formatter: the same text `Palette.format_percent_change` writes.
+static func _bare_percent(value: float) -> String:
+	var whole: int = roundi(value)
+	if whole > 0:
+		return "+%d%%" % whole
+	return "%d%%" % whole
 
 
 static func _player_name(state: GameState, player_id: StringName) -> String:

@@ -1519,6 +1519,7 @@ func _mount_session(session: GameSession) -> void:
 	_session = session
 	add_child(_session)
 	_session.use_money_format(Palette.format_money)
+	_session.use_percent_format(Palette.format_percent_change)
 	_session.trader_reply_delay_sec = TRADER_REPLY_DELAY_SEC
 	_session.trader_typing_sec_per_character = TRADER_TYPING_SEC_PER_CHARACTER
 	_session.trader_typing_max_sec = TRADER_TYPING_MAX_SEC

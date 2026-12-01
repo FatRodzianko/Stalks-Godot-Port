@@ -11146,3 +11146,43 @@ enough); the low-pass "rate"; crushing after the volume drop.
 
 **Not covered.** How it sounds in the game, and whether a slow frame on a
 weak machine is heard as a gap; manual test BB.
+
+### D298 - Trader chat: MARKET replies may name the last year's figures
+**2026-12-01 · Accepted** (the owner asked for mood, move, biggest gainer and loser) · builds on D240, D256 · `src/data/npc_chat_line.gd`, `src/sim/npc_chat_responder.gd`, `src/data/npc_chat_content.gd`, `docs/text-slots.md`
+
+**What.** A MARKET reply could use only `{trader}` and `{player}`, so it could
+say the market was up or down (its case) but not by how much or who led.
+It now has six more slots, all describing the last year played:
+`{mood}` (`bull` or `bear`), `{move}` (the index's move), `{gainer}` and
+`{gainer_move}`, `{loser}` and `{loser_move}`.
+
+**Where the figures come from.** The year's own record, which every machine
+already has (D205 still holds): `index_move_percent` for `{move}`, which is
+also what decides the mood, and `NewsSelector.company_move_percent` for each
+company's move, the same figure the company news is chosen by. Gainer and
+loser are among the companies alive at the start of the year; a bankruptcy is
+-100%; ties go to the company higher on the board. A move is written by the
+UI's `Palette.format_percent_change` (`+7%`), handed to the responder like the
+money formatter, because a `src/sim/` class may not reach the UI; without it
+the responder writes the same text itself.
+
+**Before year 1.** There is no last year, and MARKET is answered as bull, as
+before. A line using any year slot is skipped then, from a bag of its own so
+the full bag is untouched once a year is in. To keep the question from going
+unanswered, the validator now requires **every strategy to have a MARKET /
+bull line with no year slot**. Bear lines are never said before a year, so
+they may all use them. The shipped placeholders have no slots, so they pass.
+
+**Also.** `docs/text-slots.md` is new: every slot in every kind of written text
+(news, whispers, chatter, the short squeeze, chat), what it becomes, and when it
+comes out empty. It was split between development.md, the feasibility doc and
+the code comments, and none of them had chatter's ticker slots and the chat's
+side by side.
+
+**Rules out.** Filling an empty value with a stand-in word before year 1
+(that would be invented text); a separate "no year yet" case, which would add
+eight more slots for the owner to write for a moment that lasts one turn.
+
+**Not covered.** A market news line whose text uses `{company}` with an
+industry target, or any slot with no target, shows the slot as written; the
+validator does not catch it yet. Recorded in text-slots.md.

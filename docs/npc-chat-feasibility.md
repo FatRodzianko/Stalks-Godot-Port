@@ -242,6 +242,15 @@ refused by the validator, so it can never reach the screen as written.
 | `{shares}` | A share count, as the game formats numbers | LAST_MOVE, HOLDINGS |
 | `{industry}` | The company's industry name | COMPANY, TIP |
 | `{price}` | The company's price, as the game formats money | COMPANY |
+| `{mood}` | The last year's mood, `bull` or `bear` | MARKET |
+| `{move}` | The index's move in the last year, as the game formats a percent change (`+7%`) | MARKET |
+| `{gainer}`, `{gainer_move}` | The company whose price rose most in the last year, and its move | MARKET |
+| `{loser}`, `{loser_move}` | The company whose price fell most in the last year, and its move | MARKET |
+
+The MARKET slots were added on 2026-12-01 (decisions.md D298). Before year 1
+is played they have nothing to describe, so a line using one is skipped then,
+and every strategy must keep a MARKET / bull line without one. Every slot in
+every kind of text, with the traps, is in text-slots.md.
 
 **How many lines.** "Slots" is topics × cases × eight strategies; one
 placeholder ships for each. "For variety" is a suggestion: the reply chooser
@@ -446,7 +455,7 @@ own:
 | LAST_MOVE | `latest.desk.actions[trader_id]` (HELD before the desk has acted) |
 | HOLDINGS | the trader's `held_ids()` and `shorted_ids()` |
 | COMPANY | the trader's shares and short in that company, and last year's action and target |
-| MARKET | the mood of the latest year; before any year is played there is none, and BULL is used, as market news does in year 1 |
+| MARKET | the mood of the latest year; before any year is played there is none, and BULL is used, as market news does in year 1, with only lines that use no year slot (D298) |
 | MY_TRADES | this player's trades this year (below) against the trader's positions |
 
 **This player's trades this year.** Nothing in `GameState` records them per

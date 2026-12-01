@@ -108,6 +108,10 @@ var _chat_content: NpcChatContent = null
 ## hands it in (`use_money_format`).
 var _format_money: Callable = Callable()
 
+## How the chat writes a percent move (`Palette.format_percent_change`), handed
+## in the same way (`use_percent_format`).
+var _format_percent: Callable = Callable()
+
 ## This player's latest trade this year, for "what do you think of my trade?"
 ## (MY_TRADES). Told by the gameplay screen as trades are confirmed
 ## (`note_own_trade`); a trade from an earlier year counts as none.
@@ -315,6 +319,13 @@ func use_money_format(format_money: Callable) -> void:
 	_format_money = format_money
 
 
+## Hands the chat the game's percent formatter
+## (`Palette.format_percent_change`), for MARKET's move slots. Without it, the
+## responder writes the same text itself (`NpcChatResponder._bare_percent`).
+func use_percent_format(format_percent: Callable) -> void:
+	_format_percent = format_percent
+
+
 ## Records one of this player's own trades, confirmed: `shares` negative for a
 ## sale. Only the latest counts, and only until a year is played.
 func note_own_trade(stalk_id: StringName, shares: int) -> void:
@@ -379,7 +390,7 @@ func _trader_reply(writer_id: StringName, trader_id: StringName, text: String) -
 		var format_money: Callable = _format_money
 		if not format_money.is_valid():
 			format_money = _bare_money
-		_chat = NpcChatResponder.new(_chat_content, chat_rng, format_money)
+		_chat = NpcChatResponder.new(_chat_content, chat_rng, format_money, _format_percent)
 	var game: GameState = state()
 	var trade_id: StringName = &""
 	var trade_shares: int = 0

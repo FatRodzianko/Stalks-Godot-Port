@@ -335,13 +335,16 @@ line: the id is how the game remembers which lines it has shown this match.
 line of its own, so it is never given to a new line. The tests refuse a line whose
 id is on that list (decisions.md D223).
 
-**Tokens.** Some lines may contain words in braces, which the game fills in:
+**Tokens.** Some lines may contain words in braces, which the game fills in.
+**[text-slots.md](text-slots.md) is the full list**, for every kind of text,
+with what each becomes and when it comes out empty. In short:
 
 | Token | Becomes | Allowed in |
 |---|---|---|
-| `{company}` | the company's name | market news event text (its target company), company news, company, squeeze and crash whispers, chatter (the company the trader picked) |
-| `{industry}` | the industry's name (for a company line, the company's industry) | industry headlines, company news, whispers |
+| `{company}` | the company's name | market news event text (its target company), company news, company, squeeze and crash whispers, chatter (the company the trader picked), the short squeeze's words |
+| `{industry}` | the industry's name (for a company line, the company's industry) | industry headlines, company news, whispers, market news event text |
 | `{trader}` | the trader's name | chatter |
+| `{bought}`, `{sold}`, `{shorted}`, `{covered}` | the tickers the trader traded that way that year | chatter |
 
 A token a kind of line does not fill (or a misspelt one, like `{compnay}`) is an
 error the tests report.
@@ -596,7 +599,8 @@ To rewrite one in a text editor:
 **The slots each topic fills.** A slot is a word in braces that the game
 replaces with a fact when the reply is shown. Type it exactly, lower case; the
 Inspector does not suggest them. The code's copy of this table is
-`NpcChatLine.slots_for` in `src/data/npc_chat_line.gd`.
+`NpcChatLine.slots_for` in `src/data/npc_chat_line.gd`;
+[text-slots.md](text-slots.md) has every slot in full, with examples.
 
 | Topic | Slots you can use |
 |---|---|
@@ -606,7 +610,8 @@ Inspector does not suggest them. The code's copy of this table is
 | COMPANY | `{company}` (the one asked about), `{industry}`, `{price}` |
 | TIP | `{company}` (what its rule would pick), `{industry}` |
 | MY TRADES | `{company}` (the player's latest trade) |
-| GREETING, WHO ARE YOU, STRATEGY, MARKET, SIGN OFF, NOT UNDERSTOOD, OFF TOPIC | only `{trader}` and `{player}` |
+| MARKET | `{mood}` (`bull` or `bear`), `{move}` (the index's move, `+7%`), `{gainer}` and `{gainer_move}` (the company that rose most, and by how much), `{loser}` and `{loser_move}` (the one that fell most) - all for the last year played |
+| GREETING, WHO ARE YOU, STRATEGY, SIGN OFF, NOT UNDERSTOOD, OFF TOPIC | only `{trader}` and `{player}` |
 
 Example, for LAST MOVE with case Bought: `Bought {shares} shares of {company}.`
 
@@ -617,6 +622,11 @@ Example, for LAST MOVE with case Bought: `Bought {shares} shares of {company}.`
 - **A trader that switched** (sold one company and bought another) is given a
   Bought line, with `{company}` the one it bought.
 - **`{price}` is already written as money** ("$1,234"); do not add a `$`.
+  The MARKET moves already have their `%` and sign ("+7%").
+- **MARKET / Bull needs one line with no year slot** for each strategy.
+  Before year 1 is played there is no last year to describe, so a line using
+  `{move}`, `{gainer}` and the rest is skipped then, and the tests report a
+  strategy whose every Bull line uses one.
 - **Npc ID** left empty makes a line apply to every trader of its strategy.
   Fill it in (for example `contrarian_1`) only for a line one trader alone
   should say.

@@ -602,8 +602,9 @@ message, with its own randomly seeded generator, and the reply goes into the
 book as a received line. The host never sees these messages, so they work the
 same offline, hosting or joined, and a client cannot make the host do anything
 with one: `why_not_relay` refuses a trader id like any other non-player. Two
-things the responder needs come from outside the session: the money formatter,
-which is the UI's (`use_money_format`, from `Main`), and this player's latest
+things the responder needs come from outside the session: the money and
+percent formatters, which are the UI's (`use_money_format` and
+`use_percent_format`, from `Main`), and this player's latest
 trade this year (`note_own_trade`, from the gameplay screen, which compares
 this player's holdings each time the player changes and again after each year,
 D261). On the tab, the traders are listed under the players beneath a DESK

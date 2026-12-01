@@ -231,6 +231,75 @@ func test_the_market_is_bull_before_any_year() -> void:
 	assert_eq(NpcChatResponder.market_case(fresh.state), NpcChatLine.Case.BULL)
 
 
+func _market_lines(text: String) -> NpcChatContent:
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.topic == NpcChatLine.Topic.MARKET:
+			line.text = text
+	return content
+
+
+func _percent(value: float) -> String:
+	return "%d%%" % roundi(value)
+
+
+func test_market_year_slots_are_the_latest_year() -> void:
+	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	var mood: String = "bull"
+	if latest.mood == MarketMood.Value.BEAR:
+		mood = "bear"
+	var gainer: StringName = &""
+	var loser: StringName = &""
+	var best: float = -INF
+	var worst: float = INF
+	for row: StalkState in _state().stalks:
+		if not latest.ledgers.has(row.id):
+			continue
+		var move: float = NewsSelector.company_move_percent(latest, row.id)
+		if move > best:
+			best = move
+			gainer = row.id
+		if move < worst:
+			worst = move
+			loser = row.id
+	assert_ne(gainer, loser)
+	var content: NpcChatContent = _market_lines("{mood}|{move}|{gainer}|{gainer_move}|{loser}|{loser_move}")
+	var rng := RandomNumberGenerator.new()
+	var responder := NpcChatResponder.new(content, rng, _money, _percent)
+	var reply: String = responder.reply(_trader(NpcStrategy.Value.VALUE).id, "market?", _state(), &"p0")
+	assert_eq(reply, "|".join([
+		mood,
+		_percent(latest.index_move_percent),
+		_state().stalk_by_id(gainer).definition.display_name,
+		_percent(best),
+		_state().stalk_by_id(loser).definition.display_name,
+		_percent(worst),
+	]))
+
+
+func test_without_a_percent_format_a_move_is_signed_whole_percent() -> void:
+	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	var reply: String = _responder(_market_lines("{move}")).reply(
+		_trader(NpcStrategy.Value.VALUE).id, "market?", _state(), &"p0",
+	)
+	assert_eq(reply, Palette.format_percent_change(latest.index_move_percent))
+
+
+func test_before_year_one_a_market_line_with_a_year_slot_is_never_said() -> void:
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
+	var content: NpcChatContent = _market_lines("Up {move}.")
+	for line: NpcChatLine in content.lines.duplicate():
+		if line.topic == NpcChatLine.Topic.MARKET and line.case == NpcChatLine.Case.BULL:
+			var plain: NpcChatLine = line.duplicate()
+			plain.id = StringName(String(line.id) + "_plain")
+			plain.text = "Nothing yet."
+			content.lines.append(plain)
+	var responder: NpcChatResponder = _responder(content)
+	var trader: NpcTraderState = fresh.state.market.desk.traders[0]
+	for attempt: int in 6:
+		assert_eq(responder.reply(trader.id, "market?", fresh.state, &"p0"), "Nothing yet.")
+
+
 func test_a_tip_is_what_the_traders_rule_picks_now() -> void:
 	var content: NpcChatContent = _labelled()
 	for line: NpcChatLine in content.lines:

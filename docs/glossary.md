@@ -244,7 +244,7 @@ stock rather than a better one (§3.10a).
 
 **Case (trader chat)** — the fact a reply is written for, within its topic: what the trader did last year (bought, sold...), its stance on a company (likes, neutral, dislikes), the market's mood, whether the player's trades agree with it. A topic with no cases has one line set per strategy.
 
-**Slot (trader chat)** — one combination of topic, case and strategy that needs at least one written line; 159 in all. Also used for a `{word}` in a line's text that code fills in, such as `{company}`; the feasibility doc §5.3 lists them.
+**Slot (trader chat)** — one combination of topic, case and strategy that needs at least one written line; 159 in all. Also used for a `{word}` in a line's text that code fills in, such as `{company}`; text-slots.md lists every one, in every kind of text.
 
 **Conviction** — the share of its cash, 0-100, a trader commits to a decision. Authored; 45 for every shipped trader.
 
@@ -364,7 +364,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Surprise band** — how a company's revenue growth compared with what its regime leads one to expect: MUCH WORSE, WORSE, AS EXPECTED, BETTER or MUCH BETTER, 3 and 8 points either side (decisions.md D202). What the EARNINGS report says. Whispers used it until D249.
 
-**Token** — a word in braces in a news line, filled in when the line is shown: `{company}`, `{industry}`, `{trader}`.
+**Token** — a word in braces in a news line, filled in when the line is shown: `{company}`, `{industry}`, `{trader}`, and chatter's `{bought}`, `{sold}`, `{shorted}`, `{covered}`. The chat calls the same thing a slot; text-slots.md lists both.
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 

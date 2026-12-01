@@ -67,6 +67,11 @@ static func from_books(books: Array[NpcChatBook]) -> NpcChatContent:
 ## a reply goes into the message book, which turns anything else into `?`
 ## (`MessageRules.clean`, D193), so a curly quote would show as a question mark.
 ##
+## And **every strategy has a MARKET / bull line that uses no year slot**
+## (`NpcChatLine.YEAR_SLOTS`): before year 1 is played the market is answered
+## as bull, and a line that names last year's figures is skipped, because
+## there are none yet (D298). Without one, the question would go unanswered.
+##
 ## And the keywords (`_validate_keywords`).
 func validate(trader_ids: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = load_errors.duplicate()
@@ -101,6 +106,8 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 				])
 		if line.npc_id == &"":
 			covered[_slot_key(line.topic, line.strategy, line.case)] = true
+			if not NpcChatLine.uses_year_slots(line.text):
+				covered[_slot_key(line.topic, line.strategy, line.case) + "/before"] = true
 
 	for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
 		for strategy: NpcStrategy.Value in NpcStrategy.ALL:
@@ -109,6 +116,12 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 					problems.append("chat: no line for %s" % NpcChatLine.placeholder_for(
 						topic, strategy, value,
 					).trim_suffix(": placeholder"))
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		var bull_key: String = _slot_key(NpcChatLine.Topic.MARKET, strategy, NpcChatLine.Case.BULL)
+		if covered.has(bull_key) and not covered.has(bull_key + "/before"):
+			problems.append("chat: no line for %s without a year slot, to say before year 1" % NpcChatLine.placeholder_for(
+				NpcChatLine.Topic.MARKET, strategy, NpcChatLine.Case.BULL,
+			).trim_suffix(": placeholder"))
 	problems.append_array(_validate_keywords())
 	return problems
 

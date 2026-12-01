@@ -467,7 +467,7 @@ D256-D262; the full design is npc-chat-feasibility.md). **It is not a rule of th
 game**: like messages between players (D192), it changes nothing in the match.
 A reply uses only what every machine already has, never what the host knows
 early. Asking what a trader owns does name its largest position, which no
-screen lists in full; whether traders may say that is still open (D240).
+screen lists in full; traders may say it (D240).
 
 - **Every reply is a line the owner wrote**, picked by rules. Nothing is
   composed, and nothing the player typed is ever repeated back.
@@ -479,6 +479,10 @@ screen lists in full; whether traders may say that is still open (D240).
   last year, the latest year's mood, and the player's own latest trade this year,
   which it agrees with when the player bought what it holds or sold what it is
   against.
+- **Asked about the market**, a trader may name the last year's figures: the
+  mood, the index's move, and the companies that rose and fell most
+  (D298; the slots are in text-slots.md). Before year 1 is played it answers
+  as in a bull year, with a line that names none of them.
 - **Answered on the player's own machine.** Nothing is sent to the host, so the
   same message can get a different line on another machine. The same limit as
   any message applies: five in ten seconds.

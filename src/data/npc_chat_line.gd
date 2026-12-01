@@ -4,10 +4,9 @@ extends Resource
 ## (docs/npc-chat-feasibility.md, decisions.md D240). Lives in an
 ## `NpcChatBook` in src/data/chat/.
 ##
-## **Not built yet.** Nothing in the game reads these lines. They exist so the
-## owner can write them before the chat itself is built, and so the validator
-## can say which ones are missing. D240 is the open decision on how players
-## will reach them.
+## **Read by `NpcChatResponder`**, which picks a line and fills its slots when
+## a player messages a trader on the Messages tab (D240, D260). Every slot and
+## where its value comes from: docs/text-slots.md.
 ##
 ## **What a line answers is its `topic`** - what the player asked, such as
 ## "what did you do last year?" - and its `case`, the fact about the trader or
@@ -88,6 +87,17 @@ enum Case {
 ## player who is talking to it.
 const COMMON_SLOTS: Array[String] = ["{trader}", "{player}"]
 
+## MARKET's slots: the latest year played, as the year's results show it
+## (decisions.md D298). `{mood}` is `bull` or `bear`; `{move}` is the index's
+## move, signed, as the game writes a percent (`+7%`); `{gainer}` and `{loser}`
+## are the companies whose price rose most and fell most, by name, with
+## `{gainer_move}` and `{loser_move}` their moves. Before year 1 has been played
+## there is no year to fill them from, so a line using any of them is skipped
+## until then (`uses_year_slots`).
+const YEAR_SLOTS: Array[String] = [
+	"{mood}", "{move}", "{gainer}", "{gainer_move}", "{loser}", "{loser_move}",
+]
+
 
 ## Unique across every chat line. Never shown.
 @export var id: StringName = &""
@@ -147,7 +157,18 @@ static func slots_for(topic: Topic) -> Array[String]:
 			slots.append_array(["{company}", "{industry}"])
 		Topic.MY_TRADES:
 			slots.append("{company}")
+		Topic.MARKET:
+			slots.append_array(YEAR_SLOTS)
 	return slots
+
+
+## True when `text` uses any of `YEAR_SLOTS`, so it cannot be said before
+## year 1 has been played.
+static func uses_year_slots(text: String) -> bool:
+	for slot: String in YEAR_SLOTS:
+		if text.contains(slot):
+			return true
+	return false
 
 
 ## The topic's name as a placeholder writes it: `LAST_MOVE` is `LAST MOVE`.
