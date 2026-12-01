@@ -10746,3 +10746,11 @@ offered on your own name, ALL PLAYERS, a chat room or a desk trader, none of
 which can be blocked. Like the rest of the menu it exists only in a game with
 other machines (`GameSession.has_chat_rooms`), which is the only game with
 anybody to block.
+
+### D285 - The block button reads BLOCK
+**2026-12-01 · Accepted** (the owner) · `src/ui/widgets/chat_panel.gd`
+
+The button at the top of a chat with one other player read **BLOCK?** since
+D196; it now reads **BLOCK** (`ChatPanel.BLOCK_CAPTION`), matching UNBLOCK,
+MEMBERS and LEAVE beside it. Its tooltip still says what it does. The current
+docs say BLOCK; older decisions keep the words they were written with.

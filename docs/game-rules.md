@@ -482,7 +482,7 @@ screen lists in full; whether traders may say that is still open (D240).
 - **Answered on the player's own machine.** Nothing is sent to the host, so the
   same message can get a different line on another machine. The same limit as
   any message applies: five in ten seconds.
-- **No BLOCK?** for a trader.
+- **No BLOCK** for a trader.
 - **Suggested messages** (D263): in a trader's chat, typing `/?` or pressing
   the **?** button beside SEND lists one message per topic. Choosing one puts
   it in the box; it is sent only when the player presses Enter or SEND.

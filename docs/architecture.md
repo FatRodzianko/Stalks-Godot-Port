@@ -607,7 +607,7 @@ which is the UI's (`use_money_format`, from `Main`), and this player's latest
 trade this year (`note_own_trade`, from the gameplay screen, which compares
 this player's holdings each time the player changes and again after each year,
 D261). On the tab, the traders are listed under the players beneath a DESK
-heading; a trader's chat has no BLOCK? and its header names the trader's role. The session
+heading; a trader's chat has no BLOCK and its header names the trader's role. The session
 keeps the library as `_library`, set by each kind of session when it is made;
 a joining client's is topped up in place, so the chat is read from it when a
 trader is first messaged. A reply is held back for a typing pause the screen
@@ -619,7 +619,7 @@ a `SceneTreeTimer` puts the reply in the book.
 `ChatHeading` (`src/ui/widgets/chat_heading.gd`: name, a faint detail, the letter
 for the square), and `ChatPanel` draws it as a 16 x 16 square in an `AvatarFrame`
 (a theme variation: 1 px `ACCENT` border), a `MarqueeLabel` for the name, the
-detail in `Faint`, and BLOCK?. The square holds the name's first letter; its
+detail in `Faint`, and BLOCK. The square holds the name's first letter; its
 `Avatar` `TextureRect` shows a picture instead when the heading has one: a
 Steam portrait from the shared `AvatarCache` (`src/ui/avatar_cache.gd`, D277),
 which `Main` makes once Steam exists and hands to the lobby and, through

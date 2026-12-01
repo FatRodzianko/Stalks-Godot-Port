@@ -10,7 +10,7 @@ extends HBoxContainer
 ## that player; this player's own name opens notes, which are kept on this
 ## machine and never sent.
 ##
-## **Blocking** (D196): a chat with one other player has BLOCK? at its top.
+## **Blocking** (D196): a chat with one other player has BLOCK at its top.
 ## Their messages are then dropped on this machine, and their name in the list
 ## is greyed (theme variation `BlockedName`) and says "(blocked)".
 ## Nobody else is told.
@@ -24,7 +24,7 @@ extends HBoxContainer
 ## **The desk traders** (trader chat C4, decisions.md D261) are listed under
 ## the players, beneath the heading `DESK_CAPTION`, one name each, in desk
 ## order. A message to one is answered on this machine (`GameSession`, D260).
-## A trader's chat has no BLOCK?, and its bar gives the trader's name and
+## A trader's chat has no BLOCK, and its bar gives the trader's name and
 ## desk role, so the player knows which reading of the market is answering.
 ##
 ## **The bar at the top of each chat** (D275) is built here as a `ChatHeading`,

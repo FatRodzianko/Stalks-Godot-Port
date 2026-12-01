@@ -17,9 +17,9 @@ extends Control
 ## with no chat open; 16, the chat with Ann (long enough to scroll, and lines
 ## that look like markup and a network path, drawn as plain text); 21, Ann and
 ## your notes side by side; 26, Bob opened, replacing the notes because Ann was
-## used more recently; 31, Bob blocked (BLOCK? pressed); 36, the ALL PLAYERS room
+## used more recently; 31, Bob blocked (BLOCK pressed); 36, the ALL PLAYERS room
 ## opened in place of Bob; 41, the first desk trader's chat after two
-## questions, its replies drawn and no BLOCK?, with the DESK heading and the
+## questions, its replies drawn and no BLOCK, with the DESK heading and the
 ## traders under the players (D261); 46, that chat's suggested messages open
 ## (D263); 51, a chat room (D281) in the list under CHAT ROOMS and open, with
 ## its event lines and MEMBERS; 56, the right-click menu on Bob; 61, the

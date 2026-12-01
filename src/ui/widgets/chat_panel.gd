@@ -4,7 +4,7 @@ extends PanelContainer
 ## (scrolling once it is long), and a box to say more (decisions.md D192).
 ##
 ## **The bar at the top** (D275) is one framed 16 x 16 square, the name, a
-## faint word after it, and BLOCK? where it applies. The square holds a letter
+## faint word after it, and BLOCK where it applies. The square holds a letter
 ## until there is a picture for it. The name is a `MarqueeLabel`, the board's
 ## ticker: cut at the edge and scrolled to its end on hover.
 ##
@@ -37,7 +37,7 @@ signal message_submitted(recipient_id: StringName, text: String)
 ## open when a third is opened (MessagesTab).
 signal used(recipient_id: StringName)
 
-## The player pressed BLOCK? or UNBLOCK at the top of this chat (D196).
+## The player pressed BLOCK or UNBLOCK at the top of this chat (D196).
 signal block_toggled(player_id: StringName, blocked: bool)
 
 ## The player pressed MEMBERS at the top of a chat room's chat (D281).
@@ -55,7 +55,7 @@ signal room_menu_requested(room_id: StringName, at: Vector2)
 const YOU: String = "You"
 
 ## The block button's two captions, the owner's words (D196).
-const BLOCK_CAPTION: String = "BLOCK?"
+const BLOCK_CAPTION: String = "BLOCK"
 const UNBLOCK_CAPTION: String = "UNBLOCK"
 
 ## The typing line's dots: one, two, three, then one again, this many times a
@@ -315,7 +315,7 @@ func _draw_suggestion_index() -> void:
 		buttons[index].set_pressed_no_signal(index == _suggestion_index)
 
 
-## Shows BLOCK? or UNBLOCK for the player this chat is with.
+## Shows BLOCK or UNBLOCK for the player this chat is with.
 func show_block_state(is_blocked: bool) -> void:
 	_is_blocked = is_blocked
 	_block_button.visible = true

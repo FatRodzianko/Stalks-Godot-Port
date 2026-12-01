@@ -651,7 +651,7 @@ one of them, who invites and removes; anybody in it may leave. Its id starts wit
 `#`. The host keeps who is in each. See decisions.md D279.
 
 **Blocked** (messages) — a player whose messages this machine drops, set with
-BLOCK? at the top of their chat. Silent: nobody else, the blocked player included,
+BLOCK at the top of their chat. Silent: nobody else, the blocked player included,
 is told. Shown greyed in the list with "(blocked)". See decisions.md D196.
 
 **Relay** (messages) — what the host does with a message from one client to

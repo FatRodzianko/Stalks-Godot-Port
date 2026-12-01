@@ -2415,7 +2415,7 @@ build containing D195 and D196. To check a checkout before exporting: the file
 15. Check the first name in each list is **ALL PLAYERS**.
 16. On A, click **ALL PLAYERS**.
 17. Check the chat's header reads **Chat with all players**.
-18. Check the chat has no **BLOCK?** button.
+18. Check the chat has no **BLOCK** button.
 19. Click the message box, type `hello all` and press **Enter**.
 20. On B, check the square beside **ALL PLAYERS** is yellow.
 21. On C, check the square beside **ALL PLAYERS** is yellow.
@@ -2424,8 +2424,8 @@ build containing D195 and D196. To check a checkout before exporting: the file
 24. Check the chat shows **hello all** from A.
 25. On C, click **A**'s name.
 26. Check the chat with A is empty: the room message did not land here.
-27. Check **BLOCK?** shows at the right of the chat's header.
-28. On C, click **BLOCK?**.
+27. Check **BLOCK** shows at the right of the chat's header.
+28. On C, click **BLOCK**.
 29. Check the button now reads **UNBLOCK**.
 30. Check the header ends **(blocked)**.
 31. Check A's name in C's list is grey and ends **(blocked)**.
@@ -2463,7 +2463,7 @@ The players are **A** (the host), **B** and **C**.
 12. On C, click **B**'s name.
 13. Check **one**, **two** and **three** are there.
 14. On C, click **ALL PLAYERS**, type `room` and press **Enter**.
-15. On B, click **C**'s name, then click **BLOCK?**.
+15. On B, click **C**'s name, then click **BLOCK**.
 16. On A, close the game window.
 17. Wait until B and C are back on the playing screen.
 18. On whichever of B or C is now the host, click **MESSAGES**.
@@ -3978,7 +3978,7 @@ Each trader answers with a placeholder that names what it understood, such as
 9. Check it ends with **C. Value**.
 10. Click **A. Value**.
 11. Check the chat's header reads **Chat with A. Value (Value)**.
-12. Check there is no **BLOCK?** button at the top of the chat.
+12. Check there is no **BLOCK** button at the top of the chat.
 13. Click the box at the bottom of the chat.
 14. Type `hi` and press Enter.
 15. Check the chat shows **You: hi**, then **A. Value: GREETING (VALUE): placeholder**.
@@ -4254,7 +4254,7 @@ checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
 8. Check the top of the chat shows a small square with a bright green border holding the first letter of your name, then **Notes - only you see these**.
 9. Check the square is about as tall as one line of text, and the bar is no taller than the square.
 10. Click **A. Value** under **DESK**.
-11. Check that chat's bar shows a square with **A**, then **A. Value**, then **Value** in fainter text at the right, and no **BLOCK?** button.
+11. Check that chat's bar shows a square with **A**, then **A. Value**, then **Value** in fainter text at the right, and no **BLOCK** button.
 12. Check the two chats sit side by side and both bars line up.
 13. Click **B. Contrarian** under **DESK**.
 14. Check it replaces your notes, not **A. Value**, and its bar reads **B. Contrarian** with **Contrarian** in fainter text.

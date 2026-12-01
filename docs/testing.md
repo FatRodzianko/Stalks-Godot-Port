@@ -497,7 +497,7 @@ a bankrupt row's word is not clipped.
   sent nothing.
 - **The traders on the tab** (C4, D261), on the real playing screen: the 24
   traders listed in desk order under the DESK heading, after the players; a
-  trader's chat header names it and its role and has no BLOCK?; a message drawn
+  trader's chat header names it and its role and has no BLOCK; a message drawn
   with the trader's reply, read at once in the open chat; a solo game lists the
   traders; the screen tells the session about a confirmed buy and sale, and not
   about what a year did to a holding. How it looks: `tools/messages_shot.tscn`,
@@ -548,7 +548,7 @@ a bankrupt row's word is not clipped.
   request carrying the name and the ticked players, the offline refusal shown
   on the panel, CANCEL putting the chats back; a room made here opening when
   it arrives and another's not; a room's bar (MEMBERS, LEAVE last, no
-  BLOCK?, a blank square) and a right-click on it offering Leave Room, and on
+  BLOCK, a blank square) and a right-click on it offering Leave Room, and on
   a player's bar nothing; event lines as faint plain Labels in the owner's
   words, and words for every event; the MEMBERS box beside the chat, not in
   place of it, with Admin on the creator and no other mark, KICK and INVITE
@@ -596,7 +596,7 @@ a bankrupt row's word is not clipped.
   the third replacing the less recent, by clicking and by typing; every line a
   `Label` and no `RichTextLabel` on the tab; a solo game lists only your notes; a
   base-game screen has no tab. ALL PLAYERS listed first, absent in a solo game,
-  with its own dot and header; BLOCK? on a chat with a player and not on notes or
+  with its own dot and header; BLOCK on a chat with a player and not on notes or
   the room; pressing it blocks, turns it to UNBLOCK and marks the header and the
   name; pressing again undoes all of it; the `BlockedName` look is in the theme.
 

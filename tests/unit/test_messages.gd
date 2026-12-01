@@ -798,7 +798,7 @@ func test_a_chat_with_a_player_has_a_block_button() -> void:
 	tab.open_chat(&"p1")
 	var button: Button = tab.chat_with(&"p1").block_button()
 	assert_true(button.visible)
-	assert_eq(button.text, "BLOCK?")
+	assert_eq(button.text, "BLOCK")
 
 
 func test_notes_and_the_room_have_no_block_button() -> void:
@@ -835,7 +835,7 @@ func test_pressing_unblock_undoes_it() -> void:
 	tab.chat_with(&"p2").block_button().pressed.emit()
 
 	assert_false(_session.messages().is_blocked(&"p2"))
-	assert_eq(tab.chat_with(&"p2").block_button().text, "BLOCK?")
+	assert_eq(tab.chat_with(&"p2").block_button().text, "BLOCK")
 	assert_eq(tab.chat_with(&"p2").title_text(), "Bob")
 	assert_eq(tab.chat_with(&"p2").detail_text(), "")
 	assert_false(tab.player_button(&"p2").text.contains("(blocked)"))
