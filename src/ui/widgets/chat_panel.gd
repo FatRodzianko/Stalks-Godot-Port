@@ -19,6 +19,10 @@ extends PanelContainer
 ## half is `MessageRules.clean`, which has already run twice before a line
 ## reaches here.
 ##
+## **A chat room** (D281) has MEMBERS in its bar, and its lines include what
+## happened in it ("Ann invited Bob."), drawn faint. Those are written by the
+## host, never by a player, so nobody can forge one.
+##
 ## Knows nothing about sessions. It shows what it is handed and reports what
 ## the player typed; the screen decides whether it was sent.
 
@@ -32,6 +36,9 @@ signal used(recipient_id: StringName)
 
 ## The player pressed BLOCK? or UNBLOCK at the top of this chat (D196).
 signal block_toggled(player_id: StringName, blocked: bool)
+
+## The player pressed MEMBERS at the top of a chat room's chat (D281).
+signal members_requested(room_id: StringName)
 
 
 ## Before a line's text, for lines this machine's player wrote.
@@ -49,6 +56,18 @@ const TYPING_MAX_DOTS: int = 3
 ## Typed alone in the box, opens the list of suggested messages, in a chat that
 ## has them (D263).
 const SUGGESTIONS_COMMAND: String = "/?"
+
+## A chat room's lines about what happened in it (D281): the owner's "X
+## invited Y." and "Y has joined." (Q10), and the plan's wording for the rest.
+## They explain; the owner may reword them.
+const EVENT_WORDS: Dictionary[ChatRooms.EventKind, String] = {
+	ChatRooms.EventKind.CREATED: "%s created the room.",
+	ChatRooms.EventKind.INVITED: "%s invited %s.",
+	ChatRooms.EventKind.JOINED: "%s has joined.",
+	ChatRooms.EventKind.REMOVED: "%s removed %s.",
+	ChatRooms.EventKind.LEFT: "%s left.",
+	ChatRooms.EventKind.HANDED_OVER: "%s runs the room now.",
+}
 
 
 var _recipient_id: StringName = &""
@@ -71,6 +90,7 @@ var _suggestion_index: int = 0
 @onready var _letter: Label = %Letter
 @onready var _avatar: TextureRect = %Avatar
 @onready var _block_button: Button = %BlockButton
+@onready var _members_button: Button = %MembersButton
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _lines: VBoxContainer = %Lines
 @onready var _empty: Label = %Empty
@@ -87,6 +107,7 @@ func _ready() -> void:
 	_field.max_length = MessageRules.MAX_LENGTH
 	_send_button.pressed.connect(_on_send_button_pressed)
 	_block_button.pressed.connect(_on_block_button_pressed)
+	_members_button.pressed.connect(_on_members_button_pressed)
 	_field.text_submitted.connect(_on_field_text_submitted)
 	_field.focus_entered.connect(_on_field_focus_entered)
 	_field.text_changed.connect(_on_field_text_changed)
@@ -125,6 +146,7 @@ func show_chat(
 		close_suggestions()
 	_draw_heading(heading)
 	_block_button.visible = false
+	_members_button.visible = ChatRooms.is_room_id(recipient_id)
 	if is_note:
 		_field.placeholder_text = "Type a note"
 	else:
@@ -147,6 +169,11 @@ func show_chat(
 		var label: Label = Label.new()
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if line.event != null:
+			label.theme_type_variation = &"Faint"
+			label.text = event_text(line.event, names)
+			_lines.add_child(label)
+			continue
 		var writer: String = YOU
 		if line.from_id != local_id:
 			writer = names.get(line.from_id, "?")
@@ -154,6 +181,18 @@ func show_chat(
 			label.theme_type_variation = &"Muted"
 		label.text = "%s: %s" % [writer, line.text]
 		_lines.add_child(label)
+
+
+## What a chat room's event line says, with names from `names` ("?" for one
+## it lacks). Names, not "You": "You has joined." would not read.
+static func event_text(event: ChatRooms.Event, names: Dictionary[StringName, String]) -> String:
+	var words: String = EVENT_WORDS.get(event.kind, "")
+	var actor: String = names.get(event.actor_id, "?")
+	if event.kind == ChatRooms.EventKind.INVITED or event.kind == ChatRooms.EventKind.REMOVED:
+		return words % [actor, names.get(event.target_id, "?")]
+	if event.kind == ChatRooms.EventKind.HANDED_OVER:
+		return words % names.get(event.target_id, "?")
+	return words % actor
 
 
 func _draw_heading(heading: ChatHeading) -> void:
@@ -276,6 +315,11 @@ func block_button() -> Button:
 	return _block_button
 
 
+## MEMBERS, shown in a chat room's bar.
+func members_button() -> Button:
+	return _members_button
+
+
 ## What became of the last thing typed: an empty `reason` means it went, so the
 ## box empties; otherwise the reason is shown and the text is kept.
 func show_send_result(reason: String) -> void:
@@ -353,6 +397,10 @@ func _submit() -> void:
 
 func _on_block_button_pressed() -> void:
 	block_toggled.emit(_recipient_id, not _is_blocked)
+
+
+func _on_members_button_pressed() -> void:
+	members_requested.emit(_recipient_id)
 
 
 ## SEND puts the cursor back in the box, as Enter leaves it there

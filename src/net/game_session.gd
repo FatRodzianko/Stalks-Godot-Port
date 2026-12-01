@@ -238,6 +238,12 @@ func send_message(recipient_id: StringName, raw: String) -> String:
 # empty string once it is on its way. A refusal from the host comes back as
 # `action_rejected`. Offline there is nobody to share a room with.
 
+## Whether this game can have chat rooms: only one with other machines in it.
+## The screen offers the room controls only when it can.
+func has_chat_rooms() -> bool:
+	return false
+
+
 ## Makes a room called `raw_name` with this player and `invitee_ids` in it.
 func create_room(_raw_name: String, _invitee_ids: Array[StringName]) -> String:
 	return NO_ROOMS_OFFLINE

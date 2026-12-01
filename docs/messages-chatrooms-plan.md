@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) built 2026-12-01; R3 (on screen) is planned, not built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) and R3 (on screen, D281) built 2026-12-01, so part 2 is done; R4 is only if the owner asks.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -354,7 +354,7 @@ migration re-registration.
   their rooms back; after a migration every room is back with the same id and
   members; the room-change limit refuses the sixth change in 10 s.
 
-**R3. Rooms on screen.** CHAT ROOMS heading and buttons in the list; the right-click
+**R3. Rooms on screen. Done 2026-12-01 (D281), manual section AZ.** The panels stand in for the chats rather than sitting over them. CHAT ROOMS heading and buttons in the list; the right-click
 menu; the create panel; MEMBERS panel with INVITE / KICK / LEAVE ROOM; the room
 bar; faint event lines; dots.
 - Tests (scene tests in `test_messages.gd`): right-click opens the menu at the

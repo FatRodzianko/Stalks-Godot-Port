@@ -4337,6 +4337,79 @@ checkout before exporting: `assets/sprites/bot_avatar.png` exists.
 
 **Report:** any step that did not match, and a screenshot if the robot looks blurred, clipped or too dark to see.
 
+### AZ - StalkleHeads: chat rooms (decisions.md D279-D281)
+
+One machine, three copies of the game, no Steam. Run on a locally exported debug
+build containing D281 (a release build has no DEV panel). To check a checkout
+before exporting: `src/ui/widgets/room_menu.gd` exists. The copies are called
+**A** (the host), **B** and **C**; "B's name" means the name B's copy shows for
+its own player.
+
+1. Open the folder holding the exported build (`stalks-build`) in File Explorer.
+2. Double-click `StalksStalksStalks.exe`. This is A.
+3. Double-click `StalksStalksStalks.exe` again. This is B.
+4. Double-click `StalksStalksStalks.exe` a third time. This is C.
+5. On A, find the **DEV** panel in the top-left corner.
+6. If the button under **Port** reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+7. On A, click **HOST**.
+8. If Windows asks to allow the game through the firewall, click **Allow**.
+9. On B, click **JOIN** on the DEV panel.
+10. On C, click **JOIN** on the DEV panel.
+11. On B, click **READY**.
+12. On C, click **READY**.
+13. On A, click **START**.
+14. On all three, click **Close** on the news if it is showing.
+15. On all three, click **MESSAGES**.
+16. On A, right-click B's name in the list on the right.
+17. Check a small menu appears there with **Open Chat** and **Create Chat Room**.
+18. Click **Create Chat Room**.
+19. Check a panel titled **Create Chat Room** replaces the chats, with a tick box for B (ticked) and one for C, and no desk traders.
+20. Click **CREATE**.
+21. Check **A room needs a name.** shows in red and the panel stays.
+22. Type `Bulls` in the name box.
+23. Click **CREATE**.
+24. Check the panel closes and a chat called **Bulls** opens, with a blank square and a **MEMBERS** button in its bar.
+25. Check A's list shows **CHAT ROOMS** under ALL PLAYERS, with **Bulls** under it.
+26. Check the Bulls chat shows, in faint text, A's name followed by **created the room.**, then B's name followed by **has joined.**
+27. On B, check **Bulls** is listed under **CHAT ROOMS** with a yellow dot.
+28. On C, check the list has no **CHAT ROOMS** heading.
+29. On B, click **Bulls**.
+30. On B, type `hi` and press Enter.
+31. On A, check the Bulls chat shows B's name, then **: hi**.
+32. On C, check the MESSAGES tab's dot is not yellow.
+33. On B, click **MEMBERS** in the Bulls bar.
+34. Check B sees A marked **(creator)** and no **KICK** or **INVITE** buttons, and a **LEAVE ROOM** button.
+35. On B, click **CLOSE**.
+36. Check B's chats come back.
+37. On A, click **MEMBERS** in the Bulls bar.
+38. Check **KICK** is beside B, not beside A, and **INVITE** is beside C under **Not in the room:**.
+39. On A, click **INVITE** beside C.
+40. Check C moves up under **In the room:**.
+41. On C, check **Bulls** now shows under **CHAT ROOMS** with a yellow dot.
+42. On C, click **Bulls**.
+43. Check C sees A's name followed by **invited** and C's name, then C's name followed by **has joined.**
+44. On A, click **KICK** beside B.
+45. On B, check **Bulls** is gone from the list and its chat has closed.
+46. On A, click **LEAVE ROOM**.
+47. Check A's Bulls chat and panel close and **Bulls** is gone from A's list.
+48. On C, check the Bulls chat shows A's name followed by **left.**, then C's name followed by **runs the room now.**
+49. On C, right-click **Bulls** in the list.
+50. Check the menu shows **Open Chat**, **Members...** and **Leave Room**.
+51. Click **Leave Room**.
+52. Check **Bulls** and the **CHAT ROOMS** heading are gone from C's list.
+53. Close all three copies.
+54. Double-click `StalksStalksStalks.exe`.
+55. Click **SINGLE PLAYER**.
+56. Set **Game** to **StalkleHeads**.
+57. Click **START**.
+58. Click **Close** on the news, if it is open.
+59. Click **MESSAGES**.
+60. Right-click **A. Value** under **DESK**.
+61. Check no menu appears: a solo game has no chat rooms.
+
+**Report:** any step that did not match, a screenshot of the menu or a panel if
+it looks wrong, and any line in a room whose wording you want changed.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

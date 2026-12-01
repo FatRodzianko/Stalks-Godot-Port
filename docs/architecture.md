@@ -579,8 +579,10 @@ ClientSession._on_message_pushed   sender must be in the match and not itself;
 line is added or a block changes), `chat_rooms.gd` (`ChatRooms`, D279: the
 host's named chat rooms, who is in each and who runs it, and every check on
 creating, inviting, removing and leaving; `why_not_relay` lets a message to a
-`#` room id through only from a member. Not yet on the wire or the screen:
-plan phase R3 in docs/messages-chatrooms-plan.md). Over the wire (D280) the
+`#` room id through only from a member. On screen since D281: `MessagesTab` lists them under CHAT ROOMS, a right-click
+opens `RoomMenu`, and `RoomCreatePanel` and `RoomMembersPanel` stand in for the
+chats; the tab emits `room_*_requested` and `GameplayScreen` puts each to the
+session). Over the wire (D280) the
 host sends a room only to its members: the whole room on every change
 (`_rpc_room`), `_rpc_room_gone` to whoever left or was taken out, and one
 `_rpc_room_event` per event; requests come in as `_rpc_create_room`,

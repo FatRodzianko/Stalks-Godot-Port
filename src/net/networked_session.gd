@@ -459,6 +459,11 @@ func _on_rematch_join_pushed() -> void:
 
 # -------------------------------------------------------------------- internals
 
+## A networked game has other machines to share a chat room with (D280).
+func has_chat_rooms() -> bool:
+	return true
+
+
 ## `ids` as ids, leaving out any longer than an id can be, so a caller that
 ## compares the sizes can refuse a packet with one in it. At most one more
 ## than a match's players: no list of ids is ever longer.

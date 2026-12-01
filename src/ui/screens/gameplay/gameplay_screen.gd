@@ -478,6 +478,13 @@ func _ensure_market_tabs() -> void:
 	_market_tabs.set_message_book(_session.messages())
 	_market_tabs.set_avatars(_avatars)
 	_market_tabs.message_submitted.connect(_on_message_submitted)
+	# Chat rooms (D281): only where there are other machines to share one.
+	var messages_tab: MessagesTab = _market_tabs.messages_tab()
+	messages_tab.set_rooms_enabled(_session.has_chat_rooms())
+	messages_tab.room_create_requested.connect(_on_room_create_requested)
+	messages_tab.room_invite_requested.connect(_on_room_invite_requested)
+	messages_tab.room_kick_requested.connect(_on_room_kick_requested)
+	messages_tab.room_leave_requested.connect(_on_room_leave_requested)
 	if not _session.messages().changed.is_connected(_on_messages_changed):
 		_session.messages().changed.connect(_on_messages_changed)
 	# In StalkleHeads the year in review is in the news panel, so clicking the
@@ -498,6 +505,30 @@ func _ensure_market_tabs() -> void:
 func _on_message_submitted(recipient_id: StringName, text: String) -> void:
 	var reason: String = _session.send_message(recipient_id, text)
 	_market_tabs.messages_tab().show_send_result(recipient_id, reason)
+
+
+func _on_room_create_requested(room_name: String, invitee_ids: Array[StringName]) -> void:
+	_show_room_result(_session.create_room(room_name, invitee_ids))
+
+
+func _on_room_invite_requested(room_id: StringName, player_id: StringName) -> void:
+	_show_room_result(_session.invite_to_room(room_id, player_id))
+
+
+func _on_room_kick_requested(room_id: StringName, player_id: StringName) -> void:
+	_show_room_result(_session.kick_from_room(room_id, player_id))
+
+
+func _on_room_leave_requested(room_id: StringName) -> void:
+	_show_room_result(_session.leave_room(room_id))
+
+
+## The answer to a room request, on the panel that asked, or on the message
+## line when none did (Leave Room from the right-click menu). A refusal from
+## the host arrives later, as any rejection does.
+func _show_room_result(reason: String) -> void:
+	if not _market_tabs.messages_tab().show_room_result(reason):
+		_show_error(reason)
 
 
 func _on_messages_changed() -> void:

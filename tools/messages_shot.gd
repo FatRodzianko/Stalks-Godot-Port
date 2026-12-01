@@ -11,7 +11,7 @@ extends Control
 ##     $dir = "$env:TEMP\messages_frames"
 ##     New-Item -ItemType Directory -Force $dir | Out-Null
 ##     & $g --path . res://tools/messages_shot.tscn --write-movie "$dir\f.png" `
-##          --quit-after 50 --fixed-fps 10
+##          --quit-after 70 --fixed-fps 10
 ##
 ## Frames: 6, the Exchange tab with the MESSAGES dot lit; 11, the Messages tab
 ## with no chat open; 16, the chat with Ann (long enough to scroll, and lines
@@ -21,7 +21,12 @@ extends Control
 ## opened in place of Bob; 41, the first desk trader's chat after two
 ## questions, its replies drawn and no BLOCK?, with the DESK heading and the
 ## traders under the players (D261); 46, that chat's suggested messages open
-## (D263). A developer tool: `tools/` is not exported.
+## (D263); 51, a chat room (D281) in the list under CHAT ROOMS and open, with
+## its event lines and MEMBERS; 56, the right-click menu on Bob; 61, the
+## create panel from it, Bob ticked; 66, the room's MEMBERS panel. A local
+## game has no rooms, so the room is written into the book as the host would
+## send it, and the controls are turned on by hand. A developer tool:
+## `tools/` is not exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -68,8 +73,8 @@ func _process(_delta: float) -> void:
 			book.record_received(&"p1", "\\\\server\\share\\file.txt and file://c:/windows")
 			book.record_received(&"p1", "<(' ')>  :-)  " + "x".repeat(60))
 			book.record_received(&"p2", "Selling everything next year.")
-			book.record_received(&"p1", "Anyone buying the index?", true)
-			book.record_received(&"p2", "Not me.", true)
+			book.record_received(&"p1", "Anyone buying the index?", MessageRules.ALL_PLAYERS)
+			book.record_received(&"p2", "Not me.", MessageRules.ALL_PLAYERS)
 		8:
 			tabs.select_tab(MarketTabs.Tab.MESSAGES)
 		13:
@@ -93,3 +98,27 @@ func _process(_delta: float) -> void:
 		43:
 			var first_id: StringName = session.state().market.desk.traders[0].id
 			tabs.messages_tab().chat_with(first_id).open_suggestions()
+		48:
+			var room := ChatRooms.Room.new()
+			room.id = &"#r1"
+			room.name = "Bakery watchers"
+			room.creator_id = &"p0"
+			room.members = [&"p0", &"p1"] as Array[StringName]
+			book.set_room(room)
+			book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.CREATED, &"p0"), true)
+			book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.JOINED, &"p1"), true)
+			book.record_received(&"p1", "It dipped. Buying.", &"#r1")
+			var tab: MessagesTab = tabs.messages_tab()
+			tab.set_rooms_enabled(true)
+			tab.open_chat(&"p1")
+			tab.open_chat(&"#r1")
+		53:
+			var bob: Button = tabs.messages_tab().player_button(&"p2")
+			var at: Vector2 = bob.get_global_rect().get_center()
+			tabs.messages_tab().open_room_menu(&"p2", at)
+		58:
+			tabs.messages_tab().room_menu().choose("Create Chat Room")
+			tabs.messages_tab().create_panel().name_field().text = "Index fund club"
+		63:
+			tabs.messages_tab().create_panel().cancel_button().pressed.emit()
+			tabs.messages_tab().show_members(&"#r1")

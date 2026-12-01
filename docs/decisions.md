@@ -10644,3 +10644,48 @@ new host already knows, from the old snapshot's host marker).
 Steam and two accounts (manual-testing.md section R); tests drive the same
 calls `Main` makes. Nothing is on screen until R3, so there is no manual
 section for R2.
+
+### D281 - Chat rooms on screen: a right-click menu, two panels in place of the chats, and faint event lines
+**2026-12-01 · Accepted** (phase R3 of docs/messages-chatrooms-plan.md) · `src/ui/screens/stalkleheads/messages_tab.gd`, `src/ui/widgets/room_menu.gd`, `src/ui/widgets/room_create_panel.gd`, `src/ui/widgets/room_members_panel.gd`, `src/ui/widgets/room_member_row.gd`, `src/ui/widgets/chat_panel.gd`, `src/ui/screens/gameplay/gameplay_screen.gd`
+
+R1 and R2 (D279, D280) built rooms with nothing to see. R3 puts them on the
+MESSAGES tab, in the owner's words (Q7, Q10). Choices:
+
+1. **The list**: the rooms this player is in, under **CHAT ROOMS**, between
+   ALL PLAYERS and the players, each with its unread dot. The heading only
+   shows when there is a room.
+2. **A right-click opens a small menu** (`RoomMenu`): Open Chat and Create
+   Chat Room on a name (or Create Chat Room alone on the list's empty space);
+   Open Chat, Members... and Leave Room on a room. It is a widget, not a Godot
+   `PopupMenu`, so it stays inside the 640 x 360 picture and takes the theme;
+   an invisible catcher behind it closes it on a click anywhere else.
+   **Offline there is no menu**: a solo game has nobody to share a room with
+   (`GameSession.has_chat_rooms`).
+3. **Creating and MEMBERS are panels shown in place of the chats**, not
+   dialogs over them, so they are laid out by the same containers and need no
+   layer of their own. CANCEL and CLOSE put the chats back.
+4. **The create panel** offers every other player, away or not, and never a
+   desk trader (D279); the player right-clicked is ticked. It checks the name
+   with the host's own rule first, so an empty or overlong name is refused at
+   once.
+5. **A room made here opens as soon as the host sends it**: the tab waits for
+   the first new room this player runs.
+6. **MEMBERS** (in a room's bar, and in the menu) lists the members, then the
+   players outside the room. Only the creator sees KICK beside a member and
+   INVITE beside an outsider, because only the creator may (Q5); everybody
+   sees LEAVE ROOM. Marks after a name: (creator), (you), (away). The panel
+   redraws as the room changes, and closes if the room goes.
+7. **A room's bar** has a blank square, as ALL PLAYERS has (Q3), the room's
+   name scrolling on hover, MEMBERS, and no BLOCK?: blocking is per player and
+   still works inside a room (D196).
+8. **Event lines are faint, plain `Label`s** with players' names, never
+   "You" ("You has joined." would not read): "Ann created the room.", "Ann
+   invited Bob.", "Bob has joined.", "Ann removed Bob.", "Bob left.", and, for
+   the plan's hand-over line, which had no wording, "Bob runs the room now."
+   They explain; the owner may reword them (`ChatPanel.EVENT_WORDS`).
+9. **A refusal is shown on the panel that asked**; Leave Room from the menu
+   has no panel, so its refusal goes on the screen's message line, where a
+   refusal from the host also arrives.
+
+**Rules out.** Godot popups and dialogs for the menu and panels; room controls
+offline; rooms with a picture in the square.

@@ -1,0 +1,77 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/widgets/room_members_panel.gd" id="1_members"]
+[ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
+
+[node name="RoomMembersPanel" type="PanelContainer"]
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"Card"
+script = ExtResource("1_members")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="Title" type="Label" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+theme_type_variation = &"SubHeading"
+script = ExtResource("2_marquee")
+
+[node name="Scroll" type="ScrollContainer" parent="Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Lists" type="VBoxContainer" parent="Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="MembersCaption" type="Label" parent="Box/Scroll/Lists"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "In the room:"
+
+[node name="Members" type="VBoxContainer" parent="Box/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="OthersCaption" type="Label" parent="Box/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Not in the room:"
+
+[node name="Others" type="VBoxContainer" parent="Box/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="Refusal" type="Label" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Danger"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+alignment = 2
+
+[node name="LeaveButton" type="Button" parent="Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "LEAVE ROOM"
+
+[node name="CloseButton" type="Button" parent="Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "CLOSE"

@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/messages_tab.gd" id="1_messages"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/chat_panel.tscn" id="2_chat"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/room_create_panel.tscn" id="3_create"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/room_members_panel.tscn" id="4_members"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/room_menu.tscn" id="5_menu"]
 
 [node name="MessagesTab" type="HBoxContainer"]
 size_flags_horizontal = 3
@@ -32,6 +35,14 @@ theme_type_variation = &"Faint"
 text = "Choose a name on the right to open a chat. Your own name opens notes only you can see."
 autowrap_mode = 3
 
+[node name="RoomCreatePanel" parent="Chats" instance=ExtResource("3_create")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RoomMembersPanel" parent="Chats" instance=ExtResource("4_members")]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="PlayerColumn" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(132, 0)
@@ -55,3 +66,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
+
+[node name="RoomMenu" parent="." instance=ExtResource("5_menu")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
