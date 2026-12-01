@@ -1540,9 +1540,11 @@ func _follow_the_music() -> void:
 		return
 	var deck: MusicDeck = _session.music()
 	var path: String = ""
+	var gain: float = 0.0
 	if not deck.is_empty():
 		path = deck.catalog().path_of(deck.current())
-	Audio.follow_music(path, deck.status(), _session.music_position_msec())
+		gain = deck.catalog().gain_db(deck.current())
+	Audio.follow_music(path, deck.status(), _session.music_position_msec(), gain)
 
 
 ## Starts reporting the local player's achievements for this match.

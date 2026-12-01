@@ -1,6 +1,8 @@
 extends SceneTree
 ## Writes `assets/audio/soundtrack_catalog.tres`: every MP3 in the soundtrack
-## folder, by file name, with its length. See `SoundtrackCatalog` for why the
+## folder, by file name, with its length and its loudness (the whole track's
+## average, RMS, in dBFS; D294). Measuring decodes every track, so it takes a
+## minute or two. See `SoundtrackCatalog` for why the
 ## folder is not simply listed at run time, and docs/music-player-plan.md §3.2.
 ##
 ## Run it again whenever a track is added, removed or renamed, then commit the
@@ -44,7 +46,10 @@ func _init() -> void:
 			continue
 		catalog.track_ids.append(file_name)
 		catalog.lengths_msec.append(int(round(stream.get_length() * 1000.0)))
-		print("%s  %s" % [SoundtrackCatalog.format_time(catalog.lengths_msec[-1]), file_name])
+		catalog.loudness_db.append(roundi(_loudness_db(stream)))
+		print("%s  %4d dB  %s" % [
+			SoundtrackCatalog.format_time(catalog.lengths_msec[-1]), catalog.loudness_db[-1], file_name,
+		])
 
 	var error: Error = ResourceSaver.save(catalog, SoundtrackCatalog.PATH)
 	if error != OK:
@@ -53,3 +58,21 @@ func _init() -> void:
 		return
 	print("%d tracks written to %s" % [catalog.size(), SoundtrackCatalog.PATH])
 	quit()
+
+
+## The whole track's average loudness (RMS of both channels), in dBFS, decoded
+## by Godot exactly as the game will play it. The same measure as
+## `tools/measure_loudness.gd`, over the whole track rather than its loudest
+## 300 ms, because music is heard as a whole and an effect by its peak.
+static func _loudness_db(stream: AudioStream) -> float:
+	var rate: float = 44100.0
+	var playback: AudioStreamPlayback = stream.instantiate_playback()
+	playback.start(0.0)
+	var frames: PackedVector2Array = playback.mix_audio(1.0, int(stream.get_length() * rate) + 1)
+	playback.stop()
+	if frames.is_empty():
+		return SoundtrackCatalog.MATCH_DB
+	var sum: float = 0.0
+	for frame: Vector2 in frames:
+		sum += (frame.x * frame.x + frame.y * frame.y) / 2.0
+	return linear_to_db(sqrt(sum / frames.size()))

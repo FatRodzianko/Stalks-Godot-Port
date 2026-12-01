@@ -10985,3 +10985,44 @@ follow real music; manual-testing.md section BB does.
 gains outside plus or minus 12.
 
 **Not covered.** Whether a change is audible; manual-testing.md section BB.
+
+
+### D294 - The buses are made in code if the layout fails, and the music is levelled to the effects
+**2026-12-01 · Accepted** (found in the first play of manual test BB) · `src/audio/audio_service.gd`, `src/data/soundtrack_catalog.gd`, `tools/build_soundtrack_catalog.gd`, `assets/audio/soundtrack_catalog.tres`, `src/ui/screens/main/main.gd`
+
+**What was seen.** In an exported build every volume slider did nothing and
+read back 100% after the Esc menu was closed and reopened, and the music was
+loud whatever the Music slider said.
+
+**Why.** That build started with **only the Master bus**. The game reads a
+volume back from its bus and gives 100% when the bus is missing, and the
+music played straight into Master. The build had been exported from an editor
+that was open while `assets/audio/bus_layout.tres` changed underneath it (M5
+and M6 added the equalizer and meter); the editor re-saved the file with a
+`uid` the exported game did not recognize. A headless export from the same
+folder, and one from a fresh checkout, both had all three buses, so the cause
+is the open editor's stale state rather than the file.
+
+1. **`Audio` adds any bus or Music-bus effect that is missing at startup**
+   (`_ensure_buses`). When the layout loads, it changes nothing; when it
+   does not, the game still has its SFX and Music buses, the meter and the
+   equalizer. A layout the editor rewrites can no longer silently break the
+   volume.
+2. **The editor's re-saved layout, with its `uid`, is committed**, so the
+   editor and the repository stop disagreeing about the file.
+3. **Every track is played at the effects' level.** Measured through Godot,
+   `bull2.wav` (the preview the Volume slider plays) peaks at about -38 dBFS;
+   the soundtrack averages -10 to -20 dBFS, about 26 dB louder, and its tracks
+   differ by 10 dB among themselves. The catalog now records each track's
+   average loudness (whole dB, measured by `tools/build_soundtrack_catalog.gd`),
+   and the music player is turned down by `MATCH_DB - loudness`
+   (`SoundtrackCatalog.gain_db`), so a track at a given Music setting is as
+   loud as the preview at the same setting. The player's own volume carries
+   the gain, so the Music bus and its slider still work on top of it. A quiet
+   track is never boosted.
+
+**Rules out.** Re-encoding the owner's files (they are not in the repository
+and are the released masters); boosting quiet tracks, which could clip.
+
+**Not covered.** Whether the levelled music *sounds* right next to the
+effects is manual test BB.

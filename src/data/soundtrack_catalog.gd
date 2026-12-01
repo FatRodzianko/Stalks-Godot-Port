@@ -26,6 +26,12 @@ const PATH: String = "res://assets/audio/soundtrack_catalog.tres"
 ## The longest id the wire will carry. The longest real one is 56 characters.
 const MAX_ID_LENGTH: int = 96
 
+## How loud every track is played, in dBFS: `bull2.wav`'s loudest moment, the
+## sound the volume slider previews and every effect is levelled to (D221).
+## A track at a given Music setting is then as loud as the preview at the same
+## setting (D294). The soundtrack is mastered about 26 dB louder than this.
+const MATCH_DB: float = -38.0
+
 
 ## The folder the ids are file names in. `FOLDER` for the real soundtrack; a
 ## test points a catalog of its own somewhere else.
@@ -36,6 +42,12 @@ const MAX_ID_LENGTH: int = 96
 
 ## Each track's length in milliseconds, in the same order as `track_ids`.
 @export var lengths_msec: Array[int] = []
+
+## Each track's loudness: the average of the whole track (RMS), in whole
+## dBFS, as Godot decodes it. Measured by `tools/build_soundtrack_catalog.gd`.
+## In the same order as `track_ids`. Whole decibels are finer than an ear can
+## tell apart, and keep the file readable.
+@export var loudness_db: Array[int] = []
 
 
 ## The committed catalog, or an empty one if it is missing.
@@ -82,6 +94,16 @@ func length_msec(track_id: StringName) -> int:
 	if index < 0 or index >= lengths_msec.size():
 		return 0
 	return lengths_msec[index]
+
+
+## How far to turn the track down so it plays at `MATCH_DB`, in decibels.
+## Never above 0: a quiet track is not boosted, which could clip. 0 for a track
+## that was never measured (a test catalog).
+func gain_db(track_id: StringName) -> float:
+	var index: int = track_ids.find(String(track_id))
+	if index < 0 or index >= loudness_db.size():
+		return 0.0
+	return minf(MATCH_DB - float(loudness_db[index]), 0.0)
 
 
 ## Where the track's file is, for `load`.

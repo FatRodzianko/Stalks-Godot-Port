@@ -500,6 +500,9 @@ hears nothing, not only when stopped.
 Vocal) and ten drawn bands; no RESET button, because Flat is the reset. A
 drag is saved when let go.
 
+**After the first play (D294):** the buses are rebuilt in code if the layout
+fails to load, and every track is levelled to the preview sound.
+
 ### M7 — Documentation
 
 The per-phase gate in CLAUDE.md: `architecture.md` (a §5.9 for music),

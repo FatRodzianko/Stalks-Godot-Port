@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=3 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cmi2yi8gglvoc"]
 
 [sub_resource type="AudioEffectEQ10" id="MusicEqualizer"]
 resource_name = "EQ10"

@@ -989,6 +989,11 @@ the alias in §2.
 Godot's export cache kept an old copy of a `.tres` file. See
 [exporting.md](exporting.md), "The build has content the files do not".
 
+**An exported build's volume sliders do nothing, or the music is too loud**
+The editor exported with an old copy of the audio bus layout. Reload the
+project before exporting; see [exporting.md](exporting.md), "Reload the
+editor after a pull".
+
 **A test passes locally but behaves oddly in the editor**
 The editor's GUT panel and the CLI use the same runner, but the editor keeps scripts
 loaded between runs. Restart the editor if results look stale.

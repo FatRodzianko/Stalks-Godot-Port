@@ -208,6 +208,21 @@ To clear it:
 4. Open the project in Godot again and export as above. The next export
    rebuilds every copy, so it takes a little longer.
 
+### Reload the editor after a pull
+
+If the editor was open while a pull changed project files (scenes, scripts,
+`assets/audio/bus_layout.tres`), reload it before exporting:
+
+1. In the editor's menu bar, click **Project**.
+2. Click **Reload Current Project**.
+3. Export as above.
+
+An editor that had kept its own copy of the audio bus layout once exported a
+build with no SFX or Music bus: every volume slider did nothing and read back
+100%, and the music played at full volume (decisions.md D294). The game now
+rebuilds missing buses itself, so this should not recur, but reloading is the
+safe habit.
+
 ### "No presets found"
 
 See [section 2.5](#25-if-the-dialog-is-empty-when-you-expect-a-preset) → **Project → Reload Current Project**.

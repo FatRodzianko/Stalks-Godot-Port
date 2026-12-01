@@ -190,3 +190,47 @@ func test_the_music_row_plays_no_sample() -> void:
 	panel.music_slider().value = 45
 	assert_null(Audio.preview_voice().stream)
 	assert_eq(Audio.music_path(), "")
+
+
+# ------------------------------------------------- a layout that did not load
+
+## D294, a regression: a build exported from an editor that had re-saved the
+## bus layout started with only Master. Every slider did nothing and read
+## back 100%, and the music played at full volume. `Audio` now adds what is
+## missing.
+func test_missing_buses_are_rebuilt_and_the_sliders_work_again() -> void:
+	var effects_volume: int = Audio.volume_percent()
+	var music_volume: int = Audio.music_volume_percent()
+	AudioServer.remove_bus(AudioServer.get_bus_index("Music"))
+	AudioServer.remove_bus(AudioServer.get_bus_index("SFX"))
+	assert_eq(AudioServer.bus_count, 1, "only Master, as the broken build had")
+
+	Audio._ensure_buses()
+
+	assert_gt(AudioServer.get_bus_index("SFX"), 0)
+	assert_gt(AudioServer.get_bus_index("Music"), 0)
+	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index("Music")), &"Master")
+	assert_true(Audio.has_music_analyzer(), "the meter's analyzer is back")
+	assert_false(Audio.is_music_equalizer_on(), "the equalizer is back, off")
+	Audio._apply(30)
+	assert_eq(Audio.volume_percent(), 30, "the effects slider moves the mixer")
+	Audio._apply_to_bus(Audio.MUSIC_BUS, 40)
+	assert_eq(Audio.music_volume_percent(), 40, "and so does the music slider")
+	Audio._apply(effects_volume)
+	Audio._apply_to_bus(Audio.MUSIC_BUS, music_volume)
+
+
+func test_buses_that_loaded_are_left_alone() -> void:
+	var count: int = AudioServer.bus_count
+	var music_effects: int = AudioServer.get_bus_effect_count(AudioServer.get_bus_index("Music"))
+	Audio._ensure_buses()
+	assert_eq(AudioServer.bus_count, count)
+	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index("Music")), music_effects)
+
+
+func test_a_track_is_played_at_the_gain_it_is_given() -> void:
+	Audio.follow_music(SOME_TRACK, MusicDeck.Status.PLAYING, 0, -24.0)
+	assert_almost_eq(Audio.music_voice().volume_db, -24.0, 0.001)
+	Audio.follow_music(SOME_TRACK, MusicDeck.Status.PLAYING, 0)
+	assert_almost_eq(Audio.music_voice().volume_db, 0.0, 0.001, "none given, none applied")
+	Audio.stop_music()

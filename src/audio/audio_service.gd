@@ -121,6 +121,7 @@ var _music_path: String = ""
 
 
 func _ready() -> void:
+	_ensure_buses()
 	_apply(UserSettings.load_from().volume_percent)
 	for index: int in VOICES:
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -260,9 +261,14 @@ func _bus_percent(bus: StringName) -> int:
 ##
 ## A path that will not load - a checkout without the music (D287) - stops
 ## the player and plays nothing.
-func follow_music(path: String, status: MusicDeck.Status, position_msec: int) -> void:
+##
+## `gain_db` turns this track down to the level of the effects
+## (`SoundtrackCatalog.gain_db`, D294). It is the player's own volume, so the
+## Music bus and its slider still work on top of it.
+func follow_music(path: String, status: MusicDeck.Status, position_msec: int, gain_db: float = 0.0) -> void:
 	if _music == null:
 		return
+	_music.volume_db = gain_db
 	if status == MusicDeck.Status.STOPPED or path.is_empty():
 		stop_music()
 		return
@@ -428,6 +434,37 @@ func preview_voice() -> AudioStreamPlayer:
 
 
 # ----------------------------------------------------------------- internals
+
+## Makes sure the SFX and Music buses exist, with the Music bus's equalizer and
+## meter, whatever `assets/audio/bus_layout.tres` did (D294).
+##
+## **Why in code as well as in the layout.** A build exported from an editor
+## that had re-saved the layout started with only the Master bus. With no SFX
+## or Music bus every volume slider did nothing and read back 100%, and the
+## music played at full volume. Adding what is missing here means a layout
+## that fails to load costs nothing. When the layout did load, this changes
+## nothing.
+func _ensure_buses() -> void:
+	_ensure_bus(BUS)
+	var music: int = _ensure_bus(MUSIC_BUS)
+	if _music_effect_index(&"AudioEffectEQ10") < 0:
+		AudioServer.add_bus_effect(music, AudioEffectEQ10.new(), 0)
+		AudioServer.set_bus_effect_enabled(music, 0, false)
+	if _music_effect_index(&"AudioEffectSpectrumAnalyzer") < 0:
+		AudioServer.add_bus_effect(music, AudioEffectSpectrumAnalyzer.new())
+
+
+## The bus's index, adding it (sent to Master) if there is none by that name.
+func _ensure_bus(bus: StringName) -> int:
+	var index: int = AudioServer.get_bus_index(String(bus))
+	if index >= 0:
+		return index
+	AudioServer.add_bus()
+	index = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, String(bus))
+	AudioServer.set_bus_send(index, &"Master")
+	return index
+
 
 func _play_together(streams: Array[AudioStream]) -> void:
 	for stream: AudioStream in streams:

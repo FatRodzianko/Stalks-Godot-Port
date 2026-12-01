@@ -86,3 +86,41 @@ func test_the_catalog_matches_the_folder_when_the_folder_is_here() -> void:
 	on_disk.sort()
 	assert_eq(_catalog.track_ids, on_disk,
 		"rebuild with tools/build_soundtrack_catalog.gd after adding or renaming a track")
+
+
+# -------------------------------------------------------------- loudness (D294)
+
+func test_every_track_has_its_loudness() -> void:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.load_default()
+	assert_eq(catalog.loudness_db.size(), catalog.size())
+	for loudness: int in catalog.loudness_db:
+		assert_between(loudness, -40, 0, "a real measurement, in dBFS")
+
+
+func test_every_track_is_turned_down_to_the_effects_level() -> void:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.load_default()
+	for track_id: StringName in catalog.ids():
+		var gain: float = catalog.gain_db(track_id)
+		var index: int = catalog.track_ids.find(String(track_id))
+		assert_lt(gain, -10.0, "the soundtrack is far louder than the effects: %s" % track_id)
+		assert_almost_eq(catalog.loudness_db[index] + gain, SoundtrackCatalog.MATCH_DB, 0.001)
+
+
+func test_the_match_level_is_the_preview_sounds() -> void:
+	assert_almost_eq(SoundtrackCatalog.MATCH_DB, -38.0, 0.001, "bull2's loudest moment (D221)")
+
+
+func test_a_quiet_track_is_never_boosted() -> void:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.new()
+	catalog.track_ids.append("01 Quiet.mp3")
+	catalog.lengths_msec.append(1000)
+	catalog.loudness_db.append(-50)
+	assert_eq(catalog.gain_db(&"01 Quiet.mp3"), 0.0)
+
+
+func test_an_unmeasured_or_unknown_track_is_left_as_it_is() -> void:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.new()
+	catalog.track_ids.append("01 A.mp3")
+	catalog.lengths_msec.append(1000)
+	assert_eq(catalog.gain_db(&"01 A.mp3"), 0.0)
+	assert_eq(catalog.gain_db(&"99 Nothing.mp3"), 0.0)
