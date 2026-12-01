@@ -656,7 +656,7 @@ an empty book: a known limit.
 ### 5.9 The shared music player: a deck beside the game
 
 A StalkleHeads match has one music player that every player hears and anybody
-can control (docs/music-player-plan.md, decisions.md D287 to D290). Like
+can control (docs/music-player-plan.md, decisions.md D287 to D293). Like
 messages it is never part of the match: no `GameState`, no seeded RNG, no
 snapshot, and nothing it does can change a price.
 
@@ -691,6 +691,34 @@ Main._follow_the_music      on every music_changed: Audio.follow_music(path,
 AudioService                one AudioStreamPlayer on the Music bus; volume
                             saved, mute not (D288)
 ```
+
+The page (D291):
+
+```
+MarketTabs                  sixth tab MUSIC after MESSAGES; side panel open on
+                            it; the button's icon is the deck's status, gray
+                            when muted, and a click on it mutes
+  MusicTab                  draws the deck; every control -> music_requested
+    MusicTrackRow (x N)     symbol, MarqueeLabel name, length; double-click
+                            -> play_requested; drag/drop -> dropped_on
+GameplayScreen              music_requested -> session.request_music;
+                            session.music_changed -> MarketTabs.set_music
+```
+
+The middle column (D292, D293), this machine's only:
+
+```
+Music bus:  AudioEffectEQ10 (off until ON) -> AudioEffectSpectrumAnalyzer
+MusicMeter        each frame: Audio.music_levels(bands) -> MeterLevels.step
+                  -> _draw. Zeros when stopped, paused, muted or at 0%
+MusicEqualizer    ON, presets, ten drawn bands -> Audio.set_music_equalizer_*
+                  -> the effect, and UserSettings (saved)
+EqualizerCurve, MeterLevels   pure rules: ranges, presets, heights, motion
+```
+
+Volume and MUTE on the page go straight to `Audio`, as the Settings row does;
+the tab's icon, MUTE and Settings all listen to `Audio`'s signals, so they
+agree without knowing of each other.
 
 **Why the deck keeps its own clock.** The position is "where it was at the
 last change plus the time since". The speakers are not consulted: the headless

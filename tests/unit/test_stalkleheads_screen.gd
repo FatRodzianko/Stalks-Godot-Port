@@ -118,7 +118,7 @@ func test_a_stalkleheads_match_shows_its_tabs_in_place_of_the_boards() -> void:
 	var captions: PackedStringArray = []
 	for tab: MarketTabs.Tab in MarketTabs.CAPTIONS:
 		captions.append(_tabs().tab_button(tab).text)
-	assert_eq(captions, PackedStringArray(["EXCHANGE", "MARKET", "INDUSTRIES", "COMPANY", "MESSAGES"]))
+	assert_eq(captions, PackedStringArray(["EXCHANGE", "MARKET", "INDUSTRIES", "COMPANY", "MESSAGES", "MUSIC"]))
 	assert_eq(_tabs().current_tab(), MarketTabs.Tab.EXCHANGE)
 
 

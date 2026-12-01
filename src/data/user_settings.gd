@@ -4,9 +4,10 @@ extends RefCounted
 ## PlayerPrefs, written as a named file rather than hidden in the registry.
 ##
 ## **Only things a player sets once and expects to stay set.** Right now that
-## is the effect volume, the music volume, the display size and mode, and whether the CRT effect
-## is on, whether the year's news panel appears, and whether a BUY that
-## borrows on margin asks first. The bar for adding anything else is high.
+## is the effect volume, the music volume and equalizer, the display size and
+## mode, whether the CRT effect is on, whether the year's news panel appears,
+## and whether a BUY that borrows on margin asks first. The bar for adding
+## anything else is high.
 ##
 ## **Match settings are not kept here, on purpose.** An earlier version
 ## remembered the Create Game fields — years, starting cash, loans, the game's
@@ -77,6 +78,12 @@ var volume_percent: int = DEFAULT_VOLUME
 ## The music's volume, 0 to 100. Mute is not kept: every match starts muted.
 var music_volume_percent: int = DEFAULT_MUSIC_VOLUME
 
+## Whether the MUSIC tab's equalizer is on, and its ten gains in whole
+## decibels (`EqualizerCurve`, D293). Off and flat on a first run. Kept as a
+## list of numbers so the file stays readable by hand.
+var music_eq_on: bool = false
+var music_eq_gains: Array[int] = EqualizerCurve.flat()
+
 ## The size of the image the game renders, or `USE_NATIVE`. See
 ## `DisplaySettings` for what that means.
 var resolution: Vector2i = USE_NATIVE
@@ -110,6 +117,10 @@ static func load_from(path: String = PATH) -> UserSettings:
 	settings.music_volume_percent = clampi(
 		int(file.get_value(SECTION_AUDIO, "music_volume_percent", DEFAULT_MUSIC_VOLUME)), 0, 100
 	)
+	settings.music_eq_on = bool(file.get_value(SECTION_AUDIO, "music_eq_on", false))
+	var gains: Variant = file.get_value(SECTION_AUDIO, "music_eq_gains", [])
+	if gains is Array:
+		settings.music_eq_gains = EqualizerCurve.clean(gains)
 	settings.fullscreen = bool(
 		file.get_value(SECTION_DISPLAY, "fullscreen", DEFAULT_FULLSCREEN)
 	)
@@ -138,6 +149,8 @@ func save_to(path: String = PATH) -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION_AUDIO, "volume_percent", volume_percent)
 	file.set_value(SECTION_AUDIO, "music_volume_percent", music_volume_percent)
+	file.set_value(SECTION_AUDIO, "music_eq_on", music_eq_on)
+	file.set_value(SECTION_AUDIO, "music_eq_gains", music_eq_gains)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
 	file.set_value(SECTION_GAME, "show_news", show_news)

@@ -10898,3 +10898,90 @@ sending volume, mute or the shuffle round; growing the title screen's card.
 **Not covered.** The migration hand-over needs Steam and two accounts
 (manual-testing.md section R); `test_music_wire.gd` drives `adopt_music`, the
 call `Main` makes.
+
+
+### D291 - The MUSIC tab: three columns, an icon that mutes, and rows that drag
+**2026-12-01 · Accepted** (phase M4 of docs/music-player-plan.md; the owner's layout and the scrolling names) · `src/ui/music_icon.gd`, `src/ui/widgets/music_track_row.gd`, `src/ui/screens/stalkleheads/music_tab.gd`, `src/ui/screens/stalkleheads/market_tabs.gd`, `src/ui/screens/gameplay/gameplay_screen.gd`
+
+1. **The owner's three columns.** The list on top left with the now-playing
+   name, the transport and Volume under it; a 116 px middle column for the
+   level meter (M5) above the equalizer (M6), with the time, Shuffle and
+   the volume figure and MUTE under it; and **the side panel kept open**, as
+   on EXCHANGE (`MarketTabs._keeps_side_open`), because the player does not
+   need the width.
+2. **The symbols are drawn in code** (`MusicIcon`, 7x7 pixels, one texture
+   per shape and color, cached), not image files: four tiny shapes in
+   two colors are clearer as a function than as eight PNGs, and the tests
+   can ask which pixels are lit.
+3. **A click on the MUSIC button's icon mutes; anywhere else on the button
+   opens the tab.** The button's `gui_input` signal fires before the button
+   acts, so the handler accepts the press when it is within the icon's
+   reach of the right edge, and the button never sees it. The icon is
+   the state: white ▷ playing and heard, gray ▷ muted, ‖ paused, gray ■
+   stopped.
+4. **Double-click plays a row; drag moves it.** Both use Godot's own
+   machinery (`double_click` on the mouse event; `_get_drag_data`,
+   `_can_drop_data`, `_drop_data`). A drop lands above or below the row
+   under the pointer by which half it is in; a 1 px accent line shows
+   where. The row only reports what happened; the tab works out the index.
+5. **Long names scroll on hover**, in the list and above the controls (the
+   owner's request): both are `MarqueeLabel`, which already passes clicks
+   through, so double-click and drag still reach the row.
+6. **The list scrolls to a new current track**, and only when the current
+   track changes, so it does not fight a player scrolling the list.
+7. **PLAY and PAUSE are lit toggles** showing the deck, not the click; the
+   Shuffle box is put back on click and set again by the deck. On a client
+   the buttons show the host's answer.
+
+**Rules out.** Image files for the symbols; a separate mute button on the
+tab strip; a drop that sends a whole list; scrolling the list on every push.
+
+
+### D292 - The level meter: an analyzer on the Music bus, sixteen bars, and only what you hear
+**2026-12-01 · Accepted** (phase M5 of docs/music-player-plan.md, a stretch goal the owner drew) · `src/audio/meter_levels.gd`, `src/ui/widgets/music_meter.gd`, `src/audio/audio_service.gd`, `assets/audio/bus_layout.tres`
+
+1. **Godot's `AudioEffectSpectrumAnalyzer` on the Music bus**, read each
+   frame by `Audio.music_levels`. No decoding or FFT of our own.
+2. **Sixteen bands, 40 Hz to 16 kHz, spaced evenly in pitch** (a log
+   scale): an even split in hertz would give most of the bars to treble.
+3. **Heights in decibels, -60 dB empty to 0 dB full**; a bar jumps up at
+   once and falls back over about half a second, and a peak mark holds for
+   0.6 s and then falls. That motion is what makes it read as a meter. The
+   rules are a pure class (`MeterLevels`) so they are tested without sound.
+4. **It shows what this machine hears.** Stopped, paused, muted or at 0%,
+   the bars fall to nothing. The analyzer sits before the bus's volume and
+   mute and would otherwise show music nobody can hear.
+5. **Drawn in `_draw` as blocks** in the theme's colors (accent, the warning
+   color for the top quarter, a white peak), not built from nodes.
+6. **After the equalizer** on the bus (D293), so the bars show the music as
+   equalized.
+
+**Rules out.** Sending levels over the network; a meter on the title screen.
+
+**Not covered.** Headless runs have no audio device, so no test sees the bars
+follow real music; manual-testing.md section BB does.
+
+### D293 - The equalizer: Godot's ten bands, whole decibels, saved here, Flat as the reset
+**2026-12-01 · Accepted** (phase M6 of docs/music-player-plan.md; presets were "nice if easy") · `src/audio/equalizer_curve.gd`, `src/ui/widgets/music_equalizer.gd`, `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `assets/audio/bus_layout.tres`
+
+1. **`AudioEffectEQ10` on the Music bus**, first, so the meter comes after it.
+   Its ten band centers (31 Hz to 16 kHz) are fixed by Godot.
+2. **-12 to +12 dB in whole decibels.** Godot allows -60 to +24, but past
+   twelve the music clips or vanishes, and whole numbers keep the settings
+   file readable by hand. A hand-edited file is clamped.
+3. **This machine's own and saved** (`UserSettings.music_eq_on` and
+   `music_eq_gains`), like volume. Off and flat on a first run. OFF disables
+   the effect and keeps the gains for turning it back on.
+4. **The bands are drawn, not ten sliders**: ten `VSlider`s do not fit in
+   116 px. Press or drag on a band to set it; a drag sweeps across bands.
+   A drag is applied as it moves and **saved once when let go**, so the
+   settings file is not written every frame.
+5. **Five presets** - Flat, Bass, Treble, Bass+treble, Vocal - in a list beside
+   ON, named for what they boost and kept to eleven letters so the list does
+   not cut them off. **Flat is the reset**, so there is no RESET button. The
+   list shows the preset the bands match, or nothing for the player's own.
+
+**Rules out.** Sharing the equalizer with other players; per-track settings;
+gains outside plus or minus 12.
+
+**Not covered.** Whether a change is audible; manual-testing.md section BB.

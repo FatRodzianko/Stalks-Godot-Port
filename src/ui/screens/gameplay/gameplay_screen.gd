@@ -293,6 +293,8 @@ func _detach() -> void:
 	_session.rematch_requested.disconnect(_on_rematch_requested)
 	if _session.messages().changed.is_connected(_on_messages_changed):
 		_session.messages().changed.disconnect(_on_messages_changed)
+	if _session.music_changed.is_connected(_on_music_changed):
+		_session.music_changed.disconnect(_on_music_changed)
 	if _client != null and _client.connection_lost.is_connected(_on_connection_lost):
 		_client.connection_lost.disconnect(_on_connection_lost)
 	if _host != null and _host.player_left.is_connected(_on_player_left):
@@ -481,6 +483,12 @@ func _ensure_market_tabs() -> void:
 	# Chat rooms (D281): only where there are other machines to share one.
 	var messages_tab: MessagesTab = _market_tabs.messages_tab()
 	messages_tab.set_rooms_enabled(_session.has_chat_rooms())
+	# The shared music player (docs/music-player-plan.md, D291): the tab draws
+	# the session's deck and every control goes back through the session.
+	_market_tabs.set_music(_session.music(), _session.music_now_msec)
+	_market_tabs.music_requested.connect(_on_music_requested)
+	if not _session.music_changed.is_connected(_on_music_changed):
+		_session.music_changed.connect(_on_music_changed)
 	messages_tab.room_create_requested.connect(_on_room_create_requested)
 	messages_tab.room_invite_requested.connect(_on_room_invite_requested)
 	messages_tab.room_kick_requested.connect(_on_room_kick_requested)
@@ -529,6 +537,20 @@ func _on_room_leave_requested(room_id: StringName) -> void:
 func _show_room_result(reason: String) -> void:
 	if not _market_tabs.messages_tab().show_room_result(reason):
 		_show_error(reason)
+
+
+## A control on the Music tab, passed to the session. A refusal is not shown:
+## the only ones are an empty soundtrack, where the controls are already off,
+## and a move the tab worked out wrong, which the host's order puts right.
+func _on_music_requested(kind: int, track_id: StringName, value: int) -> void:
+	_session.request_music(kind as GameSession.MusicRequest, track_id, value)
+
+
+## Hands the deck over again rather than only redrawing, because a session
+## can replace its deck (`use_soundtrack`).
+func _on_music_changed() -> void:
+	if _market_tabs != null:
+		_market_tabs.set_music(_session.music(), _session.music_now_msec)
 
 
 func _on_messages_changed() -> void:

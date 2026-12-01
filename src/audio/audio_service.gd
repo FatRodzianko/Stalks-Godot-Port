@@ -35,6 +35,9 @@ signal music_mute_changed(muted: bool)
 ## The music volume was set, from any of its three sliders.
 signal music_volume_changed(percent: int)
 
+## The equalizer was turned on or off, or a band or preset was changed.
+signal music_equalizer_changed
+
 
 ## Where the clips live. Named for what they are rather than what they sound
 ## like, except where the file name is already the joke.
@@ -132,7 +135,9 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.bus = MUSIC_BUS
 	add_child(_music)
-	_apply_to_bus(MUSIC_BUS, UserSettings.load_from().music_volume_percent)
+	var stored: UserSettings = UserSettings.load_from()
+	_apply_to_bus(MUSIC_BUS, stored.music_volume_percent)
+	_apply_equalizer(stored.music_eq_on, stored.music_eq_gains)
 
 
 ## The year's mood, as two clips at once.
@@ -308,6 +313,75 @@ func music_voice() -> AudioStreamPlayer:
 	return _music
 
 
+## How loud the music is in each band between `edges` (hertz, low to high),
+## as `MeterLevels` heights, for the MUSIC tab's meter (D292). Read from the
+## `AudioEffectSpectrumAnalyzer` on the Music bus.
+##
+## **What this machine can hear**, so all zeros when nothing is playing, when
+## paused, when muted or at 0%: the analyzer sits before the bus's volume and
+## mute, and would otherwise show music nobody hears. Also all zeros without
+## an audio device (the headless test driver), where the analyzer has nothing.
+func music_levels(edges: PackedFloat32Array) -> PackedFloat32Array:
+	var out: PackedFloat32Array = PackedFloat32Array()
+	out.resize(maxi(edges.size() - 1, 0))
+	var heard: bool = _music != null and _music.playing and not _music.stream_paused
+	if not heard or is_music_muted() or music_volume_percent() == 0:
+		return out
+	var analyzer: AudioEffectSpectrumAnalyzerInstance = _music_analyzer()
+	if analyzer == null:
+		return out
+	for band: int in out.size():
+		var magnitude: Vector2 = analyzer.get_magnitude_for_frequency_range(edges[band], edges[band + 1])
+		out[band] = MeterLevels.height_of(maxf(magnitude.x, magnitude.y))
+	return out
+
+
+## Turns the MUSIC tab's equalizer on or off (D293). Saved.
+func set_music_equalizer_on(on: bool) -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.music_eq_on = on
+	stored.save_to()
+	_apply_equalizer(on, stored.music_eq_gains)
+	music_equalizer_changed.emit()
+
+
+## Sets all ten bands, in whole decibels (`EqualizerCurve.clean` is applied).
+## A preset is this with the preset's gains. Saved unless `save` is false,
+## which a drag uses while it moves, saving once when let go.
+func set_music_equalizer_gains(gains: Array, save: bool = true) -> void:
+	var clean: Array[int] = EqualizerCurve.clean(gains)
+	if save:
+		var stored: UserSettings = UserSettings.load_from()
+		stored.music_eq_gains = clean
+		stored.save_to()
+	_apply_equalizer(is_music_equalizer_on(), clean)
+	music_equalizer_changed.emit()
+
+
+## Whether the equalizer is on, read back from the bus.
+func is_music_equalizer_on() -> bool:
+	var index: int = _music_effect_index(&"AudioEffectEQ10")
+	if index < 0:
+		return false
+	return AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(String(MUSIC_BUS)), index)
+
+
+## The ten gains, read back from the bus's effect.
+func music_equalizer_gains() -> Array[int]:
+	var eq: AudioEffectEQ = _music_equalizer()
+	if eq == null:
+		return EqualizerCurve.flat()
+	var gains: Array[int] = []
+	for band: int in eq.get_band_count():
+		gains.append(roundi(eq.get_band_gain_db(band)))
+	return EqualizerCurve.clean(gains)
+
+
+## Whether the Music bus carries the meter's analyzer. For tests.
+func has_music_analyzer() -> bool:
+	return _music_effect_index(&"AudioEffectSpectrumAnalyzer") >= 0
+
+
 ## Mute is the bus's flag, so the track **keeps playing** silently and is in
 ## the right place when it comes back. Not saved: every match starts muted
 ## (docs/music-player-plan.md §3.5).
@@ -367,3 +441,43 @@ func _play(stream: AudioStream) -> void:
 	_next = (_next + 1) % _players.size()
 	player.stream = stream
 	player.play()
+
+
+## Where on the Music bus the first effect of a class sits, or -1. Found by
+## class rather than by number so effects can be added without renumbering.
+func _music_effect_index(effect_class: StringName) -> int:
+	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
+	if bus_index < 0:
+		return -1
+	for index: int in AudioServer.get_bus_effect_count(bus_index):
+		if AudioServer.get_bus_effect(bus_index, index).is_class(String(effect_class)):
+			return index
+	return -1
+
+
+func _music_analyzer() -> AudioEffectSpectrumAnalyzerInstance:
+	var index: int = _music_effect_index(&"AudioEffectSpectrumAnalyzer")
+	if index < 0:
+		return null
+	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
+	return AudioServer.get_bus_effect_instance(bus_index, index) as AudioEffectSpectrumAnalyzerInstance
+
+
+func _music_equalizer() -> AudioEffectEQ:
+	var index: int = _music_effect_index(&"AudioEffectEQ10")
+	if index < 0:
+		return null
+	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
+	return AudioServer.get_bus_effect(bus_index, index) as AudioEffectEQ
+
+
+## Sets the equalizer effect's gains and switches it on or off. Off is the
+## effect disabled, not flattened, so the gains are kept for turning it back on.
+func _apply_equalizer(on: bool, gains: Array[int]) -> void:
+	var eq: AudioEffectEQ = _music_equalizer()
+	if eq == null:
+		return
+	for band: int in mini(eq.get_band_count(), gains.size()):
+		eq.set_band_gain_db(band, gains[band])
+	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
+	AudioServer.set_bus_effect_enabled(bus_index, _music_effect_index(&"AudioEffectEQ10"), on)

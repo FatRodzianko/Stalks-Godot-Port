@@ -472,12 +472,21 @@ before its manual test steps are handed over.
   pause/stop/skip from each side, a reorder from each side, shuffle, a track
   ending, REJOIN GAME mid-track, and the Esc menu's Music row.
 
+**As built (D291):** as listed. A pushed order replacing a local drag is
+covered by `test_music_wire.gd`; every match starting muted by
+`test_music_wire.gd` and Main. Added after the owner's layout: long names
+scroll on hover, and the list scrolls to a new current track. The manual
+steps are written once for M4 to M6, in M7.
+
 ### M5 — The level meter (stretch)
 
 - `AudioEffectSpectrumAnalyzer` on the `Music` bus; `MusicMeter` widget.
 - **Tests:** bar heights from given magnitudes (pure function); a peak holds
   then falls; the effect is on the bus; nothing is sent.
 - **Manual:** the bars move with the music, are flat when stopped.
+
+**As built (D292):** sixteen bars, 40 Hz to 16 kHz; flat when this machine
+hears nothing, not only when stopped.
 
 ### M6 — The equalizer (stretch)
 
@@ -486,6 +495,10 @@ before its manual test steps are handed over.
 - **Tests:** the bands save and load and clamp; ON enables the effect; RESET
   flattens; a slider sets its band's gain.
 - **Manual:** turning the bass up is audible; the setting survives a restart.
+
+**As built (D293):** ON, a preset list (Flat, Bass, Treble, Bass+treble,
+Vocal) and ten drawn bands; no RESET button, because Flat is the reset. A
+drag is saved when let go.
 
 ### M7 — Documentation
 

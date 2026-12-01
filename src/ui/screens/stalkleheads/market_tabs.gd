@@ -43,6 +43,13 @@ extends VBoxContainer
 ## conversation has an unread line - redrawn whenever the message book changes
 ## (`refresh_messages`), whichever tab is showing.
 ##
+## **MUSIC** (docs/music-player-plan.md, decisions.md D291) is the sixth: the
+## match's shared music player. The side panel stays open on it, as on
+## EXCHANGE, because the player does not need the width (the owner's layout).
+## Its button's icon says what the music is doing - ▷ playing, ‖ paused, ■
+## stopped, gray when muted - and **a click on the icon mutes or unmutes**
+## without opening the tab, like muting a browser tab (`_on_music_button_gui_input`).
+##
 ## Holds nothing but which tab is showing and what each tab is pointed at.
 ## Every figure comes from the state it is handed (`refresh`).
 
@@ -53,9 +60,11 @@ signal sell_requested(stalk_id: StringName, shares: int)
 signal repay_requested(amount: int)
 ## The player typed a message on the Messages tab.
 signal message_submitted(recipient_id: StringName, text: String)
+## A control on the Music tab: `kind` is a `GameSession.MusicRequest`.
+signal music_requested(kind: int, track_id: StringName, value: int)
 
 
-enum Tab { EXCHANGE, MARKET, INDUSTRIES, COMPANY, MESSAGES }
+enum Tab { EXCHANGE, MARKET, INDUSTRIES, COMPANY, MESSAGES, MUSIC }
 
 ## The strip's captions, as the design writes them (§7.2).
 const CAPTIONS: Dictionary[Tab, String] = {
@@ -64,7 +73,12 @@ const CAPTIONS: Dictionary[Tab, String] = {
 	Tab.INDUSTRIES: "INDUSTRIES",
 	Tab.COMPANY: "COMPANY",
 	Tab.MESSAGES: "MESSAGES",
+	Tab.MUSIC: "MUSIC",
 }
+
+## How far in from the MUSIC button's right edge a click counts as on its icon:
+## the icon and the button's padding, with a pixel to spare.
+const MUSIC_ICON_REACH: int = MusicIcon.SIZE + 8
 
 
 var _state: GameState
@@ -81,6 +95,9 @@ var _buy_on_margin: bool = false
 var _sell_check: Callable
 var _context: TradeContext
 
+## The match's music player (GameSession.music), for the MUSIC button's icon.
+var _music_deck: MusicDeck = null
+
 ## This machine's messages (GameSession.messages), and whose machine it is.
 var _book: MessageBook
 var _local_id: StringName = &""
@@ -92,6 +109,7 @@ var _local_id: StringName = &""
 @onready var _industries: IndustriesTab = %IndustriesTab
 @onready var _company: CompanyTab = %CompanyTab
 @onready var _messages: MessagesTab = %MessagesTab
+@onready var _music: MusicTab = %MusicTab
 @onready var _side: SidePanel = %SidePanel
 @onready var _side_frame: PanelContainer = %SideFrame
 @onready var _side_space: Control = %SideSpace
@@ -107,6 +125,7 @@ func _ready() -> void:
 		Tab.INDUSTRIES: _industries,
 		Tab.COMPANY: _company,
 		Tab.MESSAGES: _messages,
+		Tab.MUSIC: _music,
 	}
 	var group: ButtonGroup = ButtonGroup.new()
 	for tab: Tab in CAPTIONS:
@@ -120,6 +139,9 @@ func _ready() -> void:
 		_buttons[tab] = button
 	_buttons[Tab.MESSAGES].icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_buttons[Tab.MESSAGES].icon = StatusDot.unread(false)
+	_buttons[Tab.MUSIC].icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_buttons[Tab.MUSIC].gui_input.connect(_on_music_button_gui_input)
+	_draw_music_icon()
 	for page: SidePanel.Page in SidePanel.CAPTIONS:
 		var button: Button = Button.new()
 		button.text = SidePanel.CAPTIONS[page]
@@ -146,6 +168,8 @@ func _ready() -> void:
 	_picker.company_chosen.connect(_on_picker_company_chosen)
 	_messages.message_submitted.connect(_on_messages_message_submitted)
 	_messages.lines_read.connect(_draw_unread_dot)
+	_music.music_requested.connect(_on_music_music_requested)
+	Audio.music_mute_changed.connect(_on_audio_music_mute_changed)
 	select_tab(Tab.EXCHANGE)
 
 
@@ -165,6 +189,20 @@ func set_buy_on_margin(on: bool) -> void:
 ## The book the Messages tab shows. Set once, before the first refresh.
 func set_message_book(book: MessageBook) -> void:
 	_book = book
+
+
+## The music player the Music tab draws, and the clock its position is read
+## by (`GameSession.music_now_msec`). Set once.
+func set_music(deck: MusicDeck, clock: Callable) -> void:
+	_music_deck = deck
+	_music.set_music(deck, clock)
+	_draw_music_icon()
+
+
+## The music changed. Redraws the Music tab and the button's icon.
+func refresh_music() -> void:
+	_music.refresh()
+	_draw_music_icon()
 
 
 ## The Steam portraits the Messages tab's bars show (D277). Null without Steam.
@@ -223,8 +261,9 @@ func select_tab(tab: Tab) -> void:
 		# Without the signal the ButtonGroup does not release the others, so
 		# opening a company from a click would leave two tabs lit.
 		_buttons[each].set_pressed_no_signal(each == tab)
-	# Always open on the board; on the others, closed until asked for.
-	_set_side_open(tab == Tab.EXCHANGE)
+	# Always open on the board and the music; on the others, closed until
+	# asked for.
+	_set_side_open(_keeps_side_open(tab))
 	_set_picker_open(false)
 	_refresh_page(tab)
 
@@ -269,6 +308,10 @@ func messages_tab() -> MessagesTab:
 	return _messages
 
 
+func music_tab() -> MusicTab:
+	return _music
+
+
 func side_panel() -> SidePanel:
 	return _side
 
@@ -298,7 +341,7 @@ func _set_side_open(is_open: bool) -> void:
 	_side_frame.visible = is_open
 	# The board's free column is exactly as wide as the framed panel.
 	_side_space.custom_minimum_size.x = _side_frame.get_combined_minimum_size().x
-	_side_space.visible = is_open and _current == Tab.EXCHANGE
+	_side_space.visible = is_open and _keeps_side_open(_current)
 	for page: SidePanel.Page in _side_buttons:
 		_side_buttons[page].set_pressed_no_signal(is_open and page == _side.current_page())
 
@@ -329,6 +372,78 @@ func _draw_unread_dot() -> void:
 		button.tooltip_text = "No unread messages"
 
 
+## The tabs the side panel is always open on, beside the page rather than over
+## it: the board, and the music player (the owner's layout, D291).
+func _keeps_side_open(tab: Tab) -> bool:
+	return tab == Tab.EXCHANGE or tab == Tab.MUSIC
+
+
+## The MUSIC button's icon: what the music is doing, gray when muted.
+func _draw_music_icon() -> void:
+	var button: Button = _buttons.get(Tab.MUSIC, null)
+	if button == null:
+		return
+	var muted: bool = Audio.is_music_muted()
+	var status: MusicDeck.Status = MusicDeck.Status.STOPPED
+	if _music_deck != null:
+		status = _music_deck.status()
+	button.icon = MusicIcon.texture(music_icon_shape(status), music_icon_color(status, muted))
+	var words: String = "Music stopped"
+	if status == MusicDeck.Status.PLAYING:
+		words = "Music playing"
+	elif status == MusicDeck.Status.PAUSED:
+		words = "Music paused"
+	if muted:
+		words += ", muted"
+	button.tooltip_text = TermTips.fit(words + ". Click the symbol to mute or unmute.")
+
+
+## ▷ playing, ‖ paused, ■ stopped (the owner's states).
+static func music_icon_shape(status: MusicDeck.Status) -> MusicIcon.Shape:
+	match status:
+		MusicDeck.Status.PLAYING:
+			return MusicIcon.Shape.PLAY
+		MusicDeck.Status.PAUSED:
+			return MusicIcon.Shape.PAUSE
+	return MusicIcon.Shape.STOP
+
+
+## White while it can be heard; gray when muted, and always gray when stopped.
+static func music_icon_color(status: MusicDeck.Status, muted: bool) -> Color:
+	if muted or status == MusicDeck.Status.STOPPED:
+		return Palette.TEXT_FAINT
+	return Palette.TEXT
+
+
+## Whether a point in the MUSIC button, in its own coordinates, is on the icon.
+func is_on_music_icon(at: Vector2) -> bool:
+	var button: Button = _buttons[Tab.MUSIC]
+	return at.x >= button.size.x - MUSIC_ICON_REACH and at.x <= button.size.x
+
+
+## A click on the MUSIC button's icon mutes or unmutes; anywhere else on the
+## button it is an ordinary tab click. The button's `gui_input` signal is
+## emitted before the button handles the event itself, so accepting the press
+## here means the tab never sees it and does not open.
+func _on_music_button_gui_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not is_on_music_icon(click.position):
+		return
+	_buttons[Tab.MUSIC].accept_event()
+	if click.pressed:
+		Audio.set_music_muted(not Audio.is_music_muted())
+
+
+func _on_audio_music_mute_changed(_muted: bool) -> void:
+	_draw_music_icon()
+
+
+func _on_music_music_requested(kind: int, track_id: StringName, value: int) -> void:
+	music_requested.emit(kind, track_id, value)
+
+
 func _on_tab_button_pressed(tab: Tab) -> void:
 	select_tab(tab)
 
@@ -336,7 +451,7 @@ func _on_tab_button_pressed(tab: Tab) -> void:
 ## On the board a button only changes the page. Elsewhere it opens the panel on
 ## its page, or closes it if that page is already showing.
 func _on_side_button_pressed(page: SidePanel.Page) -> void:
-	var closing: bool = _current != Tab.EXCHANGE and _side_open and _side.current_page() == page
+	var closing: bool = not _keeps_side_open(_current) and _side_open and _side.current_page() == page
 	_side.show_page(page)
 	_set_side_open(not closing)
 

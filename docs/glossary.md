@@ -370,6 +370,10 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **MUSIC tab** — the StalkleHeads tab after MESSAGES that plays the soundtrack: one player for the whole match, which anybody can control and everybody hears, each at their own volume (docs/music-player-plan.md). Its icon on the tab mutes and unmutes.
 
+**Level meter** — the bars at the top of the MUSIC tab's middle column that move with the music, loudest band by band; flat when this machine hears nothing (decisions.md D292).
+
+**Equalizer (EQ)** — the ten bands below the level meter that turn bass, middle and treble up or down for this machine only, with ON and presets; Flat resets it (decisions.md D293).
+
 **Soundtrack catalog** — `assets/audio/soundtrack_catalog.tres`: every track's file name and length, committed in place of the MP3s themselves, which are not in the repository (decisions.md D287).
 
 **The deck** (`MusicDeck`) — the music player's state and rules: the order of the list, the current track, playing/paused/stopped, how far in, shuffle. The host's deck decides; every client's is a mirror (D289, D290).

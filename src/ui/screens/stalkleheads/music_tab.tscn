@@ -1,0 +1,198 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/stalkleheads/music_tab.gd" id="1_music"]
+[ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
+[ext_resource type="Script" path="res://src/ui/widgets/music_meter.gd" id="3_meter"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/music_equalizer.tscn" id="4_equalizer"]
+
+[node name="MusicTab" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_music")
+
+[node name="Top" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListColumn" type="VBoxContainer" parent="Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="Header" type="HBoxContainer" parent="Top/ListColumn"]
+layout_mode = 2
+
+[node name="IconSpace" type="Control" parent="Top/ListColumn/Header"]
+custom_minimum_size = Vector2(9, 0)
+layout_mode = 2
+
+[node name="TrackHeading" type="Label" parent="Top/ListColumn/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SubHeading"
+text = "TRACK"
+
+[node name="LengthHeading" type="Label" parent="Top/ListColumn/Header"]
+layout_mode = 2
+theme_type_variation = &"SubHeading"
+text = "LENGTH"
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Top/ListColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Top/ListColumn/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="Divider" type="VSeparator" parent="Top"]
+layout_mode = 2
+
+[node name="SideColumn" type="VBoxContainer" parent="Top"]
+custom_minimum_size = Vector2(116, 0)
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="MeterSlot" type="MarginContainer" parent="Top/SideColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Meter" type="Control" parent="Top/SideColumn/MeterSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_meter")
+
+[node name="SideRule" type="HSeparator" parent="Top/SideColumn"]
+layout_mode = 2
+theme_type_variation = &"MinorRule"
+
+[node name="EqualizerSlot" type="MarginContainer" parent="Top/SideColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Equalizer" parent="Top/SideColumn/EqualizerSlot" instance=ExtResource("4_equalizer")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Rule" type="HSeparator" parent="."]
+layout_mode = 2
+theme_type_variation = &"MinorRule"
+
+[node name="Bottom" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Controls" type="VBoxContainer" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="NowPlaying" type="Label" parent="Bottom/Controls"]
+unique_name_in_owner = true
+script = ExtResource("2_marquee")
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_type_variation = &"SubHeading"
+text_overrun_behavior = 3
+
+[node name="Transport" type="HBoxContainer" parent="Bottom/Controls"]
+layout_mode = 2
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Bottom/Controls/Transport"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "BACK"
+
+[node name="PlayButton" type="Button" parent="Bottom/Controls/Transport"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "PLAY"
+
+[node name="PauseButton" type="Button" parent="Bottom/Controls/Transport"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "PAUSE"
+
+[node name="StopButton" type="Button" parent="Bottom/Controls/Transport"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "STOP"
+
+[node name="NextButton" type="Button" parent="Bottom/Controls/Transport"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "NEXT"
+
+[node name="VolumeRow" type="HBoxContainer" parent="Bottom/Controls"]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="Bottom/Controls/VolumeRow"]
+layout_mode = 2
+text = "Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="Bottom/Controls/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 100.0
+step = 5.0
+value = 50.0
+
+[node name="BottomDivider" type="VSeparator" parent="Bottom"]
+layout_mode = 2
+
+[node name="SideControls" type="VBoxContainer" parent="Bottom"]
+custom_minimum_size = Vector2(116, 0)
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="Position" type="Label" parent="Bottom/SideControls"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Numeric"
+text = "0:00 / 0:00"
+horizontal_alignment = 2
+
+[node name="ShuffleCheck" type="CheckBox" parent="Bottom/SideControls"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Shuffle"
+
+[node name="MuteRow" type="HBoxContainer" parent="Bottom/SideControls"]
+layout_mode = 2
+
+[node name="VolumeValue" type="Label" parent="Bottom/SideControls/MuteRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Numeric"
+text = "50%"
+horizontal_alignment = 2
+
+[node name="MuteButton" type="Button" parent="Bottom/SideControls/MuteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "MUTE"

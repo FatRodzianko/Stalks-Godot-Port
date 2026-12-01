@@ -611,6 +611,13 @@ Kept here so the record of what exists stays in one place.
   name rather than a sentence: both had been widened or heightened earlier the
   same day trying to make the strip carry the whole description on its own.
 
+- **A shared music player** — **built 2026-12-01** (D287-D293), manual test
+  BB not yet run. A MUSIC tab in StalkleHeads plays the owner's soundtrack on
+  every machine; anybody can play, pause, skip, reorder or shuffle, through
+  the host. Volume, mute, a level meter and an equalizer are each machine's
+  own. The music files are not in the repository (D287). Full record in
+  music-player-plan.md.
+
 ---
 
 ## Parity gaps — unscheduled

@@ -1,0 +1,373 @@
+extends GutTest
+## The MUSIC tab on screen (docs/music-player-plan.md §3.3 and §3.4, phase M4,
+## decisions.md D291): the button and its icon, the icon's click muting, the
+## list, double-click, drag and drop, the controls, and the side panel.
+##
+## A solo StalkleHeads match, so every control is applied at once (the wire is
+## test_music_wire.gd's). It plays a short catalog of its own because the real
+## music is not in every checkout (D287).
+
+
+const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
+
+const A: StringName = &"01 A.mp3"
+const B: StringName = &"02 B.mp3"
+const C: StringName = &"03 C.mp3"
+const D: StringName = &"04 D.mp3"
+const LONG: StringName = &"05 A Very Long Track Name That Will Not Fit In The Row At All.mp3"
+const LENGTH: int = 125_000
+
+var _screen: GameplayScreen
+var _session: LocalSession
+var _saved_user: UserSettings
+var _was_muted: bool = false
+
+
+func before_each() -> void:
+	_saved_user = UserSettings.load_from()
+	_was_muted = Audio.is_music_muted()
+	var known: UserSettings = UserSettings.load_from()
+	known.show_news = true
+	known.save_to()
+
+
+func after_each() -> void:
+	Audio.stop_music()
+	Audio.set_music_muted(_was_muted)
+	_saved_user.save_to()
+	Audio.set_music_volume_percent(_saved_user.music_volume_percent)
+
+
+static func _catalog() -> SoundtrackCatalog:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.new()
+	catalog.folder = "res://tests/fixtures/"
+	for id: StringName in [A, B, C, D, LONG]:
+		catalog.track_ids.append(String(id))
+		catalog.lengths_msec.append(LENGTH)
+	return catalog
+
+
+func _start() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.max_years = 10
+	settings.player_count = 1
+	settings.rng_seed = 99
+	_session = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	_session.use_soundtrack(_catalog())
+	_screen = ScreenScene.instantiate()
+	_screen.setup(_session)
+	add_child_autofree(_screen)
+	add_child_autofree(_session)
+	if _screen.news_panel() != null:
+		_screen.news_panel().close()
+
+
+func _tabs() -> MarketTabs:
+	return _screen.market_tabs()
+
+
+func _music() -> MusicTab:
+	return _tabs().music_tab()
+
+
+func _list(values: Array) -> Array[StringName]:
+	var typed: Array[StringName] = []
+	for value: Variant in values:
+		typed.append(StringName(value))
+	return typed
+
+
+func _row_order() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for row: MusicTrackRow in _music().rows():
+		ids.append(row.track_id())
+	return ids
+
+
+func _click(target: Control, at: Vector2, double: bool = false) -> void:
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.double_click = double
+	press.position = at
+	target.gui_input.emit(press)
+
+
+# ------------------------------------------------------------- the icons
+
+func test_the_symbols_are_the_shapes_they_say() -> void:
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 1, 3), "a triangle's back")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 4, 3), "and its point")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 4, 0), "narrow at the top")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 1, 0))
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 3, 3), "a gap between two bars")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STOP, 3, 3))
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.STOP, 0, 0), "a square inside a margin")
+
+
+func test_a_symbol_is_made_once_per_color() -> void:
+	var first: ImageTexture = MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT)
+	assert_same(MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT), first)
+	assert_ne(MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT_FAINT), first)
+	assert_eq(first.get_width(), MusicIcon.SIZE)
+
+
+# -------------------------------------------------------------- the button
+
+func test_music_sits_right_after_messages() -> void:
+	_start()
+	var strip: Node = _tabs().tab_button(MarketTabs.Tab.MESSAGES).get_parent()
+	var messages_at: int = _tabs().tab_button(MarketTabs.Tab.MESSAGES).get_index()
+	assert_eq(_tabs().tab_button(MarketTabs.Tab.MUSIC).get_index(), messages_at + 1)
+	assert_eq(_tabs().tab_button(MarketTabs.Tab.MUSIC).text, "MUSIC")
+	assert_eq(strip.get_child_count(), MarketTabs.CAPTIONS.size())
+
+
+func test_the_icon_in_each_state() -> void:
+	var playing: MusicDeck.Status = MusicDeck.Status.PLAYING
+	var paused: MusicDeck.Status = MusicDeck.Status.PAUSED
+	var stopped: MusicDeck.Status = MusicDeck.Status.STOPPED
+	assert_eq(MarketTabs.music_icon_shape(playing), MusicIcon.Shape.PLAY)
+	assert_eq(MarketTabs.music_icon_color(playing, false), Palette.TEXT, "white while heard")
+	assert_eq(MarketTabs.music_icon_color(playing, true), Palette.TEXT_FAINT, "gray when muted")
+	assert_eq(MarketTabs.music_icon_shape(paused), MusicIcon.Shape.PAUSE)
+	assert_eq(MarketTabs.music_icon_shape(stopped), MusicIcon.Shape.STOP)
+	assert_eq(MarketTabs.music_icon_color(stopped, false), Palette.TEXT_FAINT, "a gray square")
+
+
+func test_the_button_shows_what_the_music_is_doing() -> void:
+	_start()
+	Audio.set_music_muted(false)
+	var button: Button = _tabs().tab_button(MarketTabs.Tab.MUSIC)
+	assert_same(button.icon, MusicIcon.texture(MusicIcon.Shape.STOP, Palette.TEXT_FAINT))
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	assert_same(button.icon, MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT))
+	Audio.set_music_muted(true)
+	assert_same(button.icon, MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT_FAINT))
+	_session.request_music(GameSession.MusicRequest.PAUSE)
+	assert_same(button.icon, MusicIcon.texture(MusicIcon.Shape.PAUSE, Palette.TEXT_FAINT))
+
+
+func test_a_click_on_the_icon_mutes_and_does_not_open_the_tab() -> void:
+	_start()
+	Audio.set_music_muted(false)
+	await wait_process_frames(2)
+	var button: Button = _tabs().tab_button(MarketTabs.Tab.MUSIC)
+	_click(button, Vector2(button.size.x - 3, button.size.y / 2.0))
+	assert_true(Audio.is_music_muted(), "muted")
+	assert_eq(_tabs().current_tab(), MarketTabs.Tab.EXCHANGE, "still on the board")
+	_click(button, Vector2(button.size.x - 3, button.size.y / 2.0))
+	assert_false(Audio.is_music_muted(), "and unmuted")
+
+
+func test_a_click_on_the_caption_does_not_mute() -> void:
+	_start()
+	Audio.set_music_muted(false)
+	await wait_process_frames(2)
+	var button: Button = _tabs().tab_button(MarketTabs.Tab.MUSIC)
+	assert_false(_tabs().is_on_music_icon(Vector2(4, 4)))
+	_click(button, Vector2(4, button.size.y / 2.0))
+	assert_false(Audio.is_music_muted())
+
+
+func test_the_icon_and_mute_are_one_state() -> void:
+	_start()
+	Audio.set_music_muted(false)
+	_music().mute_button().button_pressed = true
+	assert_true(Audio.is_music_muted())
+	Audio.set_music_muted(false)
+	assert_false(_music().mute_button().button_pressed, "the button follows")
+
+
+# ------------------------------------------------------------- the page
+
+func test_the_side_panel_stays_open_on_music() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	assert_true(_tabs().is_side_open())
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	assert_false(_tabs().is_side_open(), "closed on the other tabs as before")
+
+
+func test_the_list_is_every_track_last_first() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	assert_eq(_row_order(), _list([LONG, D, C, B, A]))
+	var row: MusicTrackRow = _music().row_for(B)
+	assert_eq(row.name_label().full_text(), "02 B.mp3", "the whole file name")
+
+
+func test_the_current_track_carries_its_symbol() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	assert_null(_music().row_for(LONG).marker().texture, "nothing while stopped")
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	assert_same(_music().row_for(LONG).marker().texture, MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.ACCENT))
+	assert_null(_music().row_for(D).marker().texture)
+	_session.request_music(GameSession.MusicRequest.PAUSE)
+	assert_same(_music().row_for(LONG).marker().texture, MusicIcon.texture(MusicIcon.Shape.PAUSE, Palette.ACCENT))
+
+
+func test_a_long_name_scrolls_on_hover_in_the_list_and_above_the_controls() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	await wait_process_frames(2)
+	var in_list: MarqueeLabel = _music().row_for(LONG).name_label()
+	assert_true(in_list.overflows(), "too long for the row")
+	in_list.mouse_entered.emit()
+	assert_true(in_list.is_scrolling())
+	var now: MarqueeLabel = _music().now_playing_label()
+	assert_eq(now.full_text(), String(LONG))
+	assert_true(now.overflows(), "too long above the controls")
+	now.mouse_entered.emit()
+	assert_true(now.is_scrolling())
+
+
+func test_a_double_click_plays_that_track() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_click(_music().row_for(C), Vector2(5, 5), true)
+	assert_eq(_session.music().current(), C)
+	assert_eq(_session.music().status(), MusicDeck.Status.PLAYING)
+
+
+func test_a_single_click_does_not() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_click(_music().row_for(C), Vector2(5, 5))
+	assert_eq(_session.music().status(), MusicDeck.Status.STOPPED)
+
+
+func test_dropping_below_a_row_moves_the_track_there() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_music().row_for(LONG).dropped_on.emit(LONG, C, true)
+	assert_eq(_session.music().order(), _list([D, C, LONG, B, A]))
+	assert_eq(_row_order(), _list([D, C, LONG, B, A]), "and the list is redrawn")
+
+
+func test_dropping_above_a_row_moves_the_track_there() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_music().row_for(A).dropped_on.emit(A, LONG, false)
+	assert_eq(_session.music().order(), _list([A, LONG, D, C, B]))
+
+
+func test_dropping_a_row_on_its_own_place_changes_nothing() -> void:
+	_start()
+	_music().row_for(C).dropped_on.emit(C, D, true)
+	assert_eq(_session.music().order(), _list([LONG, D, C, B, A]))
+
+
+func test_a_row_accepts_a_track_and_marks_where_it_will_land() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	await wait_process_frames(2)
+	var row: MusicTrackRow = _music().row_for(C)
+	var data: Dictionary = {MusicTrackRow.DRAG_KEY: String(A)}
+	assert_true(row._can_drop_data(Vector2(2, row.size.y - 1), data))
+	assert_eq(row.drop_edge(), 1, "below")
+	assert_true(row._can_drop_data(Vector2(2, 1), data))
+	assert_eq(row.drop_edge(), -1, "above")
+	assert_false(row._can_drop_data(Vector2(2, 1), {"something": "else"}), "only tracks")
+
+
+func test_the_transport_buttons() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_music().button(GameSession.MusicRequest.PLAY).pressed.emit()
+	assert_eq(_session.music().status(), MusicDeck.Status.PLAYING)
+	assert_true(_music().button(GameSession.MusicRequest.PLAY).button_pressed, "PLAY lit")
+	_music().button(GameSession.MusicRequest.NEXT).pressed.emit()
+	assert_eq(_session.music().current(), D)
+	_music().button(GameSession.MusicRequest.BACK).pressed.emit()
+	assert_eq(_session.music().current(), LONG)
+	_music().button(GameSession.MusicRequest.PAUSE).pressed.emit()
+	assert_eq(_session.music().status(), MusicDeck.Status.PAUSED)
+	assert_true(_music().button(GameSession.MusicRequest.PAUSE).button_pressed, "PAUSE lit")
+	assert_false(_music().button(GameSession.MusicRequest.PLAY).button_pressed)
+	_music().button(GameSession.MusicRequest.STOP).pressed.emit()
+	assert_eq(_session.music().status(), MusicDeck.Status.STOPPED)
+
+
+func test_shuffle_from_the_tab() -> void:
+	_start()
+	_music().shuffle_check().button_pressed = true
+	assert_true(_session.music().is_shuffling())
+	assert_true(_music().shuffle_check().button_pressed)
+
+
+func test_the_position_reads_minutes_and_seconds() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	_session.music_time_shift_msec = 72_000
+	await wait_process_frames(2)
+	assert_eq(_music().position_label().text, "1:12 / 2:05")
+
+
+func test_the_volume_slider_is_the_music_setting() -> void:
+	_start()
+	_music().volume_slider().value = 35
+	assert_eq(Audio.music_volume_percent(), 35)
+	assert_eq(UserSettings.load_from().music_volume_percent, 35, "saved, the same value as Settings")
+	Audio.set_music_volume_percent(60)
+	assert_eq(int(_music().volume_slider().value), 60, "and follows it")
+
+
+func test_an_empty_soundtrack_turns_the_controls_off() -> void:
+	_start()
+	_session.use_soundtrack(SoundtrackCatalog.new())
+	assert_true(_music().button(GameSession.MusicRequest.PLAY).disabled)
+	assert_true(_music().shuffle_check().disabled)
+	assert_eq(_music().rows().size(), 0)
+
+
+func test_the_list_scrolls_to_a_new_current_track() -> void:
+	_start()
+	var many: SoundtrackCatalog = SoundtrackCatalog.new()
+	many.folder = "res://tests/fixtures/"
+	for number: int in range(1, 41):
+		many.track_ids.append("%02d Track.mp3" % number)
+		many.lengths_msec.append(LENGTH)
+	_session.use_soundtrack(many)
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	await wait_process_frames(3)
+	var scroll: ScrollContainer = _music().get_node("%Scroll")
+	_session.request_music(GameSession.MusicRequest.SELECT, &"01 Track.mp3")
+	await wait_process_frames(3)
+	var at_bottom: int = scroll.scroll_vertical
+	assert_gt(at_bottom, 100, "down to the last row")
+	_session.request_music(GameSession.MusicRequest.SELECT, &"40 Track.mp3")
+	await wait_process_frames(3)
+	assert_lt(scroll.scroll_vertical, at_bottom - 100, "and back up to the first")
+
+
+# ----------------------------------------------------- Main and the speakers
+
+func test_every_match_is_shown_muted_and_the_menu_is_silent() -> void:
+	var main: Main = (load("res://src/ui/screens/main/main.tscn") as PackedScene).instantiate()
+	add_child_autofree(main)
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = GameMode.Value.STALKLEHEADS
+	settings.max_years = 10
+	settings.player_count = 1
+	settings.rng_seed = 5
+	var session: LocalSession = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	main._mount_session(session)
+	# A sound that is in every checkout, so the speakers have a file to load.
+	var real: SoundtrackCatalog = SoundtrackCatalog.new()
+	real.folder = "res://assets/audio/"
+	real.track_ids.append("bull2.wav")
+	real.lengths_msec.append(LENGTH)
+	session.use_soundtrack(real)
+	Audio.set_music_muted(false)
+	main._show_gameplay()
+	assert_true(Audio.is_music_muted(), "every match starts muted")
+	session.request_music(GameSession.MusicRequest.PLAY)
+	assert_eq(Audio.music_path(), "res://assets/audio/bull2.wav", "the speakers follow the deck")
+	main.show_menu()
+	assert_eq(Audio.music_path(), "", "and the title screen is silent")
+	main._discard_session(true)
