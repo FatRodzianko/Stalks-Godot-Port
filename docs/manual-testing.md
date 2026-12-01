@@ -4239,7 +4239,7 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 
 **Report:** any step that did not match, and any line that is cut off or runs off its box.
 
-### AV - StalkleHeads: the bar over a chat (decisions.md D275)
+### AV - StalkleHeads: the bar over a chat (decisions.md D275) — **passed 2026-11-30**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D275. To check a
 checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
