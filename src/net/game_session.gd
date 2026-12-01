@@ -56,6 +56,16 @@ signal rematch_requested(player_id: StringName)
 signal rematch_joined
 
 
+## The shared music player changed: its track, its state, shuffle or the
+## order (docs/music-player-plan.md, D290). Read `music()` for what it is now.
+signal music_changed
+
+
+## What a music control asks for (`request_music`). The wire carries the
+## number, so the order here is part of the protocol: add to the end.
+enum MusicRequest { PLAY, PAUSE, STOP, NEXT, BACK, SELECT, SHUFFLE, MOVE }
+
+
 ## What a room request says in a game with nobody else in it.
 const NO_ROOMS_OFFLINE: String = "Chat rooms need other players."
 
@@ -68,6 +78,19 @@ var _messages: MessageBook = MessageBook.new()
 var _send_limit: MessageLimiter = MessageLimiter.new(
 	MessageRules.SEND_LIMIT, MessageRules.WINDOW_MSEC
 )
+
+## The shared music player (D289, D290). On the host, and offline, this copy
+## decides; on a client it mirrors what the host sends. Made on first use.
+## Never part of `state()`.
+var _music: MusicDeck = null
+
+## Shuffle's own random numbers, never the match's (D289). Unseeded: which
+## track shuffle picks is not part of any match and nothing replays it.
+var _music_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+## Added to the music's clock. A test seam only: it lets a test reach the end
+## of a track without waiting for it. Always 0 in play.
+var music_time_shift_msec: int = 0
 
 ## The content this match was built from. A joining client's is topped up in
 ## place once the host's settings say which mode it is (`MatchSetup`), so it is
@@ -374,6 +397,106 @@ static func _bare_money(amount: int) -> String:
 ## Puts an already-checked message on its way. Nowhere to go offline: a local
 ## game has no other machine (hot-seat play is not supported).
 func _deliver_message(_recipient_id: StringName, _text: String) -> void:
+	pass
+
+
+# ------------------------------------------------------------------ music
+#
+# One shared player for the match (docs/music-player-plan.md). Every control
+# is a `request_music`. Offline and on the host it is applied here at once;
+# a client sends it to the host and waits, except for a move, which it shows
+# at once and lets the host's order replace (§4.3). The host ends tracks on
+# time from `_process`.
+
+## The match's music player. Read it to draw the MUSIC tab; never change it
+## directly - ask through `request_music`.
+func music() -> MusicDeck:
+	if _music == null:
+		_music_rng.randomize()
+		_music = MusicDeck.new(SoundtrackCatalog.load_default(), _music_rng)
+	return _music
+
+
+## Replaces the soundtrack with `catalog`, from the top. For tests, which use a
+## short catalog of their own because the real music is not in every checkout.
+func use_soundtrack(catalog: SoundtrackCatalog) -> void:
+	_music = MusicDeck.new(catalog, _music_rng)
+	music_changed.emit()
+
+
+## The music's clock, in milliseconds. What every `MusicDeck` call is given.
+func music_now_msec() -> int:
+	return _now_msec() + music_time_shift_msec
+
+
+## Where the current track is now, by the deck's clock.
+func music_position_msec() -> int:
+	return music().position_msec(music_now_msec())
+
+
+## One control pressed by this machine's player: `kind` is a `MusicRequest`;
+## `track_id` is for SELECT and MOVE; `value` is MOVE's index, or 1 and 0 for
+## SHUFFLE on and off. Returns why it was refused, or empty.
+func request_music(kind: MusicRequest, track_id: StringName = &"", value: int = 0) -> String:
+	var reason: String = _apply_music_request(kind, track_id, value)
+	if reason.is_empty():
+		music_changed.emit()
+		_publish_music(kind == MusicRequest.MOVE)
+	return reason
+
+
+## A new host's deck, from the mirror it held as a client: the match's music
+## carries on from where this machine had it (§4.6).
+func adopt_music(deck: MusicDeck) -> void:
+	if deck == null:
+		return
+	music().adopt(deck, music_now_msec())
+	music_changed.emit()
+
+
+## Whether this machine's deck decides: offline and on the host. A client's
+## only mirrors.
+func _decides_music() -> bool:
+	return true
+
+
+## The host, and a solo game, end tracks on time: the next one starts when the
+## deck's clock says the current one is over, not when the speakers stop.
+func _process(_delta: float) -> void:
+	if _music == null or not _decides_music():
+		return
+	if _music.advance_if_ended(music_now_msec()):
+		music_changed.emit()
+		_publish_music(false)
+
+
+## Applies one request to this machine's deck. Shared by a local request and
+## a client's request arriving at the host.
+func _apply_music_request(kind: int, track_id: StringName, value: int) -> String:
+	var deck: MusicDeck = music()
+	var now: int = music_now_msec()
+	match kind:
+		MusicRequest.PLAY:
+			return deck.play(now)
+		MusicRequest.PAUSE:
+			return deck.pause(now)
+		MusicRequest.STOP:
+			return deck.stop(now)
+		MusicRequest.NEXT:
+			return deck.skip(true, now)
+		MusicRequest.BACK:
+			return deck.skip(false, now)
+		MusicRequest.SELECT:
+			return deck.select(track_id, now)
+		MusicRequest.SHUFFLE:
+			return deck.set_shuffle(value != 0)
+		MusicRequest.MOVE:
+			return deck.move(track_id, value)
+	return "That is not a music control."
+
+
+## Tells the other machines what the deck is now. Nobody to tell offline.
+func _publish_music(_with_order: bool) -> void:
 	pass
 
 

@@ -368,6 +368,12 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
+**MUSIC tab** — the StalkleHeads tab after MESSAGES that plays the soundtrack: one player for the whole match, which anybody can control and everybody hears, each at their own volume (docs/music-player-plan.md). Its icon on the tab mutes and unmutes.
+
+**Soundtrack catalog** — `assets/audio/soundtrack_catalog.tres`: every track's file name and length, committed in place of the MP3s themselves, which are not in the repository (decisions.md D287).
+
+**The deck** (`MusicDeck`) — the music player's state and rules: the order of the list, the current track, playing/paused/stopped, how far in, shuffle. The host's deck decides; every client's is a mirror (D289, D290).
+
 ### Margin terms (built; in every StalkleHeads match with Loans on)
 
 These come from [margin-trading-study.md](margin-trading-study.md), a study for

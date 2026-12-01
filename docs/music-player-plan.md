@@ -363,6 +363,13 @@ deck and acts as its own host.
 
 ## 5. Wire messages
 
+**As built (D290): one request RPC for every control**,
+`_rpc_music_request(kind: int, track_id: String, value: int)`, where `kind` is
+a `GameSession.MusicRequest` (PLAY, PAUSE, STOP, NEXT, BACK, SELECT, SHUFFLE,
+MOVE) and `value` is MOVE's index or SHUFFLE's 1/0. The seven separate
+requests below were the first draft; the checks are the same. The two pushes
+are as listed.
+
 All declared in `NetworkedSession` (D44), `reliable`, mode stated explicitly.
 Client-to-host requests carry **no player id** (D45) and check they are on the
 host first.

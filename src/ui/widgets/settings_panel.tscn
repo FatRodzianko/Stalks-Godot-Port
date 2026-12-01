@@ -16,7 +16,7 @@ text = "Sound"
 
 [node name="VolumeSlider" type="HSlider" parent="VolumeRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -42,7 +42,7 @@ text = "Music"
 
 [node name="MusicSlider" type="HSlider" parent="MusicRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -68,7 +68,7 @@ text = "Resolution"
 
 [node name="ResolutionOption" type="OptionButton" parent="ResolutionRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 

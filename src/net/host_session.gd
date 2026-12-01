@@ -26,6 +26,11 @@ signal player_left(player_id: StringName)
 signal match_started
 
 
+## Music requests one player may make in `MUSIC_WINDOW_MSEC` (D290).
+const MUSIC_LIMIT: int = 10
+const MUSIC_WINDOW_MSEC: int = 10000
+
+
 var _authority: MatchAuthority
 
 ## How this match is carried. Kept so the lobby can tell the host what to pass
@@ -85,6 +90,10 @@ var _rematch_identities: Dictionary[int, PlayerState] = {}
 var _relay_limit: MessageLimiter = MessageLimiter.new(
 	MessageRules.RELAY_LIMIT, MessageRules.WINDOW_MSEC
 )
+
+## Music requests per player (D290): ten in ten seconds, so a client cannot
+## make everybody's music stutter. Above it a request is dropped.
+var _music_limit: MessageLimiter = MessageLimiter.new(MUSIC_LIMIT, MUSIC_WINDOW_MSEC)
 
 ## The match's chat rooms: who is in each and who runs it (D279). Held here
 ## and nowhere else; each member's machine keeps a copy in its book.
@@ -855,6 +864,53 @@ func _push_room_event(player_id: StringName, room_id: StringName, event: ChatRoo
 		)
 
 
+# ------------------------------------------------------------------- music
+#
+# The host's deck is the match's (D290). A client's request is checked here -
+# a seated player, under the limit, a track and a place that exist - then
+# applied, and the result goes to everybody, the asker included. A refused
+# request sends the asker the host's state and order, so a drag that did not
+# land snaps back (docs/music-player-plan.md §4.3).
+
+func _on_music_requested(peer: int, kind: int, track_id: StringName, value: int) -> void:
+	var player_id: StringName = _require_player(peer)
+	if player_id.is_empty():
+		return
+	if not _music_limit.allow(player_id, _now_msec()):
+		_push_music_to(peer, true)
+		return
+	var reason: String = _apply_music_request(kind, track_id, value)
+	if not reason.is_empty():
+		_push_music_to(peer, true)
+		return
+	music_changed.emit()
+	_publish_music(kind == MusicRequest.MOVE)
+
+
+## To everybody connected. The order only when it changed: it is the larger
+## of the two, and most changes leave it alone.
+func _publish_music(with_order: bool) -> void:
+	if multiplayer == null or multiplayer.multiplayer_peer == null:
+		return
+	var deck: MusicDeck = music()
+	if with_order:
+		_rpc_music_order.rpc(PackedStringArray(deck.order()))
+	_rpc_music_state.rpc(
+		String(deck.current()), deck.status(), music_position_msec(), deck.is_shuffling()
+	)
+
+
+## To one machine: an arrival, or an asker whose request was refused. The
+## order first, so the state's track is in the list it lands in.
+func _push_music_to(peer: int, with_order: bool) -> void:
+	var deck: MusicDeck = music()
+	if with_order:
+		_rpc_music_order.rpc_id(peer, PackedStringArray(deck.order()))
+	_rpc_music_state.rpc_id(
+		peer, String(deck.current()), deck.status(), music_position_msec(), deck.is_shuffling()
+	)
+
+
 # ------------------------------------------------------------ one path per action
 
 func _apply_buy(player_id: StringName, stalk_id: StringName, shares: int, allow_borrow: bool) -> void:
@@ -1041,6 +1097,8 @@ func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> voi
 		# Their rooms, with no history: a rejoin starts an empty book (D279).
 		for room_id: StringName in _rooms.rooms_of(returning):
 			_push_room(returning, _rooms.room(room_id))
+		# And the music, where it is now (docs/music-player-plan.md §4.5).
+		_push_music_to(peer_id, true)
 		player_joined.emit(returning)
 		_broadcast_state(returning)
 		# Their return may be the last thing the year was waiting on.
@@ -1055,6 +1113,7 @@ func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> voi
 	_rpc_welcome.rpc_id(
 		peer_id, String(player_id), _snapshot(), StateSync.encode_history(state())
 	)
+	_push_music_to(peer_id, true)
 	player_joined.emit(player_id)
 	# Everybody else needs the new arrival in their player list.
 	_broadcast_state(player_id)

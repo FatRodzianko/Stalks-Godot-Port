@@ -653,6 +653,55 @@ an empty book: a known limit.
 | A room message echoed to its sender | `_route_to_room` skips the sender's peer by name | `test_a_room_message_reaches_everybody_but_its_sender`, `test_the_hosts_room_message_reaches_every_client_and_not_the_host_twice` |
 | A blocked player learning they are blocked | Blocks are never sent anywhere; their sends succeed and are dropped on arrival | `test_blocking_is_silent_and_drops_what_the_blocked_player_sends` |
 
+### 5.9 The shared music player: a deck beside the game
+
+A StalkleHeads match has one music player that every player hears and anybody
+can control (docs/music-player-plan.md, decisions.md D287 to D290). Like
+messages it is never part of the match: no `GameState`, no seeded RNG, no
+snapshot, and nothing it does can change a price.
+
+```
+SoundtrackCatalog (.tres)   track ids (file names) and lengths; the MP3s are
+                            gitignored (D287)
+MusicDeck (RefCounted)      the order, current track, PLAYING/PAUSED/STOPPED,
+                            position as a sum over a clock it is handed,
+                            shuffle with its own RNG (D289)
+
+GameSession.music()         this machine's deck
+GameSession.request_music   PLAY PAUSE STOP NEXT BACK SELECT SHUFFLE MOVE
+  LocalSession, HostSession   applied to the deck at once; music_changed;
+                              the host then _publish_music to everybody
+  ClientSession               _rpc_music_request.rpc_id(host); a MOVE is also
+                              shown at once (the host's order replaces it)
+GameSession._process        host and solo only: advance_if_ended - the host
+                            ends tracks by the deck's clock, not the speakers
+
+HostSession._on_music_requested   seated player; 10 per 10 s; applied; pushed
+                                  to all. Refused or over the limit: the asker
+                                  is sent the host's order and state (snap back)
+_rpc_music_state(track, status, position, shuffle)   host -> clients
+_rpc_music_order(ids)                                host -> clients
+welcome / rejoin            the host sends the order and the state at once
+
+Main._follow_the_music      on every music_changed: Audio.follow_music(path,
+                            status, position). Main mutes the music each time
+                            a match is shown (_show_gameplay), stops it on the
+                            title screen, and hands a new host its old mirror
+                            (adopt_music) after a migration.
+AudioService                one AudioStreamPlayer on the Music bus; volume
+                            saved, mute not (D288)
+```
+
+**Why the deck keeps its own clock.** The position is "where it was at the
+last change plus the time since". The speakers are not consulted: the headless
+test driver plays nothing, a muted host must still end tracks on time, and a
+client's copy must be able to say where the host is. `Audio.follow_music`
+leaves a track alone that is within 750 ms of where the deck says, so a push
+about something else does not jump it.
+
+**Who advances.** Only the host (or a solo game). A client whose track ends
+first goes quiet until the host's push arrives.
+
 ### 5.4 Transport is a choice, not a migration
 
 A `Transport` answers one question: how is this match carried? It hands back a

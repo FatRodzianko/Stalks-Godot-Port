@@ -201,6 +201,19 @@ func _rpc_restore_room(
 	_on_room_restore_requested(_sender(), StringName(room_id), room_name, StringName(creator_id), members)
 
 
+# The shared music player (docs/music-player-plan.md §5, D290). One request
+# for every control: `kind` is a `GameSession.MusicRequest`, `track_id` is for
+# SELECT and MOVE, `value` is MOVE's index or SHUFFLE's on (1) and off (0).
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_music_request(kind: int, track_id: String, value: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if track_id.length() > SoundtrackCatalog.MAX_ID_LENGTH:
+		return
+	_on_music_requested(_sender(), kind, StringName(track_id), value)
+
+
 # ------------------------------------------------------- host → client (results)
 
 ## `history_data` is every year resolved before this player arrived. Empty for
@@ -293,6 +306,23 @@ func _rpc_message(sender_id: String, text: String, chat_id: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _rpc_room(room_id: String, room_name: String, creator_id: String, member_ids: PackedStringArray) -> void:
 	_on_room_pushed(StringName(room_id), room_name, StringName(creator_id), member_ids)
+
+
+## The music player's state: the track, PLAYING/PAUSED/STOPPED
+## (`MusicDeck.Status`), the host's position in it when this was sent, and
+## shuffle. To everybody on any change; to one player after their welcome.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_music_state(track_id: String, status: int, position_msec: int, shuffle: bool) -> void:
+	if track_id.length() > SoundtrackCatalog.MAX_ID_LENGTH:
+		return
+	_on_music_state_pushed(StringName(track_id), status, position_msec, shuffle)
+
+
+## The music list's order, whole. After any move; to one player after their
+## welcome or after a refused move, which puts their list back (§4.3).
+@rpc("authority", "call_remote", "reliable")
+func _rpc_music_order(track_ids: PackedStringArray) -> void:
+	_on_music_order_pushed(track_ids)
 
 
 ## This player is no longer in the room: they left or were taken out.
@@ -408,6 +438,18 @@ func _on_room_gone_pushed(_room_id: StringName) -> void:
 func _on_room_event_pushed(
 	_room_id: StringName, _kind: int, _actor_id: StringName, _target_id: StringName, _unread: bool
 ) -> void:
+	pass
+
+
+func _on_music_requested(_peer: int, _kind: int, _track_id: StringName, _value: int) -> void:
+	pass
+
+
+func _on_music_state_pushed(_track_id: StringName, _status: int, _position_msec: int, _shuffle: bool) -> void:
+	pass
+
+
+func _on_music_order_pushed(_track_ids: PackedStringArray) -> void:
 	pass
 
 

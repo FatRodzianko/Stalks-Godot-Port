@@ -10860,3 +10860,41 @@ soundtrack up front.
 
 **Rules out.** Reading the position from the audio player; the match's
 generator for shuffle; sending whole lists as reorder requests.
+
+### D290 - The music over the wire: one request, two pushes, and the host ends every track
+**2026-12-01 · Accepted** (phase M3 of docs/music-player-plan.md; Q7 answered by the owner) · `src/net/game_session.gd`, `src/net/networked_session.gd`, `src/net/host_session.gd`, `src/net/client_session.gd`, `src/ui/screens/main/main.gd`, `src/ui/widgets/settings_panel.tscn`
+
+1. **One request RPC for every control** (`_rpc_music_request(kind,
+   track_id, value)`, `kind` a `GameSession.MusicRequest`), not one per
+   button as the plan's first draft listed. Every control is checked the same
+   way, and one RPC is one place to get that right. Carries no sender (D45);
+   acts only on the host; an id longer than any track's is dropped unread.
+2. **Two pushes**: the state (track, status, the host's position when sent,
+   shuffle) and the order. The order only after a move, or to one machine
+   that needs it, because it is the larger.
+3. **The host checks**: a seated player, under ten requests in ten seconds, a
+   track and an index that exist. A refused or dropped request sends the
+   asker the host's order and state, which is how a refused drag snaps back.
+4. **A client's own move shows at once**; everything else waits for the host.
+5. **The host ends tracks from `_process`, by the deck's clock.** A client
+   never advances, even when its own copy reaches the end first.
+6. **Arrivals** - a new seat, a returning player, a REJOIN GAME - are sent the
+   order and then the state straight after their welcome, so they start where
+   the music is.
+7. **Main drives the speakers** (`_follow_the_music`), so the session layer
+   stays free of the `Audio` autoload. Main mutes the music each time a match
+   is first shown - new, rejoined or a rematch - which is the owner's "every
+   new game starts muted"; a migration keeps the player's choice and their
+   music, and the new host adopts its old mirror. The title screen is silent.
+8. **A rematch keeps the order and keeps playing** (Q7): the session and its
+   deck carry over; everybody is muted again when the new match is shown.
+9. **The Settings panel's slider rows are 14 px tall and the resolution box
+   18 px**, down from 20 and 22, so the Music row fits the title screen's
+   fixed card (196 px) without moving the title screen or the lobby.
+
+**Rules out.** A client advancing a track; a whole list as a reorder request;
+sending volume, mute or the shuffle round; growing the title screen's card.
+
+**Not covered.** The migration hand-over needs Steam and two accounts
+(manual-testing.md section R); `test_music_wire.gd` drives `adopt_music`, the
+call `Main` makes.

@@ -484,6 +484,41 @@ func send_rooms_for_restoring() -> void:
 		)
 
 
+# ------------------------------------------------------------------- music
+#
+# A client's deck mirrors the host's (D290). Its controls are requests to the
+# host; only a move is shown at once, and the host's order replaces it.
+
+func request_music(kind: MusicRequest, track_id: StringName = &"", value: int = 0) -> String:
+	if not _has_joined:
+		return "Not connected."
+	if kind == MusicRequest.MOVE:
+		var reason: String = music().move(track_id, value)
+		if not reason.is_empty():
+			return reason
+		music_changed.emit()
+	_rpc_music_request.rpc_id(HOST_PEER_ID, kind, String(track_id), value)
+	return ""
+
+
+func _decides_music() -> bool:
+	return false
+
+
+func _on_music_state_pushed(track_id: StringName, status: int, position_msec: int, shuffle: bool) -> void:
+	music().take_state(track_id, status, position_msec, shuffle, music_now_msec())
+	music_changed.emit()
+
+
+func _on_music_order_pushed(track_ids: PackedStringArray) -> void:
+	var ids: Array[StringName] = []
+	for id: String in track_ids:
+		if id.length() <= SoundtrackCatalog.MAX_ID_LENGTH:
+			ids.append(StringName(id))
+	music().take_order(ids)
+	music_changed.emit()
+
+
 func _on_room_pushed(
 	room_id: StringName, room_name: String, creator_id: StringName, member_ids: PackedStringArray
 ) -> void:

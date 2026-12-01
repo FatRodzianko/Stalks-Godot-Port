@@ -396,6 +396,9 @@ func show_menu() -> void:
 	# progress and land on the board instead of in the lobby.
 	_rejoining = false
 	_discard_session()
+	# Whatever happened on the way here - a migration given up on, a lost
+	# connection - the title screen is silent (docs/music-player-plan.md §4.7).
+	Audio.stop_music()
 	var menu: MainMenu = MenuScene.instantiate()
 	menu.start_requested.connect(_on_start_requested)
 	menu.host_online_requested.connect(_on_host_online_requested)
@@ -725,6 +728,7 @@ func _begin_migration(departed_steam_id: int) -> void:
 	_migrating_rng_state = client.rng_state()
 	_migrating_player_id = client.local_player_id()
 	_migrating_messages = client.messages()
+	_migrating_music = client.music()
 	_migration = LobbyMigration.new(local_steam_id(), departed_steam_id)
 	_reconnect_attempted = false
 	print(MIGRATION_LOG, "host %d left lobby %d. Asking Steam who owns it now." % [
@@ -813,6 +817,7 @@ func _start_hosting_the_moved_lobby() -> void:
 	var rng_state: int = _migrating_rng_state
 	var my_player_id: StringName = _migrating_player_id
 	var messages: MessageBook = _migrating_messages
+	var music: MusicDeck = _migrating_music
 	_end_migration()
 
 	_is_online_match = true
@@ -857,6 +862,8 @@ func _start_hosting_the_moved_lobby() -> void:
 	# lobby has had no match to talk in yet.
 	if in_match and messages != null:
 		session.adopt_messages(messages)
+	if in_match:
+		session.adopt_music(music)
 	_mount_session(session)
 	session.attach_peer(result["peer"])
 	print(MIGRATION_LOG, "now hosting the moved %s as %s." % [
@@ -974,6 +981,7 @@ func _end_migration() -> void:
 	_migrating_rng_state = 0
 	_migrating_player_id = &""
 	_migrating_messages = null
+	_migrating_music = null
 	_migrating_in_match = false
 
 
@@ -1037,6 +1045,10 @@ var _migrating_player_id: StringName = &""
 ## replaces it can carry on with them (D197). Nothing crosses the wire: each
 ## machine keeps its own, as it always did.
 var _migrating_messages: MessageBook = null
+
+## This machine's copy of the music player, for the same reason: a new host
+## carries the match's music on from it (docs/music-player-plan.md §4.6).
+var _migrating_music: MusicDeck = null
 
 ## Whether the match had actually started. A lobby has no position to preserve,
 ## so it migrates by re-hosting; a match in progress is taken over.
@@ -1479,6 +1491,11 @@ func _on_play_requested() -> void:
 func _show_gameplay() -> void:
 	# From here this match is one the title screen will offer to come back to.
 	_remember_this_match()
+	# **Every new game starts with the music muted** (the owner's rule): a
+	# player whose music somebody else started hears nothing until they unmute.
+	# Here because every match - new, rejoined, a rematch - is first shown here;
+	# a migration is not, and keeps whatever the player had chosen.
+	Audio.set_music_muted(true)
 	var gameplay: GameplayScreen = GameplayScene.instantiate()
 	gameplay.setup(_session, _avatar_cache())
 	gameplay.match_finished.connect(_on_match_finished)
@@ -1510,7 +1527,22 @@ func _mount_session(session: GameSession) -> void:
 	# rematch lobby leaves the result screen behind. The rejoin's `joined`
 	# connection is held here for the same reason.
 	_session.rematch_joined.connect(_on_rematch_landed)
+	_session.music_changed.connect(_follow_the_music)
+	_follow_the_music()
 	_watch_for_achievements()
+
+
+## Makes the speakers do what the session's music player says (D290). The
+## session decides; `Audio` plays. Called on every change, and once on mount
+## for a session that arrives with music already playing (a migration).
+func _follow_the_music() -> void:
+	if _session == null:
+		return
+	var deck: MusicDeck = _session.music()
+	var path: String = ""
+	if not deck.is_empty():
+		path = deck.catalog().path_of(deck.current())
+	Audio.follow_music(path, deck.status(), _session.music_position_msec())
 
 
 ## Starts reporting the local player's achievements for this match.
