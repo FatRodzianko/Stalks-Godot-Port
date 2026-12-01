@@ -928,6 +928,31 @@ func test_the_bar_has_no_rich_text_and_no_words_chat_with() -> void:
 		assert_false(tab.chat_with(id).title_text().begins_with("Chat with"))
 
 
+func test_the_message_box_is_dark_and_bordered_in_the_theme() -> void:
+	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
+	assert_eq(theme.get_type_variation_base(&"MessageBox"), &"PanelContainer")
+	var style: StyleBoxFlat = theme.get_stylebox(&"panel", &"MessageBox") as StyleBoxFlat
+	assert_not_null(style)
+	assert_true(style.draw_center)
+	assert_true(style.bg_color.is_equal_approx(Palette.BACKGROUND), "the darkest color")
+	assert_true(style.border_color.is_equal_approx(Palette.BORDER_STRONG))
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		assert_eq(style.get_border_width(side), 1)
+
+
+func test_the_lines_are_inside_the_message_box_between_bar_and_send_box() -> void:
+	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), true)
+	await wait_process_frames(2)
+	var box: PanelContainer = panel.get_node("%MessageBox") as PanelContainer
+	assert_eq(box.theme_type_variation, &"MessageBox")
+	assert_true(box.is_ancestor_of(panel.get_node("%Lines")), "every line is in the box")
+	var frame: Control = panel.get_node("%AvatarFrame") as Control
+	var field: Control = panel.field()
+	assert_gt(box.global_position.y, frame.global_position.y + frame.size.y - 1, "below the bar")
+	assert_lt(box.global_position.y + box.size.y, field.global_position.y + 1, "above the send box")
+	assert_gt(box.size.y, 100.0, "takes the room the chat has")
+
+
 func test_letter_of_takes_the_first_character_upper_case() -> void:
 	assert_eq(ChatHeading.letter_of("ann"), "A")
 	assert_eq(ChatHeading.letter_of("  bob"), "B")

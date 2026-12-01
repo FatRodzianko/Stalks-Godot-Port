@@ -8,6 +8,10 @@ extends PanelContainer
 ## until there is a picture for it. The name is a `MarqueeLabel`, the board's
 ## ticker: cut at the edge and scrolled to its end on hover.
 ##
+## **The lines sit in a dark box** (D276, theme variation `MessageBox`): the
+## screen's darkest color inside a 1 px border, so what has been said is set
+## apart from the bar above and the send box below.
+##
 ## **Every line is a plain `Label`.** A Label has no markup of any kind - no
 ## BBCode, no links, no meta tags - so a message reading `[url]...[/url]` or
 ## `\server\share` is drawn as exactly those characters and nothing on screen

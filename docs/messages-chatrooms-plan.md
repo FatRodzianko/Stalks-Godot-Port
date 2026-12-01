@@ -315,6 +315,9 @@ in the table in 2.1; the initial-letter square for everybody.
   player name in a split pane does not overflow; the square shows the first
   letter; no `RichTextLabel` on the tab (existing test still passes).
 
+**Done between T1 and T2 (D276), manual section AW:** the lines of a chat sit in
+a dark, bordered `MessageBox`, the owner's mockup.
+
 **T2. Steam avatars.** `AvatarCache`; the lobby moved onto it; `Main` to
 `GameplayScreen` to `MarketTabs` to `MessagesTab`.
 - Tests (`test_avatar_cache.gd`, new): `texture_for(0)` is null and asks nothing;

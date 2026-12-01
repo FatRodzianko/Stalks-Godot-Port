@@ -4262,6 +4262,31 @@ checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
 
 **Report:** any step that did not match, and a screenshot of the bars if anything looks off: a letter not centered, the border clipped, or the bar taller than the square.
 
+### AW - StalkleHeads: the dark box around a chat's messages (decisions.md D276)
+
+One machine, no Steam. Run on a locally exported build containing D276. To check a
+checkout before exporting: `src/ui/widgets/chat_panel.tscn` contains `MessageBox`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Click **A. Value** under **DESK**.
+8. Check the area between the bar at the top and the type box at the bottom is a darker box with a thin gray-green border.
+9. Type `hi` and press Enter.
+10. Check both lines, yours and the reply, are inside the dark box.
+11. Click **B. Value** under **DESK**.
+12. Check both chats have their own dark box, the same height, side by side.
+13. Click **?** in the **A. Value** chat.
+14. Check the list of suggestions opens under the dark box, and the box gets shorter rather than being covered.
+15. Click **?** again.
+16. Type `hi` and press Enter nine more times, waiting for each reply.
+17. Check the box scrolls, its scroll bar is inside the border, and the newest line is at the bottom.
+
+**Report:** any step that did not match, and a screenshot if the box or its border looks wrong.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

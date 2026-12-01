@@ -602,7 +602,9 @@ for the square), and `ChatPanel` draws it as a 16 x 16 square in an `AvatarFrame
 (a theme variation: 1 px `ACCENT` border), a `MarqueeLabel` for the name, the
 detail in `Faint`, and BLOCK?. The square holds the name's first letter; its
 hidden `Avatar` `TextureRect` is where Steam portraits and the bot icon go (plan
-phases T2, T3, docs/messages-chatrooms-plan.md).
+phases T2, T3, docs/messages-chatrooms-plan.md). Below the bar, the lines
+sit in a `MessageBox` (D276): a dark, bordered `PanelContainer` around the
+chat's `Scroll`.
 
 **The book lives on the session**, because the session is what receives. The
 screen listens to `messages().changed` and redraws the tab and its dot. A session

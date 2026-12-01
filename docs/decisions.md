@@ -10461,3 +10461,20 @@ the left, the name, a faint word after it, and BLOCK? where it applies.
 
 **Rules out.** A taller bar with two lines (the owner chose the lobby's size); a
 per-avatar border color set in code.
+
+### D276 - MESSAGES: the lines of a chat sit in a dark, bordered box
+**2026-11-30 · Accepted** (the owner's mockup; chosen over a border-only box after seeing both) · `src/ui/widgets/chat_panel.tscn`, `assets/themes/stalks_theme.tres`
+
+What has been said in a chat is drawn inside a box: `Palette.BACKGROUND`, the
+screen's darkest color, inside a 1 px `Palette.BORDER_STRONG` border with 3 px of
+room inside. It sets the conversation apart from the bar above (D275) and the send
+box below. The scroll bar is inside the box.
+
+It is a theme type variation, `MessageBox` (a `PanelContainer` style), wrapped
+around the chat's `Scroll` in the scene; the suggestion list and the typing line
+stay outside it, under the box, so opening `/?` shrinks the box rather than
+covering it.
+
+**Rules out.** The border-only version (same background as the panel, border
+only), shown to the owner beside this one: the split from the bar and the send box
+was weaker. A per-chat style override.

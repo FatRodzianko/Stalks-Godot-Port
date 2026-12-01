@@ -60,19 +60,25 @@ visible = false
 layout_mode = 2
 focus_mode = 0
 
-[node name="Scroll" type="ScrollContainer" parent="Box"]
+[node name="MessageBox" type="PanelContainer" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"MessageBox"
+
+[node name="Scroll" type="ScrollContainer" parent="Box/MessageBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 4
 
-[node name="Lines" type="VBoxContainer" parent="Box/Scroll"]
+[node name="Lines" type="VBoxContainer" parent="Box/MessageBox/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Empty" type="Label" parent="Box/Scroll/Lines"]
+[node name="Empty" type="Label" parent="Box/MessageBox/Scroll/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Faint"
