@@ -4287,6 +4287,35 @@ checkout before exporting: `src/ui/widgets/chat_panel.tscn` contains `MessageBox
 
 **Report:** any step that did not match, and a screenshot if the box or its border looks wrong.
 
+### AX - The lobby and chats without Steam, after the portrait cache (decisions.md D277)
+
+One machine, two copies of the game, no Steam. Run on a locally exported debug
+build containing D277 (a release build has no DEV panel). Checks that moving the
+lobby onto the shared portrait cache broke nothing where there are no portraits;
+real Steam portraits are not tested here (see D277). To check a checkout before
+exporting: `src/ui/avatar_cache.gd` exists. The copies are called **A** (the host)
+and **B**.
+
+1. Open the folder holding the exported build (`stalks-build`) in File Explorer.
+2. Double-click `StalksStalksStalks.exe`. This is A.
+3. Double-click `StalksStalksStalks.exe` again. This is B.
+4. On A, find the **DEV** panel in the top-left corner.
+5. If the button under **Port** reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+6. On A, click **HOST**.
+7. If Windows asks to allow the game through the firewall, click **Allow**.
+8. On B, click **JOIN** on the DEV panel.
+9. Check both lobbies list two players, with no picture beside either name.
+10. On B, click **READY**.
+11. On A, click **START**.
+12. On both, click **Close** on the news if it is showing.
+13. On A, click **MESSAGES**.
+14. On A, click **B**'s name.
+15. Check the bar shows a square with a green border holding the first letter of B's name, not a picture.
+16. On A, click A's own name, marked **(you)**.
+17. Check the notes' bar shows a square with the first letter of A's name.
+
+**Report:** any step that did not match, and any error window.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

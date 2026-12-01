@@ -40,6 +40,14 @@ func is_running() -> bool:
 	return true
 
 
+## Every account a portrait was asked for, in order (D277).
+var avatars_asked: Array[int] = []
+
+
+func request_avatar(steam_id: int) -> void:
+	avatars_asked.append(steam_id)
+
+
 func local_steam_id() -> int:
 	return me
 

@@ -56,6 +56,10 @@ up on a transport that is deliberately **not** ENet. If somebody reaches for
 - **Invites** go through Steam's own overlay dialog, and an invite accepted
   from a closed game arrives as `+connect_lobby` on the command line. Both end
   up in `Main.join_online_game`. See decisions.md D69.
+- **Portraits** (audit 17.7, D277): `SteamService.request_avatar` asks,
+  `avatar_ready` answers later; `AvatarCache` (`src/ui/avatar_cache.gd`, owned
+  by `Main`) asks once per account and keeps them for the lobby rows and the
+  MESSAGES tab's chat bars. Steam id 0 (any non-Steam game) has none.
 - **Menu entry**: none of its own. Hosting online is the title screen's **HOST
   ONLINE** tab beside **SINGLE PLAYER**, and the list of online games is the
   **JOIN GAME** tab. Steam is a transport, not a thing a player sets out to do —

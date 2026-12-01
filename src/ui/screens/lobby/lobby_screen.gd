@@ -51,16 +51,13 @@ var _client: ClientSession
 ## connect. Zero on a client, which has no use for it.
 var _listening_port: int = 0
 
-## Steam, when this is an online lobby. Null for a direct connection and for
-## every test, which is why every use of it is guarded. Held only to ask for
-## avatars (audit 17.7); the screen host owns it.
-var _steam: SteamService
-
-## Portraits that have already arrived, keyed by Steam account. Kept because
-## the player list is rebuilt from scratch on every change — somebody readying
-## up throws away every row — and asking Steam again each time would be a
-## request per player per keystroke-sized event.
-var _avatars: Dictionary[int, Texture2D] = {}
+## The Steam portraits (audit 17.7), shared with the MESSAGES tab and owned by
+## the screen host (D277). Null for every test that does not hand one in, which
+## is why every use of it is guarded. It keeps what has arrived, because the
+## player list is rebuilt from scratch on every change - somebody readying up
+## throws away every row - and asking Steam each time would be a request per
+## player per keystroke-sized event.
+var _avatars: AvatarCache
 
 ## Set when `offer_invites` is called before the button exists. See `_ready`.
 var _offer_invites_when_ready: bool = false
@@ -88,10 +85,10 @@ func _ready() -> void:
 ## The session is passed as a `GameSession` and narrowed here, so the screen host
 ## does not need two code paths for hosting and joining.
 func setup(
-	session: GameSession, listening_port: int = 0, steam: SteamService = null
+	session: GameSession, listening_port: int = 0, avatars: AvatarCache = null
 ) -> void:
 	_session = session
-	_steam = steam
+	_avatars = avatars
 	_host = session as HostSession
 	_client = session as ClientSession
 	_listening_port = listening_port
@@ -366,29 +363,25 @@ func _on_connection_lost(reason: String) -> void:
 	connection_ended.emit(reason)
 
 
-## Asks Steam for a portrait, or uses the one already in hand.
+## Shows a portrait already in hand, or asks for it.
 ##
 ## **Does nothing for id 0**, which is everybody on a direct connection, and
-## nothing without Steam. A lobby with no portraits in it looks like a lobby
+## nothing without the cache. A lobby with no portraits in it looks like a lobby
 ## with no portraits in it, which is correct for a local game.
 func _ask_for_avatar(steam_id: int) -> void:
-	if steam_id == 0:
+	if steam_id == 0 or _avatars == null:
 		return
-	if _avatars.has(steam_id):
-		_show_avatar(steam_id, _avatars[steam_id])
-		return
-	if _steam == null:
-		return
-	if not _steam.avatar_ready.is_connected(_on_avatar_ready):
-		_steam.avatar_ready.connect(_on_avatar_ready)
-	_steam.request_avatar(steam_id)
+	if not _avatars.avatar_arrived.is_connected(_on_avatar_arrived):
+		_avatars.avatar_arrived.connect(_on_avatar_arrived)
+	var texture: Texture2D = _avatars.texture_for(steam_id)
+	if texture != null:
+		_show_avatar(steam_id, texture)
 
 
-## Steam answered. The portrait may belong to a row built since the request, or
-## to no row at all if that player has left, so it is kept either way.
-func _on_avatar_ready(steam_id: int, texture: Texture2D) -> void:
-	_avatars[steam_id] = texture
-	_show_avatar(steam_id, texture)
+## A portrait arrived. It may belong to a row built since the request, or to no
+## row at all if that player has left; the cache keeps it either way.
+func _on_avatar_arrived(steam_id: int) -> void:
+	_show_avatar(steam_id, _avatars.texture_for(steam_id))
 
 
 ## Offers the portrait to every row and lets each decide whether it is theirs.

@@ -953,6 +953,60 @@ func test_the_lines_are_inside_the_message_box_between_bar_and_send_box() -> voi
 	assert_gt(box.size.y, 100.0, "takes the room the chat has")
 
 
+func _portrait() -> Texture2D:
+	return ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+
+
+## The tab with a cache that has no Steam behind it, so portraits only come
+## from `store`. Ann plays on Steam account 501; Bob has none.
+func _show_with_portraits() -> AvatarCache:
+	_show()
+	_session.state().player_by_id(&"p1").steam_id = 501
+	_session.state().player_by_id(&"p0").steam_id = 500
+	var cache: AvatarCache = AvatarCache.new(null)
+	_screen.market_tabs().set_avatars(cache)
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	return cache
+
+
+func test_a_steam_portrait_in_hand_is_shown_in_place_of_the_letter() -> void:
+	var cache: AvatarCache = _show_with_portraits()
+	var picture: Texture2D = _portrait()
+	cache.store(501, picture)
+	var tab: MessagesTab = _screen.market_tabs().messages_tab()
+	tab.open_chat(&"p1")
+	assert_eq(tab.chat_with(&"p1").avatar_picture(), picture)
+
+
+func test_a_portrait_arriving_while_the_chat_is_open_replaces_the_letter() -> void:
+	var cache: AvatarCache = _show_with_portraits()
+	var tab: MessagesTab = _screen.market_tabs().messages_tab()
+	tab.open_chat(&"p1")
+	assert_null(tab.chat_with(&"p1").avatar_picture(), "the letter until it arrives")
+	assert_eq(tab.chat_with(&"p1").avatar_letter(), "A")
+	var picture: Texture2D = _portrait()
+	cache.store(501, picture)
+	assert_eq(tab.chat_with(&"p1").avatar_picture(), picture)
+
+
+func test_your_notes_show_your_own_portrait() -> void:
+	var cache: AvatarCache = _show_with_portraits()
+	var picture: Texture2D = _portrait()
+	cache.store(500, picture)
+	var tab: MessagesTab = _screen.market_tabs().messages_tab()
+	tab.open_chat(&"p0")
+	assert_eq(tab.chat_with(&"p0").avatar_picture(), picture)
+
+
+func test_a_player_without_steam_keeps_the_letter() -> void:
+	var cache: AvatarCache = _show_with_portraits()
+	cache.store(501, _portrait())
+	var tab: MessagesTab = _screen.market_tabs().messages_tab()
+	tab.open_chat(&"p2")
+	assert_null(tab.chat_with(&"p2").avatar_picture())
+	assert_eq(tab.chat_with(&"p2").avatar_letter(), "B")
+
+
 func test_letter_of_takes_the_first_character_upper_case() -> void:
 	assert_eq(ChatHeading.letter_of("ann"), "A")
 	assert_eq(ChatHeading.letter_of("  bob"), "B")

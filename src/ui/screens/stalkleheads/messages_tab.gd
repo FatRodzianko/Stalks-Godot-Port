@@ -79,6 +79,8 @@ var _desk_heading: Label = null
 var _state: GameState
 var _local_id: StringName = &""
 var _book: MessageBook
+## Steam portraits for the bars (D277), null without Steam.
+var _avatars: AvatarCache
 
 @onready var _first_chat: ChatPanel = %FirstChat
 @onready var _second_chat: ChatPanel = %SecondChat
@@ -91,6 +93,14 @@ func _ready() -> void:
 		panel.message_submitted.connect(_on_chat_message_submitted)
 		panel.used.connect(_on_chat_used)
 		panel.block_toggled.connect(_on_chat_block_toggled)
+
+
+## The Steam portraits the bars show. A portrait that arrives later redraws
+## the open chats, if this tab is showing.
+func set_avatars(avatars: AvatarCache) -> void:
+	_avatars = avatars
+	if _avatars != null and not _avatars.avatar_arrived.is_connected(_on_avatars_avatar_arrived):
+		_avatars.avatar_arrived.connect(_on_avatars_avatar_arrived)
 
 
 ## Redraws the list and the open chats, and marks the open chats read. Called
@@ -249,15 +259,29 @@ func _heading_for(other_id: StringName, names: Dictionary[StringName, String]) -
 			ChatHeading.letter_of(trader.display_name),
 		)
 	var player_name: String = names.get(other_id, "?")
-	if other_id == _local_id:
-		return ChatHeading.new(NOTES_CAPTION, "", ChatHeading.letter_of(player_name))
-	var marks: PackedStringArray = []
 	var player: PlayerState = _state.player_by_id(other_id)
+	if other_id == _local_id:
+		var notes: ChatHeading = ChatHeading.new(NOTES_CAPTION, "", ChatHeading.letter_of(player_name))
+		notes.picture = _portrait_of(player)
+		return notes
+	var marks: PackedStringArray = []
 	if player != null and player.is_away:
 		marks.append(AWAY_MARK)
 	if _book.is_blocked(other_id):
 		marks.append(BLOCKED_MARK)
-	return ChatHeading.new(player_name, " ".join(marks), ChatHeading.letter_of(player_name))
+	var heading: ChatHeading = ChatHeading.new(
+		player_name, " ".join(marks), ChatHeading.letter_of(player_name)
+	)
+	heading.picture = _portrait_of(player)
+	return heading
+
+
+## `player`'s Steam portrait, or null: no Steam, no account (id 0), or not
+## arrived yet. Asking is what fetches it.
+func _portrait_of(player: PlayerState) -> Texture2D:
+	if _avatars == null or player == null:
+		return null
+	return _avatars.texture_for(player.steam_id)
 
 
 func _draw_dots() -> void:
@@ -304,6 +328,13 @@ func _draw_dots() -> void:
 		trader_button.icon = StatusDot.unread(trader_unread > 0)
 		trader_button.set_pressed_no_signal(_open.has(trader_id))
 		trader_button.tooltip_text = SidePanel.trader_caption(_traders[trader_id])
+
+
+## Only open chats show portraits, and only while the tab is showing does it
+## draw; `refresh` asks again the next time it is shown.
+func _on_avatars_avatar_arrived(_steam_id: int) -> void:
+	if is_visible_in_tree() and _state != null and _book != null:
+		_draw_chats()
 
 
 func _on_player_button_pressed(player_id: StringName) -> void:

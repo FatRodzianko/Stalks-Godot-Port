@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, with letters in the square) built 2026-11-30 (D275); the rest is planned, not built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) and T2 (Steam portraits, D277) built 2026-11-30; the rest is planned, not built.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -318,7 +318,7 @@ in the table in 2.1; the initial-letter square for everybody.
 **Done between T1 and T2 (D276), manual section AW:** the lines of a chat sit in
 a dark, bordered `MessageBox`, the owner's mockup.
 
-**T2. Steam avatars.** `AvatarCache`; the lobby moved onto it; `Main` to
+**T2. Steam avatars. Done 2026-11-30 (D277), manual section AX.** `AvatarCache`; the lobby moved onto it; `Main` to
 `GameplayScreen` to `MarketTabs` to `MessagesTab`.
 - Tests (`test_avatar_cache.gd`, new): `texture_for(0)` is null and asks nothing;
   a fake service's `avatar_ready` fills the cache and fires `avatar_arrived`; a

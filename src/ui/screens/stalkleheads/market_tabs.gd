@@ -167,6 +167,11 @@ func set_message_book(book: MessageBook) -> void:
 	_book = book
 
 
+## The Steam portraits the Messages tab's bars show (D277). Null without Steam.
+func set_avatars(avatars: AvatarCache) -> void:
+	_messages.set_avatars(avatars)
+
+
 ## The message book changed: a line arrived or was sent. Redraws the Messages
 ## tab if it is showing, and the tab's dot either way.
 func refresh_messages() -> void:

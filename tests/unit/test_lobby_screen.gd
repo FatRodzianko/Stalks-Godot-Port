@@ -257,6 +257,35 @@ func _lobby_on_host() -> LobbyScreen:
 	return lobby
 
 
+## The lobby's portraits come from the shared cache (D277), so one fetched
+## here is already in hand for the MESSAGES tab.
+func test_the_lobby_shows_a_portrait_from_the_shared_cache() -> void:
+	_harness = NetHarness.new()
+	add_child(_harness)
+	var error: String = _harness.start(StalksFixture.make_settings(), _library, "Ada", "Guest")
+	assert_eq(error, "")
+	if not await _harness.await_join(self):
+		fail_test("the client did not connect")
+		return
+	_harness.host.state().players[0].steam_id = 777
+	var steam: StubSteamService = StubSteamService.new()
+	add_child_autofree(steam)
+	var cache: AvatarCache = AvatarCache.new(steam)
+	var lobby: LobbyScreen = LobbyScene.instantiate()
+	add_child_autofree(lobby)
+	lobby.setup(_harness.host, _harness.port(), cache)
+	lobby._rebuild_list()
+	assert_true(steam.avatars_asked.has(777), "asked through the cache")
+	var picture: Texture2D = ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	steam.avatar_ready.emit(777, picture)
+	var shown: bool = false
+	for avatar: TextureRect in lobby.find_children("Avatar", "TextureRect", true, false):
+		if avatar.visible and avatar.texture == picture:
+			shown = true
+	assert_true(shown, "the row shows the portrait once it arrives")
+	assert_eq(cache.texture_for(777), picture, "and the cache keeps it")
+
+
 ## The heading used to read "LOBBY" for the host and "JOINED" for everyone
 ## else — a word telling you which end of the connection you were on, which
 ## you already knew, where the name of the thing you are in should be. D66.

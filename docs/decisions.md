@@ -10478,3 +10478,34 @@ covering it.
 **Rules out.** The border-only version (same background as the panel, border
 only), shown to the owner beside this one: the split from the bar and the send box
 was weaker. A per-chat style override.
+
+### D277 - One Steam portrait cache, shared by the lobby and the MESSAGES bar
+**2026-11-30 · Accepted** (phase T2 of docs/messages-chatrooms-plan.md) · `src/ui/avatar_cache.gd`, `src/ui/screens/main/main.gd`, `src/ui/screens/lobby/lobby_screen.gd`, `src/ui/screens/stalkleheads/messages_tab.gd`
+
+A chat with a player shows their Steam portrait in the bar's square (D275), and
+your notes show your own. Choices:
+
+1. **One cache, `AvatarCache`, owned by `Main`**, replacing the one the lobby kept
+   for itself. Steam answers a portrait request later (`SteamService.avatar_ready`)
+   because a portrait not on the machine has to download, so the cache asks once
+   per account, keeps what arrives, and says so on `avatar_arrived`. The lobby and
+   the playing screen are handed the same cache, so a portrait fetched in the
+   lobby is already there in the match.
+2. **Made only once Steam exists** (`Main._avatar_cache`). Before that, and in
+   every game that never starts Steam, screens are handed null and show the
+   name's letter. A cache is never made without the service, so it cannot end up
+   asking nobody.
+3. **Steam id 0 asks nothing.** That is every direct (ENet) connection, local
+   export and test. Their square keeps the letter: the plan's question Q2.
+4. **The tab redraws the open chats when a portrait arrives**, only while it is
+   showing; otherwise the next time it is shown asks the cache again. The
+   portrait is put in the `ChatHeading` (`picture`), so `ChatPanel` still knows
+   nothing about Steam.
+5. **Drawn at 16 x 16 from Steam's 32 x 32**, as the lobby row does.
+
+**Rules out.** A cache on `SteamService` (the network layer would then hold
+textures for the UI); asking Steam from each screen separately.
+
+**Not verified in play.** Portraits need two Steam accounts; test builds are
+local exports, which show letters. The cache, the tab and the lobby are covered
+by tests with a stub Steam service.

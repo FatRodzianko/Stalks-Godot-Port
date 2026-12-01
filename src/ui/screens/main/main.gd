@@ -54,6 +54,11 @@ var _automated_lobby: LobbyScreen
 ## must never touch Steam at all. See docs/decisions.md D59.
 var _steam: SteamService
 
+## Steam portraits for the lobby and the MESSAGES tab (D277). Made with the
+## first screen that wants it once Steam exists; null before that and in every
+## game that never touches Steam.
+var _avatars: AvatarCache
+
 ## Set while Steam is being asked for a lobby to host in, and cleared when it
 ## answers. Held here because the menu that supplied them is swapped away
 ## before the answer arrives.
@@ -492,6 +497,14 @@ func steam_service() -> SteamService:
 		_steam.name = "SteamService"
 		add_child(_steam)
 	return _steam
+
+
+## The shared Steam portraits, or null when Steam has never been started (D277).
+## Never made before Steam is, so a cache never ends up without the service.
+func _avatar_cache() -> AvatarCache:
+	if _avatars == null and _steam != null:
+		_avatars = AvatarCache.new(_steam)
+	return _avatars
 
 
 ## This player's Steam account, or 0 when Steam is not running.
@@ -1389,7 +1402,7 @@ func _show_lobby() -> void:
 		lobby.offer_invites()
 	_swap(lobby)
 	# After the swap, so the screen is in the tree and its @onready nodes exist.
-	lobby.setup(_session, _listening_port, _steam)
+	lobby.setup(_session, _listening_port, _avatar_cache())
 	_apply_lobby_automation(lobby)
 
 
@@ -1467,7 +1480,7 @@ func _show_gameplay() -> void:
 	# From here this match is one the title screen will offer to come back to.
 	_remember_this_match()
 	var gameplay: GameplayScreen = GameplayScene.instantiate()
-	gameplay.setup(_session)
+	gameplay.setup(_session, _avatar_cache())
 	gameplay.match_finished.connect(_on_match_finished)
 	gameplay.connection_ended.connect(_on_connection_ended)
 	_swap(gameplay)
@@ -1603,7 +1616,7 @@ func show_final_board() -> void:
 		return
 
 	var gameplay: GameplayScreen = GameplayScene.instantiate()
-	gameplay.setup(_session)
+	gameplay.setup(_session, _avatar_cache())
 	gameplay.results_requested.connect(show_results)
 	gameplay.connection_ended.connect(_on_connection_ended)
 	_swap(gameplay)

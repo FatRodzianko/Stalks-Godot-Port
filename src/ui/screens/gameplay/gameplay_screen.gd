@@ -84,6 +84,8 @@ var _viewing_final_board: bool = false
 @onready var _message_timer: Timer = %MessageTimer
 
 var _session: GameSession
+## Steam portraits for the MESSAGES tab's bars (D277). Null without Steam.
+var _avatars: AvatarCache
 
 ## The same session, narrowed. Both may be null in a solo game; at most one is
 ## ever set. They exist only for the two things that differ between the ends of
@@ -172,8 +174,11 @@ func _ready() -> void:
 	_attach(_session)
 
 
-func setup(session: GameSession) -> void:
+## `avatars` is the shared Steam portrait cache (D277), null without Steam and
+## in tests; only the MESSAGES tab uses it.
+func setup(session: GameSession, avatars: AvatarCache = null) -> void:
 	_session = session
+	_avatars = avatars
 	_host = session as HostSession
 	_client = session as ClientSession
 	if is_node_ready():
@@ -471,6 +476,7 @@ func _ensure_market_tabs() -> void:
 	# Private messages (decisions.md D192): the tab shows the session's book
 	# and hands back what the player typed.
 	_market_tabs.set_message_book(_session.messages())
+	_market_tabs.set_avatars(_avatars)
 	_market_tabs.message_submitted.connect(_on_message_submitted)
 	if not _session.messages().changed.is_connected(_on_messages_changed):
 		_session.messages().changed.connect(_on_messages_changed)

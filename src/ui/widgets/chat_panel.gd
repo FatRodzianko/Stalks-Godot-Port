@@ -69,6 +69,7 @@ var _suggestion_index: int = 0
 @onready var _title: MarqueeLabel = %Title
 @onready var _detail: Label = %Detail
 @onready var _letter: Label = %Letter
+@onready var _avatar: TextureRect = %Avatar
 @onready var _block_button: Button = %BlockButton
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _lines: VBoxContainer = %Lines
@@ -160,6 +161,9 @@ func _draw_heading(heading: ChatHeading) -> void:
 	_detail.text = heading.detail
 	_detail.visible = not heading.detail.is_empty()
 	_letter.text = heading.letter
+	_avatar.texture = heading.picture
+	_avatar.visible = heading.picture != null
+	_letter.visible = heading.picture == null
 
 
 ## Shows `writer_name` followed by moving dots under the conversation, as a
@@ -311,6 +315,11 @@ func title_text() -> String:
 ## The faint words after the name, empty when there are none.
 func detail_text() -> String:
 	return _detail.text if _detail.visible else ""
+
+
+## The picture in the bar's square, or null while it shows the letter.
+func avatar_picture() -> Texture2D:
+	return _avatar.texture if _avatar.visible else null
 
 
 ## The letter in the bar's square, empty when it is blank.
