@@ -505,7 +505,9 @@ fails to load, and every track is levelled to the preview sound.
 
 **The second look (D295, D296):** symbol buttons, a shuffle button, a speaker
 for mute, a progress bar, green sliders, a meter in four colors scaled to the
-soundtrack, and LO-FI, a bitcrusher, below the equalizer.
+soundtrack, and LO-FI, a bitcrusher, below the equalizer. LO-FI was rebuilt
+as a real crusher in GDScript (D297) after the first, built from Godot's
+effects, only sounded filtered.
 
 ### M7 — Documentation
 

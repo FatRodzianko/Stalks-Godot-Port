@@ -87,6 +87,11 @@ const MUSIC_BUS: StringName = &"Music"
 ## network delay, which is heard as a skip.
 const RESYNC_SLACK_MSEC: int = 750
 
+## How much crushed music is kept queued ahead of the speakers, in seconds
+## (D297). Enough to ride out a slow frame; small enough that turning LO-FI
+## on or off is heard almost at once.
+const CRUSH_BUFFER_SEC: float = 0.25
+
 ## Enough players for the loudest moment the game has: a bankruptcy is two
 ## clips, and a yeehaw can land in the same frame as a year resolving.
 const VOICES: int = 6
@@ -122,11 +127,31 @@ var _music: AudioStreamPlayer = null
 ## again.
 var _music_path: String = ""
 
-## LO-FI as it was last set (D296): kept here, because two effects carry it
-## and neither can say which bits it stands for.
+## The track `_music` is playing, as loaded. `_music.stream` is this, or the
+## generator while LO-FI is crushing (D297).
+var _source: AudioStream = null
+
+## LO-FI as it was last set (D296, D297).
 var _lofi_on: bool = false
 var _lofi_bits: int = LoFiRules.CLEAN_BITS
 var _lofi_rate_khz: int = LoFiRules.CLEAN_RATE_KHZ
+
+## **While LO-FI crushes, the game decodes the track itself** (D297): `_feed`
+## is the track's own playback, read a batch at a time with `mix_audio`,
+## crushed by `_crusher` and pushed into `_generator`, which `_music` plays.
+## Godot effects cannot be written in GDScript, so this is how a true
+## sample-rate drop is done. Null while the music plays as normal.
+var _feed: AudioStreamPlayback = null
+var _generator: AudioStreamGenerator = null
+var _crusher: LoFiCrusher = LoFiCrusher.new()
+
+## Where in the track `_feed` started, in seconds, and how many frames have
+## been pushed since; with what is still queued, they give the position.
+var _feed_from_sec: float = 0.0
+var _fed_frames: int = 0
+
+## How many frames the generator holds when empty, read when it starts.
+var _queue_capacity: int = 0
 
 
 func _ready() -> void:
@@ -148,7 +173,14 @@ func _ready() -> void:
 	var stored: UserSettings = UserSettings.load_from()
 	_apply_to_bus(MUSIC_BUS, stored.music_volume_percent)
 	_apply_equalizer(stored.music_eq_on, stored.music_eq_gains)
+	_generator = AudioStreamGenerator.new()
+	_generator.buffer_length = CRUSH_BUFFER_SEC
 	_apply_lofi(stored.music_lofi_on, stored.music_lofi_bits, stored.music_lofi_rate_khz)
+
+
+func _process(_delta: float) -> void:
+	if _feed != null and _music.playing and not _music.stream_paused:
+		_feed_crushed_music()
 
 
 ## The year's mood, as two clips at once.
@@ -291,17 +323,14 @@ func follow_music(path: String, status: MusicDeck.Status, position_msec: int, ga
 		if stream == null:
 			stop_music()
 			return
-		_music.stream = stream
+		_source = stream
 		_music_path = path
-		_music.stream_paused = false
-		_music.play(seconds)
-		_music.stream_paused = paused
+		_start_music(seconds, paused)
 		return
-	var off_by_msec: float = absf(_music.get_playback_position() - seconds) * 1000.0
+	var off_by_msec: float = absf(music_position_sec() - seconds) * 1000.0
 	var idle: bool = not _music.playing and not _music.stream_paused
 	if off_by_msec > RESYNC_SLACK_MSEC or idle:
-		_music.stream_paused = false
-		_music.play(seconds)
+		_start_music(seconds, paused)
 	_music.stream_paused = paused
 
 
@@ -312,6 +341,8 @@ func stop_music() -> void:
 	_music.stop()
 	_music.stream = null
 	_music_path = ""
+	_source = null
+	_feed = null
 
 
 ## The file the music player holds, or empty. For tests and the screen.
@@ -327,6 +358,26 @@ func is_music_paused() -> bool:
 ## The music's player. Public so a test can see what it holds.
 func music_voice() -> AudioStreamPlayer:
 	return _music
+
+
+## Whether the music is being crushed by LO-FI right now (D297). For tests.
+func is_music_crushed() -> bool:
+	return _feed != null
+
+
+## Where in the track the speakers are, in seconds. While LO-FI crushes, the
+## player only knows how long the generator has run, so this counts it: where
+## the feed started, plus what has been pushed, less what is still queued.
+func music_position_sec() -> float:
+	if _music == null:
+		return 0.0
+	if _feed == null:
+		return _music.get_playback_position()
+	var queued: int = 0
+	var queue: AudioStreamGeneratorPlayback = _music.get_stream_playback() as AudioStreamGeneratorPlayback
+	if queue != null:
+		queued = maxi(_queue_capacity - queue.get_frames_available(), 0)
+	return _feed_from_sec + float(_fed_frames - queued) / _generator.mix_rate
 
 
 ## How loud the music is in each band between `edges` (hertz, low to high),
@@ -487,14 +538,6 @@ func _ensure_buses() -> void:
 	if _music_effect_index(&"AudioEffectEQ10") < 0:
 		AudioServer.add_bus_effect(music, AudioEffectEQ10.new(), 0)
 		AudioServer.set_bus_effect_enabled(music, 0, false)
-	if _music_effect_index(&"AudioEffectDistortion") < 0:
-		var crusher: AudioEffectDistortion = AudioEffectDistortion.new()
-		crusher.mode = AudioEffectDistortion.MODE_LOFI
-		AudioServer.add_bus_effect(music, crusher, _music_effect_index(&"AudioEffectEQ10") + 1)
-		AudioServer.set_bus_effect_enabled(music, _music_effect_index(&"AudioEffectDistortion"), false)
-	if _music_effect_index(&"AudioEffectLowPassFilter") < 0:
-		AudioServer.add_bus_effect(music, AudioEffectLowPassFilter.new(), _music_effect_index(&"AudioEffectDistortion") + 1)
-		AudioServer.set_bus_effect_enabled(music, _music_effect_index(&"AudioEffectLowPassFilter"), false)
 	if _music_effect_index(&"AudioEffectSpectrumAnalyzer") < 0:
 		AudioServer.add_bus_effect(music, AudioEffectSpectrumAnalyzer.new())
 
@@ -563,35 +606,67 @@ func _save_and_apply_lofi(on: bool, bits: int, rate_khz: int) -> void:
 	music_lofi_changed.emit()
 
 
-## Sets the bitcrusher's two effects from LO-FI's settings (`LoFiRules`).
-## Each is switched on only while it changes something: on, but at 16 bits,
-## the distortion is off; at 44 kHz, the filter is.
-##
-## The distortion turns the music up by `MAKEUP_DB` before rounding and back
-## down after, so it crushes the music at the level it was mastered rather
-## than the quiet level the player levels it to. `keep_hf_hz` at its top
-## sends every pitch through the crusher; lower, Godot passes the treble round
-## it untouched.
+## Sets LO-FI. Crushing is done by the game, not a bus effect (D297): if it
+## starts or stops changing the sound while a track plays, the track is
+## restarted where it is, through the generator or straight from its file.
+## Otherwise only the crusher's settings change, mid-stream.
 func _apply_lofi(on: bool, bits: int, rate_khz: int) -> void:
+	var was_crushing: bool = LoFiRules.crushes(_lofi_on, _lofi_bits, _lofi_rate_khz)
 	_lofi_on = on
 	_lofi_bits = bits
 	_lofi_rate_khz = rate_khz
-	var bus_index: int = AudioServer.get_bus_index(String(MUSIC_BUS))
-	var crusher_index: int = _music_effect_index(&"AudioEffectDistortion")
-	if crusher_index >= 0:
-		var crusher: AudioEffectDistortion = AudioServer.get_bus_effect(bus_index, crusher_index) as AudioEffectDistortion
-		crusher.mode = AudioEffectDistortion.MODE_LOFI
-		crusher.drive = LoFiRules.drive_for_bits(bits)
-		crusher.pre_gain = LoFiRules.MAKEUP_DB
-		crusher.post_gain = -LoFiRules.MAKEUP_DB
-		crusher.keep_hf_hz = 20500.0
-		AudioServer.set_bus_effect_enabled(bus_index, crusher_index, on and LoFiRules.crushes_bits(bits))
-	var filter_index: int = _music_effect_index(&"AudioEffectLowPassFilter")
-	if filter_index >= 0:
-		var filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(bus_index, filter_index) as AudioEffectLowPassFilter
-		filter.cutoff_hz = LoFiRules.cutoff_hz(rate_khz)
-		filter.db = AudioEffectFilter.FILTER_24DB
-		AudioServer.set_bus_effect_enabled(bus_index, filter_index, on and LoFiRules.crushes_rate(rate_khz))
+	_crusher.configure(bits, rate_khz, _mix_rate())
+	var crushing: bool = LoFiRules.crushes(on, bits, rate_khz)
+	if crushing != was_crushing and _source != null and _music != null:
+		_start_music(music_position_sec(), _music.stream_paused)
+
+
+## Starts `_source` at `seconds`, crushed or not as LO-FI says, and paused or
+## not. The one place the music player is started.
+func _start_music(seconds: float, paused: bool) -> void:
+	_feed = null
+	_music.stream_paused = false
+	if not LoFiRules.crushes(_lofi_on, _lofi_bits, _lofi_rate_khz):
+		_music.stream = _source
+		_music.play(seconds)
+		_music.stream_paused = paused
+		return
+	_generator.mix_rate = _mix_rate()
+	_crusher.configure(_lofi_bits, _lofi_rate_khz, _generator.mix_rate)
+	_crusher.reset()
+	_music.stream = _generator
+	_music.play()
+	_feed = _source.instantiate_playback()
+	_feed.start(seconds)
+	_feed_from_sec = seconds
+	_fed_frames = 0
+	_queue_capacity = 0
+	var queue: AudioStreamGeneratorPlayback = _music.get_stream_playback() as AudioStreamGeneratorPlayback
+	if queue != null:
+		_queue_capacity = queue.get_frames_available()
+	_feed_crushed_music()
+	_music.stream_paused = paused
+
+
+## Tops the generator up with crushed frames. Called every frame while
+## crushing; paused, the generator is not drained, so nothing is added.
+func _feed_crushed_music() -> void:
+	if _feed == null or _music == null:
+		return
+	var queue: AudioStreamGeneratorPlayback = _music.get_stream_playback() as AudioStreamGeneratorPlayback
+	if queue == null:
+		return
+	var wanted: int = queue.get_frames_available()
+	if wanted <= 0:
+		return
+	var frames: PackedVector2Array = _feed.mix_audio(1.0, wanted)
+	queue.push_buffer(_crusher.process(frames))
+	_fed_frames += frames.size()
+
+
+## The rate the speakers run at, and so the rate decoded frames arrive at.
+func _mix_rate() -> float:
+	return AudioServer.get_mix_rate()
 
 
 ## Sets the equalizer effect's gains and switches it on or off. Off is the

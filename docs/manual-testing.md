@@ -4542,12 +4542,12 @@ speakers low: both copies play. The copies are called **A** (the host) and
 75. Check the bands are level.
 76. On A, click **LO-FI** at the bottom of the middle column.
 77. Check it lights, both numbers stay green (16 bit, 44 kHz), and the music does not change.
-78. Click the arrow right of **16 bit** twice.
+78. Click the arrow right of **16 bit** once.
 79. Check it reads **8 bit** in yellow, A's music sounds gritty, and B's does not change.
-80. Click the arrow right of **44 kHz** twice.
-81. Check it reads **11 kHz** in yellow and the music sounds muffled.
+80. Click the arrow right of **44 kHz** once.
+81. Check it reads **11 kHz** in yellow, the music sounds metallic and crunchy, and it carries on from where it was without skipping back.
 82. Click **LO-FI**.
-83. Check the music sounds clean again, and the numbers turn green but still read 8 and 11.
+83. Check the music sounds clean again, carries on from where it was, and the numbers turn green but still read 8 and 11.
 84. Click **LO-FI** again.
 85. On A, click the stop button (a square).
 86. Check both go quiet, both tab symbols are gray squares, the stop button is lit, and the bar under the track name is empty.
@@ -4567,8 +4567,9 @@ speakers low: both copies play. The copies are called **A** (the host) and
 100. Click **LO-FI** to turn it off.
 
 **Report:** any step that did not match; whether the bars look like they
-follow the music and reach yellow often enough; and whether LO-FI at 8 bits
-and 11 kHz sounds like a bitcrusher or only like noise.
+follow the music and reach yellow often enough; whether LO-FI at 8 bits
+and 11 kHz sounds like the samples you listened to; and any crackle or gap
+while it is on.
 
 ### Known gaps, so they are not surprises
 

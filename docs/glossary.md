@@ -372,7 +372,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Level meter** — the bars at the top of the MUSIC tab's middle column that move with the music, loudest band by band; flat when this machine hears nothing (decisions.md D292).
 
-**LO-FI** — the MUSIC tab's bitcrusher, below the equalizer: fewer bits make the music gritty, a lower rate makes it muffled. This machine only (decisions.md D296).
+**LO-FI** — the MUSIC tab's bitcrusher, below the equalizer: fewer bits make the music gritty, a lower sample rate makes it metallic. This machine only (decisions.md D296, D297).
 
 **Equalizer (EQ)** — the ten bands below the level meter that turn bass, middle and treble up or down for this machine only, with ON and presets; Flat resets it (decisions.md D293).
 

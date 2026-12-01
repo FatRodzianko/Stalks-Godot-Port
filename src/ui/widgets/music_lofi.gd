@@ -1,14 +1,14 @@
 class_name MusicLoFi
 extends VBoxContainer
-## The MUSIC tab's LO-FI control, a bitcrusher (decisions.md D296): a LO-FI
+## The MUSIC tab's LO-FI control, a bitcrusher (decisions.md D296, D297): a LO-FI
 ## button that turns it on (lit while on), and two readouts - bits and sample
 ## rate - in the style of an old media player's bitrate boxes, each with an
 ## arrow either side to step it. It sits in the middle column below the
 ## equalizer, in two rows, because three did not fit under the equalizer.
 ##
 ## **This machine's own**, like volume and the equalizer: nothing is sent, and
-## it is kept between runs. Everything goes through `Audio`, which owns the
-## effects and saves them; this widget shows what `Audio` reports and listens
+## it is kept between runs. Everything goes through `Audio`, which runs the
+## crusher and saves the setting; this widget shows what `Audio` reports and listens
 ## for `Audio.music_lofi_changed`. The rules - which steps exist and what they
 ## do to the sound - are `LoFiRules`.
 ##

@@ -84,7 +84,7 @@ var music_volume_percent: int = DEFAULT_MUSIC_VOLUME
 var music_eq_on: bool = false
 var music_eq_gains: Array[int] = EqualizerCurve.flat()
 
-## The MUSIC tab's LO-FI bitcrusher (`LoFiRules`, D296): on or off, and its
+## The MUSIC tab's LO-FI bitcrusher (`LoFiRules`, D296, D297): on or off, and its
 ## bits and rate in kHz. Off, 16 bits and 44 kHz on a first run.
 var music_lofi_on: bool = false
 var music_lofi_bits: int = LoFiRules.CLEAN_BITS

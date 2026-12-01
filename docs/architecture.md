@@ -705,17 +705,18 @@ GameplayScreen              music_requested -> session.request_music;
                             session.music_changed -> MarketTabs.set_music
 ```
 
-The middle column (D292, D293, D296), this machine's only:
+The middle column (D292, D293, D296, D297), this machine's only:
 
 ```
-Music bus:  AudioEffectEQ10 (off until ON) -> AudioEffectDistortion (LO-FI
-            bits) -> AudioEffectLowPassFilter (LO-FI rate) -> AudioEffectSpectrumAnalyzer
+Music bus:  AudioEffectEQ10 (off until ON) -> AudioEffectSpectrumAnalyzer
+LO-FI on:   track file -> mix_audio (Audio._process) -> LoFiCrusher (hold,
+            round) -> AudioStreamGenerator -> the music player -> Music bus
 MusicMeter        each frame: Audio.music_levels(bands) -> MeterLevels.step
                   -> _draw. Zeros when stopped, paused, muted or at 0%
 MusicEqualizer    ON, presets, ten drawn bands -> Audio.set_music_equalizer_*
                   -> the effect, and UserSettings (saved)
 MusicLoFi         LO-FI, bits and rate readouts with arrows
-                  -> Audio.set_music_lofi_* -> both effects, and UserSettings
+                  -> Audio.set_music_lofi_* -> LoFiCrusher, and UserSettings
 EqualizerCurve, MeterLevels, LoFiRules   pure rules: ranges, presets, the
                   meter's scale (measured, D295), heights, motion, bit steps
 ```

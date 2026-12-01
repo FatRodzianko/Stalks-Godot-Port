@@ -11076,7 +11076,7 @@ fixed to the soundtrack's loudest).
 **Not covered.** Whether the meter looks lively enough by eye; manual test BB.
 
 ### D296 - LO-FI: a bitcrusher of Godot's own effects, this machine's only
-**2026-12-01 · Accepted** (the owner: "not required", "treat it like volume, if it is added") · `src/audio/lofi_rules.gd`, `src/ui/widgets/music_lofi.gd`, `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `assets/audio/bus_layout.tres`
+**2026-12-01 · Superseded in part by D297** (items 1-4 and the steps; 5 and 6 stand) (the owner: "not required", "treat it like volume, if it is added") · `src/audio/lofi_rules.gd`, `src/ui/widgets/music_lofi.gd`, `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `assets/audio/bus_layout.tres`
 
 1. **Bits by `AudioEffectDistortion` in LoFi mode**, which rounds every
    sample to `2 ^ (2 + (1 - drive) * 14)` steps per unit (read from Godot's
@@ -11105,3 +11105,44 @@ fixed to the soundtrack's loudest).
 reduction (it would need a compiled GDExtension).
 
 **Not covered.** How it sounds; manual test BB.
+
+
+### D297 - LO-FI crushes for real: the game decodes the track and holds and rounds every sample
+**2026-12-01 · Accepted** (the owner, after the first LO-FI "just sounds like it is filtering it and making it quieter", listened to rendered samples of the real thing: "the real crusher sounds good", "Build it") · `src/audio/lofi_crusher.gd`, `src/audio/lofi_rules.gd`, `src/audio/audio_service.gd`, `assets/audio/bus_layout.tres`, `tests/unit/test_music_lofi.gd`
+
+1. **Why D296 failed.** Its rate half was only a low-pass filter, which
+   muffles and sounds quieter; real rate reduction adds the metallic grit.
+   And 8-bit rounding is hard to hear on loud, mastered music.
+2. **The steps are the owner's pick from the samples**: bits 16, 8, 6, 4;
+   rate 44, 11, 8, 6 kHz. One click from clean is already clearly crushed.
+   12 bits and 22 kHz are gone; a saved 12 or 22 reads as clean.
+3. **`LoFiCrusher` does it in GDScript, on numbers.** Rate: sample-and-hold,
+   each kept frame repeated until the lower rate's next tick, with the tick
+   carried across batches so there is no seam. Bits: every sample rounded to
+   `2 ^ (bits - 1)` steps either side of silence (the rounding D296 used).
+   It has no nodes, so its tests check exact output.
+4. **Godot effects cannot be written in GDScript**, so the music is not
+   crushed on the bus. While LO-FI changes the sound, `Audio` decodes the
+   track itself (`AudioStreamPlayback.mix_audio`), crushes it, and pushes it
+   into an `AudioStreamGenerator` that the music player plays. The queue is
+   about a third of a second, topped up every frame in `_process`. Estimated
+   cost, from rendering the samples: well under a millisecond a frame.
+5. **Crushed at the track's own level**, before the player turns it down to
+   the effects' level (D294); crushing the quiet signal would use only the
+   bottom few steps. D296's 24 dB makeup gain is gone with its effects.
+6. **Position is counted while crushing**: a generator does not know where
+   in the track it is, so `Audio.music_position_sec` is where the feed
+   started plus what was pushed, less what is still queued. Resyncing to the
+   shared player uses it.
+7. **Turning crushing on or off restarts the track where it is**, through
+   the generator or straight from the file. Changing the steps while already
+   crushing changes the crusher mid-stream, with no restart. LO-FI on at 16
+   bits and 44 kHz plays the file as normal.
+8. **The bus is back to equalizer, then meter.** The meter still shows the
+   music as crushed, because the generator plays on the Music bus.
+
+**Rules out.** A compiled GDExtension effect (not needed: GDScript is fast
+enough); the low-pass "rate"; crushing after the volume drop.
+
+**Not covered.** How it sounds in the game, and whether a slow frame on a
+weak machine is heard as a gap; manual test BB.
