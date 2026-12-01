@@ -2391,7 +2391,7 @@ copies are called **A** (the host), **B** and **C**.
 33. On A, check nothing from C arrived: every square is grey.
 34. Close all three windows.
 
-### Q - StalkleHeads ALL PLAYERS and blocking (decisions.md D195, D196) — **passed 2026-11-23**
+### Q - StalkleHeads ALL PLAYERS and blocking (decisions.md D195, D196) — **passed 2026-11-23**; **re-run 2026-12-01 after D280** (rooms over the wire changed how every message travels): passed
 
 One machine, three copies of the game, no Steam. Run on a locally exported debug
 build containing D195 and D196. To check a checkout before exporting: the file
@@ -2442,7 +2442,7 @@ build containing D195 and D196. To check a checkout before exporting: the file
 42. On C, check **again** arrived from A, and **secret** did not.
 43. Close all three windows.
 
-### R - Messages kept through a host migration (decisions.md D197, D198) — **passed 2026-11-23**
+### R - Messages kept through a host migration (decisions.md D197, D198) — **passed 2026-11-23**; **re-run 2026-12-01 after D280** with two players: the conversations reached the new host, the old host rejoined with no history as expected, and the client's block on the old host still held after it rejoined
 
 Needs Steam: a host migration happens only in a Steam lobby. Three computers (or
 accounts), each with a locally exported build containing D197; to check a checkout
