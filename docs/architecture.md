@@ -581,8 +581,8 @@ host's named chat rooms, who is in each and who runs it, and every check on
 creating, inviting, removing and leaving; `why_not_relay` lets a message to a
 `#` room id through only from a member. On screen since D281 and D282: `MessagesTab` lists them under CHAT ROOMS, after
 the players; a right-click opens `RoomMenu`; `RoomCreatePanel` stands in for the
-chats, and `RoomMembersPanel` is a small box under a room's MEMBERS button;
-LEAVE ROOM is on the room's bar; the tab emits `room_*_requested` and `GameplayScreen` puts each to the
+chats, and `RoomMembersPanel` is a small box pinned to the top right of a room's
+lines, opened by MEMBERS; LEAVE is on the room's bar; the tab emits `room_*_requested` and `GameplayScreen` puts each to the
 session). Over the wire (D280) the
 host sends a room only to its members: the whole room on every change
 (`_rpc_room`), `_rpc_room_gone` to whoever left or was taken out, and one

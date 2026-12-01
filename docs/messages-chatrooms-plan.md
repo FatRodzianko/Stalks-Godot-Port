@@ -354,7 +354,7 @@ migration re-registration.
   their rooms back; after a migration every room is back with the same id and
   members; the room-change limit refuses the sixth change in 10 s.
 
-**R3. Rooms on screen. Done 2026-12-01 (D281, revised after the owner's review in D282), manual section AZ.** Creating stands in for the chats; MEMBERS is a small box under its button; LEAVE ROOM is on the bar. CHAT ROOMS heading and buttons in the list; the right-click
+**R3. Rooms on screen. Done 2026-12-01 (D281, revised after the owner's reviews in D282 and D283), manual section AZ.** Creating stands in for the chats; MEMBERS opens a small box pinned to the top right of the room's lines; LEAVE is on the bar. CHAT ROOMS heading and buttons in the list; the right-click
 menu; the create panel; MEMBERS panel with INVITE / KICK / LEAVE ROOM; the room
 bar; faint event lines; dots.
 - Tests (scene tests in `test_messages.gd`): right-click opens the menu at the

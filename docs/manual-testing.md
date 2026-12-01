@@ -4337,10 +4337,10 @@ checkout before exporting: `assets/sprites/bot_avatar.png` exists.
 
 **Report:** any step that did not match, and a screenshot if the robot looks blurred, clipped or too dark to see.
 
-### AZ - StalkleHeads: chat rooms (decisions.md D279-D282)
+### AZ - StalkleHeads: chat rooms (decisions.md D279-D283)
 
 One machine, three copies of the game, no Steam. Run on a locally exported debug
-build containing D282 (a release build has no DEV panel). To check a checkout
+build containing D283 (a release build has no DEV panel). To check a checkout
 before exporting: `assets/themes/stalks_theme.tres` contains `PopoverBox`. The
 copies are called **A** (the host), **B** and **C**; "B's name" means the name
 B's copy shows for its own player.
@@ -4368,7 +4368,7 @@ B's copy shows for its own player.
 21. Check **A room needs a name.** shows in red and the panel stays.
 22. Type `Bulls` in the name box.
 23. Click **CREATE**.
-24. Check the panel closes and a chat called **Bulls** opens, its bar holding a blank square, the name, **MEMBERS**, and **LEAVE ROOM** on the far right.
+24. Check the panel closes and a chat called **Bulls** opens, its bar holding a blank square, the name, **MEMBERS**, and **LEAVE** on the far right.
 25. Check A's list reads **PLAYERS**, ALL PLAYERS, the three players, then **CHAT ROOMS** with **Bulls** under it, then **DESK**.
 26. Check the Bulls chat shows, in faint text, A's name followed by **created the room.**, then B's name followed by **has joined.**
 27. On B, check **Bulls** is listed under **CHAT ROOMS** with a yellow dot.
@@ -4378,12 +4378,12 @@ B's copy shows for its own player.
 31. On A, check the Bulls chat shows B's name, then **: hi**.
 32. On C, check the MESSAGES tab's dot is not yellow.
 33. On B, click **MEMBERS** in the Bulls bar.
-34. Check a small box with a bright green border drops under MEMBERS, and MEMBERS is lit.
+34. Check a small box with a bright green border sits in the top right corner of the chat's lines, and MEMBERS is lit.
 35. Check the box lists A's name marked **Admin** and B's name with no mark, and has no **KICK** or **INVITE** buttons.
 36. On B, click on the chat's lines, outside the box.
 37. Check the box closes and MEMBERS is no longer lit.
 38. On A, click **MEMBERS** in the Bulls bar.
-39. Check **KICK** is beside B and not beside A, and C is below a line with **INVITE** beside it.
+39. Check **KICK** is beside B and not beside A, C is below a line with **INVITE** beside it, and KICK, INVITE and CLOSE are the same width.
 40. On A, click **INVITE** beside C.
 41. Check C moves above the line, with **KICK** beside it.
 42. On C, check **Bulls** now shows under **CHAT ROOMS** with a yellow dot.
@@ -4393,13 +4393,13 @@ B's copy shows for its own player.
 46. On B, check **Bulls** is gone from the list and its chat has closed.
 47. On A, click **MEMBERS**.
 48. Check the box closes.
-49. On A, click **LEAVE ROOM** in the Bulls bar.
+49. On A, click **LEAVE** in the Bulls bar.
 50. Check A's Bulls chat closes and **Bulls** is gone from A's list.
 51. On C, check the Bulls chat shows A's name followed by **left.**, then C's name followed by **runs the room now.**
 52. On C, right-click **Bulls** in the list.
 53. Check the menu shows **Open Chat**, **Members...** and **Leave Room**.
 54. Click **Members...**.
-55. Check the box opens under MEMBERS with C's name marked **Admin**.
+55. Check the box opens in the top right corner of the chat's lines, with C's name marked **Admin**.
 56. Click **CLOSE** in the box.
 57. On C, right-click the name **Bulls** in the chat's bar.
 58. Check a menu appears with **Leave Room** only.

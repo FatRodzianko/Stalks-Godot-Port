@@ -10719,3 +10719,18 @@ The owner tried D281 and changed four things. This replaces D281's points 1,
    Room alone. It left the box.
 
 **Rules out.** A MEMBERS panel that hides the chats; marks other than Admin.
+
+### D283 - The MEMBERS box pinned to the lines' top right corner; LEAVE; one button width
+**2026-12-01 · Accepted** (the owner's second review, with a mockup) · `src/ui/widgets/room_members_panel.gd`, `src/ui/widgets/chat_panel.tscn`, `src/ui/screens/stalkleheads/messages_tab.gd`
+
+Three changes to D282:
+
+1. **The MEMBERS box is pinned to the top right corner of the room's lines**
+   (the chat's dark `MessageBox`), not hung under the MEMBERS button. The two
+   right edges meet, so the box sits inside the chat it belongs to.
+2. **The bar's button reads LEAVE**, not LEAVE ROOM: shorter, so a room's
+   name has more of a half-width bar. The menu item stays "Leave Room", where
+   there is no bar to say which room.
+3. **KICK, INVITE and CLOSE are one width**, the widest of those showing,
+   set each time the box is drawn. Computed rather than a fixed pixel width,
+   so a different font or caption still fits.

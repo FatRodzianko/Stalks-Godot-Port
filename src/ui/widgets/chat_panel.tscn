@@ -77,7 +77,7 @@ visible = false
 layout_mode = 2
 focus_mode = 0
 tooltip_text = "Leave this room"
-text = "LEAVE ROOM"
+text = "LEAVE"
 
 [node name="MessageBox" type="PanelContainer" parent="Box"]
 unique_name_in_owner = true

@@ -111,7 +111,7 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-1969 tests in 70 scripts (measured 2026-12-01).
+1971 tests in 70 scripts (measured 2026-12-01).
 
 The networked tests account for most of that time — each one opens a real socket.
 
@@ -180,7 +180,7 @@ The networked tests account for most of that time — each one opens a real sock
 | `test_screens.gd` | **Scene tests** for the title screen (ranges, defaults, seed handling, and that single player, hosting online and hosting locally are all offered the same settings), the screen host (one screen at a time, session ownership, play-again), the result screen, the loan panel (borrowing, paying the minimum, the escalating warnings, and that a player may still ready up with a payment due), the minimum payment shown under the loan button, the bottom bar holding one height through a whole match, Escape as the way out, and the title screen's settings reaching a Steam match , and that the board actually asks for its sounds , and the result screen's year-by-year tab — a row per year including the eleventh settling one, a quiet year still saying something, and a solo winner told they *win* rather than that they *wins* | 72 |
 | `test_npc_desk.gd` | **The StalkleHeads NPC desk (S4)**: item by item in "StalkleHeads NPC desk" below | 50 |
 | `test_drawn_chart.gd` | **Drawn charts (D188)**: `ChartGeometry`'s placing and `DrawnChart`'s tooltip, message and split adjustment; see "StalkleHeads on screen" below | 13 |
-| `test_messages.gd` | **Private messages** (D192-D196): the sanitiser, rate limit, relay rules, the book, the ALL PLAYERS room, blocking, the send path, the tab, the bar over a chat (D275), the message box (D276) and Steam portraits in the bar (D277), the traders' robot (D278) and chat rooms on screen (D281, D282); see "Private messages" below | 143 |
+| `test_messages.gd` | **Private messages** (D192-D196): the sanitiser, rate limit, relay rules, the book, the ALL PLAYERS room, blocking, the send path, the tab, the bar over a chat (D275), the message box (D276) and Steam portraits in the bar (D277), the traders' robot (D278) and chat rooms on screen (D281-D283); see "Private messages" below | 145 |
 | `test_chat_rooms.gd` | **Chat rooms on the host** (D279), no network: creating, the name's cleaning and length, inviting, removing, leaving and the hand-over in join order, the room ending with its last member, the 3-run and 10-per-match limits, the room-change limit, desk traders refused, the relay rule for a message to a room, putting a room back after a migration (D280), and the book's copy of rooms: filing, dropping, forgetting, event lines | 54 |
 | `test_chat_rooms_wire.gd` | **Chat rooms over ENet** (D280), three players: a room and its messages reach members only; a non-member, a non-creator and a client handed a request get nowhere, even straight through the RPC; overlong ids refused; removing, inviting and the creator's hand-over told to every member; the room-change limit; a client ignoring a room it is not in; a returning player gets their rooms back; members putting rooms back on a new host, the creator's copy kept and a plain member's refused | 19 |
 | `test_avatar_cache.gd` | **The shared Steam portrait cache** (D277): nothing asked for id 0 or without Steam, one ask per account, an arrival kept and told once | 5 |
@@ -462,7 +462,7 @@ a bankrupt row's word is not clipped.
 
 ### Private messages: what is covered and what is not
 
-`test_messages.gd` (143) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260-D262; three
+`test_messages.gd` (145) and `test_messages_wire.gd` (19), D192-D193, D195-D196, D260-D262; three
 `--game` cases in `test_launch_args.gd`; the DEV panel's game button (D194) in
 `test_title_screen_shape.gd` (it names and switches the game, HOST carries it) and
 `test_lobby_screen.gd` (HOST opens a StalkleHeads lobby with its market).
@@ -539,19 +539,19 @@ a bankrupt row's word is not clipped.
   room the book does not hold, a blocked player dropped there too, forgetting a
   room forgets its lines, event lines unread unless your own, the copy safe
   from outside, cleared with the book, none offline).
-- **Chat rooms on screen** (D281, D282), in `test_messages.gd`: no menu offline; the
+- **Chat rooms on screen** (D281-D283), in `test_messages.gd`: no menu offline; the
   CHAT ROOMS heading only with a room, after the players and before DESK; a
   room's dot; the menu's items on a name, a room and the empty space; Open
   Chat from it; the create panel offering the other players and no traders,
   the right-clicked one ticked, an empty name refused without asking, the
   request carrying the name and the ticked players, the offline refusal shown
   on the panel, CANCEL putting the chats back; a room made here opening when
-  it arrives and another's not; a room's bar (MEMBERS, LEAVE ROOM last, no
+  it arrives and another's not; a room's bar (MEMBERS, LEAVE last, no
   BLOCK?, a blank square) and a right-click on it offering Leave Room, and on
   a player's bar nothing; event lines as faint plain Labels in the owner's
   words, and words for every event; the MEMBERS box beside the chat, not in
   place of it, with Admin on the creator and no other mark, KICK and INVITE
-  for the creator only, each asking for the right room and player, following
+  for the creator only, KICK, INVITE and CLOSE one width, each asking for the right room and player, following
   the room as it changes; MEMBERS lit while the box is open and dark after
   CLOSE or a click outside; Members... in the menu opening the chat and the
   box; leaving or being removed closing the chat, the box and the heading.

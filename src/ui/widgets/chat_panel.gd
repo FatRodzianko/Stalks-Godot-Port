@@ -19,7 +19,7 @@ extends PanelContainer
 ## half is `MessageRules.clean`, which has already run twice before a line
 ## reaches here.
 ##
-## **A chat room** (D281) has MEMBERS and, on the far right, LEAVE ROOM in
+## **A chat room** (D281) has MEMBERS and, on the far right, LEAVE in
 ## its bar; MEMBERS stays lit while the room's members are showing. A
 ## right-click anywhere else on the bar asks for the room's menu. Its lines
 ## include what
@@ -43,7 +43,7 @@ signal block_toggled(player_id: StringName, blocked: bool)
 ## The player pressed MEMBERS at the top of a chat room's chat (D281).
 signal members_requested(room_id: StringName)
 
-## The player pressed LEAVE ROOM at the top of a chat room's chat (D281).
+## The player pressed LEAVE at the top of a chat room's chat (D281).
 signal leave_requested(room_id: StringName)
 
 ## The player right-clicked a chat room's bar, away from its buttons, at `at`
@@ -102,6 +102,7 @@ var _suggestion_index: int = 0
 @onready var _block_button: Button = %BlockButton
 @onready var _members_button: Button = %MembersButton
 @onready var _leave_button: Button = %LeaveButton
+@onready var _message_box: PanelContainer = %MessageBox
 @onready var _header: HBoxContainer = %Header
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _lines: VBoxContainer = %Lines
@@ -335,7 +336,13 @@ func members_button() -> Button:
 	return _members_button
 
 
-## LEAVE ROOM, shown in a chat room's bar.
+## The dark box the lines are in. A room's MEMBERS box is pinned to its top
+## right corner (D283).
+func message_box() -> Control:
+	return _message_box
+
+
+## LEAVE, shown in a chat room's bar.
 func leave_button() -> Button:
 	return _leave_button
 

@@ -1553,3 +1553,20 @@ func test_a_right_click_on_a_players_bar_offers_nothing() -> void:
 	tab.open_chat(&"p1")
 	tab.chat_with(&"p1")._on_header_gui_input(_right_click())
 	assert_false(tab.room_menu().visible)
+
+
+func test_the_members_boxs_buttons_are_one_width() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p0", [&"p0", &"p1"] as Array[StringName])
+	tab.show_members(&"#r1")
+	var buttons: Array[Button] = tab.members_panel().buttons()
+	assert_eq(buttons.size(), 3, "CLOSE, KICK and INVITE")
+	for button: Button in buttons:
+		assert_eq(button.get_combined_minimum_size().x, buttons[0].get_combined_minimum_size().x, button.text)
+
+
+func test_a_rooms_leave_button_says_leave() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
+	tab.open_chat(&"#r1")
+	assert_eq(tab.chat_with(&"#r1").leave_button().text, "LEAVE")

@@ -37,8 +37,8 @@ extends HBoxContainer
 ## `RoomMenu`: Create Chat Room on a name or the list's empty space, Members...
 ## and Leave Room on a room; a right-click on a room's bar offers Leave Room.
 ## Creating is a panel shown in place of the chats until it is closed; a
-## room's MEMBERS is a small box under that button (`RoomMembersPanel`), and
-## LEAVE ROOM is beside it. Every request goes out as a signal; the
+## room's MEMBERS is a small box pinned to the top right of its lines
+## (`RoomMembersPanel`), and LEAVE is beside the button. Every request goes out as a signal; the
 ## screen asks the session and hands the answer back (`show_room_result`). A
 ## room made here opens as soon as the host sends it. Offline there are no
 ## rooms (`set_rooms_enabled`), and a right-click does nothing.
@@ -229,7 +229,7 @@ func show_members(room_id: StringName) -> void:
 	if not _open.has(room_id):
 		open_chat(room_id)
 	_members_panel.show_room(
-		_book.room(room_id), _state.players, _local_id, chat_with(room_id).members_button()
+		_book.room(room_id), _state.players, _local_id, chat_with(room_id).message_box()
 	)
 	_draw_chats()
 
@@ -407,7 +407,7 @@ func _draw_members() -> void:
 	if room == null or not _open.has(room_id):
 		_members_panel.close()
 		return
-	_members_panel.show_room(room, _state.players, _local_id, chat_with(room_id).members_button())
+	_members_panel.show_room(room, _state.players, _local_id, chat_with(room_id).message_box())
 
 
 ## The bar over the chat with `other_id`: the name, the faint words after it,
