@@ -10766,8 +10766,8 @@ docs say BLOCK; older decisions keep the words they were written with.
 3. **A player may run 10 rooms at once** (`ChatRooms.MAX_OWNED`, was 3).
    The match's cap rises with it, from 10 to **20** (`MAX_ROOMS`): left at
    10, one player could use up every room in the match and the per-player
-   limit would never be the one that stops anybody. 20 was chosen here, not
-   by the owner; the list on the right scrolls, so it still fits.
+   limit would never be the one that stops anybody. 20 was proposed here
+   and confirmed by the owner; the list on the right scrolls, so it still fits.
 4. **Settled, nothing built:** desk traders stay out of rooms (Q8), and the
    room's admin stays as it is, the creator until they leave and then the
    member who joined earliest (Q5, D279). R4 is not planned.
