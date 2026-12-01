@@ -4316,7 +4316,7 @@ and **B**.
 
 **Report:** any step that did not match, and any error window.
 
-### AY - StalkleHeads: the robot in a trader's chat (decisions.md D278)
+### AY - StalkleHeads: the robot in a trader's chat (decisions.md D278) — **passed 2026-11-30**
 
 One machine, no Steam. Run on a locally exported build containing D278. To check a
 checkout before exporting: `assets/sprites/bot_avatar.png` exists.
