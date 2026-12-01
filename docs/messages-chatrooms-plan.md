@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; the chat rooms are planned, not built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 and R3 are planned, not built.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -333,7 +333,7 @@ decision. (The `AvatarFrame` border is part of T1, since every avatar has it.)
 
 ### Part 2: chat rooms
 
-**R1. Rooms on the host, no wire.** `ChatRooms` (pure): create, invite, kick,
+**R1. Rooms on the host, no wire. Done 2026-11-30 (D279); no manual section, since nothing shows yet.** `ChatRooms` (pure): create, invite, kick,
 leave, creator hand-over, dissolve, limits, the permission rule chosen in Q5;
 `MessageRules.why_not_relay` for `#` ids.
 - Tests (`test_chat_rooms.gd`, new): every refusal has a reason; name cleaning
@@ -373,11 +373,11 @@ bar; faint event lines; dots.
 | Q2 | Without Steam: **decided**, the first letter (taken as recommended when the owner said to start T1; D275). | |
 | Q3 | ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
 | Q4 | Words in the bar: **decided** as recommended (D275). | |
-| Q5 | Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
+| Q5 | **Taken as recommended for R1 (D279); say to change.** Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
 | Q6 | Invited players join at once and can leave, or must accept first? | Join at once |
 | Q7 | The heading over rooms: ROOMS? And the menu words "Open Chat", "Create Chat Room", "Members...", "Leave Room", buttons MEMBERS, INVITE, KICK, LEAVE ROOM? | Your words; these are placeholders |
-| Q8 | Desk traders in rooms: leave them out for now (3.6)? | Leave out |
-| Q9 | Limits: 24-character names, 3 rooms per creator, 10 per match (3.7)? | As listed |
+| Q8 | **Taken as recommended for R1 (D279).** Desk traders in rooms: leave them out for now (3.6)? | Leave out |
+| Q9 | **Taken as recommended for R1 (D279).** Limits: 24-character names, 3 rooms per creator, 10 per match (3.7)? | As listed |
 | Q10 | The faint lines ("Ann added Bob.") in a room: keep, reword, or none? | Keep |
 
 ---

@@ -573,7 +573,11 @@ ClientSession._on_message_pushed   sender must be in the match and not itself;
 (`MessageRules`: `clean`, `why_not_relay`, the limits), `message_limiter.gd`
 (`MessageLimiter`, a sliding window with the clock passed in), `message_book.gd`
 (`MessageBook`, conversations, unread counts and blocks; `changed` fires when a
-line is added or a block changes). The screen: `src/ui/screens/stalkleheads/messages_tab.gd`,
+line is added or a block changes), `chat_rooms.gd` (`ChatRooms`, D279: the
+host's named chat rooms, who is in each and who runs it, and every check on
+creating, inviting, removing and leaving; `why_not_relay` lets a message to a
+`#` room id through only from a member. Not yet on the wire or the screen:
+plan phases R2 and R3 in docs/messages-chatrooms-plan.md). The screen: `src/ui/screens/stalkleheads/messages_tab.gd`,
 `src/ui/widgets/chat_panel.gd` and `src/ui/status_dot.gd`.
 
 **Desk traders answer on the machine that asked** (trader chat C3, D260). A

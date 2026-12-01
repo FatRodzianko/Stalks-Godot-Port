@@ -85,9 +85,14 @@ static func clean(raw: String) -> String:
 ##
 ## A message to yourself is a note and stays on your own machine, so one
 ## arriving at the host has nowhere to go. A message to ALL_PLAYERS goes to
-## everybody else in the match (D195).
+## everybody else in the match (D195). A message to a chat room (an id
+## beginning `#`, D279) goes to its members, and only a member may send one;
+## `rooms` is the host's, and without it every room is refused. A sender who
+## is not in the room is told the same as for a room that does not exist, so
+## asking cannot reveal which rooms there are.
 static func why_not_relay(
-	sender_id: StringName, recipient_id: StringName, state: GameState
+	sender_id: StringName, recipient_id: StringName, state: GameState,
+	rooms: ChatRooms = null
 ) -> String:
 	if state == null:
 		return "No game in progress."
@@ -96,6 +101,10 @@ static func why_not_relay(
 	if recipient_id == sender_id:
 		return "Notes to yourself are not sent."
 	if recipient_id == ALL_PLAYERS:
+		return ""
+	if ChatRooms.is_room_id(recipient_id):
+		if rooms == null or not rooms.is_member(recipient_id, sender_id):
+			return "You are not in that room."
 		return ""
 	if state.player_by_id(recipient_id) == null:
 		return "No such player."

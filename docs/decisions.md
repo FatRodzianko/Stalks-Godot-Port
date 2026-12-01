@@ -10531,3 +10531,49 @@ chat shows a portrait or a letter (D275, D277). Choices:
 
 **Rules out.** An ASCII face in the square (the plan's option A); a picture per
 trader; recoloring the art in code.
+
+### D279 - Chat rooms are held by the host, and only their creator invites and removes
+**2026-11-30 · Accepted** (phase R1 of docs/messages-chatrooms-plan.md) · `src/net/chat_rooms.gd`, `src/net/message_rules.gd`
+
+A chat room is a named chat with a chosen set of players: more than a private
+chat, less than ALL PLAYERS. R1 builds the rules on the host with no network
+and no screen; R2 sends them over the wire and R3 puts them on screen. The
+owner said to start R1 without answering the plan's questions Q5, Q8 and Q9,
+so their recommendations are taken, as Q2 and Q4 were for T1:
+
+1. **The host holds the rooms** in `ChatRooms`, a pure class with no nodes.
+   A room has state (name, creator, members), unlike ALL PLAYERS, and in a
+   host-authoritative game the host keeps state. Every change is checked
+   there with the player id worked out from the peer (D45), and answers with
+   a reason or with what happened.
+2. **Only the creator invites and removes** (Q5, option 1). Anybody may leave.
+   At most ten players are in a match, so a creator is enough to keep a room
+   in order. Admins (option 3) could be added later as a flag on a member
+   without changing this rule.
+3. **A creator leaving hands the room to the member who joined earliest**, so
+   a room never goes unrun; the members list is kept in join order for that.
+   The creator cannot be removed. The last member leaving ends the room.
+4. **Room ids are `#r1`, `#r2`, ...**, made by the host and never reused. No
+   player, ALL PLAYERS or trader id starts with `#`.
+5. **Limits** (Q9): a name of 1 to 24 characters after `MessageRules.clean`,
+   names need not be unique; 3 rooms run per player; 10 rooms per match; 5
+   room changes per 10 s per player, separate from the message limit. A
+   refused change does not count towards that limit, so an honest player's
+   mistake costs them nothing.
+6. **Desk traders cannot be invited** (Q8). A trader's reply is worked out on
+   the asker's machine (D260), so a room would have several machines
+   answering differently. Only players in the match may be invited; away
+   players may.
+7. **A message to a room may be relayed only from one of its members.**
+   `MessageRules.why_not_relay` takes the host's rooms; a sender outside the
+   room is given the same reason as for a room that does not exist, so asking
+   cannot reveal which rooms there are.
+8. **Changes report events** (created, added, removed, left, handed over) for
+   the faint lines a room shows (plan 3.2); their wording is R3's, and Q10.
+
+**Rules out.** Rooms in `GameState` or the snapshot (messages are not part of
+the game, D192); a client keeping the authoritative member list; a room's
+creator being decided by anything other than join order.
+
+**Not built yet.** No RPCs, no screen: nothing a player can see. That is R2
+and R3.
