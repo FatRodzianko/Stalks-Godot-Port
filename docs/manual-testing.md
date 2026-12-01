@@ -4418,7 +4418,7 @@ B's copy shows for its own player.
 **Report:** any step that did not match, a screenshot of the menu or the box if
 it looks wrong, and any line in a room whose wording you want changed.
 
-### BA - StalkleHeads: Block and Unblock in a player's menu (decisions.md D284)
+### BA - StalkleHeads: Block and Unblock in a player's menu (decisions.md D284) — **passed 2026-12-01**
 
 One machine, two copies of the game, no Steam. Run on a locally exported debug
 build containing D284 (a release build has no DEV panel). To check a checkout
