@@ -106,5 +106,12 @@ logs/
 # down what it shows rather than committing the file.
 /reference-images/
 
+# The soundtrack's MP3s: the owner's own music, all rights reserved, and about
+# 300 MB. Never committed; the track list and lengths are, in
+# assets/audio/soundtrack_catalog.tres. A local export packs whatever is in the
+# folder whether git tracks it or not. See NOTICE.md and
+# docs/music-player-plan.md section 2.
+/assets/audio/soundtracks/
+
 # Sound variants rendered for auditioning. Local only.
 /audio-auditions/

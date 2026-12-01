@@ -54,12 +54,9 @@ near GitHub's 100 MB per-file limit. Bit rate is roughly 256 kbps.
 
 **Track 46 is missing.** The numbers run 01 to 45, then 47 to 50.
 
-**Renaming** (the owner authorized it): strip the prefix
-`FatRodzianko - FatRodzianko's Fat Tracks (Goblin Rules Football-Stalks Stalks Stalks OST) - `
-so `...OST) - 01 Frail Noise.mp3` becomes `01 Frail Noise.mp3`. Done in the main
-folder, then `--headless --import` there. Not done yet: renaming first and
-deciding about git second would leave 49 renamed untracked files either way,
-so it waits for the answer below.
+**Renamed** (the owner authorized it, done 2026-12-01 in phase M0): each file
+came named `<artist> - <album> (... OST) - 01 Frail Noise.mp3`, and the artist
+and album prefix was removed, leaving `01 Frail Noise.mp3`.
 
 **Committing them is a problem**, for three reasons:
 

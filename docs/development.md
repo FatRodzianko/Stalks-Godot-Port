@@ -127,6 +127,16 @@ Time              193.69s
 
 That is the whole verification. There is no build step.
 
+**The music is not in the clone.** The soundtrack's MP3s are gitignored (they
+are the owner's, all rights reserved, and about 300 MB; see `NOTICE.md` and
+decisions.md D287). Without them the game runs normally and the MUSIC tab lists
+the tracks but plays nothing, and one catalog test reports *pending*. With them:
+
+1. Put the MP3s in `assets/audio/soundtracks/`, named like `01 Frail Noise.mp3`.
+2. Run `<godot> --headless --path . --import` again.
+3. If you added, removed or renamed a track, rebuild the list and commit it:
+   `<godot> --headless --path . --script res://tools/build_soundtrack_catalog.gd`
+
 **To open the editor**, launch the GUI executable, click *Import*, select this
 folder's `project.godot`, and click *Import & Edit*. First-time users should read
 [godot-editor-guide.md](godot-editor-guide.md), which walks through the whole

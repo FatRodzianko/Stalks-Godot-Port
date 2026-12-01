@@ -55,6 +55,7 @@ The GPL above does **not** grant rights to:
   them by this project. Where a sound's source is known it is listed below,
   and its own terms apply; the rest have no recorded origin and should be
   treated as all rights reserved.
+- **The music** (the soundtrack the MUSIC tab plays). See below.
 
 ## Sound sources
 
@@ -64,6 +65,19 @@ The GPL above does **not** grant rights to:
 | `scream-sonniss-female.wav` | "Female_Scream_005" from SoundBits, *Screams & Shouts 2 - Humans*, Sonniss GDC 2016 Game Audio Bundle — shortened to 1.3 s and level-matched | Sonniss #GameAudioGDC bundle license: royalty-free, no attribution required, may be distributed; may not be sold on its own. |
 | `scream-sonniss-warrior.wav` | "Male Warrior 2 Scream, Battle, War, Cry, Fight, Shout 3" from 344 Audio, *Medieval Battle*, Sonniss GDC 2020 Game Audio Bundle — level-matched | As above. |
 | `bull1`, `bull2`, `bear1`, `bear2`, `glass-shattering`, `yeehaw` (`.wav`) | Carried over from the original game as MP3, levelled to the same loudness and re-saved as WAV | Origin not recorded. |
+
+## Music
+
+The soundtrack is the copyright holder's own work (see the top of this file),
+also released through DistroKid to
+streaming services. **All rights reserved.** No license is granted for it by
+this project: it may be played as part of the game and for nothing else.
+
+**The music files are not in this repository.** They are gitignored
+(`assets/audio/soundtracks/`), because they are large and not licensed for
+redistribution here. What is committed is the list of tracks and their lengths,
+`assets/audio/soundtrack_catalog.tres`. A clone without the files runs with an
+empty MUSIC tab. See `docs/music-player-plan.md` §2.
 
 ## Third-party components
 

@@ -10773,3 +10773,32 @@ docs say BLOCK; older decisions keep the words they were written with.
    member who joined earliest (Q5, D279). R4 is not planned.
 
 **Rules out.** A blank square on a room's bar; admins chosen by hand.
+
+### D287 - The soundtrack is gitignored; a committed catalog lists its tracks
+**2026-12-01 · Accepted** (the owner's answer to Q1 of docs/music-player-plan.md; phase M0) · `.gitignore`, `NOTICE.md`, `src/data/soundtrack_catalog.gd`, `assets/audio/soundtrack_catalog.tres`, `tools/build_soundtrack_catalog.gd`
+
+1. **The MP3s stay out of git** (`/assets/audio/soundtracks/` is ignored).
+   They are about 300 MB, seven times the rest of the repository, and git
+   never forgets a file: every clone would download them for good, and a
+   replaced track would add its new size on top. Git LFS's free allowance
+   (1 GB of downloads a month) would run out in three clones. A local export
+   packs the folder whether git tracks it or not, so builds lose nothing.
+2. **The music is all rights reserved**, the owner's own songs, and is listed
+   in `NOTICE.md` beside the sound effects, outside the GPL.
+3. **A committed catalog** (`SoundtrackCatalog`, a `.tres`) records each
+   track's file name and length. The game never lists the folder: showing
+   lengths that way means loading every track (an `AudioStreamMP3` holds its
+   whole file, about 300 MB for all of them), and an exported game has only
+   import remaps in that folder. `tools/build_soundtrack_catalog.gd` rebuilds
+   it; a test compares it to the folder when the folder is present.
+4. **A track's id is its file name**, the text the list shows, so there is
+   no second name to keep in step. The files were renamed to drop the artist
+   and album prefix (`01 Frail Noise.mp3`).
+5. **The default order is last track first**, the owner's choice.
+
+**Rules out.** Committing the music; Git LFS; listing the folder at run time;
+numeric track ids.
+
+**Not covered.** A checkout without the files - every worktree and fresh
+clone - has a catalog naming tracks it cannot play. The MUSIC tab (phase M4)
+must show the list and play nothing rather than fail.
