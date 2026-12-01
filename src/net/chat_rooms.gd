@@ -31,7 +31,7 @@ enum EventKind {
 	JOINED,       ## `actor` is in the room now: after INVITED, or at its creation.
 	REMOVED,      ## `actor` (the creator) took `target` out.
 	LEFT,         ## `actor` left.
-	HANDED_OVER,  ## `target` runs the room now, because its creator left.
+	HANDED_OVER,  ## `target` is the Admin now, because its creator left.
 }
 
 
@@ -44,11 +44,13 @@ const ROOM_PREFIX: String = "#"
 ## lobby's name box; the chat's bar scrolls whatever does not fit.
 const MAX_NAME_LENGTH: int = 24
 
-## How many rooms one player may run at once, so nobody fills everybody's list.
-const MAX_OWNED: int = 3
+## How many rooms one player may run at once, so nobody fills everybody's
+## list. The owner's number (D286).
+const MAX_OWNED: int = 10
 
-## How many rooms a match may have, so the list on the right still fits.
-const MAX_ROOMS: int = 10
+## How many rooms a match may have. Above MAX_OWNED, or one player could use
+## up the match's rooms on their own (D286); the list on the right scrolls.
+const MAX_ROOMS: int = 20
 
 ## Room changes (create, invite, kick, leave) per player per window, separate
 ## from the message limit, so adding and removing cannot be used as spam.

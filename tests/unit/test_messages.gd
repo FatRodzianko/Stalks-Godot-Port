@@ -785,7 +785,7 @@ func test_the_room_has_its_own_unread_dot_and_header() -> void:
 	assert_eq(tab.player_button(&"p1").icon, StatusDot.unread(false))
 	tab.open_chat(MessageRules.ALL_PLAYERS)
 	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).title_text(), MessagesTab.ALL_PLAYERS_TITLE)
-	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).avatar_letter(), "", "the room's square is blank")
+	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).avatar_letter(), "A", "A in the room's square (Q3)")
 	assert_eq(tab.chat_with(MessageRules.ALL_PLAYERS).line_texts(), PackedStringArray([
 		"Ann: hi all",
 	]))
@@ -1378,7 +1378,7 @@ func test_a_room_made_here_opens_when_it_arrives() -> void:
 	assert_true(tab.open_chats().has(&"#r4"))
 
 
-func test_a_room_chat_has_members_and_no_block_and_a_blank_square() -> void:
+func test_a_room_chat_has_members_and_no_block_and_an_a_in_its_square() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_put_room(&"#r1", &"p1", [&"p0", &"p1"] as Array[StringName], "Bull pen")
 	tab.open_chat(&"#r1")
@@ -1388,7 +1388,7 @@ func test_a_room_chat_has_members_and_no_block_and_a_blank_square() -> void:
 	assert_true(panel.leave_button().visible)
 	assert_eq(panel.leave_button().get_index(), panel.leave_button().get_parent().get_child_count() - 1, "on the far right")
 	assert_false(panel.block_button().visible)
-	assert_eq(panel.avatar_letter(), "")
+	assert_eq(panel.avatar_letter(), "A")
 	tab.open_chat(&"p1")
 	assert_false(tab.chat_with(&"p1").members_button().visible, "a player's chat has none")
 	assert_false(tab.chat_with(&"p1").leave_button().visible)
@@ -1422,7 +1422,7 @@ func test_every_event_kind_has_words() -> void:
 		assert_false(text.contains("%"), "kind %d filled in" % kind)
 	assert_eq(ChatPanel.event_text(ChatRooms.Event.new(ChatRooms.EventKind.REMOVED, &"p0", &"p1"), names), "Ann removed Bob.")
 	assert_eq(ChatPanel.event_text(ChatRooms.Event.new(ChatRooms.EventKind.LEFT, &"p1"), names), "Bob left.")
-	assert_eq(ChatPanel.event_text(ChatRooms.Event.new(ChatRooms.EventKind.HANDED_OVER, &"p0", &"p1"), names), "Bob runs the room now.")
+	assert_eq(ChatPanel.event_text(ChatRooms.Event.new(ChatRooms.EventKind.HANDED_OVER, &"p0", &"p1"), names), "Bob is the Admin now.")
 
 
 func test_the_members_panel_gives_the_creator_kick_and_invite() -> void:

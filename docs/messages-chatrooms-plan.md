@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) and R3 (on screen, D281) built 2026-12-01, so part 2 is done; R4 is only if the owner asks.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) and R3 (on screen, D281) built 2026-12-01, so part 2 is done; the owner's last answers are D286, and R4 is not planned.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -363,7 +363,7 @@ bar; faint event lines; dots.
   a kicked player's pane closes; event lines are plain `Label`s; frames added to
   `tools/messages_shot.gd`.
 
-**R4 (only if the owner asks).** Admins (permission option 3), traders in rooms
+**R4: not planned** (D286): the owner keeps admins as they are and traders out of rooms. Was: admins (permission option 3), traders in rooms
 (3.6).
 
 ---
@@ -374,13 +374,13 @@ bar; faint event lines; dots.
 |---|---|---|
 | Q1 | Robot: **decided**, the owner redraws the sprite at 16 x 16 in theme colors (2.4). | |
 | Q2 | Without Steam: **decided**, the first letter (taken as recommended when the owner said to start T1; D275). | |
-| Q3 | ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
+| Q3 | **Decided** (D286): the letter A, in the ALL PLAYERS bar and every room's bar. ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
 | Q4 | Words in the bar: **decided** as recommended (D275). | |
 | Q5 | **Decided** (2026-11-30): the creator invites and kicks, for now (D279). Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
 | Q6 | **Decided:** join at once. Invited players join at once and can leave, or must accept first? | Join at once |
 | Q7 | **Decided:** heading **CHAT ROOMS**, menu **Create Chat Room**, the button names as listed. The heading over rooms: ROOMS? And the menu words "Open Chat", "Create Chat Room", "Members...", "Leave Room", buttons MEMBERS, INVITE, KICK, LEAVE ROOM? | Your words; these are placeholders |
-| Q8 | **Taken as recommended for R1 (D279).** Desk traders in rooms: leave them out for now (3.6)? | Leave out |
-| Q9 | **Taken as recommended for R1 (D279).** Limits: 24-character names, 3 rooms per creator, 10 per match (3.7)? | As listed |
+| Q8 | **Decided** (D286): left out for now. Desk traders in rooms: leave them out for now (3.6)? | Leave out |
+| Q9 | **Decided** (D286): 10 rooms per creator, so 20 per match. Limits: 24-character names, 3 rooms per creator, 10 per match (3.7)? | As listed |
 | Q10 | **Decided:** keep, as "X invited Y." and "Y has joined." (3.2). The faint lines ("Ann added Bob.") in a room: keep, reword, or none? | Keep |
 
 ---

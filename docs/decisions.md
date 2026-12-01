@@ -10754,3 +10754,22 @@ The button at the top of a chat with one other player read **BLOCK?** since
 D196; it now reads **BLOCK** (`ChatPanel.BLOCK_CAPTION`), matching UNBLOCK,
 MEMBERS and LEAVE beside it. Its tooltip still says what it does. The current
 docs say BLOCK; older decisions keep the words they were written with.
+
+### D286 - The owner's last answers on chat rooms: an A in the square, "is the Admin now", 10 rooms each
+**2026-12-01 · Accepted** (the owner, after manual sections AZ and BA passed) · `src/ui/screens/stalkleheads/messages_tab.gd`, `src/ui/widgets/chat_panel.gd`, `src/net/chat_rooms.gd`
+
+1. **Q3: the square in the ALL PLAYERS bar and in every chat room's bar
+   holds the letter A** (`MessagesTab.ROOM_LETTER`), the way a player with no
+   portrait shows their name's first letter. It was blank (D275, D281).
+2. **The hand-over line reads "Y is the Admin now."** in place of "Y runs
+   the room now." (D281), in the word the MEMBERS box already uses.
+3. **A player may run 10 rooms at once** (`ChatRooms.MAX_OWNED`, was 3).
+   The match's cap rises with it, from 10 to **20** (`MAX_ROOMS`): left at
+   10, one player could use up every room in the match and the per-player
+   limit would never be the one that stops anybody. 20 was chosen here, not
+   by the owner; the list on the right scrolls, so it still fits.
+4. **Settled, nothing built:** desk traders stay out of rooms (Q8), and the
+   room's admin stays as it is, the creator until they leave and then the
+   member who joined earliest (Q5, D279). R4 is not planned.
+
+**Rules out.** A blank square on a room's bar; admins chosen by hand.

@@ -87,6 +87,11 @@ const NOTES_CAPTION: String = "Notes - only you see these"
 ## before the bar).
 const ALL_PLAYERS_TITLE: String = "All players"
 
+## The letter in the square of the ALL PLAYERS bar and every chat room's bar
+## (Q3, the owner's answer, D286), as a player without a portrait has their
+## name's first letter.
+const ROOM_LETTER: String = "A"
+
 ## After a player's name in the bar, as the list writes them.
 const BLOCKED_MARK: String = "(blocked)"
 const AWAY_MARK: String = "(away)"
@@ -420,11 +425,10 @@ func _draw_members() -> void:
 ## and the letter in its square (D275).
 func _heading_for(other_id: StringName, names: Dictionary[StringName, String]) -> ChatHeading:
 	if other_id == MessageRules.ALL_PLAYERS:
-		return ChatHeading.new(ALL_PLAYERS_TITLE)
+		return ChatHeading.new(ALL_PLAYERS_TITLE, "", ROOM_LETTER)
 	if ChatRooms.is_room_id(other_id):
-		# A blank square, as ALL PLAYERS has (Q3).
 		var room: ChatRooms.Room = _book.room(other_id)
-		return ChatHeading.new(room.name if room != null else "?")
+		return ChatHeading.new(room.name if room != null else "?", "", ROOM_LETTER)
 	if _traders.has(other_id):
 		var trader: NpcTraderDefinition = _traders[other_id]
 		var desk: ChatHeading = ChatHeading.new(

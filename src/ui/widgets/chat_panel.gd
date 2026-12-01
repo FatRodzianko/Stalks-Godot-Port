@@ -76,7 +76,7 @@ const EVENT_WORDS: Dictionary[ChatRooms.EventKind, String] = {
 	ChatRooms.EventKind.JOINED: "%s has joined.",
 	ChatRooms.EventKind.REMOVED: "%s removed %s.",
 	ChatRooms.EventKind.LEFT: "%s left.",
-	ChatRooms.EventKind.HANDED_OVER: "%s runs the room now.",
+	ChatRooms.EventKind.HANDED_OVER: "%s is the Admin now.",
 }
 
 

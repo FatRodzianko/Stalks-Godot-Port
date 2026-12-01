@@ -4368,7 +4368,7 @@ B's copy shows for its own player.
 21. Check **A room needs a name.** shows in red and the panel stays.
 22. Type `Bulls` in the name box.
 23. Click **CREATE**.
-24. Check the panel closes and a chat called **Bulls** opens, its bar holding a blank square, the name, **MEMBERS**, and **LEAVE** on the far right.
+24. Check the panel closes and a chat called **Bulls** opens, its bar holding **A** in its square, the name, **MEMBERS**, and **LEAVE** on the far right.
 25. Check A's list reads **PLAYERS**, ALL PLAYERS, the three players, then **CHAT ROOMS** with **Bulls** under it, then **DESK**.
 26. Check the Bulls chat shows, in faint text, A's name followed by **created the room.**, then B's name followed by **has joined.**
 27. On B, check **Bulls** is listed under **CHAT ROOMS** with a yellow dot.
@@ -4395,7 +4395,7 @@ B's copy shows for its own player.
 48. Check the box closes.
 49. On A, click **LEAVE** in the Bulls bar.
 50. Check A's Bulls chat closes and **Bulls** is gone from A's list.
-51. On C, check the Bulls chat shows A's name followed by **left.**, then C's name followed by **runs the room now.**
+51. On C, check the Bulls chat shows A's name followed by **left.**, then C's name followed by **is the Admin now.**
 52. On C, right-click **Bulls** in the list.
 53. Check the menu shows **Open Chat**, **Members...** and **Leave Room**.
 54. Click **Members...**.

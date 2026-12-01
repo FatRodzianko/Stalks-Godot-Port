@@ -503,7 +503,7 @@ a bankrupt row's word is not clipped.
   about what a year did to a holding. How it looks: `tools/messages_shot.tscn`,
   frame 41, and manual section AQ.
 - **The bar over a chat** (D275): each kind of chat's name, faint detail and
-  letter (a player, notes with your own letter, the room's blank square, a
+  letter (a player, notes with your own letter, the room's A (D286), a
   trader's role, away, blocked and unblocked); the `AvatarFrame` style in the
   theme (bright green, 1 px); the square 18 x 18 and the bar no taller, on a
   split-width panel; a 16-character name with one mark fits, a longer name is
@@ -525,7 +525,7 @@ a bankrupt row's word is not clipped.
   has a reason; the name cleaned, 24 characters allowed and 25 refused, empty
   refused; the creator first and invitees after, away players allowed, the
   creator, strangers, traders and a name given twice refused as invitees; ids
-  never reused; 3 rooms run per player and 10 per match; only the creator
+  never reused; 10 rooms run per player and 20 per match (D286); only the creator
   invites and removes, and cannot be removed; a creator leaving hands the room
   to the earliest member, by join order not id; the last leave ends it; the
   events: created then joined per starting member, an invite as invited then
@@ -548,7 +548,7 @@ a bankrupt row's word is not clipped.
   request carrying the name and the ticked players, the offline refusal shown
   on the panel, CANCEL putting the chats back; a room made here opening when
   it arrives and another's not; a room's bar (MEMBERS, LEAVE last, no
-  BLOCK, a blank square) and a right-click on it offering Leave Room, and on
+  BLOCK, an A in its square, D286) and a right-click on it offering Leave Room, and on
   a player's bar nothing; event lines as faint plain Labels in the owner's
   words, and words for every event; the MEMBERS box beside the chat, not in
   place of it, with Admin on the creator and no other mark, KICK and INVITE
