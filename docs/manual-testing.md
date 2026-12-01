@@ -4516,7 +4516,7 @@ speakers low: both copies play. The copies are called **A** (the host) and
 49. Check both lists show 38 first.
 50. On B, click the shuffle button (two crossed arrows, right of the next button).
 51. Check the shuffle button turns from gray to green with a green border, on both copies.
-52. On A, click **NEXT** three times.
+52. On A, click the next button three times.
 53. Check both play the same tracks, and not in list order.
 54. On B, click the shuffle button again.
 55. Check it turns gray on both copies.
