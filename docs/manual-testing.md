@@ -4262,7 +4262,7 @@ checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
 
 **Report:** any step that did not match, and a screenshot of the bars if anything looks off: a letter not centered, the border clipped, or the bar taller than the square.
 
-### AW - StalkleHeads: the dark box around a chat's messages (decisions.md D276)
+### AW - StalkleHeads: the dark box around a chat's messages (decisions.md D276) — **passed 2026-12-01**
 
 One machine, no Steam. Run on a locally exported build containing D276. To check a
 checkout before exporting: `src/ui/widgets/chat_panel.tscn` contains `MessageBox`.
@@ -4287,7 +4287,7 @@ checkout before exporting: `src/ui/widgets/chat_panel.tscn` contains `MessageBox
 
 **Report:** any step that did not match, and a screenshot if the box or its border looks wrong.
 
-### AX - The lobby and chats without Steam, after the portrait cache (decisions.md D277)
+### AX - The lobby and chats without Steam, after the portrait cache (decisions.md D277) — **passed 2026-12-01**; the desk traders showed the robot and a player without Steam a letter, as expected
 
 One machine, two copies of the game, no Steam. Run on a locally exported debug
 build containing D277 (a release build has no DEV panel). Checks that moving the
