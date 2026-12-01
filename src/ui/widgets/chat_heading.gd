@@ -20,8 +20,8 @@ var detail: String = ""
 ## leaves the square blank (ALL PLAYERS).
 var letter: String = ""
 
-## The picture in the square - a Steam portrait (D277) - or null for the
-## letter. Set after construction, once there is one.
+## The picture in the square - a Steam portrait (D277) or the desk traders'
+## robot (D278) - or null for the letter. Set after construction, once there is one.
 var picture: Texture2D = null
 
 

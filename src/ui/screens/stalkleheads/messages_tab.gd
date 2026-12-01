@@ -44,6 +44,10 @@ signal message_submitted(recipient_id: StringName, text: String)
 signal lines_read
 
 
+## The picture in a desk trader's square (D278): the owner's robot, drawn at
+## 16 x 16 in the theme's colors and used as drawn.
+const BOT_AVATAR: Texture2D = preload("res://assets/sprites/bot_avatar.png")
+
 ## How many chats can be open side by side.
 const MAX_OPEN: int = 2
 
@@ -254,10 +258,12 @@ func _heading_for(other_id: StringName, names: Dictionary[StringName, String]) -
 		return ChatHeading.new(ALL_PLAYERS_TITLE)
 	if _traders.has(other_id):
 		var trader: NpcTraderDefinition = _traders[other_id]
-		return ChatHeading.new(
+		var desk: ChatHeading = ChatHeading.new(
 			trader.display_name, SidePanel.trader_role(trader),
 			ChatHeading.letter_of(trader.display_name),
 		)
+		desk.picture = BOT_AVATAR
+		return desk
 	var player_name: String = names.get(other_id, "?")
 	var player: PlayerState = _state.player_by_id(other_id)
 	if other_id == _local_id:

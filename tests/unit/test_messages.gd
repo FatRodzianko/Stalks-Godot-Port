@@ -1007,6 +1007,22 @@ func test_a_player_without_steam_keeps_the_letter() -> void:
 	assert_eq(tab.chat_with(&"p2").avatar_letter(), "B")
 
 
+func test_the_bot_icon_is_a_16_pixel_square() -> void:
+	var icon: Texture2D = load("res://assets/sprites/bot_avatar.png")
+	assert_not_null(icon)
+	assert_eq(icon.get_size(), Vector2(16, 16), "the lobby avatar's size, drawn 1:1")
+
+
+func test_a_trader_chat_shows_the_bot_icon_and_a_player_chat_does_not() -> void:
+	var tab: MessagesTab = _show()
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	var trader: NpcTraderState = _first_trader()
+	tab.open_chat(trader.id)
+	tab.open_chat(&"p1")
+	assert_eq(tab.chat_with(trader.id).avatar_picture(), MessagesTab.BOT_AVATAR)
+	assert_null(tab.chat_with(&"p1").avatar_picture(), "no Steam here: the letter")
+
+
 func test_letter_of_takes_the_first_character_upper_case() -> void:
 	assert_eq(ChatHeading.letter_of("ann"), "A")
 	assert_eq(ChatHeading.letter_of("  bob"), "B")

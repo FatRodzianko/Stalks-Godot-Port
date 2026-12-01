@@ -10509,3 +10509,25 @@ textures for the UI); asking Steam from each screen separately.
 **Not verified in play.** Portraits need two Steam accounts; test builds are
 local exports, which show letters. The cache, the tab and the lobby are covered
 by tests with a stub Steam service.
+
+### D278 - The desk traders' picture is the owner's own 16 x 16 robot
+**2026-11-30 · Accepted** (phase T3 of docs/messages-chatrooms-plan.md) · `assets/sprites/bot_avatar.png`, `src/ui/screens/stalkleheads/messages_tab.gd`
+
+A chat with a desk trader shows a robot in the bar's square, where a player's
+chat shows a portrait or a letter (D275, D277). Choices:
+
+1. **The owner's drawing, used as drawn.** The robot first came from another of
+   the owner's games. Shrinking it to 16 x 16 and recoloring it in code lost the
+   face, so the owner redrew it at 16 x 16 in the theme's colors
+   (`assets/palettes/stalks_theme.gpl`) and chose the second of three
+   alternatives. The file is committed as `assets/sprites/bot_avatar.png`; no
+   script converts it, so changing it means drawing a new 16 x 16 PNG over it.
+2. **Every trader shares the one picture.** The traders are told apart by name
+   and by the faint role after it.
+3. **Drawn at 1:1 with nearest filtering**, the project's default, so its pixels
+   stay sharp.
+4. **The bright green frame stays** (`AvatarFrame`, D275). Without it the dark
+   robot vanished into the bar; with it the robot reads as a picture.
+
+**Rules out.** An ASCII face in the square (the plan's option A); a picture per
+trader; recoloring the art in code.

@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) and T2 (Steam portraits, D277) built 2026-11-30; the rest is planned, not built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; the chat rooms are planned, not built.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -325,7 +325,7 @@ a dark, bordered `MessageBox`, the owner's mockup.
   second ask is served from the cache. Tab test: a texture arriving after the
   chat is open replaces the letter. Lobby tests unchanged and passing.
 
-**T3. The bot avatar.** The owner's `Bot-icon_alt2.png` as
+**T3. The bot avatar. Done 2026-11-30 (D278), manual section AY.** The owner's `Bot-icon_alt2.png` as
 `assets/sprites/bot_avatar.png`, imported with nearest filtering; the provenance
 decision. (The `AvatarFrame` border is part of T1, since every avatar has it.)
 - Tests: the asset loads and is 16 x 16; a trader's chat shows it and a player's

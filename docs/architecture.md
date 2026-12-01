@@ -604,8 +604,8 @@ detail in `Faint`, and BLOCK?. The square holds the name's first letter; its
 `Avatar` `TextureRect` shows a picture instead when the heading has one: a
 Steam portrait from the shared `AvatarCache` (`src/ui/avatar_cache.gd`, D277),
 which `Main` makes once Steam exists and hands to the lobby and, through
-`GameplayScreen` and `MarketTabs.set_avatars`, to this tab. The bot icon is
-plan phase T3 (docs/messages-chatrooms-plan.md). Below the bar, the lines
+`GameplayScreen` and `MarketTabs.set_avatars`, to this tab. A desk trader's chat
+shows the owner's robot, `assets/sprites/bot_avatar.png` (D278). Below the bar, the lines
 sit in a `MessageBox` (D276): a dark, bordered `PanelContainer` around the
 chat's `Scroll`.
 

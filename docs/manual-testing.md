@@ -4316,6 +4316,27 @@ and **B**.
 
 **Report:** any step that did not match, and any error window.
 
+### AY - StalkleHeads: the robot in a trader's chat (decisions.md D278)
+
+One machine, no Steam. Run on a locally exported build containing D278. To check a
+checkout before exporting: `assets/sprites/bot_avatar.png` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **MESSAGES**.
+7. Click **A. Value** under **DESK**.
+8. Check the square at the left of that chat's bar shows the robot inside a bright green border, not the letter **A**.
+9. Check the robot's pixels are sharp, not blurred.
+10. Click **You** under **PLAYERS**.
+11. Check your notes' square still shows the first letter of your name.
+12. Click **C. Income** under **DESK**.
+13. Check it shows the same robot.
+
+**Report:** any step that did not match, and a screenshot if the robot looks blurred, clipped or too dark to see.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until
