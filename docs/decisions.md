@@ -10802,3 +10802,61 @@ numeric track ids.
 **Not covered.** A checkout without the files - every worktree and fresh
 clone - has a catalog naming tracks it cannot play. The MUSIC tab (phase M4)
 must show the list and play nothing rather than fail.
+
+### D288 - Music plays on its own bus in the Audio autoload, at a saved volume, muted per match
+**2026-12-01 · Accepted** (phase M1 of docs/music-player-plan.md; Q3 and Q4 answered by the owner) · `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `src/ui/widgets/settings_panel.gd`/`.tscn`, `assets/audio/bus_layout.tres`
+
+1. **A `Music` bus** beside `SFX`, both sending to Master, so the two volumes
+   are separate and Master stays untouched.
+2. **The `Audio` autoload gains one music player** rather than a new
+   autoload: CLAUDE.md asks for few, thin autoloads, and both are "make a
+   sound at a volume". It decides nothing. `follow_music(path, status,
+   position)` is told what the deck says and does it.
+3. **`follow_music` leaves a track alone that is already where it should be**,
+   within 750 ms. Every push from the host carries a position; without the
+   slack a push about something else (shuffle, the order) would jump the
+   track by the network delay, which is heard as a skip.
+4. **One file at a time.** A track is loaded when it plays, and stopping lets
+   go of it. A path that will not load plays nothing (a checkout without the
+   music, D287).
+5. **The music volume is saved** (`[audio] music_volume_percent`, default 50,
+   Q3) and is one value behind three sliders: the Settings panel's new Music
+   row (title screen and Esc menu are the same widget) and the MUSIC tab's
+   Volume. `Audio.music_volume_changed` keeps every copy on screen in step.
+   No sample plays when it moves (Q4).
+6. **Mute is the bus's mute flag and is never saved.** The track keeps playing
+   silently, so it is in the right place when unmuted, and every match starts
+   muted (the owner's rule; set when the board is shown, phase M3).
+
+**Rules out.** A second audio autoload; a saved mute; loading the whole
+soundtrack up front.
+
+### D289 - The music player's rules: a deck with its own clock, its own random numbers, and moves rather than lists
+**2026-12-01 · Accepted** (phase M2 of docs/music-player-plan.md; Q2, Q5 and Q6 answered by the owner) · `src/audio/music_deck.gd`
+
+1. **`MusicDeck` is pure** (`RefCounted`, no node, no network) and holds the
+   order, the current track, PLAYING/PAUSED/STOPPED, how far in, and shuffle.
+   Volume and mute are not in it.
+2. **Time is passed in.** The position is "where it was at the last change plus
+   the time since", worked out from a clock the caller hands over, never read
+   from the speakers. The headless test driver plays nothing, and the host must
+   end a track on time even while muted, so the deck's own arithmetic is the
+   truth and the speakers follow it.
+3. **Requests** - play, pause, stop, select, skip, shuffle, move - return a
+   refusal or nothing, like every other host-side rule.
+4. **NEXT and BACK keep the state** (playing, paused or stopped) and land at
+   the start of a track. BACK more than 3 seconds in restarts the track.
+   NEXT after the last track loops to the first (Q5).
+5. **Shuffle is shared** (Q2) and works in rounds: no track comes round again
+   until every one has played, and never the same one twice in a row. BACK
+   with shuffle on walks back through what played. It draws from its own
+   `RandomNumberGenerator`, never the match's: music cannot change a market.
+6. **A reorder is a move** ("put X at N"), not a whole list, so two players
+   dragging at once both land.
+7. **A client's copy is a mirror**: `take_state` and `take_order` apply what
+   the host sent, dropping any track this build does not have. `adopt` makes
+   a new host's deck from its mirror after a migration (shuffle round lost).
+8. **No correction while a track plays** (Q6): each track starts aligned.
+
+**Rules out.** Reading the position from the audio player; the match's
+generator for shuffle; sending whole lists as reorder requests.
