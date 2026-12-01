@@ -10584,3 +10584,63 @@ creator being decided by anything other than join order.
 
 **Not built yet.** No RPCs, no screen: nothing a player can see. That is R2
 and R3.
+
+### D280 - Chat rooms over the wire: the host tells members only, and members put rooms back after a migration
+**2026-12-01 · Accepted** (phase R2 of docs/messages-chatrooms-plan.md) · `src/net/networked_session.gd`, `src/net/host_session.gd`, `src/net/client_session.gd`, `src/net/game_session.gd`, `src/net/message_book.gd`, `src/net/chat_rooms.gd`
+
+R1 (D279) put the rooms and their rules on the host. R2 carries them between
+machines. Nothing is on screen yet; that is R3. Choices:
+
+1. **Five requests, client to host**: create, invite, kick, leave, and restore
+   (below). Like every request they carry no sender (D45), check they are
+   running on the host before anything else, and refuse any id longer than an
+   id can be (`MessageRules.MAX_ID_LENGTH`) before looking anything up. A list
+   of ids longer than a match's players is refused whole.
+2. **Three pushes, host to client**: the whole room (name, creator, members)
+   each time anything about it changes; "you are out of this room"; and one
+   event. A whole room each time because it is at most ten ids and a whole
+   copy cannot drift. **Only members are sent anything**: a player outside a
+   room never learns its name or who is in it.
+3. **`_rpc_message` carries a chat id** in place of the ALL PLAYERS flag:
+   empty for a private message, `*all`, or a room id. A client files the line
+   under that room only if its own copy of the room holds the sender.
+4. **Each machine's `MessageBook` keeps a copy of its rooms.** It is what the
+   screen will draw, what the send box checks before sending (the host checks
+   again), and what survives a migration. Being taken out of a room or leaving
+   it forgets the room's conversation with it, since its pane closes.
+5. **A room's event lines are lines in its conversation** with an event and
+   no text. The host says for each member whether the event is unread: an
+   invitee's dot lights, the player whose request it was does not get their
+   own act as unread. Wording the lines is R3's.
+6. **A refusal from the host comes back as an ordinary rejection**
+   (`action_rejected`), the same path a refused trade takes. The client checks
+   what it can first (the name, its copy of the room) so most refusals are
+   shown at once.
+7. **Rooms open when the match starts.** In the lobby a player who leaves is
+   removed and their id can be given to the next arrival, so a room made there
+   could end up holding a stranger.
+8. **A returning player is sent every room they are in**, straight after the
+   welcome, without its history: a rejoin starts an empty book (D192).
+9. **After a migration, members put the rooms back** (`_rpc_restore_room`).
+   The new host starts with no rooms. Its own adopted book is restored at
+   once; each client sends its copies when it adopts its old book, which `Main`
+   does after the new host's welcome. The host keeps one restore per id:
+   **from the room's creator, or, when the creator was the host who left, from
+   the first other member in the list**, who then runs it. Every member sends
+   and the others are refused in silence, so nobody has to know who should.
+   Ids are kept, so every member's conversation still matches, and new rooms
+   are numbered past them. A member who reorders the list to be first gains
+   only what they could have had by making a room and inviting the same
+   players. Restores are not rate limited; each one uses up one of the match's
+   ten rooms. A room whose claimant has not reconnected waits for them.
+10. **Offline there are no rooms**: a solo game has nobody to share one with,
+   and every request answers so.
+
+**Rules out.** Sending a room's state to everybody; trusting a client's copy
+without the creator rule; a separate migration message saying who left (the
+new host already knows, from the old snapshot's host marker).
+
+**Not covered.** The migration plumbing that hands the books over needs
+Steam and two accounts (manual-testing.md section R); tests drive the same
+calls `Main` makes. Nothing is on screen until R3, so there is no manual
+section for R2.

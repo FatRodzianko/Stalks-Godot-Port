@@ -12,6 +12,14 @@ extends RefCounted
 ## A conversation is keyed by **the other player's id**: what you sent to Ann
 ## and what Ann sent you are one list, in order. Your notes are keyed by your
 ## own id, and the ALL PLAYERS room by `MessageRules.ALL_PLAYERS` (D195).
+## A chat room's conversation is keyed by its room id (`#r1`, D279).
+##
+## **Its copy of each chat room this player is in** sits here too: name,
+## creator and members, as the host last sent them. The host's `ChatRooms` is
+## the record; this copy is what the screen draws and what lets a member put
+## the room back on a new host after a migration. A room's conversation also
+## holds its event lines ("Ann invited Bob."), as lines with an `event` and no
+## text.
 ##
 ## **Blocking lives here, and only here** (D196). A blocked player's messages
 ## are dropped on arrival, in private chats and in the room alike. Nobody else
@@ -20,7 +28,7 @@ extends RefCounted
 
 
 ## A line was added, a player was blocked or unblocked, a desk trader started
-## or stopped typing, or the book was cleared. Marking a conversation read does not fire it: that is the reader's
+## or stopped typing, a chat room arrived, changed or went, or the book was cleared. Marking a conversation read does not fire it: that is the reader's
 ## own act, and the reader redraws.
 signal changed
 
@@ -30,11 +38,14 @@ signal changed
 const MAX_LINES: int = 200
 
 
-## One line of a conversation: who wrote it, and what they wrote.
+## One line of a conversation: who wrote it, and what they wrote. In a chat
+## room, a line can instead be something that happened (`event`), written by
+## the host and not by any player; its `from_id` is empty and it has no text.
 class Line:
 	extends RefCounted
 	var from_id: StringName
 	var text: String
+	var event: ChatRooms.Event = null
 
 	func _init(writer_id: StringName, body: String) -> void:
 		from_id = writer_id
@@ -47,6 +58,8 @@ var _blocked: Dictionary[StringName, bool] = {}
 ## Replies a desk trader is still "typing", by trader (D262). A count, because
 ## a second message can be sent before the first is answered.
 var _typing: Dictionary[StringName, int] = {}
+## This player's copy of each chat room they are in, by room id (D279).
+var _rooms: Dictionary[StringName, ChatRooms.Room] = {}
 
 
 ## Something this machine's player wrote to `recipient_id` - or a note, when
@@ -56,19 +69,25 @@ func record_sent(writer_id: StringName, recipient_id: StringName, text: String) 
 	changed.emit()
 
 
-## A message from `sender_id`, as it arrived: to this player alone, or to
-## the ALL PLAYERS room when `in_room`. Cleaned again here: the host cleans
-## first, and this is the second check before anything is shown. Dropped,
-## without a trace, when the sender is blocked.
-func record_received(sender_id: StringName, raw: String, in_room: bool = false) -> void:
+## A message from `sender_id`, as it arrived. `chat_id` is where it was
+## sent: empty for this player alone, `MessageRules.ALL_PLAYERS` for that
+## room, or a chat room's id. Cleaned again here: the host cleans first, and
+## this is the second check before anything is shown. Dropped, without a
+## trace, when the sender is blocked; dropped too when it names a chat room
+## this book does not hold with the sender in it, or anything else.
+func record_received(sender_id: StringName, raw: String, chat_id: StringName = &"") -> void:
 	if is_blocked(sender_id):
 		return
 	var text: String = MessageRules.clean(raw)
 	if text.is_empty():
 		return
-	var chat_id: StringName = sender_id
-	if in_room:
-		chat_id = MessageRules.ALL_PLAYERS
+	if chat_id.is_empty():
+		chat_id = sender_id
+	elif ChatRooms.is_room_id(chat_id):
+		if not is_room_member(chat_id, sender_id):
+			return
+	elif chat_id != MessageRules.ALL_PLAYERS:
+		return
 	_append(chat_id, Line.new(sender_id, text))
 	_unread[chat_id] = _unread.get(chat_id, 0) + 1
 	changed.emit()
@@ -145,6 +164,59 @@ func clear_typing() -> void:
 	changed.emit()
 
 
+## Takes the host's word for a chat room this player is in: a new room, or
+## its name, creator or members changing. Kept as a copy.
+func set_room(room: ChatRooms.Room) -> void:
+	_rooms[room.id] = room.copy()
+	changed.emit()
+
+
+## Forgets a chat room this player has left or was taken out of, with its
+## conversation: they are no longer in it, and its pane closes.
+func forget_room(room_id: StringName) -> void:
+	if not _rooms.has(room_id):
+		return
+	_rooms.erase(room_id)
+	_chats.erase(room_id)
+	_unread.erase(room_id)
+	changed.emit()
+
+
+## Something that happened in a chat room, as a line of its conversation.
+## Unread unless this player did it (`by_me`). Ignored for a room this book
+## does not hold.
+func record_event(room_id: StringName, event: ChatRooms.Event, by_me: bool) -> void:
+	if not _rooms.has(room_id):
+		return
+	var line := Line.new(&"", "")
+	line.event = event
+	_append(room_id, line)
+	if not by_me:
+		_unread[room_id] = _unread.get(room_id, 0) + 1
+	changed.emit()
+
+
+## A copy of this player's record of a chat room, or null.
+func room(room_id: StringName) -> ChatRooms.Room:
+	var found: ChatRooms.Room = _rooms.get(room_id, null)
+	if found == null:
+		return null
+	return found.copy()
+
+
+## The chat rooms this player is in, in the order they arrived.
+func room_ids() -> Array[StringName]:
+	var found: Array[StringName] = []
+	found.assign(_rooms.keys())
+	return found
+
+
+## Whether this book's copy has `player_id` in the chat room.
+func is_room_member(room_id: StringName, player_id: StringName) -> bool:
+	var found: ChatRooms.Room = _rooms.get(room_id, null)
+	return found != null and found.members.has(player_id)
+
+
 ## Forgets everything. A rematch starts a new book, because its seats need not
 ## be the same people as the last match's.
 func clear() -> void:
@@ -152,6 +224,7 @@ func clear() -> void:
 	_unread.clear()
 	_blocked.clear()
 	_typing.clear()
+	_rooms.clear()
 	changed.emit()
 
 

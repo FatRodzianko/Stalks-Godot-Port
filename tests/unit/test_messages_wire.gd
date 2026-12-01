@@ -249,15 +249,15 @@ func test_only_the_host_relays() -> void:
 func test_a_client_ignores_a_message_from_somebody_not_in_the_match() -> void:
 	if not await _connect():
 		return
-	_harness.client._on_message_pushed(&"p7", "ghost", false)
-	_harness.client._on_message_pushed(&"p1", "from myself", false)
+	_harness.client._on_message_pushed(&"p7", "ghost", &"")
+	_harness.client._on_message_pushed(&"p1", "from myself", &"")
 	assert_false(_harness.client.messages().has_unread())
 
 
 func test_a_client_cleans_what_arrives_again() -> void:
 	if not await _connect():
 		return
-	_harness.client._on_message_pushed(&"p0", "x\ty" + char(0x200B), false)
+	_harness.client._on_message_pushed(&"p0", "x\ty" + char(0x200B), &"")
 	assert_eq(_texts(_harness.client.messages(), &"p0"), PackedStringArray(["p0:x y?"]))
 
 

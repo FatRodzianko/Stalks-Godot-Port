@@ -395,3 +395,149 @@ func test_a_removed_member_may_no_longer_send() -> void:
 	var room_id: StringName = _room_of_three(rooms, state)
 	rooms.kick(&"p0", room_id, &"p1", NOW)
 	assert_ne(MessageRules.why_not_relay(&"p1", room_id, state, rooms), "")
+
+
+# --------------------------------------------- putting a room back (migration)
+
+func test_the_creator_puts_a_room_back_with_its_id() -> void:
+	var rooms := ChatRooms.new()
+	var change: ChatRooms.Change = rooms.restore(&"p1", &"#r4", "Desk", &"p1", _ids(["p1", "p2"]), &"p0", _five_players())
+	assert_true(change.is_done(), change.reason)
+	var room: ChatRooms.Room = rooms.room(&"#r4")
+	assert_eq(room.creator_id, &"p1")
+	assert_eq(room.members, _ids(["p1", "p2"]))
+	assert_eq(change.events.size(), 0, "nothing happened in the room")
+
+
+func test_a_room_the_departed_host_ran_passes_to_its_first_other_member() -> void:
+	var rooms := ChatRooms.new()
+	var members: Array[StringName] = _ids(["p0", "p3", "p1"])
+	var state: GameState = _five_players()
+	assert_ne(rooms.restore(&"p1", &"#r2", "Desk", &"p0", members, &"p0", state).reason, "", "not first")
+	var change: ChatRooms.Change = rooms.restore(&"p3", &"#r2", "Desk", &"p0", members, &"p0", state)
+	assert_true(change.is_done(), change.reason)
+	assert_eq(rooms.room(&"#r2").creator_id, &"p3")
+	assert_eq(rooms.room(&"#r2").members, members, "the departed host stays a member, away")
+
+
+func test_only_the_creator_may_put_back_a_room_whose_creator_is_still_here() -> void:
+	var rooms := ChatRooms.new()
+	assert_ne(rooms.restore(&"p2", &"#r1", "Desk", &"p1", _ids(["p1", "p2"]), &"p0", _five_players()).reason, "")
+	assert_null(rooms.room(&"#r1"))
+
+
+func test_a_restore_is_refused_for_a_bad_room() -> void:
+	var rooms := ChatRooms.new()
+	var state: GameState = _five_players()
+	assert_ne(rooms.restore(&"p1", &"#r1", "Desk", &"p1", _ids(["p2"]), &"", state).reason, "", "sender not in it")
+	assert_ne(rooms.restore(&"p1", &"#x1", "Desk", &"p1", _ids(["p1"]), &"", state).reason, "", "not an id made here")
+	assert_ne(rooms.restore(&"p1", &"#r01", "Desk", &"p1", _ids(["p1"]), &"", state).reason, "")
+	assert_ne(rooms.restore(&"p1", &"#r1", "", &"p1", _ids(["p1"]), &"", state).reason, "", "no name")
+	assert_ne(rooms.restore(&"p1", &"#r1", "Desk", &"p1", _ids(["p1", "p9"]), &"", state).reason, "", "a stranger")
+	assert_ne(rooms.restore(&"p1", &"#r1", "Desk", &"p1", _ids(["p1", "p1"]), &"", state).reason, "", "twice")
+	assert_ne(rooms.restore(&"p1", &"#r1", "Desk", &"", _ids(["p1"]), &"", state).reason, "", "no creator, nobody departed")
+	assert_eq(rooms.count(), 0)
+
+
+func test_the_first_restore_of_an_id_wins() -> void:
+	var rooms := ChatRooms.new()
+	var state: GameState = _five_players()
+	assert_true(rooms.restore(&"p1", &"#r3", "Desk", &"p1", _ids(["p1", "p2"]), &"", state).is_done())
+	assert_ne(rooms.restore(&"p1", &"#r3", "Other", &"p1", _ids(["p1", "p4"]), &"", state).reason, "")
+	assert_eq(rooms.room(&"#r3").name, "Desk")
+
+
+func test_new_rooms_are_numbered_past_a_restored_one() -> void:
+	var rooms := ChatRooms.new()
+	var state: GameState = _five_players()
+	rooms.restore(&"p1", &"#r7", "Desk", &"p1", _ids(["p1"]), &"", state)
+	assert_eq(rooms.create(&"p2", "New", _ids([]), state, NOW).room_id, &"#r8")
+
+
+func test_the_name_check_is_the_one_create_uses() -> void:
+	assert_eq(ChatRooms.why_not_name("Desk"), "")
+	assert_ne(ChatRooms.why_not_name(""), "")
+	assert_ne(ChatRooms.why_not_name("x".repeat(ChatRooms.MAX_NAME_LENGTH + 1)), "")
+
+
+# ------------------------------------------------------- the book's copy of rooms
+
+func _room(room_id: StringName, creator_id: StringName, members: Array[StringName]) -> ChatRooms.Room:
+	var room := ChatRooms.Room.new()
+	room.id = room_id
+	room.name = "Desk"
+	room.creator_id = creator_id
+	room.members = members
+	return room
+
+
+func test_the_book_files_a_room_message_under_the_room() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.record_received(&"p0", "hi room", &"#r1")
+	assert_eq(book.lines(&"#r1").size(), 1)
+	assert_eq(book.unread_from(&"#r1"), 1)
+	assert_eq(book.lines(&"p0").size(), 0)
+
+
+func test_the_book_drops_a_room_message_from_outside_the_room_or_for_no_room() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.record_received(&"p2", "not a member", &"#r1")
+	book.record_received(&"p0", "no such room", &"#r9")
+	book.record_received(&"p0", "nonsense", &"p3")
+	assert_false(book.has_unread())
+
+
+func test_a_blocked_player_is_dropped_in_a_room_too() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.set_blocked(&"p0", true)
+	book.record_received(&"p0", "blocked", &"#r1")
+	assert_eq(book.lines(&"#r1").size(), 0)
+
+
+func test_forgetting_a_room_forgets_its_conversation() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.record_received(&"p0", "hi", &"#r1")
+	book.forget_room(&"#r1")
+	assert_null(book.room(&"#r1"))
+	assert_eq(book.lines(&"#r1").size(), 0)
+	assert_false(book.has_unread())
+
+
+func test_an_event_is_a_line_with_no_text_and_unread_unless_your_own() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.LEFT, &"p0"), true)
+	assert_eq(book.unread_from(&"#r1"), 0)
+	book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.JOINED, &"p2"), false)
+	assert_eq(book.unread_from(&"#r1"), 1)
+	var line: MessageBook.Line = book.lines(&"#r1")[1]
+	assert_eq(line.event.kind, ChatRooms.EventKind.JOINED)
+	assert_eq(line.text, "")
+	book.record_event(&"#r9", ChatRooms.Event.new(ChatRooms.EventKind.JOINED, &"p2"), false)
+	assert_eq(book.lines(&"#r9").size(), 0, "not for a room the book does not hold")
+
+
+func test_the_books_copy_cannot_be_changed_from_outside() -> void:
+	var book := MessageBook.new()
+	var room: ChatRooms.Room = _room(&"#r1", &"p0", _ids(["p0", "p1"]))
+	book.set_room(room)
+	room.members.append(&"p4")
+	book.room(&"#r1").members.append(&"p3")
+	assert_eq(book.room(&"#r1").members, _ids(["p0", "p1"]))
+
+
+func test_clearing_the_book_forgets_its_rooms() -> void:
+	var book := MessageBook.new()
+	book.set_room(_room(&"#r1", &"p0", _ids(["p0", "p1"])))
+	book.clear()
+	assert_eq(book.room_ids().size(), 0)
+
+
+func test_offline_there_are_no_rooms() -> void:
+	var session: LocalSession = autofree(LocalSession.new())
+	assert_ne(session.create_room("Desk", _ids([])), "")
+	assert_ne(session.leave_room(&"#r1"), "")

@@ -562,11 +562,14 @@ HostSession._on_message_sent  sender from the peer id; why_not_relay;
                               _route_message: host's own book, or
                               _rpc_message.rpc_id(recipient's peer) - one peer;
                               to ALL_PLAYERS, _route_to_room: one rpc_id per
-                              present peer but the sender's, in_room = true
+                              present peer but the sender's, chat id *all;
+                              to a chat room (#r1), _route_to_chat_room: one
+                              rpc_id per present member but the sender (D280)
 ClientSession._on_message_pushed   sender must be in the match and not itself;
                               MessageBook.record_received drops a blocked
                               sender, cleans a third time, and files the line
-                              under the sender or under ALL_PLAYERS
+                              under the sender, ALL_PLAYERS, or a chat room
+                              its own copy holds the sender in
 ```
 
 **The files**, all in `src/net/` except the screen's: `message_rules.gd`
@@ -577,7 +580,16 @@ line is added or a block changes), `chat_rooms.gd` (`ChatRooms`, D279: the
 host's named chat rooms, who is in each and who runs it, and every check on
 creating, inviting, removing and leaving; `why_not_relay` lets a message to a
 `#` room id through only from a member. Not yet on the wire or the screen:
-plan phases R2 and R3 in docs/messages-chatrooms-plan.md). The screen: `src/ui/screens/stalkleheads/messages_tab.gd`,
+plan phase R3 in docs/messages-chatrooms-plan.md). Over the wire (D280) the
+host sends a room only to its members: the whole room on every change
+(`_rpc_room`), `_rpc_room_gone` to whoever left or was taken out, and one
+`_rpc_room_event` per event; requests come in as `_rpc_create_room`,
+`_rpc_invite_to_room`, `_rpc_kick_from_room` and `_rpc_leave_room`, and a refusal
+goes back as a rejection. Each machine's `MessageBook` keeps a copy of its rooms
+(`set_room`, `forget_room`, `record_event`), which is what survives a migration:
+the new host restores its own, and each client sends its copies
+(`_rpc_restore_room`) when it adopts its old book; the creator's copy is kept,
+or the first other member's when the creator was the host who left. The screen: `src/ui/screens/stalkleheads/messages_tab.gd`,
 `src/ui/widgets/chat_panel.gd` and `src/ui/status_dot.gd`.
 
 **Desk traders answer on the machine that asked** (trader chat C3, D260). A

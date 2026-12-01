@@ -315,6 +315,9 @@ func _on_welcomed(
 	_has_joined = true
 	_waiting_for = -1.0
 	joined.emit(player_id)
+	# After a migration the new host has no rooms until their members put
+	# them back (D279). Empty for a first join or a rejoin.
+	send_rooms_for_restoring()
 
 
 func _on_state_pushed(state_data: Dictionary, changed_player_id: StringName) -> void:
@@ -398,12 +401,125 @@ func _on_yeehaw_given_pushed(giver_id: StringName, receiver_id: StringName) -> v
 ## A message the host passed on. Checked again here, because this is the last
 ## stop before the screen: the sender must be somebody in the match other than
 ## this player, and the text is cleaned a second time by `record_received`.
-func _on_message_pushed(sender_id: StringName, text: String, in_room: bool) -> void:
+func _on_message_pushed(sender_id: StringName, text: String, chat_id: StringName) -> void:
 	if not _has_joined or _state == null:
 		return
 	if sender_id == _local_player_id or _state.player_by_id(sender_id) == null:
 		return
-	_messages.record_received(sender_id, text, in_room)
+	_messages.record_received(sender_id, text, chat_id)
+
+
+# ------------------------------------------------------------------ chat rooms
+#
+# Requests go to the host, which decides (D279); what is checked here is only
+# so a refusal can be shown at once. What the host says about a room is checked
+# again before it goes in the book: only rooms this player is in, only players
+# of this match.
+
+func create_room(raw_name: String, invitee_ids: Array[StringName]) -> String:
+	if not _has_joined or _state == null:
+		return "Not connected."
+	var reason: String = ChatRooms.why_not_name(raw_name)
+	if not reason.is_empty():
+		return reason
+	for invitee_id: StringName in invitee_ids:
+		if invitee_id == _local_player_id or _state.player_by_id(invitee_id) == null:
+			return "Only other players can be invited."
+	_rpc_create_room.rpc_id(HOST_PEER_ID, raw_name, PackedStringArray(invitee_ids))
+	return ""
+
+
+func invite_to_room(room_id: StringName, player_id: StringName) -> String:
+	var reason: String = _why_not_room_request(room_id, true)
+	if reason.is_empty() and _messages.is_room_member(room_id, player_id):
+		reason = "They are in the room already."
+	if reason.is_empty() and (_state == null or _state.player_by_id(player_id) == null):
+		reason = "Only players can be invited."
+	if reason.is_empty():
+		_rpc_invite_to_room.rpc_id(HOST_PEER_ID, String(room_id), String(player_id))
+	return reason
+
+
+func kick_from_room(room_id: StringName, player_id: StringName) -> String:
+	var reason: String = _why_not_room_request(room_id, true)
+	if reason.is_empty() and player_id == _local_player_id:
+		reason = "Leave the room instead."
+	if reason.is_empty() and not _messages.is_room_member(room_id, player_id):
+		reason = "They are not in the room."
+	if reason.is_empty():
+		_rpc_kick_from_room.rpc_id(HOST_PEER_ID, String(room_id), String(player_id))
+	return reason
+
+
+func leave_room(room_id: StringName) -> String:
+	var reason: String = _why_not_room_request(room_id, false)
+	if reason.is_empty():
+		_rpc_leave_room.rpc_id(HOST_PEER_ID, String(room_id))
+	return reason
+
+
+## Takes over the book as every session does (D197), keeping any room the new
+## host has already sent this session, which is newer than the old book's copy,
+## then sends the rooms back for restoring. `Main` hands the book over after the
+## welcome, so the welcome's own sending found an empty book.
+func adopt_messages(book: MessageBook) -> void:
+	var fresh: MessageBook = _messages
+	super.adopt_messages(book)
+	for room_id: StringName in fresh.room_ids():
+		book.set_room(fresh.room(room_id))
+	if _has_joined:
+		send_rooms_for_restoring()
+
+
+## Sends the host this player's copy of every room in the book, so a new host
+## after a migration can put them back (`ChatRooms.restore`). Every member
+## sends; the host takes the one it should and ignores the rest. A book with
+## no rooms - a first join, or a rejoin - sends nothing.
+func send_rooms_for_restoring() -> void:
+	for room_id: StringName in _messages.room_ids():
+		var copy: ChatRooms.Room = _messages.room(room_id)
+		_rpc_restore_room.rpc_id(
+			HOST_PEER_ID, String(copy.id), copy.name, String(copy.creator_id),
+			PackedStringArray(copy.members)
+		)
+
+
+func _on_room_pushed(
+	room_id: StringName, room_name: String, creator_id: StringName, member_ids: PackedStringArray
+) -> void:
+	if not _has_joined or _state == null or not ChatRooms.is_room_id(room_id):
+		return
+	if not ChatRooms.why_not_name(room_name).is_empty():
+		return
+	var room := ChatRooms.Room.new()
+	room.id = room_id
+	room.name = MessageRules.clean(room_name)
+	room.creator_id = creator_id
+	for member_id: String in member_ids:
+		if _state.player_by_id(StringName(member_id)) == null or room.members.has(StringName(member_id)):
+			return
+		room.members.append(StringName(member_id))
+	if not room.members.has(_local_player_id) or not room.members.has(creator_id):
+		return
+	_messages.set_room(room)
+
+
+func _on_room_gone_pushed(room_id: StringName) -> void:
+	_messages.forget_room(room_id)
+
+
+func _on_room_event_pushed(
+	room_id: StringName, kind: int, actor_id: StringName, target_id: StringName, unread: bool
+) -> void:
+	if not _has_joined or _state == null:
+		return
+	if kind < 0 or kind >= ChatRooms.EventKind.size():
+		return
+	if _state.player_by_id(actor_id) == null:
+		return
+	if not target_id.is_empty() and _state.player_by_id(target_id) == null:
+		return
+	_messages.record_event(room_id, ChatRooms.Event.new(kind, actor_id, target_id), not unread)
 
 
 # -------------------------------------------------------------------- internals

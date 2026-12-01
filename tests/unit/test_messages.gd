@@ -682,7 +682,7 @@ func test_the_room_id_can_never_be_a_players() -> void:
 
 func test_a_room_arrival_goes_into_the_room_not_the_senders_chat() -> void:
 	var book: MessageBook = MessageBook.new()
-	book.record_received(&"p1", "to everyone", true)
+	book.record_received(&"p1", "to everyone", MessageRules.ALL_PLAYERS)
 	assert_eq(book.lines(MessageRules.ALL_PLAYERS).size(), 1)
 	assert_eq(book.lines(MessageRules.ALL_PLAYERS)[0].from_id, &"p1")
 	assert_eq(book.lines(&"p1").size(), 0)
@@ -712,7 +712,7 @@ func test_a_blocked_players_messages_are_dropped() -> void:
 	var book: MessageBook = MessageBook.new()
 	book.set_blocked(&"p1", true)
 	book.record_received(&"p1", "direct")
-	book.record_received(&"p1", "in the room", true)
+	book.record_received(&"p1", "in the room", MessageRules.ALL_PLAYERS)
 	assert_eq(book.lines(&"p1").size(), 0)
 	assert_eq(book.lines(MessageRules.ALL_PLAYERS).size(), 0)
 	assert_false(book.has_unread())
@@ -722,7 +722,7 @@ func test_blocking_one_player_leaves_the_others_heard() -> void:
 	var book: MessageBook = MessageBook.new()
 	book.set_blocked(&"p1", true)
 	book.record_received(&"p2", "still here")
-	book.record_received(&"p2", "and here", true)
+	book.record_received(&"p2", "and here", MessageRules.ALL_PLAYERS)
 	assert_eq(book.lines(&"p2").size(), 1)
 	assert_eq(book.lines(MessageRules.ALL_PLAYERS).size(), 1)
 
@@ -780,7 +780,7 @@ func test_a_solo_game_has_no_room() -> void:
 func test_the_room_has_its_own_unread_dot_and_header() -> void:
 	var tab: MessagesTab = _show()
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
-	_session.messages().record_received(&"p1", "hi all", true)
+	_session.messages().record_received(&"p1", "hi all", MessageRules.ALL_PLAYERS)
 	assert_eq(tab.player_button(MessageRules.ALL_PLAYERS).icon, StatusDot.unread(true))
 	assert_eq(tab.player_button(&"p1").icon, StatusDot.unread(false))
 	tab.open_chat(MessageRules.ALL_PLAYERS)

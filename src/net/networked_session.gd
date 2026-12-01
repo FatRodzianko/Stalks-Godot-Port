@@ -149,6 +149,58 @@ func _rpc_send_message(recipient_id: String, text: String) -> void:
 	_on_message_sent(_sender(), StringName(recipient_id), text)
 
 
+# Chat rooms (decisions.md D279). Every one carries no sender, checks it is
+# running on the host first, and refuses an id longer than any id can be
+# before anything is looked up. The rules are in `ChatRooms`.
+
+## "Make a room called `room_name` with me and these players in it."
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_create_room(room_name: String, invitee_ids: PackedStringArray) -> void:
+	if not multiplayer.is_server():
+		return
+	var invitees: Array[StringName] = _short_ids(invitee_ids)
+	if invitees.size() != invitee_ids.size():
+		return
+	_on_room_create_requested(_sender(), room_name, invitees)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_invite_to_room(room_id: String, player_id: String) -> void:
+	if not multiplayer.is_server() or _short_ids([room_id, player_id]).size() != 2:
+		return
+	_on_room_invite_requested(_sender(), StringName(room_id), StringName(player_id))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_kick_from_room(room_id: String, player_id: String) -> void:
+	if not multiplayer.is_server() or _short_ids([room_id, player_id]).size() != 2:
+		return
+	_on_room_kick_requested(_sender(), StringName(room_id), StringName(player_id))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_leave_room(room_id: String) -> void:
+	if not multiplayer.is_server() or room_id.length() > MessageRules.MAX_ID_LENGTH:
+		return
+	_on_room_leave_requested(_sender(), StringName(room_id))
+
+
+## "Put this room back": a member's copy, sent to a new host after a
+## migration, which lost the old host's rooms (`ChatRooms.restore`).
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_restore_room(
+	room_id: String, room_name: String, creator_id: String, member_ids: PackedStringArray
+) -> void:
+	if not multiplayer.is_server():
+		return
+	if _short_ids([room_id, creator_id]).size() != 2:
+		return
+	var members: Array[StringName] = _short_ids(member_ids)
+	if members.size() != member_ids.size():
+		return
+	_on_room_restore_requested(_sender(), StringName(room_id), room_name, StringName(creator_id), members)
+
+
 # ------------------------------------------------------- host → client (results)
 
 ## `history_data` is every year resolved before this player arrived. Empty for
@@ -226,11 +278,35 @@ func _rpc_rematch_joined() -> void:
 
 
 ## A message for this player, passed on by the host. `sender_id` is the host's
-## record of who sent it, never anything the sender wrote. `in_room` says it was
-## sent to the ALL PLAYERS room rather than to this player alone (D195).
+## record of who sent it, never anything the sender wrote. `chat_id` says where
+## it was sent: empty for this player alone, the ALL PLAYERS room (D195), or a
+## chat room (D279).
 @rpc("authority", "call_remote", "reliable")
-func _rpc_message(sender_id: String, text: String, in_room: bool) -> void:
-	_on_message_pushed(StringName(sender_id), text, in_room)
+func _rpc_message(sender_id: String, text: String, chat_id: String) -> void:
+	if chat_id.length() > MessageRules.MAX_ID_LENGTH:
+		return
+	_on_message_pushed(StringName(sender_id), text, StringName(chat_id))
+
+
+## A chat room this player is in, whole, each time anything about it changes.
+## A whole copy every time: it is at most ten ids, and a copy cannot drift.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_room(room_id: String, room_name: String, creator_id: String, member_ids: PackedStringArray) -> void:
+	_on_room_pushed(StringName(room_id), room_name, StringName(creator_id), member_ids)
+
+
+## This player is no longer in the room: they left or were taken out.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_room_gone(room_id: String) -> void:
+	_on_room_gone_pushed(StringName(room_id))
+
+
+## Something happened in a room this player is in (`ChatRooms.EventKind`).
+## `unread` is false for the player whose own request it was, so their own
+## act does not light their dot.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_room_event(room_id: String, kind: int, actor_id: String, target_id: String, unread: bool) -> void:
+	_on_room_event_pushed(StringName(room_id), kind, StringName(actor_id), StringName(target_id), unread)
 
 
 # ------------------------------------------------------------------- the handlers
@@ -292,7 +368,46 @@ func _on_message_sent(_peer: int, _recipient_id: StringName, _text: String) -> v
 	pass
 
 
-func _on_message_pushed(_sender_id: StringName, _text: String, _in_room: bool) -> void:
+func _on_message_pushed(_sender_id: StringName, _text: String, _chat_id: StringName) -> void:
+	pass
+
+
+func _on_room_create_requested(_peer: int, _room_name: String, _invitee_ids: Array[StringName]) -> void:
+	pass
+
+
+func _on_room_invite_requested(_peer: int, _room_id: StringName, _player_id: StringName) -> void:
+	pass
+
+
+func _on_room_kick_requested(_peer: int, _room_id: StringName, _player_id: StringName) -> void:
+	pass
+
+
+func _on_room_leave_requested(_peer: int, _room_id: StringName) -> void:
+	pass
+
+
+func _on_room_restore_requested(
+	_peer: int, _room_id: StringName, _room_name: String,
+	_creator_id: StringName, _member_ids: Array[StringName]
+) -> void:
+	pass
+
+
+func _on_room_pushed(
+	_room_id: StringName, _room_name: String, _creator_id: StringName, _member_ids: PackedStringArray
+) -> void:
+	pass
+
+
+func _on_room_gone_pushed(_room_id: StringName) -> void:
+	pass
+
+
+func _on_room_event_pushed(
+	_room_id: StringName, _kind: int, _actor_id: StringName, _target_id: StringName, _unread: bool
+) -> void:
 	pass
 
 
@@ -343,6 +458,19 @@ func _on_rematch_join_pushed() -> void:
 
 
 # -------------------------------------------------------------------- internals
+
+## `ids` as ids, leaving out any longer than an id can be, so a caller that
+## compares the sizes can refuse a packet with one in it. At most one more
+## than a match's players: no list of ids is ever longer.
+static func _short_ids(ids: PackedStringArray) -> Array[StringName]:
+	var kept: Array[StringName] = []
+	if ids.size() > MAX_CLIENTS + 1:
+		return kept
+	for id: String in ids:
+		if id.length() <= MessageRules.MAX_ID_LENGTH:
+			kept.append(StringName(id))
+	return kept
+
 
 ## Who sent the RPC currently being handled. Zero outside an RPC.
 func _sender() -> int:

@@ -111,7 +111,7 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-1907 tests in 69 scripts (measured 2026-11-30).
+1942 tests in 70 scripts (measured 2026-12-01).
 
 The networked tests account for most of that time — each one opens a real socket.
 
@@ -181,7 +181,8 @@ The networked tests account for most of that time — each one opens a real sock
 | `test_npc_desk.gd` | **The StalkleHeads NPC desk (S4)**: item by item in "StalkleHeads NPC desk" below | 50 |
 | `test_drawn_chart.gd` | **Drawn charts (D188)**: `ChartGeometry`'s placing and `DrawnChart`'s tooltip, message and split adjustment; see "StalkleHeads on screen" below | 13 |
 | `test_messages.gd` | **Private messages** (D192-D196): the sanitiser, rate limit, relay rules, the book, the ALL PLAYERS room, blocking, the send path, the tab, the bar over a chat (D275), the message box (D276) and Steam portraits in the bar (D277) and the traders' robot (D278); see "Private messages" below | 116 |
-| `test_chat_rooms.gd` | **Chat rooms on the host** (D279), no network: creating, the name's cleaning and length, inviting, removing, leaving and the hand-over in join order, the room ending with its last member, the 3-run and 10-per-match limits, the room-change limit, desk traders refused, and the relay rule for a message to a room | 39 |
+| `test_chat_rooms.gd` | **Chat rooms on the host** (D279), no network: creating, the name's cleaning and length, inviting, removing, leaving and the hand-over in join order, the room ending with its last member, the 3-run and 10-per-match limits, the room-change limit, desk traders refused, the relay rule for a message to a room, putting a room back after a migration (D280), and the book's copy of rooms: filing, dropping, forgetting, event lines | 54 |
+| `test_chat_rooms_wire.gd` | **Chat rooms over ENet** (D280), three players: a room and its messages reach members only; a non-member, a non-creator and a client handed a request get nowhere, even straight through the RPC; overlong ids refused; removing, inviting and the creator's hand-over told to every member; the room-change limit; a client ignoring a room it is not in; a returning player gets their rooms back; members putting rooms back on a new host, the creator's copy kept and a plain member's refused | 19 |
 | `test_avatar_cache.gd` | **The shared Steam portrait cache** (D277): nothing asked for id 0 or without Steam, one ask per account, an arrival kept and told once | 5 |
 | `test_messages_wire.gd` | Private messages over ENet: delivery both ways, the sender's own copy, notes staying local, the hostile cases sent straight through the RPC, the room and blocking with three players | 18 |
 | `test_crt_overlay.gd` | The CRT effect around the shader: built, switched on and off, the saved state, the Settings tick box, surviving a screen change; see "The CRT effect" below | 15 |
@@ -520,7 +521,7 @@ a bankrupt row's word is not clipped.
   arrives. **Not covered:** real Steam portraits in play (needs two accounts).
 - **The traders' robot** (D278): the picture is 16 x 16; a trader's chat shows
   it and a player's does not. How it reads: manual section AY.
-- **Chat rooms on the host** (D279), `test_chat_rooms.gd` (39): every refusal
+- **Chat rooms on the host** (D279), `test_chat_rooms.gd` (54): every refusal
   has a reason; the name cleaned, 24 characters allowed and 25 refused, empty
   refused; the creator first and invitees after, away players allowed, the
   creator, strangers, traders and a name given twice refused as invitees; ids
@@ -531,7 +532,18 @@ a bankrupt row's word is not clipped.
   joined; the sixth change in 10 s is refused, a refused change is not counted, and the
   limit is per player; a room read from outside is a copy; a member may send
   to the room, nobody else may, and outside a room reads the same as no room.
-  **Not covered:** anything over the wire or on screen (R2, R3).
+  Since R2 (D280), also: putting a room back after a migration (the creator,
+  or the first other member when the creator was the host who left; the first
+  restore of an id wins; new ids numbered past it), and the book's copy of
+  rooms (a room message filed under the room, dropped from outside it or for a
+  room the book does not hold, a blocked player dropped there too, forgetting a
+  room forgets its lines, event lines unread unless your own, the copy safe
+  from outside, cleared with the book, none offline).
+- **Chat rooms over the wire** (D280), `test_chat_rooms_wire.gd` (19), see the
+  table above; and in `test_host_migration.gd`, a new host restoring the rooms
+  in its adopted book, the departed host's room passing to it. **Not covered:**
+  the Steam plumbing of a migration (manual section R covers the books being
+  handed over); anything on screen (R3).
 - **The reply's pause and typing line** (D262): with a pause set, only the
   message shows at first, the trader is typing, and the reply arrives after it;
   typing is counted per reply; an adopted book forgets it; a longer reply takes

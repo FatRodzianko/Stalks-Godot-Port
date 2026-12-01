@@ -390,3 +390,33 @@ func test_an_adopted_book_is_the_one_new_messages_go_into() -> void:
 	session._route_message(&"p0", &"p1", "new")
 	assert_eq(book.lines(&"p0").size(), 2)
 	assert_eq(book.lines(&"p0")[1].text, "new")
+
+
+# --------------------------------------------- chat rooms carry over (D280)
+
+## The new host puts back the rooms in its own adopted book that it may: one
+## the departed host ran passes to it as the first other member, and one it
+## ran itself stays its own. Other members put theirs back as they reconnect
+## (test_chat_rooms_wire.gd).
+func test_a_new_host_puts_back_the_rooms_in_its_adopted_book() -> void:
+	var state: GameState = _match_in_progress()
+	state.hosted_by = &"p0"
+	var book: MessageBook = MessageBook.new()
+	book.set_room(_room_copy(&"#r1", &"p0"))
+	book.set_room(_room_copy(&"#r2", &"p1"))
+	var session: HostSession = _taken_over(state)
+	session.adopt_messages(book)
+
+	assert_eq(session._rooms.room(&"#r1").creator_id, &"p1", "the departed host's room passes on")
+	assert_eq(session._rooms.room(&"#r2").creator_id, &"p1")
+	assert_eq(book.room(&"#r1").creator_id, &"p1", "and the host's own copy says so")
+	assert_true(session._rooms.is_member(&"#r1", &"p0"), "the departed host is still in it, away")
+
+
+func _room_copy(room_id: StringName, creator_id: StringName) -> ChatRooms.Room:
+	var room := ChatRooms.Room.new()
+	room.id = room_id
+	room.name = "Desk"
+	room.creator_id = creator_id
+	room.members = [&"p0", &"p1"] as Array[StringName]
+	return room

@@ -56,6 +56,10 @@ signal rematch_requested(player_id: StringName)
 signal rematch_joined
 
 
+## What a room request says in a game with nobody else in it.
+const NO_ROOMS_OFFLINE: String = "Chat rooms need other players."
+
+
 ## This machine's private messages (decisions.md D192). Lives on the session
 ## because the session is what receives them; never part of `state()`.
 var _messages: MessageBook = MessageBook.new()
@@ -207,10 +211,16 @@ func send_message(recipient_id: StringName, raw: String) -> String:
 		return ""
 	if is_trader(recipient_id):
 		return _message_trader(writer_id, recipient_id, text)
-	var reason: String = MessageRules.why_not_relay(writer_id, recipient_id, state())
+	var reason: String = ""
+	if ChatRooms.is_room_id(recipient_id):
+		# This machine's copy of the room stands in for the host's (D279).
+		if not _messages.is_room_member(recipient_id, writer_id):
+			reason = "You are not in that room."
+	else:
+		reason = MessageRules.why_not_relay(writer_id, recipient_id, state())
 	if not reason.is_empty():
 		return reason
-	if recipient_id != MessageRules.ALL_PLAYERS:
+	if recipient_id != MessageRules.ALL_PLAYERS and not ChatRooms.is_room_id(recipient_id):
 		var recipient: PlayerState = state().player_by_id(recipient_id)
 		if recipient.is_away:
 			return "%s is not here, so it would not arrive." % recipient.display_name
@@ -218,6 +228,44 @@ func send_message(recipient_id: StringName, raw: String) -> String:
 		return "Too many messages. Wait a few seconds."
 	_messages.record_sent(writer_id, recipient_id, text)
 	_deliver_message(recipient_id, text)
+	return ""
+
+
+# --------------------------------------------------------------- chat rooms
+#
+# Named rooms of chosen players (decisions.md D279). The host holds them and
+# checks every change; each of these returns why it was refused here, or an
+# empty string once it is on its way. A refusal from the host comes back as
+# `action_rejected`. Offline there is nobody to share a room with.
+
+## Makes a room called `raw_name` with this player and `invitee_ids` in it.
+func create_room(_raw_name: String, _invitee_ids: Array[StringName]) -> String:
+	return NO_ROOMS_OFFLINE
+
+
+## Puts `player_id` in a room this player runs.
+func invite_to_room(_room_id: StringName, _player_id: StringName) -> String:
+	return NO_ROOMS_OFFLINE
+
+
+## Takes `player_id` out of a room this player runs.
+func kick_from_room(_room_id: StringName, _player_id: StringName) -> String:
+	return NO_ROOMS_OFFLINE
+
+
+## Takes this player out of a room.
+func leave_room(_room_id: StringName) -> String:
+	return NO_ROOMS_OFFLINE
+
+
+## Why this player may not ask to change `room_id` this way, judged from this
+## machine's copy of the room; empty when it may ask. The host judges again.
+func _why_not_room_request(room_id: StringName, must_run_it: bool) -> String:
+	var copy: ChatRooms.Room = _messages.room(room_id)
+	if copy == null or not copy.members.has(local_player_id()):
+		return "You are not in that room."
+	if must_run_it and copy.creator_id != local_player_id():
+		return "Only the room's creator can do that."
 	return ""
 
 

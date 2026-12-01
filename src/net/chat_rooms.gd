@@ -120,6 +120,17 @@ static func is_room_id(other_id: StringName) -> bool:
 	return String(other_id).begins_with(ROOM_PREFIX)
 
 
+## Why `raw` cannot be a room's name, or an empty string. The same check the
+## host makes, so a player's own machine can say so before asking.
+static func why_not_name(raw: String) -> String:
+	var name: String = MessageRules.clean(raw)
+	if name.is_empty():
+		return "A room needs a name."
+	if name.length() > MAX_NAME_LENGTH:
+		return "A room's name is at most %d characters." % MAX_NAME_LENGTH
+	return ""
+
+
 ## Makes a room called `raw_name`, run by `creator_id`, holding the creator and
 ## `invitee_ids`. The invitees may be away; they must be players in `state`,
 ## not the creator and not named twice. A room of the creator alone is allowed.
@@ -205,6 +216,40 @@ func leave(sender_id: StringName, room_id: StringName, now_msec: int) -> Change:
 	return change
 
 
+## Puts a room back on a new host after a migration (plan 3.5): the old host's
+## rooms went with it, and every member still holds a copy. `sender_id` is the
+## member sending theirs, worked out from the peer as always.
+##
+## **Only the room's creator may put it back**, or, when the creator was the
+## host who left (`departed_host_id`), the first other member in its list, who
+## then runs it. Anything a restore can do, a create and invites could have
+## done, so a member who reorders the list to be first gains nothing they
+## could not have had. The first restore of an id wins; later ones are refused.
+##
+## Keeps the room's id, so every member's conversation still matches it, and
+## new rooms are numbered past it. Not rate limited: a returning creator may
+## have several rooms to put back at once, and each success uses up one of the
+## match's MAX_ROOMS. Reports no events: nothing happened in the room.
+func restore(
+	sender_id: StringName, room_id: StringName, raw_name: String,
+	creator_id: StringName, member_ids: Array[StringName],
+	departed_host_id: StringName, state: GameState
+) -> Change:
+	var change := Change.new()
+	change.room_id = room_id
+	change.reason = _why_not_restore(sender_id, room_id, raw_name, creator_id, member_ids, departed_host_id, state)
+	if not change.is_done():
+		return change
+	var room := Room.new()
+	room.id = room_id
+	room.name = MessageRules.clean(raw_name)
+	room.creator_id = sender_id
+	room.members = member_ids.duplicate()
+	_rooms[room_id] = room
+	_next_number = maxi(_next_number, _number_of(room_id) + 1)
+	return change
+
+
 ## Whether `player_id` is in the room. False for a room that does not exist.
 func is_member(room_id: StringName, player_id: StringName) -> bool:
 	var room: Room = _rooms.get(room_id, null)
@@ -246,11 +291,9 @@ func _why_not_create(
 		return "No game in progress."
 	if creator_id.is_empty() or state.player_by_id(creator_id) == null:
 		return "Unknown player."
-	var name: String = MessageRules.clean(raw_name)
-	if name.is_empty():
-		return "A room needs a name."
-	if name.length() > MAX_NAME_LENGTH:
-		return "A room's name is at most %d characters." % MAX_NAME_LENGTH
+	var naming: String = why_not_name(raw_name)
+	if not naming.is_empty():
+		return naming
 	for invitee_id: StringName in invitee_ids:
 		if invitee_id == creator_id:
 			return "You are in the room already."
@@ -291,6 +334,56 @@ func _why_not_kick(sender_id: StringName, room_id: StringName, player_id: String
 	if not room.members.has(player_id):
 		return "They are not in the room."
 	return ""
+
+
+func _why_not_restore(
+	sender_id: StringName, room_id: StringName, raw_name: String,
+	creator_id: StringName, member_ids: Array[StringName],
+	departed_host_id: StringName, state: GameState
+) -> String:
+	if state == null or state.player_by_id(sender_id) == null:
+		return "Unknown player."
+	if _number_of(room_id) < 1:
+		return "Not a room."
+	if _rooms.has(room_id):
+		return "That room is back already."
+	if not member_ids.has(sender_id):
+		return "You are not in that room."
+	if creator_id != sender_id:
+		if creator_id.is_empty() or creator_id != departed_host_id:
+			return "Only the room's creator can put it back."
+		if _first_member_besides(member_ids, departed_host_id) != sender_id:
+			return "Another member puts this room back."
+	var naming: String = why_not_name(raw_name)
+	if not naming.is_empty():
+		return naming
+	for member_id: StringName in member_ids:
+		if state.player_by_id(member_id) == null:
+			return "Only players can be in a room."
+		if member_ids.count(member_id) > 1:
+			return "A player is named twice."
+	if _rooms.size() >= MAX_ROOMS:
+		return "This match has %d rooms already." % MAX_ROOMS
+	return ""
+
+
+static func _first_member_besides(member_ids: Array[StringName], left_out: StringName) -> StringName:
+	for member_id: StringName in member_ids:
+		if member_id != left_out:
+			return member_id
+	return &""
+
+
+## The number in a room id made here ("#r12" is 12), or -1 for anything else.
+static func _number_of(room_id: StringName) -> int:
+	var text: String = String(room_id)
+	var prefix: String = ROOM_PREFIX + "r"
+	if text.length() > MessageRules.MAX_ID_LENGTH or not text.begins_with(prefix):
+		return -1
+	var digits: String = text.substr(prefix.length())
+	if digits.is_empty() or not digits.is_valid_int() or digits.begins_with("0") or digits.begins_with("-") or digits.begins_with("+"):
+		return -1
+	return digits.to_int()
 
 
 func _owned_by(player_id: StringName) -> int:

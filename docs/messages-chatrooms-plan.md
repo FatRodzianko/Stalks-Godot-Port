@@ -1,6 +1,6 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 and R3 are planned, not built.** Written 2026-11-30 for the owner to
+**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) built 2026-12-01; R3 (on screen) is planned, not built.** Written 2026-11-30 for the owner to
 approve before any code changes. The top bar (part 1) is built first and the chat
 rooms (part 2) second. Decision numbers continue from D275 when building starts.
 
@@ -344,7 +344,7 @@ leave, creator hand-over, dissolve, limits, the permission rule chosen in Q5;
   cannot be kicked; leaving passes the room on in join order; the last leave
   dissolves it; a trader id is refused as an invitee.
 
-**R2. Rooms over the wire.** The RPCs in 3.4; the host relay to members;
+**R2. Rooms over the wire. Done 2026-12-01 (D280); no manual section, since nothing shows yet.** The wire tests are in their own file, `test_chat_rooms_wire.gd`. The RPCs in 3.4; the host relay to members;
 `_rpc_message` carries a chat id; rooms in `MessageBook`; rejoin push;
 migration re-registration.
 - Tests (`test_messages_wire.gd`, in its two-session style): a non-member never

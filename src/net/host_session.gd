@@ -86,6 +86,15 @@ var _relay_limit: MessageLimiter = MessageLimiter.new(
 	MessageRules.RELAY_LIMIT, MessageRules.WINDOW_MSEC
 )
 
+## The match's chat rooms: who is in each and who runs it (D279). Held here
+## and nowhere else; each member's machine keeps a copy in its book.
+var _rooms: ChatRooms = ChatRooms.new()
+
+## Who hosted the match before this host took it over, or empty for a match
+## this host started. A room that player ran passes to its first other member
+## when the members put it back (`ChatRooms.restore`).
+var _departed_host_id: StringName = &""
+
 
 ## Starts listening on `port` with the host as the only player, and the lobby
 ## open.
@@ -187,6 +196,8 @@ static func take_over(
 	session._authority = MatchAuthority.new(
 		state, MatchSetup.new_pipeline(state.settings, library), rng
 	)
+	# Remembered before the marker moves: the rooms they ran pass on (D279).
+	session._departed_host_id = state.hosted_by
 	# The match changed hands, so the board's host marker has to move with it.
 	state.hosted_by = host_player_id
 	# Where the departed host had got to, so the match does not deal its own
@@ -442,6 +453,7 @@ func offer_rematch() -> void:
 	# "p1" need not be the same person. A conversation kept under that id
 	# would be with the wrong player.
 	_messages.clear()
+	_rooms.clear()
 
 	_player_by_peer.clear()
 	_peer_by_player.clear()
@@ -622,7 +634,7 @@ func _on_message_sent(peer: int, recipient_id: StringName, raw: String) -> void:
 	var sender_id: StringName = _require_player(peer)
 	if sender_id.is_empty():
 		return
-	if not MessageRules.why_not_relay(sender_id, recipient_id, state()).is_empty():
+	if not MessageRules.why_not_relay(sender_id, recipient_id, state(), _rooms).is_empty():
 		return
 	var text: String = MessageRules.clean(raw)
 	if text.is_empty():
@@ -648,12 +660,15 @@ func _route_message(sender_id: StringName, recipient_id: StringName, text: Strin
 	if recipient_id == MessageRules.ALL_PLAYERS:
 		_route_to_room(sender_id, text)
 		return
+	if ChatRooms.is_room_id(recipient_id):
+		_route_to_chat_room(sender_id, recipient_id, text)
+		return
 	if _is_host_player(recipient_id):
 		_messages.record_received(sender_id, text)
 		return
 	var peer: int = _peer_by_player.get(recipient_id, 0)
 	if peer != 0:
-		_rpc_message.rpc_id(peer, String(sender_id), text, false)
+		_rpc_message.rpc_id(peer, String(sender_id), text, "")
 
 
 func _route_to_room(sender_id: StringName, text: String) -> void:
@@ -662,9 +677,182 @@ func _route_to_room(sender_id: StringName, text: String) -> void:
 		if player_id == sender_id:
 			continue
 		if peer == HOST_PEER_ID:
-			_messages.record_received(sender_id, text, true)
+			_messages.record_received(sender_id, text, MessageRules.ALL_PLAYERS)
 		else:
-			_rpc_message.rpc_id(peer, String(sender_id), text, true)
+			_rpc_message.rpc_id(peer, String(sender_id), text, String(MessageRules.ALL_PLAYERS))
+
+
+## A chat room's message goes to each of its members who is here, except the
+## sender, one `rpc_id` each, as ALL PLAYERS does. Nobody outside the room is
+## sent anything (D279).
+func _route_to_chat_room(sender_id: StringName, room_id: StringName, text: String) -> void:
+	var room: ChatRooms.Room = _rooms.room(room_id)
+	if room == null:
+		return
+	for member_id: StringName in room.members:
+		if member_id == sender_id:
+			continue
+		if _is_host_player(member_id):
+			_messages.record_received(sender_id, text, room_id)
+			continue
+		var peer: int = _peer_by_player.get(member_id, 0)
+		if peer != 0:
+			_rpc_message.rpc_id(peer, String(sender_id), text, String(room_id))
+
+
+# ------------------------------------------------------------------ chat rooms
+#
+# Every change goes through `ChatRooms` with the player worked out from the peer
+# (D45), and a refusal goes back to the asker as an ordinary rejection. A change
+# that is done is told to every member who is here: the whole room, then what
+# happened. Somebody who left or was taken out is told only that they are out.
+# Nobody outside a room is ever sent anything about it. See decisions.md D279.
+
+func create_room(raw_name: String, invitee_ids: Array[StringName]) -> String:
+	return _room_change(local_player_id(), &"create", &"", &"", raw_name, invitee_ids)
+
+
+func invite_to_room(room_id: StringName, player_id: StringName) -> String:
+	return _room_change(local_player_id(), &"invite", room_id, player_id)
+
+
+func kick_from_room(room_id: StringName, player_id: StringName) -> String:
+	return _room_change(local_player_id(), &"kick", room_id, player_id)
+
+
+func leave_room(room_id: StringName) -> String:
+	return _room_change(local_player_id(), &"leave", room_id)
+
+
+## Takes over the book as every session does, then puts back the rooms in it
+## that this host may: a migration lost the old host's `ChatRooms`, and this
+## player's copy is as good as any member's (`ChatRooms.restore`). Nobody is
+## connected yet, so nobody else is told; each member is sent their rooms as
+## they come back.
+func adopt_messages(book: MessageBook) -> void:
+	super.adopt_messages(book)
+	for room_id: StringName in book.room_ids():
+		var copy: ChatRooms.Room = book.room(room_id)
+		var change: ChatRooms.Change = _rooms.restore(
+			_host_player_id, room_id, copy.name, copy.creator_id, copy.members,
+			_departed_host_id, state()
+		)
+		if change.is_done():
+			book.set_room(_rooms.room(room_id))
+
+
+func _on_room_create_requested(peer: int, room_name: String, invitee_ids: Array[StringName]) -> void:
+	_room_change(_require_player(peer), &"create", &"", &"", room_name, invitee_ids)
+
+
+func _on_room_invite_requested(peer: int, room_id: StringName, player_id: StringName) -> void:
+	_room_change(_require_player(peer), &"invite", room_id, player_id)
+
+
+func _on_room_kick_requested(peer: int, room_id: StringName, player_id: StringName) -> void:
+	_room_change(_require_player(peer), &"kick", room_id, player_id)
+
+
+func _on_room_leave_requested(peer: int, room_id: StringName) -> void:
+	_room_change(_require_player(peer), &"leave", room_id)
+
+
+## A member putting a room back after a migration. A refusal is silent: every
+## member sends their copy and only one is taken, so being refused is normal.
+func _on_room_restore_requested(
+	peer: int, room_id: StringName, room_name: String,
+	creator_id: StringName, member_ids: Array[StringName]
+) -> void:
+	var sender_id: StringName = _require_player(peer)
+	if sender_id.is_empty() or _lobby_is_open:
+		return
+	var change: ChatRooms.Change = _rooms.restore(
+		sender_id, room_id, room_name, creator_id, member_ids, _departed_host_id, state()
+	)
+	if not change.is_done():
+		return
+	var room: ChatRooms.Room = _rooms.room(room_id)
+	for member_id: StringName in room.members:
+		_push_room(member_id, room)
+
+
+## One room request from `sender_id`, checked, then told to whoever it
+## concerns. Returns the reason it was refused, which also goes back to the
+## asker when the asker is a client.
+func _room_change(
+	sender_id: StringName, what: StringName, room_id: StringName,
+	player_id: StringName = &"", room_name: String = "",
+	invitee_ids: Array[StringName] = []
+) -> String:
+	if sender_id.is_empty():
+		return "Not connected."
+	var change: ChatRooms.Change
+	if _lobby_is_open:
+		change = ChatRooms.Change.new()
+		change.reason = "Chat rooms open once the match starts."
+	elif what == &"create":
+		change = _rooms.create(sender_id, room_name, invitee_ids, state(), _now_msec())
+	elif what == &"invite":
+		change = _rooms.invite(sender_id, room_id, player_id, state(), _now_msec())
+	elif what == &"kick":
+		change = _rooms.kick(sender_id, room_id, player_id, _now_msec())
+	else:
+		change = _rooms.leave(sender_id, room_id, _now_msec())
+	if not change.is_done():
+		if not _is_host_player(sender_id):
+			_reject(sender_id, change.reason)
+		return change.reason
+	_publish_room_change(sender_id, change)
+	return ""
+
+
+func _publish_room_change(sender_id: StringName, change: ChatRooms.Change) -> void:
+	for event: ChatRooms.Event in change.events:
+		if event.kind == ChatRooms.EventKind.LEFT:
+			_push_room_gone(event.actor_id, change.room_id)
+		elif event.kind == ChatRooms.EventKind.REMOVED:
+			_push_room_gone(event.target_id, change.room_id)
+	if change.dissolved:
+		return
+	var room: ChatRooms.Room = _rooms.room(change.room_id)
+	for member_id: StringName in room.members:
+		_push_room(member_id, room)
+	for event: ChatRooms.Event in change.events:
+		for member_id: StringName in room.members:
+			_push_room_event(member_id, change.room_id, event, member_id != sender_id)
+
+
+func _push_room(player_id: StringName, room: ChatRooms.Room) -> void:
+	if _is_host_player(player_id):
+		_messages.set_room(room)
+		return
+	var peer: int = _peer_by_player.get(player_id, 0)
+	if peer != 0:
+		_rpc_room.rpc_id(
+			peer, String(room.id), room.name, String(room.creator_id),
+			PackedStringArray(room.members)
+		)
+
+
+func _push_room_gone(player_id: StringName, room_id: StringName) -> void:
+	if _is_host_player(player_id):
+		_messages.forget_room(room_id)
+		return
+	var peer: int = _peer_by_player.get(player_id, 0)
+	if peer != 0:
+		_rpc_room_gone.rpc_id(peer, String(room_id))
+
+
+func _push_room_event(player_id: StringName, room_id: StringName, event: ChatRooms.Event, unread: bool) -> void:
+	if _is_host_player(player_id):
+		_messages.record_event(room_id, event, not unread)
+		return
+	var peer: int = _peer_by_player.get(player_id, 0)
+	if peer != 0:
+		_rpc_room_event.rpc_id(
+			peer, String(room_id), event.kind, String(event.actor_id),
+			String(event.target_id), unread
+		)
 
 
 # ------------------------------------------------------------ one path per action
@@ -850,6 +1038,9 @@ func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> voi
 		# every other way in needs to be told. Ordered after the welcome by
 		# being reliable on the same channel. See docs/decisions.md D116.
 		_rpc_match_started.rpc_id(peer_id)
+		# Their rooms, with no history: a rejoin starts an empty book (D279).
+		for room_id: StringName in _rooms.rooms_of(returning):
+			_push_room(returning, _rooms.room(room_id))
 		player_joined.emit(returning)
 		_broadcast_state(returning)
 		# Their return may be the last thing the year was waiting on.
