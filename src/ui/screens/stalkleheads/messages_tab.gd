@@ -34,7 +34,8 @@ extends HBoxContainer
 ## **Chat rooms** (decisions.md D279-D281) are listed under the heading
 ## `ROOMS_CAPTION`, after the players and before the desk, from this
 ## machine's copy of them in the book. A right-click on the list opens
-## `RoomMenu`: Create Chat Room on a name or the list's empty space, Members...
+## `RoomMenu`: Create Chat Room on a name or the list's empty space, Block or
+## Unblock on another player's name (D284), Members...
 ## and Leave Room on a room; a right-click on a room's bar offers Leave Room.
 ## Creating is a panel shown in place of the chats until it is closed; a
 ## room's MEMBERS is a small box pinned to the top right of its lines
@@ -203,6 +204,11 @@ func open_room_menu(chat_id: StringName, at: Vector2) -> void:
 		items.append(RoomMenu.Item.LEAVE_ROOM)
 	else:
 		items.append(RoomMenu.Item.CREATE_ROOM)
+	if _is_player_chat(chat_id) and _state != null and _state.player_by_id(chat_id) != null:
+		if _book != null and _book.is_blocked(chat_id):
+			items.append(RoomMenu.Item.UNBLOCK)
+		else:
+			items.append(RoomMenu.Item.BLOCK)
 	_room_menu.open_at(chat_id, items, at)
 
 
@@ -567,6 +573,10 @@ func _on_room_menu_item_chosen(item: RoomMenu.Item, chat_id: StringName) -> void
 			show_members(chat_id)
 		RoomMenu.Item.LEAVE_ROOM:
 			room_leave_requested.emit(chat_id)
+		RoomMenu.Item.BLOCK:
+			_on_chat_block_toggled(chat_id, true)
+		RoomMenu.Item.UNBLOCK:
+			_on_chat_block_toggled(chat_id, false)
 
 
 func _on_create_panel_create_confirmed(room_name: String, invitee_ids: Array[StringName]) -> void:

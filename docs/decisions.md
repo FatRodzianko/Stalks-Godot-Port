@@ -10734,3 +10734,15 @@ Three changes to D282:
 3. **KICK, INVITE and CLOSE are one width**, the widest of those showing,
    set each time the box is drawn. Computed rather than a fixed pixel width,
    so a different font or caption still fits.
+
+### D284 - Block and Unblock in a player's right-click menu
+**2026-12-01 · Accepted** (the owner, after manual section AZ passed) · `src/ui/widgets/room_menu.gd`, `src/ui/screens/stalkleheads/messages_tab.gd`
+
+A right-click on another player's name in the MESSAGES list now offers
+**Block** (or **Unblock** when they are blocked) after Open Chat and Create
+Chat Room. It does exactly what BLOCK? and UNBLOCK on that player's chat bar
+do (D196): it writes the block into this machine's book, nobody is told. Not
+offered on your own name, ALL PLAYERS, a chat room or a desk trader, none of
+which can be blocked. Like the rest of the menu it exists only in a game with
+other machines (`GameSession.has_chat_rooms`), which is the only game with
+anybody to block.

@@ -4337,7 +4337,7 @@ checkout before exporting: `assets/sprites/bot_avatar.png` exists.
 
 **Report:** any step that did not match, and a screenshot if the robot looks blurred, clipped or too dark to see.
 
-### AZ - StalkleHeads: chat rooms (decisions.md D279-D283)
+### AZ - StalkleHeads: chat rooms (decisions.md D279-D283) — **passed 2026-12-01**
 
 One machine, three copies of the game, no Steam. Run on a locally exported debug
 build containing D283 (a release build has no DEV panel). To check a checkout
@@ -4417,6 +4417,42 @@ B's copy shows for its own player.
 
 **Report:** any step that did not match, a screenshot of the menu or the box if
 it looks wrong, and any line in a room whose wording you want changed.
+
+### BA - StalkleHeads: Block and Unblock in a player's menu (decisions.md D284)
+
+One machine, two copies of the game, no Steam. Run on a locally exported debug
+build containing D284 (a release build has no DEV panel). To check a checkout
+before exporting: `src/ui/widgets/room_menu.gd` contains `UNBLOCK`. The copies
+are called **A** (the host) and **B**.
+
+1. Open the folder holding the exported build (`stalks-build`) in File Explorer.
+2. Double-click `StalksStalksStalks.exe`. This is A.
+3. Double-click `StalksStalksStalks.exe` again. This is B.
+4. On A, find the **DEV** panel in the top-left corner.
+5. If the button under **Port** reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+6. On A, click **HOST**.
+7. On B, click **JOIN** on the DEV panel.
+8. On B, click **READY**.
+9. On A, click **START**.
+10. On both, click **Close** on the news if it is showing.
+11. On both, click **MESSAGES**.
+12. On A, right-click B's name in the list on the right.
+13. Check the menu shows **Open Chat**, **Create Chat Room** and **Block**.
+14. Click **Block**.
+15. Check B's name in A's list is grey and ends **(blocked)**.
+16. On B, click A's name in the list.
+17. On B, type `hi` and press Enter.
+18. On A, check B's name has no yellow dot.
+19. On A, right-click B's name.
+20. Check the menu shows **Unblock** in place of Block.
+21. Click **Unblock**.
+22. Check B's name in A's list is no longer grey and has no **(blocked)**.
+23. On A, right-click A's own name.
+24. Check the menu has no **Block**.
+25. On A, right-click **A. Value** under **DESK**.
+26. Check the menu has no **Block**.
+
+**Report:** any step that did not match.
 
 ### Known gaps, so they are not surprises
 

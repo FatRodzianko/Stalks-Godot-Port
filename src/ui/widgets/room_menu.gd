@@ -2,8 +2,8 @@ class_name RoomMenu
 extends Control
 ## The small menu a right-click on the MESSAGES list opens
 ## (docs/messages-chatrooms-plan.md 3.2, decisions.md D281): Open Chat and
-## Create Chat Room on a name, Open Chat, Members... and Leave Room on a chat
-## room.
+## Create Chat Room, and Block or Unblock, on another player's name (D284);
+## Open Chat, Members... and Leave Room on a chat room.
 ##
 ## **A widget, not a Godot `PopupMenu`.** A popup is a window of its own; this
 ## stays inside the game's 640 x 360 picture and takes the shared theme. It
@@ -20,16 +20,18 @@ extends Control
 signal item_chosen(item: Item, chat_id: StringName)
 
 
-enum Item { OPEN_CHAT, CREATE_ROOM, MEMBERS, LEAVE_ROOM }
+enum Item { OPEN_CHAT, CREATE_ROOM, MEMBERS, LEAVE_ROOM, BLOCK, UNBLOCK }
 
 
-## Each item's words: the owner's for Create Chat Room (Q7), the plan's for
-## the rest, kept by the owner.
+## Each item's words: the owner's for Create Chat Room (Q7) and Block and
+## Unblock (D284), the plan's for the rest, kept by the owner.
 const CAPTIONS: Dictionary[Item, String] = {
 	Item.OPEN_CHAT: "Open Chat",
 	Item.CREATE_ROOM: "Create Chat Room",
 	Item.MEMBERS: "Members...",
 	Item.LEAVE_ROOM: "Leave Room",
+	Item.BLOCK: "Block",
+	Item.UNBLOCK: "Unblock",
 }
 
 

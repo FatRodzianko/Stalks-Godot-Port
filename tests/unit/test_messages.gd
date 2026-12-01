@@ -1290,7 +1290,7 @@ func test_a_right_click_on_a_name_offers_a_chat_and_a_room() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_right_click_on(tab, &"p1")
 	assert_true(tab.room_menu().visible)
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room"]))
+	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room", "Block"]))
 	assert_eq(tab.room_menu().chat_id(), &"p1")
 
 
@@ -1570,3 +1570,25 @@ func test_a_rooms_leave_button_says_leave() -> void:
 	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
 	tab.open_chat(&"#r1")
 	assert_eq(tab.chat_with(&"#r1").leave_button().text, "LEAVE")
+
+
+func test_block_and_unblock_in_a_players_menu() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_right_click_on(tab, &"p1")
+	tab.room_menu().choose("Block")
+	assert_true(_session.messages().is_blocked(&"p1"))
+	_right_click_on(tab, &"p1")
+	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room", "Unblock"]))
+	tab.room_menu().choose("Unblock")
+	assert_false(_session.messages().is_blocked(&"p1"))
+
+
+func test_no_block_in_the_menu_for_yourself_or_a_trader() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_right_click_on(tab, &"p0")
+	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room"]))
+	var trader_id: StringName = _session.state().market.desk.traders[0].id
+	_right_click_on(tab, trader_id)
+	assert_false(tab.room_menu().captions().has("Block"))
+	_right_click_on(tab, MessageRules.ALL_PLAYERS)
+	assert_false(tab.room_menu().captions().has("Block"))
