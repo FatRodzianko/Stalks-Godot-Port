@@ -589,9 +589,37 @@ To rewrite one in a text editor:
 1. Open the strategy's file, for example `src/data/chat/panic.tres`.
 2. Find the block whose `text` is the placeholder you want.
 3. Replace the words between the quotes after `text = `. Keep the quotes.
-4. Use only the `{slots}` that topic fills (feasibility doc §5.3); `{trader}`
+4. Use only the `{slots}` that topic fills (the table below); `{trader}`
    and `{player}` work everywhere.
 5. Save, then run the tests. `test_npc_chat.gd` names any line with a problem.
+
+**The slots each topic fills.** A slot is a word in braces that the game
+replaces with a fact when the reply is shown. Type it exactly, lower case; the
+Inspector does not suggest them. The code's copy of this table is
+`NpcChatLine.slots_for` in `src/data/npc_chat_line.gd`.
+
+| Topic | Slots you can use |
+|---|---|
+| Every topic | `{trader}` (the trader's name), `{player}` (the name of the player talking to it) |
+| LAST MOVE | `{company}` (what it traded), `{shares}` (how many) |
+| HOLDINGS | `{company}` (its largest position), `{shares}` |
+| COMPANY | `{company}` (the one asked about), `{industry}`, `{price}` |
+| TIP | `{company}` (what its rule would pick), `{industry}` |
+| MY TRADES | `{company}` (the player's latest trade) |
+| GREETING, WHO ARE YOU, STRATEGY, MARKET, SIGN OFF, NOT UNDERSTOOD, OFF TOPIC | only `{trader}` and `{player}` |
+
+Example, for LAST MOVE with case Bought: `Bought {shares} shares of {company}.`
+
+- **A slot the topic does not fill** (say `{price}` in a LAST MOVE line) is
+  reported by the tests, and the game will not start with it.
+- **LAST MOVE lines with case Held** have no company: `{company}` comes out
+  empty, so write them without it.
+- **A trader that switched** (sold one company and bought another) is given a
+  Bought line, with `{company}` the one it bought.
+- **`{price}` is already written as money** ("$1,234"); do not add a `$`.
+- **Npc ID** left empty makes a line apply to every trader of its strategy.
+  Fill it in (for example `contrarian_1`) only for a line one trader alone
+  should say.
 
 To add a second line for the same slot (so it repeats less), copy a whole
 block from its `[sub_resource ...]` line down to its `text` line, paste it
