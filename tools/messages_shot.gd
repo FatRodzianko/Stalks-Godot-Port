@@ -11,7 +11,7 @@ extends Control
 ##     $dir = "$env:TEMP\messages_frames"
 ##     New-Item -ItemType Directory -Force $dir | Out-Null
 ##     & $g --path . res://tools/messages_shot.tscn --write-movie "$dir\f.png" `
-##          --quit-after 70 --fixed-fps 10
+##          --quit-after 75 --fixed-fps 10
 ##
 ## Frames: 6, the Exchange tab with the MESSAGES dot lit; 11, the Messages tab
 ## with no chat open; 16, the chat with Ann (long enough to scroll, and lines
@@ -23,7 +23,8 @@ extends Control
 ## traders under the players (D261); 46, that chat's suggested messages open
 ## (D263); 51, a chat room (D281) in the list under CHAT ROOMS and open, with
 ## its event lines and MEMBERS; 56, the right-click menu on Bob; 61, the
-## create panel from it, Bob ticked; 66, the room's MEMBERS panel. A local
+## create panel from it, Bob ticked; 66, the room's MEMBERS box, lit; 71,
+## the menu from a right-click on the room's bar. A local
 ## game has no rooms, so the room is written into the book as the host would
 ## send it, and the controls are turned on by hand. A developer tool:
 ## `tools/` is not exported.
@@ -122,3 +123,8 @@ func _process(_delta: float) -> void:
 		63:
 			tabs.messages_tab().create_panel().cancel_button().pressed.emit()
 			tabs.messages_tab().show_members(&"#r1")
+		68:
+			tabs.messages_tab().members_panel().close()
+			var bar: ChatPanel = tabs.messages_tab().chat_with(&"#r1")
+			var on_bar: Vector2 = bar.title_label().get_global_rect().get_center()
+			bar.room_menu_requested.emit(&"#r1", on_bar)

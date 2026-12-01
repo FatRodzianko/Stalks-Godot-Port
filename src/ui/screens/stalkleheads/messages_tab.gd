@@ -32,11 +32,13 @@ extends HBoxContainer
 ## notes or ALL PLAYERS. The words are in the constants below.
 ##
 ## **Chat rooms** (decisions.md D279-D281) are listed under the heading
-## `ROOMS_CAPTION`, between ALL PLAYERS and the players, from this machine's
-## copy of them in the book. A right-click on the list opens `RoomMenu`:
-## Create Chat Room on a name or the list's empty space, Members... and Leave
-## Room on a room. Creating, and a room's MEMBERS, are panels shown in place
-## of the chats until they are closed. Every request goes out as a signal; the
+## `ROOMS_CAPTION`, after the players and before the desk, from this
+## machine's copy of them in the book. A right-click on the list opens
+## `RoomMenu`: Create Chat Room on a name or the list's empty space, Members...
+## and Leave Room on a room; a right-click on a room's bar offers Leave Room.
+## Creating is a panel shown in place of the chats until it is closed; a
+## room's MEMBERS is a small box under that button (`RoomMembersPanel`), and
+## LEAVE ROOM is beside it. Every request goes out as a signal; the
 ## screen asks the session and hands the answer back (`show_room_result`). A
 ## room made here opens as soon as the host sends it. Offline there are no
 ## rooms (`set_rooms_enabled`), and a right-click does nothing.
@@ -129,13 +131,14 @@ func _ready() -> void:
 		panel.used.connect(_on_chat_used)
 		panel.block_toggled.connect(_on_chat_block_toggled)
 		panel.members_requested.connect(show_members)
+		panel.leave_requested.connect(_on_chat_leave_requested)
+		panel.room_menu_requested.connect(_on_chat_room_menu_requested)
 	_player_column.gui_input.connect(_on_player_column_gui_input)
 	_room_menu.item_chosen.connect(_on_room_menu_item_chosen)
 	_create_panel.create_confirmed.connect(_on_create_panel_create_confirmed)
 	_create_panel.cancelled.connect(_on_room_panel_closed)
 	_members_panel.invite_chosen.connect(_on_members_panel_invite_chosen)
 	_members_panel.kick_chosen.connect(_on_members_panel_kick_chosen)
-	_members_panel.leave_chosen.connect(_on_members_panel_leave_chosen)
 	_members_panel.closed.connect(_on_room_panel_closed)
 
 
@@ -162,17 +165,12 @@ func refresh(state: GameState, local_id: StringName, book: MessageBook) -> void:
 		return
 	_rebuild_list_if_needed()
 	_open_a_room_just_made()
-	if _members_panel.visible:
-		var room: ChatRooms.Room = _book.room(_members_panel.room_id())
-		if room == null:
-			_members_panel.hide()
-		else:
-			_members_panel.show_room(room, _state.players, _local_id)
 	var read_any: bool = false
 	for player_id: StringName in _open:
 		if _book.mark_read(player_id):
 			read_any = true
 	_draw_chats()
+	_draw_members()
 	_draw_dots()
 	if read_any:
 		lines_read.emit()
@@ -217,20 +215,22 @@ func show_create_room(ticked: StringName) -> void:
 	for player: PlayerState in _state.players:
 		if player.id != _local_id:
 			names[player.id] = player.display_name
-	_members_panel.hide()
+	_members_panel.close()
 	_create_panel.open(names, ticked)
 	_draw_chats()
 
 
-## Shows who is in `room_id`, with INVITE and KICK for its creator.
+## Shows who is in `room_id` under its MEMBERS button, with KICK and INVITE
+## for its creator, opening the room's chat first if it is not open.
 func show_members(room_id: StringName) -> void:
-	if _book == null or _state == null:
-		return
-	var room: ChatRooms.Room = _book.room(room_id)
-	if room == null:
+	if _book == null or _state == null or _book.room(room_id) == null:
 		return
 	_create_panel.hide()
-	_members_panel.show_room(room, _state.players, _local_id)
+	if not _open.has(room_id):
+		open_chat(room_id)
+	_members_panel.show_room(
+		_book.room(room_id), _state.players, _local_id, chat_with(room_id).members_button()
+	)
 	_draw_chats()
 
 
@@ -307,17 +307,17 @@ func desk_heading() -> Label:
 
 
 ## One button per conversation: ALL PLAYERS when anybody else is in the
-## match, then the heading and each chat room this player is in, then each
-## player in roster order, then the heading and each desk trader. Rebuilt only
+## match, then each player in roster order, then the heading and each chat
+## room this player is in, then the heading and each desk trader. Rebuilt only
 ## when that list changes: a room arriving or going, never an away player, who
 ## keeps their seat.
 func _rebuild_list_if_needed() -> void:
 	var ids: Array[StringName] = []
 	if _state.players.size() > 1:
 		ids.append(MessageRules.ALL_PLAYERS)
-	ids.append_array(_book.room_ids())
 	for player: PlayerState in _state.players:
 		ids.append(player.id)
+	ids.append_array(_book.room_ids())
 	var traders: Dictionary[StringName, NpcTraderDefinition] = {}
 	if _state.market != null and _state.market.desk != null:
 		for trader: NpcTraderState in _state.market.desk.traders:
@@ -367,8 +367,8 @@ func _draw_chats() -> void:
 	for trader_id: StringName in _traders:
 		names[trader_id] = _traders[trader_id].display_name
 	var panels: Array[ChatPanel] = _panels()
-	if _create_panel.visible or _members_panel.visible:
-		# A room panel stands in for the chats until it is closed.
+	if _create_panel.visible:
+		# Making a room stands in for the chats until it is done.
 		for panel: ChatPanel in panels:
 			panel.visible = false
 		_no_chat.visible = false
@@ -383,6 +383,7 @@ func _draw_chats() -> void:
 			other_id, _heading_for(other_id, names), other_id == _local_id,
 			_book.lines(other_id), names, _local_id,
 		)
+		panel.show_members_open(_members_panel.visible and _members_panel.room_id() == other_id)
 		if _is_player_chat(other_id):
 			panel.show_block_state(_book.is_blocked(other_id))
 		if _traders.has(other_id):
@@ -394,6 +395,19 @@ func _draw_chats() -> void:
 		else:
 			panel.show_typing("")
 	_no_chat.visible = _open.is_empty()
+
+
+## Redraws the open MEMBERS box as the room changes, and closes it when the
+## room has gone or its chat has closed.
+func _draw_members() -> void:
+	if not _members_panel.visible:
+		return
+	var room_id: StringName = _members_panel.room_id()
+	var room: ChatRooms.Room = _book.room(room_id)
+	if room == null or not _open.has(room_id):
+		_members_panel.close()
+		return
+	_members_panel.show_room(room, _state.players, _local_id, chat_with(room_id).members_button())
 
 
 ## The bar over the chat with `other_id`: the name, the faint words after it,
@@ -567,13 +581,21 @@ func _on_members_panel_kick_chosen(room_id: StringName, player_id: StringName) -
 	room_kick_requested.emit(room_id, player_id)
 
 
-func _on_members_panel_leave_chosen(room_id: StringName) -> void:
+func _on_chat_leave_requested(room_id: StringName) -> void:
 	room_leave_requested.emit(room_id)
 
 
-## CANCEL or CLOSE: the chats come back.
+func _on_chat_room_menu_requested(room_id: StringName, at: Vector2) -> void:
+	if not _rooms_enabled:
+		return
+	var items: Array[RoomMenu.Item] = [RoomMenu.Item.LEAVE_ROOM]
+	_room_menu.open_at(room_id, items, at)
+
+
+## CANCEL, CLOSE or a click outside: the chats come back, MEMBERS goes dark.
 func _on_room_panel_closed() -> void:
-	_draw_chats()
+	if _state != null and _book != null:
+		_draw_chats()
 
 
 func _on_chat_message_submitted(recipient_id: StringName, text: String) -> void:

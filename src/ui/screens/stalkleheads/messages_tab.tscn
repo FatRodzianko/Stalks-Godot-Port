@@ -39,10 +39,6 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RoomMembersPanel" parent="Chats" instance=ExtResource("4_members")]
-unique_name_in_owner = true
-layout_mode = 2
-
 [node name="PlayerColumn" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(132, 0)
@@ -66,6 +62,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
+
+[node name="RoomMembersPanel" parent="." instance=ExtResource("4_members")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="RoomMenu" parent="." instance=ExtResource("5_menu")]
 unique_name_in_owner = true

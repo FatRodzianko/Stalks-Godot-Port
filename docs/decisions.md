@@ -10689,3 +10689,33 @@ MESSAGES tab, in the owner's words (Q7, Q10). Choices:
 
 **Rules out.** Godot popups and dialogs for the menu and panels; room controls
 offline; rooms with a picture in the square.
+
+### D282 - Chat rooms on screen, revised: players under PLAYERS, a small MEMBERS box, LEAVE ROOM on the bar
+**2026-12-01 · Accepted** (the owner's review of D281, with the owner's mockup) · `src/ui/widgets/room_members_panel.gd`, `src/ui/widgets/chat_panel.gd`, `src/ui/screens/stalkleheads/messages_tab.gd`, `assets/themes/stalks_theme.tres`
+
+The owner tried D281 and changed four things. This replaces D281's points 1,
+3 (for MEMBERS), 6 and 7; the rest of D281 stands.
+
+1. **The list is PLAYERS, then CHAT ROOMS, then DESK.** D281 put the rooms
+   between ALL PLAYERS and the players, and the players had no heading of
+   their own, so they read as if they were chat rooms. Now ALL PLAYERS and the
+   players sit under PLAYERS, the rooms under CHAT ROOMS, the traders under
+   DESK.
+2. **MEMBERS opens a small box under the button, not a panel in place of the
+   chats.** It has a bright green border (theme variation `PopoverBox`), and
+   MEMBERS stays lit (pressed) while it is open. It closes on CLOSE, on
+   MEMBERS, or on a click anywhere outside it: like `RoomMenu`, its root is an
+   invisible catcher over the whole screen, so the click on MEMBERS lands on
+   the catcher and closes it. It follows the button it hangs from every frame
+   while open, because a chat opened from the menu has no size until the next
+   layout. Members... in the list's menu opens the room's chat first.
+3. **Only the creator is marked, "Admin"** (the owner's word). No "(you)",
+   no "(creator)", no "(away)". A member who is not the creator sees only the
+   names; the creator sees KICK beside each other member and, under a line,
+   the players outside the room with INVITE (the owner approved INVITE here
+   over a right-click on a player).
+4. **LEAVE ROOM is on the bar, far right, with MEMBERS to its left**, and a
+   right-click anywhere on the bar but its buttons opens the menu with Leave
+   Room alone. It left the box.
+
+**Rules out.** A MEMBERS panel that hides the chats; marks other than Admin.

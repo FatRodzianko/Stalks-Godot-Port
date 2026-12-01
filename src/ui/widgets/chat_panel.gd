@@ -19,7 +19,10 @@ extends PanelContainer
 ## half is `MessageRules.clean`, which has already run twice before a line
 ## reaches here.
 ##
-## **A chat room** (D281) has MEMBERS in its bar, and its lines include what
+## **A chat room** (D281) has MEMBERS and, on the far right, LEAVE ROOM in
+## its bar; MEMBERS stays lit while the room's members are showing. A
+## right-click anywhere else on the bar asks for the room's menu. Its lines
+## include what
 ## happened in it ("Ann invited Bob."), drawn faint. Those are written by the
 ## host, never by a player, so nobody can forge one.
 ##
@@ -39,6 +42,13 @@ signal block_toggled(player_id: StringName, blocked: bool)
 
 ## The player pressed MEMBERS at the top of a chat room's chat (D281).
 signal members_requested(room_id: StringName)
+
+## The player pressed LEAVE ROOM at the top of a chat room's chat (D281).
+signal leave_requested(room_id: StringName)
+
+## The player right-clicked a chat room's bar, away from its buttons, at `at`
+## on the screen (D281).
+signal room_menu_requested(room_id: StringName, at: Vector2)
 
 
 ## Before a line's text, for lines this machine's player wrote.
@@ -91,6 +101,8 @@ var _suggestion_index: int = 0
 @onready var _avatar: TextureRect = %Avatar
 @onready var _block_button: Button = %BlockButton
 @onready var _members_button: Button = %MembersButton
+@onready var _leave_button: Button = %LeaveButton
+@onready var _header: HBoxContainer = %Header
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _lines: VBoxContainer = %Lines
 @onready var _empty: Label = %Empty
@@ -108,6 +120,8 @@ func _ready() -> void:
 	_send_button.pressed.connect(_on_send_button_pressed)
 	_block_button.pressed.connect(_on_block_button_pressed)
 	_members_button.pressed.connect(_on_members_button_pressed)
+	_leave_button.pressed.connect(_on_leave_button_pressed)
+	_header.gui_input.connect(_on_header_gui_input)
 	_field.text_submitted.connect(_on_field_text_submitted)
 	_field.focus_entered.connect(_on_field_focus_entered)
 	_field.text_changed.connect(_on_field_text_changed)
@@ -147,6 +161,7 @@ func show_chat(
 	_draw_heading(heading)
 	_block_button.visible = false
 	_members_button.visible = ChatRooms.is_room_id(recipient_id)
+	_leave_button.visible = _members_button.visible
 	if is_note:
 		_field.placeholder_text = "Type a note"
 	else:
@@ -320,6 +335,16 @@ func members_button() -> Button:
 	return _members_button
 
 
+## LEAVE ROOM, shown in a chat room's bar.
+func leave_button() -> Button:
+	return _leave_button
+
+
+## Lights MEMBERS while the room's members are showing.
+func show_members_open(is_open: bool) -> void:
+	_members_button.set_pressed_no_signal(is_open)
+
+
 ## What became of the last thing typed: an empty `reason` means it went, so the
 ## box empties; otherwise the reason is shown and the text is kept.
 func show_send_result(reason: String) -> void:
@@ -401,6 +426,21 @@ func _on_block_button_pressed() -> void:
 
 func _on_members_button_pressed() -> void:
 	members_requested.emit(_recipient_id)
+
+
+func _on_leave_button_pressed() -> void:
+	leave_requested.emit(_recipient_id)
+
+
+## A right-click on the bar that no button took: a room's menu.
+func _on_header_gui_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	if not ChatRooms.is_room_id(_recipient_id):
+		return
+	_header.accept_event()
+	room_menu_requested.emit(_recipient_id, get_global_mouse_position())
 
 
 ## SEND puts the cursor back in the box, as Enter leaves it there

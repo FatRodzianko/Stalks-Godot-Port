@@ -1,7 +1,7 @@
 class_name RoomMemberRow
 extends HBoxContainer
-## One player in the MEMBERS panel of a chat room (decisions.md D281): their
-## name, faint marks after it, and the one thing that can be done about them
+## One player in the MEMBERS box of a chat room (decisions.md D281): their
+## name, a faint mark after it ("Admin"), and the one thing that can be done about them
 ## there - KICK for a member, INVITE for somebody outside - or nothing.
 
 
@@ -38,6 +38,11 @@ func player_id() -> StringName:
 ## The button's caption, empty when there is no button.
 func action_text() -> String:
 	return _action.text if _action.visible else ""
+
+
+## The faint mark after the name, empty for none.
+func mark_text() -> String:
+	return _marks.text if _marks.visible else ""
 
 
 func action_button() -> Button:

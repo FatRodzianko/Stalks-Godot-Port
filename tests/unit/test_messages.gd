@@ -1262,7 +1262,7 @@ func test_offline_a_right_click_offers_nothing() -> void:
 	assert_false(tab.room_menu().visible)
 
 
-func test_rooms_are_listed_under_their_heading_between_all_players_and_the_players() -> void:
+func test_rooms_are_listed_under_their_heading_after_the_players_and_before_the_desk() -> void:
 	var tab: MessagesTab = _show_rooms()
 	assert_null(tab.rooms_heading(), "no heading with no rooms")
 	_put_room(&"#r1", &"p1", [&"p0", &"p1"] as Array[StringName], "Bull pen")
@@ -1272,9 +1272,10 @@ func test_rooms_are_listed_under_their_heading_between_all_players_and_the_playe
 	var order: Array[Node] = heading.get_parent().get_children()
 	var room_button: Button = tab.player_button(&"#r1")
 	assert_eq(room_button.text, "Bull pen")
-	assert_lt(order.find(tab.player_button(MessageRules.ALL_PLAYERS)), order.find(heading))
+	assert_lt(order.find(tab.player_button(MessageRules.ALL_PLAYERS)), order.find(tab.player_button(&"p0")))
+	assert_lt(order.find(tab.player_button(&"p2")), order.find(heading), "the players stay under PLAYERS")
 	assert_eq(order.find(room_button), order.find(heading) + 1)
-	assert_lt(order.find(room_button), order.find(tab.player_button(&"p0")))
+	assert_lt(order.find(room_button), order.find(tab.desk_heading()))
 
 
 func test_a_rooms_dot_lights_for_an_unread_line() -> void:
@@ -1384,10 +1385,13 @@ func test_a_room_chat_has_members_and_no_block_and_a_blank_square() -> void:
 	var panel: ChatPanel = tab.chat_with(&"#r1")
 	assert_eq(panel.title_text(), "Bull pen")
 	assert_true(panel.members_button().visible)
+	assert_true(panel.leave_button().visible)
+	assert_eq(panel.leave_button().get_index(), panel.leave_button().get_parent().get_child_count() - 1, "on the far right")
 	assert_false(panel.block_button().visible)
 	assert_eq(panel.avatar_letter(), "")
 	tab.open_chat(&"p1")
 	assert_false(tab.chat_with(&"p1").members_button().visible, "a player's chat has none")
+	assert_false(tab.chat_with(&"p1").leave_button().visible)
 
 
 func test_a_rooms_events_are_faint_plain_labels_in_the_owners_words() -> void:
@@ -1428,10 +1432,13 @@ func test_the_members_panel_gives_the_creator_kick_and_invite() -> void:
 	tab.chat_with(&"#r1").members_button().pressed.emit()
 	var panel: RoomMembersPanel = tab.members_panel()
 	assert_true(panel.visible)
+	assert_true(tab.chat_with(&"#r1").visible, "a small box, not in place of the chat")
 	var members: Array[RoomMemberRow] = panel.member_rows()
 	assert_eq(members.size(), 2)
 	assert_eq(members[0].action_text(), "", "nobody kicks themself")
+	assert_eq(members[0].mark_text(), "Admin")
 	assert_eq(members[1].action_text(), "KICK")
+	assert_eq(members[1].mark_text(), "", "nobody else is marked")
 	var others: Array[RoomMemberRow] = panel.other_rows()
 	assert_eq(others.size(), 1)
 	assert_eq(others[0].player_id(), &"p2")
@@ -1442,19 +1449,23 @@ func test_a_member_who_is_not_the_creator_sees_no_kick_or_invite() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
 	tab.show_members(&"#r1")
-	for row: RoomMemberRow in tab.members_panel().member_rows() + tab.members_panel().other_rows():
+	var rows: Array[RoomMemberRow] = tab.members_panel().member_rows()
+	assert_eq(rows.size(), 2)
+	for row: RoomMemberRow in rows:
 		assert_eq(row.action_text(), "")
-	assert_true(tab.members_panel().leave_button().visible, "but may leave")
+	assert_eq(rows[0].mark_text(), "Admin")
+	assert_eq(rows[1].mark_text(), "", "not (you)")
+	assert_eq(tab.members_panel().other_rows().size(), 0, "nobody to invite")
 
 
-func test_kick_invite_and_leave_ask_for_the_right_room_and_player() -> void:
+func test_kick_invite_and_leave_room_ask_for_the_right_room_and_player() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_put_room(&"#r1", &"p0", [&"p0", &"p1"] as Array[StringName])
 	tab.show_members(&"#r1")
 	watch_signals(tab)
 	tab.members_panel().member_rows()[1].action_button().pressed.emit()
 	tab.members_panel().other_rows()[0].action_button().pressed.emit()
-	tab.members_panel().leave_button().pressed.emit()
+	tab.chat_with(&"#r1").leave_button().pressed.emit()
 	assert_signal_emitted_with_parameters(tab, "room_kick_requested", [&"#r1", &"p1"])
 	assert_signal_emitted_with_parameters(tab, "room_invite_requested", [&"#r1", &"p2"])
 	assert_signal_emitted_with_parameters(tab, "room_leave_requested", [&"#r1"])
@@ -1488,3 +1499,57 @@ func test_leave_room_in_the_menu_asks_to_leave() -> void:
 	watch_signals(tab)
 	tab.room_menu().choose("Leave Room")
 	assert_signal_emitted_with_parameters(tab, "room_leave_requested", [&"#r1"])
+
+
+func test_members_lights_while_its_box_is_open() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
+	tab.open_chat(&"#r1")
+	var button: Button = tab.chat_with(&"#r1").members_button()
+	assert_false(button.button_pressed)
+	button.pressed.emit()
+	assert_true(button.button_pressed)
+	tab.members_panel().close_button().pressed.emit()
+	assert_false(tab.members_panel().visible)
+	assert_false(button.button_pressed)
+
+
+func test_a_click_outside_the_members_box_closes_it() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
+	tab.show_members(&"#r1")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	tab.members_panel()._on_gui_input(click)
+	assert_false(tab.members_panel().visible)
+	assert_false(tab.chat_with(&"#r1").members_button().button_pressed)
+
+
+func test_members_from_the_menu_opens_the_rooms_chat_with_the_box_under_it() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
+	_right_click_on(tab, &"#r1")
+	tab.room_menu().choose("Members...")
+	assert_true(tab.open_chats().has(&"#r1"))
+	assert_true(tab.members_panel().visible)
+	assert_true(tab.chat_with(&"#r1").members_button().button_pressed)
+
+
+func test_a_right_click_on_a_rooms_bar_offers_leaving() -> void:
+	var tab: MessagesTab = _show_rooms()
+	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
+	tab.open_chat(&"#r1")
+	tab.chat_with(&"#r1")._on_header_gui_input(_right_click())
+	assert_true(tab.room_menu().visible)
+	assert_eq(tab.room_menu().captions(), PackedStringArray(["Leave Room"]))
+	watch_signals(tab)
+	tab.room_menu().choose("Leave Room")
+	assert_signal_emitted_with_parameters(tab, "room_leave_requested", [&"#r1"])
+
+
+func test_a_right_click_on_a_players_bar_offers_nothing() -> void:
+	var tab: MessagesTab = _show_rooms()
+	tab.open_chat(&"p1")
+	tab.chat_with(&"p1")._on_header_gui_input(_right_click())
+	assert_false(tab.room_menu().visible)

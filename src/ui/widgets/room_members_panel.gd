@@ -1,21 +1,24 @@
 class_name RoomMembersPanel
-extends PanelContainer
-## Who is in a chat room, and what can be done about it
-## (docs/messages-chatrooms-plan.md 3.2, mockup 10, decisions.md D281).
+extends Control
+## Who is in a chat room: a small box that drops under the room's MEMBERS
+## button (decisions.md D281, the owner's mockup of 2026-12-01).
 ##
-## Two lists: the members, with KICK beside each for the room's creator, and
-## the players outside the room, with INVITE beside each for the creator. Only
-## the creator invites and removes (D279), so for anybody else the rows have no
-## buttons. LEAVE ROOM is for everybody. CLOSE puts the chats back.
+## The members, the creator marked "Admin" and nobody else marked. Only the
+## creator invites and removes (D279), so only the creator sees KICK beside
+## each other member and, under a line, the players outside the room with
+## INVITE beside each. Leaving is on the room's bar, not here.
 ##
-## Shown in place of the chats on the MESSAGES tab, and redrawn whenever the
-## room changes, so an invite or a removal shows as soon as the host says so.
+## **A widget over the screen, like `RoomMenu`.** The root covers the whole
+## screen with an invisible catcher: a click anywhere outside the box closes
+## it, and that includes the MEMBERS button, which therefore opens and closes
+## it. CLOSE closes it too. While open it follows the button it hangs from,
+## so it stays put when the layout moves. Redrawn whenever the room changes.
 ## Knows nothing about sessions; it says what was pressed.
 
 
 signal invite_chosen(room_id: StringName, player_id: StringName)
 signal kick_chosen(room_id: StringName, player_id: StringName)
-signal leave_chosen(room_id: StringName)
+## Closed by CLOSE or a click outside it.
 signal closed
 
 
@@ -23,56 +26,70 @@ signal closed
 const INVITE_CAPTION: String = "INVITE"
 const KICK_CAPTION: String = "KICK"
 
-## Faint words after a name.
-const CREATOR_MARK: String = "(creator)"
-const YOU_MARK: String = "(you)"
-const AWAY_MARK: String = "(away)"
+## The faint word after the creator's name, the owner's (2026-12-01).
+const ADMIN_MARK: String = "Admin"
 
 const RowScene: PackedScene = preload("res://src/ui/widgets/room_member_row.tscn")
 
 
 var _room_id: StringName = &""
+## What the box hangs from: its top right corner sits under this one's
+## bottom right corner.
+var _anchor: Control = null
 
-@onready var _title: MarqueeLabel = %Title
+@onready var _box: PanelContainer = %Box
 @onready var _members: VBoxContainer = %Members
-@onready var _others_caption: Label = %OthersCaption
+@onready var _rule: HSeparator = %Rule
 @onready var _others: VBoxContainer = %Others
 @onready var _refusal: Label = %Refusal
-@onready var _leave_button: Button = %LeaveButton
 @onready var _close_button: Button = %CloseButton
 
 
 func _ready() -> void:
-	_leave_button.pressed.connect(_on_leave_button_pressed)
+	hide()
+	set_process(false)
+	gui_input.connect(_on_gui_input)
 	_close_button.pressed.connect(_on_close_button_pressed)
 
 
-## Draws `room` for the player `local_id`. `players` is everybody in the
-## match, in roster order, for the names, the away marks and the list of
+## Draws `room` for the player `local_id`, hanging from `anchor`. `players`
+## is everybody in the match, in roster order, for the names and the list of
 ## those outside the room.
-func show_room(room: ChatRooms.Room, players: Array[PlayerState], local_id: StringName) -> void:
+func show_room(
+	room: ChatRooms.Room, players: Array[PlayerState], local_id: StringName, anchor: Control
+) -> void:
 	if room.id != _room_id:
 		_room_id = room.id
 		show_refusal("")
-	_title.set_full_text(room.name)
+	_anchor = anchor
 	var runs_it: bool = room.creator_id == local_id
-	var by_id: Dictionary[StringName, PlayerState] = {}
+	var names: Dictionary[StringName, String] = {}
 	for player: PlayerState in players:
-		by_id[player.id] = player
+		names[player.id] = player.display_name
 	_clear(_members)
 	_clear(_others)
 	for member_id: StringName in room.members:
+		var mark: String = ADMIN_MARK if member_id == room.creator_id else ""
 		var action: String = ""
 		if runs_it and member_id != local_id:
 			action = KICK_CAPTION
-		_add_row(_members, by_id.get(member_id, null), member_id, room.creator_id, local_id, action)
-	for player: PlayerState in players:
-		if room.members.has(player.id):
-			continue
-		var invite: String = INVITE_CAPTION if runs_it else ""
-		_add_row(_others, player, player.id, room.creator_id, local_id, invite)
-	_others_caption.visible = _others.get_child_count() > 0
+		_add_row(_members, member_id, names.get(member_id, "?"), mark, action)
+	if runs_it:
+		for player: PlayerState in players:
+			if not room.members.has(player.id):
+				_add_row(_others, player.id, player.display_name, "", INVITE_CAPTION)
+	_rule.visible = _others.get_child_count() > 0
+	_others.visible = _rule.visible
 	show()
+	set_process(true)
+	_place()
+
+
+func close() -> void:
+	if visible:
+		hide()
+		set_process(false)
+		closed.emit()
 
 
 func room_id() -> StringName:
@@ -98,31 +115,37 @@ func other_rows() -> Array[RoomMemberRow]:
 	return _rows_of(_others)
 
 
-func leave_button() -> Button:
-	return _leave_button
-
-
 func close_button() -> Button:
 	return _close_button
 
 
+## The box itself, for tests and screenshots.
+func box() -> PanelContainer:
+	return _box
+
+
+func _process(_delta: float) -> void:
+	_place()
+
+
+## Under the anchor, right edges together, moved in so all of it shows.
+func _place() -> void:
+	if _anchor == null:
+		return
+	_box.reset_size()
+	var size_now: Vector2 = _box.get_combined_minimum_size()
+	var under: Rect2 = _anchor.get_global_rect()
+	var at: Vector2 = Vector2(under.end.x - size_now.x, under.end.y)
+	var room: Vector2 = get_viewport_rect().size - size_now
+	_box.position = at.clamp(Vector2.ZERO, room.max(Vector2.ZERO))
+
+
 func _add_row(
-	list: VBoxContainer, player: PlayerState, player_id: StringName,
-	creator_id: StringName, local_id: StringName, action: String
+	list: VBoxContainer, player_id: StringName, player_name: String, mark: String, action: String
 ) -> void:
-	var player_name: String = "?"
-	var marks: PackedStringArray = []
-	if player != null:
-		player_name = player.display_name
-		if player.is_away:
-			marks.append(AWAY_MARK)
-	if player_id == creator_id:
-		marks.append(CREATOR_MARK)
-	if player_id == local_id:
-		marks.append(YOU_MARK)
 	var row: RoomMemberRow = RowScene.instantiate()
 	list.add_child(row)
-	row.show_player(player_id, player_name, " ".join(marks), action)
+	row.show_player(player_id, player_name, mark, action)
 	if action == KICK_CAPTION:
 		row.action_pressed.connect(_on_row_kick_pressed)
 	elif action == INVITE_CAPTION:
@@ -150,10 +173,13 @@ func _on_row_invite_pressed(player_id: StringName) -> void:
 	invite_chosen.emit(_room_id, player_id)
 
 
-func _on_leave_button_pressed() -> void:
-	leave_chosen.emit(_room_id)
-
-
 func _on_close_button_pressed() -> void:
-	hide()
-	closed.emit()
+	close()
+
+
+## A click on the catcher is a click outside the box: close, and keep it.
+func _on_gui_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null and click.pressed:
+		accept_event()
+		close()
