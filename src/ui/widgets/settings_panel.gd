@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends VBoxContainer
-## Sound, resolution, fullscreen, the CRT effect and whether the year's news
+## Sound, music volume, resolution, fullscreen, the CRT effect and whether the year's news
 ## panel appears, in one widget used in two places.
 ##
 ## The title screen's Settings tab and the in-match pause menu show the same
@@ -45,6 +45,8 @@ var _revert_prompt: ConfirmPanel
 
 @onready var _volume_slider: HSlider = %VolumeSlider
 @onready var _volume_value: Label = %VolumeValue
+@onready var _music_slider: HSlider = %MusicSlider
+@onready var _music_value: Label = %MusicValue
 @onready var _resolution_option: OptionButton = %ResolutionOption
 @onready var _fullscreen_check: CheckBox = %FullscreenCheck
 @onready var _crt_check: CheckBox = %CrtCheck
@@ -56,6 +58,8 @@ func _ready() -> void:
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_volume_slider.drag_started.connect(_on_volume_drag_started)
 	_volume_slider.drag_ended.connect(_on_volume_drag_ended)
+	_music_slider.value_changed.connect(_on_music_volume_changed)
+	Audio.music_volume_changed.connect(_on_audio_music_volume_changed)
 	_resolution_option.item_selected.connect(_on_resolution_selected)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_crt_check.toggled.connect(_on_crt_toggled)
@@ -71,6 +75,7 @@ func _ready() -> void:
 ## it may have changed something in between.
 func refresh() -> void:
 	_show_current_volume()
+	_show_current_music_volume()
 	_show_current_display()
 	_show_current_crt()
 	_show_current_news()
@@ -80,6 +85,11 @@ func refresh() -> void:
 ## tests.
 func revert_prompt() -> ConfirmPanel:
 	return _revert_prompt
+
+
+## The Music row's slider. For tests.
+func music_slider() -> HSlider:
+	return _music_slider
 
 
 # -------------------------------------------------------------------- volume
@@ -120,6 +130,27 @@ func _on_volume_drag_ended(changed: bool) -> void:
 	_dragging_volume = false
 	if changed and preview_volume:
 		Audio.play_volume_preview()
+
+
+# -------------------------------------------------------------------- music
+
+## The same value as the MUSIC tab's Volume slider: both read and write
+## `Audio`, so they cannot disagree (docs/music-player-plan.md §3.5, D288).
+## No sample plays when it moves (the owner's answer to Q4): in a match the
+## music is the sample, and on the title screen there is nothing to play.
+func _show_current_music_volume() -> void:
+	_music_slider.set_value_no_signal(Audio.music_volume_percent())
+	_music_value.text = "%d%%" % int(_music_slider.value)
+
+
+func _on_music_volume_changed(value: float) -> void:
+	Audio.set_music_volume_percent(int(value))
+
+
+## Any of the music's sliders moved, this one included: show where it is.
+func _on_audio_music_volume_changed(percent: int) -> void:
+	_music_slider.set_value_no_signal(percent)
+	_music_value.text = "%d%%" % percent
 
 
 # ------------------------------------------------------------------- display

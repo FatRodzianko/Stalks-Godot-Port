@@ -32,6 +32,32 @@ theme_type_variation = &"Numeric"
 text = "100%"
 horizontal_alignment = 2
 
+[node name="MusicRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="MusicRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 50.0
+
+[node name="MusicValue" type="Label" parent="MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_type_variation = &"Numeric"
+text = "50%"
+horizontal_alignment = 2
+
 [node name="ResolutionRow" type="HBoxContainer" parent="."]
 layout_mode = 2
 

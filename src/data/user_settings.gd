@@ -4,7 +4,7 @@ extends RefCounted
 ## PlayerPrefs, written as a named file rather than hidden in the registry.
 ##
 ## **Only things a player sets once and expects to stay set.** Right now that
-## is the effect volume, the display size and mode, and whether the CRT effect
+## is the effect volume, the music volume, the display size and mode, and whether the CRT effect
 ## is on, whether the year's news panel appears, and whether a BUY that
 ## borrows on margin asks first. The bar for adding anything else is high.
 ##
@@ -36,6 +36,10 @@ const SECTION_DISPLAY: String = "display"
 ## anybody does with the slider is turn it up, which is a better first move
 ## than turning it down.
 const DEFAULT_VOLUME: int = 50
+
+## The music's volume on a first run: half, like the effects. The owner's
+## answer to Q3 of docs/music-player-plan.md (D288).
+const DEFAULT_MUSIC_VOLUME: int = 50
 
 ## What a first run looks like: fullscreen, at whatever the monitor's own
 ## largest 16:9 size is. Written as a zero rather than a number because the
@@ -70,6 +74,9 @@ const DEFAULT_CONFIRM_MARGIN_BUYS: bool = true
 
 var volume_percent: int = DEFAULT_VOLUME
 
+## The music's volume, 0 to 100. Mute is not kept: every match starts muted.
+var music_volume_percent: int = DEFAULT_MUSIC_VOLUME
+
 ## The size of the image the game renders, or `USE_NATIVE`. See
 ## `DisplaySettings` for what that means.
 var resolution: Vector2i = USE_NATIVE
@@ -100,6 +107,9 @@ static func load_from(path: String = PATH) -> UserSettings:
 	settings.volume_percent = clampi(
 		int(file.get_value(SECTION_AUDIO, "volume_percent", DEFAULT_VOLUME)), 0, 100
 	)
+	settings.music_volume_percent = clampi(
+		int(file.get_value(SECTION_AUDIO, "music_volume_percent", DEFAULT_MUSIC_VOLUME)), 0, 100
+	)
 	settings.fullscreen = bool(
 		file.get_value(SECTION_DISPLAY, "fullscreen", DEFAULT_FULLSCREEN)
 	)
@@ -127,6 +137,7 @@ static func load_from(path: String = PATH) -> UserSettings:
 func save_to(path: String = PATH) -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION_AUDIO, "volume_percent", volume_percent)
+	file.set_value(SECTION_AUDIO, "music_volume_percent", music_volume_percent)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
 	file.set_value(SECTION_GAME, "show_news", show_news)
