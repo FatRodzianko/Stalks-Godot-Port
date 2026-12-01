@@ -4500,46 +4500,47 @@ speakers low: both copies play. The copies are called **A** (the host) and
 34. Check both go back to track 50.
 35. On B, double-click track **45** in the list.
 36. Check both play track 45, and both lists show the triangle beside 45.
-37. On A, point at track **48** (the long name) and hold still.
-38. Check the name scrolls, then stops when the pointer leaves it.
-39. On B, drag track **40** up and drop it on the top half of track **49**.
-40. Check both lists show 40 between 50 and 49.
-41. On A, drag track **38** to the top of the list.
-42. Check both lists show 38 first.
-43. On B, tick **Shuffle**.
-44. Check A's Shuffle box is ticked too.
-45. On A, click **NEXT** three times.
-46. Check both play the same tracks, and not in list order.
-47. On B, untick **Shuffle**.
-48. On B, click **MUTE**.
-49. Check B goes quiet, B's tab symbol turns gray, and A keeps playing.
-50. On B, click **MUTE** again.
-51. On A, drag the **Volume** slider to 20%.
-52. Check A gets quieter and B does not.
-53. On A, press Esc.
-54. Check the **Music** row in the menu reads 20.
-55. Close the menu.
-56. On A, click **ON** in the middle column.
-57. Click the list beside **ON** and pick **Bass**.
-58. Check A's music has more low end, and B's does not change.
-59. On A, drag across the ten bands from the top of the first to the bottom of the last.
-60. Check the bands follow the pointer and the list beside **ON** goes blank.
-61. Click the list and pick **Flat**.
-62. Check the bands are level.
-63. On A, click **STOP**.
-64. Check both go quiet and both tab symbols are gray squares.
-65. Close B.
-66. Close A.
-67. Double-click `StalksStalksStalks.exe`. This is A again.
-68. Check the title screen is silent.
-69. Click **SETTINGS** and check **Music** reads 20.
-70. Close the settings.
-71. If the button under **Port** on the DEV panel reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
-72. Click **HOST**.
-73. Click **START**.
-74. Click **Close** on the news if it is showing.
-75. Click **MUSIC**.
-76. Check **ON** is lit and the bands are flat, as they were left.
+37. On A, scroll the list down until track **37** shows; its name ends in "...".
+38. Point at track 37's name and hold still.
+39. Check the name scrolls, then stops when the pointer leaves it.
+40. On B, drag track **40** up and drop it on the top half of track **49**.
+41. Check both lists show 40 between 50 and 49.
+42. On A, drag track **38** up and drop it on the top half of the first track in the list.
+43. Check both lists show 38 first.
+44. On B, tick **Shuffle**.
+45. Check A's Shuffle box is ticked too.
+46. On A, click **NEXT** three times.
+47. Check both play the same tracks, and not in list order.
+48. On B, untick **Shuffle**.
+49. On B, click **MUTE**.
+50. Check B goes quiet, B's tab symbol turns gray, and A keeps playing.
+51. On B, click **MUTE** again.
+52. On A, drag the **Volume** slider to 20%.
+53. Check A gets quieter and B does not.
+54. On A, press Esc.
+55. Check the **Music** row in the menu reads 20.
+56. Close the menu.
+57. On A, click **ON** in the middle column.
+58. Click the list beside **ON** and pick **Bass**.
+59. Check A's music has more low end, and B's does not change.
+60. On A, drag across the ten bands from the top of the first to the bottom of the last.
+61. Check the bands follow the pointer and the list beside **ON** goes blank.
+62. Click the list and pick **Flat**.
+63. Check the bands are level.
+64. On A, click **STOP**.
+65. Check both go quiet and both tab symbols are gray squares.
+66. Close B.
+67. Close A.
+68. Double-click `StalksStalksStalks.exe`. This is A again.
+69. Check the title screen is silent.
+70. Click **SETTINGS** and check **Music** reads 20.
+71. Close the settings.
+72. If the button under **Port** on the DEV panel reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+73. Click **HOST**.
+74. Click **START**.
+75. Click **Close** on the news if it is showing.
+76. Click **MUSIC**.
+77. Check **ON** is lit and the bands are flat, as they were left.
 
 **Report:** any step that did not match, and whether the bars look like they
 follow the music.
