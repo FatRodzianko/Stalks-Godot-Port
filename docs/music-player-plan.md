@@ -1,8 +1,10 @@
 # MUSIC: a shared soundtrack player for StalkleHeads (plan)
 
-**Status: planned, not built.** Written 2026-12-01 for the owner to approve
-before any code changes. Decision numbers continue from D287 when building
-starts.
+**Status: approved 2026-12-01, being built.** Written 2026-12-01; the owner
+answered the questions the same day (§7): option A for the files, the music
+all rights reserved, every recommendation taken. The owner also redrew the
+page (§3.4) and added two stretch goals, a level meter and an equalizer
+(§3.9, phases M5 and M6). Decision numbers start at D287.
 
 Read first, if you are new: `docs/architecture.md` §5 (the session and the
 authority line) and §5.8 (messages, the other thing that travels beside the
@@ -160,6 +162,26 @@ message) when the folder is absent, as it will be in a worktree under option A.
 
 ### 3.4 The page
 
+**The owner's layout** (`owner-layout.webp` in the notes folder, 2026-12-01).
+Three columns:
+
+| Left | Middle | Right |
+|---|---|---|
+| The track list on top; below it, the current track, the transport buttons, Volume | The level meter on top, the equalizer below it (§3.9, stretch goals) | **The side panel, always open**, as on EXCHANGE: HOLDINGS, RANKINGS or THE DESK |
+
+The side panel is open on MUSIC for the same reason it is on EXCHANGE: the
+player does not need the width, and a player listening is still trading. The
+position readout, Shuffle and MUTE sit at the right of the controls, under the
+meter.
+
+**Long names scroll on hover** (the owner, 2026-12-01): a track name too long
+for its row, and the current track's name above the controls, are
+`MarqueeLabel`s, the board's ticker (`src/ui/widgets/marquee_label.gd`). A name
+that fits never moves. The marquee passes clicks through, so double-click and
+drag still reach the row.
+
+The rest of this section describes the left column.
+
 **Top half: the track list.** A `ScrollContainer` of `MusicTrackRow`s, one
 reusable scene instantiated per track.
 
@@ -229,6 +251,32 @@ With shuffle off, the track after the last one is the first one: the list loops.
 STOP is the only way it stops (Q5).
 
 ---
+
+### 3.9 Stretch goals: the level meter and the equalizer
+
+Both are **this machine's only**, like volume. Neither is ever sent.
+
+**The level meter** (top of the middle column): bars that move with what is
+playing. Godot's `AudioEffectSpectrumAnalyzer` on the `Music` bus measures it;
+`get_magnitude_for_frequency_range` gives each bar its height, a band of
+frequencies spaced evenly on a log scale, each frame. The bars fall back slowly
+after a peak, and a short line holds at each peak for a moment, as in the
+owner's picture. Drawn with `draw_rect` in the palette's colors (no images).
+It reads the bus **after** the equalizer and before mute, so it shows what the
+equalizer is doing and still moves while muted (Q9). Under the headless test
+audio driver it always reads zero, so tests check the drawing from given
+magnitudes, not from sound.
+
+**The equalizer** (bottom of the middle column): Godot's `AudioEffectEQ10` on
+the `Music` bus. Ten bands, at 31, 62, 125, 250, 500 Hz and 1, 2, 4, 8, 16 kHz,
+each a vertical slider from -12 to +12 dB. An **ON** toggle (off = the effect
+is disabled, so it costs nothing) and a **RESET** button that sets every band
+to 0. Saved in `UserSettings` like the volume.
+
+**Presets** (the owner: "not needed, but nice if easy"). It is easy: a list of
+named sets of ten numbers in a `.tres`, and an `OptionButton`. Names describe
+the curve and are not flavor text: Flat, Bass boost, Treble boost, Bass and
+treble, Vocal. **Built only if M6 goes smoothly.**
 
 ## 4. How it stays in sync
 
@@ -420,27 +468,49 @@ before its manual test steps are handed over.
   pause/stop/skip from each side, a reorder from each side, shuffle, a track
   ending, REJOIN GAME mid-track, and the Esc menu's Music row.
 
-### M5 — Documentation
+### M5 — The level meter (stretch)
+
+- `AudioEffectSpectrumAnalyzer` on the `Music` bus; `MusicMeter` widget.
+- **Tests:** bar heights from given magnitudes (pure function); a peak holds
+  then falls; the effect is on the bus; nothing is sent.
+- **Manual:** the bars move with the music, are flat when stopped.
+
+### M6 — The equalizer (stretch)
+
+- `AudioEffectEQ10` on the `Music` bus; `MusicEqualizer` widget; ON, RESET,
+  the ten sliders; saved in `UserSettings`; presets if easy.
+- **Tests:** the bands save and load and clamp; ON enables the effect; RESET
+  flattens; a slider sets its band's gain.
+- **Manual:** turning the bass up is audible; the setting survives a restart.
+
+### M7 — Documentation
 
 The per-phase gate in CLAUDE.md: `architecture.md` (a §5.9 for music),
 `decisions.md`, `testing.md`, `glossary.md` (catalog, deck), `README.md`,
 `NOTICE.md` and `development.md` (where the music comes from). Each phase
-updates its own part; M5 is the final pass.
+updates its own part; M7 is the final pass.
 
 ---
 
-## 7. Open questions for the owner
+## 7. The owner's answers (2026-12-01)
 
-| # | Question | Recommendation |
+| # | Question | Answer |
 |---|---|---|
-| Q1 | **The 304 MB of MP3s:** gitignore them (A), commit them (B), Git LFS (C) or re-encode and commit (D)? See §2. | **A**: gitignore, commit only the catalog. |
-| Q2 | Is shuffle shared by everybody, or each player's own? | **Shared** (§3.7): the host picks the next track, so only its shuffle can work. |
-| Q3 | Default music volume on a first run? | **50%**, the same as Sound. |
-| Q4 | Should the title screen's Music slider play a short sample when let go, as Sound does? | **No**: nothing to play outside a match. |
-| Q5 | At the end of the list: loop to the top, or stop? | **Loop.** |
-| Q6 | Is "starts aligned, no correction while playing" close enough? The alternative is a resync push every 30 s. | **Close enough.** |
-| Q7 | On a rematch: keep playing and keep the order (everybody muted again), or stop? | **Keep playing**, everybody muted again. |
-| Q8 | Track 46 is not in the folder. Missing, or never made? | — |
+| Q1 | The 304 MB of MP3s | **A**: gitignored; only the catalog is committed. |
+| — | The music's license | **All rights reserved**, the owner's own songs, released through DistroKid. Listed in `NOTICE.md` beside the sound effects. |
+| Q2 | Shuffle shared? | **Shared.** |
+| Q3 | Default music volume | **50%.** |
+| Q4 | A sample when the Music slider is let go | **No.** |
+| Q5 | End of the list | **Loop.** |
+| Q6 | Aligned at each track start, no correction while playing | **Close enough.** |
+| Q7 | Rematch | **Keep playing and keep the order**, everybody muted again. |
+| Q8 | Track 46 | Not answered; the catalog lists what is in the folder, so a track 46 added later appears after rebuilding the catalog. |
+| Q9 | Does the meter move while muted? | Not asked; built as **yes** (it shows the music is playing). Easy to change. |
+
+**Content ID** (raised while answering Q1, not a question): if DistroKid has
+YouTube Content ID on for these tracks, people recording the game may get
+claims. Something for the owner to check in DistroKid before release; nothing
+in the code depends on it.
 
 ---
 
@@ -459,3 +529,4 @@ widget. The copies the owner reviews are in the session notes folder, under
 | `06-drag-in-progress.png` | Track 47 picked up, about to land between 49 and 48 |
 | `07-settings-pause-menu.png` | The Esc menu with the new Music row |
 | `08-settings-title-screen.png` | The title screen's SETTINGS with the new Music row |
+| `owner-layout.webp` | **The owner's redraw**: three columns, the side panel open, the meter and the equalizer. The two white boxes are editing leftovers. This is the layout being built. |
