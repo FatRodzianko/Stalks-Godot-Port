@@ -56,12 +56,17 @@ func test_a_room_id_starts_with_the_prefix_and_fits_the_id_limit() -> void:
 	assert_false(ChatRooms.is_room_id(MessageRules.ALL_PLAYERS))
 
 
-func test_creating_says_so_once() -> void:
+func test_creating_says_so_then_each_invitee_has_joined() -> void:
+	# Not "invited" as well: the owner's two lines are for an invite later.
 	var rooms := ChatRooms.new()
-	var change: ChatRooms.Change = rooms.create(&"p0", "Desk", _ids(["p1"]), _five_players(), NOW)
-	assert_eq(change.events.size(), 1)
+	var change: ChatRooms.Change = rooms.create(&"p0", "Desk", _ids(["p1", "p2"]), _five_players(), NOW)
+	assert_eq(change.events.size(), 3)
 	assert_eq(change.events[0].kind, ChatRooms.EventKind.CREATED)
 	assert_eq(change.events[0].actor_id, &"p0")
+	assert_eq(change.events[1].kind, ChatRooms.EventKind.JOINED)
+	assert_eq(change.events[1].actor_id, &"p1")
+	assert_eq(change.events[2].kind, ChatRooms.EventKind.JOINED)
+	assert_eq(change.events[2].actor_id, &"p2")
 
 
 func test_a_room_of_the_creator_alone_is_allowed() -> void:
@@ -160,9 +165,12 @@ func test_the_creator_invites_and_the_player_joins_at_the_end() -> void:
 	var change: ChatRooms.Change = rooms.invite(&"p0", room_id, &"p3", state, NOW)
 	assert_true(change.is_done(), change.reason)
 	assert_eq(rooms.room(room_id).members, _ids(["p0", "p1", "p2", "p3"]))
-	assert_eq(change.events[0].kind, ChatRooms.EventKind.ADDED)
+	assert_eq(change.events.size(), 2, "invited, then joined")
+	assert_eq(change.events[0].kind, ChatRooms.EventKind.INVITED)
 	assert_eq(change.events[0].actor_id, &"p0")
 	assert_eq(change.events[0].target_id, &"p3")
+	assert_eq(change.events[1].kind, ChatRooms.EventKind.JOINED)
+	assert_eq(change.events[1].actor_id, &"p3")
 
 
 func test_only_the_creator_invites() -> void:

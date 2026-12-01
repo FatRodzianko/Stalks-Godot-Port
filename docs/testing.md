@@ -527,7 +527,8 @@ a bankrupt row's word is not clipped.
   never reused; 3 rooms run per player and 10 per match; only the creator
   invites and removes, and cannot be removed; a creator leaving hands the room
   to the earliest member, by join order not id; the last leave ends it; the
-  sixth change in 10 s is refused, a refused change is not counted, and the
+  events: created then joined per starting member, an invite as invited then
+  joined; the sixth change in 10 s is refused, a refused change is not counted, and the
   limit is per player; a room read from outside is a copy; a member may send
   to the room, nobody else may, and outside a room reads the same as no room.
   **Not covered:** anything over the wire or on screen (R2, R3).

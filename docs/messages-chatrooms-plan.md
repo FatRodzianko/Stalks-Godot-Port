@@ -177,7 +177,7 @@ and the same rate limits.
    to 24 characters) and a tick box for every other player, away players
    included. The player right-clicked is already ticked. CREATE and CANCEL.
 4. **CREATE** asks the host. The room appears in everybody's list under a
-   **ROOMS** heading, between ALL PLAYERS and the players (mockup 09), and opens
+   **CHAT ROOMS** heading (the owner's words, Q7), between ALL PLAYERS and the players (mockup 09), and opens
    in a pane for its creator.
 
 The menu and the panel are built as widgets (like `ConfirmPanel`, D40), not as
@@ -190,12 +190,15 @@ not in the room (INVITE beside each), and LEAVE ROOM.
 
 **Joining:** an invited player is **in the room at once**, with no
 accept/decline step. They see it appear with its dot lit, and can leave. That is
-the simplest version; question Q6 asks whether the owner wants an accept step.
+the simplest version, and the owner chose it (Q6).
 
 **What the room says when its members change**, as a line in `Faint`, written
 by the host's event and not by any player, so nothing can be forged: "Ann
-created the room.", "Ann added Bob.", "Bob left.", "Ann removed Bob.". These
-explain, they do not have a voice; the owner may reword them.
+created the room.", "Ann invited Bob.", "Bob has joined.", "Bob left.", "Ann
+removed Bob.". The owner kept them and chose "invited" and "has joined" (Q10):
+an invite is two lines, the invite and the join. Players in the room from the
+start get only "has joined." after "created the room.", so a room made with
+nine players is not eighteen lines of invites.
 
 ### 3.3 Permissions: options
 
@@ -208,7 +211,7 @@ explain, they do not have a voice; the owner may reword them.
 **Recommendation: 1.** At most ten players are in a match, so a room has at most
 ten members, and a creator kicking is enough to keep one in order. Admins can be
 added later without changing anything in 1: the member list gains a flag. **The
-owner decides** (Q5).
+owner chose 1** (Q5, D279).
 
 ### 3.4 How rooms travel (host-authoritative)
 
@@ -231,7 +234,7 @@ id (D45). Every `any_peer` RPC checks `multiplayer.is_server()` first.
 |---|---|
 | `_rpc_room(room_id, name, creator_id, members)` | every member, each time anything about the room changes. The whole room each time: it is at most ten ids, and a whole copy cannot drift. |
 | `_rpc_room_gone(room_id)` | a player who left or was removed |
-| `_rpc_room_event(room_id, kind, actor_id, target_id)` | every member, for the faint "Ann added Bob." lines |
+| `_rpc_room_event(room_id, kind, actor_id, target_id)` | every member, for the faint "Ann invited Bob." lines |
 
 **Messages to a room** use the existing `_rpc_send_message(room_id, text)`.
 `MessageRules.why_not_relay` learns one more case: a `#` recipient must be a room
@@ -351,7 +354,7 @@ migration re-registration.
   their rooms back; after a migration every room is back with the same id and
   members; the room-change limit refuses the sixth change in 10 s.
 
-**R3. Rooms on screen.** ROOMS heading and buttons in the list; the right-click
+**R3. Rooms on screen.** CHAT ROOMS heading and buttons in the list; the right-click
 menu; the create panel; MEMBERS panel with INVITE / KICK / LEAVE ROOM; the room
 bar; faint event lines; dots.
 - Tests (scene tests in `test_messages.gd`): right-click opens the menu at the
@@ -373,12 +376,12 @@ bar; faint event lines; dots.
 | Q2 | Without Steam: **decided**, the first letter (taken as recommended when the owner said to start T1; D275). | |
 | Q3 | ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
 | Q4 | Words in the bar: **decided** as recommended (D275). | |
-| Q5 | **Taken as recommended for R1 (D279); say to change.** Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
-| Q6 | Invited players join at once and can leave, or must accept first? | Join at once |
-| Q7 | The heading over rooms: ROOMS? And the menu words "Open Chat", "Create Chat Room", "Members...", "Leave Room", buttons MEMBERS, INVITE, KICK, LEAVE ROOM? | Your words; these are placeholders |
+| Q5 | **Decided** (2026-11-30): the creator invites and kicks, for now (D279). Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
+| Q6 | **Decided:** join at once. Invited players join at once and can leave, or must accept first? | Join at once |
+| Q7 | **Decided:** heading **CHAT ROOMS**, menu **Create Chat Room**, the button names as listed. The heading over rooms: ROOMS? And the menu words "Open Chat", "Create Chat Room", "Members...", "Leave Room", buttons MEMBERS, INVITE, KICK, LEAVE ROOM? | Your words; these are placeholders |
 | Q8 | **Taken as recommended for R1 (D279).** Desk traders in rooms: leave them out for now (3.6)? | Leave out |
 | Q9 | **Taken as recommended for R1 (D279).** Limits: 24-character names, 3 rooms per creator, 10 per match (3.7)? | As listed |
-| Q10 | The faint lines ("Ann added Bob.") in a room: keep, reword, or none? | Keep |
+| Q10 | **Decided:** keep, as "X invited Y." and "Y has joined." (3.2). The faint lines ("Ann added Bob.") in a room: keep, reword, or none? | Keep |
 
 ---
 
@@ -398,7 +401,7 @@ committed). The copies the owner reviews are in the session notes folder, under
 | `06-long-name-after-scroll.png` | The same, scrolled to its end on hover |
 | `07-right-click-menu.png` | The right-click menu on a player |
 | `08-create-room-dialog.png` | The create-room panel |
-| `09-room-with-four-members.png` | A room with four members, ROOMS in the list |
+| `09-room-with-four-members.png` | A room with four members, ROOMS in the list (now CHAT ROOMS, Q7) |
 | `10-members-invite-kick.png` | The MEMBERS panel: KICK, INVITE, LEAVE ROOM |
 | `11-bot-sprite-16px-enlarged-x8.png` | The recolored sprite at 16 x 16, enlarged 8x |
 | `12` to `16` | The owner's first two 16 x 16 drawings in the bar, unframed |

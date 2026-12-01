@@ -20,14 +20,15 @@ extends RefCounted
 ## the room is gone.
 ##
 ## Every change answers with a `Change`: why it was refused, or what happened -
-## the room's id and the plain events ("Ann added Bob.") the room shows. Holds
+## the room's id and the plain events ("Ann invited Bob.", "Bob has joined.") the room shows. Holds
 ## no node and knows no screen or network.
 
 
 ## What happened to a room, for the faint line its members see.
 enum EventKind {
 	CREATED,      ## `actor` made the room.
-	ADDED,        ## `actor` (the creator) put `target` in it.
+	INVITED,      ## `actor` (the creator) invited `target`.
+	JOINED,       ## `actor` is in the room now: after INVITED, or at its creation.
 	REMOVED,      ## `actor` (the creator) took `target` out.
 	LEFT,         ## `actor` left.
 	HANDED_OVER,  ## `target` runs the room now, because its creator left.
@@ -142,6 +143,8 @@ func create(
 	_rooms[room.id] = room
 	change.room_id = room.id
 	change.events.append(Event.new(EventKind.CREATED, creator_id))
+	for invitee_id: StringName in invitee_ids:
+		change.events.append(Event.new(EventKind.JOINED, invitee_id))
 	return change
 
 
@@ -158,7 +161,8 @@ func invite(
 	if not change.is_done():
 		return change
 	_rooms[room_id].members.append(player_id)
-	change.events.append(Event.new(EventKind.ADDED, sender_id, player_id))
+	change.events.append(Event.new(EventKind.INVITED, sender_id, player_id))
+	change.events.append(Event.new(EventKind.JOINED, player_id))
 	return change
 
 

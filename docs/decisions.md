@@ -10568,8 +10568,15 @@ so their recommendations are taken, as Q2 and Q4 were for T1:
    `MessageRules.why_not_relay` takes the host's rooms; a sender outside the
    room is given the same reason as for a room that does not exist, so asking
    cannot reveal which rooms there are.
-8. **Changes report events** (created, added, removed, left, handed over) for
-   the faint lines a room shows (plan 3.2); their wording is R3's, and Q10.
+8. **Changes report events** (created, invited, joined, removed, left, handed
+   over) for the faint lines a room shows (plan 3.2). An invite reports two,
+   invited then joined, as the owner worded them ("X invited Y.", "Y has
+   joined."); players in a room from its creation report only joined, after
+   created.
+
+**Confirmed by the owner, the same day:** Q5 (the creator invites and kicks,
+for now), Q6 (invited players join at once), Q7 (the heading CHAT ROOMS, the
+menu's Create Chat Room, the plan's button names) and Q10 (keep the lines).
 
 **Rules out.** Rooms in `GameState` or the snapshot (messages are not part of
 the game, D192); a client keeping the authoritative member list; a room's
