@@ -11215,3 +11215,36 @@ are unchanged.
 
 **Rules out:** linking industries (no page of their own on that route);
 links on the Company tab.
+
+### D300 - The editor crashed opening any news item: a book's field read directly
+**2026-12-01 · Accepted** · **fixes** D250/D252 · **restates** D224
+
+**What happened.** Since D250 added `NewsBook.source_names`,
+`NewsContent.build` read it as `book.source_names`. In the Godot editor a news
+book is a **placeholder** (D224): its script is not `@tool`, so Godot keeps its
+stored fields but runs none of its code, and a field the file does not set
+comes back **null**, not the script's default. Seven of the eight books do not
+set `source_names`. Reading null as a `PackedStringArray` crashed the editor
+outright (signal 11), not with a script error. Two things call
+`NewsContent.build` on the editor's books: the Inspector's **Requires**
+picker, built whenever a news item is opened there, and the **News Flow** tab
+when it opens. So both crashed.
+
+**Fix.** `NewsContent.build` reads it with `book.get("source_names")` and
+treats anything that is not a packed array as empty.
+
+**Why no test caught it.** Every test runs the game's own code, where books are
+real resources and `book.source_names` is always set. Placeholders exist only
+inside the running editor, and no automated check opens the editor. The rule
+that code run by the News Flow tool reads items and books only with `get` and
+`is` (D224) lived in the tool's own files, while `NewsContent` is in
+`src/data/` and is also run by the tool. D257 met the same null for packed
+arrays in the chat files, and fixed it there only.
+
+**Found** by running the editor headless with a throwaway plugin that opened a
+market news item in the Inspector, then the News Flow tab: both crashed before
+the fix and neither after.
+
+**Rules out:** reading any field of a `NewsBook` or a news item directly in
+code the editor tool runs (`NewsContent`, `NewsGraph`, `SameYearRules`,
+`NewsFieldChoices` and the addon).

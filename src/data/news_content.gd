@@ -32,8 +32,16 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 		content.company_news.append_array(book.company_news)
 		content.whispers.append_array(book.whispers)
 		content.chatter.append_array(book.chatter)
-		if content.source_names.is_empty() and not book.source_names.is_empty():
-			content.source_names = book.source_names.duplicate()
+		# Read with `get`, never `book.source_names`: in the editor a book is a
+		# placeholder (decisions.md D224, D300), which hands back null for a
+		# field its file does not set, and reading that as a packed array
+		# crashed the editor whenever a news item was opened in the Inspector.
+		var stored: Variant = book.get("source_names")
+		var names: PackedStringArray = []
+		if stored is PackedStringArray:
+			names = stored
+		if content.source_names.is_empty() and not names.is_empty():
+			content.source_names = names.duplicate()
 	for trader: NpcTraderDefinition in traders:
 		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
 			var text: String = trader.chatter_for(situation)
