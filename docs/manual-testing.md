@@ -4723,7 +4723,7 @@ checkout before exporting, `src/ui/widgets/whisper_row.gd` contains `linked_word
 
 <a id="section-bd"></a>
 
-### BD - StalkleHeads: market news chosen by the year it is shown in (decisions.md D301) — **not yet run**
+### BD - StalkleHeads: market news chosen by the year it is shown in (decisions.md D301) — **passed 2026-12-02**
 
 One machine, then two copies, no Steam. Run on a locally exported build
 containing D301; to check a checkout before exporting, `src/sim/moves_before_news.gd`
