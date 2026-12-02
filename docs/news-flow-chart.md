@@ -883,4 +883,4 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   item double-clicked in the list, dropped on the chart, or put on it as the
   other end of an arrow scrolls the chart to it when any part of it is out of
   view. 4 tests in `test_news_flow_chart_ui.gd`. Hand check:
-  [manual-testing.md](manual-testing.md) section BF.
+  [manual-testing.md](manual-testing.md) section BF, passed by hand 2026-12-02.

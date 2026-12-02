@@ -4847,7 +4847,7 @@ part 3 takes it out again.
 
 <a id="section-bf"></a>
 
-### BF - News Flow tab: a box opened or added is brought into view (decisions.md D303)
+### BF - News Flow tab: a box opened or added is brought into view (decisions.md D303) — **passed 2026-12-02**
 
 In the Godot editor. To check a checkout first, `news_chart.gd` has a function
 named `bring_into_view`.
