@@ -511,9 +511,11 @@ whatever the source told. So:
 
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source's name beside the line.
-- **Source names** (decisions.md D252) go in one book's `source_names` list:
-  five names in order of reliability - Rock Solid, Credible, Hit-or-miss,
-  Questionable, Gossip. Each is that rating's person in every match. A missing or
+- **Source names** (decisions.md D252, D304) go in one book's `source_names`
+  list: five people, in the order of the rating each starts every match with -
+  Rock Solid, Credible, Hit-or-miss, Questionable, Gossip. A name is not a
+  rating: the game shows the person's current rating under the name, and since
+  D304 that rating can move during a match. A missing or
   blank name shows its placeholder, `A. Whisper` to `E. Whisper`. Only the
   first book with names is read.
 - **`outcomes` is what the line means**, not what it says: how next year will
