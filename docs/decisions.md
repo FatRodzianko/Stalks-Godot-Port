@@ -11188,3 +11188,30 @@ eight more slots for the owner to write for a moment that lasts one turn.
 **Not covered.** A market news line whose text uses `{company}` with an
 industry target, or any slot with no target, shows the slot as written; the
 validator does not catch it yet. Recorded in text-slots.md.
+
+### D299 - A company named in a whisper is a link to its page
+**2026-12-01 · Accepted** (the owner: "When a whisper lists a company in its
+text, can that be 'clickable' and bring the user to that company's page?")
+
+On the Market tab, in the current whispers and in **VIEW HISTORY**, the
+company a whisper is about is underlined where its name appears in the words,
+and clicking it opens the Company tab on that company - the same route the
+Exchange, the Industries tab and the DESK's short interest list already take
+(D222). The rest of the words, and the tooltip with the plain claim (D239),
+are unchanged.
+
+- **Only the whisper's own subject is a link**, at the first place its name
+  appears. A whisper about a company, a squeeze or a squeeze ending names a
+  company; a whisper about an industry names none, so it has no link. The
+  name is found by the company's display name in the finished words, so a
+  line whose words do not name it has no link either.
+- **Not on the Company tab.** Its whispers are about the company on show, or
+  its industry, so a link would go nowhere new.
+- **How.** The words became a `RichTextLabel` (`WhisperRow`, theme variation
+  `WhisperRich`: the Label's font, size, color and line spacing) so one part
+  can be a `[url]`; any `[` in the words is escaped so nothing the owner
+  writes is read as markup. The row emits `company_requested`; `MarketTab`
+  passes it on; `MarketTabs` opens the company, which also closes the history.
+
+**Rules out:** linking industries (no page of their own on that route);
+links on the Company tab.

@@ -33,6 +33,10 @@ extends MarginContainer
 ## always opens on the current whispers.
 
 
+## A company's name in a whisper was clicked (D299).
+signal company_requested(stalk_id: StringName)
+
+
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 const WhisperRowScene: PackedScene = preload("res://src/ui/widgets/whisper_row.tscn")
 
@@ -209,7 +213,12 @@ func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameSta
 	var row: WhisperRow = WhisperRowScene.instantiate()
 	parent.add_child(row)
 	row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
+	row.company_requested.connect(_on_whisper_row_company_requested)
 	return row
+
+
+func _on_whisper_row_company_requested(stalk_id: StringName) -> void:
+	company_requested.emit(stalk_id)
 
 
 func _clear(container: Container) -> void:
@@ -329,6 +338,16 @@ func event_texts() -> PackedStringArray:
 ## section is hidden.
 func whisper_texts() -> PackedStringArray:
 	return _row_texts(_whispers if _whisper_section.visible else null)
+
+
+## The current whispers' rows, then the history's, for tests.
+func whisper_rows() -> Array[WhisperRow]:
+	var rows: Array[WhisperRow] = []
+	for list: VBoxContainer in [_whispers, _history_list]:
+		for child: Node in list.get_children():
+			if child is WhisperRow:
+				rows.append(child as WhisperRow)
+	return rows
 
 
 ## The plain claim each current whisper shows when the mouse rests on it

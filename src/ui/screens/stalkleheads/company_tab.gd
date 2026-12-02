@@ -458,7 +458,7 @@ func _show_news(state: GameState) -> void:
 		for line: WhisperRound.Line in about:
 			var row: WhisperRow = WhisperRowScene.instantiate()
 			_company_news.add_child(row)
-			row.show_whisper(line, WHISPER_TEXT_WIDTH, state)
+			row.show_whisper(line, WHISPER_TEXT_WIDTH, state, false)
 	_news_section.visible = _company_news.get_child_count() > 0
 
 
@@ -668,6 +668,16 @@ func whisper_claims() -> PackedStringArray:
 		if child is WhisperRow:
 			claims.append((child as WhisperRow).claim_text())
 	return claims
+
+
+## The companies the whispers in NEWS link to, in the order shown: empty
+## for each, since the page is already that company's (D299).
+func whisper_links() -> Array[StringName]:
+	var links: Array[StringName] = []
+	for child: Node in _company_news.get_children():
+		if child is WhisperRow:
+			links.append((child as WhisperRow).linked_company_id())
+	return links
 
 
 ## Puts the chart's bottom line on the same row as the line under the

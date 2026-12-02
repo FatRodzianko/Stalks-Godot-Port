@@ -1594,3 +1594,58 @@ func test_both_tabs_show_each_whisper_claim() -> void:
 				break
 	_tabs().show_company(company_id)
 	assert_has(_tabs().company_tab().whisper_claims(), expected[0])
+
+
+## D299: a company named in a whisper is a link to its page, from the current
+## whispers and from the history; an industry's name is not.
+func test_a_company_named_in_a_whisper_opens_its_page() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 8)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var linked: int = 0
+	var rows: Array[WhisperRow] = _tabs().market_tab().whisper_rows()
+	assert_false(rows.is_empty(), "whispers by year 8")
+	for row: WhisperRow in rows:
+		var company: StringName = row.linked_company_id()
+		if company.is_empty():
+			continue
+		linked += 1
+		var name: String = _state().stalk_by_id(company).definition.display_name
+		assert_string_contains(row.whisper_text(), name, "the link is the name as written")
+	assert_gt(linked, 0, "some whisper names a company")
+	for row: WhisperRow in rows:
+		var company: StringName = row.linked_company_id()
+		if company.is_empty():
+			continue
+		_tabs().select_tab(MarketTabs.Tab.MARKET)
+		row.click_company()
+		assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+		var ticker: String = String(_state().stalk_by_id(company).definition.ticker)
+		assert_string_contains(_tabs().company_tab().identity_text(), ticker)
+		break
+
+
+func test_only_a_companys_name_is_a_link() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	line.about = NewsBands.Subject.COMPANY
+	line.subject = _state().market.companies[0].id
+	assert_eq(WhisperRow.linked_company(line, _state()), line.subject)
+	line.about = NewsBands.Subject.SQUEEZE
+	assert_eq(WhisperRow.linked_company(line, _state()), line.subject, "a squeeze whisper names a company")
+	line.about = NewsBands.Subject.INDUSTRY
+	line.subject = _state().market.companies[0].profile.industry
+	assert_eq(WhisperRow.linked_company(line, _state()), &"", "never an industry")
+	assert_eq(WhisperRow.linked_words("Buy Acme [now]", &"acme", "Acme"), "Buy [url=acme]Acme[/url] [lb]now]")
+	assert_eq(WhisperRow.linked_words("No name here", &"acme", "Acme"), "No name here")
+	assert_eq(WhisperRow.linked_words("Acme", &"", "Acme"), "Acme")
+
+
+func test_whispers_on_a_company_page_are_not_links() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 8)
+	var seen: int = 0
+	for company: CompanyState in _state().market.companies:
+		_tabs().show_company(company.id)
+		for link: StringName in _tabs().company_tab().whisper_links():
+			assert_eq(link, &"", String(company.id))
+			seen += 1
+	assert_gt(seen, 0, "some company page shows whispers")

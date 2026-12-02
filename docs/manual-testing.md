@@ -4571,6 +4571,35 @@ follow the music and reach yellow often enough; whether LO-FI at 8 bits
 and 11 kHz sounds like the samples you listened to; and any crackle or gap
 while it is on.
 
+### BC - StalkleHeads: a company named in a whisper opens its page (decisions.md D299) — **not yet run**
+
+One machine, no Steam. Run on a locally exported build containing D299; to check a
+checkout before exporting, `src/ui/widgets/whisper_row.gd` contains `linked_words`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Press **Ready for New Year**.
+8. Click **Close** on the news.
+9. Click **MARKET**.
+10. Under **WHISPERS FROM THE AVENUE**, find a whisper whose words name a company.
+11. Check that company's name is underlined and the rest of the words are not.
+12. Check the words look the same as before: same color, size and line spacing.
+13. Rest the mouse on the words and check the tooltip still says the claim plainly.
+14. Click the company's name.
+15. Check the **COMPANY** tab opens on that company.
+16. Click **MARKET**.
+17. Find a whisper about an industry, if there is one, and check nothing in it is underlined.
+18. Click **VIEW HISTORY**.
+19. Click a company's underlined name in the history.
+20. Check the **COMPANY** tab opens on that company.
+21. Check that **COMPANY** tab's whispers, under its news, have nothing underlined.
+22. Click **MARKET** and check the history is closed.
+23. Close the game window.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

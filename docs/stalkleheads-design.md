@@ -2488,6 +2488,8 @@ moves widely, and "holds" would have been heard 8% of the time.
 
 #### On screen
 
+- **The company named is a link** (D299) on the Market tab and in VIEW HISTORY:
+  clicking its name opens its page. Not an industry, not on the Company tab.
 - **The tooltip** (D239) says the claim plainly. Placeholders until the owner words them
   (explanation, not voice): "{name} will rise sharply", "will rise", "will hold
   steady", "will fall", "will fall sharply" - of a company's value, or an industry's

@@ -10,8 +10,16 @@ extends VBoxContainer
 ## outcome the source tells, never the truth: that stays hidden until the year
 ## it is about has been played.
 ##
+## **The company a whisper names is a link** (decisions.md D299): clicking
+## its name asks for that company's page. Not where the row is on that
+## company's own page, and never for an industry.
+##
 ## A widget: it shows what it is given and knows nothing about the screen
 ## holding it. Used by the Market tab, its whisper history and the Company tab.
+
+
+## Its company's name was clicked.
+signal company_requested(stalk_id: StringName)
 
 
 ## What a whisper's outcome reads as on screen, once known, before its figure
@@ -45,7 +53,7 @@ const WIDEST_SOURCE: String = "(QUESTIONABLE) "
 
 
 @onready var _source: Label = %Source
-@onready var _text: Label = %Text
+@onready var _text: RichTextLabel = %Text
 @onready var _outcome: Label = %Outcome
 
 
@@ -54,16 +62,49 @@ func _ready() -> void:
 	var size: int = _source.get_theme_font_size(&"font_size")
 	_source.custom_minimum_size.x = font.get_string_size(WIDEST_SOURCE, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	_outcome.visible = false
+	_text.meta_clicked.connect(_on_text_meta_clicked)
 
 
 ## `text_width` is the least width the words wrap at, in pixels. `state`
-## names the company or industry in the plain claim.
-func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState) -> void:
+## names the company or industry in the plain claim. `linked` makes the
+## company's name a link to its page.
+func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, linked: bool = true) -> void:
 	_source.text = source_words(line)
-	_text.text = line.text
+	var company: StringName = &""
+	if linked:
+		company = linked_company(line, state)
+	_text.text = linked_words(line.text, company, _subject_name(line, state))
 	_text.custom_minimum_size.x = text_width
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text.tooltip_text = TermTips.fit(plain_claim(line, state))
+
+
+## The company `line` names, whose name can be a link: its subject, unless
+## it is about an industry. Empty for an industry or a company not found.
+static func linked_company(line: WhisperRound.Line, state: GameState) -> StringName:
+	if state == null or line.about == NewsBands.Subject.INDUSTRY:
+		return &""
+	if state.stalk_by_id(line.subject) == null:
+		return &""
+	return line.subject
+
+
+## `text` as markup for the words: any markup in it escaped, and the first
+## time `name` appears made a link to `company`. Plain when `company` is
+## empty or the name does not appear.
+static func linked_words(text: String, company: StringName, name: String) -> String:
+	var at: int = -1
+	if not company.is_empty() and not name.is_empty():
+		at = text.find(name)
+	if at < 0:
+		return _escaped(text)
+	return "%s[url=%s]%s[/url]%s" % [
+		_escaped(text.substr(0, at)), company, _escaped(name), _escaped(text.substr(at + name.length())),
+	]
+
+
+static func _escaped(text: String) -> String:
+	return text.replace("[", "[lb]")
 
 
 ## What a whisper's source column says (D252): the source's name, and under
@@ -136,7 +177,28 @@ func source_text() -> String:
 
 
 func whisper_text() -> String:
-	return _text.text
+	return _text.get_parsed_text()
+
+
+## The company its name links to, or empty when nothing is a link.
+func linked_company_id() -> StringName:
+	var markup: String = _text.text
+	var start: int = markup.find("[url=")
+	if start < 0:
+		return &""
+	start += "[url=".length()
+	return StringName(markup.substr(start, markup.find("]", start) - start))
+
+
+## Clicks the company's name, as a player would.
+func click_company() -> void:
+	var company: StringName = linked_company_id()
+	if not company.is_empty():
+		_on_text_meta_clicked(String(company))
+
+
+func _on_text_meta_clicked(meta: Variant) -> void:
+	company_requested.emit(StringName(String(meta)))
 
 
 func claim_text() -> String:

@@ -162,6 +162,7 @@ func _ready() -> void:
 	_exchange.company_requested.connect(show_company)
 	_industries.company_requested.connect(show_company)
 	_side.company_requested.connect(show_company)
+	_market.company_requested.connect(show_company)
 	_industries.selection_changed.connect(_on_industries_selection_changed)
 	_company.company_changed.connect(_on_company_changed)
 	_company.picker_requested.connect(_on_company_picker_requested)
