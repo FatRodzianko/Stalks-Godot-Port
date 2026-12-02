@@ -5,6 +5,17 @@ What a person has to check by hand, why, and what counts as a failure.
 Keep this open on screen while testing. It is written to be worked through in
 order.
 
+## Sections
+
+Click a letter to jump to that section. A new section needs its own
+`<a id="section-xx"></a>` line above its heading and a link added here.
+
+[A](#section-a) · [B](#section-b) · [C](#section-c) · [D](#section-d) · [E](#section-e) · [F](#section-f) · [G](#section-g) · [H](#section-h) · [I](#section-i) · [J](#section-j) · [K](#section-k) · [L](#section-l) · [M](#section-m) · [N](#section-n) · [O](#section-o) · [P](#section-p) · [Q](#section-q) · [R](#section-r) · [S](#section-s) · [T](#section-t) · [U](#section-u) · [V](#section-v) · [W](#section-w) · [X](#section-x) · [Y](#section-y) · [Z](#section-z)
+
+[AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
+
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd)
+
 ---
 
 ## Why anything is manual at all
@@ -26,6 +37,8 @@ this:
    layout, wording, or a screen that looks frozen when it is waiting.
 
 ---
+
+<a id="section-a"></a>
 
 ## Test A — two machines, no Steam
 
@@ -695,6 +708,8 @@ for the rest of that match, and if the host drops the match is over for
 everybody. That is a known gap, not a fault — see porting-plan.md.
 
 ---
+
+<a id="section-b"></a>
 
 ## Test B — two Steam accounts
 
@@ -1377,6 +1392,8 @@ rematch lobby changing hands.
   `reopen_lobby_to_the_browser` was not called, so the lobby is still marked
   finished from `_on_match_finished`.
 
+<a id="section-c"></a>
+
 ### C - Choosing StalkleHeads (phase S5) — **passed 2026-11-22**
 
 **Run on 2026-11-22**, C1-C5, two Steam accounts on two machines for C3-C5. Every
@@ -1541,6 +1558,8 @@ fails cleanly rather than inventing a market.
 - **C5 step 5 freezing** rather than returning is a fault; the message's wording
   is not, and can change.
 
+<a id="section-d"></a>
+
 ### D - A StalkleHeads match over the wire (phase S6) — **passed 2026-11-22**
 
 **Run on 2026-11-22**, D1-D4, two Steam accounts on two machines, on a locally
@@ -1653,6 +1672,8 @@ Before starting, on each machine:
   host is not dealing from the market it was handed.
 - **Step 41 differing** is the year-by-year page, which is replayed from the
   host's draws (D178). Send a screenshot of both pages.
+
+<a id="section-e"></a>
 
 ### E - Playing StalkleHeads on screen (phase S7) — **passed 2026-11-22, with findings**
 
@@ -1781,6 +1802,8 @@ E1-E5 need one machine and no Steam. E6 needs two Steam accounts on two machines
 - **Step 63, 65 or 68 differing**: a figure the client cannot rebuild. Send a screenshot of both screens.
 - **Anything cut off**: write down the tab, the step and what was cut.
 
+<a id="section-f"></a>
+
 ### F - StalkleHeads after the first play (decisions.md D183) — **passed 2026-11-22, with findings**
 
 **Run on 2026-11-22.** F2's other steps, F3 and F4's sorting passed. What came back,
@@ -1905,6 +1928,8 @@ file `src/ui/screens/stalkleheads/side_panel.tscn` exists.
 - **Step 54 or 56 showing another company**: the arrows are not walking the board.
 - **Anything cut off with the panel open**: write down the tab and what was cut.
 
+<a id="section-g"></a>
+
 ### G - StalkleHeads after the second play (decisions.md D184) — **passed 2026-11-22, with findings**
 
 **Run on 2026-11-22.** G1-G4 mostly passed; the tooltips read well. What came back,
@@ -2002,6 +2027,8 @@ file `src/ui/screens/stalkleheads/company_picker.tscn` exists.
 - **Step 36 showing another company**: the arrows are not walking the list's order.
 - **Steps 45-52**: send a screenshot with the pointer in it.
 
+<a id="section-h"></a>
+
 ### H - StalkleHeads after the third play (decisions.md D185) — **passed 2026-11-22, with findings**
 
 **Run on 2026-11-22.** H1-H3 passed. What came back, and what was done about it
@@ -2068,6 +2095,8 @@ file `src/ui/palette.gd` contains the word `sentence_case`.
 - **Step 28 lighting the wrong heading**: write down which heading lit and where the mouse was.
 - **Step 30 or 32 showing the letters moved**: the heading's spare space is missing.
 
+<a id="section-i"></a>
+
 ### I - StalkleHeads after the fourth play (decisions.md D186) — **passed 2026-11-22**
 
 **Run on 2026-11-22.** I1-I3 passed. Asked for with it (decisions.md D187): lorem
@@ -2116,6 +2145,8 @@ build containing D186. To check a checkout before exporting: the file
 - **Step 12 showing overlapping text**: the description grew without pushing the rest down.
 - **Step 21 showing a figure out from under its heading**: the header and the rows have different widths.
 
+<a id="section-j"></a>
+
 ### J - StalkleHeads after the fifth play (decisions.md D187) — **not yet run**
 
 One machine, no Steam. Run on a locally exported build containing D187. To check a
@@ -2148,6 +2179,8 @@ checkout before exporting: the file `src/ui/widgets/chart_widget.gd` contains
 16. Scroll down to **NPC ACTIVITY, LAST YEAR**.
 17. Rest the mouse on a trader's name.
 18. Check no tooltip appears.
+
+<a id="section-k"></a>
 
 ### K - StalkleHeads drawn charts (decisions.md D188) — **not yet run**
 
@@ -2202,6 +2235,8 @@ run before or after section J.
 - **Step 15 showing a gap or a jump**: write down the company and the year.
 - **Step 29 showing the tab below moved**: the chart and the table are different heights.
 
+<a id="section-l"></a>
+
 ### L - StalkleHeads year in review on the Market tab (decisions.md D189) — **passed 2026-11-23, with findings**
 
 **Run on 2026-11-23.** It looked good, but condensed: no clear sections, and lines
@@ -2236,6 +2271,8 @@ exporting: the file `src/ui/widgets/year_digest_panel.gd` contains `set_narrow`.
 - **Step 12 showing the whole tab moving**: the tab, not the right half, is scrolling.
 - **Step 15 showing different figures**: write down which line differs.
 
+<a id="section-m"></a>
+
 ### M - StalkleHeads Market tab spacing (decisions.md D190) — **passed 2026-11-23**
 
 One machine, no Steam. Run on a locally exported build containing D190. To check a
@@ -2255,6 +2292,8 @@ checkout before exporting: the file `assets/themes/stalks_theme.tres` contains
 11. Check the lines inside the year in review are the faint ones, as before.
 12. Check no lines of text touch the lines above or below them, on either half.
 
+<a id="section-n"></a>
+
 ### N - StalkleHeads owned companies in the company list (decisions.md D191) — **passed 2026-11-23**
 
 One machine, no Steam. Run on a locally exported build containing D191. To check a
@@ -2272,6 +2311,8 @@ contains `OWNED_MARK`.
 9. Check the company you bought has **\*** before its name, and no other company does.
 10. Check the other names line up with the starred one's first letter.
 11. Click **COMPANIES** to close the list.
+
+<a id="section-o"></a>
 
 ### O - StalkleHeads private messages (decisions.md D192, D193) — **passed 2026-11-23**
 
@@ -2349,6 +2390,8 @@ called **A** (the host) and **B**.
   (`HostSession._route_message`).
 - Step 27 opening anything is a security fault: stop and report it before playing on.
 
+<a id="section-p"></a>
+
 ### P - StalkleHeads from the DEV panel, three players (decisions.md D194) — **passed 2026-11-23**
 
 One machine, three copies of the game, no Steam. Run on a locally exported debug
@@ -2390,6 +2433,8 @@ copies are called **A** (the host), **B** and **C**.
 32. Check two chats are open: **for B** from A and **from C** from C.
 33. On A, check nothing from C arrived: every square is grey.
 34. Close all three windows.
+
+<a id="section-q"></a>
 
 ### Q - StalkleHeads ALL PLAYERS and blocking (decisions.md D195, D196) — **passed 2026-11-23**; **re-run 2026-12-01 after D280** (rooms over the wire changed how every message travels): passed
 
@@ -2442,6 +2487,8 @@ build containing D195 and D196. To check a checkout before exporting: the file
 42. On C, check **again** arrived from A, and **secret** did not.
 43. Close all three windows.
 
+<a id="section-r"></a>
+
 ### R - Messages kept through a host migration (decisions.md D197, D198) — **passed 2026-11-23**; **re-run 2026-12-01 after D280** with two players: the conversations reached the new host, the old host rejoined with no history as expected, and the client's block on the old host still held after it rejoined
 
 Needs Steam: a host migration happens only in a Steam lobby. Three computers (or
@@ -2478,6 +2525,8 @@ The players are **A** (the host), **B** and **C**.
 27. On C, send B `again`.
 28. Check B shows **again**.
 29. Close all the game windows.
+
+<a id="section-s"></a>
 
 ### S - StalkleHeads news (decisions.md D199-D203) — **passed 2026-11-23, with findings**
 
@@ -2525,6 +2574,8 @@ not the words.
 27. Check the headline still sits above the event, and nothing overlaps.
 28. Close the game window.
 
+<a id="section-t"></a>
+
 ### T - StalkleHeads whispers that foretell next year (decisions.md D205, D206) — **passed 2026-11-23, with findings**
 
 **Run on 2026-11-23.** Every whisper step passed. What came back:
@@ -2571,6 +2622,8 @@ the outcome it foretells for next year.
 29. Check its **NEWS** section shows the same whisper, with its source before it.
 30. Close the game window.
 
+<a id="section-u"></a>
+
 ### U - No StalkleHeads whispers in year 0 (decisions.md D207) — **passed 2026-11-23**
 
 **Run on 2026-11-23.** Every step passed.
@@ -2592,6 +2645,8 @@ checkout before exporting, `src/sim/news_selector.gd` contains `FIRST_WHISPER_YE
 12. Click **VIEW HISTORY**.
 13. Check only **ABOUT YEAR 2** is listed.
 14. Close the game window.
+
+<a id="section-v"></a>
 
 ### V - StalkleHeads news redesign (decisions.md D208-D214) — **run 2026-11-27, passed with findings**
 
@@ -2682,6 +2737,8 @@ base game's events is still a placeholder, such as **IN THE NEWS: strYker!!!, up
 **Not checked here:** a market news line that moves a price. No shipped line has an
 amount yet; `test_earnings_year_resolver.gd` covers company and industry effects.
 
+<a id="section-w"></a>
+
 ### W - The industry chart as text, and squeeze whispers on top (decisions.md D218) — **run 2026-11-27, passed with findings**
 
 **Result:** every step passed. Findings, built as D219 and re-checked as section X:
@@ -2728,6 +2785,8 @@ checkout before exporting, `src/ui/widgets/chart_widget.gd` contains
 29. If the match ended first, write down "no squeeze seen" and skip to step 31.
 30. Check **WHISPERS FROM THE AVENUE** shows three whispers: one from **Questionable** about that company, and two about other subjects.
 31. Close the game window.
+
+<a id="section-x"></a>
 
 ### X - A taller industry chart, final-year whispers, a squeeze of no fixed length (decisions.md D219, D220) — **run 2026-11-27, passed**
 
@@ -2782,6 +2841,8 @@ checkout before exporting, `src/sim/short_interest_rules.gd` contains
 31. Check the final results are shown.
 32. Close the game window.
 
+<a id="section-y"></a>
+
 ### Y - A short interest entry opens its company (decisions.md D222) — **passed 2026-11-27**
 
 One machine, no Steam. Run on a locally exported build containing D222; to check a
@@ -2800,6 +2861,8 @@ checkout before exporting, `src/ui/screens/stalkleheads/side_panel.gd` contains
 10. Click that entry.
 11. Check the **COMPANY** tab opens on the company with that ticker.
 12. Close the game window.
+
+<a id="section-z"></a>
 
 ### Z - The News Flow tab, read-only (decisions.md D224) — **passed 2026-11-27**, on the second run
 
@@ -2883,6 +2946,8 @@ match.
   unsaved changes in every other open scene. **Fixed:** steps 36-41 now undo the
   edit in the Inspector instead.
 - **Second run, after the fixes: every step passed.**
+
+<a id="section-aa"></a>
 
 ### AA - The News Flow tab: creating, editing and linking (decisions.md D225-D229) — **passed 2026-11-27**, on the fifth run
 
@@ -3053,6 +3118,8 @@ open scenes before you start.**
 **Report:** any step that did not match, and anything awkward to do with the
 mouse - dragging an arrow onto a small dot is the part most likely to need work.
 
+<a id="section-ab"></a>
+
 ### AB - The News Flow tab: delete, undo, and the dropdowns in the Inspector (decisions.md D230) — **passed 2026-11-27**, on the first run
 
 Every step passed on the first run. Its one finding was a question, not a
@@ -3198,6 +3265,8 @@ has the keyboard; clicking the chart makes sure of that.
 **Report:** any step that did not match, and how Ctrl+Z inside a text box
 (step 40) felt next to Ctrl+Z on the chart.
 
+<a id="section-ac"></a>
+
 ### AC - The News Flow tab: Delete removes a box from its tree, right-click to delete the item (decisions.md D231) — **passed 2026-11-27**, on the first run
 
 One machine, the **editor**. Needs a checkout whose
@@ -3292,6 +3361,8 @@ and no arrow under the mouse.
 
 **Report:** any step that did not match, and whether the two menu words read
 clearly.
+
+<a id="section-ad"></a>
 
 ### AD - Playing StalkleHeads for balance (phase S9) — **open: run as often as wanted**
 
@@ -3394,6 +3465,8 @@ For the long-match question in [stalkleheads-tuning.md](stalkleheads-tuning.md)
 4. Write one line: did the last fifteen years feel decided, or still open?
 5. Compare your final net worth with 20,893 (sheet line **d**).
 
+<a id="section-ae"></a>
+
 ### AE - StalkleHeads whisper tooltips (decisions.md D239) — **passed 2026-11-28**
 
 **Run on 2026-11-28.** Every step passed.
@@ -3422,6 +3495,8 @@ checkout before exporting: the file `src/ui/widgets/whisper_row.gd` contains
 18. Check the same tooltip appears as on the Market tab.
 19. If a squeeze whisper is heard in a later year, rest the mouse on it and check the tooltip reads "{company} will be squeezed".
 20. Note any wording you want changed, the squeeze and crash lines especially.
+
+<a id="section-af"></a>
 
 ### AF - The News Flow tab: filters (news-flow-chart.md §7.1, decisions.md D241) — **passed 2026-11-28**, on the first run
 
@@ -3491,6 +3566,8 @@ an **Include (any)** checkbox and a **Show all on chart** button.
 **Report:** any step that did not match, and whether any dropdown's words are cut
 off at the sidebar's width.
 
+<a id="section-ag"></a>
+
 ### AG - The News Flow tab: more than one move or outcome (news-flow-chart.md §7.2, decisions.md D242) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose `src/data/market_news.gd`
@@ -3553,6 +3630,8 @@ with git (steps 34-38). **Save any work in open scenes before you start.**
 **Report:** any step that did not match, and whether the checkboxes fit across
 the right-hand side.
 
+<a id="section-ah"></a>
+
 ### AH - The News Flow tab: any company of one industry (news-flow-chart.md §7.3, decisions.md D243) — **passed 2026-11-28**, on the first run
 
 One machine, the **editor**. Needs a checkout whose `src/data/company_news.gd`
@@ -3605,6 +3684,8 @@ with git (steps 29-33). **Save any work in open scenes before you start.**
 33. Check it prints nothing.
 
 **Report:** any step that did not match.
+
+<a id="section-ai"></a>
 
 ### AI - The News Flow tab: same-year links (news-flow-chart.md §7.4, decisions.md D244) — **passed 2026-11-28**, on the first run
 
@@ -3671,6 +3752,8 @@ bottom dots.
 
 **Report:** any step that did not match, and whether the side dots are easy to
 hit with the mouse.
+
+<a id="section-aj"></a>
 
 ### AJ - StalkleHeads shared and personal whispers (design §8.5, decisions.md D245-D247) — **passed 2026-11-28**, on the first run
 
@@ -3757,6 +3840,8 @@ hosts.
 **Report:** any step that did not match, and whether it was easy to tell from the
 whispers alone who might know what.
 
+<a id="section-ak"></a>
+
 ### AK - StalkleHeads whispers about how next year moves (design §8.6, decisions.md D249) — **passed 2026-11-28**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D249. To check a
@@ -3795,6 +3880,8 @@ or rise sharply. It no longer says "better than expected".
 **Report:** any step that did not match, and how often in step 19 the price went the
 other way.
 
+<a id="section-al"></a>
+
 ### AL - StalkleHeads named sources and their reputation (design §8.7, decisions.md D250, D251) — **withdrawn** (reversed by D252 before it was run)
 
 One machine, no Steam. Run on a locally exported build containing D251. To check a
@@ -3831,6 +3918,8 @@ its whispers comes true and down when one does not.
 
 **Report:** any step that did not match; anything in step 23.
 
+<a id="section-am"></a>
+
 ### AM - StalkleHeads source names (decisions.md D252) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D252. To check a
@@ -3860,6 +3949,8 @@ the same person.
 18. Check the same name always goes with the same rating.
 
 **Report:** any step that did not match.
+
+<a id="section-an"></a>
 
 ### AN - StalkleHeads dividers and the Industries news scroll (decisions.md D254) — **passed 2026-11-29**, on the first run
 
@@ -3901,6 +3992,8 @@ items of a list. On INDUSTRIES only the news column scrolls.
 
 **Report:** any step that did not match, and any tab where a line looks out of place.
 
+<a id="section-ao"></a>
+
 ### AO - StalkleHeads trader names and what their chatter names (decisions.md D255) — **passed 2026-11-29**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D255. To check a
@@ -3930,6 +4023,8 @@ ticker.
 
 **Report:** any step that did not match, and any name or line that is cut off.
 
+<a id="section-ap"></a>
+
 ### AP - StalkleHeads chatter for a trader that switched stalks (decisions.md D258) — **passed 2026-11-29**, on the second run: the first build would not start because of a stale export cache (D257)
 
 One machine, no Steam. Run on a locally exported build containing D258. To check a
@@ -3957,6 +4052,8 @@ chatter now names both instead of only the buy.
 16. If step 13 found no such line, press **Ready for New Year**, click **Close**, and check again, up to year 6.
 
 **Report:** any step that did not match, and the year you reached if step 16 never found a switch.
+
+<a id="section-aq"></a>
 
 ### AQ - StalkleHeads: messaging the desk traders (decisions.md D260, D261) — **passed 2026-11-29**, on the first run
 
@@ -4016,6 +4113,8 @@ Each trader answers with a placeholder that names what it understood, such as
 
 **Report:** any step that did not match, and any trader name or reply that is cut off.
 
+<a id="section-ar"></a>
+
 ### AR - StalkleHeads: a desk trader types its reply; off-topic words (decisions.md D262) — **passed 2026-11-29**
 
 One machine, no Steam. Run on a locally exported build containing D262. To check a
@@ -4043,6 +4142,8 @@ checkout before exporting: `src/ui/screens/main/main.gd` has a line
 19. Check its reply to that last `hi` is there, and no dots are showing.
 
 **Report:** any step that did not match, and whether the pause feels too short or too long.
+
+<a id="section-as"></a>
 
 ### AS - StalkleHeads: suggested messages in a trader's chat (decisions.md D263) — **passed 2026-11-29**
 
@@ -4079,6 +4180,8 @@ checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
 28. Check that chat has no **?** button, and typing `/?` opens no list.
 
 **Report:** any step that did not match, and any suggestion that got the wrong kind of reply.
+
+<a id="section-at"></a>
 
 ### AT - StalkleHeads: Company charts grow rightward (decisions.md D264) — **passed 2026-11-29**, on the first run
 
@@ -4122,6 +4225,8 @@ match drawn, so the charts start narrow on the left and grow rightward.
 31. Check the two years of bars are narrower than in step 11 but still easy to see.
 
 **Report:** any step that did not match, and any chart that still looks stretched.
+
+<a id="section-au"></a>
 
 ### AU - StalkleHeads: trading on margin (margin-trading-study.md M4, decisions.md D265-D270, D273, D274) — **passed 2026-11-30; re-run in full after D274 (wipe-out question and report, REPAY on HOLDINGS) passed 2026-11-30**
 
@@ -4239,6 +4344,8 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 
 **Report:** any step that did not match, and any line that is cut off or runs off its box.
 
+<a id="section-av"></a>
+
 ### AV - StalkleHeads: the bar over a chat (decisions.md D275) — **passed 2026-11-30**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D275. To check a
@@ -4261,6 +4368,8 @@ checkout before exporting: `src/ui/widgets/chat_heading.gd` exists.
 15. Check no bar anywhere says **Chat with**.
 
 **Report:** any step that did not match, and a screenshot of the bars if anything looks off: a letter not centered, the border clipped, or the bar taller than the square.
+
+<a id="section-aw"></a>
 
 ### AW - StalkleHeads: the dark box around a chat's messages (decisions.md D276) — **passed 2026-12-01**
 
@@ -4286,6 +4395,8 @@ checkout before exporting: `src/ui/widgets/chat_panel.tscn` contains `MessageBox
 17. Check the box scrolls, its scroll bar is inside the border, and the newest line is at the bottom.
 
 **Report:** any step that did not match, and a screenshot if the box or its border looks wrong.
+
+<a id="section-ax"></a>
 
 ### AX - The lobby and chats without Steam, after the portrait cache (decisions.md D277) — **passed 2026-12-01**; the desk traders showed the robot and a player without Steam a letter, as expected
 
@@ -4316,6 +4427,8 @@ and **B**.
 
 **Report:** any step that did not match, and any error window.
 
+<a id="section-ay"></a>
+
 ### AY - StalkleHeads: the robot in a trader's chat (decisions.md D278) — **passed 2026-11-30**
 
 One machine, no Steam. Run on a locally exported build containing D278. To check a
@@ -4336,6 +4449,8 @@ checkout before exporting: `assets/sprites/bot_avatar.png` exists.
 13. Check it shows the same robot.
 
 **Report:** any step that did not match, and a screenshot if the robot looks blurred, clipped or too dark to see.
+
+<a id="section-az"></a>
 
 ### AZ - StalkleHeads: chat rooms (decisions.md D279-D283) — **passed 2026-12-01**
 
@@ -4418,6 +4533,8 @@ B's copy shows for its own player.
 **Report:** any step that did not match, a screenshot of the menu or the box if
 it looks wrong, and any line in a room whose wording you want changed.
 
+<a id="section-ba"></a>
+
 ### BA - StalkleHeads: Block and Unblock in a player's menu (decisions.md D284) — **passed 2026-12-01**
 
 One machine, two copies of the game, no Steam. Run on a locally exported debug
@@ -4453,6 +4570,8 @@ are called **A** (the host) and **B**.
 26. Check the menu has no **Block**.
 
 **Report:** any step that did not match.
+
+<a id="section-bb"></a>
 
 ### BB - StalkleHeads: the MUSIC tab (music-player-plan.md, decisions.md D287-D296)
 
@@ -4571,6 +4690,8 @@ follow the music and reach yellow often enough; whether LO-FI at 8 bits
 and 11 kHz sounds like the samples you listened to; and any crackle or gap
 while it is on.
 
+<a id="section-bc"></a>
+
 ### BC - StalkleHeads: a company named in a whisper opens its page (decisions.md D299) — **passed 2026-12-01**
 
 One machine, no Steam. Run on a locally exported build containing D299; to check a
@@ -4599,6 +4720,8 @@ checkout before exporting, `src/ui/widgets/whisper_row.gd` contains `linked_word
 21. Check that **COMPANY** tab's whispers, under its news, have nothing underlined.
 22. Click **MARKET** and check the history is closed.
 23. Close the game window.
+
+<a id="section-bd"></a>
 
 ### BD - StalkleHeads: market news chosen by the year it is shown in (decisions.md D301) — **not yet run**
 

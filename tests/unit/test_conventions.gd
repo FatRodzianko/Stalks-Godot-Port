@@ -229,6 +229,32 @@ func test_no_document_has_a_leftover_placeholder() -> void:
 	assert_eq(offenders, PackedStringArray(), "unsubstituted placeholders in docs")
 
 
+## The table of contents at the top of `docs/manual-testing.md` (added
+## 2026-12-01 at the owner's request): every lettered section, "### BD - ...",
+## has an `<a id="section-bd"></a>` line just above it and a link in the
+## table. A section added without either would be missing from the table, and
+## nobody would notice until they went looking for it.
+func test_every_manual_test_section_is_in_the_table_of_contents() -> void:
+	var lines: PackedStringArray = _lines_of("res://docs/manual-testing.md")
+	var text: String = "
+".join(lines)
+	var heading: RegEx = RegEx.create_from_string("^### ([A-Z]{1,2}) - ")
+	var missing: PackedStringArray = []
+	var checked: int = 0
+	for index: int in lines.size():
+		var found: RegExMatch = heading.search(lines[index])
+		if found == null:
+			continue
+		var key: String = found.get_string(1).to_lower()
+		var tag: String = '<a id="section-%s"></a>' % key
+		var tagged: bool = index >= 2 and lines[index - 2] == tag
+		if not tagged or not text.contains("(#section-%s)" % key):
+			missing.append(found.get_string(1))
+		checked += 1
+	assert_gt(checked, 40, "the scan found the lettered sections")
+	assert_eq(missing, PackedStringArray(), "sections with no anchor or no link in the table of contents")
+
+
 func test_the_scan_actually_reaches_the_source() -> void:
 	# Guards every test above: a broken path would make them all pass by
 	# scanning nothing at all, which is the classic way a lint quietly dies.
