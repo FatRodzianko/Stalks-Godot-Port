@@ -457,3 +457,27 @@ func test_a_forced_sale_sells_the_largest_holding_first_back_to_40_percent() -> 
 	assert_eq(equity, 1500, "selling and repaying leaves equity as it was")
 	assert_gte(float(equity) / float(held), 0.40)
 	assert_false(BalanceMatch._forced_sale(player, state, 0.40, owed, flow), "nothing more to sell")
+
+
+## D302: the reputation levers. Off, the tool's rounds are every source at its
+## starting word; on with the game's thresholds, the tool's rounds are the
+## game's own, reputation included.
+func test_the_reputation_levers() -> void:
+	var levers: Levers = Levers.new()
+	assert_false(levers.changes_whispers())
+	assert_eq(levers.reputation_on(), SourceReputation.ENABLED)
+	assert_eq(levers.reputation_climb_at(), SourceReputation.CLIMB_AT)
+	assert_eq(levers.reputation_drop_at(), SourceReputation.DROP_AT)
+	assert_eq(levers.reputation_heard_by_word(), SourceReputation.HEARD_BY_WORD)
+	levers.reputation = 0
+	assert_true(levers.changes_whispers())
+	assert_false(levers.reputation_on())
+	levers.reputation = 1
+	levers.reputation_climb = 60
+	levers.reputation_drop = 10
+	levers.reputation_heard = 0
+	assert_eq(levers.reputation_climb_at(), 60)
+	assert_eq(levers.reputation_drop_at(), 10)
+	assert_false(levers.reputation_heard_by_word())
+	assert_string_contains(levers.describe(), "reputation on")
+

@@ -646,7 +646,11 @@ static func shared_whispers_for(state: GameState, year: int) -> WhisperRound:
 			var draws: KeptDraws = draws_about(state, each + 1)
 			if draws == null:
 				continue
-			round = select_whispers(state, each, draws, counts, shown_through(state, each - 1))
+			round = select_whispers(
+				state, each, draws, counts, shown_through(state, each - 1),
+				SHARED_WHISPERS_PER_YEAR, WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS,
+				reputation_for_round(state, each),
+			)
 			market.whisper_rounds[each] = round
 		for id: StringName in round.drawn:
 			counts[id] = counts.get(id, 0) + 1
@@ -684,11 +688,58 @@ static func personal_whispers_for(state: GameState, year: int, player_id: String
 			personal = select_personal_whispers(
 				state, each, draws_about(state, each + 1), player_id, shared,
 				counts, shown_through(state, each - 1),
+				PERSONAL_WHISPERS_PER_YEAR, WhisperRules.ODDS, WhisperRules.SOURCE_WEIGHTS,
+				reputation_for_round(state, each),
 			)
 			market.personal_whisper_rounds[each_key] = personal
 		for id: StringName in personal.drawn:
 			counts[id] = counts.get(id, 0) + 1
 	return market.personal_whisper_rounds.get(key, null)
+
+
+## The whisper sources' reputation the round heard at the end of `year` uses
+## (decisions.md D302): the one the host sent with that year's record. The
+## first round, and every round while `SourceReputation.ENABLED` is false, use
+## `SourceReputation.fresh()`: every source at the word it starts with.
+static func reputation_for_round(state: GameState, year: int) -> SourceReputation:
+	if not SourceReputation.ENABLED or year <= FIRST_WHISPER_YEAR or state == null:
+		return SourceReputation.fresh()
+	var record: EarningsYearResult = MarketReadouts.result_for_year(state, year)
+	if record == null or record.source_reputation == null:
+		return SourceReputation.fresh()
+	return record.source_reputation
+
+
+## The reputation for the round after `year`'s: `year`'s own, after every
+## ordinary whisper of that round settles - the shared ones, then each
+## player's personal ones in id order (D302). **The host's to work out**,
+## once a year, before the year is played (`EarningsYearResolver.advance_year`),
+## because it reads every player's personal whispers, which a client never
+## works out (D247). `year` below the first round: `SourceReputation.fresh()`.
+static func reputation_after(state: GameState, year: int) -> SourceReputation:
+	if not SourceReputation.ENABLED or year < FIRST_WHISPER_YEAR:
+		return SourceReputation.fresh()
+	var table: SourceReputation = reputation_for_round(state, year)
+	var shared: WhisperRound = shared_whispers_for(state, year)
+	if shared == null:
+		return table
+	return table.after(round_lines_for_everyone(state, year, shared))
+
+
+## Every whisper of `year`'s round, in the order the reputation counts them:
+## `shared`'s lines, then each player's personal ones, players by id. For the
+## host and tests only (D247).
+static func round_lines_for_everyone(state: GameState, year: int, shared: WhisperRound) -> Array[WhisperRound.Line]:
+	var lines: Array[WhisperRound.Line] = shared.lines.duplicate()
+	var ids: Array[StringName] = []
+	for player: PlayerState in state.players:
+		ids.append(player.id)
+	ids.sort_custom(_by_text)
+	for id: StringName in ids:
+		var personal: WhisperRound = personal_whispers_for(state, year, id)
+		if personal != null:
+			lines.append_array(personal.lines)
+	return lines
 
 
 ## The key a personal round is cached under.
@@ -787,6 +838,8 @@ static func select_whispers(
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	squeeze_whispers: bool = true,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
+	reputation: SourceReputation = null,
+	heard_by_word: bool = SourceReputation.HEARD_BY_WORD,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
@@ -797,10 +850,12 @@ static func select_whispers(
 	var pick: Pick = Pick.new(counts, shown, rng)
 	var taken: Dictionary[StringName, bool] = {}
 	if squeeze_whispers:
-		var special: StringName = _select_squeeze_whisper(state, year, content, pick, round)
+		var special: StringName = _select_squeeze_whisper(state, year, content, pick, round, reputation)
 		if not special.is_empty():
 			taken[special] = true
-	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
+	_select_ordinary(
+		state, year, draws, content, pick, round, taken, per_year, odds, source_weights, reputation, heard_by_word,
+	)
 	return round
 
 
@@ -830,6 +885,8 @@ static func select_personal_whispers(
 	per_year: int = PERSONAL_WHISPERS_PER_YEAR,
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
+	reputation: SourceReputation = null,
+	heard_by_word: bool = SourceReputation.HEARD_BY_WORD,
 ) -> WhisperRound:
 	var round: WhisperRound = WhisperRound.new()
 	round.year = year
@@ -846,7 +903,9 @@ static func select_personal_whispers(
 			taken[line.subject] = true
 			if not line.is_about_squeeze():
 				ordinary += 1
-	_select_ordinary(state, year, draws, content, pick, round, taken, per_year, odds, source_weights)
+	_select_ordinary(
+		state, year, draws, content, pick, round, taken, per_year, odds, source_weights, reputation, heard_by_word,
+	)
 	for line: WhisperRound.Line in round.lines:
 		line.heard_by = player_id
 	round.place = rng.randi_range(0, ordinary)
@@ -859,6 +918,11 @@ static func select_personal_whispers(
 ## source, the outcome that source tells, and a line written for that outcome
 ## - one written for this very subject if there is any. With no line for it,
 ## that whisper is not heard, and the rest go on.
+##
+## **The source is a person** (D302): rolled by the weight of the word each
+## has in `reputation` (`SourceReputation.weights_by_person`), and bent by
+## that word's odds. A null `reputation` is every person at its starting word,
+## which is the same draw as before D302.
 static func _select_ordinary(
 	state: GameState,
 	year: int,
@@ -870,8 +934,13 @@ static func _select_ordinary(
 	per_year: int,
 	odds: Dictionary[WhisperRules.Source, Vector2i],
 	source_weights: Array[int],
+	reputation: SourceReputation,
+	heard_by_word: bool,
 ) -> void:
 	var rng: RandomNumberGenerator = pick.rng
+	if reputation == null:
+		reputation = SourceReputation.fresh()
+	var weights: Array[int] = reputation.weights_by_person(source_weights, heard_by_word)
 	var subjects: Array[StringName] = []
 	var kinds: Array[NewsBands.Subject] = []
 	for industry: IndustryState in state.market.industries:
@@ -893,7 +962,8 @@ static func _select_ordinary(
 		kinds.remove_at(which)
 		var change: float = whisper_change(state, year, draws, subject, kind)
 		var truth: NewsBands.Outlook = whisper_truth(state, year, draws, subject, kind)
-		var source: WhisperRules.Source = WhisperRules.roll_source(rng, source_weights)
+		var person: WhisperRules.Source = WhisperRules.roll_source(rng, weights)
+		var source: WhisperRules.Source = reputation.word_of(person)
 		var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng, odds)
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
@@ -911,7 +981,8 @@ static func _select_ordinary(
 		heard.subject = subject
 		heard.about = kind
 		heard.source = source
-		heard.source_name = WhisperRules.source_name(source, content.source_names)
+		heard.person = person
+		heard.source_name = WhisperRules.source_name(person, content.source_names)
 		heard.said = said
 		heard.truth = truth
 		heard.change_percent = change
@@ -924,13 +995,16 @@ static func _select_ordinary(
 
 
 ## The squeeze or crash whisper of a round, if one is heard; returns the
-## company it is about, or empty.
+## company it is about, or empty. It comes from the person who starts
+## Questionable, shown with the word that person has now (D302); it is not
+## bent, and does not count toward anyone's reputation.
 static func _select_squeeze_whisper(
 	state: GameState,
 	year: int,
 	content: NewsContent,
 	pick: Pick,
 	round: WhisperRound,
+	reputation: SourceReputation,
 ) -> StringName:
 	var subject: StringName = crash_whisper_subject(state, year, pick.rng)
 	var kind: NewsBands.Subject = NewsBands.Subject.CRASH
@@ -954,7 +1028,10 @@ static func _select_squeeze_whisper(
 	heard.id = chosen.id
 	heard.subject = subject
 	heard.about = kind
+	heard.person = SQUEEZE_WHISPER_SOURCE
 	heard.source = SQUEEZE_WHISPER_SOURCE
+	if reputation != null:
+		heard.source = reputation.word_of(SQUEEZE_WHISPER_SOURCE)
 	heard.source_name = WhisperRules.source_name(SQUEEZE_WHISPER_SOURCE, content.source_names)
 	heard.text = _fill(chosen.text, _company_tokens(state, subject))
 	round.lines.append(heard)

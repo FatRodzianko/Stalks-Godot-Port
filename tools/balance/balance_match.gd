@@ -131,6 +131,9 @@ class View:
 	var whisper_counts: Dictionary[StringName, int] = {}
 	## And each player's personal rounds, by `NewsSelector.personal_key`.
 	var personal_rounds: Dictionary[String, WhisperRound] = {}
+	## And the source reputation each of those rounds used, by the year heard
+	## (D302), worked out from the tool's own rounds.
+	var reputations: Dictionary[int, SourceReputation] = {}
 
 	## Companies not bankrupt, in id order.
 	func living() -> Array[CompanyState]:
@@ -484,10 +487,11 @@ static func _shared_round(market: View, year: int) -> WhisperRound:
 	var count: int = NewsSelector.SHARED_WHISPERS_PER_YEAR
 	if market.levers.whisper_count >= 0:
 		count = market.levers.whisper_count
+	var reputation: SourceReputation = _reputation(market, year)
 	var round: WhisperRound = NewsSelector.select_whispers(
 		state, year, draws, market.whisper_counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.squeeze_whispers,
-		market.levers.whisper_source_weights(),
+		market.levers.whisper_source_weights(), reputation, market.levers.reputation_heard_by_word(),
 	)
 	market.whisper_rounds[year] = round
 	for id: StringName in round.drawn:
@@ -520,9 +524,40 @@ static func _personal_round(market: View, year: int, player_id: StringName) -> W
 		market.state, year, NewsSelector.draws_about(market.state, year + 1), player_id,
 		market.whisper_rounds[year], counts, _shown_before(market, year),
 		count, market.levers.whisper_odds_table(), market.levers.whisper_source_weights(),
+		_reputation(market, year), market.levers.reputation_heard_by_word(),
 	)
 	market.personal_rounds[key] = personal
 	return personal
+
+
+## The source reputation the tool's round heard at the end of `year` uses
+## (D302), as the host's is worked out: the round before's, after every
+## whisper of that round - the shared ones, then each player's personal ones,
+## players by id - with the lever thresholds. Worked out in order, so every
+## player's personal rounds are too, whether or not that player reads them.
+static func _reputation(market: View, year: int) -> SourceReputation:
+	if not market.levers.reputation_on() or year <= NewsSelector.FIRST_WHISPER_YEAR:
+		return SourceReputation.fresh()
+	if market.reputations.has(year):
+		return market.reputations[year]
+	var before: SourceReputation = _reputation(market, year - 1)
+	var shared: WhisperRound = _shared_round(market, year - 1)
+	var table: SourceReputation = before
+	if shared != null:
+		var lines: Array[WhisperRound.Line] = shared.lines.duplicate()
+		var ids: Array[StringName] = []
+		for player: PlayerState in market.state.players:
+			ids.append(player.id)
+		ids.sort_custom(_by_text)
+		for id: StringName in ids:
+			lines.append_array(_personal_round(market, year - 1, id).lines)
+		table = before.after(lines, market.levers.reputation_climb_at(), market.levers.reputation_drop_at())
+	market.reputations[year] = table
+	return table
+
+
+static func _by_text(a: StringName, b: StringName) -> bool:
+	return String(a) < String(b)
 
 
 ## The lines shown before `year`, as `NewsSelector.shown_through` counts them:

@@ -490,6 +490,7 @@ further.
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
+| 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D302 | WHISPER 31.4% to 28.6%; P4 holds |
 | 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 28.8% against 29.1% (after D272) |
 
 ## Whisper retune after D249 (2026-11-29, D253)
@@ -565,3 +566,18 @@ baseline and left every difference within the noise.
   1, is ever sold for (0.33 forced sales a match at ten years). At 25 years HOLD on
   margin is wiped out in 79.8% of matches: interest compounding for 24 years on a debt
   it never repays. A player who borrows and walks away loses everything, slowly.
+
+## Source reputation (2026-12-02, D302)
+
+4,000 ten-year seeds, the default ten strategies plus WHISPER:
+
+| Run | WHISPER | `TREND` | `LOWPE` | Winning 4%+ | RANDOM/leader |
+|---|---|---|---|---|---|
+| `--reputation=off` | 31.4% | 18.0% | 16.8% | 6 of 11 | 0.56 |
+| On, as shipped | 28.6% | 18.9% | 16.9% | 6 of 11 | 0.60 |
+| `--rep-heard=person` | 28.4% | 19.2% | 16.9% | 6 of 11 | 0.60 |
+
+Measured on main as of D301, where the game before this change scores WHISPER 31.4% (D253 measured 30.1% before D254-D301). Hearing a source by its word or its starting word is within noise here. Balance matches have eleven
+players, so the record hears twelve whispers a year; a smaller game moves words
+more slowly. Levers: `--reputation`, `--rep-climb`, `--rep-drop`, `--rep-heard`.
+

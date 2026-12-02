@@ -1335,6 +1335,7 @@ func test_view_history_lists_every_round_with_its_outcome() -> void:
 	rounds.reverse()
 	for round: WhisperRound in rounds:
 		expected.append("ABOUT YEAR %d" % round.about_year())
+		expected.append_array(MarketTab.reputation_moves(_state(), round.year))
 		for line: WhisperRound.Line in round.lines:
 			var outcome: String = "Outcome: not known yet"
 			if round.year < 3 and line.is_about_squeeze():
@@ -1649,3 +1650,31 @@ func test_whispers_on_a_company_page_are_not_links() -> void:
 			assert_eq(link, &"", String(company.id))
 			seen += 1
 	assert_gt(seen, 0, "some company page shows whispers")
+
+
+## D302: when a source's word changes, the history says so under the heading
+## of the first round that uses the new word, with its name and both words.
+func test_the_history_says_when_a_sources_word_changed() -> void:
+	var played: WireMatch = WireMatch.start(4242, 3, 30)
+	played.play(30)
+	var state: GameState = played.state
+	var notes: int = 0
+	for year: int in range(NewsSelector.FIRST_WHISPER_YEAR, state.year + 1):
+		var now: SourceReputation = NewsSelector.reputation_for_round(state, year)
+		var moved: PackedStringArray = MarketTab.reputation_moves(state, year)
+		if year == NewsSelector.FIRST_WHISPER_YEAR:
+			assert_eq(moved.size(), 0)
+			continue
+		var before: SourceReputation = NewsSelector.reputation_for_round(state, year - 1)
+		var people: Array[WhisperRules.Source] = now.moved_from(before)
+		assert_eq(moved.size(), people.size(), "year %d" % year)
+		for index: int in people.size():
+			var person: WhisperRules.Source = people[index]
+			assert_eq(moved[index], "%s: %s → %s" % [
+				WhisperRules.source_name(person, state.market.news.source_names),
+				WhisperRules.SOURCE_NAMES[before.word_of(person)],
+				WhisperRules.SOURCE_NAMES[now.word_of(person)],
+			])
+		notes += moved.size()
+	assert_gt(notes, 0, "thirty years move some word")
+

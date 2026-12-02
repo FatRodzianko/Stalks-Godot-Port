@@ -196,6 +196,11 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 		heading.theme_type_variation = &"SubHeading"
 		heading.text = "ABOUT YEAR %d" % round.about_year()
 		_history_list.add_child(heading)
+		for moved: String in reputation_moves(state, round.year):
+			var note: Label = Label.new()
+			note.theme_type_variation = &"Faint"
+			note.text = moved
+			_history_list.add_child(note)
 		for index: int in round.lines.size():
 			var line: WhisperRound.Line = round.lines[index]
 			if index > 0:
@@ -207,6 +212,26 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 				row.show_squeeze_outcome(NewsSelector.squeeze_whisper_came_true(state, round, line))
 			else:
 				row.show_outcome(line)
+
+
+## Each source whose word changed before the round heard at the end of
+## `year`, as "A. Whisper: Rock Solid → Credible" (decisions.md D302), in
+## person order. Empty for the first round. The words come from the host,
+## with the year; nothing here works a reputation out.
+static func reputation_moves(state: GameState, year: int) -> PackedStringArray:
+	var notes: PackedStringArray = []
+	if year <= NewsSelector.FIRST_WHISPER_YEAR:
+		return notes
+	var now: SourceReputation = NewsSelector.reputation_for_round(state, year)
+	var before: SourceReputation = NewsSelector.reputation_for_round(state, year - 1)
+	var names: PackedStringArray = state.market.news.source_names if state.market.news != null else PackedStringArray()
+	for person: WhisperRules.Source in now.moved_from(before):
+		notes.append("%s: %s → %s" % [
+			WhisperRules.source_name(person, names),
+			WhisperRules.SOURCE_NAMES[before.word_of(person)],
+			WhisperRules.SOURCE_NAMES[now.word_of(person)],
+		])
+	return notes
 
 
 func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameState) -> WhisperRow:

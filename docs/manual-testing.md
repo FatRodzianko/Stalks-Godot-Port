@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be)
 
 ---
 
@@ -4786,6 +4786,36 @@ they now match the year they are shown in.
 38. On both, keep pressing **Ready for New Year** and clicking **Close** until the final results show.
 39. Check both show the same final results.
 40. Close both game windows.
+
+<a id="section-be"></a>
+
+### BE - StalkleHeads source reputation (decisions.md D302) — **open**
+
+One machine, no Steam. Run on a locally exported build containing D302. To check a
+checkout before exporting: the folder `src/sim` contains `source_reputation.gd`.
+
+A source's word now moves with how its whispers come out. When one changes, the
+history says so.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Set **Years** to **30**.
+5. Click **START**.
+6. Press **Ready for New Year**.
+7. Click **Close** on the news.
+8. Repeat steps 6 and 7 until the year shown is 15.
+9. Click **MARKET**.
+10. Click **VIEW HISTORY**.
+11. Look for a line under a year heading like "B. Whisper: Credible → Hit-or-miss".
+12. If there is none, click **CLOSE**, repeat steps 6 and 7 five more times, then click **VIEW HISTORY** again.
+13. Write down the name and the two words on the first such line you find.
+14. Check that name's whispers in that year and the years above it show the second word, up to that name's next change line.
+15. Check that name's whispers in the years below the line show the first word.
+16. Click **CLOSE**.
+17. Check each current whisper shows a name with a word in brackets under it.
+
+**Report:** any step that did not match; whether no change line appeared by year 20.
 
 ### Known gaps, so they are not surprises
 

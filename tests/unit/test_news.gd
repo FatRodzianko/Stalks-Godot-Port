@@ -1099,6 +1099,7 @@ func test_the_shared_whisper_is_the_old_first_whisper() -> void:
 		var old: WhisperRound = NewsSelector.select_whispers(
 			state, year, NewsSelector.draws_about(state, year + 1), counts,
 			NewsSelector.shown_through(state, year - 1), 2,
+			WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS, NewsSelector.reputation_for_round(state, year),
 		)
 		var shared: WhisperRound = NewsSelector.whispers_for(state, year)
 		assert_eq(shared.all_lines()[0], old.all_lines()[0], "year %d" % year)
@@ -1431,7 +1432,7 @@ func test_each_source_has_one_name() -> void:
 	for year: int in range(1, 12):
 		for player: PlayerState in state.players:
 			for line: WhisperRound.Line in NewsSelector.whispers_for(state, year, player.id).lines:
-				assert_eq(line.source_name, WhisperRules.source_name(line.source, state.market.news.source_names))
+				assert_eq(line.source_name, WhisperRules.source_name(line.person, state.market.news.source_names))
 				seen += 1
 	assert_gt(seen, 0)
 
@@ -1445,3 +1446,111 @@ func test_the_first_book_with_names_names_the_sources() -> void:
 	third.source_names = ["V", "W", "X", "Y", "Z"]
 	var content: NewsContent = NewsContent.build([first, second, third] as Array[NewsBook], [] as Array[NpcTraderDefinition])
 	assert_eq(content.source_names, PackedStringArray(["A", "B", "C", "D", "E"]))
+
+
+# ------------------------------------------------------- reputation (D302)
+
+## A line with the given outcome, from `person`, for the reputation tests.
+func _told(person: WhisperRules.Source, said: NewsBands.Outlook, truth: NewsBands.Outlook) -> WhisperRound.Line:
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	line.person = person
+	line.said = said
+	line.truth = truth
+	return line
+
+
+## D302: exact band, right direction and wrong way, by the five bands.
+func test_a_whisper_earns_credit_by_how_right_it_was() -> void:
+	var o: Dictionary = {
+		"fs": NewsBands.Outlook.FALLS_SHARPLY, "f": NewsBands.Outlook.FALLS, "h": NewsBands.Outlook.HOLDS,
+		"r": NewsBands.Outlook.RISES, "rs": NewsBands.Outlook.RISES_SHARPLY,
+	}
+	var rock: WhisperRules.Source = WhisperRules.Source.ROCK_SOLID
+	assert_eq(SourceReputation.credit_for(_told(rock, o["r"], o["r"])), SourceReputation.EXACT_CREDIT)
+	assert_eq(SourceReputation.credit_for(_told(rock, o["h"], o["h"])), SourceReputation.EXACT_CREDIT)
+	assert_eq(SourceReputation.credit_for(_told(rock, o["r"], o["rs"])), SourceReputation.DIRECTION_CREDIT)
+	assert_eq(SourceReputation.credit_for(_told(rock, o["fs"], o["f"])), SourceReputation.DIRECTION_CREDIT)
+	assert_eq(SourceReputation.credit_for(_told(rock, o["r"], o["h"])), -1, "said rise, it held")
+	assert_eq(SourceReputation.credit_for(_told(rock, o["h"], o["f"])), -1, "said hold, it fell")
+	assert_eq(SourceReputation.credit_for(_told(rock, o["f"], o["rs"])), -1, "the wrong way")
+
+
+## D302: one miss drops Rock Solid; climbing back takes CLIMB_AT of credit;
+## nobody falls below Gossip or climbs above Rock Solid; the table it came from
+## is unchanged.
+func test_a_source_falls_fast_and_climbs_slowly() -> void:
+	var rock: WhisperRules.Source = WhisperRules.Source.ROCK_SOLID
+	var gossip: WhisperRules.Source = WhisperRules.Source.GOSSIP
+	var up: NewsBands.Outlook = NewsBands.Outlook.RISES
+	var flat: NewsBands.Outlook = NewsBands.Outlook.HOLDS
+	var start: SourceReputation = SourceReputation.fresh()
+	var fallen: SourceReputation = start.after([_told(rock, up, flat)] as Array[WhisperRound.Line])
+	assert_eq(fallen.word_of(rock), WhisperRules.Source.CREDIBLE, "one miss")
+	assert_eq(start.word_of(rock), rock, "the old table is unchanged")
+	var exact: WhisperRound.Line = _told(rock, up, up)
+	var back: SourceReputation = fallen.after([exact] as Array[WhisperRound.Line])
+	assert_eq(back.word_of(rock), WhisperRules.Source.CREDIBLE, "one exact whisper is not enough")
+	back = back.after([exact] as Array[WhisperRound.Line])
+	assert_eq(back.word_of(rock), rock, "two exact whispers climb a word")
+	var high: SourceReputation = back.after([exact, exact, exact] as Array[WhisperRound.Line])
+	assert_eq(high.word_of(rock), rock)
+	assert_eq(high.meters[0], 0, "no credit banked above Rock Solid")
+	var low: SourceReputation = start.after([_told(gossip, up, flat), _told(gossip, up, flat)] as Array[WhisperRound.Line])
+	assert_eq(low.word_of(gossip), gossip)
+	assert_eq(low.meters[4], 0, "no debt below Gossip")
+
+
+## D302: a squeeze or crash whisper counts for nothing.
+func test_a_squeeze_whisper_moves_no_reputation() -> void:
+	var line: WhisperRound.Line = _told(WhisperRules.Source.QUESTIONABLE, NewsBands.Outlook.RISES, NewsBands.Outlook.FALLS)
+	line.about = NewsBands.Subject.SQUEEZE
+	assert_true(SourceReputation.fresh().after([line] as Array[WhisperRound.Line]).equals(SourceReputation.fresh()))
+
+
+## D302: each person is heard as often as its word now; with every word where
+## it started, the weights are the game's own, so the roll is the old draw.
+func test_a_source_is_heard_as_often_as_its_word() -> void:
+	var table: SourceReputation = SourceReputation.fresh()
+	assert_eq(table.weights_by_person(WhisperRules.SOURCE_WEIGHTS), WhisperRules.SOURCE_WEIGHTS)
+	table.words[0] = WhisperRules.Source.CREDIBLE
+	var weights: Array[int] = WhisperRules.SOURCE_WEIGHTS
+	assert_eq(table.weights_by_person(weights), [weights[1], weights[1], weights[2], weights[3], weights[4]] as Array[int])
+	assert_eq(table.weights_by_person(weights, false), weights, "heard by who they started as")
+
+
+## D302: over thirty years the host's tables are each the last one after
+## every whisper of the round before, some word moves, and every ordinary
+## whisper is bent by, and shown with, its person's word that round.
+func test_every_round_uses_the_reputation_the_round_before_left() -> void:
+	var played: WireMatch = _played()
+	var state: GameState = played.state
+	var moved: int = 0
+	for year: int in range(NewsSelector.FIRST_WHISPER_YEAR, state.year):
+		var table: SourceReputation = NewsSelector.reputation_for_round(state, year)
+		if year == NewsSelector.FIRST_WHISPER_YEAR:
+			assert_true(table.equals(SourceReputation.fresh()))
+		var shared: WhisperRound = NewsSelector.shared_whispers_for(state, year)
+		var expected: SourceReputation = table.after(NewsSelector.round_lines_for_everyone(state, year, shared))
+		assert_true(NewsSelector.reputation_for_round(state, year + 1).equals(expected), "round %d" % (year + 1))
+		moved += NewsSelector.reputation_for_round(state, year + 1).moved_from(table).size()
+		for player: PlayerState in state.players:
+			for line: WhisperRound.Line in NewsSelector.whispers_for(state, year, player.id).lines:
+				assert_eq(line.source, table.word_of(line.person), "year %d" % year)
+	assert_gt(moved, 0, "thirty years move some word")
+
+
+## D302: with every source at its starting word the round is the one before
+## D302, draw for draw: the off switch gives the old game.
+func test_a_fresh_reputation_is_the_old_draw() -> void:
+	var played: WireMatch = _played(SEED, 12)
+	var state: GameState = played.state
+	for year: int in range(1, 12):
+		var draws: KeptDraws = NewsSelector.draws_about(state, year + 1)
+		var counts: Dictionary[StringName, int] = {}
+		var without: WhisperRound = NewsSelector.select_whispers(state, year, draws, counts, {})
+		var fresh: WhisperRound = NewsSelector.select_whispers(
+			state, year, draws, counts, {}, NewsSelector.SHARED_WHISPERS_PER_YEAR,
+			WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS, SourceReputation.fresh(),
+		)
+		assert_eq(fresh.all_lines(), without.all_lines(), "year %d" % year)
+

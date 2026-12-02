@@ -349,6 +349,15 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 	data["inputs"] = _pack(out)
 	if result.market_news != null:
 		data["news_id"] = String(result.market_news.id)
+	# The whisper sources' reputation (D302): the host's, because it reads
+	# every player's personal whispers. Each person's word, then each meter.
+	var reputation: SourceReputation = result.source_reputation
+	if reputation != null:
+		var packed: Array[int] = []
+		for word: WhisperRules.Source in reputation.words:
+			packed.append(int(word))
+		packed.append_array(reputation.meters)
+		data["reputation"] = _pack(packed)
 
 
 ## A StalkleHeads year back from its record, replayed on `replay`: a match
@@ -440,7 +449,30 @@ static func decode_year_into(
 		if result.market_news == null:
 			return MISMATCH
 
+	if data.has("reputation"):
+		var reason: String = _decode_reputation(result, _ints(data.get("reputation")))
+		if not reason.is_empty():
+			return reason
+
 	EarningsYearResolver.new(null).replay_year(replay, result)
+	return ""
+
+
+## The year's whisper-source reputation (D302), as `encode_year_into` packs
+## it: five words, then five meters.
+static func _decode_reputation(result: EarningsYearResult, packed: PackedInt64Array) -> String:
+	var count: int = WhisperRules.ALL_SOURCES.size()
+	if packed.size() != count * 2:
+		return MALFORMED
+	var table: SourceReputation = SourceReputation.new()
+	for index: int in count:
+		var word: int = packed[index]
+		if word < 0 or word >= count:
+			return MALFORMED
+		table.words.append(WhisperRules.ALL_SOURCES[word])
+	for index: int in count:
+		table.meters.append(packed[count + index])
+	result.source_reputation = table
 	return ""
 
 

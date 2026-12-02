@@ -125,6 +125,12 @@ var net_shares_priced: Dictionary[StringName, int] = {}
 ## then. Never sent: every peer works it out from the history it holds.
 var news: YearNews = null
 
+## The whisper sources' reputation for the round heard at the end of this
+## year (decisions.md D302): worked out by the host from every whisper of the
+## round before, and sent with the year (`MarketSync`). Null before the first
+## round that needs one, or with `SourceReputation.ENABLED` false.
+var source_reputation: SourceReputation = null
+
 
 ## The squeezed company, or empty when no squeeze fired.
 func squeeze_target() -> StringName:

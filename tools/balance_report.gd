@@ -50,6 +50,11 @@ extends SceneTree
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
 ##                         Rock Solid to Gossip (published 5,10,25,30,30)
+##   --reputation=on|off   whisper-source reputation (D302; published on)
+##   --rep-climb=N         meter at which a source climbs a word (published 40)
+##   --rep-drop=N          meter below 0 at which it drops one (published 20)
+##   --rep-heard=word|person  how often a source is heard: by its word now
+##                         or the word it started with (published word)
 ##
 ## Trading on margin (docs/margin-trading-study.md, phase M0). The game has no
 ## margin account yet, so these are not overrides of a published number but the
@@ -106,6 +111,10 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --whisper-near=A,B,C,D,E  sources' one-band-off chances (published 35,35,35,35,30)
   --no-squeeze-whisper  no squeeze or crash whisper, for WHISPER
   --whisper-sources=A,B,C,D,E  source weights, for WHISPER (published 5,10,25,30,30)
+  --reputation=on|off   whisper-source reputation, for WHISPER (published on)
+  --rep-climb=N         reputation meter to climb a word (published 40)
+  --rep-drop=N          reputation meter below 0 to drop a word (published 20)
+  --rep-heard=word|person  sources heard by word now or starting word (published word)
   --margin=L            leverage when borrowing on margin (1 = none, default)
   --margin-rate=F       yearly margin interest (default 0.08)
   --margin-call=F       call below this share of holdings (default 0.30)
@@ -224,6 +233,26 @@ func _init() -> void:
 					levers.whisper_near.append(chance.to_int())
 			"--no-squeeze-whisper":
 				levers.squeeze_whispers = false
+			"--reputation":
+				if value != "on" and value != "off":
+					_fail("--reputation must be on or off.")
+					return
+				levers.reputation = 1 if value == "on" else 0
+			"--rep-climb":
+				if value.to_int() <= 0:
+					_fail("--rep-climb must be above 0.")
+					return
+				levers.reputation_climb = value.to_int()
+			"--rep-drop":
+				if value.to_int() <= 0:
+					_fail("--rep-drop must be above 0.")
+					return
+				levers.reputation_drop = value.to_int()
+			"--rep-heard":
+				if value != "word" and value != "person":
+					_fail("--rep-heard must be word or person.")
+					return
+				levers.reputation_heard = 1 if value == "word" else 0
 			"--whisper-sources":
 				var weights: PackedStringArray = value.split(",", false)
 				if weights.size() != WhisperRules.ALL_SOURCES.size():

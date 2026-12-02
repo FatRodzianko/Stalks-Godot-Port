@@ -7743,7 +7743,7 @@ The source decides how far the outcome it tells is from the truth:
 | Gossip | 20% | 30% | 50% |
 
 One band off goes either way evenly, or the only way there is at an end; two or more
-off picks evenly among the bands that far away. *Changed by D253 (2026-11-29): 65/40/30/20/10 true, Rock Solid 35% one band off.* The **line** shown is one written for
+off picks evenly among the bands that far away. *Changed by D253 (2026-11-29): 65/40/30/20/10 true, Rock Solid 35% one band off. Since D302 a source's word, and so its odds, can move during a match.* The **line** shown is one written for
 the outcome the source told (`Whisper.outcome`), so a line always speaks with
 conviction and the source says how far to trust it.
 
@@ -11330,3 +11330,60 @@ call ends in a forced sale, with three more seeds so at least two do.
 **Rules out:** choosing market news from last year's figures; choosing it from
 the year's moves with its own coins in (circular); showing moves without the
 news's coins.
+
+### D302 - Whisper sources earn their word: falls fast, climbs slowly
+**2026-12-02 · Accepted** (the owner's idea and "build it") · **amends** D252, D253 · **revisits** D250-D251
+
+The owner wanted reputation back with a different shape: easy to fall, hard to
+climb, and a source that falls really is worse - it tells worse whispers and is
+heard as often as its new word.
+
+- **Five people, one word each** (`SourceReputation`). Each starts the match at
+  the rating it is named for (A. Whisper starts Rock Solid). A whisper shows its
+  person's name and the word that person has now.
+- **The word is the truth.** A whisper is bent by the odds of its person's word
+  now (D253's table), and a person is heard as often as its word is (the word's
+  weight in `SOURCE_WEIGHTS`, scaled to the total; two people with one word are
+  each heard that often).
+- **The meter.** Each settled ordinary whisper: exact band +2, right direction
+  (rise, hold or fall) but another band +1, the wrong way minus a cost for the
+  word it has now: Rock Solid 12.7, Credible 3.0, Hit-or-miss 1.7, Questionable
+  1.2, Gossip 0.6 (stored in tenths, all integers). The cost makes a source that
+  behaves exactly like its word break even, from 1,350 players' whispers at D253's
+  odds, so a Hit-or-miss source wrong half the time stays Hit-or-miss. Up a word
+  at +4, down a word at -2, the meter then starting again at 0: falling is twice
+  as quick. One miss drops Rock Solid.
+- **One record for the match**, counting every ordinary whisper of a round - the
+  shared ones, then each player's personal ones by id. Squeeze and crash whispers
+  count for nothing (they come from the person who starts Questionable, shown with
+  that person's word now).
+- **The host works it out and sends it with the year** (`EarningsYearResult.
+  source_reputation`, ten integers in the year record). A client never works out
+  another player's personal whisper (D247 holds). A player can tell from a word
+  moving that some whisper missed, but not whose or which.
+- **On screen**: the word in brackets under the name, as before; in VIEW HISTORY,
+  under the heading of the first round that uses a new word, a faint line "A.
+  Whisper: Rock Solid → Credible".
+- **Easy to undo.** `SourceReputation.ENABLED = false` gives every round the
+  starting words: the game of D253 to the draw (a test checks the draw; the
+  balance tool's `--reputation=off` is that game). The change is
+  one commit. Whispers move no price: **the golden hash did not move.**
+
+**Measured** (4,000 ten-year seeds, the default ten strategies plus WHISPER; each
+balance match has eleven players, so twelve whispers a year feed the record):
+
+| Run | WHISPER | `TREND` | `LOWPE` | Winning 4%+ | RANDOM/leader |
+|---|---|---|---|---|---|
+| `--reputation=off` | 31.4% | 18.0% | 16.8% | 6 of 11 | 0.56 |
+| **On, as shipped** | **28.6%** | 18.9% | 16.9% | 6 of 11 | 0.60 |
+| On, heard by starting word (`--rep-heard=person`) | 28.4% | 19.2% | 16.9% | 6 of 11 | 0.60 |
+
+P4 (no strategy above 30%) now holds. Measured on main as of D301, where the game without this change scores 31.4% (D253 measured 30.1% before D254-D301). Hearing a source by its word or by its starting word is within noise in these runs. With fewer players the record is fed more
+slowly (a lone player's match: two whispers a year), so words move less and the
+effect is smaller than measured here; the tool cannot measure a three-player game
+against eleven readers.
+
+**Rules out:** a record per player (a source's real odds cannot differ between
+players); clients working the record out (D247); a miss being any whisper not
+exactly right (Rock Solid would drop on a third of its whispers); drift not driven
+by the record (D250).

@@ -111,6 +111,12 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	if market.next_draws == null:
 		# A market `open_match` never saw: a test, or the balance tool.
 		market.next_draws = draw_ahead(state, rng)
+	# The whisper sources' reputation for the round heard at the end of this
+	# year, from every whisper of the last round (D302). The host's alone: it
+	# reads every player's personal whispers, so it travels with the year.
+	# Read now, while `next_draws` still holds this year's draws. No draw.
+	if SourceReputation.ENABLED and state.year >= NewsSelector.FIRST_WHISPER_YEAR:
+		result.source_reputation = NewsSelector.reputation_after(state, state.year)
 	var draws: KeptDraws = market.next_draws
 	market.next_draws = null
 	var year: YearInProgress = _open_year(state, result)

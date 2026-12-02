@@ -99,6 +99,20 @@ var squeeze_whispers: bool = true
 ## Empty = `WhisperRules.SOURCE_WEIGHTS`, the game's rule (D238).
 var whisper_sources: Array[int] = []
 
+## Whisper-source reputation (D302): -1 the game's (`SourceReputation.
+## ENABLED`), 0 off (every source keeps its starting word), 1 on.
+var reputation: int = -1
+
+## The meter at which a source climbs a word, and how far below 0 it drops
+## one (D302). -1 = `SourceReputation.CLIMB_AT` and `DROP_AT`.
+var reputation_climb: int = -1
+var reputation_drop: int = -1
+
+## How often a source is heard (D302): -1 the game's
+## (`SourceReputation.HEARD_BY_WORD`), 0 by the word it started with, 1 by
+## its word now.
+var reputation_heard: int = -1
+
 ## Trading on margin (docs/margin-trading-study.md, phase M0). **Not a game
 ## number yet**: the game has no margin account until phase M1, so these are the
 ## tool's own, and the borrowing loop is in balance_match.gd. Leverage is how far
@@ -127,6 +141,8 @@ func changes_regimes() -> bool:
 ## tool works out itself rather than the game's.
 func changes_whispers() -> bool:
 	if not whisper_sources.is_empty():
+		return true
+	if reputation >= 0 or reputation_climb >= 0 or reputation_drop >= 0 or reputation_heard >= 0:
 		return true
 	if personal_whisper_count >= 0:
 		return true
@@ -164,6 +180,33 @@ func whisper_odds_table() -> Dictionary[WhisperRules.Source, Vector2i]:
 		near = clampi(near, 0, 100 - true_chance)
 		table[source] = Vector2i(true_chance, near)
 	return table
+
+
+## Whether source reputation moves words (D302).
+func reputation_on() -> bool:
+	if reputation < 0:
+		return SourceReputation.ENABLED
+	return reputation == 1
+
+
+## The climb and drop thresholds in use (D302).
+func reputation_climb_at() -> int:
+	if reputation_climb < 0:
+		return SourceReputation.CLIMB_AT
+	return reputation_climb
+
+
+func reputation_drop_at() -> int:
+	if reputation_drop < 0:
+		return SourceReputation.DROP_AT
+	return reputation_drop
+
+
+## Whether a source is heard as often as its word now (D302).
+func reputation_heard_by_word() -> bool:
+	if reputation_heard < 0:
+		return SourceReputation.HEARD_BY_WORD
+	return reputation_heard == 1
 
 
 ## The source weights in use: `WhisperRules.SOURCE_WEIGHTS`, or the override.
@@ -352,6 +395,12 @@ func describe() -> String:
 		parts.append("no squeeze whispers")
 	if not whisper_sources.is_empty():
 		parts.append("whisper sources %s" % [whisper_sources])
+	if reputation >= 0:
+		parts.append("reputation %s" % ("on" if reputation == 1 else "off"))
+	if reputation_climb >= 0 or reputation_drop >= 0:
+		parts.append("reputation climb %d, drop %d" % [reputation_climb_at(), reputation_drop_at()])
+	if reputation_heard >= 0:
+		parts.append("heard by %s" % ("word" if reputation_heard == 1 else "person"))
 	return ", ".join(parts)
 
 

@@ -429,6 +429,16 @@ decisions.md D199-D215):
   Questionable source included. The names are content (a news book's
   `source_names`, Rock Solid first); placeholders `A. Whisper` to `E. Whisper` until
   written. (D250-D251 tried hidden ratings and earned reputation; reversed.)
+- **A source's word moves with its record** (D302). Each person starts at the
+  rating it is named for; the word shown is the one it has now, and it bends
+  whispers with that word's odds and is heard as often as that word. One record
+  for the match, counting every ordinary whisper of a round, every player's
+  personal ones included. A meter per person: exact band +2, right direction but
+  another band +1, the wrong way minus Rock Solid 12.7, Credible 3.0, Hit-or-miss
+  1.7, Questionable 1.2, Gossip 0.6 (by its word now). At +4 it climbs a word, at
+  -2 it drops one, and the meter restarts at 0. Never above Rock Solid or below
+  Gossip. Squeeze and crash whispers count for nothing. VIEW HISTORY notes each
+  change ("A. Whisper: Rock Solid → Credible") under the first round that uses it.
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
   whisper that its squeeze is ending is heard as often as the squeeze would end
