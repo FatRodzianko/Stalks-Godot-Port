@@ -11245,6 +11245,13 @@ arrays in the chat files, and fixed it there only.
 market news item in the Inspector, then the News Flow tab: both crashed before
 the fix and neither after.
 
+**Now checked.** `tests/unit/test_editor_smoke_check.gd` starts the editor
+headless with the plugin's smoke check switched on
+(`addons/news_flow_chart/editor/editor_smoke_check.gd`): it opens all 165 news
+items in the Inspector and then the News Flow tab. It passes on the fix and,
+with the old line put back, fails with the editor's crash code
+(-1073741819). It runs with the rest of the suite, in about 30 seconds.
+
 **Rules out:** reading any field of a `NewsBook` or a news item directly in
 code the editor tool runs (`NewsContent`, `NewsGraph`, `SameYearRules`,
 `NewsFieldChoices` and the addon).

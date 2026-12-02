@@ -19,11 +19,16 @@ extends EditorPlugin
 ## editor's own undo history (`_record_edit`), so Ctrl+Z, Ctrl+Y and
 ## **Scene > Undo** take it back; and the ordinary Inspector gets the tab's
 ## dropdowns and requires picker (`editor/id_dropdown_inspector.gd`).
+##
+## Started with `-- --news-flow-smoke-check`, it also runs
+## `editor/editor_smoke_check.gd`, which opens every news item and the tab and
+## quits: the automated check that the tool does not crash the editor (D300).
 
 
 const CHART_SCENE: PackedScene = preload("res://addons/news_flow_chart/ui/news_chart.tscn")
 const TAB_NAME: String = "News Flow"
 const INSPECTOR_SCRIPT: GDScript = preload("res://addons/news_flow_chart/editor/id_dropdown_inspector.gd")
+const SMOKE_CHECK_SCRIPT: GDScript = preload("res://addons/news_flow_chart/editor/editor_smoke_check.gd")
 const UNSAVED_QUESTION: String = "The News Flow tab has unsaved changes to the news books. Save them?"
 
 var _chart: NewsChart = null
@@ -38,6 +43,10 @@ func _enter_tree() -> void:
 	_make_visible(false)
 	_inspector_plugin = INSPECTOR_SCRIPT.new() as EditorInspectorPlugin
 	add_inspector_plugin(_inspector_plugin)
+	if SMOKE_CHECK_SCRIPT.requested():
+		var check: Node = SMOKE_CHECK_SCRIPT.new() as Node
+		check.set(&"tab_name", TAB_NAME)
+		add_child(check)
 
 
 func _exit_tree() -> void:
