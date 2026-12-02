@@ -4869,7 +4869,7 @@ named `bring_into_view`.
 
 <a id="section-bg"></a>
 
-### BG - StalkleHeads source reputation (decisions.md D304) — **open**
+### BG - StalkleHeads source reputation (decisions.md D304) — **passed 2026-12-02**, on the first run
 
 One machine, no Steam. Run on a locally exported build containing D304. To check a
 checkout before exporting: the folder `src/sim` contains `source_reputation.gd`.
