@@ -421,7 +421,9 @@ func _validate_transition_matrix() -> void:
 ## for any company of an industry names a real industry and no company (D243);
 ## every line has text, and uses only the `{...}` tokens its category fills in - a misspelt token would
 ## otherwise reach the screen as written. Market news must name at most one
-## target, and a target for any amount it has (D209).
+## target, and a target for any amount it has (D209). Every movement condition
+## (D302) names a real industry or company, or none for "its own", asks for at
+## least one move, and says "its own" only on a line that is about something.
 func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 	var trader_ids: Array[StringName] = []
 	for trader: NpcTraderDefinition in traders:
@@ -490,6 +492,9 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 			_check_band(line.strategy, NpcStrategy.ALL, label, "strategy")
 		elif not trader_ids.has(line.npc_id):
 			errors.append("News %s names trader %s, which does not exist." % [label, line.npc_id])
+
+	for line: Resource in news.all_lines():
+		_check_move_conditions(line, industry_ids, company_ids)
 
 	for line: Resource in news.all_lines():
 		var required: Array[StringName] = line.get("requires")
@@ -589,6 +594,39 @@ func _check_any_company_of(company_id: StringName, industry_id: StringName, indu
 
 
 ## A set of bands (`NewsBands.bit`, D242): only the five bits a band can have.
+## A line's movement conditions (D302, `MoveCondition`).
+func _check_move_conditions(line: Resource, industry_ids: Array, company_ids: Array) -> void:
+	var stored: Variant = line.get(&"move_conditions")
+	if not stored is Array:
+		return
+	var label: String = str(line.get("id"))
+	var has_subject: bool = true
+	if line is MarketNews:
+		has_subject = (line as MarketNews).has_target()
+	for entry: Variant in stored:
+		var condition: MoveCondition = entry as MoveCondition
+		if condition == null:
+			errors.append("News %s has an empty movement condition." % label)
+			continue
+		_check_bits(condition.moves, label, "movement condition moves")
+		if condition.moves == 0:
+			errors.append("News %s has a movement condition with no move ticked, so it asks for nothing." % label)
+		match condition.target:
+			MoveCondition.Target.INDUSTRY:
+				if not industry_ids.has(condition.target_id):
+					errors.append("News %s has a movement condition on industry %s, which does not exist." % [label, condition.target_id])
+			MoveCondition.Target.COMPANY:
+				if not company_ids.has(condition.target_id):
+					errors.append("News %s has a movement condition on company %s, which does not exist." % [label, condition.target_id])
+			MoveCondition.Target.ITS_SUBJECT, MoveCondition.Target.ITS_INDUSTRY:
+				if not condition.target_id.is_empty():
+					errors.append("News %s has a movement condition on its own subject that also names %s; leave the name empty." % [label, condition.target_id])
+				if not has_subject:
+					errors.append("News %s has a movement condition on its own subject, but it hits nothing, so it has no subject." % label)
+			_:
+				errors.append("News %s has a movement condition with an unknown target (%d)." % [label, condition.target])
+
+
 func _check_bits(value: int, label: String, field: String) -> void:
 	if value < 0 or value >= NewsBands.bit(NewsBands.Move.SURGE) * 2:
 		errors.append("News %s has unknown %s (%d)." % [label, field, value])

@@ -44,6 +44,18 @@ const MERGED_INTO: Dictionary[NewsKind.Value, Array] = {
 ## What a merged entry's id starts with: `in:energy` is "any company of energy".
 const ANY_OF_PREFIX: String = "in:"
 
+## The field holding a line's movement conditions (D302). The details panel
+## edits it as a list of rows; the Inspector leaves it to Godot's own editor.
+const CONDITIONS_FIELD: StringName = &"move_conditions"
+
+## The ids of a movement condition's target dropdown: "its own" and "its
+## industry" as they are, an industry or company as `industry:<id>` and
+## `company:<id>`, so an industry and a company with one id stay apart.
+const ITS_SUBJECT_CHOICE: StringName = &"its"
+const ITS_INDUSTRY_CHOICE: StringName = &"its_industry"
+const INDUSTRY_PREFIX: String = "industry:"
+const COMPANY_PREFIX: String = "company:"
+
 
 ## True when `field` of `line` is one of the dropdown fields.
 static func has_choices(line: Resource, field: StringName) -> bool:
@@ -94,6 +106,57 @@ static func choices_for(line: Resource, field: StringName, library: ContentLibra
 			for trader: NpcTraderDefinition in library.traders:
 				choices.append(Choice.new(trader.id, _label(trader.display_name, trader.id)))
 	return choices
+
+
+## What a movement condition's target dropdown offers (D302): its own subject,
+## its industry, then every industry, then every company.
+static func condition_target_choices(library: ContentLibrary) -> Array[Choice]:
+	var choices: Array[Choice] = [
+		Choice.new(ITS_SUBJECT_CHOICE, "Its own subject"),
+		Choice.new(ITS_INDUSTRY_CHOICE, "Its own industry"),
+	]
+	for industry: IndustryDefinition in library.industries:
+		choices.append(Choice.new(StringName(INDUSTRY_PREFIX + String(industry.id)), "Industry: %s" % _label(industry.display_name, industry.id)))
+	for company: CompanyProfile in library.companies:
+		choices.append(Choice.new(StringName(COMPANY_PREFIX + String(company.id)), "Company: %s" % _label(company.display_name, company.id)))
+	return choices
+
+
+## The target dropdown's id for `condition`. Read with `get`: in the editor a
+## condition is a placeholder (D224, D300).
+static func condition_choice(condition: Resource) -> StringName:
+	var id: String = str(condition.get(&"target_id"))
+	match condition.get(&"target"):
+		MoveCondition.Target.ITS_SUBJECT:
+			return ITS_SUBJECT_CHOICE
+		MoveCondition.Target.ITS_INDUSTRY:
+			return ITS_INDUSTRY_CHOICE
+		MoveCondition.Target.COMPANY:
+			return StringName(COMPANY_PREFIX + id)
+	return StringName(INDUSTRY_PREFIX + id)
+
+
+## A new movement condition for the dropdown id `choice` and the moves `bits`.
+## Always a new one: an edit never changes a condition in place, so undo can
+## hand the old list back as it was.
+static func make_condition(choice: StringName, bits: int) -> MoveCondition:
+	var condition: MoveCondition = MoveCondition.new()
+	var text: String = String(choice)
+	var target: MoveCondition.Target = MoveCondition.Target.INDUSTRY
+	var id: String = ""
+	if choice == ITS_SUBJECT_CHOICE:
+		target = MoveCondition.Target.ITS_SUBJECT
+	elif choice == ITS_INDUSTRY_CHOICE:
+		target = MoveCondition.Target.ITS_INDUSTRY
+	elif text.begins_with(COMPANY_PREFIX):
+		target = MoveCondition.Target.COMPANY
+		id = text.trim_prefix(COMPANY_PREFIX)
+	else:
+		id = text.trim_prefix(INDUSTRY_PREFIX)
+	condition.set(&"target", target)
+	condition.set(&"target_id", StringName(id))
+	condition.set(&"moves", bits)
+	return condition
 
 
 ## The ids `line` could require: every other item, sorted. Items it already

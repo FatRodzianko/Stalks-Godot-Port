@@ -298,6 +298,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 		"Outcomes": "Falls",
 		"Text": "Some words",
 		"Requires": "a",
+		"Move Conditions": "(empty)",
 	}
 	assert_eq(details.shown_fields(), expected)
 
@@ -1562,3 +1563,48 @@ func test_arrange_puts_a_same_year_follower_beside_its_leader() -> void:
 	assert_eq(at[&"t"], at[&"c"] + Vector2(240 + gap, 0), "t to the right of c")
 	assert_eq(at[&"u"].y, 100 + NewsLayout.ROW_GAP, "u a row down")
 	assert_eq(at[&"m"].x, -(3 * 240 + 2 * gap) / 2.0, "the three side by side, centered")
+
+
+# --------------------------------------------- movement conditions (D302)
+
+
+func _conditions_of(editor: NewsBookEditor, id: StringName) -> Array:
+	return editor.find(id).get(&"move_conditions")
+
+
+func test_the_details_panel_adds_edits_and_removes_a_movement_condition() -> void:
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _show(chart, _example())
+	chart.box_for(&"a").selected = true
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	var box: VBoxContainer = details.control_for(&"move_conditions") as VBoxContainer
+	assert_not_null(box, "Needs has its own list")
+	(box.get_node("AddCondition") as Button).pressed.emit()
+	var added: Array = _conditions_of(editor, &"a")
+	assert_eq(added.size(), 1)
+	assert_eq((added[0] as MoveCondition).target, MoveCondition.Target.ITS_SUBJECT, "a new one asks about its own subject")
+
+	# Every change redraws the panel, so each control is found again.
+	box = details.control_for(&"move_conditions") as VBoxContainer
+	var up: CheckBox = box.get_node("Condition0/Moves/Up") as CheckBox
+	up.button_pressed = true
+	assert_eq((_conditions_of(editor, &"a")[0] as MoveCondition).moves, NewsBands.bit(NewsBands.Move.UP))
+	box = details.control_for(&"move_conditions") as VBoxContainer
+	var target: OptionButton = box.get_node("Condition0/Target") as OptionButton
+	var energy: int = (target.get_meta(&"values") as Array).find(&"industry:energy")
+	target.select(energy)
+	target.item_selected.emit(energy)
+	var edited: MoveCondition = _conditions_of(editor, &"a")[0]
+	assert_eq(edited.target, MoveCondition.Target.INDUSTRY)
+	assert_eq(edited.target_id, &"energy")
+	assert_eq(edited.moves, NewsBands.bit(NewsBands.Move.UP), "the move stays ticked")
+	assert_string_contains(chart.box_for(&"a").conditions_text(), "Needs: energy: Up")
+
+	assert_true(chart.undo(), "each change is one undo")
+	var undone: MoveCondition = _conditions_of(editor, &"a")[0]
+	assert_eq(undone.target, MoveCondition.Target.ITS_SUBJECT, "the target change is taken back")
+	assert_eq(undone.moves, NewsBands.bit(NewsBands.Move.UP))
+
+	box = details.control_for(&"move_conditions") as VBoxContainer
+	(box.get_node("Condition0/Remove") as Button).pressed.emit()
+	assert_true(_conditions_of(editor, &"a").is_empty())

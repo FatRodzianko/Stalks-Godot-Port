@@ -30,6 +30,12 @@ extends Resource
 ## year before this one can be (decisions.md D210).
 @export var requires: Array[StringName] = []
 
+## Movement conditions (D302): industries or companies that must have moved a
+## certain way for this line to be drawn. Any one that holds is enough; none
+## asks for nothing. See `MoveCondition` and `NewsMoves` for whose moves, and
+## which year's, each reads.
+@export var move_conditions: Array[MoveCondition] = []
+
 ## Ids of news lines that must be drawn **in the same year** for this one to
 ## be: it then comes first for its slot, every year they are (D244). Only an
 ## earlier kind in the year may be one (`SameYearRules`).

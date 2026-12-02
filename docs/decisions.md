@@ -11331,6 +11331,73 @@ call ends in a forced sale, with three more seeds so at least two do.
 the year's moves with its own coins in (circular); showing moves without the
 news's coins.
 
+### D302 - Movement conditions on news lines
+**2026-12-02 · Accepted** (the owner: all kinds of news; several conditions,
+any one enough, "the same as the other news requirements for movement"; "its
+own industry/company", yes) · **builds on** D242 (a set of moves), D301 (market
+news chosen by this year's moves)
+
+**What the owner asked for.** A news line that needs more than the year's mood
+and its own move: a market news line about energy that is only drawn when the
+energy industry is Up or Surge; a chained follow-up held back until the market
+allows it. `requires` (D210) already delays a follow-up until its leader has
+been shown; this lets the author say *what the market must look like* too.
+
+**Now.** Every kind of news line - market news, industry headline, company
+news, whisper, chatter - has a list `move_conditions` of `MoveCondition`s. Each
+names whose move it reads and the moves that satisfy it, ticked like a line's
+own moves (D242), with the same edges (Crash -15% or below ... Surge +15% or
+above):
+
+| Target | Reads |
+|---|---|
+| Industry (named) | that industry's move |
+| Company (named) | that company's price move; a company not trading that year never satisfies it |
+| Its own subject | what the line is about when drawn: the headline's industry, the company of company news or a company whisper, the industry of an industry whisper, market news's target, the company a trader picked |
+| Its own industry | the industry of that subject (for an industry, itself) |
+
+**Any one condition that holds is enough** (the owner: "any one is enough.
+Should be the same as the other news requirements for movement"); a line with
+none asks for nothing. A line whose conditions do not hold is simply not a
+candidate that year, exactly as if its own move did not fit: a follow-up waits
+until a year they hold, and a same-year follower is skipped that year.
+
+**Which year's moves (`NewsMoves`).** Each line reads the year it is shown in:
+- market news, this year's moves **without its own coins** (D301): the
+  industries' moves, which are set before any price, and the companies priced
+  without the news (`MovesBeforeNews.industry_moves` / `company_moves`). So a
+  line that needs Energy up is drawn in the year Energy is up;
+- headlines, company news and chatter, this year's moves as played - the
+  same numbers the INDUSTRY REPORT and the company's change show;
+- a whisper, heard at the end of a year about the next, **the year just
+  played**: the next year has not happened, and its draws are secret.
+
+**Why a list of small resources, not a string.** Like every news condition
+(`NewsBands`), it is bands, not an expression, so the validator checks every
+condition at load: a named industry or company exists, at least one move is
+ticked, "its own" names nothing and is not used on market news that hits
+nothing (it has no subject). Each condition is a sub-resource inside its line
+in the book's `.tres`, so a book stays one file and Godot's Inspector edits
+the list with no custom code.
+
+**The News Flow tab.** The details panel lists the conditions under **Move Conditions**:
+a row each with a dropdown (Its own subject, Its own industry, every industry,
+every company), a checkbox per move and **Remove**, then **Add a movement
+condition**. Every change writes a whole new list of new condition objects and
+never changes one in place, so undo hands back the old list as it was. A box
+shows them as `Needs: energy: Up, Surge or its own: Down`. The Inspector shows
+the list with Godot's own array editor: a target dropdown, the id typed as
+text, a checkbox per move.
+
+**Determinism.** No shipped line has a condition, so every seed draws exactly
+the same news as before. Conditions only narrow the candidates; they draw
+nothing.
+
+**Rules out:** conditions written as expressions; "all must hold" lists (the
+owner chose any one); a condition read from a year other than the one the line
+is shown in (or, for a whisper, the one just played); a whisper conditioned on
+the year it foretells.
+
 ### D304 - Whisper sources earn their word: falls fast, climbs slowly
 **2026-12-02 · Accepted** (the owner's idea and "build it") · **amends** D252, D253 · **revisits** D250-D251
 

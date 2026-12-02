@@ -6,7 +6,8 @@ extends RefCounted
 ## **Chosen by the economy.** Market news moves prices, so it is drawn by the
 ## year's resolver with the match's own generator, before its coins are added:
 ## one line whose mood and move match **this year's** mood and index move as
-## they stand without it (`MovesBeforeNews`, D301), whose required
+## they stand without it (`MovesBeforeNews`, D301), whose movement conditions
+## hold on the same moves (`NewsMoves`, D302), whose required
 ## lines have all been shown in an earlier year, and whose target is still
 ## trading. Among those, a follow-up line whose requirements are met is drawn
 ## first; otherwise the lines drawn least so far in this match, the way every
@@ -47,6 +48,7 @@ static func draw(
 		return null
 	var mood: NewsBands.Mood = NewsSelector.mood_band(this_year.mood)
 	var move: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
+	var moves: NewsMoves = NewsMoves.before_market_news(this_year)
 	var follow_ups: Array[MarketNews] = []
 	var ordinary: Array[MarketNews] = []
 	for line: MarketNews in content.market_news:
@@ -57,6 +59,8 @@ static func draw(
 		if not requirements_met(line.requires, shown):
 			continue
 		if line.has_target() and hits(state, line).is_empty():
+			continue
+		if not moves.allows(line, line.target_company, _industry_of_target(state, line)):
 			continue
 		if NewsSelector.is_waiting_follow_up(line, shown):
 			follow_ups.append(line)
@@ -95,6 +99,17 @@ static func hits(state: GameState, news: MarketNews) -> Dictionary[StringName, i
 		if company.id == news.target_company or company.profile.industry == news.target_industry:
 			found[company.id] = news.amount
 	return found
+
+
+## The industry market news is about, for its movement conditions (D302): its
+## target industry, or its target company's industry; empty for none.
+static func _industry_of_target(state: GameState, news: MarketNews) -> StringName:
+	if not news.target_industry.is_empty():
+		return news.target_industry
+	var company: CompanyState = state.market.company_by_id(news.target_company)
+	if company == null:
+		return &""
+	return company.profile.industry
 
 
 ## True when every id in `required` has been shown.

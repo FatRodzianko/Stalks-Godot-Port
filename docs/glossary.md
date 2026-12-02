@@ -360,6 +360,8 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Kept draws** — next year's industry swings and every living company's regime and growth roll, drawn a year early and kept on the market (`KeptDraws`, `EarningsMarket.next_draws`) so a whisper can foretell them. The odds are the same as drawing them in their own year (decisions.md D205).
 
+**Movement condition** — a news line's extra requirement that an industry or a company moved a certain way that year: a named one, or the line's own subject (**its own**) or that subject's industry. A line keeps a list; any one that holds is enough, and none asks for nothing. Shown in the News Flow tab as **Move Conditions** in the details panel and `Needs:` on a box. Market news reads this year's moves without its own coins; a whisper reads the year just played (decisions.md D302). Code: `MoveCondition`, `NewsMoves`.
+
 **Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, industry reports the industry's. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
 
 **Any company of an industry** — company news or a company whisper written for every company of one industry and no other: "any Energy company". Its field is `industry_id` on company news and `subject_industry` on a whisper; its company is left empty. It is drawn after a line for the company itself and before one for any company (decisions.md D243).

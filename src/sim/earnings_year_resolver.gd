@@ -370,6 +370,7 @@ func moves_before_news(state: GameState, result: EarningsYearResult, year: YearI
 	var market: EarningsMarket = state.market
 	var squeezed_id: StringName = result.squeeze_target()
 	var moves: MovesBeforeNews = MovesBeforeNews.new()
+	moves.industry_moves.assign(result.industry_performance)
 	var twins: Array[CompanyState] = []
 	for company: CompanyState in year.alive:
 		var twin: CompanyState = company.copy()

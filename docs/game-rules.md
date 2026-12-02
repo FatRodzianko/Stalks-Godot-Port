@@ -369,6 +369,12 @@ decisions.md D199-D215):
   Only an earlier kind in the year may be required: market news, then
   headlines, then company news, then chatter. Market news itself never follows,
   so prices are untouched.
+- **Movement conditions** (D302): any kind of line may also need an industry
+  or a company - a named one, or the line's own subject or its industry - to
+  have moved a certain way, using the same move bands. Any one condition that
+  holds is enough; a line with none asks for nothing. Each line reads the year
+  it is shown in (market news before its own coins, D301); a whisper reads the
+  year just played, at whose end it is heard.
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
   retention applied. Within 3 points AS_EXPECTED; 3 to 8 BETTER or WORSE; 8 or

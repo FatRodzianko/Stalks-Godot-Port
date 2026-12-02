@@ -169,6 +169,7 @@ static func select(
 		return news
 	var pick: Pick = Pick.new(counts, shown, rng_for(result))
 	pick.know_lines(content)
+	pick.moves = NewsMoves.of_played_year(result)
 	if result.market_news != null:
 		pick.this_year[result.market_news.id] = true
 	_select_reports(state, content, result, pick, news)
@@ -192,6 +193,8 @@ class Pick:
 	## Every line by id, for a follower's leaders' targets. Filled only when
 	## some line has `requires_same_year`.
 	var line_by_id: Dictionary[StringName, Resource] = {}
+	## The moves the lines' movement conditions read (D302).
+	var moves: NewsMoves = NewsMoves.new()
 
 	func _init(
 		bag_counts: Dictionary[StringName, int],
@@ -376,6 +379,8 @@ static func _select_reports(
 		for line: IndustryReport in content.industry_reports:
 			if not (_mood_fits(line.mood, mood) and NewsBands.fits(line.moves, move)):
 				continue
+			if not pick.moves.allows(line, &"", industry.id):
+				continue
 			if pick.is_same_year(line):
 				if pick.follows_here(line, industry.id):
 					leading.append(line)
@@ -442,6 +447,8 @@ static func _select_company_news(
 		var leading: Array[Resource] = []
 		for line: CompanyNews in content.company_news:
 			if not NewsBands.fits(line.moves, move):
+				continue
+			if not pick.moves.allows(line, company.id, company.profile.industry):
 				continue
 			if pick.is_same_year(line):
 				if pick.follows_here(line, company.id):
@@ -544,6 +551,8 @@ static func _select_chatter(
 		if trader == null:
 			continue
 		var situation: NpcTraderDefinition.Situation = result.desk.actions.get(trader_id, NpcTraderDefinition.Situation.HELD)
+		var picked: StringName = result.desk.targets.get(trader_id, &"")
+		var picked_industry: StringName = _industry_of(state, picked, NewsBands.Subject.COMPANY)
 		var own: Array[Resource] = []
 		var general: Array[Resource] = []
 		var leading: Array[Resource] = []
@@ -552,6 +561,8 @@ static func _select_chatter(
 				continue
 			var for_this_trader: bool = line.npc_id == trader_id
 			if not for_this_trader and not (line.npc_id.is_empty() and line.strategy == trader.definition.strategy):
+				continue
+			if not pick.moves.allows(line, picked, picked_industry):
 				continue
 			if pick.is_same_year(line):
 				if pick.follows_here(line, trader_id):
@@ -563,9 +574,8 @@ static func _select_chatter(
 		var chosen: NpcChatter = pick.choose(own, general, [], leading) as NpcChatter
 		if chosen == null:
 			continue
-		var target: StringName = result.desk.targets.get(trader_id, &"")
 		var company_name: String = ""
-		var row: StalkState = state.stalk_by_id(target)
+		var row: StalkState = state.stalk_by_id(picked)
 		if row != null:
 			company_name = row.definition.display_name
 		var buys: String = _tickers(state, result.desk.traded_by(trader_id, true))
@@ -848,6 +858,7 @@ static func select_whispers(
 		return round
 	var rng: RandomNumberGenerator = whisper_rng(year, draws)
 	var pick: Pick = Pick.new(counts, shown, rng)
+	pick.moves = NewsMoves.of_played_year(MarketReadouts.result_for_year(state, year))
 	var taken: Dictionary[StringName, bool] = {}
 	if squeeze_whispers:
 		var special: StringName = _select_squeeze_whisper(state, year, content, pick, round, reputation)
@@ -896,6 +907,7 @@ static func select_personal_whispers(
 		return round
 	var rng: RandomNumberGenerator = personal_whisper_rng(year, draws, player_id)
 	var pick: Pick = Pick.new(counts, shown, rng)
+	pick.moves = NewsMoves.of_played_year(MarketReadouts.result_for_year(state, year))
 	var taken: Dictionary[StringName, bool] = {}
 	var ordinary: int = 0
 	if shared != null:
@@ -969,8 +981,15 @@ static func _select_ordinary(
 		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []
 		var industry_of: StringName = _industry_of(state, subject, kind)
+		var own_company: StringName = subject
+		var own_industry: StringName = industry_of
+		if kind == NewsBands.Subject.INDUSTRY:
+			own_company = &""
+			own_industry = subject
 		for line: Whisper in content.whispers:
 			if line.about != kind or not NewsBands.fits(line.outcomes, said):
+				continue
+			if not pick.moves.allows(line, own_company, own_industry):
 				continue
 			_sort_whisper(line, subject, industry_of, own, in_industry, general)
 		var chosen: Whisper = pick.choose(own, general, in_industry) as Whisper
@@ -1019,7 +1038,7 @@ static func _select_squeeze_whisper(
 	var general: Array[Resource] = []
 	var industry_of: StringName = _industry_of(state, subject, kind)
 	for line: Whisper in content.whispers:
-		if line.about == kind:
+		if line.about == kind and pick.moves.allows(line, subject, industry_of):
 			_sort_whisper(line, subject, industry_of, own, in_industry, general)
 	var chosen: Whisper = pick.choose(own, general, in_industry) as Whisper
 	if chosen == null:

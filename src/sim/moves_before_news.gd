@@ -12,13 +12,17 @@ extends RefCounted
 ## D209's "last year's mood and move" for market news).
 ##
 ## Worked out by `EarningsYearResolver.moves_before_news` on copies of the
-## companies, so working it out changes nothing. The industries' moves are not
-## here: they are set before any price and the news reads them from the state.
+## companies, so working it out changes nothing. The industries' moves are set
+## before any price, so they are the year's own; they are copied here for a
+## line's movement conditions (`NewsMoves`, D302).
 
 
 ## Each company alive at the start of the year: its move in percent, -100 for
 ## one that would fail.
 var company_moves: Dictionary[StringName, float] = {}
+
+## Each industry's move this year in percent, by id (`industry_performance`).
+var industry_moves: Dictionary[StringName, float] = {}
 
 ## The index's move in percent, from the same moves (`index_move_percent`).
 var index_move_percent: float = 0.0

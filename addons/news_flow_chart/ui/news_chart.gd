@@ -851,6 +851,7 @@ func _show_details() -> void:
 		var field: StringName = property["name"]
 		if NewsFieldChoices.has_choices(line, field):
 			choices[field] = NewsFieldChoices.choices_for(line, field, _choice_library, true)
+	choices[NewsFieldChoices.CONDITIONS_FIELD] = NewsFieldChoices.condition_target_choices(_choice_library)
 	var options: Array[StringName] = []
 	var same_year_options: Array[StringName] = []
 	if _draft == null:

@@ -29,21 +29,23 @@ const FIELD_LABELS: Dictionary[StringName, String] = {
 	&"moves": "Move",
 	&"outcomes": "Outcome",
 	&"subject_industry": "Any company of",
+	&"move_conditions": "Needs",
 }
 
 ## The condition fields a box shows, by kind, in the order shown.
 const CONDITION_FIELDS: Dictionary[NewsKind.Value, Array] = {
-	NewsKind.Value.MARKET: [&"mood", &"moves", &"target_company", &"target_industry", &"amount"],
-	NewsKind.Value.INDUSTRY: [&"industry_id", &"mood", &"moves"],
-	NewsKind.Value.COMPANY: [&"company_id", &"industry_id", &"moves"],
-	NewsKind.Value.WHISPER: [&"about", &"subject", &"subject_industry", &"outcomes"],
-	NewsKind.Value.CHATTER: [&"npc_id", &"strategy", &"situation"],
+	NewsKind.Value.MARKET: [&"mood", &"moves", &"target_company", &"target_industry", &"amount", &"move_conditions"],
+	NewsKind.Value.INDUSTRY: [&"industry_id", &"mood", &"moves", &"move_conditions"],
+	NewsKind.Value.COMPANY: [&"company_id", &"industry_id", &"moves", &"move_conditions"],
+	NewsKind.Value.WHISPER: [&"about", &"subject", &"subject_industry", &"outcomes", &"move_conditions"],
+	NewsKind.Value.CHATTER: [&"npc_id", &"strategy", &"situation", &"move_conditions"],
 }
 
 ## Condition fields left off a box when empty, because empty means "nothing"
 ## rather than "any": market news that hits nothing, chatter for every trader
 ## of a strategy.
-const HIDDEN_WHEN_EMPTY: Array[StringName] = [&"target_company", &"target_industry", &"amount", &"npc_id"]
+## Movement conditions (D302) likewise: none means none asked for.
+const HIDDEN_WHEN_EMPTY: Array[StringName] = [&"target_company", &"target_industry", &"amount", &"npc_id", &"move_conditions"]
 
 ## The same, for one kind only: "any company of an industry" (D243), shown only
 ## when set. An industry headline's own `industry_id` is shown as (any).
@@ -59,6 +61,12 @@ const SEPARATOR: String = "  ·  "
 
 ## What a set of bands with nothing ticked, or everything, shows.
 const ANY_BANDS: String = "Any"
+
+## How a movement condition (D302) names "its own" subject and its industry.
+const ITS_SUBJECT_NAME: String = "its own"
+const ITS_INDUSTRY_NAME: String = "its industry"
+## Between movement conditions: any one is enough.
+const CONDITIONS_JOINED_BY: String = " or "
 
 
 ## The kind's name, or an empty string for something that is not a news item.
@@ -127,6 +135,8 @@ static func fields(line: Resource) -> Array[PackedStringArray]:
 ## an empty value as "(empty)".
 static func value_text(line: Resource, field: StringName) -> String:
 	var value: Variant = line.get(field)
+	if field == &"move_conditions":
+		return conditions_text(value)
 	var flags: PackedStringArray = flag_names(line, field)
 	if not flags.is_empty():
 		var ticked: PackedStringArray = []
@@ -148,6 +158,41 @@ static func value_text(line: Resource, field: StringName) -> String:
 		if names.has(value):
 			return names[value]
 	return str(value)
+
+
+## A list of movement conditions (D302) as text: `energy: Up, Surge or its
+## own: Down`. "(empty)" for none. Read with `get`, so placeholders work.
+static func conditions_text(value: Variant) -> String:
+	if not value is Array or (value as Array).is_empty():
+		return "(empty)"
+	var parts: PackedStringArray = []
+	for condition: Variant in value:
+		parts.append(condition_text(condition as Resource))
+	return CONDITIONS_JOINED_BY.join(parts)
+
+
+## One movement condition as text: whose move, then the moves it asks for.
+static func condition_text(condition: Resource) -> String:
+	if condition == null:
+		return "(empty condition)"
+	var whose: String = str(condition.get(&"target_id"))
+	match condition.get(&"target"):
+		MoveCondition.Target.ITS_SUBJECT:
+			whose = ITS_SUBJECT_NAME
+		MoveCondition.Target.ITS_INDUSTRY:
+			whose = ITS_INDUSTRY_NAME
+	var names: PackedStringArray = flag_names(condition, &"moves")
+	var bits: int = 0
+	var stored: Variant = condition.get(&"moves")
+	if stored is int:
+		bits = stored
+	var ticked: PackedStringArray = []
+	for index: int in names.size():
+		if bits & (1 << index):
+			ticked.append(names[index])
+	if ticked.is_empty():
+		return "%s: (no move)" % whose
+	return "%s: %s" % [whose, ", ".join(ticked)]
 
 
 static func field_label(field: StringName) -> String:

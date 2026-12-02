@@ -10,7 +10,10 @@ extends VBoxContainer
 ## a number
 ## box for the amount; a text box for words. The id is shown but never
 ## editable (§3.3). **Requires** lists the items this one waits for, each with
-## a **Remove** button, and a dropdown to add another.
+## a **Remove** button, and a dropdown to add another. **Move Conditions**
+## lists the movement conditions (D302): one row each, a dropdown for whose move, a
+## checkbox per move and a **Remove** button, then **Add a movement
+## condition**. Every change to them sends the whole new list.
 ##
 ## A reusable widget: it is handed an item and the choices to offer, and says
 ## what the person changed through its signals. It changes nothing itself; the
@@ -38,6 +41,7 @@ const EMPTY_TITLE: String = "Details"
 const DRAFT_ID: String = "(given on Create)"
 const ADD_REQUIREMENT: String = "Add a requirement..."
 const ADD_SAME_YEAR: String = "Add one required in the same year..."
+const ADD_CONDITION: String = "Add a movement condition"
 
 ## The fields that are not edited as ordinary fields.
 const ID_FIELD: StringName = &"id"
@@ -143,6 +147,8 @@ func _control_for(
 		return _id_label(value, is_draft)
 	if field == REQUIRES_FIELD or field == SAME_YEAR_FIELD:
 		return _requires_box(field, value, requires_options)
+	if field == NewsFieldChoices.CONDITIONS_FIELD:
+		return _conditions_box(line, value, choices.get(field, []))
 	if property["hint"] == PROPERTY_HINT_FLAGS:
 		return _flags_box(field, value, NewsItemSummary.flag_names(line, field))
 	if property["hint"] == PROPERTY_HINT_ENUM:
@@ -275,6 +281,104 @@ func _requires_box(field: StringName, value: Variant, requires_options: Array[St
 	return box
 
 
+## The movement conditions (D302): a row per condition, then a button to add
+## one. The rows are rebuilt on an add or a remove; a change of target or of a
+## move only sends the new list.
+func _conditions_box(line: Resource, value: Variant, targets: Array) -> VBoxContainer:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "MoveConditions"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.set_meta(&"targets", targets)
+	box.set_meta(&"move_names", NewsItemSummary.flag_names(MoveCondition.new(), &"moves"))
+	_field_of[box] = NewsFieldChoices.CONDITIONS_FIELD
+	var conditions: Array[Dictionary] = []
+	if value is Array:
+		for condition: Variant in value:
+			if condition is Resource:
+				conditions.append({
+					&"choice": NewsFieldChoices.condition_choice(condition as Resource),
+					&"moves": int(str((condition as Resource).get(&"moves")).to_int()),
+				})
+	_fill_conditions(box, conditions)
+	return box
+
+
+## Puts one row per entry of `conditions` (`{choice, moves}`) into `box`,
+## then the Add button.
+func _fill_conditions(box: VBoxContainer, conditions: Array[Dictionary]) -> void:
+	for child: Node in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	var targets: Array = box.get_meta(&"targets")
+	var move_names: PackedStringArray = box.get_meta(&"move_names")
+	for index: int in conditions.size():
+		var row: HBoxContainer = HBoxContainer.new()
+		row.name = "Condition%d" % index
+		var target: OptionButton = OptionButton.new()
+		target.name = "Target"
+		target.fit_to_longest_item = false
+		target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var values: Array = []
+		for choice: NewsFieldChoices.Choice in targets:
+			target.add_item(choice.label)
+			values.append(choice.id)
+		var chosen: StringName = conditions[index][&"choice"]
+		if not values.has(chosen):
+			target.add_item("%s (not found)" % chosen)
+			values.append(chosen)
+		target.set_meta(&"values", values)
+		target.select(values.find(chosen))
+		target.item_selected.connect(_on_condition_target_item_selected.bind(box))
+		row.add_child(target)
+		var checks: HFlowContainer = HFlowContainer.new()
+		checks.name = "Moves"
+		checks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for bit: int in move_names.size():
+			var check: CheckBox = CheckBox.new()
+			check.text = move_names[bit]
+			check.name = move_names[bit].validate_node_name().replace(" ", "")
+			check.button_pressed = (int(conditions[index][&"moves"]) & (1 << bit)) != 0
+			check.toggled.connect(_on_condition_move_toggled.bind(box))
+			checks.add_child(check)
+		row.add_child(checks)
+		var remove: Button = Button.new()
+		remove.name = "Remove"
+		remove.text = "Remove"
+		remove.pressed.connect(_on_condition_remove_pressed.bind(box, index))
+		row.add_child(remove)
+		box.add_child(row)
+	var add: Button = Button.new()
+	add.name = "AddCondition"
+	add.text = ADD_CONDITION
+	add.pressed.connect(_on_condition_add_pressed.bind(box))
+	box.add_child(add)
+
+
+## What the rows of `box` say now, as `{choice, moves}` per row.
+func _conditions_in(box: VBoxContainer) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for row: Node in box.get_children():
+		if not row is HBoxContainer:
+			continue
+		var target: OptionButton = row.get_node("Target") as OptionButton
+		var values: Array = target.get_meta(&"values")
+		var bits: int = 0
+		var checks: Array[Node] = row.get_node("Moves").get_children()
+		for bit: int in checks.size():
+			if (checks[bit] as CheckBox).button_pressed:
+				bits |= 1 << bit
+		found.append({&"choice": values[target.selected], &"moves": bits})
+	return found
+
+
+## Sends `conditions` as a new list of new conditions.
+func _send_conditions(box: VBoxContainer, conditions: Array[Dictionary]) -> void:
+	var list: Array[MoveCondition] = []
+	for entry: Dictionary in conditions:
+		list.append(NewsFieldChoices.make_condition(entry[&"choice"], entry[&"moves"]))
+	field_changed.emit(_field_of[box], list)
+
+
 func _option(field: StringName) -> OptionButton:
 	var option: OptionButton = OptionButton.new()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -312,6 +416,13 @@ func _text_of(node: Node) -> String:
 		return (node as TextEdit).text
 	if node is LineEdit:
 		return (node as LineEdit).text
+	if node.name == &"MoveConditions":
+		var parts: PackedStringArray = []
+		for entry: Dictionary in _conditions_in(node as VBoxContainer):
+			parts.append(NewsItemSummary.condition_text(NewsFieldChoices.make_condition(entry[&"choice"], entry[&"moves"])))
+		if parts.is_empty():
+			return "(empty)"
+		return NewsItemSummary.CONDITIONS_JOINED_BY.join(parts)
 	if node is HFlowContainer:
 		var ticked: PackedStringArray = []
 		for check: Node in node.get_children():
@@ -374,6 +485,30 @@ func _on_remove_button_pressed(field: StringName, id: StringName) -> void:
 		same_year_removed.emit(id)
 	else:
 		requirement_removed.emit(id)
+
+
+func _on_condition_target_item_selected(_index: int, box: VBoxContainer) -> void:
+	_send_conditions(box, _conditions_in(box))
+
+
+func _on_condition_move_toggled(_on: bool, box: VBoxContainer) -> void:
+	_send_conditions(box, _conditions_in(box))
+
+
+func _on_condition_remove_pressed(box: VBoxContainer, index: int) -> void:
+	var conditions: Array[Dictionary] = _conditions_in(box)
+	conditions.remove_at(index)
+	_send_conditions(box, conditions)
+	_fill_conditions(box, conditions)
+
+
+## A new row asks about the line's own subject, with no move ticked yet; the
+## validator says so until one is.
+func _on_condition_add_pressed(box: VBoxContainer) -> void:
+	var conditions: Array[Dictionary] = _conditions_in(box)
+	conditions.append({&"choice": NewsFieldChoices.ITS_SUBJECT_CHOICE, &"moves": 0})
+	_send_conditions(box, conditions)
+	_fill_conditions(box, conditions)
 
 
 func _on_create_button_pressed() -> void:

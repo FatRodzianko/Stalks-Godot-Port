@@ -4787,6 +4787,62 @@ they now match the year they are shown in.
 39. Check both show the same final results.
 40. Close both game windows.
 
+### BE - StalkleHeads: movement conditions on news (decisions.md D302)
+
+In the Godot editor, then the game run from the editor. No Steam, no second
+copy. To check a checkout first, `src/data/move_condition.gd` exists. No
+shipped news line has a condition yet, so part 2 adds one for the test and
+part 3 takes it out again.
+
+**Part 1: the News Flow tab**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top of the editor, beside **2D**, **3D**, **Script** and **AssetLib**.
+3. In the item list on the left, type `ind_consumer_up_1` in the search box.
+4. Click **ind_consumer_up_1** in the list.
+5. Check the details panel on the right shows a **Move Conditions** row with an **Add a movement condition** button.
+6. Click **Add a movement condition**.
+7. Check a row appears with a dropdown reading **Its own subject**, five checkboxes (Crash, Down, Flat, Up, Surge) and a **Remove** button.
+8. Click the dropdown in that row.
+9. Click **Industry: Energy (energy)**.
+10. Tick **Up**.
+11. Tick **Surge**.
+12. Check the item's box on the chart shows `Needs: energy: Up, Surge`.
+13. Press **Ctrl+Z**.
+14. Check the box shows `Needs: energy: Up`.
+15. Press **Ctrl+Y**.
+16. Check the box shows `Needs: energy: Up, Surge` again.
+17. Click **Add a movement condition** again.
+18. In the new row, tick **Down**. Leave its dropdown on **Its own subject**.
+19. Check the box shows `Needs: energy: Up, Surge or its own: Down`.
+20. Click **Remove** on the second row.
+21. Check the box shows `Needs: energy: Up, Surge`.
+
+**Part 2: in the game**
+
+22. Press **Ctrl+S** to save.
+23. Note the item's text, shown in the details panel's **Text** row.
+24. Press **F5** to run the game.
+25. Click **SINGLE PLAYER**.
+26. Set **Game** to **StalkleHeads**.
+27. Set **Years** to **20**.
+28. Click **START**.
+29. Press **Ready for New Year**.
+30. Click **Close** on the news.
+31. Click **INDUSTRIES**.
+32. Note Energy's move for the year, and whether Consumer Goods' headline is the noted text.
+33. Repeat steps 29 to 32 until year 10.
+34. Check the noted text appeared only in years Energy moved more than +3%. It may not appear at all: it also needs Consumer Goods to be Up.
+35. Close the game window.
+
+**Part 3: putting it back**
+
+36. In the News Flow tab, click the same item again.
+37. Click **Remove** on its condition row.
+38. Check the box no longer shows `Needs`.
+39. Press **Ctrl+S** to save.
+40. Close the Godot editor.
+
 <a id="section-bg"></a>
 
 ### BG - StalkleHeads source reputation (decisions.md D304) — **open**

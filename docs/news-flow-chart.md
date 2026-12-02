@@ -218,6 +218,13 @@ Every kind has a `requires` list, so any kind can sit anywhere in a chain. For
 example, a whisper can lead to a market headline, or company news can follow a
 whisper.
 
+Every kind also has **movement conditions** (`move_conditions`, decisions.md
+D302): industries or companies that must have moved a certain way for the
+item to be drawn, any one being enough. The details panel shows them as
+**Move Conditions**, one row each - whose move (its own subject, its own industry, an
+industry, a company), a checkbox per move, **Remove** - and an **Add a
+movement condition** button. A box shows `Needs: energy: Up, Surge`.
+
 ### 3.3 Ids: generated once, never reused
 
 Every news item needs an id, and the tool writes it, so you never type one. Each
@@ -865,3 +872,10 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   tests in `test_news.gd`, 5 in `test_news_flow_chart.gd`, 7 in
   `test_news_flow_chart_ui.gd`. Hand check: [manual-testing.md](manual-testing.md)
   section AI, passed by hand 2026-11-28.
+- **Movement conditions — done 2026-12-02 (D302).** Not one of the planned
+  phases: asked for after them. `move_conditions` on all five kinds
+  (`MoveCondition`, src/data/); `NewsMoves` (src/sim/) reads them for the
+  selector and for market news; the validator checks them; the details panel's
+  **Move Conditions** rows; the box's `Needs:` text. 13 tests in `test_move_conditions.gd`,
+  1 in `test_news_flow_chart_ui.gd`. Hand check:
+  [manual-testing.md](manual-testing.md) section BE.
