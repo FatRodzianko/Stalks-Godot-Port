@@ -3116,7 +3116,8 @@ Then the mode's own rules:
   bankrupt constituent contributes −100% once and then drops out; it cannot fail unless
   all of them do.
 - **The event** — drawn before prices from the bag of last year's mood, the bull bag in
-  year 1 (§10.2); an event at a bankrupt target fires if it carries an industry or
+  year 1 (§10.2) (*superseded for market news by D301: chosen by this year's mood and
+  moves as they stand without it, then its coins added*); an event at a bankrupt target fires if it carries an industry or
   market effect and is skipped if it carries only a company delta (§4).
 - **The NPC desk** — same seed, same positions; traders act in sorted id order; the
   draw count per trader per year is fixed regardless of the decision; no trader appears
@@ -3446,7 +3447,7 @@ so that the entry can be copied rather than reconstructed.
 | G | **BERRY BONDS is unchanged and becomes the yardstick**; its 3% yield is where the 12.5× base multiple comes from | §3.8 |
 | H | **Mutuals is an index of pre-split moves**, which is how the divisor problem is avoided | §3.9 |
 | I | **StalkleHeads has its own year pipeline, sharing the back half**, rather than hooks in the shared resolver — because the revised year reorders steps, and hooks would need `if mode ==` to do it. Replaces the first draft's `MarketModel` | §10.2 |
-| I2 | **In StalkleHeads the event is drawn from the bag of last year's mood**, since this year's does not exist yet; the bull bag in year 1 | §10.2 |
+| I2 | **In StalkleHeads the event is drawn from the bag of last year's mood**, since this year's does not exist yet; the bull bag in year 1 (*superseded by D301: market news is chosen by this year's mood worked out without it*) | §10.2 |
 | J | **Derived figures are not sent; inputs travel and the receiver recomputes** — the sibling of the existing "definitions are not sent" rule, and what makes the 99-year payload affordable | §9.1, §9.2 |
 | K | **Per-year history rows are `PackedInt32Array`, not `Dictionary`**, because dictionary keys are most of the payload | §9.2 |
 | L | **NPC traders are published, deterministic, and not players.** Sorted order, fixed draw count, never in the ready gate | §5 |

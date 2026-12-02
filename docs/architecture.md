@@ -1160,7 +1160,8 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `dividend_rules.gd` | Payout ratio, dividend per share, the retention factor |
 | sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the index level, the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
 | sim | `earnings_year_result.gd` | **S3.** `YearResult` plus the ledgers, the index move, the sentiment used, industry figures and every row's dividend per share; since D209 the market news, and since D213 the squeeze's spike and moves, and since D220 its end, drift and cover rolls and drift moves |
-| sim | `market_news_rules.gd` | **D209.** Draws the year's market news (last year's mood and move, follow-ups first, the bag), and what it hits |
+| sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; follow-ups first, the bag), and what it hits |
+| sim | `moves_before_news.gd` | **D301.** This year's company moves, index move and mood as they stand without the market news: what the news is chosen by. Worked out on copies by `EarningsYearResolver.moves_before_news` |
 | sim | `earnings_year_resolver.gd` | **S3.** The StalkleHeads year, §4 steps 1-10, ending in `YearSettlement` |
 | sim | `year_settlement.gd` | **S3.** The back half both pipelines share: loans, net worth and standings, game end, closing the year (D152) |
 | sim | `npc_trader_state.gd` | **S4.** One trader during a match: cash, shares held, shares short, and its worth at the posted prices |
@@ -1261,10 +1262,13 @@ market.sentiment_used = market.sentiment       # what this year is valued on
     cover = rng.randi_range(20, 50)
     flagged = desk.flagged_companies(state)                       # short interest, as last year left it
     if template and roll <= squeeze_chance(flagged): squeezed = flagged[0], spike = spike_for(price, short %)
-    market_news = MarketNewsRules.draw(state, shown, rng)         # last year's mood and move; one draw if any fits
-    result.net_shares_priced[id] = market.net_shares_traded[id]  # the last input
+    result.net_shares_priced[id] = market.net_shares_traded[id]  # last year's flow
+--- _end_or_hold_squeezes: draws nothing; replay_year runs it too ---
+    a running squeeze ends (squeeze_moves = -premium) or holds and drifts (D220)
+    before = moves_before_news(...)                               # every company priced on a copy, no news coins (D301)
+    event_bag = before.mood                                       #   replay_year works this out too
+    market_news = MarketNewsRules.draw(state, shown, rng, before) # this year's mood and move; one draw if any fits
 --- _settle_prices: everything below draws nothing, and replay_year runs it too ---
-    a squeeze whose years ran out comes off (squeeze_moves = -premium); others count down
 3,5 company.reprice(market.sentiment, performance, news amount,   # no draws; adds any squeeze premium
                     result.net_shares_priced[id])
     the squeezed company: premium = spike + whatever the year took off; price += premium

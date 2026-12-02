@@ -27,7 +27,9 @@ var index_move_percent: float = 0.0
 ## clamped. Kept so a reader can see the one-year lag (§3.1).
 var sentiment_used: float = 0.0
 
-## The mood whose bag this year's event came from: last year's, BULL in year 1.
+## The mood this year's market news was chosen by: this year's, as the index
+## moved without the news (D301). Usually the year's own mood; the news's coins
+## can tip it.
 var event_bag: MarketMood.Value = MarketMood.Value.BULL
 
 ## Each industry's performance this year, in percent, keyed by industry id.

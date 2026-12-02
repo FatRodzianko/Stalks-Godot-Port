@@ -4600,6 +4600,66 @@ checkout before exporting, `src/ui/widgets/whisper_row.gd` contains `linked_word
 22. Click **MARKET** and check the history is closed.
 23. Close the game window.
 
+### BD - StalkleHeads: market news chosen by the year it is shown in (decisions.md D301) — **not yet run**
+
+One machine, then two copies, no Steam. Run on a locally exported build
+containing D301; to check a checkout before exporting, `src/sim/moves_before_news.gd`
+exists. The shipped market news has lines marked bull and bear; this checks
+they now match the year they are shown in.
+
+**One machine**
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Set **Years** to **20**.
+5. Click **START**.
+6. Press **Ready for New Year**.
+7. In the news panel, note the market news headline and the mood in THE YEAR IN REVIEW ("-> BULL!!!" or "-> BEAR!!!").
+8. Click **Close**.
+9. Repeat steps 6 to 8 until year 10.
+10. Open `src/data/news/market.tres` in a text editor, and for each noted headline find its `mood` (1 is bull, 2 is bear, 0 is either).
+11. Check that each headline marked bull was noted in a BULL year and each marked bear in a BEAR year. A headline with an amount may have tipped its own year the other way; note any such year.
+12. Close the game window.
+
+**A news item with an amount**
+
+13. Start the game.
+14. Click **SINGLE PLAYER**.
+15. Set **Game** to **StalkleHeads**.
+16. Click **START**.
+17. Press **Ready for New Year** and click **Close**, until the market news headline is one of these four (each moves one industry):
+    - "Is Blue Chew the Answer This Economy Needs?" - Consumer Goods, +5
+    - "Will Mr. Market Find the Energy to Stand Back Up?" - Energy, +5
+    - "Citizens Take to the Streets as the War on Christmas Ends" - Consumer Goods, +10
+    - "If you're not panicking, you should be!" - Financial Services, -20
+18. Click **COMPANY** and walk with the arrows to a company in that industry.
+19. Check the ledger's event line shows that amount.
+20. Check the company's change for the year includes that amount.
+21. Close the game window.
+
+**Two copies**
+
+22. Open the folder holding the exported build (`stalks-build`) in File Explorer.
+23. Double-click `StalksStalksStalks.exe`. This is A.
+24. Double-click `StalksStalksStalks.exe` again. This is B.
+25. On A, find the **DEV** panel in the top-left corner.
+26. If the button under **Port** reads **Stalks Stalks Stalks**, click it once so it reads **StalkleHeads**.
+27. On A, click **HOST**.
+28. On B, click **JOIN** on the DEV panel.
+29. On B, click **READY**.
+30. On A, click **START**.
+31. On both, press **Ready for New Year**, then click **Close** on the news.
+32. Repeat step 31 four more times.
+33. Check A and B showed the same market news headline every year.
+34. Check A and B show the same prices on **EXCHANGE**.
+35. On B, press Escape, then **Leave Game**, then confirm.
+36. On B, press **REJOIN GAME**.
+37. Check B shows the same headline and prices as A for the current year.
+38. On both, keep pressing **Ready for New Year** and clicking **Close** until the final results show.
+39. Check both show the same final results.
+40. Close both game windows.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

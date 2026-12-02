@@ -8,10 +8,11 @@ extends Resource
 ## in src/data/news/.
 ##
 ## **It moves prices**, so unlike every other news line it is chosen by the
-## economy (`EarningsYearResolver`), with the match's own generator, before the
-## year's prices are set - from **last year's** mood and index move, since this
-## year's are not known until the prices are (D154). Like a base-game special
-## event, its amount fades by half each year after.
+## economy (`EarningsYearResolver`), with the match's own generator - from
+## **this year's** mood and index move as they stand without it, then its
+## amount is added (`MovesBeforeNews`, D301). So its mood and move are the
+## year it is shown in. Like a base-game special event, its amount fades by
+## half each year after.
 ##
 ## **The words are the owner's.**
 
@@ -19,11 +20,12 @@ extends Resource
 ## Unique across every news line. Never shown.
 @export var id: StringName = &""
 
-## Last year's mood: drawn in the year after a bull or a bear year, or either.
+## The year's mood, as it stands without this news (D301): drawn in a bull or
+## a bear year, or either.
 @export var mood: NewsBands.Mood = NewsBands.Mood.ANY
 
-## Last year's index move: the moves this line fits, one bit each, none
-## ticked for any (`NewsBands.fits`, D242).
+## The year's index move, as it stands without this news (D301): the moves
+## this line fits, one bit each, none ticked for any (`NewsBands.fits`, D242).
 @export_flags("Crash", "Down", "Flat", "Up", "Surge") var moves: int = 0
 
 ## The headline, in large type. No `{...}` tokens.

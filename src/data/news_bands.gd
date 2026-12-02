@@ -17,8 +17,8 @@ extends RefCounted
 ## The year's reported mood.
 enum Mood { ANY, BULL, BEAR }
 
-## A move in percent: the index's last year for market news, an industry's for
-## its reports, a company's price for company news.
+## A move in percent: this year's index move without the news, for market news
+## (D301), an industry's for its reports, a company's price for company news.
 ## The edges are `NewsSelector.move_band`'s: CRASH at -15 or below, DOWN below
 ## -3, FLAT from -3 to +3, UP below +15, SURGE at +15 or above.
 enum Move { ANY, CRASH, DOWN, FLAT, UP, SURGE }

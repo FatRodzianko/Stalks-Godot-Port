@@ -892,13 +892,12 @@ func test_a_whisper_with_two_outcomes_is_heard_for_either() -> void:
 	assert_eq(heard, 2 * _rounds(played.state).size(), "every slot found a line: the shared one and p0's own")
 
 
-func test_market_news_with_two_moves_is_drawn_after_a_year_of_either() -> void:
+func test_market_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 	var played: WireMatch = _played(SEED, 6)
 	var state: GameState = played.state
-	var last: NewsBands.Move = NewsSelector.move_band(MarketNewsRules.last_index_move(state))
+	var this_year: MovesBeforeNews = MovesBeforeNews.of_index_move(5.0)
+	var last: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
 	var other: NewsBands.Move = NewsBands.Move.SURGE
-	if last == NewsBands.Move.SURGE:
-		other = NewsBands.Move.CRASH
 	var fits: MarketNews = MarketNews.new()
 	fits.id = &"fits"
 	fits.headline = "FITS"
@@ -913,7 +912,7 @@ func test_market_news_with_two_moves_is_drawn_after_a_year_of_either() -> void:
 	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 1
-	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, bool], rng)
+	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, bool], rng, this_year)
 	assert_not_null(drawn)
 	assert_eq(drawn.id, &"fits")
 

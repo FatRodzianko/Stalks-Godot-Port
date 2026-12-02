@@ -25,6 +25,9 @@ extends GutTest
 
 const SEEDS: Array[int] = [11, 4242, 90210]
 const YEARS: int = 60
+## Extra seeds for the margin hand-over, so at least two reach a forced sale
+## whatever the news draws (D301 moved seed 4242 off one).
+const MORE_MARGIN_SEEDS: Array[int] = [7, 2024, 31337]
 
 
 # ------------------------------------------------------------------ helpers
@@ -279,14 +282,13 @@ func test_a_rejoiner_sees_their_margin_call() -> void:
 ## the forced sale the old host would have made, and every year after it.
 func test_a_promoted_host_enforces_the_same_margin_call() -> void:
 	var taken_over: int = 0
-	for seed_value: int in SEEDS:
+	for seed_value: int in SEEDS + MORE_MARGIN_SEEDS:
 		var played: WireMatch = WireMatch.start(seed_value, 3, 99, true)
 		var year: int = _first_call(played, 60)
 		# Not every seed calls somebody (one goes straight to a wipe-out); the
 		# count after the loop makes sure most do.
 		if year < 0:
 			continue
-		taken_over += 1
 		var replica: GameState = _welcomed(played.state, _client_library())
 
 		var promoted: MatchAuthority = _take_over(replica, played.authority.rng_state())
@@ -296,7 +298,11 @@ func test_a_promoted_host_enforces_the_same_margin_call() -> void:
 		var sold: bool = false
 		for change: MarginYearChange in expected.margin_changes:
 			sold = sold or not change.forced_sales.is_empty()
-		assert_true(sold, "seed %d: the year after the call opens with a forced sale" % seed_value)
+		# A call can end with nothing to sell (MarginRules.forced_sale_plan);
+		# such a seed tests no forced sale, so it is not counted.
+		if not sold:
+			continue
+		taken_over += 1
 		if not _assert_same(
 			WireMatch.result_lines(expected), WireMatch.result_lines(actual),
 			"seed %d year %d result" % [seed_value, expected.year],

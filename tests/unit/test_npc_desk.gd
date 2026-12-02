@@ -599,6 +599,28 @@ func test_a_squeeze_lifts_the_most_shorted_company_through_the_ledger() -> void:
 	assert_eq(company.squeeze_remaining_percent, ShortInterestRules.remaining_after(100, result.squeeze_cover_roll))
 
 
+## D301: market news is chosen after the squeeze is known, and its coins go in
+## before the lift is set, so bad news on a company in the year it is squeezed
+## still cannot pull its price below where it started plus the spike.
+func test_bad_news_in_a_squeeze_year_is_still_covered_by_the_lift() -> void:
+	var resolver: EarningsYearResolver = _shipped_resolver()
+	var found: int = 0
+	for seed_value: int in 100:
+		var state: GameState = _new_state(20)
+		var bad: MarketNews = StalksFixture.make_market_news(&"bad", &"stryker", -40)
+		state.market.news = StalksFixture.news_with_market(_library.news, [bad] as Array[MarketNews])
+		_shorted(state, &"stryker", 400)
+		var before: int = state.stalk_by_id(&"stryker").price
+		var result: EarningsYearResult = resolver.advance_year(state, StalksFixture.rng(seed_value))
+		if not result.squeezed:
+			continue
+		found += 1
+		assert_eq(result.market_news.id, &"bad", "seed %d" % seed_value)
+		assert_between(result.ledger_for(&"stryker").this_years_event, -41, -39, "seed %d: the news is in the price, to a coin" % seed_value)
+		assert_gte(state.stalk_by_id(&"stryker").price, before + result.squeeze_spike, "seed %d: no loss in the squeeze year" % seed_value)
+	assert_gt(found, 0, "some seed squeezed")
+
+
 func test_the_lift_comes_off_once_the_shorts_have_covered() -> void:
 	var found: Array = _squeezed_state()
 	assert_false(found.is_empty(), "some seed squeezed")
@@ -744,7 +766,13 @@ func test_each_traders_trades_add_up_to_the_desks_net() -> void:
 		for stalk_id: StringName in summed.keys():
 			if summed[stalk_id] == 0:
 				summed.erase(stalk_id)
-		assert_eq(summed, desk.net_shares, "year %d" % result.year)
+		# Two traders can cancel out: the desk may record a net of 0 (seen on
+		# seed 4242 once D301 changed its later years). Zero is no trade.
+		var net: Dictionary[StringName, int] = desk.net_shares.duplicate()
+		for stalk_id: StringName in net.keys():
+			if net[stalk_id] == 0:
+				net.erase(stalk_id)
+		assert_eq(summed, net, "year %d" % result.year)
 	assert_gt(checked, 30, "the desk traded")
 
 

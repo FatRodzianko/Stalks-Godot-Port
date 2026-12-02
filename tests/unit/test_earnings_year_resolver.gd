@@ -335,43 +335,77 @@ func test_the_derived_bull_rate_stays_in_its_band() -> void:
 
 # ----------------------------------------------------- market news (D209, D210)
 
-func test_year_one_draws_bull_market_news() -> void:
+## D301: market news is chosen by the year it is shown in. With lines that
+## move nothing, the mood it was chosen by is the year's own mood, in year 1
+## too, in bull years and bear years alike.
+func test_the_market_news_comes_from_this_years_mood() -> void:
+	var seen: Dictionary[MarketMood.Value, int] = {}
+	for seed_value: int in 12:
+		var news: Array[MarketNews] = [
+			StalksFixture.make_market_news(&"good", &"", 0, NewsBands.Mood.BULL),
+			StalksFixture.make_market_news(&"bad", &"", 0, NewsBands.Mood.BEAR),
+		]
+		var state: GameState = _new_state(10, 1, news)
+		var resolver: EarningsYearResolver = _quiet_resolver()
+		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
+		for year: int in 3:
+			var result: EarningsYearResult = resolver.advance_year(state, rng)
+			assert_eq(result.event_bag, result.mood, "seed %d year %d" % [seed_value, result.year])
+			var wanted: StringName = &"good" if result.mood == MarketMood.Value.BULL else &"bad"
+			assert_eq(result.market_news.id, wanted, "seed %d year %d" % [seed_value, result.year])
+			seen[result.mood] = seen.get(result.mood, 0) + 1
+	assert_true(seen.has(MarketMood.Value.BULL) and seen.has(MarketMood.Value.BEAR), "both moods: %s" % seen)
+
+
+## D301: last year's mood no longer chooses it.
+func test_last_years_mood_does_not_choose_the_market_news() -> void:
 	var news: Array[MarketNews] = [
-		StalksFixture.make_market_news(&"good", &"springfield", 10, NewsBands.Mood.BULL),
-		StalksFixture.make_market_news(&"bad", &"stryker", -10, NewsBands.Mood.BEAR),
+		StalksFixture.make_market_news(&"good", &"", 0, NewsBands.Mood.BULL),
+		StalksFixture.make_market_news(&"bad", &"", 0, NewsBands.Mood.BEAR),
 	]
-	var result: EarningsYearResult = _quiet_resolver().advance_year(_new_state(10, 1, news), StalksFixture.rng(3))
-	assert_eq(result.event_bag, MarketMood.Value.BULL)
-	assert_eq(result.market_news.id, &"good")
+	var a: GameState = _new_state(10, 1, news)
+	var b: GameState = _new_state(10, 1, news)
+	b.market.last_mood = MarketMood.Value.BEAR
+	var first: EarningsYearResult = _quiet_resolver().advance_year(a, StalksFixture.rng(3))
+	var second: EarningsYearResult = _quiet_resolver().advance_year(b, StalksFixture.rng(3))
+	assert_eq(first.market_news.id, second.market_news.id)
 
 
-func test_the_market_news_comes_from_last_years_mood() -> void:
-	var news: Array[MarketNews] = [
-		StalksFixture.make_market_news(&"good", &"springfield", 10, NewsBands.Mood.BULL),
-		StalksFixture.make_market_news(&"bad", &"stryker", -10, NewsBands.Mood.BEAR),
-	]
-	var state: GameState = _new_state(10, 1, news)
-	state.market.last_mood = MarketMood.Value.BEAR
-	var result: EarningsYearResult = _quiet_resolver().advance_year(state, StalksFixture.rng(3))
-	assert_eq(result.event_bag, MarketMood.Value.BEAR)
-	assert_eq(result.market_news.id, &"bad")
+## D301: the news is chosen by the year without its own coins. Two runs of
+## one seed: one whose only line moves nothing, one whose only line is a bull
+## line taking 60 coins off every company of Springfield's industry. The second
+## is chosen by the first run's mood, whatever its coins then do to the index.
+func test_the_market_news_is_chosen_before_its_own_coins() -> void:
+	var industry: StringName = _library.company_by_id(&"springfield").industry
+	var checked: int = 0
+	for seed_value: int in 30:
+		var calm: GameState = _new_state(10, 1, [StalksFixture.make_market_news(&"calm")] as Array[MarketNews])
+		var calm_result: EarningsYearResult = _quiet_resolver().advance_year(calm, StalksFixture.rng(seed_value))
+		if calm_result.mood != MarketMood.Value.BULL:
+			continue
+		var heavy: MarketNews = StalksFixture.make_market_news(&"heavy", &"", -60, NewsBands.Mood.BULL, NewsBands.Move.ANY, industry)
+		var hit: GameState = _new_state(10, 1, [heavy] as Array[MarketNews])
+		var hit_result: EarningsYearResult = _quiet_resolver().advance_year(hit, StalksFixture.rng(seed_value))
+		assert_not_null(hit_result.market_news, "seed %d: drawn in a bull year" % seed_value)
+		assert_eq(hit_result.event_bag, MarketMood.Value.BULL, "seed %d" % seed_value)
+		assert_lt(hit_result.index_move_percent, calm_result.index_move_percent, "seed %d: its coins are in the index" % seed_value)
+		checked += 1
+	assert_gt(checked, 3)
 
 
-func test_over_a_match_the_shipped_news_fits_last_years_mood_and_move() -> void:
+func test_over_a_match_the_shipped_news_fits_the_mood_it_was_chosen_by() -> void:
 	var results: Array[EarningsYearResult] = _run(8, 20)
-	var previous: MarketMood.Value = MarketMood.Value.BULL
-	var previous_move: float = 0.0
 	var drawn: int = 0
 	for result: EarningsYearResult in results:
-		assert_eq(result.event_bag, previous, "year %d" % result.year)
 		var news: MarketNews = result.market_news
-		if news != null:
-			drawn += 1
-			if news.mood != NewsBands.Mood.ANY:
-				assert_eq(news.mood, NewsSelector.mood_band(previous), "year %d: %s" % [result.year, news.id])
-			assert_true(NewsBands.fits(news.moves, NewsSelector.move_band(previous_move)), "year %d: %s" % [result.year, news.id])
-		previous = result.mood
-		previous_move = result.index_move_percent
+		if news == null:
+			continue
+		drawn += 1
+		if news.mood != NewsBands.Mood.ANY:
+			assert_eq(news.mood, NewsSelector.mood_band(result.event_bag), "year %d: %s" % [result.year, news.id])
+		if news.amount == 0 or not news.has_target():
+			# Nothing moved by the news, so the year's move is the one it was chosen by.
+			assert_true(NewsBands.fits(news.moves, NewsSelector.move_band(result.index_move_percent)), "year %d: %s" % [result.year, news.id])
 	assert_gt(drawn, 0, "the shipped market news was drawn")
 
 

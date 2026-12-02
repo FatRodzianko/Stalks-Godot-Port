@@ -344,7 +344,7 @@ decisions.md D199-D215):
 
 | Line | How many a year | Chosen by |
 |---|---|---|
-| Market news | at most one | **last year's** mood and index move band; drawn by the host, and may move one company or one industry (D209) |
+| Market news | at most one | **this year's** mood and index move band, as they stand without the news's own coins (D301); drawn by the host, and may move one company or one industry (D209) |
 | Industry headline (FROM THE HEADLINES) | at most one per industry | that industry's move band (and mood, if a line names one) |
 | INDUSTRY REPORT | one per industry | written by code, not chosen (D215): its move, "again" if last year went the same way, how its roll compared with what was expected, then the band of its expected move next year with no surprise (D212) |
 | EARNINGS | one per company alive at the year's start | written by code, not chosen (D215): its revenue change rounded to a whole percent, its surprise band, then its regime in plain words |

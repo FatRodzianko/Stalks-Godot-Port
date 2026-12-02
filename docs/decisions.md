@@ -7842,7 +7842,8 @@ StalkleHeads they are now one thing, **market news** (`MarketNews`, in a `NewsBo
 
 It is drawn once a year by the host, as the special event was, **from last year's
 mood and last year's index move** (`MarketNewsRules.draw`; the mood half is D154's
-rule, kept). Like every news bag, the lines drawn fewest times come first, so no line
+rule, kept). (*Superseded by D301: from this year's mood and move as they stand
+without the news.*) Like every news bag, the lines drawn fewest times come first, so no line
 repeats until every line that fits has had a turn. A line whose target is dead is
 not drawn. It travels **by id** beside the year's inputs (`MarketSync`), and a client
 that does not have that id refuses the snapshot as a mismatch.
@@ -11255,3 +11256,77 @@ with the old line put back, fails with the editor's crash code
 **Rules out:** reading any field of a `NewsBook` or a news item directly in
 code the editor tool runs (`NewsContent`, `NewsGraph`, `SameYearRules`,
 `NewsFieldChoices` and the addon).
+
+### D301 - Market news is chosen by the year it is shown in
+**2026-12-01 · Accepted** (the owner: "show the real change"; "build the fix
+here") · **supersedes** the market news half of D154 and D209's "last year's
+mood and move"
+
+**What was wrong.** The market news headline is shown in THIS YEAR'S NEWS
+beside the year's own mood and moves, but since D209 it had been chosen by
+**last year's** mood and index move. A line marked bull could appear beside
+"-> BEAR!!!", and a line meant to follow a company's good year came a year
+late. Nobody chose that. Before D209 the market headline was chosen after
+the year's prices, from the year's own mood (D199). D209 merged it with the
+special event, which D154 drew before prices from last year's mood - because
+in StalkleHeads the mood is worked out from the index move, which the
+event's coins are part of, and choosing the event from this year's mood
+looked circular. D209 kept that timing and recorded the owner's headlines as
+"now read as last year's" in one parenthesis; the owner was never asked.
+
+**Why it was never necessary.** The news's coins are one plain term of the
+price (`PriceIdentity`: fair value + event carry + flow, plus any squeeze),
+the same as a base-game special event added on top of the year's change. So
+the year can be worked out without the news first, the news chosen from that,
+and the coins then added.
+
+**Now (`EarningsYearResolver`, `MovesBeforeNews`):**
+
+1. The squeezes end, hold or fire as before (`_end_or_hold_squeezes`, split
+   out of `_settle_prices` so it runs first).
+2. `moves_before_news` prices every living company on a copy exactly as step
+   5 will, with no news coins, the squeeze lift included; and from those, the
+   index move and its mood. It changes nothing and draws nothing.
+3. `MarketNewsRules.draw` chooses the line from **that** mood and index move.
+4. `_settle_prices` prices the year for real with the news's coins in, as
+   before. Nothing in the price path changed.
+
+**What the screens show is the real change, coins included** (the owner's
+choice). So a line that needs a bull year is chosen in a year that was bull
+without it, and its own coins can still tip the shown mood; the same will
+hold for the company movement conditions being added to market news. The mood
+it was chosen by is kept on the result as `event_bag` (the field keeps the
+special event's old name), and a client works it out the same way on replay,
+so host and client agree.
+
+**Squeezes.** The squeeze decisions are all made before the news, so they are
+unchanged, and the news sees a squeezed company's lift in its move. The rule
+"a squeezed price never falls in the year it fires" still holds against bad
+news: the news's coins go into the price before the lift is set, so the lift
+still covers them (`test_bad_news_in_a_squeeze_year_is_still_covered_by_the_lift`).
+
+**Industries** were never affected: an industry's move comes from its own
+roll before any price, so it was already this year's.
+
+**Determinism.** The draw takes the same place in the generator's stream; it
+draws from a different set of lines. So every StalkleHeads seed plays as
+before until the first year a different line is chosen, and differs from
+there if that line has an amount. Year 1 is no longer always chosen from the
+bull lines. The base game is untouched and its golden hash does not move.
+
+**Measured** (4,000 ten-year seeds, the default ten, `tools/balance_report.gd`),
+main before against this change: leader `TREND` 29.1% to 28.0% (P4 holds),
+`LOWPE` 21.3% to 21.8%, `FOLLOW` 16.0% to 16.9%, `INCOME` 9.4% to 10.4%;
+strategies winning at least 4% 7 to 6 (`HIGHPE` 4.1% to 3.8%); bull years 0.566
+to 0.551; squeezes 0.91 to 0.89 a match. Small, as expected: only four shipped
+lines move a price, and only by 5 to 20 coins.
+
+**Tests reseeded.** Two tests leaned on what particular seeds did and were
+loosened, not weakened: the desk's per-trader record may now hold a net of 0
+for a stalk two traders cancelled out on (`test_each_traders_trades_add_up_to_the_desks_net`
+treats 0 as no trade), and the margin hand-over test counts only seeds whose
+call ends in a forced sale, with three more seeds so at least two do.
+
+**Rules out:** choosing market news from last year's figures; choosing it from
+the year's moves with its own coins in (circular); showing moves without the
+news's coins.

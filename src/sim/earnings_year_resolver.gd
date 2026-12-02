@@ -11,9 +11,10 @@ extends YearPipeline
 ##   1. Industry year       each industry rolls, leaning on last year's sentiment
 ##   2. Earnings season     each living company's regime, revenue and margin move
 ##   3. Valuation           inside `CompanyState.reprice`, from last year's sentiment
-##   4. The event           the market news, drawn from **last year's** mood and
-##                          index move (D209), and a short squeeze when one fires
-##                          (D213); a squeeze that ran its course comes off
+##   4. The event           a short squeeze when one fires (D213); a running
+##                          squeeze ends or holds (D220); then the market news,
+##                          drawn from **this year's** mood and moves as they
+##                          stand without it (D301)
 ##   5. Prices              the identity, once, with the event and last year's flow
 ##   6. The index           My Mutuals and Me Inc., from pre-split moves
 ##   7. The mood            reported from the index move; next year's sentiment set
@@ -49,8 +50,15 @@ extends YearPipeline
 ##
 ## **One circularity must never come back (§4).** Nothing before step 7 may read
 ## this year's mood or this year's index move. Multiples read last year's
-## sentiment; the market news is chosen by last year's mood and move. If a future change wants this
-## year's mood before prices exist, the design is broken, not the code.
+## sentiment. If a future change wants this year's mood before prices exist,
+## the design is broken, not the code.
+##
+## **The market news is the one exception, and it is not circular (D301).** It
+## is chosen by the year as it would be without it: every company priced on
+## copies, with no news coins (`moves_before_news`), and the mood that index
+## move reports. Then its coins go into the real prices at step 5 exactly as
+## before. The news never reads the moves it is part of, and the screens show
+## the real moves, coins included.
 ##
 ## This is a separate pipeline rather than hooks in `YearResolver`, so neither
 ## asks which mode it is in (§10.2, decisions.md D152).
@@ -126,8 +134,9 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 
 	# 4. The events, so they are inputs to the price rather than corrections to
 	#    it. A short squeeze when a company's short interest is flagged and the
-	#    roll comes up (§5.3, D213); its two rolls are drawn every year, flagged
-	#    or not. Then, squeeze or no squeeze, the market news (D209).
+	#    roll comes up (§5.3, D213); its rolls are drawn every year, flagged or
+	#    not. Then, squeeze or no squeeze, the market news (D209), chosen by this
+	#    year's moves without it (D301).
 	result.squeeze_roll = rng.randi_range(1, 100)
 	result.squeeze_end_roll = rng.randi_range(1, 100)
 	result.squeeze_drift_roll = rng.randi_range(-ShortInterestRules.DRIFT_SPREAD, ShortInterestRules.DRIFT_SPREAD)
@@ -145,11 +154,15 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	if _short_squeeze != null and result.squeeze_roll <= squeeze_chance_percent(any_flagged, percent):
 		result.squeezed = true
 		result.squeeze_spike = squeeze_spike(squeezed.price, percent)
-	result.market_news = MarketNewsRules.draw(state, shown, rng)
 
-	# Last year's net buying, as this year's price reads it: the last input.
+	# Last year's net buying, as this year's price reads it.
 	for company: CompanyState in year.alive:
 		result.net_shares_priced[company.id] = market.net_shares_traded.get(company.id, 0)
+
+	_end_or_hold_squeezes(state, result, year)
+	var before_news: MovesBeforeNews = moves_before_news(state, result, year)
+	result.event_bag = before_news.mood
+	result.market_news = MarketNewsRules.draw(state, shown, rng, before_news)
 
 	_settle_prices(state, result, year)
 
@@ -233,6 +246,8 @@ func replay_year(state: GameState, result: EarningsYearResult) -> void:
 			state.settings.max_years,
 		)
 
+	_end_or_hold_squeezes(state, result, year)
+	result.event_bag = moves_before_news(state, result, year).mood
 	_settle_prices(state, result, year)
 
 
@@ -281,14 +296,13 @@ class YearInProgress:
 
 
 ## The start of a year, the same on both paths: the year number, last year's
-## sentiment and bag on the record, the rows' yearly flags cleared, a change
+## sentiment on the record, the rows' yearly flags cleared, a change
 ## record per row and a copy of every living company.
 func _open_year(state: GameState, result: EarningsYearResult) -> YearInProgress:
 	var market: EarningsMarket = state.market
 	state.year += 1
 	result.year = state.year
 	result.sentiment_used = market.sentiment
-	result.event_bag = market.last_mood
 	# What this year's prices are valued on, kept for a client that has to
 	# rebuild the valuation from the inputs (`CompanyState.derive_readouts`).
 	market.sentiment_used = market.sentiment
@@ -318,20 +332,14 @@ func _record_industries(market: EarningsMarket, result: EarningsYearResult) -> v
 		result.industry_rolls[industry.id] = industry.roll
 
 
-## §4 steps 3 and 5 to 10, from the year's inputs, which are all in `result` by
-## now. Draws nothing. Both `advance_year` and `replay_year` end here.
-func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInProgress) -> void:
+## A running squeeze ends or holds before the price is set (D220): it ends
+## when the end roll is at most its chance, from the fuel left and last year's
+## mood; otherwise its lift drifts and the shorts buy back some more. Before
+## the market news is chosen, so the moves it is chosen by include the
+## squeeze as the year will show it (D301). Draws nothing; both paths.
+func _end_or_hold_squeezes(state: GameState, result: EarningsYearResult, year: YearInProgress) -> void:
 	var market: EarningsMarket = state.market
-	var changes: Dictionary[StringName, StalkYearChange] = year.changes
-	var alive: Array[CompanyState] = year.alive
-	var before: Dictionary[StringName, CompanyState] = year.before
-	var hits: Dictionary[StringName, int] = MarketNewsRules.hits(state, result.market_news)
-	var squeezed_id: StringName = result.squeeze_target()
-
-	# A running squeeze ends or holds before the price is set (D220): it ends
-	# when the end roll is at most its chance, from the fuel left and last
-	# year's mood; otherwise its lift drifts and the shorts buy back some more.
-	for company: CompanyState in alive:
+	for company: CompanyState in year.alive:
 		if not company.in_squeeze():
 			continue
 		var remaining: int = company.squeeze_remaining_percent
@@ -346,6 +354,46 @@ func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInPr
 			company.squeeze_premium += moved
 			result.squeeze_drift_moves[company.id] = moved
 			company.squeeze_remaining_percent = ShortInterestRules.remaining_after(remaining, result.squeeze_cover_roll)
+
+
+## This year's moves without the market news (D301): each living company
+## priced on a copy exactly as step 5 prices it, but with no news coins, the
+## squeeze lift included; the index move of those prices, and its mood. What
+## the market news is chosen by. Changes nothing and draws nothing.
+func moves_before_news(state: GameState, result: EarningsYearResult, year: YearInProgress) -> MovesBeforeNews:
+	var market: EarningsMarket = state.market
+	var squeezed_id: StringName = result.squeeze_target()
+	var moves: MovesBeforeNews = MovesBeforeNews.new()
+	var twins: Array[CompanyState] = []
+	for company: CompanyState in year.alive:
+		var twin: CompanyState = company.copy()
+		twin.reprice(
+			market.sentiment, valuation_performance(market, company), 0,
+			result.net_shares_priced.get(company.id, 0), flow_limit_fraction(state)
+		)
+		var was: int = year.before[company.id].price
+		if company.id == squeezed_id:
+			twin.price += result.squeeze_spike + maxi(0, was - twin.price)
+		twins.append(twin)
+		if twin.price <= TradeRules.BANKRUPT_AT_OR_BELOW:
+			moves.company_moves[company.id] = -100.0
+		elif was > 0:
+			moves.company_moves[company.id] = float(twin.price - was) * 100.0 / float(was)
+	moves.index_move_percent = index_move_percent(year.before, twins)
+	moves.mood = mood_for(moves.index_move_percent)
+	return moves
+
+
+## §4 steps 3 and 5 to 10, from the year's inputs, which are all in `result` by
+## now, after `_end_or_hold_squeezes`. Draws nothing. Both `advance_year` and
+## `replay_year` end here.
+func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInProgress) -> void:
+	var market: EarningsMarket = state.market
+	var changes: Dictionary[StringName, StalkYearChange] = year.changes
+	var alive: Array[CompanyState] = year.alive
+	var before: Dictionary[StringName, CompanyState] = year.before
+	var hits: Dictionary[StringName, int] = MarketNewsRules.hits(state, result.market_news)
+	var squeezed_id: StringName = result.squeeze_target()
 
 	# 3 and 5. Valuation, then the price identity, once.
 	for company: CompanyState in alive:

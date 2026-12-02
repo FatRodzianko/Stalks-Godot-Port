@@ -4,9 +4,9 @@ extends RefCounted
 ## (docs/stalkleheads-design.md §8.5, decisions.md D209, D210).
 ##
 ## **Chosen by the economy.** Market news moves prices, so it is drawn by the
-## year's resolver with the match's own generator, before any price is set:
-## one line whose mood and move match **last year's** mood and index move
-## (D154: this year's are not known until the prices are), whose required
+## year's resolver with the match's own generator, before its coins are added:
+## one line whose mood and move match **this year's** mood and index move as
+## they stand without it (`MovesBeforeNews`, D301), whose required
 ## lines have all been shown in an earlier year, and whose target is still
 ## trading. Among those, a follow-up line whose requirements are met is drawn
 ## first; otherwise the lines drawn least so far in this match, the way every
@@ -35,16 +35,18 @@ static func any_requires(content: NewsContent) -> bool:
 ## The year's market news, drawn for the year `state` has just opened. `shown`
 ## holds the ids of every news line shown in an earlier year. Null when no line
 ## can be drawn.
+## `this_year` is the year's moves without the news (D301).
 static func draw(
 	state: GameState,
 	shown: Dictionary[StringName, bool],
 	rng: RandomNumberGenerator,
+	this_year: MovesBeforeNews,
 ) -> MarketNews:
 	var content: NewsContent = state.market.news
 	if content == null:
 		return null
-	var mood: NewsBands.Mood = NewsSelector.mood_band(state.market.last_mood)
-	var move: NewsBands.Move = NewsSelector.move_band(last_index_move(state))
+	var mood: NewsBands.Mood = NewsSelector.mood_band(this_year.mood)
+	var move: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
 	var follow_ups: Array[MarketNews] = []
 	var ordinary: Array[MarketNews] = []
 	for line: MarketNews in content.market_news:
@@ -101,15 +103,6 @@ static func requirements_met(required: Array[StringName], shown: Dictionary[Stri
 		if not shown.has(id):
 			return false
 	return true
-
-
-## Last year's index move, in percent; 0 before year 1 has been played, which
-## is a FLAT year for the news.
-static func last_index_move(state: GameState) -> float:
-	var last: EarningsYearResult = MarketReadouts.result_for_year(state, state.year - 1)
-	if last == null:
-		return 0.0
-	return last.index_move_percent
 
 
 ## How many times each market news line was drawn in the years before the one
