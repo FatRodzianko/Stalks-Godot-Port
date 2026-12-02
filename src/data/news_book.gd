@@ -16,11 +16,31 @@ extends Resource
 @export var company_news: Array[CompanyNews] = []
 @export var whispers: Array[Whisper] = []
 @export var chatter: Array[NpcChatter] = []
-## The names of the five whisper sources, five people (decisions.md D252,
-## D304). A name is not a rating: the game shows each person's current rating
-## under the name. The order says where each person starts every match:
-## 0 starts Rock Solid, 1 Credible, 2 Hit-or-miss, 3 Questionable, 4 Gossip.
-## From there a person's rating moves with how its whispers come out. Set it
-## in one book only; a blank or missing entry shows its placeholder, A. Whisper
-## for 0 to E. Whisper for 4 (`WhisperRules.PLACEHOLDER_NAMES`).
-@export var source_names: PackedStringArray = PackedStringArray()
+
+@export_group("Whisper Source Names", "source_")
+## The name of the person who starts every match as **Rock Solid**
+## (decisions.md D252, D304, D305). A name is not a rating: the game shows the
+## person's current rating under the name, and it can move during a match.
+## Blank: A. Whisper. Name the sources in one book only.
+@export var source_rock_solid: String = ""
+## The name of the person who starts every match as **Credible**. Blank:
+## B. Whisper.
+@export var source_credible: String = ""
+## The name of the person who starts every match as **Hit-or-miss**. Blank:
+## C. Whisper.
+@export var source_hit_or_miss: String = ""
+## The name of the person who starts every match as **Questionable**. Blank:
+## D. Whisper.
+@export var source_questionable: String = ""
+## The name of the person who starts every match as **Gossip**. Blank:
+## E. Whisper.
+@export var source_gossip: String = ""
+
+## The fields above, in `WhisperRules.ALL_SOURCES` order (D305).
+const SOURCE_FIELDS: Array[StringName] = [
+	&"source_rock_solid",
+	&"source_credible",
+	&"source_hit_or_miss",
+	&"source_questionable",
+	&"source_gossip",
+]

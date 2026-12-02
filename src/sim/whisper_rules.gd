@@ -52,7 +52,7 @@ const SOURCE_NAMES: Dictionary[Source, String] = {
 }
 
 ## Each source's name while the content gives none (D252): placeholders for
-## the owner to replace, in a news book's `source_names`.
+## the owner to replace, in a news book's Whisper Source Names (D305).
 const PLACEHOLDER_NAMES: Dictionary[Source, String] = {
 	Source.ROCK_SOLID: "A. Whisper",
 	Source.CREDIBLE: "B. Whisper",

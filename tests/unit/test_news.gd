@@ -1441,9 +1441,13 @@ func test_each_source_has_one_name() -> void:
 func test_the_first_book_with_names_names_the_sources() -> void:
 	var first: NewsBook = NewsBook.new()
 	var second: NewsBook = NewsBook.new()
-	second.source_names = ["A", "B", "C", "D", "E"]
+	second.source_rock_solid = "A"
+	second.source_credible = "B"
+	second.source_hit_or_miss = "C"
+	second.source_questionable = "D"
+	second.source_gossip = "E"
 	var third: NewsBook = NewsBook.new()
-	third.source_names = ["V", "W", "X", "Y", "Z"]
+	third.source_rock_solid = "V"
 	var content: NewsContent = NewsContent.build([first, second, third] as Array[NewsBook], [] as Array[NpcTraderDefinition])
 	assert_eq(content.source_names, PackedStringArray(["A", "B", "C", "D", "E"]))
 
@@ -1553,4 +1557,19 @@ func test_a_fresh_reputation_is_the_old_draw() -> void:
 			WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS, SourceReputation.fresh(),
 		)
 		assert_eq(fresh.all_lines(), without.all_lines(), "year %d" % year)
+
+
+## D305: a book names each source in its own field, labelled by the rating
+## that person starts at; a blank field is "", and a book naming none gives
+## nothing, so the next book is read.
+func test_a_book_names_each_source_by_its_starting_rating() -> void:
+	var book: NewsBook = NewsBook.new()
+	assert_eq(NewsContent.source_names_of(book), PackedStringArray(), "names none")
+	book.source_credible = "  Bo "
+	book.source_gossip = "Eve"
+	assert_eq(NewsContent.source_names_of(book), PackedStringArray(["", "Bo", "", "", "Eve"]))
+	var content: NewsContent = NewsContent.build([NewsBook.new(), book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	assert_eq(WhisperRules.source_name(WhisperRules.Source.CREDIBLE, content.source_names), "Bo")
+	assert_eq(WhisperRules.source_name(WhisperRules.Source.ROCK_SOLID, content.source_names), "A. Whisper")
+	assert_eq(NewsBook.SOURCE_FIELDS.size(), WhisperRules.ALL_SOURCES.size())
 

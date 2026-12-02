@@ -511,13 +511,16 @@ whatever the source told. So:
 
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source's name beside the line.
-- **Source names** (decisions.md D252, D304) go in one book's `source_names`
-  list: five people, in the order of the rating each starts every match with -
-  Rock Solid, Credible, Hit-or-miss, Questionable, Gossip. A name is not a
-  rating: the game shows the person's current rating under the name, and since
-  D304 that rating can move during a match. A missing or
-  blank name shows its placeholder, `A. Whisper` to `E. Whisper`. Only the
-  first book with names is read.
+- **Source names** (decisions.md D252, D304, D305) go in one book's **Whisper
+  Source Names** group in the Inspector: five boxes labelled **Rock Solid**,
+  **Credible**, **Hit Or Miss**, **Questionable** and **Gossip**, each the name
+  of the person who starts every match at that rating. A name is not a rating:
+  the game shows the person's current rating under the name, and since D304 it
+  can move during a match. A blank box shows its placeholder, `A. Whisper` (Rock
+  Solid) to `E. Whisper` (Gossip). Only the first book that names any is read.
+  To set them: in the **FileSystem** panel open `src/data/news/market.tres`; in
+  the **Inspector** click **Whisper Source Names** to open the group; type each
+  name in its box; press **Ctrl+S**.
 - **`outcomes` is what the line means**, not what it says: how next year will
   move - for a company its value, for an industry its year - falls sharply, falls,
   holds, rises or rises sharply (decisions.md D249; before it, against what was

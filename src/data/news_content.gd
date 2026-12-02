@@ -15,8 +15,9 @@ var industry_reports: Array[IndustryReport] = []
 var company_news: Array[CompanyNews] = []
 var whispers: Array[Whisper] = []
 var chatter: Array[NpcChatter] = []
-## The whisper sources' names, Rock Solid first (D252): the first book's that
-## has any, in book order. Empty when no book names them.
+## The whisper sources' names, five, Rock Solid first (D252, D305): the first
+## book's that names any, in book order; a blank one is "". Empty when no book
+## names them.
 var source_names: PackedStringArray = []
 
 
@@ -24,6 +25,26 @@ var source_names: PackedStringArray = []
 ## situation becomes an `NpcChatter` with `npc_id` set and the id
 ## `<trader id>_<situation>`, so one selector handles both kinds. An empty
 ## trader line is left out: §8.2 shows nothing rather than a generic line.
+## A book's five whisper-source names, Rock Solid first, or empty when it
+## names none (D305). Read with `get`, never `book.source_rock_solid`: in the
+## editor a book is a placeholder (decisions.md D224, D300), which hands back
+## null for a field its file does not set, and reading that as a String
+## crashed the editor whenever a news item was opened in the Inspector.
+static func source_names_of(book: NewsBook) -> PackedStringArray:
+	var names: PackedStringArray = []
+	var any: bool = false
+	for field: StringName in NewsBook.SOURCE_FIELDS:
+		var stored: Variant = book.get(field)
+		var name: String = ""
+		if stored is String:
+			name = (stored as String).strip_edges()
+		any = any or not name.is_empty()
+		names.append(name)
+	if not any:
+		names.clear()
+	return names
+
+
 static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -> NewsContent:
 	var content: NewsContent = NewsContent.new()
 	for book: NewsBook in books:
@@ -32,16 +53,8 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 		content.company_news.append_array(book.company_news)
 		content.whispers.append_array(book.whispers)
 		content.chatter.append_array(book.chatter)
-		# Read with `get`, never `book.source_names`: in the editor a book is a
-		# placeholder (decisions.md D224, D300), which hands back null for a
-		# field its file does not set, and reading that as a packed array
-		# crashed the editor whenever a news item was opened in the Inspector.
-		var stored: Variant = book.get("source_names")
-		var names: PackedStringArray = []
-		if stored is PackedStringArray:
-			names = stored
-		if content.source_names.is_empty() and not names.is_empty():
-			content.source_names = names.duplicate()
+		if content.source_names.is_empty():
+			content.source_names = source_names_of(book)
 	for trader: NpcTraderDefinition in traders:
 		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
 			var text: String = trader.chatter_for(situation)

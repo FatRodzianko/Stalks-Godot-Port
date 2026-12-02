@@ -352,7 +352,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Reputation (of a source)** — since decisions.md D304, the word a whisper source has now, earned from how its whispers came out: it falls a word fast after a miss and climbs slowly. The word is the truth: it sets how far the source bends whispers and how often it is heard. One record for the match. The code is `SourceReputation`.
 
-**Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its word (decisions.md D252). The person starts at the rating it is named for; its word can then move (D304). Placeholders `A. Whisper` (Rock Solid) to `E. Whisper` (Gossip) until the owner writes them.
+**Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its word (decisions.md D252). The person starts at the rating it is named for; its word can then move (D304). Placeholders `A. Whisper` (Rock Solid) to `E. Whisper` (Gossip) until the owner writes them. They are set in a news book's Whisper Source Names, one box per starting rating (D305).
 
 **Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 

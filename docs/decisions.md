@@ -11476,3 +11476,26 @@ against eleven readers.
 players); clients working the record out (D247); a miss being any whisper not
 exactly right (Rock Solid would drop on a third of its whispers); drift not driven
 by the record (D250).
+
+### D305 - Whisper source names: one labelled box per starting rating
+**2026-12-02 · Accepted** (the owner: numbered slots are "not a very good system") · **changes** D252's `source_names`
+
+D252 put the five names in one list, `NewsBook.source_names`, Rock Solid first.
+In the Inspector that is five boxes numbered 0 to 4, so an author had to
+remember that 0 meant Rock Solid.
+
+- **Five fields instead**, in a group: `source_rock_solid`, `source_credible`,
+  `source_hit_or_miss`, `source_questionable`, `source_gossip`
+  (`@export_group("Whisper Source Names", "source_")`), so the Inspector labels
+  each box with the rating that person starts every match at. Each has a
+  tooltip saying so, and that a name is not a rating (D304).
+- **The game reads them as before**: `NewsContent.source_names_of` turns a book's
+  boxes into the same five-name list, Rock Solid first, read with `get` for the
+  editor's placeholder books (D300). Only the first book that names any is
+  read; a blank box shows its placeholder.
+- No shipped book had names, so nothing moves. A book file saved before this
+  with a `source_names = null` line still loads: Godot skips a field that no
+  longer exists, and drops the line on the next save.
+
+**Rules out:** numbered slots for the names; a book holding names in more than
+one place.
