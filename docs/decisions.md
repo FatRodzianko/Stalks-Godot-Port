@@ -11025,8 +11025,8 @@ is the open editor's stale state rather than the file.
 **Rules out.** Re-encoding the owner's files (they are not in the repository
 and are the released masters); boosting quiet tracks, which could clip.
 
-**Not covered.** Whether the levelled music *sounds* right next to the
-effects is manual test BB.
+**Not covered.** Nothing left: manual test BB, which listens to the
+levelled music next to the effects, passed on 2026-12-02.
 
 
 ### D295 - The MUSIC tab's second look: symbols, a progress bar, green sliders, and a meter scaled to the soundtrack
@@ -11075,7 +11075,7 @@ effects is manual test BB.
 buttons; a meter scale that moves with each track (the owner asked for one
 fixed to the soundtrack's loudest).
 
-**Not covered.** Whether the meter looks lively enough by eye; manual test BB.
+**Not covered.** Nothing left: manual test BB passed on 2026-12-02, meter included.
 
 ### D296 - LO-FI: a bitcrusher of Godot's own effects, this machine's only
 **2026-12-01 · Superseded in part by D297** (items 1-4 and the steps; 5 and 6 stand) (the owner: "not required", "treat it like volume, if it is added") · `src/audio/lofi_rules.gd`, `src/ui/widgets/music_lofi.gd`, `src/audio/audio_service.gd`, `src/data/user_settings.gd`, `assets/audio/bus_layout.tres`
@@ -11106,7 +11106,7 @@ fixed to the soundtrack's loudest).
 **Rules out.** Sharing LO-FI with other players; true sample-rate
 reduction (it would need a compiled GDExtension).
 
-**Not covered.** How it sounds; manual test BB.
+**Not covered.** Nothing left: manual test BB passed on 2026-12-02.
 
 
 ### D297 - LO-FI crushes for real: the game decodes the track and holds and rounds every sample

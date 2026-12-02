@@ -4573,10 +4573,14 @@ are called **A** (the host) and **B**.
 
 <a id="section-bb"></a>
 
-### BB - StalkleHeads: the MUSIC tab (music-player-plan.md, decisions.md D287-D296)
+### BB - StalkleHeads: the MUSIC tab (music-player-plan.md, decisions.md D287-D297) — ✅ passed 2026-12-02
+
+**Every step passed on 2026-12-02**, on a build with the real LO-FI crusher
+(D297), the muted speaker's green border and the play triangle set one
+pixel right.
 
 One machine, two copies of the game, no Steam. Run on a locally exported debug
-build containing D296 (**Project → Reload Current Project** in the editor
+build containing D297 (**Project → Reload Current Project** in the editor
 before exporting; see exporting.md), **exported from a folder that has the music** in
 `assets/audio/soundtracks/` (it is gitignored, so a fresh clone has none; see
 development.md). To check a checkout before exporting:
