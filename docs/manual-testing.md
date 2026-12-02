@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BG](#section-bg)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg)
 
 ---
 
@@ -4787,6 +4787,8 @@ they now match the year they are shown in.
 39. Check both show the same final results.
 40. Close both game windows.
 
+<a id="section-be"></a>
+
 ### BE - StalkleHeads: movement conditions on news (decisions.md D302) — **passed 2026-12-02**
 
 In the Godot editor, then the game run from the editor. No Steam, no second
@@ -4842,6 +4844,28 @@ part 3 takes it out again.
 38. Check the box no longer shows `Needs`.
 39. Press **Ctrl+S** to save.
 40. Close the Godot editor.
+
+<a id="section-bf"></a>
+
+### BF - News Flow tab: a box opened or added is brought into view (decisions.md D303)
+
+In the Godot editor. To check a checkout first, `news_chart.gd` has a function
+named `bring_into_view`.
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top of the editor.
+3. Drag the chart with the middle mouse button until no box can be seen.
+4. In the item list on the left, double-click any item.
+5. Check the item's box is on screen and selected.
+6. Drag the chart with the middle mouse button until no box can be seen.
+7. In the item list, double-click an item from a different chain.
+8. Check that item's box is on screen and selected.
+9. With a box shown, drag the chart so that box sits at the very left edge of the view, with an empty area to its right.
+10. In the details panel on the right, open the **Add a requirement...** dropdown.
+11. Click an item that is not on the chart.
+12. Check the chart scrolls so the newly added box is on screen.
+13. Press **Ctrl+Z** to take the requirement back off.
+14. Close the Godot editor. If it asks to save, click **Don't Save**.
 
 <a id="section-bg"></a>
 

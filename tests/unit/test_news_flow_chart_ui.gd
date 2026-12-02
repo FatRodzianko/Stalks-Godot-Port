@@ -1608,3 +1608,66 @@ func test_the_details_panel_adds_edits_and_removes_a_movement_condition() -> voi
 	box = details.control_for(&"move_conditions") as VBoxContainer
 	(box.get_node("Condition0/Remove") as Button).pressed.emit()
 	assert_true(_conditions_of(editor, &"a").is_empty())
+
+
+# ------------------------------------- a new box is brought into view (D303)
+
+
+## A chart with room to show a chain: GUT's own window is tiny when headless.
+func _roomy_chart() -> NewsChart:
+	_room_for_a_dialog()
+	var chart: NewsChart = _chart()
+	chart.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	chart.size = Vector2(1600, 1000)
+	return chart
+
+
+## Scrolls the chart far from every box.
+func _look_away(chart: NewsChart) -> void:
+	var graph: GraphEdit = chart.get_node("%Chart") as GraphEdit
+	graph.scroll_offset = Vector2(20000, 20000)
+
+
+func test_an_item_opened_from_the_list_is_scrolled_into_view() -> void:
+	var chart: NewsChart = _roomy_chart()
+	_show(chart, _example())
+	await wait_process_frames(3)
+	_look_away(chart)
+	assert_false(chart.is_in_view(&"a"), "the view is somewhere else")
+	chart.choose_item(&"g")
+	await wait_process_frames(3)
+	assert_true(chart.is_in_view(&"g"), "the chosen item's box is in view")
+
+
+func test_a_requirement_put_on_the_chart_is_scrolled_into_view() -> void:
+	var chart: NewsChart = _roomy_chart()
+	_show(chart, _example())
+	await wait_process_frames(3)
+	chart.box_for(&"c").selected = true
+	_look_away(chart)
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	details.requirement_added.emit(&"g")
+	await wait_process_frames(3)
+	assert_true(chart.is_in_view(&"g"), "the box put beside the rest is in view")
+
+
+func test_a_box_already_in_view_does_not_move_the_view() -> void:
+	var chart: NewsChart = _roomy_chart()
+	_show(chart, _example())
+	await wait_process_frames(3)
+	var graph: GraphEdit = chart.get_node("%Chart") as GraphEdit
+	chart.box_for(&"a").position_offset = Vector2(100, 100)
+	graph.scroll_offset = Vector2.ZERO
+	assert_true(chart.is_in_view(&"a"))
+	chart.bring_into_view(&"a")
+	assert_eq(graph.scroll_offset, Vector2.ZERO)
+
+
+func test_a_chain_arranged_partly_off_the_left_edge_still_shows_its_chosen_box() -> void:
+	# Arrange centers a tree on its root, so a wide chain starts left of the
+	# view's edge: the box clicked in the list was half hidden.
+	var chart: NewsChart = _roomy_chart()
+	_show(chart, _example())
+	chart.choose_item(&"a")
+	await wait_process_frames(3)
+	assert_true(chart.is_in_view(&"a"))

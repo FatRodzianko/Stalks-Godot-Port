@@ -879,3 +879,8 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   **Move Conditions** rows; the box's `Needs:` text. 13 tests in `test_move_conditions.gd`,
   1 in `test_news_flow_chart_ui.gd`. Hand check:
   [manual-testing.md](manual-testing.md) section BE, passed by hand 2026-12-02.
+- **A box opened or added is brought into view — done 2026-12-02 (D303).** An
+  item double-clicked in the list, dropped on the chart, or put on it as the
+  other end of an arrow scrolls the chart to it when any part of it is out of
+  view. 4 tests in `test_news_flow_chart_ui.gd`. Hand check:
+  [manual-testing.md](manual-testing.md) section BF.

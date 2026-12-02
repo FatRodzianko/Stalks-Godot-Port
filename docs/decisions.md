@@ -11398,6 +11398,28 @@ owner chose any one); a condition read from a year other than the one the line
 is shown in (or, for a whisper, the one just played); a whisper conditioned on
 the year it foretells.
 
+### D303 - The News Flow tab brings a box it opens or adds into view
+**2026-12-02 · Accepted** (the owner: "when a new news item is added to the
+grid, the player's view will move to it")
+
+**What was wrong.** Double-clicking an item in the list shows its chain and
+arranges it, but the chart's scroll did not move. Arrange centers a tree on
+its root, so a chain often starts left of the view's edge or below it, and a
+box put on the chart from elsewhere (a requirement picked from off the chart)
+goes to the right of everything, past the edge of a wide chain.
+
+**Now (`NewsChart.bring_into_view`).** After an item is opened from the list,
+dropped on the chart, or put on it as the other end of an arrow, its box is
+brought into view: if any part of it is outside the visible chart, the chart
+scrolls so the box is in the middle. A box already wholly in view does not
+move the view. The zoom is left as it is. It is done one frame after the
+layout, once the boxes have shrunk to their contents and the panels beside the
+chart have their widths: measured at once, the sizes were still the
+unshrunk ones and the box was centered wrongly.
+
+**Rules out:** always re-centering, even on a box already in view (the view
+jumping under the mouse); changing the zoom to fit.
+
 ### D304 - Whisper sources earn their word: falls fast, climbs slowly
 **2026-12-02 · Accepted** (the owner's idea and "build it") · **amends** D252, D253 · **revisits** D250-D251
 

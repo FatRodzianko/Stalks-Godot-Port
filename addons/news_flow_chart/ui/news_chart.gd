@@ -96,6 +96,9 @@ var _draft_has_place: bool = false
 var _dragged_from_list: bool = false
 ## New boxes still to be given a place once their size is known.
 var _waiting_for_a_place: Array[StringName] = []
+## The box to bring into view once the boxes have their places (an item
+## double-clicked in the list, or dropped on the chart); empty for none.
+var _focus_id: StringName = &""
 var _problems: Array[String] = []
 var _name_problems: Array[String] = []
 var _message: String = ""
@@ -246,6 +249,7 @@ func choose_item(id: StringName) -> void:
 	_show_ids(_graph.chain_of(id), true)
 	_select_chain_in_list(id)
 	_select_box(id)
+	_focus_id = id
 
 
 ## Puts the box of `id` on the chart beside what is already there, at
@@ -254,8 +258,10 @@ func choose_item(id: StringName) -> void:
 func add_to_chart(id: StringName, at_offset: Vector2) -> void:
 	if not _graph.has(id):
 		return
+	_focus_id = id
 	if _shown.has(id):
 		box_for(id).position_offset = at_offset
+		_bring_focus_into_view()
 	else:
 		var ids: Array[StringName] = _shown.duplicate()
 		ids.append(id)
@@ -275,6 +281,7 @@ func arrange() -> void:
 	var places: Dictionary[StringName, Vector2] = NewsLayout.positions(_graph, _shown, sizes)
 	for box: NewsItemBox in boxes():
 		box.position_offset = places.get(box.item_id, box.position_offset)
+	_bring_focus_into_view()
 
 
 ## Narrows the news item list to items whose id or words contain `text`.
@@ -686,6 +693,8 @@ func _after_link(
 	for id: StringName in [from_id, to_id]:
 		if not ids.has(id):
 			ids.append(id)
+			# Put on the chart from off it: brought into view once arranged.
+			_focus_id = id
 	if ids.size() > _shown.size():
 		_show_ids(ids, true)
 		if not _selected_id.is_empty():
@@ -817,7 +826,46 @@ func _settle_boxes() -> void:
 		if _waiting_for_a_place.has(box.item_id):
 			box.position_offset = NewsLayout.free_spot(taken)
 			taken.append(Rect2(box.position_offset, box.size))
+			if _focus_id.is_empty():
+				# A box put beside the rest, such as a requirement picked from
+				# off the chart: it may be past the edge of the view.
+				_focus_id = box.item_id
 	_waiting_for_a_place.clear()
+	_bring_focus_into_view()
+
+
+## True when the whole of `id`'s box is inside the visible part of the chart.
+func is_in_view(id: StringName) -> bool:
+	var box: NewsItemBox = box_for(id)
+	if box == null:
+		return false
+	return Rect2(Vector2.ZERO, _chart.size).encloses(_view_rect_of(box))
+
+
+## Scrolls the chart so `id`'s box is in the middle of the view, unless the
+## whole of it is in view already. The zoom is left as it is.
+func bring_into_view(id: StringName) -> void:
+	var box: NewsItemBox = box_for(id)
+	if box == null or is_in_view(id):
+		return
+	var middle: Vector2 = (box.position_offset + box.size / 2.0) * _chart.zoom
+	_chart.scroll_offset = middle - _chart.size / 2.0
+
+
+## Brings the box waiting for it into view, once, now its place is known: on
+## the next frame, when the boxes have shrunk to their contents and the panels
+## beside the chart have their widths, so the sizes measured are the real ones.
+func _bring_focus_into_view() -> void:
+	if _focus_id.is_empty():
+		return
+	if is_inside_tree():
+		get_tree().process_frame.connect(bring_into_view.bind(_focus_id), CONNECT_ONE_SHOT)
+	_focus_id = &""
+
+
+## Where a box is drawn, in the chart's own visible pixels.
+func _view_rect_of(box: NewsItemBox) -> Rect2:
+	return Rect2(box.position_offset * _chart.zoom - _chart.scroll_offset, box.size * _chart.zoom)
 
 
 ## Shrinks each box to what its contents need. Its labels wrap, and before the
