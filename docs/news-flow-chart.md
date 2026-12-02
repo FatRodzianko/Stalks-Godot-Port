@@ -878,4 +878,4 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   selector and for market news; the validator checks them; the details panel's
   **Move Conditions** rows; the box's `Needs:` text. 13 tests in `test_move_conditions.gd`,
   1 in `test_news_flow_chart_ui.gd`. Hand check:
-  [manual-testing.md](manual-testing.md) section BE.
+  [manual-testing.md](manual-testing.md) section BE, passed by hand 2026-12-02.

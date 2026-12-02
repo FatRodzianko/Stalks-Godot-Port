@@ -4787,7 +4787,7 @@ they now match the year they are shown in.
 39. Check both show the same final results.
 40. Close both game windows.
 
-### BE - StalkleHeads: movement conditions on news (decisions.md D302)
+### BE - StalkleHeads: movement conditions on news (decisions.md D302) — **passed 2026-12-02**
 
 In the Godot editor, then the game run from the editor. No Steam, no second
 copy. To check a checkout first, `src/data/move_condition.gd` exists. No
