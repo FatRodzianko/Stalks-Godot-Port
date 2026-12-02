@@ -11452,7 +11452,7 @@ heard as often as its new word.
   moving that some whisper missed, but not whose or which.
 - **On screen**: the word in brackets under the name, as before; in VIEW HISTORY,
   under the heading of the first round that uses a new word, a faint line "A.
-  Whisper: Rock Solid → Credible".
+  Whisper: Rock Solid -> Credible".
 - **Easy to undo.** `SourceReputation.ENABLED = false` gives every round the
   starting words: the game of D253 to the draw (a test checks the draw; the
   balance tool's `--reputation=off` is that game). The change is
@@ -11499,3 +11499,25 @@ remember that 0 meant Rock Solid.
 
 **Rules out:** numbered slots for the names; a book holding names in more than
 one place.
+
+### D306 - Each whisper source has a display name and a full name
+**2026-12-02 · Accepted** (the owner's request) · **adds to** D305
+
+- **Display name** is the short name shown beside every whisper, on the
+  Company tab and in the history and its change notes: D305's box, unchanged
+  (`source_rock_solid` and so on), so names already written stay.
+- **Full name** is a new box under each (`source_rock_solid_full_name` and so
+  on). `WhisperRound.Line.source_full_name` carries it.
+- **The tooltip on a whisper's source** (`WhisperRow.source_tooltip_words`):
+  the full name, then the rating the person had when the whisper was heard.
+  When that is not the rating they started the match with (D304), both:
+  "Rock Solid -> Credible", the arrow the history's change notes use. Back
+  at the starting rating, one rating again. No full name: the rating line
+  alone. Both use "->", not "→", for a terminal look (the owner's choice;
+  the year digest already used it).
+- Read like the display names: the first book that gives any full name
+  (`NewsContent.source_full_names`), with `get` for the editor's placeholder
+  books (D300). Display only: nothing in a match changes.
+
+**Rules out:** renaming D305's boxes to say "display", which would have dropped
+the names already written in a book.

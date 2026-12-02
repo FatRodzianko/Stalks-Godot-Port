@@ -215,7 +215,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 
 
 ## Each source whose word changed before the round heard at the end of
-## `year`, as "A. Whisper: Rock Solid → Credible" (decisions.md D304), in
+## `year`, as "A. Whisper: Rock Solid -> Credible" (decisions.md D304), in
 ## person order. Empty for the first round. The words come from the host,
 ## with the year; nothing here works a reputation out.
 static func reputation_moves(state: GameState, year: int) -> PackedStringArray:
@@ -226,7 +226,7 @@ static func reputation_moves(state: GameState, year: int) -> PackedStringArray:
 	var before: SourceReputation = NewsSelector.reputation_for_round(state, year - 1)
 	var names: PackedStringArray = state.market.news.source_names if state.market.news != null else PackedStringArray()
 	for person: WhisperRules.Source in now.moved_from(before):
-		notes.append("%s: %s → %s" % [
+		notes.append("%s: %s -> %s" % [
 			WhisperRules.source_name(person, names),
 			WhisperRules.SOURCE_NAMES[before.word_of(person)],
 			WhisperRules.SOURCE_NAMES[now.word_of(person)],
@@ -383,6 +383,16 @@ func whisper_claims() -> PackedStringArray:
 		if child is WhisperRow:
 			claims.append((child as WhisperRow).claim_text())
 	return claims
+
+
+## What each current whisper's source shows when the mouse rests on it
+## (D306), in the order shown.
+func whisper_source_tooltips() -> PackedStringArray:
+	var tips: PackedStringArray = []
+	for child: Node in _whispers.get_children():
+		if child is WhisperRow:
+			tips.append((child as WhisperRow).source_tooltip())
+	return tips
 
 
 ## The whisper history as listed: each round's heading, then each whisper as

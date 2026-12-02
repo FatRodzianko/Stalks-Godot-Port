@@ -152,6 +152,15 @@ static func source_name(source: Source, names: PackedStringArray = []) -> String
 	return PLACEHOLDER_NAMES.get(source, "")
 
 
+## The full name of `person` (D306), from `full_names`, Rock Solid first, or
+## empty: then nothing is shown when the mouse rests on its display name.
+static func source_full_name(person: Source, full_names: PackedStringArray = []) -> String:
+	var index: int = ALL_SOURCES.find(person)
+	if index >= 0 and index < full_names.size():
+		return full_names[index].strip_edges()
+	return ""
+
+
 ## One of the five sources, by `weights`, one per source in `ALL_SOURCES`
 ## order. One draw. The game passes none, so `SOURCE_WEIGHTS`; only the balance
 ## tool passes others (decisions.md D237). Empty picks evenly.

@@ -518,9 +518,12 @@ whatever the source told. So:
   the game shows the person's current rating under the name, and since D304 it
   can move during a match. A blank box shows its placeholder, `A. Whisper` (Rock
   Solid) to `E. Whisper` (Gossip). Only the first book that names any is read.
-  To set them: in the **FileSystem** panel open `src/data/news/market.tres`; in
-  the **Inspector** click **Whisper Source Names** to open the group; type each
-  name in its box; press **Ctrl+S**.
+  Each box has a **Full Name** box under it (D306): the person's full name,
+  shown when the mouse rests on the short name beside a whisper, with the
+  person's rating under it ("Rock Solid -> Credible" once it has moved); blank
+  shows the rating alone. To set them: in the **FileSystem** panel open
+  `src/data/news/market.tres`; in the **Inspector** click **Whisper Source
+  Names** to open the group; type each name in its box; press **Ctrl+S**.
 - **`outcomes` is what the line means**, not what it says: how next year will
   move - for a company its value, for an industry its year - falls sharply, falls,
   holds, rises or rises sharply (decisions.md D249; before it, against what was

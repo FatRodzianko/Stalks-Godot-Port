@@ -28,8 +28,11 @@ class Line:
 	## Who it came from (D304): one of five people, named for the rating each
 	## starts the match with. Equal to `source` until reputation moves a word.
 	var person: WhisperRules.Source = WhisperRules.Source.GOSSIP
-	## That person's name (D252).
+	## That person's display name (D252).
 	var source_name: String = ""
+	## And full name, shown when the mouse rests on the display name; empty
+	## when the content gives none (D306).
+	var source_full_name: String = ""
 	## The outcome it tells.
 	var said: NewsBands.Outlook = NewsBands.Outlook.HOLDS
 	## The outcome that really comes. **Not for the screen until the year it is

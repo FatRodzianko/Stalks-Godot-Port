@@ -1573,3 +1573,47 @@ func test_a_book_names_each_source_by_its_starting_rating() -> void:
 	assert_eq(WhisperRules.source_name(WhisperRules.Source.ROCK_SOLID, content.source_names), "A. Whisper")
 	assert_eq(NewsBook.SOURCE_FIELDS.size(), WhisperRules.ALL_SOURCES.size())
 
+
+## D306: each source has a full name beside its display name; every whisper
+## carries both, and a blank full name is empty.
+func test_a_source_has_a_full_name_beside_its_display_name() -> void:
+	var book: NewsBook = NewsBook.new()
+	book.source_rock_solid = "S. Hog"
+	book.source_rock_solid_full_name = "  Sam Hog "
+	book.source_credible = "C. Bo"
+	var content: NewsContent = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	assert_eq(WhisperRules.source_name(WhisperRules.Source.ROCK_SOLID, content.source_names), "S. Hog")
+	assert_eq(WhisperRules.source_full_name(WhisperRules.Source.ROCK_SOLID, content.source_full_names), "Sam Hog")
+	assert_eq(WhisperRules.source_full_name(WhisperRules.Source.CREDIBLE, content.source_full_names), "")
+	assert_eq(WhisperRules.source_full_name(WhisperRules.Source.GOSSIP, PackedStringArray()), "")
+	assert_eq(NewsBook.SOURCE_FULL_NAME_FIELDS.size(), WhisperRules.ALL_SOURCES.size())
+	var played: WireMatch = _played(SEED, 12)
+	var state: GameState = played.state
+	state.market.news.source_full_names = PackedStringArray(["Full A", "Full B", "Full C", "Full D", "Full E"])
+	state.market.whisper_rounds.clear()
+	state.market.personal_whisper_rounds.clear()
+	var seen: int = 0
+	for year: int in range(1, 12):
+		for line: WhisperRound.Line in NewsSelector.whispers_for(state, year, state.players[0].id).lines:
+			assert_eq(line.source_full_name, WhisperRules.source_full_name(line.person, state.market.news.source_full_names))
+			assert_false(line.source_full_name.is_empty())
+			seen += 1
+	assert_gt(seen, 0)
+
+
+## D306: the source's tooltip is its full name, then its rating; a rating
+## moved since the start shows both, and one back where it started, one.
+func test_a_sources_tooltip_says_how_its_word_has_moved() -> void:
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	line.person = WhisperRules.Source.ROCK_SOLID
+	line.source = WhisperRules.Source.ROCK_SOLID
+	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid")
+	line.source_full_name = "Sam Hog"
+	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog
+Rock Solid")
+	line.source = WhisperRules.Source.CREDIBLE
+	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog
+Rock Solid -> Credible")
+	line.source_full_name = ""
+	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid -> Credible")
+

@@ -434,7 +434,9 @@ decisions.md D199-D215):
   shown above the rating beside every whisper, the squeeze and crash whispers'
   Questionable source included. The names are content (a news book's Whisper
   Source Names, one box per starting rating, D305); placeholders `A. Whisper` to
-  `E. Whisper` until written. (D250-D251 tried hidden ratings and earned reputation; reversed.)
+  `E. Whisper` until written. Each may also have a full name, shown when the
+  mouse rests on the short one with the rating, "Rock Solid -> Credible" while
+  it differs from the starting one (D306). (D250-D251 tried hidden ratings and earned reputation; reversed.)
 - **A source's word moves with its record** (D304). Each person starts at the
   rating it is named for; the word shown is the one it has now, and it bends
   whispers with that word's odds and is heard as often as that word. One record
@@ -444,7 +446,7 @@ decisions.md D199-D215):
   1.7, Questionable 1.2, Gossip 0.6 (by its word now). At +4 it climbs a word, at
   -2 it drops one, and the meter restarts at 0. Never above Rock Solid or below
   Gossip. Squeeze and crash whispers count for nothing. VIEW HISTORY notes each
-  change ("A. Whisper: Rock Solid → Credible") under the first round that uses it.
+  change ("A. Whisper: Rock Solid -> Credible") under the first round that uses it.
 - **Squeeze and crash whispers** (D214). When a company is FLAGGED at a year's end,
   a whisper is about a squeeze on the most shorted one. While one is SQUEEZED, a
   whisper that its squeeze is ending is heard as often as the squeeze would end

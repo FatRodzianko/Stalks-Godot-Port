@@ -1670,11 +1670,30 @@ func test_the_history_says_when_a_sources_word_changed() -> void:
 		assert_eq(moved.size(), people.size(), "year %d" % year)
 		for index: int in people.size():
 			var person: WhisperRules.Source = people[index]
-			assert_eq(moved[index], "%s: %s → %s" % [
+			assert_eq(moved[index], "%s: %s -> %s" % [
 				WhisperRules.source_name(person, state.market.news.source_names),
 				WhisperRules.SOURCE_NAMES[before.word_of(person)],
 				WhisperRules.SOURCE_NAMES[now.word_of(person)],
 			])
 		notes += moved.size()
 	assert_gt(notes, 0, "thirty years move some word")
+
+
+## D306: resting the mouse on a whisper's source shows the person's full
+## name; with none written, nothing.
+func test_a_sources_full_name_shows_on_the_market_tab() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 4)
+	var state: GameState = _state()
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	state.market.news.source_full_names = PackedStringArray(["Full A", "Full B", "Full C", "Full D", "Full E"])
+	state.market.whisper_rounds.clear()
+	state.market.personal_whisper_rounds.clear()
+	_screen.refresh()
+	var expected: PackedStringArray = []
+	for line: WhisperRound.Line in NewsSelector.latest_whispers(state, _session.local_player_id()).lines:
+		expected.append(WhisperRow.source_tooltip_words(line))
+		assert_true(expected[-1].begins_with(line.source_full_name + "
+"))
+	assert_gt(expected.size(), 0)
+	assert_eq(_tabs().market_tab().whisper_source_tooltips(), expected)
 

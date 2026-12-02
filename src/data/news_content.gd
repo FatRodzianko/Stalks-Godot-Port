@@ -19,6 +19,9 @@ var chatter: Array[NpcChatter] = []
 ## book's that names any, in book order; a blank one is "". Empty when no book
 ## names them.
 var source_names: PackedStringArray = []
+## Their full names, the same way (D306): shown when the mouse rests on a
+## display name. Empty when no book gives any.
+var source_full_names: PackedStringArray = []
 
 
 ## The books' lines plus every trader's own chatter. A trader's line for a
@@ -30,10 +33,12 @@ var source_names: PackedStringArray = []
 ## editor a book is a placeholder (decisions.md D224, D300), which hands back
 ## null for a field its file does not set, and reading that as a String
 ## crashed the editor whenever a news item was opened in the Inspector.
-static func source_names_of(book: NewsBook) -> PackedStringArray:
+## `fields` is `NewsBook.SOURCE_FIELDS`, or `SOURCE_FULL_NAME_FIELDS` for the
+## full names (D306).
+static func source_names_of(book: NewsBook, fields: Array[StringName] = NewsBook.SOURCE_FIELDS) -> PackedStringArray:
 	var names: PackedStringArray = []
 	var any: bool = false
-	for field: StringName in NewsBook.SOURCE_FIELDS:
+	for field: StringName in fields:
 		var stored: Variant = book.get(field)
 		var name: String = ""
 		if stored is String:
@@ -55,6 +60,8 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 		content.chatter.append_array(book.chatter)
 		if content.source_names.is_empty():
 			content.source_names = source_names_of(book)
+		if content.source_full_names.is_empty():
+			content.source_full_names = source_names_of(book, NewsBook.SOURCE_FULL_NAME_FIELDS)
 	for trader: NpcTraderDefinition in traders:
 		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
 			var text: String = trader.chatter_for(situation)

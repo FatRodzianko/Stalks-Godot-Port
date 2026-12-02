@@ -70,6 +70,10 @@ func _ready() -> void:
 ## company's name a link to its page.
 func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, linked: bool = true) -> void:
 	_source.text = source_words(line)
+	# Who it is and how their word has moved, when the mouse rests on the
+	# source (D306).
+	_source.tooltip_text = source_tooltip_words(line)
+	_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	var company: StringName = &""
 	if linked:
 		company = linked_company(line, state)
@@ -116,6 +120,20 @@ static func source_words(line: WhisperRound.Line) -> String:
 		return rating
 	return "%s
 %s" % [line.source_name, rating]
+
+
+## What a whisper's source says when the mouse rests on it (D306): the
+## person's full name, when the content gives one, then the rating they had
+## when it was heard. When that is not the rating they started the match with,
+## both: "Rock Solid -> Credible". Back at the start, the one rating again.
+static func source_tooltip_words(line: WhisperRound.Line) -> String:
+	var rating: String = WhisperRules.SOURCE_NAMES.get(line.source, "")
+	if line.person != line.source:
+		rating = "%s -> %s" % [WhisperRules.SOURCE_NAMES.get(line.person, ""), rating]
+	if line.source_full_name.is_empty():
+		return rating
+	return "%s
+%s" % [line.source_full_name, rating]
 
 
 ## What `line` claims, in plain words: the company or industry and the outcome
@@ -203,6 +221,11 @@ func _on_text_meta_clicked(meta: Variant) -> void:
 
 func claim_text() -> String:
 	return _text.tooltip_text
+
+
+## What the source shows when the mouse rests on it (D306).
+func source_tooltip() -> String:
+	return _source.tooltip_text
 
 
 ## Empty while hidden.

@@ -18,25 +18,46 @@ extends Resource
 @export var chatter: Array[NpcChatter] = []
 
 @export_group("Whisper Source Names", "source_")
-## The name of the person who starts every match as **Rock Solid**
-## (decisions.md D252, D304, D305). A name is not a rating: the game shows the
+## The display name of the person who starts every match as **Rock Solid**:
+## the short name shown beside every whisper and in the history (decisions.md
+## D252, D304, D305, D306). A name is not a rating: the game shows the
 ## person's current rating under the name, and it can move during a match.
 ## Blank: A. Whisper. Name the sources in one book only.
 @export var source_rock_solid: String = ""
-## The name of the person who starts every match as **Credible**. Blank:
-## B. Whisper.
+## The full name of the person who starts as **Rock Solid**, shown when the
+## mouse rests on the display name (D306). Blank: no tooltip.
+@export var source_rock_solid_full_name: String = ""
+## The display name of the person who starts every match as **Credible**.
+## Blank: B. Whisper.
 @export var source_credible: String = ""
-## The name of the person who starts every match as **Hit-or-miss**. Blank:
-## C. Whisper.
+## The full name of the person who starts as **Credible** (D306).
+@export var source_credible_full_name: String = ""
+## The display name of the person who starts every match as **Hit-or-miss**.
+## Blank: C. Whisper.
 @export var source_hit_or_miss: String = ""
-## The name of the person who starts every match as **Questionable**. Blank:
-## D. Whisper.
+## The full name of the person who starts as **Hit-or-miss** (D306).
+@export var source_hit_or_miss_full_name: String = ""
+## The display name of the person who starts every match as **Questionable**.
+## Blank: D. Whisper.
 @export var source_questionable: String = ""
-## The name of the person who starts every match as **Gossip**. Blank:
-## E. Whisper.
+## The full name of the person who starts as **Questionable** (D306).
+@export var source_questionable_full_name: String = ""
+## The display name of the person who starts every match as **Gossip**.
+## Blank: E. Whisper.
 @export var source_gossip: String = ""
+## The full name of the person who starts as **Gossip** (D306).
+@export var source_gossip_full_name: String = ""
 
-## The fields above, in `WhisperRules.ALL_SOURCES` order (D305).
+## The full-name fields, in `WhisperRules.ALL_SOURCES` order (D306).
+const SOURCE_FULL_NAME_FIELDS: Array[StringName] = [
+	&"source_rock_solid_full_name",
+	&"source_credible_full_name",
+	&"source_hit_or_miss_full_name",
+	&"source_questionable_full_name",
+	&"source_gossip_full_name",
+]
+
+## The display-name fields, in `WhisperRules.ALL_SOURCES` order (D305).
 const SOURCE_FIELDS: Array[StringName] = [
 	&"source_rock_solid",
 	&"source_credible",

@@ -1002,6 +1002,7 @@ static func _select_ordinary(
 		heard.source = source
 		heard.person = person
 		heard.source_name = WhisperRules.source_name(person, content.source_names)
+		heard.source_full_name = WhisperRules.source_full_name(person, content.source_full_names)
 		heard.said = said
 		heard.truth = truth
 		heard.change_percent = change
@@ -1052,6 +1053,7 @@ static func _select_squeeze_whisper(
 	if reputation != null:
 		heard.source = reputation.word_of(SQUEEZE_WHISPER_SOURCE)
 	heard.source_name = WhisperRules.source_name(SQUEEZE_WHISPER_SOURCE, content.source_names)
+	heard.source_full_name = WhisperRules.source_full_name(SQUEEZE_WHISPER_SOURCE, content.source_full_names)
 	heard.text = _fill(chosen.text, _company_tokens(state, subject))
 	round.lines.append(heard)
 	round.drawn.append(chosen.id)
