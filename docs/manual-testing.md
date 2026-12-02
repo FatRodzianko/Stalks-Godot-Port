@@ -4571,7 +4571,7 @@ follow the music and reach yellow often enough; whether LO-FI at 8 bits
 and 11 kHz sounds like the samples you listened to; and any crackle or gap
 while it is on.
 
-### BC - StalkleHeads: a company named in a whisper opens its page (decisions.md D299) — **not yet run**
+### BC - StalkleHeads: a company named in a whisper opens its page (decisions.md D299) — **passed 2026-12-01**
 
 One machine, no Steam. Run on a locally exported build containing D299; to check a
 checkout before exporting, `src/ui/widgets/whisper_row.gd` contains `linked_words`.
