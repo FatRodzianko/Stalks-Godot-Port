@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BG](#section-bg)
 
 ---
 
@@ -4787,11 +4787,11 @@ they now match the year they are shown in.
 39. Check both show the same final results.
 40. Close both game windows.
 
-<a id="section-be"></a>
+<a id="section-bg"></a>
 
-### BE - StalkleHeads source reputation (decisions.md D302) — **open**
+### BG - StalkleHeads source reputation (decisions.md D304) — **open**
 
-One machine, no Steam. Run on a locally exported build containing D302. To check a
+One machine, no Steam. Run on a locally exported build containing D304. To check a
 checkout before exporting: the folder `src/sim` contains `source_reputation.gd`.
 
 A source's word now moves with how its whispers come out. When one changes, the

@@ -490,7 +490,7 @@ further.
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
-| 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D302 | WHISPER 31.4% to 28.6%; P4 holds |
+| 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D304 | WHISPER 31.4% to 28.6%; P4 holds |
 | 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 28.8% against 29.1% (after D272) |
 
 ## Whisper retune after D249 (2026-11-29, D253)
@@ -567,7 +567,7 @@ baseline and left every difference within the noise.
   margin is wiped out in 79.8% of matches: interest compounding for 24 years on a debt
   it never repays. A player who borrows and walks away loses everything, slowly.
 
-## Source reputation (2026-12-02, D302)
+## Source reputation (2026-12-02, D304)
 
 4,000 ten-year seeds, the default ten strategies plus WHISPER:
 

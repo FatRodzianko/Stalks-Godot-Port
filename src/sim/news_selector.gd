@@ -698,7 +698,7 @@ static func personal_whispers_for(state: GameState, year: int, player_id: String
 
 
 ## The whisper sources' reputation the round heard at the end of `year` uses
-## (decisions.md D302): the one the host sent with that year's record. The
+## (decisions.md D304): the one the host sent with that year's record. The
 ## first round, and every round while `SourceReputation.ENABLED` is false, use
 ## `SourceReputation.fresh()`: every source at the word it starts with.
 static func reputation_for_round(state: GameState, year: int) -> SourceReputation:
@@ -712,7 +712,7 @@ static func reputation_for_round(state: GameState, year: int) -> SourceReputatio
 
 ## The reputation for the round after `year`'s: `year`'s own, after every
 ## ordinary whisper of that round settles - the shared ones, then each
-## player's personal ones in id order (D302). **The host's to work out**,
+## player's personal ones in id order (D304). **The host's to work out**,
 ## once a year, before the year is played (`EarningsYearResolver.advance_year`),
 ## because it reads every player's personal whispers, which a client never
 ## works out (D247). `year` below the first round: `SourceReputation.fresh()`.
@@ -919,10 +919,10 @@ static func select_personal_whispers(
 ## - one written for this very subject if there is any. With no line for it,
 ## that whisper is not heard, and the rest go on.
 ##
-## **The source is a person** (D302): rolled by the weight of the word each
+## **The source is a person** (D304): rolled by the weight of the word each
 ## has in `reputation` (`SourceReputation.weights_by_person`), and bent by
 ## that word's odds. A null `reputation` is every person at its starting word,
-## which is the same draw as before D302.
+## which is the same draw as before D304.
 static func _select_ordinary(
 	state: GameState,
 	year: int,
@@ -996,7 +996,7 @@ static func _select_ordinary(
 
 ## The squeeze or crash whisper of a round, if one is heard; returns the
 ## company it is about, or empty. It comes from the person who starts
-## Questionable, shown with the word that person has now (D302); it is not
+## Questionable, shown with the word that person has now (D304); it is not
 ## bent, and does not count toward anyone's reputation.
 static func _select_squeeze_whisper(
 	state: GameState,

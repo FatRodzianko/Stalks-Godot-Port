@@ -132,7 +132,7 @@ class View:
 	## And each player's personal rounds, by `NewsSelector.personal_key`.
 	var personal_rounds: Dictionary[String, WhisperRound] = {}
 	## And the source reputation each of those rounds used, by the year heard
-	## (D302), worked out from the tool's own rounds.
+	## (D304), worked out from the tool's own rounds.
 	var reputations: Dictionary[int, SourceReputation] = {}
 
 	## Companies not bankrupt, in id order.
@@ -531,7 +531,7 @@ static func _personal_round(market: View, year: int, player_id: StringName) -> W
 
 
 ## The source reputation the tool's round heard at the end of `year` uses
-## (D302), as the host's is worked out: the round before's, after every
+## (D304), as the host's is worked out: the round before's, after every
 ## whisper of that round - the shared ones, then each player's personal ones,
 ## players by id - with the lever thresholds. Worked out in order, so every
 ## player's personal rounds are too, whether or not that player reads them.

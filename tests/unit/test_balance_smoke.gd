@@ -459,7 +459,7 @@ func test_a_forced_sale_sells_the_largest_holding_first_back_to_40_percent() -> 
 	assert_false(BalanceMatch._forced_sale(player, state, 0.40, owed, flow), "nothing more to sell")
 
 
-## D302: the reputation levers. Off, the tool's rounds are every source at its
+## D304: the reputation levers. Off, the tool's rounds are every source at its
 ## starting word; on with the game's thresholds, the tool's rounds are the
 ## game's own, reputation included.
 func test_the_reputation_levers() -> void:

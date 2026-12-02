@@ -215,7 +215,7 @@ func _refresh_history(state: GameState, player_id: StringName) -> void:
 
 
 ## Each source whose word changed before the round heard at the end of
-## `year`, as "A. Whisper: Rock Solid → Credible" (decisions.md D302), in
+## `year`, as "A. Whisper: Rock Solid → Credible" (decisions.md D304), in
 ## person order. Empty for the first round. The words come from the host,
 ## with the year; nothing here works a reputation out.
 static func reputation_moves(state: GameState, year: int) -> PackedStringArray:

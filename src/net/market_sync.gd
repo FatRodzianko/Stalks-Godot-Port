@@ -349,7 +349,7 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 	data["inputs"] = _pack(out)
 	if result.market_news != null:
 		data["news_id"] = String(result.market_news.id)
-	# The whisper sources' reputation (D302): the host's, because it reads
+	# The whisper sources' reputation (D304): the host's, because it reads
 	# every player's personal whispers. Each person's word, then each meter.
 	var reputation: SourceReputation = result.source_reputation
 	if reputation != null:
@@ -458,7 +458,7 @@ static func decode_year_into(
 	return ""
 
 
-## The year's whisper-source reputation (D302), as `encode_year_into` packs
+## The year's whisper-source reputation (D304), as `encode_year_into` packs
 ## it: five words, then five meters.
 static func _decode_reputation(result: EarningsYearResult, packed: PackedInt64Array) -> String:
 	var count: int = WhisperRules.ALL_SOURCES.size()

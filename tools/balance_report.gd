@@ -50,7 +50,7 @@ extends SceneTree
 ##   --no-squeeze-whisper  no squeeze or crash whisper is heard
 ##   --whisper-sources=A,B,C,D,E  how often each source is picked, as weights,
 ##                         Rock Solid to Gossip (published 5,10,25,30,30)
-##   --reputation=on|off   whisper-source reputation (D302; published on)
+##   --reputation=on|off   whisper-source reputation (D304; published on)
 ##   --rep-climb=N         meter at which a source climbs a word (published 40)
 ##   --rep-drop=N          meter below 0 at which it drops one (published 20)
 ##   --rep-heard=word|person  how often a source is heard: by its word now

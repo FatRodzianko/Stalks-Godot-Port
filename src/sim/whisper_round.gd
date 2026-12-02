@@ -23,9 +23,9 @@ class Line:
 	var subject: StringName = &""
 	var about: NewsBands.Subject = NewsBands.Subject.COMPANY
 	## The word its source had when it was heard: what it is shown as, and
-	## the odds it was bent by (D302).
+	## the odds it was bent by (D304).
 	var source: WhisperRules.Source = WhisperRules.Source.GOSSIP
-	## Who it came from (D302): one of five people, named for the rating each
+	## Who it came from (D304): one of five people, named for the rating each
 	## starts the match with. Equal to `source` until reputation moves a word.
 	var person: WhisperRules.Source = WhisperRules.Source.GOSSIP
 	## That person's name (D252).

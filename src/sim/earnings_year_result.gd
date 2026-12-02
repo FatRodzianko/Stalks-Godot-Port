@@ -126,7 +126,7 @@ var net_shares_priced: Dictionary[StringName, int] = {}
 var news: YearNews = null
 
 ## The whisper sources' reputation for the round heard at the end of this
-## year (decisions.md D302): worked out by the host from every whisper of the
+## year (decisions.md D304): worked out by the host from every whisper of the
 ## round before, and sent with the year (`MarketSync`). Null before the first
 ## round that needs one, or with `SourceReputation.ENABLED` false.
 var source_reputation: SourceReputation = null

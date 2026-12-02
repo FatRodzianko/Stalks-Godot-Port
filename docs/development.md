@@ -765,7 +765,7 @@ it is changed there as an ordinary code change (decisions.md D150).
 | `--whispers=N` | Ordinary whispers a round. This and the next two change only what the `WHISPER` player hears, since whispers move no price, so they mean nothing unless `WHISPER` plays (D236) | 2 |
 | `--whisper-odds=A,B,C,D,E` | Each source's chance of telling the true band, in percent, Rock Solid, Credible, Hit-or-miss, Questionable, Gossip. Each source's one-band-off chance is kept | `65,40,30,20,10` |
 | `--no-squeeze-whisper` | No squeeze or crash whisper is heard | heard |
-| `--reputation=on\|off` | Whisper-source reputation (D302). `off` is every source at its starting word all match, the game before D302 | `on` |
+| `--reputation=on\|off` | Whisper-source reputation (D304). `off` is every source at its starting word all match, the game before D304 | `on` |
 | `--rep-climb=N` | The meter at which a source climbs a word, in tenths (40 = +4) | `40` |
 | `--rep-drop=N` | How far below 0 the meter goes before a source drops a word, in tenths | `20` |
 | `--rep-heard=word\|person` | How often a source is heard: by its word now, or by the word it started with | `word` |

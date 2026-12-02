@@ -7743,7 +7743,7 @@ The source decides how far the outcome it tells is from the truth:
 | Gossip | 20% | 30% | 50% |
 
 One band off goes either way evenly, or the only way there is at an end; two or more
-off picks evenly among the bands that far away. *Changed by D253 (2026-11-29): 65/40/30/20/10 true, Rock Solid 35% one band off. Since D302 a source's word, and so its odds, can move during a match.* The **line** shown is one written for
+off picks evenly among the bands that far away. *Changed by D253 (2026-11-29): 65/40/30/20/10 true, Rock Solid 35% one band off. Since D304 a source's word, and so its odds, can move during a match.* The **line** shown is one written for
 the outcome the source told (`Whisper.outcome`), so a line always speaks with
 conviction and the source says how far to trust it.
 
@@ -11331,7 +11331,7 @@ call ends in a forced sale, with three more seeds so at least two do.
 the year's moves with its own coins in (circular); showing moves without the
 news's coins.
 
-### D302 - Whisper sources earn their word: falls fast, climbs slowly
+### D304 - Whisper sources earn their word: falls fast, climbs slowly
 **2026-12-02 · Accepted** (the owner's idea and "build it") · **amends** D252, D253 · **revisits** D250-D251
 
 The owner wanted reputation back with a different shape: easy to fall, hard to

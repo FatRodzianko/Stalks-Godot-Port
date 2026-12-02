@@ -2,7 +2,7 @@ class_name SourceReputation
 extends RefCounted
 ## Each whisper source's reputation: the rating word it has now, which is also
 ## how far it really bends the truth and how often it is heard (decisions.md
-## D302). Pure rules and data; `NewsSelector.reputation_for_round` says which
+## D304). Pure rules and data; `NewsSelector.reputation_for_round` says which
 ## table a round uses, and the host works the next one out each year.
 ##
 ## **Five people, one word each.** A source is a person (`WhisperRound.Line.
@@ -33,7 +33,7 @@ extends RefCounted
 ## a client never works out another player's personal whisper (D247).
 ##
 ## **The off switch is `ENABLED`.** False, every round uses `fresh()`: each
-## person keeps its starting word, which is exactly the game before D302, to
+## person keeps its starting word, which is exactly the game before D304, to
 ## the draw.
 
 
@@ -93,7 +93,7 @@ func word_of(person: WhisperRules.Source) -> WhisperRules.Source:
 ## How often each person is heard, as weights by person: the weight of the
 ## word each has now, from `base` (by word, as `WhisperRules.SOURCE_WEIGHTS`).
 ## With every word where it started, `base` itself, so the roll is the same
-## draw as before D302. Two people with one word are each heard that often.
+## draw as before D304. Two people with one word are each heard that often.
 func weights_by_person(base: Array[int], by_word: bool = HEARD_BY_WORD) -> Array[int]:
 	if base.is_empty() or not by_word:
 		return base

@@ -1652,7 +1652,7 @@ func test_whispers_on_a_company_page_are_not_links() -> void:
 	assert_gt(seen, 0, "some company page shows whispers")
 
 
-## D302: when a source's word changes, the history says so under the heading
+## D304: when a source's word changes, the history says so under the heading
 ## of the first round that uses the new word, with its name and both words.
 func test_the_history_says_when_a_sources_word_changed() -> void:
 	var played: WireMatch = WireMatch.start(4242, 3, 30)

@@ -429,7 +429,7 @@ decisions.md D199-D215):
   Questionable source included. The names are content (a news book's
   `source_names`, Rock Solid first); placeholders `A. Whisper` to `E. Whisper` until
   written. (D250-D251 tried hidden ratings and earned reputation; reversed.)
-- **A source's word moves with its record** (D302). Each person starts at the
+- **A source's word moves with its record** (D304). Each person starts at the
   rating it is named for; the word shown is the one it has now, and it bends
   whispers with that word's odds and is heard as often as that word. One record
   for the match, counting every ordinary whisper of a round, every player's

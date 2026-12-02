@@ -99,16 +99,16 @@ var squeeze_whispers: bool = true
 ## Empty = `WhisperRules.SOURCE_WEIGHTS`, the game's rule (D238).
 var whisper_sources: Array[int] = []
 
-## Whisper-source reputation (D302): -1 the game's (`SourceReputation.
+## Whisper-source reputation (D304): -1 the game's (`SourceReputation.
 ## ENABLED`), 0 off (every source keeps its starting word), 1 on.
 var reputation: int = -1
 
 ## The meter at which a source climbs a word, and how far below 0 it drops
-## one (D302). -1 = `SourceReputation.CLIMB_AT` and `DROP_AT`.
+## one (D304). -1 = `SourceReputation.CLIMB_AT` and `DROP_AT`.
 var reputation_climb: int = -1
 var reputation_drop: int = -1
 
-## How often a source is heard (D302): -1 the game's
+## How often a source is heard (D304): -1 the game's
 ## (`SourceReputation.HEARD_BY_WORD`), 0 by the word it started with, 1 by
 ## its word now.
 var reputation_heard: int = -1
@@ -182,14 +182,14 @@ func whisper_odds_table() -> Dictionary[WhisperRules.Source, Vector2i]:
 	return table
 
 
-## Whether source reputation moves words (D302).
+## Whether source reputation moves words (D304).
 func reputation_on() -> bool:
 	if reputation < 0:
 		return SourceReputation.ENABLED
 	return reputation == 1
 
 
-## The climb and drop thresholds in use (D302).
+## The climb and drop thresholds in use (D304).
 func reputation_climb_at() -> int:
 	if reputation_climb < 0:
 		return SourceReputation.CLIMB_AT
@@ -202,7 +202,7 @@ func reputation_drop_at() -> int:
 	return reputation_drop
 
 
-## Whether a source is heard as often as its word now (D302).
+## Whether a source is heard as often as its word now (D304).
 func reputation_heard_by_word() -> bool:
 	if reputation_heard < 0:
 		return SourceReputation.HEARD_BY_WORD

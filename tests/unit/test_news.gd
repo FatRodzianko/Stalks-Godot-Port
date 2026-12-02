@@ -1448,7 +1448,7 @@ func test_the_first_book_with_names_names_the_sources() -> void:
 	assert_eq(content.source_names, PackedStringArray(["A", "B", "C", "D", "E"]))
 
 
-# ------------------------------------------------------- reputation (D302)
+# ------------------------------------------------------- reputation (D304)
 
 ## A line with the given outcome, from `person`, for the reputation tests.
 func _told(person: WhisperRules.Source, said: NewsBands.Outlook, truth: NewsBands.Outlook) -> WhisperRound.Line:
@@ -1459,7 +1459,7 @@ func _told(person: WhisperRules.Source, said: NewsBands.Outlook, truth: NewsBand
 	return line
 
 
-## D302: exact band, right direction and wrong way, by the five bands.
+## D304: exact band, right direction and wrong way, by the five bands.
 func test_a_whisper_earns_credit_by_how_right_it_was() -> void:
 	var o: Dictionary = {
 		"fs": NewsBands.Outlook.FALLS_SHARPLY, "f": NewsBands.Outlook.FALLS, "h": NewsBands.Outlook.HOLDS,
@@ -1475,7 +1475,7 @@ func test_a_whisper_earns_credit_by_how_right_it_was() -> void:
 	assert_eq(SourceReputation.credit_for(_told(rock, o["f"], o["rs"])), -1, "the wrong way")
 
 
-## D302: one miss drops Rock Solid; climbing back takes CLIMB_AT of credit;
+## D304: one miss drops Rock Solid; climbing back takes CLIMB_AT of credit;
 ## nobody falls below Gossip or climbs above Rock Solid; the table it came from
 ## is unchanged.
 func test_a_source_falls_fast_and_climbs_slowly() -> void:
@@ -1500,14 +1500,14 @@ func test_a_source_falls_fast_and_climbs_slowly() -> void:
 	assert_eq(low.meters[4], 0, "no debt below Gossip")
 
 
-## D302: a squeeze or crash whisper counts for nothing.
+## D304: a squeeze or crash whisper counts for nothing.
 func test_a_squeeze_whisper_moves_no_reputation() -> void:
 	var line: WhisperRound.Line = _told(WhisperRules.Source.QUESTIONABLE, NewsBands.Outlook.RISES, NewsBands.Outlook.FALLS)
 	line.about = NewsBands.Subject.SQUEEZE
 	assert_true(SourceReputation.fresh().after([line] as Array[WhisperRound.Line]).equals(SourceReputation.fresh()))
 
 
-## D302: each person is heard as often as its word now; with every word where
+## D304: each person is heard as often as its word now; with every word where
 ## it started, the weights are the game's own, so the roll is the old draw.
 func test_a_source_is_heard_as_often_as_its_word() -> void:
 	var table: SourceReputation = SourceReputation.fresh()
@@ -1518,7 +1518,7 @@ func test_a_source_is_heard_as_often_as_its_word() -> void:
 	assert_eq(table.weights_by_person(weights, false), weights, "heard by who they started as")
 
 
-## D302: over thirty years the host's tables are each the last one after
+## D304: over thirty years the host's tables are each the last one after
 ## every whisper of the round before, some word moves, and every ordinary
 ## whisper is bent by, and shown with, its person's word that round.
 func test_every_round_uses_the_reputation_the_round_before_left() -> void:
@@ -1539,8 +1539,8 @@ func test_every_round_uses_the_reputation_the_round_before_left() -> void:
 	assert_gt(moved, 0, "thirty years move some word")
 
 
-## D302: with every source at its starting word the round is the one before
-## D302, draw for draw: the off switch gives the old game.
+## D304: with every source at its starting word the round is the one before
+## D304, draw for draw: the off switch gives the old game.
 func test_a_fresh_reputation_is_the_old_draw() -> void:
 	var played: WireMatch = _played(SEED, 12)
 	var state: GameState = played.state
