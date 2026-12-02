@@ -61,6 +61,18 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
 
+[sub_resource type="StyleBoxFlat" id="MuteButtonMuted"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+bg_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43137255, 0.90588235, 0.62745098, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fws6u"]
 content_margin_left = 4.0
 content_margin_top = 1.0
@@ -757,7 +769,7 @@ ShuffleButton/colors/icon_normal_color = Color(0.43137255, 0.50588235, 0.4627451
 ShuffleButton/colors/icon_focus_color = Color(0.43137255, 0.50588235, 0.4627451, 1)
 MuteButton/base_type = &"MusicButton"
 MuteButton/colors/icon_pressed_color = Color(0.90588235, 0.93333333, 0.91372549, 1)
-MuteButton/styles/pressed = SubResource("StyleBoxFlat_g55ww")
+MuteButton/styles/pressed = SubResource("MuteButtonMuted")
 ReadoutBox/base_type = &"PanelContainer"
 ReadoutBox/styles/panel = SubResource("StyleBoxFlat_readout")
 ReadoutValue/base_type = &"Label"

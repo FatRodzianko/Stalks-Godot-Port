@@ -4521,7 +4521,7 @@ speakers low: both copies play. The copies are called **A** (the host) and
 54. On B, click the shuffle button again.
 55. Check it turns gray on both copies.
 56. On B, click the speaker button left of the **Volume** slider.
-57. Check B goes quiet, the speaker shows a red cross, the slider dims, B's tab symbol turns gray, and A keeps playing.
+57. Check B goes quiet, the speaker shows a red cross and a bright green border, the slider dims, B's tab symbol turns gray, and A keeps playing.
 58. On B, click the speaker button again.
 59. On A, drag the **Volume** slider to 20%.
 60. Check A gets quieter and B does not.

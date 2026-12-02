@@ -449,6 +449,17 @@ func test_the_speaker_is_crossed_out_while_muted() -> void:
 	assert_eq(_music().volume_slider().modulate.a, 1.0)
 
 
+## Muted, the speaker's border turns bright green so it stands out; its fill
+## stays dark, since a lit button would read as "on" (D295).
+func test_the_speaker_is_outlined_bright_while_muted() -> void:
+	_start()
+	var mute: Button = _music().mute_button()
+	var muted: StyleBoxFlat = mute.get_theme_stylebox(&"pressed") as StyleBoxFlat
+	var normal: StyleBoxFlat = mute.get_theme_stylebox(&"normal") as StyleBoxFlat
+	assert_true(muted.border_color.is_equal_approx(Palette.ACCENT), "bright green")
+	assert_true(muted.bg_color.is_equal_approx(normal.bg_color), "the fill is not lit")
+
+
 func test_the_new_shapes_are_drawn() -> void:
 	assert_eq(MusicIcon.width_of(MusicIcon.Shape.SHUFFLE), MusicIcon.WIDE)
 	assert_eq(MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE).get_width(), MusicIcon.WIDE)

@@ -11046,8 +11046,9 @@ effects is manual test BB.
 3. **Shuffle is a button with two crossed arrows**, gray off and green on
    (theme `ShuffleButton`), instead of a checkbox that took a whole row.
 4. **Mute is a speaker**, crossed out in red while muted, and the volume
-   slider dims. Its pressed look is its normal one (theme `MuteButton`):
-   a lit button would read as "on".
+   slider dims. Its pressed look keeps the normal dark fill (theme
+   `MuteButton`): a lit button would read as "on". Muted, its border is
+   bright green, so it stands out (the owner, after the first build).
 5. **The progress bar only shows.** It ignores the mouse; seeking was not
    asked for, and on a shared player it would mean a new kind of request.
    Empty while stopped.
@@ -11144,8 +11145,9 @@ reduction (it would need a compiled GDExtension).
 **Rules out.** A compiled GDExtension effect (not needed: GDScript is fast
 enough); the low-pass "rate"; crushing after the volume drop.
 
-**Not covered.** How it sounds in the game, and whether a slow frame on a
-weak machine is heard as a gap; manual test BB.
+**Not covered.** Whether a slow frame on a weak machine is heard as a gap.
+The owner ran BB's LO-FI steps on 2026-12-01: it sounds good and every step
+matched.
 
 ### D298 - Trader chat: MARKET replies may name the last year's figures
 **2026-12-01 · Accepted** (the owner asked for mood, move, biggest gainer and loser) · builds on D240, D256 · `src/data/npc_chat_line.gd`, `src/sim/npc_chat_responder.gd`, `src/data/npc_chat_content.gd`, `docs/text-slots.md`
