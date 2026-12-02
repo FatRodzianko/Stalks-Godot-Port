@@ -68,7 +68,10 @@ static func is_lit(shape: Shape, x: int, y: int) -> bool:
 	var reach: int = 3 - absi(y - 3)
 	match shape:
 		Shape.PLAY:
-			return x >= 1 and x <= 1 + reach
+			# Columns 2 to 5, one right of the box's middle: a triangle's
+			# weight sits at its flat back, so centered by its box it looks
+			# pushed left (the owner, on the first build).
+			return x >= 2 and x <= 2 + reach
 		Shape.PAUSE:
 			return x == 1 or x == 2 or x == 4 or x == 5
 		Shape.STOP:

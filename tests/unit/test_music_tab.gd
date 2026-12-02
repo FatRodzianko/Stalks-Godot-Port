@@ -97,9 +97,10 @@ func _click(target: Control, at: Vector2, double: bool = false) -> void:
 # ------------------------------------------------------------- the icons
 
 func test_the_symbols_are_the_shapes_they_say() -> void:
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 1, 3), "a triangle's back")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 4, 3), "and its point")
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 4, 0), "narrow at the top")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 1, 3), "set one right, to look centered")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 2, 3), "a triangle's back")
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 5, 3), "and its point")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 5, 0), "narrow at the top")
 	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 1, 0))
 	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 3, 3), "a gap between two bars")
 	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STOP, 3, 3))
