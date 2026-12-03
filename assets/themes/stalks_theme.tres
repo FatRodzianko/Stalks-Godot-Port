@@ -3,12 +3,12 @@
 [ext_resource type="FontFile" uid="uid://ccfps8600otkd" path="res://assets/fonts/Terminus.ttf" id="1_pr7vg"]
 [ext_resource type="FontFile" uid="uid://blbk8q2rlet0o" path="res://assets/fonts/Terminus-Bold.ttf" id="2_8rq4n"]
 [ext_resource type="Texture2D" uid="uid://svq31ggpswta" path="res://assets/sprites/ui/checkbox_checked.png" id="cb_checkbox_checked"]
-[ext_resource type="Texture2D" uid="uid://cn2u27naa5141" path="res://assets/sprites/ui/checkbox_unchecked.png" id="cb_checkbox_unchecked"]
 [ext_resource type="Texture2D" uid="uid://c84ekqp3002ig" path="res://assets/sprites/ui/checkbox_checked_disabled.png" id="cb_checkbox_checked_disabled"]
+[ext_resource type="Texture2D" uid="uid://cn2u27naa5141" path="res://assets/sprites/ui/checkbox_unchecked.png" id="cb_checkbox_unchecked"]
 [ext_resource type="Texture2D" uid="uid://k6ros0sbh3fw" path="res://assets/sprites/ui/checkbox_unchecked_disabled.png" id="cb_checkbox_unchecked_disabled"]
 [ext_resource type="Texture2D" uid="uid://b7lehmwhi7w4p" path="res://assets/sprites/ui/radio_checked.png" id="rb_radio_checked"]
-[ext_resource type="Texture2D" uid="uid://d3y5qcf18y2co" path="res://assets/sprites/ui/radio_unchecked.png" id="rb_radio_unchecked"]
 [ext_resource type="Texture2D" uid="uid://bqpc440a2wgv7" path="res://assets/sprites/ui/radio_checked_disabled.png" id="rb_radio_checked_disabled"]
+[ext_resource type="Texture2D" uid="uid://d3y5qcf18y2co" path="res://assets/sprites/ui/radio_unchecked.png" id="rb_radio_unchecked"]
 [ext_resource type="Texture2D" uid="uid://cp2nlcqhr1k1k" path="res://assets/sprites/ui/radio_unchecked_disabled.png" id="rb_radio_unchecked_disabled"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avfrm"]
@@ -104,6 +104,24 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.16470589, 0.22745098, 0.19607843, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_checkbox"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_checkbox_focus"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43137255, 0.90588236, 0.627451, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gcell"]
 content_margin_left = 6.0
@@ -585,24 +603,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_checkbox"]
-content_margin_left = 2.0
-content_margin_top = 1.0
-content_margin_right = 2.0
-content_margin_bottom = 1.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_checkbox_focus"]
-content_margin_left = 2.0
-content_margin_top = 1.0
-content_margin_right = 2.0
-content_margin_bottom = 1.0
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.43137255, 0.90588236, 0.627451, 1)
 
 [resource]
 default_font = ExtResource("1_pr7vg")

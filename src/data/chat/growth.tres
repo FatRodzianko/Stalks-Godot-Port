@@ -1,27 +1,28 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://crnapkbksp886"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_4bp70"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_fkpdu"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_4bp70"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_fkpdu"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_fkpdu"]
 
 [sub_resource type="Resource" id="Resource_nhms7"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_greeting_1"
 strategy = 6
-text = "GREETING (GROWTH): placeholder"
+text = "Howdy! How'ya doing!"
 
 [sub_resource type="Resource" id="Resource_jd5cl"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_who_are_you_1"
 topic = 1
 strategy = 6
-text = "WHO ARE YOU (GROWTH): placeholder"
+text = "I'm just your humble growth trader bot, that's what I sure am!"
 
 [sub_resource type="Resource" id="Resource_guqtc"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_strategy_1"
 topic = 2
 strategy = 6
-text = "STRATEGY (GROWTH): placeholder"
+text = "Ooooh I just love a grower! The bigger the grower the harder I fall in love with them!"
 
 [sub_resource type="Resource" id="Resource_7su22"]
 script = ExtResource("1_4bp70")
@@ -29,7 +30,7 @@ id = &"chat_growth_last_move_bought_1"
 topic = 3
 case = 1
 strategy = 6
-text = "LAST MOVE (GROWTH, bought): placeholder"
+text = "Well let me just check and see. Oh, of course, I bought {shares} of {company}! Now those are some fine, good people down there! They know how to make a man feel comfortable investing with them."
 
 [sub_resource type="Resource" id="Resource_j2wfb"]
 script = ExtResource("1_4bp70")
@@ -37,7 +38,7 @@ id = &"chat_growth_last_move_sold_1"
 topic = 3
 case = 2
 strategy = 6
-text = "LAST MOVE (GROWTH, sold): placeholder"
+text = "I don't like to talk about it, but I did have to sell {shares} of {company}. I just couldn't respect myself and stay associated with them."
 
 [sub_resource type="Resource" id="Resource_agxjx"]
 script = ExtResource("1_4bp70")
@@ -45,7 +46,7 @@ id = &"chat_growth_last_move_held_1"
 topic = 3
 case = 5
 strategy = 6
-text = "LAST MOVE (GROWTH, held): placeholder"
+text = "My grasp is firm on {company}. If they'll keep growing, I'll keep holding!"
 
 [sub_resource type="Resource" id="Resource_qemdd"]
 script = ExtResource("1_4bp70")
