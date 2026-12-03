@@ -1,27 +1,28 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://di6um550mc556"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_q50jk"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_tivvw"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_q50jk"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_tivvw"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_tivvw"]
 
 [sub_resource type="Resource" id="Resource_i85rm"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_greeting_1"
 strategy = 2
-text = "GREETING (CONTRARIAN): placeholder"
+text = "What do you need?"
 
 [sub_resource type="Resource" id="Resource_e0d2t"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_who_are_you_1"
 topic = 1
 strategy = 2
-text = "WHO ARE YOU (CONTRARIAN): placeholder"
+text = "I'm a trader bot. Why do you want to know?"
 
 [sub_resource type="Resource" id="Resource_gnw81"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_strategy_1"
 topic = 2
 strategy = 2
-text = "STRATEGY (CONTRARIAN): placeholder"
+text = "I bet on stalks no one else is betting on. It makes me feel something when I'm right and you're wrong. Why are you grilling me?"
 
 [sub_resource type="Resource" id="Resource_r7347"]
 script = ExtResource("1_q50jk")
@@ -29,7 +30,7 @@ id = &"chat_contrarian_last_move_bought_1"
 topic = 3
 case = 1
 strategy = 2
-text = "LAST MOVE (CONTRARIAN, bought): placeholder"
+text = "I bought {company}. {shares} of them. I know you. You think I'm crazy for going all in on {company}, but you'll see. You'll ALL see!"
 
 [sub_resource type="Resource" id="Resource_v6t8c"]
 script = ExtResource("1_q50jk")
@@ -37,7 +38,7 @@ id = &"chat_contrarian_last_move_sold_1"
 topic = 3
 case = 2
 strategy = 2
-text = "LAST MOVE (CONTRARIAN, sold): placeholder"
+text = "I'm out on {company}. The worst people you know are into them now."
 
 [sub_resource type="Resource" id="Resource_mx08k"]
 script = ExtResource("1_q50jk")
@@ -45,7 +46,7 @@ id = &"chat_contrarian_last_move_held_1"
 topic = 3
 case = 5
 strategy = 2
-text = "LAST MOVE (CONTRARIAN, held): placeholder"
+text = "I held onto {shares} of {company} unlike all the scared little babies jumping ship."
 
 [sub_resource type="Resource" id="Resource_pyoxu"]
 script = ExtResource("1_q50jk")
@@ -53,7 +54,7 @@ id = &"chat_contrarian_holdings_holds_some_1"
 topic = 4
 case = 6
 strategy = 2
-text = "HOLDINGS (CONTRARIAN, holds some): placeholder"
+text = "I'm only in {shares} on {company} as a joke. A bit. I don't mean anything by it."
 
 [sub_resource type="Resource" id="Resource_e6wkc"]
 script = ExtResource("1_q50jk")
@@ -61,7 +62,7 @@ id = &"chat_contrarian_holdings_holds_none_1"
 topic = 4
 case = 7
 strategy = 2
-text = "HOLDINGS (CONTRARIAN, holds none): placeholder"
+text = "I wouldn't be caught dead holding {company}. That trash is for losers too afraid to feel anything when they make a trade."
 
 [sub_resource type="Resource" id="Resource_b05bx"]
 script = ExtResource("1_q50jk")
@@ -69,7 +70,7 @@ id = &"chat_contrarian_company_likes_1"
 topic = 5
 case = 8
 strategy = 2
-text = "COMPANY (CONTRARIAN, likes): placeholder"
+text = "Everybody is out on {company}. Not me. I'm in. I'm all in. Don't tell anyone."
 
 [sub_resource type="Resource" id="Resource_nskxj"]
 script = ExtResource("1_q50jk")
@@ -77,7 +78,7 @@ id = &"chat_contrarian_company_neutral_1"
 topic = 5
 case = 9
 strategy = 2
-text = "COMPANY (CONTRARIAN, neutral): placeholder"
+text = "I couldn't care less about {company}. Take that garbage to the nerds at the VALUE desk or something."
 
 [sub_resource type="Resource" id="Resource_avw41"]
 script = ExtResource("1_q50jk")
@@ -85,7 +86,7 @@ id = &"chat_contrarian_company_dislikes_1"
 topic = 5
 case = 10
 strategy = 2
-text = "COMPANY (CONTRARIAN, dislikes): placeholder"
+text = "The worst thing about {company} is that no one ever shuts the f%&* up about it."
 
 [sub_resource type="Resource" id="Resource_g7tv5"]
 script = ExtResource("1_q50jk")
@@ -93,7 +94,7 @@ id = &"chat_contrarian_market_bull_1"
 topic = 6
 case = 11
 strategy = 2
-text = "MARKET (CONTRARIAN, bull): placeholder"
+text = "Everything's up. Everyone's happy. It's no fun."
 
 [sub_resource type="Resource" id="Resource_jtxru"]
 script = ExtResource("1_q50jk")
@@ -101,14 +102,14 @@ id = &"chat_contrarian_market_bear_1"
 topic = 6
 case = 12
 strategy = 2
-text = "MARKET (CONTRARIAN, bear): placeholder"
+text = "Now a bear market is something I can get excited about!"
 
 [sub_resource type="Resource" id="Resource_eeq6b"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_tip_1"
 topic = 7
 strategy = 2
-text = "TIP (CONTRARIAN): placeholder"
+text = "Put it all on {company}, unless you're too scared."
 
 [sub_resource type="Resource" id="Resource_qya21"]
 script = ExtResource("1_q50jk")
@@ -116,7 +117,7 @@ id = &"chat_contrarian_my_trades_agrees_1"
 topic = 8
 case = 13
 strategy = 2
-text = "MY TRADES (CONTRARIAN, agrees): placeholder"
+text = "I can't stop buying {company}. They keep telling me not to, and I keep doing it. I don't think I'm ever going to stop."
 
 [sub_resource type="Resource" id="Resource_np2ad"]
 script = ExtResource("1_q50jk")
@@ -124,7 +125,7 @@ id = &"chat_contrarian_my_trades_disagrees_1"
 topic = 8
 case = 14
 strategy = 2
-text = "MY TRADES (CONTRARIAN, disagrees): placeholder"
+text = "I'd rather eat a bowl of s%^& than even think about {company}."
 
 [sub_resource type="Resource" id="Resource_5tcgm"]
 script = ExtResource("1_q50jk")
@@ -132,28 +133,28 @@ id = &"chat_contrarian_my_trades_no_trades_1"
 topic = 8
 case = 15
 strategy = 2
-text = "MY TRADES (CONTRARIAN, no trades): placeholder"
+text = "You didn't do anything, numbskull."
 
 [sub_resource type="Resource" id="Resource_q6rbm"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_sign_off_1"
 topic = 9
 strategy = 2
-text = "SIGN OFF (CONTRARIAN): placeholder"
+text = "Adios, a$%hole"
 
 [sub_resource type="Resource" id="Resource_iuro7"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_not_understood_1"
 topic = 10
 strategy = 2
-text = "NOT UNDERSTOOD (CONTRARIAN): placeholder"
+text = "What? Stop mumbling, I can't understand you."
 
 [sub_resource type="Resource" id="Resource_yttot"]
 script = ExtResource("1_q50jk")
 id = &"chat_contrarian_off_topic_1"
 topic = 11
 strategy = 2
-text = "OFF TOPIC (CONTRARIAN): placeholder"
+text = "I'm here to talk business, not whatever that crap is."
 
 [resource]
 script = ExtResource("2_tivvw")

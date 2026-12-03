@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://cq61whm5drwra"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_keywords.gd" id="keywords_script"]
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="line_script"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="book_script"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="book_script"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="keywords_script"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="line_script"]
 
 [sub_resource type="Resource" id="greeting"]
 script = ExtResource("keywords_script")

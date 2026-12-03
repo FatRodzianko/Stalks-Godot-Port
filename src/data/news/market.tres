@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://dnc6lmvjfi5uy"]
 
 [ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_b4nbk"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="3_clpi7"]
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="3_x0qgy"]
 [ext_resource type="Script" uid="uid://bn57xwtijt6bb" path="res://src/data/industry_report.gd" id="4_14ohu"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_asjd0"]
@@ -130,6 +131,7 @@ id = &"mkt_bear_crash_2"
 mood = 2
 moves = 1
 headline = "It's Over"
+requires = Array[StringName]([&"mkt_bear_down_2"])
 
 [sub_resource type="Resource" id="Resource_wh_com_much_worse"]
 script = ExtResource("6_1ixhk")
@@ -241,3 +243,13 @@ script = ExtResource("5_asjd0")
 market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
 whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu")])
+source_rock_solid = "S. E. Hotdog"
+source_rock_solid_full_name = "Special Edition Hotdog"
+source_credible = "U.C. Pork"
+source_credible_full_name = "Un Cut Pork"
+source_hit_or_miss = "S. Shaft"
+source_hit_or_miss_full_name = "\"Smalls\" Shaft"
+source_questionable = "M. Weiner"
+source_questionable_full_name = "Median Weiner"
+source_gossip = "L. Johnson"
+source_gossip_full_name = "Large Johnson"
