@@ -12,6 +12,10 @@ extends GutTest
 
 const SEED: int = 4242
 
+## The two industries of the hand-built history (FH7).
+const TOOLS: StringName = &"hand_tools"
+const OTHER: StringName = &"hand_other"
+
 
 func _match(years: int, seed_value: int = SEED) -> WireMatch:
 	var played: WireMatch = WireMatch.start(seed_value, 3, 30)
@@ -101,6 +105,97 @@ func test_the_industry_average_pe_is_its_members_mean() -> void:
 			assert_true(is_nan(actual), String(industry.id))
 		else:
 			assert_almost_eq(actual, expected, 0.0001, String(industry.id))
+
+
+# ------------------------------------------- one year's record, by hand
+#
+# The company charts read a past year through `dividend_in` and
+# `industry_average_pe_in`. These build the history themselves, so every
+# expected figure is written out here, not worked out by the code under test
+# and not drawn from the shipped companies (docs/test-audit.md FH7, D320).
+
+func _hand_profile(id: StringName, industry: StringName) -> CompanyProfile:
+	var profile: CompanyProfile = CompanyProfile.new()
+	profile.id = id
+	profile.industry = industry
+	profile.shares_outstanding = 100
+	return profile
+
+
+## Four companies: three in TOOLS, one in OTHER, at year 0 only.
+func _hand_state() -> GameState:
+	var state: GameState = GameState.new()
+	state.market = EarningsMarket.new()
+	for id: StringName in [&"hand_a", &"hand_b", &"hand_c"]:
+		state.market.companies.append(CompanyState.new(_hand_profile(id, TOOLS)))
+	state.market.companies.append(CompanyState.new(_hand_profile(&"hand_d", OTHER)))
+	return state
+
+
+## Appends `year`'s result with each company at `figures[id]` =
+## [price, profit, shares] and `dividends` as paid.
+func _add_year(state: GameState, year: int, figures: Dictionary, dividends: Dictionary[StringName, int]) -> void:
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.year = year
+	result.dividend_per_share = dividends
+	for company: CompanyState in state.market.companies:
+		var record: CompanyState = CompanyState.new(company.profile)
+		var row: Array = figures[company.id]
+		record.price = row[0]
+		record.profit = row[1]
+		record.shares_outstanding = row[2]
+		result.companies_after[company.id] = record
+	state.history.append(result)
+	state.year = year
+
+
+func test_the_dividend_in_a_year_is_what_that_year_paid() -> void:
+	var state: GameState = _hand_state()
+	var flat: Dictionary = {
+		&"hand_a": [100, 1000.0, 100], &"hand_b": [100, 1000.0, 100],
+		&"hand_c": [100, 1000.0, 100], &"hand_d": [100, 1000.0, 100],
+	}
+	_add_year(state, 1, flat, {&"hand_a": 3, &"hand_d": 7} as Dictionary[StringName, int])
+	_add_year(state, 2, flat, {&"hand_a": 5} as Dictionary[StringName, int])
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_a", 0), 0, "year 0 paid none")
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_a", 1), 3)
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_a", 2), 5)
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_d", 1), 7)
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_d", 2), 0, "nothing paid that year")
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_b", 1), 0, "a company that paid nothing")
+	assert_eq(MarketReadouts.dividend_in(state, &"hand_a", 3), 0, "a year not played")
+
+
+## The mean of that year's P/Es in the industry, leaving out a company with no
+## earnings and every company of another industry.
+func test_an_industrys_pe_in_a_year_is_its_earners_mean() -> void:
+	var state: GameState = _hand_state()
+	# Year 1: a at 100 / (1000 / 100) = 10, b at 60 / (200 / 100) = 30, c a
+	# loss-maker, d (another industry) at 50. TOOLS: (10 + 30) / 2 = 20.
+	_add_year(state, 1, {
+		&"hand_a": [100, 1000.0, 100], &"hand_b": [60, 200.0, 100],
+		&"hand_c": [80, -50.0, 100], &"hand_d": [500, 1000.0, 100],
+	}, {} as Dictionary[StringName, int])
+	# Year 2: a at 200 / 10 = 20, b at 120 / 4 = 30 (its shares doubled), c
+	# with no earnings at all. TOOLS: (20 + 30) / 2 = 25.
+	_add_year(state, 2, {
+		&"hand_a": [200, 1000.0, 100], &"hand_b": [120, 800.0, 200],
+		&"hand_c": [80, 0.0, 100], &"hand_d": [500, 1000.0, 100],
+	}, {} as Dictionary[StringName, int])
+	assert_almost_eq(MarketReadouts.industry_average_pe_in(state, TOOLS, 1), 20.0, 0.0001)
+	assert_almost_eq(MarketReadouts.industry_average_pe_in(state, TOOLS, 2), 25.0, 0.0001)
+	assert_almost_eq(MarketReadouts.industry_average_pe_in(state, OTHER, 1), 50.0, 0.0001)
+	assert_true(is_nan(MarketReadouts.industry_average_pe_in(state, TOOLS, 3)), "a year not played")
+
+
+## An industry whose only company earned nothing has no average at all.
+func test_an_industry_with_no_earner_has_no_pe_that_year() -> void:
+	var state: GameState = _hand_state()
+	_add_year(state, 1, {
+		&"hand_a": [100, 1000.0, 100], &"hand_b": [100, 1000.0, 100],
+		&"hand_c": [100, 1000.0, 100], &"hand_d": [500, -10.0, 100],
+	}, {} as Dictionary[StringName, int])
+	assert_true(is_nan(MarketReadouts.industry_average_pe_in(state, OTHER, 1)))
 
 
 func test_market_share_sums_to_a_hundred_within_an_industry() -> void:
