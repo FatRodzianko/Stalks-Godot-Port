@@ -35,13 +35,37 @@ var persona: String = "Tester"
 ## the testable part; what Steam would have done with it is not.
 var calls: Array[StringName] = []
 
+## Every account a portrait was asked for, in order (D277).
+var avatars_asked: Array[int] = []
+
+## Whether this process was the last one in the lobby when it left, which is
+## what the real one answers by counting members.
+var last_one_out: bool = false
+
+## Lobby ids this process has asked to be let into, in order. What REJOIN GAME
+## *chose* is the testable part; whether Steam would have let us in is not.
+var joined_lobbies: Array[int] = []
+
+## What Steam says when asked to join. Empty means yes, and the lobby becomes
+## the one this process is in. Anything else is a refusal, worded the way
+## `SteamService._why_refused` words one.
+var refuse_join_with: String = ""
+
+## Lobbies asked about with `request_lobby_details`, in order.
+var asked_about: Array[int] = []
+
+## What Steam answers about them. `exists` false is a lobby everybody has left;
+## `state` is the `KEY_STATE` value, so `STATE_OVER` is a finished match.
+var details_exist: bool = true
+var details_state: String = SteamService.STATE_PLAYING
+
+## Set to make Steam never answer at all, which it is entitled to do and which
+## the title screen has to survive without offering a button.
+var details_never_arrive: bool = false
+
 
 func is_running() -> bool:
 	return true
-
-
-## Every account a portrait was asked for, in order (D277).
-var avatars_asked: Array[int] = []
 
 
 func request_avatar(steam_id: int) -> void:
@@ -72,11 +96,6 @@ func reopen_lobby_to_the_browser(_settings: GameSettings = null) -> void:
 	calls.append(&"reopen")
 
 
-## Whether this process was the last one in the lobby when it left, which is
-## what the real one answers by counting members.
-var last_one_out: bool = false
-
-
 func leave_lobby_as_host() -> bool:
 	calls.append(&"leave_as_host")
 	return last_one_out
@@ -88,29 +107,6 @@ func mark_lobby_finished() -> void:
 
 func leave_lobby() -> void:
 	calls.append(&"leave")
-
-
-## Lobby ids this process has asked to be let into, in order. What REJOIN GAME
-## *chose* is the testable part; whether Steam would have let us in is not.
-var joined_lobbies: Array[int] = []
-
-## What Steam says when asked to join. Empty means yes, and the lobby becomes
-## the one this process is in. Anything else is a refusal, worded the way
-## `SteamService._why_refused` words one.
-var refuse_join_with: String = ""
-
-
-## Lobbies asked about with `request_lobby_details`, in order.
-var asked_about: Array[int] = []
-
-## What Steam answers about them. `exists` false is a lobby everybody has left;
-## `state` is the `KEY_STATE` value, so `STATE_OVER` is a finished match.
-var details_exist: bool = true
-var details_state: String = SteamService.STATE_PLAYING
-
-## Set to make Steam never answer at all, which it is entitled to do and which
-## the title screen has to survive without offering a button.
-var details_never_arrive: bool = false
 
 
 ## Answers at once rather than after a frame. Both this and `join_lobby` do:

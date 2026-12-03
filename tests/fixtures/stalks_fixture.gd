@@ -48,13 +48,6 @@ static func build_stalks() -> Array[StalkDefinition]:
 	return defs
 
 
-static func one_stalk(stalk_id: StringName) -> StalkDefinition:
-	for d: StalkDefinition in build_stalks():
-		if d.id == stalk_id:
-			return d
-	return null
-
-
 ## Five bull and five bear events per non-static stalk, matching the shipped
 ## pool sizes of 45 and 45.
 static func build_events(defs: Array[StalkDefinition]) -> Array[SpecialEventDefinition]:

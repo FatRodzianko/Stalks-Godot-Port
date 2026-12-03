@@ -72,16 +72,6 @@ func test_scrolling_advances_the_text_one_character_at_a_time() -> void:
 	assert_eq(_label.text, LONG.substr(2))
 
 
-func test_scrolling_returns_to_the_start_after_reaching_the_end() -> void:
-	_label.set_full_text(LONG)
-	_label.start_scrolling()
-	for i: int in 200:
-		_label._step()
-	assert_true(_label.text.length() > 0, "it should never scroll into emptiness")
-	assert_true(LONG.ends_with(_label.text) or _label.text == LONG,
-		"whatever is shown is always a tail of the real name, got: %s" % _label.text)
-
-
 func test_stopping_restores_the_start_of_the_name() -> void:
 	_label.set_full_text(LONG)
 	_label.start_scrolling()
@@ -117,17 +107,6 @@ func test_a_click_carries_on_to_whatever_is_underneath() -> void:
 	assert_eq(_label.mouse_filter, Control.MOUSE_FILTER_PASS)
 
 
-func test_a_name_stops_scrolling_the_moment_the_mouse_leaves() -> void:
-	# Nothing keeps it going any more, because nothing can pin it.
-	_label.set_full_text(LONG)
-	_label.start_scrolling()
-	assert_true(_label.is_scrolling())
-
-	_label.stop_scrolling()
-
-	assert_false(_label.is_scrolling())
-
-
 func test_hovering_scrolls_and_leaving_stops() -> void:
 	_label.set_full_text(LONG)
 
@@ -137,13 +116,6 @@ func test_hovering_scrolls_and_leaving_stops() -> void:
 	_label._on_mouse_exited()
 	assert_false(_label.is_scrolling())
 	assert_eq(_label.text, LONG)
-
-
-func _click() -> InputEventMouseButton:
-	var event: InputEventMouseButton = InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	return event
 
 
 ## Reported from play on 2026-11-22: the end of a long name showed for one step

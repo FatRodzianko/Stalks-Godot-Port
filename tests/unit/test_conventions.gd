@@ -34,6 +34,12 @@ const DOCS_DIR: String = "res://docs"
 ## The simulation, which must not depend on a node (CLAUDE.md, "Architecture").
 const SIM_DIR: String = "res://src/sim"
 
+## Every substitution marker a script has ever left behind, shared by the
+## source and docs scans so neither can know one the other does not. In docs,
+## an all-letter marker counts only when no letter touches it, so a longer
+## capitalized word that happens to contain one is left alone.
+const PLACEHOLDER_MARKERS: PackedStringArray = ["DASH", "ARROW", "{WARN}", "@@"]
+
 var _node_use: RegEx = RegEx.create_from_string(
 	"^extends (Node|Control|CanvasItem)\\b|get_node|get_tree\\(|get_parent\\(|\\$[A-Za-z%\"]|\\bAudio\\."
 )
@@ -43,6 +49,8 @@ var _global_random: RegEx = RegEx.create_from_string(
 var _rpc_with_modes: RegEx = RegEx.create_from_string(
 	"^@rpc\\(\"(authority|any_peer)\", \"(call_remote|call_local)\", \"(reliable|unreliable|unreliable_ordered)\"(, \\d+)?\\)"
 )
+var _print_call: RegEx = RegEx.create_from_string("\\bprint(s|t|_rich|err|raw|_debug)?\\(")
+var _doc_placeholder: RegEx = RegEx.create_from_string(_doc_placeholder_pattern())
 
 
 func _gd_files(dir_path: String) -> PackedStringArray:
@@ -163,9 +171,10 @@ func test_no_exported_packed_array_defaults_to_an_array_literal() -> void:
 
 func test_no_source_file_has_a_leftover_placeholder() -> void:
 	# A substitution that did not happen. Thirteen literal "DASH" markers once
-	# shipped in doc comments this way, and later five "—" ones — a second
+	# shipped in doc comments this way, and later five "@@" ones: a second
 	# placeholder, used by the same kind of script, that this check did not
-	# know to look for. Add the marker here the moment you invent it.
+	# know to look for. Add the marker to PLACEHOLDER_MARKERS the moment you
+	# invent it.
 	var offenders: PackedStringArray = _offenders(_is_source_placeholder)
 	assert_eq(offenders, PackedStringArray(), "unsubstituted placeholders")
 
@@ -227,6 +236,7 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 		[_is_inline_connect, "\tbutton.pressed.connect(func() -> void: go())", "\tbutton.pressed.connect(_on_button_pressed)"],
 		[_is_emit_connect, "\tbutton.pressed.connect(play_requested.emit)", "\tbutton.pressed.connect(_on_button_pressed)"],
 		[_is_unnamed_connect, "\tbutton.pressed.connect( func() -> void: go())", "\tbutton.pressed.connect(_on_button_pressed)"],
+		[_is_unnamed_connect, "\tbutton.pressed.connect(", "\tbutton.pressed.connect(_on_button_pressed, CONNECT_ONE_SHOT)"],
 		[_is_unwrapped_tooltip, "\tlabel.tooltip_text = long_text", "\tlabel.tooltip_text = TermTips.fit(long_text)"],
 		[_is_unwrapped_tooltip, "\tlabel.tooltip_text = \"%s\"" % "x".repeat(TermTips.MAX_CHARS + 1), "\tlabel.tooltip_text = \"Short\""],
 		[_is_split_conditional, "\t\tif x > 3", "\tif x > 3:"],
@@ -234,7 +244,13 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 		[_is_split_conditional, "\t\t\"up\" if x > 0 else", "\tvar a: int = 1 if x else 2"],
 		[_is_packed_export_with_literal, "@export var words: PackedStringArray = []", "@export var words: PackedStringArray = PackedStringArray()"],
 		[_is_source_placeholder, "## A DASH B", "## A - B"],
+		[_is_source_placeholder, "## A @@ B", "## A - B"],
+		[_is_doc_placeholder, "a mark (DASH), then", "a DASHBOARD, then"],
+		[_is_doc_placeholder, "go ARROW there", "go to the ARROWHEAD"],
+		[_is_doc_placeholder, "{WARN} read this", "read this"],
 		[_is_stray_print, "\tprint(\"here\")", "\tprint(MIGRATION_LOG, \"promoted\")"],
+		[_is_stray_print, "\tif x: printerr(\"here\")", "\tvar printed: int = 0"],
+		[_is_stray_print, "\tprints(\"a\", \"b\")", "\tsprint(\"a\")"],
 		[_is_node_use, "extends Node", "extends RefCounted"],
 		[_is_node_use, "\tvar n: Node = get_node(\"Thing\")", "\tvar n: int = node_count"],
 		[_is_node_use, "\tawait get_tree().process_frame", "\tvar tree: int = 0"],
@@ -267,15 +283,7 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 ## `steam-integration.md` since the scripts that wrote them substituted a
 ## marker and never put the character back.
 func test_no_document_has_a_leftover_placeholder() -> void:
-	var offenders: PackedStringArray = _offenders_in(
-		_files_under(DOCS_DIR, ".md"),
-		func(line: String) -> bool:
-			# "DASH" as a word, so prose that legitimately contains the letters
-			# inside a longer word is left alone.
-			if line.contains(" DASH ") or line.contains("{WARN}") or line.contains("@@"):
-				return true
-			return line.begins_with("DASH ") or line.ends_with(" DASH")
-	)
+	var offenders: PackedStringArray = _offenders_in(_files_under(DOCS_DIR, ".md"), _is_doc_placeholder)
 	assert_eq(offenders, PackedStringArray(), "unsubstituted placeholders in docs")
 
 
@@ -286,8 +294,7 @@ func test_no_document_has_a_leftover_placeholder() -> void:
 ## nobody would notice until they went looking for it.
 func test_every_manual_test_section_is_in_the_table_of_contents() -> void:
 	var lines: PackedStringArray = _lines_of("res://docs/manual-testing.md")
-	var text: String = "
-".join(lines)
+	var text: String = "\n".join(lines)
 	var heading: RegEx = RegEx.create_from_string("^### ([A-Z]{1,2}) - ")
 	var missing: PackedStringArray = []
 	var checked: int = 0
@@ -345,13 +352,16 @@ func _is_emit_connect(line: String) -> bool:
 	return line.substr(at + 9).contains(".emit)")
 
 
-## A connection split across lines puts its target on the next line, where
-## this cannot see it. None exist today (docs/test-audit.md FC3).
+## Catches `.connect( func`, which the inline rule misses for the space, and a
+## `.connect(` that ends its line. A split connection puts its target on the
+## next line, where a one-line scan cannot see whether it has a name, so it is
+## not allowed at all. None exist today (docs/test-audit.md FC3).
 func _is_unnamed_connect(line: String) -> bool:
 	var at: int = line.find(".connect(")
 	if at == -1:
 		return false
-	return line.substr(at + 9).strip_edges().begins_with("func")
+	var rest: String = line.substr(at + 9).strip_edges()
+	return rest.is_empty() or rest.begins_with("func")
 
 
 func _is_unwrapped_tooltip(line: String) -> bool:
@@ -388,9 +398,28 @@ func _is_packed_export_with_literal(line: String) -> bool:
 
 
 func _is_source_placeholder(line: String) -> bool:
-	if line.contains("{WARN}") or line.contains("ARROW"):
-		return true
-	return line.contains("DASH") or line.contains("@@")
+	for marker: String in PLACEHOLDER_MARKERS:
+		if line.contains(marker):
+			return true
+	return false
+
+
+func _is_doc_placeholder(line: String) -> bool:
+	return _doc_placeholder.search(line) != null
+
+
+## Every marker in PLACEHOLDER_MARKERS as one pattern. An all-letter marker may
+## not have a letter on either side; the others match anywhere.
+static func _doc_placeholder_pattern() -> String:
+	var parts: PackedStringArray = []
+	var letters: RegEx = RegEx.create_from_string("^[A-Z]+$")
+	for marker: String in PLACEHOLDER_MARKERS:
+		var escaped: String = marker.replace("{", "\\{").replace("}", "\\}")
+		if letters.search(marker) != null:
+			parts.append("(?<![A-Za-z])%s(?![A-Za-z])" % escaped)
+		else:
+			parts.append(escaped)
+	return "|".join(parts)
 
 
 func _is_stray_print(line: String) -> bool:
@@ -399,7 +428,7 @@ func _is_stray_print(line: String) -> bool:
 	var trimmed: String = line.strip_edges()
 	if trimmed.begins_with("print(MIGRATION_LOG,"):
 		return false
-	return trimmed.begins_with("print(") or trimmed.contains("[TRACE]")
+	return _print_call.search(trimmed) != null or trimmed.contains("[TRACE]")
 
 
 ## Node base classes, tree lookups and autoloads, named in project.godot's

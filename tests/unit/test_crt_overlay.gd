@@ -147,14 +147,14 @@ func test_applying_with_no_overlay_in_the_tree_is_harmless() -> void:
 	pass_test("nothing to switch, and nothing broke")
 
 
-func test_the_game_builds_one() -> void:
-	assert_not_null(_stage().crt_overlay())
-
-
 func test_it_hangs_from_the_control_that_shows_the_picture() -> void:
 	# Not from a rectangle in front of the game, which is what it used to be.
+	# It also proves the game builds one at all.
 	var stage: Stage = _stage()
 
+	assert_not_null(stage.crt_overlay(), "the game builds one")
+	if stage.crt_overlay() == null:
+		return
 	assert_eq(stage.crt_overlay().target, stage.screen_control())
 
 

@@ -142,19 +142,6 @@ func test_the_menu_settings_are_read_from_the_controls() -> void:
 	assert_false(settings.loans_enabled)
 
 
-func test_pressing_single_player_emits_the_chosen_settings() -> void:
-	var menu: MainMenu = MenuScene.instantiate()
-	add_child_autofree(menu)
-	watch_signals(menu)
-	(menu.get_node("%YearsSpin") as SpinBox).value = 7
-
-	(menu.get_node("%StartButton") as Button).pressed.emit()
-
-	assert_signal_emitted(menu, "start_requested")
-	var params: Array = get_signal_parameters(menu, "start_requested", 0)
-	assert_eq((params[0] as GameSettings).max_years, 7)
-
-
 # ------------------------------------------------------------ the screen host
 
 func test_the_host_opens_on_the_menu() -> void:
@@ -268,7 +255,9 @@ func test_the_result_screen_names_the_winner_and_the_outcome() -> void:
 	over.display(session.state(), &"p0")
 
 	# "You win" in a solo game, not "wins": the player is literally called
-	# "You". The third-person wording is covered by its own test below.
+	# "You", and the verdict used to read "You wins". It is the first line of
+	# the screen and the last thing every single-player game shows. The
+	# third-person wording is covered by its own test below.
 	assert_eq(over.verdict_text(), "You win", "got: %s" % over.verdict_text())
 	assert_true(over.detail_text().contains("finished on"), "got: %s" % over.detail_text())
 	assert_eq(over.ranking_count(), 1)
@@ -960,26 +949,6 @@ func test_the_menu_offers_every_game_type_across_the_top() -> void:
 		assert_true((menu.get_node(tab) as Button).is_visible_in_tree(), tab)
 
 
-func test_hosting_online_carries_the_settings_straight_from_the_menu() -> void:
-	var menu: MainMenu = MenuScene.instantiate()
-	add_child_autofree(menu)
-	menu.show_mode(MainMenu.Mode.HOST)
-	(menu.get_node("%LoansCheck") as CheckBox).button_pressed = true
-	(menu.get_node("%YearsSpin") as SpinBox).value = 25
-
-	var carried: Array[GameSettings] = []
-	menu.host_online_requested.connect(
-		func(s: GameSettings) -> void: carried.append(s)
-	)
-	(menu.get_node("%StartButton") as Button).pressed.emit()
-
-	assert_eq(carried.size(), 1)
-	if carried.is_empty():
-		return
-	assert_true(carried[0].loans_enabled, "loans were ticked, so loans are on")
-	assert_eq(carried[0].max_years, 25)
-
-
 ## The online list with no Steam behind it at all.
 ##
 ## Deliberately not driven through `Main`, which would start Steam for real:
@@ -1195,14 +1164,6 @@ func test_the_summary_is_repeated_on_hover_because_the_column_is_narrow() -> voi
 		return
 	var summary: Label = rows[0].get_node("%Summary")
 	assert_eq(summary.tooltip_text, summary.text)
-
-
-func test_a_solo_winner_is_told_they_win_not_that_they_wins() -> void:
-	# The solo player is called "You", and the verdict used to read
-	# "You wins". It is the first line of the screen and the last thing every
-	# single-player game shows.
-	var over: GameOverScreen = _finished_screen()
-	assert_eq(over.verdict_text(), "You win")
 
 
 func test_somebody_else_winning_still_reads_in_the_third_person() -> void:

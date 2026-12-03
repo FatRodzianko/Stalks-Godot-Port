@@ -9,6 +9,7 @@ extends GutTest
 
 
 const RowScene: PackedScene = preload("res://src/ui/widgets/steam_lobby_row.tscn")
+const BrowserScene: PackedScene = preload("res://src/ui/widgets/lobby_browser.tscn")
 
 
 func _row(lobby: Dictionary) -> SteamLobbyRow:
@@ -87,3 +88,70 @@ func test_a_full_game_cannot_be_joined() -> void:
 	lobby["players"] = 4
 
 	assert_true((_row(lobby).get_node("%JoinButton") as Button).disabled)
+
+
+# ------------------------------------------------------------ the lobby list
+#
+# Searching the list the rows above sit in. Moved here from
+# test_title_screen_shape.gd, which is about the title screen's layout
+# (docs/test-audit.md FU19).
+
+func _browser() -> LobbyBrowser:
+	var browser: LobbyBrowser = BrowserScene.instantiate()
+	add_child_autofree(browser)
+	return browser
+
+
+func _lobbies() -> Array[Dictionary]:
+	return [
+		{"id": 1, "name": "Friday night", "members": 2, "limit": 4},
+		{"id": 2, "name": "FRIDAY REMATCH", "members": 1, "limit": 4},
+		{"id": 3, "name": "Sunday roast", "members": 3, "limit": 10},
+	] as Array[Dictionary]
+
+
+func test_the_list_can_be_searched_by_name() -> void:
+	# The original had a Search button beside the box. Filtering as you type is
+	# the same feature without a button that re-asks a question you have
+	# already answered.
+	var browser: LobbyBrowser = _browser()
+	browser._on_lobby_list(_lobbies())
+
+	(browser.get_node("%SearchField") as LineEdit).text = "friday"
+	browser._on_search_changed("friday")
+
+	assert_eq(browser.lobby_rows().size(), 2, "case does not matter")
+
+
+func test_clearing_the_search_puts_every_game_back() -> void:
+	# The original's "did the player search" flag was cleared only on a path
+	# the normal flow never reached, so once you had searched the filter went
+	# on applying to every later refresh (audit 3.3).
+	var browser: LobbyBrowser = _browser()
+	browser._on_lobby_list(_lobbies())
+	(browser.get_node("%SearchField") as LineEdit).text = "sunday"
+	browser._on_search_changed("sunday")
+	assert_eq(browser.lobby_rows().size(), 1)
+
+	(browser.get_node("%SearchField") as LineEdit).text = ""
+	browser._on_search_changed("")
+
+	assert_eq(browser.lobby_rows().size(), 3)
+
+
+func test_a_search_that_matches_nothing_says_so() -> void:
+	var browser: LobbyBrowser = _browser()
+	browser._on_lobby_list(_lobbies())
+	(browser.get_node("%SearchField") as LineEdit).text = "zzz"
+	browser._on_search_changed("zzz")
+
+	assert_eq(browser.lobby_rows().size(), 0)
+	assert_string_contains((browser.get_node("%Status") as Label).text, "zzz")
+
+
+func test_a_refresh_keeps_whatever_is_in_the_search_box() -> void:
+	var browser: LobbyBrowser = _browser()
+	(browser.get_node("%SearchField") as LineEdit).text = "sunday"
+	browser._on_lobby_list(_lobbies())
+
+	assert_eq(browser.lobby_rows().size(), 1, "the box is read on every list")
