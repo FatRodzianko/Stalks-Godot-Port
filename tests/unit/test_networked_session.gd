@@ -347,19 +347,31 @@ func test_a_client_ends_up_holding_the_hosts_whole_match() -> void:
 ## The permissive half above costs nothing only because the host validates
 ## every request against its own state. A client asking to spend somebody
 ## else's money is refused however much of that money it can see.
+##
+## Sent as the raw RPC, as a modified client could, so the client-side guard
+## the test above meets is not in the way and the host's own rule is what is
+## tested (docs/test-audit.md FW5). The wire carries no player id: the host
+## takes the buyer from the connection, so the buy lands on the sender's own
+## player and never on the rival's.
 func test_seeing_a_rivals_cash_does_not_let_a_client_spend_it() -> void:
 	if not await _connect():
 		return
 	await _open_trading()
 
+	var stalk_id: StringName = _harness.host.state().stalks[0].id
 	var before: int = _harness.host.state().player_by_id(&"p0").cash
-	_harness.client.request_buy(&"p0", _harness.host.state().stalks[0].id, 1)
+	_harness.client._rpc_buy.rpc_id(NetworkedSession.HOST_PEER_ID, String(stalk_id), 1)
 	await _harness.settle(self)
 
 	assert_eq(
 		_harness.host.state().player_by_id(&"p0").cash,
 		before,
 		"a client must not move a rival's money",
+	)
+	assert_eq(_harness.host.state().player_by_id(&"p0").shares_of(stalk_id), 0)
+	assert_eq(
+		_harness.host.state().player_by_id(&"p1").shares_of(stalk_id), 1,
+		"the buy was the sender's own",
 	)
 
 
@@ -376,6 +388,54 @@ func test_a_client_does_learn_a_rivals_net_worth() -> void:
 		_harness.host.state().player_by_id(&"p0").net_worth,
 		"rankings need net worth, so it is public",
 	)
+
+
+## **The property host migration rests on.** Every client is sent the same
+## snapshot, so every client is holding a copy that could become the match. If
+## this ever stops being true, `HostSession.take_over` has nothing sound to
+## promote (decisions.md D105).
+##
+## Moved here from test_state_sync, where it decoded one snapshot twice and
+## compared it with itself (docs/test-audit.md FW2). The property belongs to
+## the host's sending, so it needs two clients over the wire.
+func test_every_player_is_sent_the_same_snapshot() -> void:
+	_harness = NetHarness.new()
+	add_child(_harness)
+	var settings: GameSettings = StalksFixture.make_settings()
+	settings.rng_seed = 4242
+	var error: String = _harness.start(settings, _library, "Host", "Guest")
+	if not error.is_empty():
+		fail_test("harness did not start: %s" % error)
+		return
+	if not await _harness.await_join(self):
+		fail_test("the first client did not join")
+		return
+	var joining: Dictionary = ClientSession.join(EnetTransport.new(_harness.port()), _library, "Third")
+	var third: ClientSession = joining["session"]
+	_harness.attach_extra_client(third, joining["peer"])
+	await wait_until(third.has_joined, NetHarness.JOIN_TIMEOUT_SECONDS)
+	if not third.has_joined():
+		fail_test("the third client did not join")
+		return
+	third.set_ready(third.local_player_id(), true)
+	await _harness.settle(self)
+	await _harness.begin_match(self)
+
+	# A year (one snapshot with the result), then a trade (a plain snapshot).
+	_harness.client.set_ready(&"p1", true)
+	third.set_ready(&"p2", true)
+	await _harness.settle(self)
+	_harness.host.set_ready(&"p0", true)
+	await _harness.settle(self)
+	assert_eq(_harness.host.state().year, 1, "the year advanced")
+	_harness.host.request_buy(&"p0", _harness.host.state().stalks[0].id, 3)
+	await _harness.settle(self)
+
+	var host_copy: String = str(StateSync.encode_state(_harness.host.state()))
+	var first: String = str(StateSync.encode_state(_harness.client.state()))
+	var second: String = str(StateSync.encode_state(third.state()))
+	assert_eq(first, second, "both clients hold the same match")
+	assert_eq(first, host_copy, "and it is the host's")
 
 
 # --------------------------------------------------------------- the year advance
@@ -410,9 +470,19 @@ func test_readiness_is_visible_to_the_other_side() -> void:
 		"the client's own replica should show it ready",
 	)
 
+	# The other direction: the host's readiness reaching the client. The
+	# client steps back first, so the host readying does not end the year
+	# (docs/test-audit.md FW6).
+	_harness.client.set_ready(&"p1", false)
+	await _harness.settle(self)
 	_harness.host.set_ready(&"p0", true)
 	await _harness.settle(self)
-	# Both are now ready, so the year has advanced — see the next test.
+
+	assert_eq(_harness.host.state().year, 0, "only one player is ready")
+	assert_true(
+		_harness.client.state().player_by_id(&"p0").is_ready,
+		"the host's readiness should reach the client",
+	)
 
 
 func test_both_sides_agree_on_the_market_after_a_year() -> void:
@@ -451,8 +521,11 @@ func test_the_client_receives_the_years_event_and_its_text() -> void:
 	if results.is_empty():
 		return
 	var host_result: YearResult = _harness.host.state().latest_result()
+	# Seed 4242 draws an event in year 1. Asserted rather than skipped, so a
+	# seed or content change that stops it cannot pass silently
+	# (docs/test-audit.md FW7).
+	assert_not_null(host_result.event, "seed 4242 draws an event in year 1")
 	if host_result.event == null:
-		pass_test("no event fired this year, nothing to compare")
 		return
 	assert_not_null(results[0].event, "the client should have resolved the event")
 	assert_eq(results[0].event.id, host_result.event.id)

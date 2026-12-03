@@ -207,7 +207,12 @@ func test_two_players_moving_at_once_both_land() -> void:
 	_third.request_music(GameSession.MusicRequest.MOVE, B, 0)
 	await _harness.settle(self)
 	var host_order: Array[StringName] = _harness.host.music().order()
-	assert_eq(host_order.slice(0, 2).size(), 2)
+	# No track lost or doubled by the two moves (docs/test-audit.md FW26).
+	var names: PackedStringArray = []
+	for track: StringName in host_order:
+		names.append(String(track))
+	names.sort()
+	assert_eq(names, PackedStringArray([A, B, C, D, E]))
 	assert_true(host_order.find(A) <= 1 and host_order.find(B) <= 1, "both moved up: %s" % [host_order])
 	assert_eq(_harness.client.music().order(), host_order, "everybody ends with the host's")
 	assert_eq(_third.music().order(), host_order)

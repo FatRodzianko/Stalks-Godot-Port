@@ -131,7 +131,7 @@ func test_making_a_room_says_so_and_lights_the_invitees_dot_only() -> void:
 func test_rooms_wait_for_the_match_to_start() -> void:
 	_harness = NetHarness.new()
 	add_child(_harness)
-	_harness.start(StalksFixture.make_settings(), _library, "Host", "Guest")
+	assert_eq(_harness.start(StalksFixture.make_settings(), _library, "Host", "Guest"), "")
 	if not await _harness.await_join(self):
 		fail_test("the client did not join")
 		return
@@ -405,3 +405,20 @@ func test_a_room_sent_back_twice_is_kept_once() -> void:
 	_harness.client.send_rooms_for_restoring()
 	await _harness.settle(self)
 	assert_eq(_third.messages().room_ids(), _ids(["#r2"]))
+
+	# A room is keyed by its id, so the line above cannot show a duplicate. What
+	# a second restore could do is replace the room, so send a different copy
+	# of it straight to the host, as a modified client could; the first
+	# restore must stand (docs/test-audit.md FW24).
+	_harness.client._rpc_restore_room.rpc_id(
+		NetworkedSession.HOST_PEER_ID, "#r2", "Renamed", "p1", PackedStringArray(["p1", "p2", "p0"])
+	)
+	await _harness.settle(self)
+	# The host (p0) is not a member, so a member's copy is where the room shows.
+	var kept: ChatRooms.Room = _third.messages().room(&"#r2")
+	assert_not_null(kept)
+	if kept == null:
+		return
+	assert_eq(kept.name, "Old desk", "the first copy stands")
+	assert_eq(kept.members, members)
+	assert_null(_harness.host.messages().room(&"#r2"), "and the host was not put in it")

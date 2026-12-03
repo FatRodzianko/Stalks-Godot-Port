@@ -12,6 +12,10 @@ const MainScene: PackedScene = preload("res://src/ui/screens/main/main.tscn")
 
 var _library: ContentLibrary
 var _harness: NetHarness
+## The lobby a test swaps out, and how many state pushes reached the client
+## after it had left the tree.
+var _swapped_lobby: LobbyScreen
+var _pushes_after_swap: int = 0
 
 
 func before_all() -> void:
@@ -91,15 +95,33 @@ func test_a_lobby_swapped_out_on_start_ignores_the_state_that_follows() -> void:
 
 	# Exactly what Main does: the lobby leaves the tree the moment the match
 	# starts, and the state broadcast arrives immediately afterwards.
-	lobby.play_requested.connect(func() -> void: remove_child(lobby))
+	_swapped_lobby = lobby
+	_pushes_after_swap = 0
+	lobby.play_requested.connect(_on_lobby_play_requested)
+	_harness.client.player_changed.connect(_on_client_player_changed)
 
 	_harness.client.set_ready(&"p1", true)
 	await _harness.settle(self)
 	_harness.host.start_match()
 	await _harness.settle(self)
 
+	# The scenario really happened: the lobby was swapped out, and a state push
+	# reached the client after that (docs/test-audit.md FW21). The guard itself
+	# is that the push did not error on the detached lobby.
+	assert_false(lobby.is_inside_tree(), "the match started and the lobby left the tree")
+	assert_gt(_pushes_after_swap, 0, "a state push arrived after the lobby left")
+	_harness.client.player_changed.disconnect(_on_client_player_changed)
+	_swapped_lobby = null
 	lobby.free()
-	assert_true(true, "the state that follows must not reach the old lobby")
+
+
+func _on_lobby_play_requested() -> void:
+	remove_child(_swapped_lobby)
+
+
+func _on_client_player_changed(_player_id: StringName) -> void:
+	if _swapped_lobby != null and not _swapped_lobby.is_inside_tree():
+		_pushes_after_swap += 1
 
 
 func test_a_board_out_of_the_tree_ignores_a_trade() -> void:

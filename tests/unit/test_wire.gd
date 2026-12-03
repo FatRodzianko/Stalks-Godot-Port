@@ -704,3 +704,18 @@ func test_a_failed_company_has_no_valuation() -> void:
 	assert_eq(failed.multiple, 0.0)
 	assert_eq(failed.fair_value, 0.0)
 	assert_false(failed.valuation_clamped)
+
+	# The replica half the docstring names (docs/test-audit.md FW10).
+	var replica: GameState = GameState.new(GameSettings.new())
+	assert_eq(StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), _client_library()), "")
+	var copy: CompanyState = null
+	for company: CompanyState in replica.market.companies:
+		if company.id == failed.id:
+			copy = company
+	assert_not_null(copy, "the replica has the failed company")
+	if copy == null:
+		return
+	assert_eq(copy.price, 0)
+	assert_eq(copy.multiple, 0.0)
+	assert_eq(copy.fair_value, 0.0)
+	assert_false(copy.valuation_clamped)

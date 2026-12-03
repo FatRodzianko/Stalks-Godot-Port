@@ -79,27 +79,9 @@ func test_another_players_net_worth_is_sent() -> void:
 	assert_eq(StateSync.encode_state(state)["players"][1].get("net_worth"), 12345)
 
 
-## **The property host migration rests on.** Every client is sent the same
-## snapshot, so every client is holding a copy that could become the match. If
-## this ever stops being true, `HostSession.take_over` has nothing sound to
-## promote.
-func test_every_player_is_sent_the_same_snapshot() -> void:
-	var state: GameState = _state_with_two_players()
-	state.players[0].cash = 1111
-	state.players[1].cash = 2222
-	state.players[1].set_shares(&"monorail", 6)
-	StalksFixture.give_loan(state.players[0], 3000)
-
-	var mine: GameState = _replica_of(state)
-	var theirs: GameState = _replica_of(state)
-
-	for index: int in state.players.size():
-		assert_eq(mine.players[index].cash, theirs.players[index].cash)
-		assert_eq(
-			mine.players[index].holdings,
-			theirs.players[index].holdings,
-			"holdings should not vary by recipient",
-		)
+# "Every player is sent the same snapshot" (D105) is a property of the host's
+# sending, so it is tested over the wire in test_networked_session.gd
+# (docs/test-audit.md FW2).
 
 
 func test_a_rivals_position_round_trips_onto_a_client() -> void:

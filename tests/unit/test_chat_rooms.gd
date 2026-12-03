@@ -136,24 +136,25 @@ func test_a_player_named_twice_is_refused() -> void:
 	assert_ne(rooms.create(&"p0", "Desk", _ids(["p1", "p1"]), _five_players(), NOW).reason, "")
 
 
-func test_a_player_may_run_three_rooms_and_not_four() -> void:
+func test_a_player_may_run_max_owned_rooms_and_not_one_more() -> void:
 	var rooms := ChatRooms.new()
 	var state: GameState = _five_players()
 	for index: int in ChatRooms.MAX_OWNED:
 		assert_true(rooms.create(&"p0", "Room %d" % index, _ids([]), state, NOW + index * 5000).is_done())
-	var fourth: ChatRooms.Change = rooms.create(&"p0", "One more", _ids([]), state, NOW + 20000)
-	assert_ne(fourth.reason, "")
+	var one_more: ChatRooms.Change = rooms.create(&"p0", "One more", _ids([]), state, NOW + 20000)
+	# The owned limit's own text, not just any refusal (docs/test-audit.md FN3).
+	assert_string_contains(one_more.reason, "You run")
 	assert_true(rooms.create(&"p1", "Somebody else's", _ids([]), state, NOW).is_done(), "the limit is per player")
 
 
-func test_a_match_may_have_ten_rooms_and_not_eleven() -> void:
+func test_a_match_may_have_max_rooms_and_not_one_more() -> void:
 	var rooms := ChatRooms.new()
 	var state: GameState = _five_players()
 	for index: int in ChatRooms.MAX_ROOMS:
 		var creator: StringName = StringName("p%d" % (index % 5))
 		assert_true(rooms.create(creator, "Room %d" % index, _ids([]), state, NOW).is_done())
 	assert_eq(rooms.count(), ChatRooms.MAX_ROOMS)
-	assert_ne(rooms.create(&"p4", "Eleventh", _ids([]), state, NOW + 60000).reason, "")
+	assert_string_contains(rooms.create(&"p4", "One more", _ids([]), state, NOW + 60000).reason, "This match has")
 
 
 # ----------------------------------------------------------------- inviting
@@ -280,13 +281,20 @@ func test_leaving_a_room_you_are_not_in_is_refused() -> void:
 
 
 func test_leaving_frees_a_place_under_the_owned_limit() -> void:
+	# Fills p0's limit first, so the create after leaving can only succeed if
+	# leaving freed a place (docs/test-audit.md FN1). The first room has p1 in
+	# it, so leaving hands it over rather than ending it. Creates are spaced
+	# past the room-change limit.
 	var rooms := ChatRooms.new()
 	var state: GameState = _five_players()
-	var first: StringName = rooms.create(&"p0", "A", _ids(["p1"]), state, NOW).room_id
-	rooms.create(&"p0", "B", _ids([]), state, NOW)
-	rooms.create(&"p0", "C", _ids([]), state, NOW)
-	rooms.leave(&"p0", first, NOW + 20000)
-	assert_true(rooms.create(&"p0", "D", _ids([]), state, NOW + 20000).is_done())
+	var first: StringName = rooms.create(&"p0", "Room 0", _ids(["p1"]), state, NOW).room_id
+	for index: int in range(1, ChatRooms.MAX_OWNED):
+		assert_true(rooms.create(&"p0", "Room %d" % index, _ids([]), state, NOW + index * 5000).is_done())
+	var later: int = NOW + ChatRooms.MAX_OWNED * 5000
+	assert_string_contains(rooms.create(&"p0", "Full", _ids([]), state, later).reason, "You run")
+	assert_true(rooms.leave(&"p0", first, later + 5000).is_done())
+	var after_leaving: ChatRooms.Change = rooms.create(&"p0", "Freed", _ids([]), state, later + 10000)
+	assert_true(after_leaving.is_done(), after_leaving.reason)
 
 
 # ------------------------------------------------------- the room-change limit
@@ -300,7 +308,7 @@ func test_the_sixth_change_in_ten_seconds_is_refused() -> void:
 	rooms.invite(&"p0", room_id, &"p3", state, NOW + 3)
 	rooms.kick(&"p0", room_id, &"p3", NOW + 4)
 	var sixth: ChatRooms.Change = rooms.invite(&"p0", room_id, &"p3", state, NOW + 5)
-	assert_ne(sixth.reason, "")
+	assert_string_contains(sixth.reason, "Too many room changes")
 	assert_false(rooms.is_member(room_id, &"p3"))
 	var later: ChatRooms.Change = rooms.invite(&"p0", room_id, &"p3", state, NOW + ChatRooms.CHANGE_WINDOW_MSEC)
 	assert_true(later.is_done(), later.reason)
@@ -321,7 +329,8 @@ func test_the_limit_is_per_player() -> void:
 	for index: int in 2:
 		rooms.invite(&"p0", room_id, &"p3", state, NOW)
 		rooms.kick(&"p0", room_id, &"p3", NOW)
-	assert_ne(rooms.invite(&"p0", room_id, &"p3", state, NOW).reason, "", "p0's sixth change")
+	# p0's sixth change.
+	assert_string_contains(rooms.invite(&"p0", room_id, &"p3", state, NOW).reason, "Too many room changes")
 	assert_true(rooms.leave(&"p1", room_id, NOW).is_done(), "p1's first")
 
 

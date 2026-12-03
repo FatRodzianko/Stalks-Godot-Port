@@ -261,10 +261,13 @@ func test_trading_is_refused_once_the_game_is_over() -> void:
 
 	watch_signals(_session)
 	_session.request_buy(&"p0", _session.state().stalks[0].id, 1)
-	assert_signal_emitted(_session, "action_rejected")
+	assert_signal_emit_count(_session, "action_rejected", 1)
 
+	# Counted, because the buy's refusal alone would satisfy a plain "emitted"
+	# (docs/test-audit.md FW12).
 	_session.set_ready(&"p0", true)
-	assert_signal_emitted(_session, "action_rejected")
+	assert_signal_emit_count(_session, "action_rejected", 2, "ready is refused too")
+	assert_eq(str(get_signal_parameters(_session, "action_rejected", 1)), str([&"p0", "The game is over."]))
 
 
 # ------------------------------------------------------------------------- loans
@@ -294,10 +297,15 @@ func test_paying_a_loan_is_validated() -> void:
 	var session: LocalSession = _make_session(10, true, 31337)
 	session.set_ready(&"p0", true)
 	session.request_loan(&"p0", LoanRules.max_loan_for(session.state().player_by_id(&"p0")))
+	# Without a loan the payment would be refused for that instead
+	# (docs/test-audit.md FW13).
+	assert_true(session.state().player_by_id(&"p0").has_outstanding_loan(), "the loan was granted")
 
 	watch_signals(session)
 	session.pay_loan(&"p0", 1)  # below the minimum
 	assert_signal_emitted(session, "action_rejected")
+	var reason: String = get_signal_parameters(session, "action_rejected")[1]
+	assert_string_contains(reason, "The minimum payment is")
 
 
 func test_a_player_may_ready_up_with_an_unpaid_loan() -> void:

@@ -48,8 +48,10 @@ func test_the_company_suggestion_names_the_top_company_of_the_board() -> void:
 	var state: GameState = _played.state
 	var top: StalkState = state.stalks[0]
 	var texts: PackedStringArray = NpcChatSuggestions.for_board(state)
-	assert_true(texts.has("what do you think of %s" % String(top.definition.ticker)))
-	var found: NpcChatResponder.Understood = _responder().understand(texts[5], state)
+	# Found by its topic, not a fixed position (docs/test-audit.md FN11).
+	var index: int = NpcChatSuggestions.TOPICS.find(NpcChatLine.Topic.COMPANY)
+	assert_eq(texts[index], "what do you think of %s" % String(top.definition.ticker))
+	var found: NpcChatResponder.Understood = _responder().understand(texts[index], state)
 	assert_eq(found.company_id, top.id)
 
 

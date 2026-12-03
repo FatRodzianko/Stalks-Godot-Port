@@ -314,13 +314,46 @@ func test_a_tip_is_what_the_traders_rule_picks_now() -> void:
 	)
 
 
+## The same match as `_played`, played one year at a time until the latest
+## year's mood is `mood`, or null if it never is. Lets a test pick the mood
+## it needs instead of taking whichever one the seed lands on.
+func _played_to(mood: MarketMood.Value) -> WireMatch:
+	var played: WireMatch = WireMatch.start(SEED, 3, YEARS + 5)
+	while not played.state.is_over:
+		WireMatch.play_year(played.authority)
+		if played.state.latest_result().mood == mood:
+			return played
+	return null
+
+
+func _panic_tip_reply(played: WireMatch) -> String:
+	var trader: NpcTraderState = null
+	for each: NpcTraderState in played.state.market.desk.traders:
+		if each.strategy == NpcStrategy.Value.PANIC:
+			trader = each
+			break
+	assert_not_null(trader, "the desk has a PANIC trader")
+	if trader == null:
+		return ""
+	return _responder().reply(trader.id, "any tips?", played.state, &"p0")
+
+
+# Both moods run every time, rather than whichever one the seed reaches
+# (docs/test-audit.md FN8).
 func test_panic_in_a_bull_year_answers_a_tip_with_its_strategy() -> void:
-	var trader: NpcTraderState = _trader(NpcStrategy.Value.PANIC)
-	var reply: String = _responder().reply(trader.id, "any tips?", _state(), &"p0")
-	if NpcChatResponder.market_case(_state()) == NpcChatLine.Case.BULL:
-		assert_eq(reply, "STRATEGY|any|PANIC")
-	else:
-		assert_eq(reply, "TIP|any|PANIC")
+	var played: WireMatch = _played_to(MarketMood.Value.BULL)
+	assert_not_null(played, "the seed plays a bull year")
+	if played == null:
+		return
+	assert_eq(_panic_tip_reply(played), "STRATEGY|any|PANIC")
+
+
+func test_panic_in_a_bear_year_answers_a_tip() -> void:
+	var played: WireMatch = _played_to(MarketMood.Value.BEAR)
+	assert_not_null(played, "the seed plays a bear year")
+	if played == null:
+		return
+	assert_eq(_panic_tip_reply(played), "TIP|any|PANIC")
 
 
 func test_my_trades_agree_disagree_or_none() -> void:
