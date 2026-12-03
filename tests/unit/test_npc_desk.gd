@@ -283,6 +283,19 @@ func test_short_ignores_a_company_losing_money() -> void:
 	_set_company(state, &"meowly", 1000, -5000.0)
 	assert_ne(NpcDesk.target_for(NpcStrategy.Value.SHORT, state, 0), &"meowly")
 
+	# Beside other companies a loss-maker ranks last for SHORT anyway (a negative
+	# P/E, negated, is the highest score), so the check above passes with the
+	# guard removed (docs/test-audit.md FE2). With MEOWLY the only living
+	# company, the guard is all that stops it being the target.
+	for company: CompanyState in state.market.companies:
+		if company.id != &"meowly":
+			state.stalk_by_id(company.id).is_bankrupt = true
+	assert_eq(NpcDesk.target_for(NpcStrategy.Value.SHORT, state, 0), &"",
+		"a loss-maker is never shorted, even when it is all there is")
+	_set_company(state, &"meowly", 1000, 5000.0)
+	assert_eq(NpcDesk.target_for(NpcStrategy.Value.SHORT, state, 0), &"meowly",
+		"set-up: in profit, the only living company is the target")
+
 
 func test_growth_needs_a_positive_base() -> void:
 	var company: CompanyState = _new_state().market.company_by_id(&"monorail")
@@ -399,9 +412,29 @@ func test_the_pipeline_settles_the_desk_through_splits_and_bankruptcy() -> void:
 	company.profit = -1000000.0
 	company.regime = EarningsRegime.Value.DISTRESS
 	state.market.desk.trader_by_id(&"value_1").set_shares(&"pillows", 50)
-	EarningsYearResolver.new().advance_year(state, StalksFixture.rng(6))
+	# The split half (docs/test-audit.md FE7): FARMS+ earns far enough above a
+	# split that the year must split it, as in test_earnings_year_resolver's
+	# `test_a_split_doubles_holders_and_is_value_neutral`.
+	var splitter: CompanyState = state.market.company_by_id(&"farmsplus")
+	splitter.profit = float(splitter.shares_outstanding) * 32.0
+	splitter.revenue = splitter.profit * 100.0 / splitter.margin_percent
+	var holder: NpcTraderState = state.market.desk.trader_by_id(&"value_1")
+	var shorter: NpcTraderState = state.market.desk.trader_by_id(&"short_1")
+	holder.set_shares(&"farmsplus", 30)
+	shorter.set_short(&"farmsplus", 12)
+
+	var result: EarningsYearResult = EarningsYearResolver.new().advance_year(state, StalksFixture.rng(6))
 	assert_true(state.stalk_by_id(&"pillows").is_bankrupt)
 	assert_eq(state.market.desk.trader_by_id(&"value_1").shares_of(&"pillows"), 0)
+
+	assert_true(result.change_for(&"farmsplus").did_split, "set-up: FARMS+ split")
+	# The desk trades after the split (step 13), so what it traded this year is
+	# added back: a buy adds shares, and a short sale (a negative trade) adds
+	# to the short.
+	var held_traded: int = int((result.desk.trades.get(&"value_1", {}) as Dictionary).get(&"farmsplus", 0))
+	var short_traded: int = int((result.desk.trades.get(&"short_1", {}) as Dictionary).get(&"farmsplus", 0))
+	assert_eq(holder.shares_of(&"farmsplus"), 60 + held_traded, "a split doubles the desk's shares")
+	assert_eq(shorter.short_of(&"farmsplus"), 24 - short_traded, "and its short sales")
 
 
 # ---------------------------------------------------------------- flow

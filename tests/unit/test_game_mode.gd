@@ -240,14 +240,18 @@ func test_a_stalkleheads_match_without_its_market_cannot_change_hosts() -> void:
 	var replica: GameState = GameState.new(GameSettings.new())
 	var old_build: Dictionary = StateSync.encode_state(host.state)
 	old_build.erase("market")
-	StateSync.apply_state(replica, old_build, ContentLibrary.load_from())
+	# The copy must apply, and the refusal must be the missing market's, or any
+	# other failure on the way would pass (docs/test-audit.md FS15).
+	assert_eq(StateSync.apply_state(replica, old_build, ContentLibrary.load_from()), "",
+		"set-up: a copy with no market still applies")
+	assert_eq(replica.settings.mode, GameMode.Value.STALKLEHEADS, "set-up: the copy keeps its mode")
 
 	var opened: Dictionary = HostSession.take_over(
 		StubTransport.new(), replica, MatchSetup.load_library(GameMode.Value.STALKLEHEADS),
 		&"p0", 0
 	)
 
-	assert_ne(String(opened["error"]), "")
+	assert_string_contains(String(opened["error"]), "no market to carry on from")
 	assert_null(opened["session"])
 
 

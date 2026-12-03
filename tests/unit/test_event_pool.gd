@@ -97,6 +97,36 @@ func test_a_skipped_event_is_not_consumed() -> void:
 	assert_not_null(pool.draw(MarketMood.Value.BULL, _state, StalksFixture.rng(5)),
 		"skipped events should have stayed in the bag")
 
+	# The checks above cannot catch a skipped event being thrown away: `draw`
+	# refills an empty bag, and refills again when nothing is viable, so the bag
+	# comes back whole either way (docs/test-audit.md FS7). Here a viable event
+	# sits beside the skipped ones, so the draw succeeds without a refill and the
+	# bag left behind shows what was consumed. Several seeds, so that some
+	# shuffles put a strYker event ahead of the MONORAIL one.
+	var mixed: Array[SpecialEventDefinition] = [
+		only_stryker[0],
+		only_stryker[1],
+		StalksFixture.make_event(&"c", &"monorail", MarketMood.Value.BULL, 5),
+	]
+	for seed_value: int in range(1, 11):
+		var mixed_pool: EventPool = EventPool.new(mixed)
+		stryker.is_bankrupt = true
+		var drawn: SpecialEventDefinition = mixed_pool.draw(
+			MarketMood.Value.BULL, _state, StalksFixture.rng(seed_value)
+		)
+		assert_eq(drawn, mixed[2], "seed %d: only MONORAIL's event is viable" % seed_value)
+		assert_eq(mixed_pool.remaining(MarketMood.Value.BULL), 2,
+			"seed %d: both skipped strYker events stay in the bag" % seed_value)
+
+		stryker.is_bankrupt = false
+		var later: SpecialEventDefinition = mixed_pool.draw(
+			MarketMood.Value.BULL, _state, StalksFixture.rng(seed_value)
+		)
+		assert_true(later == mixed[0] or later == mixed[1],
+			"seed %d: a skipped strYker event is drawn next" % seed_value)
+		assert_eq(mixed_pool.remaining(MarketMood.Value.BULL), 1,
+			"seed %d: drawn from the same bag, not a refill" % seed_value)
+
 
 func test_an_empty_pool_simply_yields_no_event() -> void:
 	var pool: EventPool = EventPool.new([])

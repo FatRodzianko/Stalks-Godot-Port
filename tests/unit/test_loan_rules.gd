@@ -287,7 +287,9 @@ func test_the_minimum_payment_drifts_by_one_from_truncation() -> void:
 		LoanRules.process_year_end(_player)
 
 	for amount: int in seen:
-		assert_between(amount, 338, 341,
+		# 338..340 is +/-1; the old upper bound of 341 let a +2 drift pass
+		# (docs/test-audit.md FS5).
+		assert_between(amount, 338, 340,
 			"minimum payment %d drifted further than +/-1" % amount)
 	assert_true(seen.size() > 1, "the drift should actually occur, not be flat")
 

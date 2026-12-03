@@ -10,11 +10,17 @@ func test_labels_match_the_original() -> void:
 func test_shipped_weighting_is_seven_to_five() -> void:
 	# The original encodes a 12-element array of 7 bull and 5 bear, i.e. 58.33%.
 	# Seeded, so this assertion is stable rather than flaky.
+	# The weights are read from GameSettings' defaults, which is what a match
+	# uses; literal 7 and 5 here would pass whatever the defaults said
+	# (docs/test-audit.md FS10).
+	var settings: GameSettings = GameSettings.new()
+	assert_eq(settings.bull_weight, 7, "the shipped bull weight")
+	assert_eq(settings.bear_weight, 5, "the shipped bear weight")
 	var rng: RandomNumberGenerator = StalksFixture.rng(12345)
 	var trials: int = 60000
 	var bull: int = 0
 	for i: int in trials:
-		if MarketMood.pick(7, 5, rng) == MarketMood.Value.BULL:
+		if MarketMood.pick(settings.bull_weight, settings.bear_weight, rng) == MarketMood.Value.BULL:
 			bull += 1
 
 	var percent: float = 100.0 * bull / trials

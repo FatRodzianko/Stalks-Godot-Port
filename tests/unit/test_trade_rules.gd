@@ -84,8 +84,10 @@ func test_affordable_purchase_is_allowed() -> void:
 func test_unaffordable_purchase_is_rejected_with_a_reason() -> void:
 	# The original failed silently here; the port must always explain itself.
 	var reason: String = TradeRules.validate_buy(_player, _stryker, 1000, _state)
-	assert_ne(reason, "", "an unaffordable purchase must be rejected")
-	assert_true(reason.contains("10000"), "the reason should state the player's cash")
+	# The exact text: the cost "100000" already contains "10000", so a looser
+	# check passed with the cash left out (docs/test-audit.md FS3).
+	assert_eq(reason, "That costs 100000, and you have 10000.",
+		"the reason should state the cost and the player's cash")
 
 
 func test_zero_or_negative_shares_are_rejected() -> void:
@@ -98,15 +100,21 @@ func test_buying_a_bankrupt_stalk_is_rejected() -> void:
 	assert_ne(TradeRules.validate_buy(_player, _stryker, 1, _state), "")
 
 
+# The player holds shares and the reason is checked exactly, so a sale is
+# refused by the closed gate and not by "You own no shares" (docs/test-audit.md
+# FS4).
 func test_trading_is_closed_in_year_zero() -> void:
+	_player.add_shares(_stryker.id, 10)
 	_state.year = 0
-	assert_ne(TradeRules.validate_buy(_player, _stryker, 1, _state), "")
-	assert_ne(TradeRules.validate_sell(_player, _stryker, 1, _state), "")
+	assert_eq(TradeRules.validate_buy(_player, _stryker, 1, _state), "Trading is closed.")
+	assert_eq(TradeRules.validate_sell(_player, _stryker, 1, _state), "Trading is closed.")
 
 
 func test_trading_is_closed_once_the_game_is_over() -> void:
+	_player.add_shares(_stryker.id, 10)
 	_state.is_over = true
-	assert_ne(TradeRules.validate_buy(_player, _stryker, 1, _state), "")
+	assert_eq(TradeRules.validate_buy(_player, _stryker, 1, _state), "Trading is closed.")
+	assert_eq(TradeRules.validate_sell(_player, _stryker, 1, _state), "Trading is closed.")
 
 
 func test_exact_cash_purchase_is_allowed() -> void:

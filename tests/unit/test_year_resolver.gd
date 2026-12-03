@@ -82,12 +82,19 @@ func test_a_negative_event_can_prevent_a_split() -> void:
 
 
 func test_holdings_of_a_static_stalk_are_never_doubled() -> void:
+	# Priced above the split line, and moved by a model that ignores the static
+	# rule, so the resolver's own static checks are all that hold BERRY BONDS
+	# still (docs/test-audit.md FS1). FixedPriceModelStub refuses to move a
+	# static stalk itself, and 100 is never above 150, so the old set-up passed
+	# with every resolver guard removed.
 	var bonds: StalkState = _state.stalk_by_id(&"berry_bonds")
+	bonds.price = 200
 	_player.set_shares(&"berry_bonds", 10)
 
-	StalksFixture.resolver_with_delta(100).advance_year(_state, StalksFixture.rng(1))
+	_resolver_moving_every_stalk_by(100).advance_year(_state, StalksFixture.rng(1))
 
-	assert_eq(bonds.price, 100, "BERRY BONDS must not move")
+	assert_eq(bonds.price, 200, "BERRY BONDS must neither move nor split")
+	assert_false(bonds.did_split)
 	assert_eq(_player.shares_of(&"berry_bonds"), 10)
 
 
@@ -115,10 +122,25 @@ func test_price_of_exactly_zero_is_bankrupt() -> void:
 
 
 func test_a_static_stalk_never_goes_bankrupt() -> void:
+	# A model that ignores the static rule, so only the resolver keeps the base
+	# move off BERRY BONDS (docs/test-audit.md FS1).
 	var bonds: StalkState = _state.stalk_by_id(&"berry_bonds")
-	StalksFixture.resolver_with_delta(-500).advance_year(_state, StalksFixture.rng(1))
+	_resolver_moving_every_stalk_by(-500).advance_year(_state, StalksFixture.rng(1))
 	assert_false(bonds.is_bankrupt)
 	assert_eq(bonds.price, 100)
+
+	# A static stalk cannot reach 0 in play. It is put there by hand so the
+	# bankruptcy pass's own static check is the only thing that spares it.
+	var state: GameState = StalksFixture.make_state(10, 1)
+	var pinned: StalkState = state.stalk_by_id(&"berry_bonds")
+	pinned.price = 0
+	state.players[0].set_shares(&"berry_bonds", 10)
+
+	StalksFixture.frozen_resolver().advance_year(state, StalksFixture.rng(1))
+
+	assert_false(pinned.is_bankrupt, "the bankruptcy pass must skip a static stalk")
+	assert_eq(state.players[0].shares_of(&"berry_bonds"), 10,
+		"holdings in a static stalk are never wiped")
 
 
 func test_an_event_can_bankrupt_a_stalk_the_base_move_spared() -> void:
@@ -349,3 +371,25 @@ func _fingerprint(state: GameState) -> String:
 			result.year, result.mood, event_id, result.net_worths[&"p0"],
 		])
 	return "|".join(parts)
+
+
+## A resolver whose price model moves every stalk by `delta`, static or not,
+## so a test sees the resolver's own static checks and nothing else.
+func _resolver_moving_every_stalk_by(delta: int) -> YearResolver:
+	return YearResolver.new(MoveEveryStalkModel.new(delta), EventPool.new([]))
+
+
+## Unlike FixedPriceModelStub, this ignores the static rule on purpose.
+class MoveEveryStalkModel extends PriceModel:
+	var delta: int = 0
+
+	func _init(fixed_delta: int) -> void:
+		delta = fixed_delta
+
+	func next_change(
+		_stalk: StalkState,
+		_mood: MarketMood.Value,
+		_state: GameState,
+		_rng: RandomNumberGenerator,
+	) -> int:
+		return delta

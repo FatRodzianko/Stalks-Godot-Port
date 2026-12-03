@@ -110,21 +110,46 @@ func test_the_year_end_charges_interest_and_net_worth_subtracts_what_is_owed() -
 
 
 func test_a_year_end_below_the_line_makes_a_call() -> void:
+	# Owing a fixed 80% of holdings, seed 41 wiped the player out, so the test
+	# never saw a call (docs/test-audit.md FE1). Instead, a twin match plays the
+	# same year owing nothing, which gives the holdings' value after the year,
+	# and the real match owes enough that equity lands near 15% of that: below
+	# the 30% call line and above a wipe-out, whatever the seed does to prices.
+	var twin_setup: Array = _one_year_in()
+	var twin_state: GameState = twin_setup[0]
+	var twin_player: PlayerState = twin_state.players[0]
+	_put_in_call(twin_state, twin_player)
+	twin_player.margin_call = false
+	twin_player.margin_owed = 0
+	(twin_setup[1] as EarningsYearResolver).advance_year(twin_state, twin_setup[2])
+	var held_after: int = TradeRules.holdings_value(twin_player, twin_state)
+	assert_gt(held_after, 0, "set-up: the two rows still have value after the year")
+
 	var setup: Array = _one_year_in()
 	var state: GameState = setup[0]
 	var player: PlayerState = state.players[0]
 	_put_in_call(state, player)
 	player.margin_call = false
+	# Owed after 8% interest is about 85% of the holdings after the year.
+	@warning_ignore("integer_division")
+	player.margin_owed = held_after * 85 / (100 + MarginRules.INTEREST_PERCENT)
 	var result: EarningsYearResult = (setup[1] as EarningsYearResolver).advance_year(state, setup[2])
+	for index: int in state.stalks.size():
+		assert_eq(state.stalks[index].price, twin_state.stalks[index].price,
+			"set-up: what is owed does not move %s" % state.stalks[index].id)
+
 	var change: MarginYearChange = result.margin_change_for(player.id)
-	# 80% owed plus 8% interest: whatever the prices did, equity is below 30%
-	# unless the two rows rose by about a half, or the player is wiped out.
-	if change.wiped_out:
-		assert_true(player.is_bankrupt)
-	else:
-		assert_eq(change.in_call, MarginRules.is_below_call_line(player, state))
-		assert_eq(player.margin_call, change.in_call)
-		assert_eq(change.call_amount, MarginRules.call_amount(player, state))
+	assert_not_null(change)
+	if change == null:
+		return
+	assert_false(change.wiped_out, "equity stays above zero")
+	assert_false(player.is_bankrupt)
+	assert_between(change.equity_percent, 1, MarginRules.CALL_BELOW_PERCENT - 1,
+		"equity is below the call line")
+	assert_true(change.in_call, "a year end below the line makes a call")
+	assert_true(player.margin_call, "the player is flagged as called")
+	assert_gt(change.call_amount, 0, "a call asks for something")
+	assert_eq(change.call_amount, MarginRules.call_amount(player, state))
 
 
 # ------------------------------------------------------- the forced sale
@@ -302,17 +327,23 @@ func test_buy_borrows_only_when_the_request_allows_it() -> void:
 	var row: StalkState = _two_dear_rows(state)[0]
 	@warning_ignore("integer_division")
 	var shares: int = player.cash / row.price + 1
+	# The desk's own trades this year are already in the entry, so the check is
+	# on the change, not on the total (docs/test-audit.md FE6).
+	var traded_before: int = state.market.net_shares_traded.get(row.id, 0)
 	assert_eq(
 		authority.buy(player.id, row.id, shares, false),
 		TradeRules.unaffordable_reason(row.price * shares, player.cash),
 		"switch off: refused as today",
 	)
 	assert_eq(player.margin_owed, 0)
+	assert_eq(state.market.net_shares_traded.get(row.id, 0), traded_before,
+		"a refused buy records no trade")
 	var cash_before: int = player.cash
 	assert_eq(authority.buy(player.id, row.id, shares, true), "")
 	assert_eq(player.margin_owed, row.price * shares - cash_before, "only the shortfall")
 	assert_eq(player.cash, 0)
-	assert_eq(state.market.net_shares_traded.get(row.id, 0) >= shares, true, "a trade like any other")
+	assert_eq(state.market.net_shares_traded.get(row.id, 0), traded_before + shares,
+		"a trade like any other")
 
 
 func test_buy_is_refused_in_an_open_call_and_over_buying_power() -> void:
@@ -351,6 +382,9 @@ func test_with_margin_off_the_authority_buys_exactly_as_before() -> void:
 	var row: StalkState = _two_dear_rows(state)[0]
 	@warning_ignore("integer_division")
 	var shares: int = player.cash / row.price + 1
+	# The desk's own trades this year are already in the entry, so the check is
+	# on the change, not on the total (docs/test-audit.md FE6).
+	var traded_before: int = state.market.net_shares_traded.get(row.id, 0)
 	assert_eq(
 		authority.buy(player.id, row.id, shares, true),
 		TradeRules.validate_buy(player, row, shares, state),
@@ -382,6 +416,7 @@ func test_a_seeded_match_with_a_borrower_runs_to_the_end() -> void:
 	resolver.open_match(state, rng)
 	authority.advance_year()
 	var borrower: PlayerState = state.players[0]
+	var borrowing_buys: int = 0
 	while not state.is_over:
 		if not borrower.is_bankrupt:
 			# Sell everything, then buy the dearest row with all of buying power.
@@ -390,11 +425,21 @@ func test_a_seeded_match_with_a_borrower_runs_to_the_end() -> void:
 			var row: StalkState = _two_dear_rows(state)[0]
 			@warning_ignore("integer_division")
 			var shares: int = MarginRules.buying_power(borrower, state) / row.price
+			var owed_before: int = borrower.margin_owed
 			if shares > 0:
 				authority.buy(borrower.id, row.id, shares, true)
+			# Checked straight after a buy that borrowed, while prices stand
+			# still. Interest and falling prices can leave owed above the limit
+			# with no new borrowing, so only a buy that borrowed is held to it.
+			# The old bound, twice the limit plus 100,000 after the year, could
+			# not be reached from 10,000 of cash (docs/test-audit.md FE5).
+			if borrower.margin_owed > owed_before:
+				borrowing_buys += 1
+				assert_lte(borrower.margin_owed, MarginRules.owed_limit(borrower, state),
+					"year %d: a buy never borrows past the limit" % state.year)
 		authority.advance_year()
 		assert_gte(borrower.margin_owed, 0)
-		assert_lte(borrower.margin_owed, maxi(0, MarginRules.owed_limit(borrower, state)) * 2 + 100000)
+	assert_gt(borrowing_buys, 0, "set-up: the borrower did borrow to buy")
 	assert_eq(state.year, 11)
 	var last: YearResult = state.latest_result()
 	assert_eq(last.net_worths[borrower.id], TradeRules.net_worth(borrower, state))

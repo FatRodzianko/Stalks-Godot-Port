@@ -574,11 +574,16 @@ func test_the_index_pays_the_average_of_its_constituents_dividends() -> void:
 func test_index_move_counts_only_companies_alive_at_the_start_of_the_year() -> void:
 	var a: CompanyState = CompanyState.new(_library.company_by_id(&"springfield"))
 	var b: CompanyState = CompanyState.new(_library.company_by_id(&"stryker"))
-	var before: Dictionary[StringName, CompanyState] = {a.id: a.copy(), b.id: b.copy()}
+	# Already bankrupt at the start of the year: priced 0 then and now. It is
+	# passed in, so the `was <= 0` skip the title names is what leaves it out
+	# of the mean (docs/test-audit.md FE11).
+	var c: CompanyState = CompanyState.new(_library.company_by_id(&"meowly"))
+	c.price = 0
+	var before: Dictionary[StringName, CompanyState] = {a.id: a.copy(), b.id: b.copy(), c.id: c.copy()}
 	a.price = int(before[a.id].price * 1.1)
 	b.price = -3
 	var expected: float = (float(a.price - before[a.id].price) * 100.0 / float(before[a.id].price) - 100.0) / 2.0
-	assert_almost_eq(EarningsYearResolver.index_move_percent(before, [a, b] as Array[CompanyState]), expected, 0.000001)
+	assert_almost_eq(EarningsYearResolver.index_move_percent(before, [a, b, c] as Array[CompanyState]), expected, 0.000001)
 	assert_eq(EarningsYearResolver.index_move_percent({}, [] as Array[CompanyState]), 0.0, "no constituents, no move")
 
 
@@ -696,8 +701,11 @@ func test_net_shares_traded_feed_flow_and_are_then_cleared() -> void:
 
 func test_no_shared_pipeline_file_asks_which_mode_it_is() -> void:
 	# §13.3: the moment a shared file says `if mode ==`, the modes are entangled
-	# and the seam needs redesigning, not another branch.
+	# and the seam needs redesigning, not another branch. The base class both
+	# resolvers extend is shared too, and a branch can test for a missing market
+	# as well as a present one (docs/test-audit.md FE10).
 	for path: String in [
+		"res://src/sim/year_pipeline.gd",
 		"res://src/sim/year_resolver.gd",
 		"res://src/sim/year_settlement.gd",
 		"res://src/sim/trade_rules.gd",
@@ -709,6 +717,7 @@ func test_no_shared_pipeline_file_asks_which_mode_it_is() -> void:
 		assert_false(text.is_empty(), "%s was read" % path)
 		assert_false(text.contains("settings.mode"), "%s asks which mode it is" % path)
 		assert_false(text.contains("market != null"), "%s branches on the StalkleHeads market" % path)
+		assert_false(text.contains("market == null"), "%s branches on a missing market" % path)
 
 
 func test_the_price_path_uses_no_transcendental_function() -> void:
@@ -724,8 +733,18 @@ func test_the_price_path_uses_no_transcendental_function() -> void:
 		"res://src/sim/price_identity.gd",
 		"res://src/sim/dividend_rules.gd",
 		"res://src/sim/regime_rules.gd",
+		# The squeeze's spike, end chance and drift, and the news coins, all feed
+		# the price (D213, D220, D209); docs/test-audit.md FE9.
+		"res://src/sim/short_interest_rules.gd",
+		"res://src/sim/market_news_rules.gd",
 	]:
 		var text: String = FileAccess.get_file_as_string(path)
 		assert_false(text.is_empty(), "%s was read" % path)
 		for name: String in ["pow(", "exp(", "log(", "sqrt(", "sin(", "cos("]:
 			assert_false(text.contains(name), "%s calls %s" % [path, name])
+		# The power operator, looked for in code only: comments use ** for bold.
+		var powers: PackedStringArray = []
+		for line: String in text.split("\n"):
+			if line.get_slice("#", 0).contains("**"):
+				powers.append(line.strip_edges())
+		assert_eq(powers, PackedStringArray(), "%s uses the ** operator" % path)
