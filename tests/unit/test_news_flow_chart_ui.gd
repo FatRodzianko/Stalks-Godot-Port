@@ -415,9 +415,9 @@ func test_the_problems_file_reads_back_what_was_written() -> void:
 func test_the_check_runs_the_real_validator_in_its_own_process() -> void:
 	# The check the tab runs: a headless Godot process on the books as saved.
 	# The shipped news is valid, so it finds nothing - and "did not run" would
-	# show up here as a problem.
+	# show up here as a problem. So a red here may be the content, not the
+	# tool: a shipped book that fails the validator fails this test too.
 	assert_eq(NewsProblems.run_check(), [] as Array[String])
-
 
 
 func test_a_box_is_no_taller_than_its_contents() -> void:

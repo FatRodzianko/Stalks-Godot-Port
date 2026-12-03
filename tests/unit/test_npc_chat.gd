@@ -1,7 +1,8 @@
 extends GutTest
 ## Desk-trader chat replies: the content and its validator only
-## (docs/npc-chat-feasibility.md §5, decisions.md D240). The chat itself is not
-## built, so nothing here plays a match.
+## (docs/npc-chat-feasibility.md §5, decisions.md D240). Nothing here plays a
+## match: the replies in play are tested in test_npc_chat_responder.gd, and
+## the send path and the tab in test_messages.gd.
 ##
 ## What ships must load clean and cover every slot, and each mistake an author
 ## can make while rewriting a placeholder must be reported rather than reach
