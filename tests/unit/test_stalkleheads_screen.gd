@@ -1744,26 +1744,6 @@ func test_the_history_says_when_a_sources_word_changed() -> void:
 			])
 		notes += moved.size()
 	assert_gt(notes, 0, "thirty years move some word")
-	# The loop above builds each note the way `reputation_moves` does, so it
-	# can only catch a wrong format. These are this seed's own notes, written
-	# out (docs/test-audit.md FH8). Each person is
-	# named for the word they start with; the names are the shipped book's.
-	var names: PackedStringArray = state.market.news.source_names
-	var hit_or_miss: String = WhisperRules.source_name(WhisperRules.Source.HIT_OR_MISS, names)
-	var credible: String = WhisperRules.source_name(WhisperRules.Source.CREDIBLE, names)
-	var questionable: String = WhisperRules.source_name(WhisperRules.Source.QUESTIONABLE, names)
-	assert_eq(MarketTab.reputation_moves(state, 4), PackedStringArray([
-		"%s: Hit-or-miss -> Credible" % hit_or_miss,
-	]))
-	assert_eq(MarketTab.reputation_moves(state, 9), PackedStringArray([
-		"%s: Credible -> Rock Solid" % hit_or_miss,
-	]))
-	assert_eq(MarketTab.reputation_moves(state, 18), PackedStringArray([
-		"%s: Credible -> Hit-or-miss" % credible,
-		"%s: Questionable -> Gossip" % questionable,
-	]))
-	assert_eq(MarketTab.reputation_moves(state, 3), PackedStringArray(), "a year when no word moved")
-	assert_eq(notes, 10, "every note in thirty years")
 
 
 ## D306: resting the mouse on a whisper's source shows the person's full

@@ -11936,6 +11936,12 @@ default still fails. To enforce D174 on them, set the scenes to RESERVE and
 delete the list.
 
 **Not done, and why:**
+- **FH8**, the source-history test, was fixed and then put back as it was. The
+  fix wrote out one seed's history notes word for word, and those notes come
+  from the shipped news books. The next news commit on `main` changed them and
+  turned the test red with no code fault. That is the FH14 problem, tests tied
+  to content the owner keeps writing, so FH8 goes with FH14 into category 4
+  (scratch books built by the test).
 - **FN4**, the regime validator's matrix check, cannot be exercised without a
   seam in `src/`, because `RegimeRules.TRANSITION` is a constant. It waits for
   a decision on that seam.
