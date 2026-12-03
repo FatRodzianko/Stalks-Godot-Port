@@ -12059,3 +12059,45 @@ are the other two:
   docs/test-audit.md: FH14, about seven news-flow-chart tests, and FH8.
 - `test_golden_history.gd` is the deliberate exception. It pins the base game,
   whose content does not change.
+
+### D321 - Tests aim at the code that ships
+
+**2026-12-03, fix category 4 of docs/test-audit.md, approved by the owner.**
+Some tests were aimed at a function nothing calls any more, at a copy of the
+code they checked, or at whatever shipped news there happened to be. They now
+check the live path. Each rewrite was proved by breaking the `src/` code it
+guards and watching it go red.
+
+- **Dead paths.** FE3 and FE4 called `IndustryState.advance_all`, `advance`
+  and `CompanyState.advance_earnings`, which the game stopped using in D205.
+  They now drive `EarningsYearResolver.draw_ahead` and check each draw against
+  a twin RNG: one swing per industry in id order, then two draws per living
+  company. The two dead-path tests were replaced, not kept. The dead functions
+  are still in `src/`, because `test_price_ledger.gd` still calls them.
+  Removing them is a separate change.
+- **Testing the engine.** FS9 checked GDScript's own `int()`. It now drives
+  softened bear moves through the price model at 99 years and expects exactly
+  -6 to -22.
+- **The wrong guarantee.** FS11 compared two loads with each other. It now
+  checks the order the game relies on, ascending id, including against files
+  named in the opposite order.
+- **Copies of the code.** FH7 and FH8 built their expected values with the
+  same arithmetic as the code under test.
+  - FH7 moved to `test_market_readouts.gd`, with hand-built years and exact
+    values.
+  - FH8 now uses hand-set source ratings and literal notes.
+- **Signal sent by hand.** FW22: the three board tests faked `player_joined`.
+  A new test in `test_networked_session.gd` does a real reclaim and checks the
+  host sends it.
+- **Pinned to shipped news (D320).** FH14: the News Flow Chart tests now use
+  scratch books. One shipped-books test remains, and it works out every
+  expected id rather than naming one. To check this, items, links and ids were
+  added to the shipped books, and every test stayed green. The old tests went
+  red on that content in 9 places.
+- **Scratch folders.** The flow chart tests' scratch folders moved into the
+  run's own folder (D318). They had been shared by every checkout, so two runs
+  side by side could empty each other's books.
+
+**What this rules out:** a test that names a shipped news id or a content
+count, or that computes its expected value with the code it checks.
+
