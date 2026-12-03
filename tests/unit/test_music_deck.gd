@@ -258,15 +258,28 @@ func test_back_with_shuffle_walks_back_through_what_played() -> void:
 	assert_eq(_deck.current(), first)
 
 
+## The old version watched a generator that was never handed to anything, so
+## it could not change whatever the deck did (docs/test-audit.md FM3). This
+## watches the two the deck could actually reach: the global one, by seeding it
+## and checking its next draw is the one it would have made anyway, and its own,
+## which must have moved, or the shuffle drew from somewhere else.
 func test_shuffle_never_touches_any_generator_but_its_own() -> void:
-	var match_rng: RandomNumberGenerator = seeded(42)
-	var before: int = match_rng.state
-	var deck: MusicDeck = MusicDeck.new(catalog_of(), seeded(1))
+	seed(123)
+	var global_next: int = randi()
+	seed(123)
+
+	var own: RandomNumberGenerator = seeded(1)
+	var own_before: int = own.state
+	var deck: MusicDeck = MusicDeck.new(catalog_of(), own)
 	deck.set_shuffle(true)
 	deck.play(0)
 	for step: int in 10:
 		deck.skip(true, step)
-	assert_eq(match_rng.state, before)
+
+	assert_eq(randi(), global_next, "the global generator was not drawn from")
+	assert_ne(own.state, own_before, "the shuffle drew from its own generator")
+	# Leave the global generator unpredictable again for whatever runs next.
+	randomize()
 
 
 # ------------------------------------------------------------- move

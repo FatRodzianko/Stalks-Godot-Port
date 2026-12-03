@@ -167,6 +167,9 @@ func test_a_single_player_game_is_one_player_and_never_private() -> void:
 ## decisions.md D66.
 func test_hosting_online_sends_no_player_name_at_all() -> void:
 	var menu: MainMenu = _menu()
+	# Every assert below sits inside the branch that finds the signal, so a
+	# renamed signal ran none of them. docs/test-audit.md FU21.
+	assert_true(menu.has_signal("host_online_requested"), "the signal being checked exists")
 
 	for entry: Dictionary in menu.get_signal_list():
 		if entry["name"] != "host_online_requested":
@@ -509,11 +512,16 @@ func test_leave_is_offered_on_both_sides() -> void:
 	if lobby == null:
 		return
 
-	var asked: Array = []
-	lobby.leave_requested.connect(func() -> void: asked.append(true))
+	watch_signals(lobby)
 	lobby.get_node("%LeaveButton").pressed.emit()
+	assert_signal_emit_count(lobby, "leave_requested", 1, "the host can leave")
 
-	assert_eq(asked.size(), 1)
+	# The guest's half, which the name promises and the test never built.
+	# docs/test-audit.md FU22.
+	var guest: LobbyScreen = _guest_lobby()
+	watch_signals(guest)
+	guest.get_node("%LeaveButton").pressed.emit()
+	assert_signal_emit_count(guest, "leave_requested", 1, "and so can a guest")
 
 
 # ------------------------------------------------------------- the screen host

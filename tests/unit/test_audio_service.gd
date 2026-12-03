@@ -231,3 +231,7 @@ func test_previewing_twice_leaves_one_clip_sounding_not_two() -> void:
 
 	assert_eq(Audio.preview_voice().stream, AudioService.BULL[1])
 	assert_eq(_sounding().size(), 0, "a preview should not use up a game voice")
+	# The guard that actually keeps it to one clip: a single voice that cannot
+	# layer, so a second play replaces the first. The asserts above hold
+	# whatever the polyphony is. docs/test-audit.md FM12.
+	assert_eq(Audio.preview_voice().max_polyphony, 1, "the preview cannot layer two clips")

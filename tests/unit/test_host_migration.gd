@@ -93,9 +93,11 @@ func test_every_players_position_survives_the_handover() -> void:
 func test_the_new_host_plays_their_own_slot() -> void:
 	var session: HostSession = _taken_over(_match_in_progress())
 
-	# Seating happens when the peer is attached; before that the roster is what
-	# says which slot is the host's.
-	assert_eq(session.roster()[1].id, &"p1")
+	# Seating happens when the peer is attached, and `attach_peer` seats the
+	# host in the slot `take_over` recorded, so that record is what is checked.
+	# The old assert read `roster()[1]`, which only echoed the fixture's order.
+	# docs/test-audit.md FM14.
+	assert_eq(session._host_player_id, &"p1", "the slot attach_peer will seat the host in")
 	assert_false(session.is_away(&"p1"), "the new host is here by definition")
 
 

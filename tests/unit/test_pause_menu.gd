@@ -250,7 +250,27 @@ func test_the_title_screens_quit_button_still_asks_nothing() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
 	host.show_menu()
+	var menu: MainMenu = host.current_screen() as MainMenu
+	assert_not_null(menu, "the title screen is showing")
+	if menu == null:
+		return
 
+	# Where the title screen's quit goes: straight to closing the game. Before
+	# this the test pressed nothing, and the prompt is only ever built when
+	# asked for, so it was null whatever the button did. docs/test-audit.md FU2.
+	assert_true(
+		menu.quit_requested.is_connected(host.quit_to_desktop),
+		"the title screen's quit should close the game directly",
+	)
+
+	# Then the real button. The direct quit is unhooked first, because it calls
+	# `get_tree().quit()` and would end the test run; anything else listening
+	# (a confirmation, say) stays connected and would raise its panel.
+	menu.quit_requested.disconnect(host.quit_to_desktop)
+	watch_signals(menu)
+	_press(menu, "QuitButton")
+
+	assert_signal_emitted(menu, "quit_requested", "the button asks to quit")
 	assert_null(
 		host.quit_prompt(),
 		"nothing should have asked about quitting from the title screen",

@@ -86,7 +86,11 @@ func test_an_empty_roster_is_not_ready() -> void:
 
 func test_an_away_player_is_paid_their_dividends() -> void:
 	var state: GameState = _two_players()
-	var stalk: StalkState = state.stalk_by_id(&"teamsters")
+	# Berry bonds pay in both moods. The test used teamsters, which pays
+	# nothing in a bear year, and seed 1 draws a bear year: it asserted that
+	# zero was added, which a resolver skipping away players also does.
+	# docs/test-audit.md FM1.
+	var stalk: StalkState = state.stalk_by_id(&"berry_bonds")
 	var away: PlayerState = state.players[1]
 	away.set_shares(stalk.id, 10)
 	var cash_before: int = away.cash
@@ -94,6 +98,7 @@ func test_an_away_player_is_paid_their_dividends() -> void:
 	var result: YearResult = _frozen_year(state)
 
 	var per_share: int = stalk.dividend_per_share(result.mood)
+	assert_gt(per_share, 0, "the stalk must pay this year, or nothing is tested")
 	assert_eq(
 		away.cash, cash_before + 10 * per_share,
 		"ten shares should pay ten dividends whether or not anybody is watching",
@@ -267,13 +272,25 @@ func test_an_away_player_can_be_overtaken_while_they_are_gone() -> void:
 	var stalk: StalkState = state.stalk_by_id(&"teamsters")
 	state.players[0].cash = 0
 	state.players[0].set_shares(stalk.id, 100)
-	state.players[1].cash = 500
+	# The away player starts ahead, and only the year's rise moves p0 past
+	# them. Before, p0 was ahead from the start, so ranking them first proved
+	# nothing about the year. docs/test-audit.md FM4.
+	state.players[1].cash = 10_500
+	for player: PlayerState in state.players:
+		player.net_worth = TradeRules.net_worth(player, state)
+	assert_gt(
+		state.players[1].net_worth, state.players[0].net_worth,
+		"the away player should lead before the year",
+	)
 
-	var result: YearResult = _frozen_year(state)
+	# Every moving stalk gains 10: teamsters to 110, so p0 is worth 11,000.
+	var result: YearResult = StalksFixture.resolver_with_delta(10).advance_year(
+		state, StalksFixture.rng(1)
+	)
 
 	assert_eq(
 		result.rankings[0], &"p0",
-		"the present player's holdings and dividends put them ahead",
+		"the present player's rise should carry them past the absent leader",
 	)
 
 

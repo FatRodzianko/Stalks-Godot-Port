@@ -183,9 +183,15 @@ func test_the_button_sits_opposite_quit_to_desktop() -> void:
 
 	var quit: Control = menu.get_node("%QuitButton")
 	var rejoin: Control = menu.get_node("%RejoinButton")
+	# Sizes are compared after the containers have sorted. Read straight
+	# after `show_menu()` they were the .tscn minimums, equal whatever the
+	# layout then did to either button. docs/test-audit.md FM10.
+	await wait_process_frames(2)
 
+	assert_true(rejoin.is_visible_in_tree(), "offered, with a match remembered")
 	assert_eq(quit.get_parent(), rejoin.get_parent(), "the same row")
 	assert_eq(quit.size, rejoin.size, "and the same size")
+	assert_gt(rejoin.global_position.x, quit.global_position.x, "on the other side of the row")
 
 
 # ---------------------------------------------------------------- rejoining it

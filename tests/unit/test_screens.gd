@@ -311,7 +311,10 @@ func test_the_loan_button_invites_borrowing_before_any_loan() -> void:
 	var bits: Array = _playing()
 	var screen: Control = bits[1]
 	var button: Button = screen.get_node("%LoanButton")
-	assert_true(button.visible)
+	# Asked of the tree, as the sibling test above does: the screen shows and
+	# hides the box around the button, never the button's own flag, so
+	# `visible` could not fail. docs/test-audit.md FU6.
+	assert_true(button.is_visible_in_tree())
 	assert_true(button.text.to_lower().contains("loan"), "got: %s" % button.text)
 
 
@@ -429,7 +432,8 @@ func test_the_prompt_names_what_it_will_cost() -> void:
 	(screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	var message: String = screen.confirm_panel().get_node("%Message").text
-	assert_string_contains(message, "10%", "the first miss costs 10%")
+	assert_string_contains(message, _penalty_text(LoanRules.FIRST_MISS_MULTIPLIER),
+		"the first miss's penalty")
 
 
 func test_readying_up_without_a_loan_asks_nothing() -> void:
@@ -479,8 +483,29 @@ func test_the_panel_warns_about_the_consequence_of_missing_a_payment() -> void:
 
 	var panel: LoanPanel = screen.loan_panel()
 	panel.show_panel()
-	assert_true(panel.warning_text().contains("10%"),
-		"the first miss costs 10%%; got: %s" % panel.warning_text())
+	assert_string_contains(panel.warning_text(),
+		_penalty_text(LoanRules.FIRST_MISS_MULTIPLIER), "the first miss's penalty")
+
+	# The second miss's wording, and the borrowing limit in the terms, are
+	# written out in the panel too; a rule change must turn this red rather
+	# than leave the player shown the old numbers. docs/test-audit.md FU5.
+	var loan: LoanState = session.state().player_by_id(&"p0").loan
+	loan.paid_this_year = false
+	loan.missed_payments = 1
+	panel.show_panel()
+	assert_string_contains(panel.warning_text(),
+		_penalty_text(LoanRules.SECOND_MISS_MULTIPLIER), "the second miss's penalty")
+	assert_string_contains((panel.get_node("%Terms") as Label).text,
+		"%d%%" % roundi(LoanRules.MAX_NET_WORTH_FRACTION * 100.0), "the borrowing limit")
+
+
+## The percentage a missed-payment multiplier adds, as the player reads it.
+##
+## Derived from `LoanRules` rather than written as "10%", so the tests follow
+## the rule and a widget that writes the number out by hand is caught when the
+## rule moves. docs/test-audit.md FU5.
+func _penalty_text(multiplier: float) -> String:
+	return "%d%%" % roundi((multiplier - 1.0) * 100.0)
 
 
 # ------------------------------------------------- borrowing should not confuse
@@ -573,7 +598,8 @@ func test_the_prompt_counts_the_misses_already_on_record() -> void:
 
 	var message: String = screen.confirm_panel().get_node("%Message").text
 	assert_string_contains(message.to_lower(), "missed 1")
-	assert_string_contains(message, "15%", "a second miss costs 15%")
+	assert_string_contains(message, _penalty_text(LoanRules.SECOND_MISS_MULTIPLIER),
+		"the second miss's penalty")
 
 
 func test_the_prompt_warns_when_the_next_miss_ends_the_game() -> void:
@@ -585,7 +611,7 @@ func test_the_prompt_warns_when_the_next_miss_ends_the_game() -> void:
 	))
 	var loan: LoanState = session.state().player_by_id(&"p0").loan
 	loan.paid_this_year = false
-	loan.missed_payments = 2
+	loan.missed_payments = LoanRules.MISSES_BEFORE_DEFAULT - 1
 
 	screen.get_node("%ReadyButton").pressed.emit()
 
@@ -982,6 +1008,9 @@ func test_the_tooltip_says_everything_the_row_says() -> void:
 	var bits: Array = _playing()
 	var screen: GameplayScreen = bits[1]
 	var rows: Array[Node] = screen.get_node("%RankingList").get_children()
+	# An empty list must fail, not pass with nothing checked.
+	# docs/test-audit.md FU9.
+	assert_false(rows.is_empty(), "the solo player should have a ranking row")
 	if rows.is_empty():
 		return
 	var label: Label = rows[0].get_node("%Name")
@@ -1006,6 +1035,9 @@ func test_a_player_called_you_is_not_labelled_you_twice() -> void:
 	var bits: Array = _playing()
 	var screen: GameplayScreen = bits[1]
 	var rows: Array[Node] = screen.get_node("%RankingList").get_children()
+	# An empty list must fail, not pass with nothing checked.
+	# docs/test-audit.md FU9.
+	assert_false(rows.is_empty(), "the solo player should have a ranking row")
 	if rows.is_empty():
 		return
 	var shown: String = (rows[0].get_node("%Name") as Label).text.to_lower()
@@ -1108,6 +1140,9 @@ func test_there_is_a_row_for_every_year_played() -> void:
 func test_each_row_names_its_year_and_what_you_were_worth() -> void:
 	var over: GameOverScreen = _finished_screen()
 	var rows: Array[Node] = over.history_rows()
+	# An empty list must fail, not pass with nothing checked.
+	# docs/test-audit.md FU9.
+	assert_false(rows.is_empty(), "a finished match should have year rows")
 	if rows.is_empty():
 		return
 
@@ -1120,6 +1155,7 @@ func test_each_row_names_its_year_and_what_you_were_worth() -> void:
 func test_a_year_always_says_something_happened() -> void:
 	# A blank column reads as missing data rather than as a quiet year.
 	var over: GameOverScreen = _finished_screen()
+	assert_false(over.history_rows().is_empty(), "a finished match should have year rows")
 	for row: Node in over.history_rows():
 		assert_false((row.get_node("%Summary") as Label).text.strip_edges().is_empty())
 
@@ -1127,6 +1163,9 @@ func test_a_year_always_says_something_happened() -> void:
 func test_the_summary_is_repeated_on_hover_because_the_column_is_narrow() -> void:
 	var over: GameOverScreen = _finished_screen()
 	var rows: Array[Node] = over.history_rows()
+	# An empty list must fail, not pass with nothing checked.
+	# docs/test-audit.md FU9.
+	assert_false(rows.is_empty(), "a finished match should have year rows")
 	if rows.is_empty():
 		return
 	var summary: Label = rows[0].get_node("%Summary")

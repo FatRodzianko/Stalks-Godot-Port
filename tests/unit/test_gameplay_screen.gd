@@ -81,10 +81,21 @@ func _stalk_row_for(stalk_id: StringName) -> StalkRow:
 	return null
 
 
+func _left_press() -> InputEventMouseButton:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	return click
+
+
 # ------------------------------------------------------- the bar does not move
 
-## Two players, so a yeehaw can be asked for. The shared fixture is a solo game.
-func _two_player_screen() -> Control:
+## The board laid out at the 640x360 design size, with year 0 readied.
+##
+## A `LocalSession` only ever holds one player, whatever `player_count` says
+## (that is the lobby's limit, not a roster), so this was misnamed "two
+## players" and readied a `p1` that does not exist. docs/test-audit.md FU12.
+func _board_at_design_size() -> Control:
 	var library: ContentLibrary = ContentLibrary.load_from()
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 10
@@ -111,7 +122,7 @@ func _two_player_screen() -> Control:
 ## the event text along with it. Reported from play on 2026-11-17: the event
 ## text visibly re-flows the moment somebody asks.
 func test_asking_for_a_yeehaw_does_not_move_the_event_text() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var bar: Control = screen.get_node("Root/TopBar")
@@ -147,7 +158,7 @@ func test_asking_for_a_yeehaw_does_not_move_the_event_text() -> void:
 ## centred in its two lines, and the button is the middle of three fixed lines
 ## (a blank one above, "Min" below, both always present). D175.
 func test_the_message_and_both_buttons_share_the_bar_middle() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var session: LocalSession = screen.session()
 	var bar: Control = screen.get_node("Root/BottomBar/Bar")
@@ -160,7 +171,6 @@ func test_the_message_and_both_buttons_share_the_bar_middle() -> void:
 		if owed:
 			# Year 0 is closed to trading and borrowing.
 			session.set_ready(&"p0", true)
-			session.set_ready(&"p1", true)
 			session.request_loan(&"p0", LoanRules.max_loan_for(session.state().player_by_id(&"p0")))
 			screen.refresh()
 			await wait_process_frames(2)
@@ -183,7 +193,7 @@ func test_the_message_and_both_buttons_share_the_bar_middle() -> void:
 ## down as the years pass. The reserve is three lines of description plus the
 ## effect line, held whether or not they are used.
 func test_the_top_bar_holds_one_height_for_every_event() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var bar: Control = screen.get_node("Root/TopBar")
@@ -209,7 +219,7 @@ func test_the_top_bar_holds_one_height_for_every_event() -> void:
 ## ninety clip there, by design. What must never be cut is the panel, and this
 ## is what says so.
 func test_every_description_reaches_the_player_whole() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var panel: NewsPanel = screen.news_panel()
@@ -230,7 +240,7 @@ func test_a_quiet_year_still_gets_a_panel_and_says_so() -> void:
 	# Every year, so the rhythm never changes. A year with nothing in it says
 	# nothing happened rather than being silently skipped, which would read as
 	# the panel being broken.
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var panel: NewsPanel = screen.news_panel()
@@ -241,7 +251,7 @@ func test_a_quiet_year_still_gets_a_panel_and_says_so() -> void:
 
 
 func test_the_close_button_gets_rid_of_it() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var panel: NewsPanel = screen.news_panel()
@@ -257,7 +267,7 @@ func test_the_close_button_gets_rid_of_it() -> void:
 
 func test_closing_it_twice_only_counts_once() -> void:
 	# A click and the button can land in the same frame.
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var panel: NewsPanel = screen.news_panel()
@@ -273,7 +283,7 @@ func test_closing_it_twice_only_counts_once() -> void:
 ## It is meant to be in the way. A panel the board can be used around is one
 ## that gets ignored, which is the fault it exists to fix.
 func test_it_blocks_the_board_behind_it() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	assert_eq(
@@ -285,7 +295,7 @@ func test_it_blocks_the_board_behind_it() -> void:
 ## The scroll wheel neither closes it nor reaches the board behind (AU): Godot
 ## sends each notch as a mouse button press, and the first used to close it.
 func test_the_scroll_wheel_does_not_close_it() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
 	panel.show_news("Monorail train cars installed with no brakes.", "")
@@ -306,7 +316,7 @@ func test_the_scroll_wheel_does_not_close_it() -> void:
 # ------------------------------------------ not showing the news again
 
 func test_ticking_dont_show_again_is_remembered() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
 	panel.show_news("Monorail train cars installed with no brakes.", "")
@@ -322,7 +332,7 @@ func test_ticking_dont_show_again_is_remembered() -> void:
 ## A player who ticks the box and then quits another way - Alt+F4 on a
 ## fullscreen window - still gets what they asked for next time.
 func test_it_is_saved_without_waiting_for_the_panel_to_close() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
 	panel.show_news("Monorail train cars installed with no brakes.", "")
@@ -336,7 +346,7 @@ func test_it_is_saved_without_waiting_for_the_panel_to_close() -> void:
 ## The box shows the setting as it stands (decisions.md D183): clear while
 ## the news is wanted...
 func test_the_box_is_clear_while_the_news_is_wanted() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
 
@@ -355,7 +365,7 @@ func test_the_box_is_clear_while_the_news_is_wanted() -> void:
 ## ...and ticked when the player turned it off and opened it by hand, so
 ## closing it again keeps their choice without touching the box.
 func test_the_box_is_ticked_when_the_news_was_turned_off() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
 	var stored: UserSettings = UserSettings.load_from()
@@ -391,7 +401,7 @@ func test_settings_can_turn_the_news_back_on() -> void:
 # ------------------------------------------------ more of a clipped description
 
 func test_a_short_description_offers_nothing_more() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -402,7 +412,7 @@ func test_a_short_description_offers_nothing_more() -> void:
 
 
 func test_a_clipped_description_offers_more_and_reopens_the_panel() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var long: String = (
@@ -432,7 +442,7 @@ func test_a_clipped_description_offers_more_and_reopens_the_panel() -> void:
 ## leave room on the last line only. In the text there is no box to align and
 ## nothing to cover. See decisions.md D107a.
 func test_a_clipped_description_ends_with_the_marker_in_its_own_text() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -457,7 +467,7 @@ func test_a_clipped_description_ends_with_the_marker_in_its_own_text() -> void:
 
 ## The marker ends the last visible line rather than starting a new one.
 func test_the_marker_ends_the_last_line_the_strip_shows() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -476,7 +486,7 @@ func test_the_marker_ends_the_last_line_the_strip_shows() -> void:
 ## Line and marker together still fit, which is the whole reason this widget
 ## does its own wrapping.
 func test_the_marker_does_not_push_the_line_past_the_strip() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -494,7 +504,7 @@ func test_the_marker_does_not_push_the_line_past_the_strip() -> void:
 
 ## A description that fits is left alone - no marker, nothing to click.
 func test_a_description_that_fits_carries_no_marker() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -579,10 +589,32 @@ func test_clicking_a_row_asks_for_its_details() -> void:
 	var row: StalkRow = _stalk_row_for(stalk.id)
 	assert_not_null(row)
 	watch_signals(row)
+	assert_false(_screen.stalk_panel().is_open(), "nothing is open before the click")
 
-	row.info_requested.emit(stalk.id)
+	# A real left press through the row's input handler, and then the screen's
+	# answer to it, so both the click path and the wiring are exercised. The
+	# old version emitted the signal itself (docs/test-audit.md FU1).
+	row._gui_input(_left_press())
 
 	assert_signal_emitted_with_parameters(row, "info_requested", [stalk.id])
+	var panel: StalkPanel = _screen.stalk_panel()
+	assert_true(panel.is_open(), "the click should open the company's details")
+	assert_eq(
+		(panel.get_node("%StalkName") as Label).text,
+		stalk.definition.display_name,
+		"the details shown should be the clicked company's"
+	)
+
+
+## The column header is a row in header mode; clicking it opens nothing.
+func test_clicking_the_board_header_asks_for_nothing() -> void:
+	var header: StalkRow = (_screen.get_node("%BoardHeaderSlot") as Node).get_child(0)
+	watch_signals(header)
+
+	header._gui_input(_left_press())
+
+	assert_signal_not_emitted(header, "info_requested")
+	assert_false(_screen.stalk_panel().is_open())
 
 
 ## Clicking the name opens the company, rather than being eaten by the name.
@@ -827,14 +859,19 @@ func test_the_ready_button_advances_the_year_and_redraws() -> void:
 func test_the_event_panel_always_holds_its_space() -> void:
 	# It stays visible whether or not an event fired, so the rest of the screen
 	# does not jump down when one does. That jumping was a reported bug.
+	#
+	# `visible` alone could not fail: the screen never writes the panel's own
+	# flag. Being shown in the tree and still saying something is what the
+	# player sees. docs/test-audit.md FU11.
 	var panel: PanelContainer = _screen.get_node("%EventPanel")
-	assert_true(panel.visible, "the panel should be present before any advance")
-	assert_false((_screen.get_node("%EventEffect") as Label).text.is_empty(),
-		"it should say something rather than sit blank")
+	var effect: Label = _screen.get_node("%EventEffect")
+	assert_true(panel.is_visible_in_tree(), "the panel should be present before any advance")
+	assert_false(effect.text.is_empty(), "it should say something rather than sit blank")
 
 	for i: int in 3:
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
-		assert_true(panel.visible, "the panel should never disappear")
+		assert_true(panel.is_visible_in_tree(), "the panel should never disappear")
+		assert_false(effect.text.is_empty(), "nor go blank, year %d" % _session.state().year)
 
 
 func test_a_special_event_is_shown_when_one_fires() -> void:
@@ -945,8 +982,10 @@ func test_a_bankrupt_stalk_is_marked_and_cannot_be_bought() -> void:
 		assert_true((row.get_node("%BuyButton") as Button).disabled,
 			"a bankrupt stalk must not be buyable")
 
-	if not found_bankrupt:
-		pass_test("no stalk went bankrupt in this seed; nothing to assert")
+	# The seed bankrupts two stalks today; if a content or seed change ever
+	# stops that, this must fail rather than pass with nothing checked.
+	# docs/test-audit.md FU10.
+	assert_true(found_bankrupt, "the seed should bankrupt a stalk, or nothing was checked")
 
 
 func test_the_screen_announces_the_finished_match_outward() -> void:
@@ -1025,7 +1064,7 @@ func test_what_is_on_screen_matches_a_headless_simulation_of_the_same_seed() -> 
 ## steps of the timer - nearly five seconds - which is indistinguishable from
 ## nothing happening. See decisions.md D100.
 func test_hovering_a_clipped_description_moves_it_on() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -1043,7 +1082,7 @@ func test_hovering_a_clipped_description_moves_it_on() -> void:
 
 
 func test_leaving_a_clipped_description_puts_it_back() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -1063,7 +1102,7 @@ func test_leaving_a_clipped_description_puts_it_back() -> void:
 ## It can only be hovered if it takes the mouse at all, which a plain `Label`
 ## does not by default.
 func test_the_description_takes_the_mouse() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -1075,7 +1114,7 @@ func test_the_description_takes_the_mouse() -> void:
 ## the only descriptions worth hovering were the ones it could not show -
 ## redundant where it worked and useless where it was needed.
 func test_a_clipped_description_has_no_tooltip() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
@@ -1123,16 +1162,54 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# Show-always (2) puts a bar on a list that cannot scroll; auto (1) hides
 	# the bar and gives its width back, which knocks the headers out by 4px.
 	# Reserve (4) is the only mode that does neither.
+	#
+	# Each scene is instanced and every ScrollContainer in it is read, rather
+	# than scanning the text for `vertical_scroll_mode` lines: the default mode
+	# (auto, the one ruled out) is never written to a .tscn, so a text scan
+	# skipped exactly the containers it was meant to catch. docs/test-audit.md
+	# FU4.
+	#
+	# The stricter check found four containers left at auto. Whether D174 should
+	# cover them is not decided yet, so they are listed by name here instead of
+	# being changed by a test fix; any other container left at auto still fails.
+	# The music list is the likely bug: its TRACK/LENGTH header sits outside the
+	# scroll, which is the case D174 exists for.
+	var undecided: Array[String] = [
+		"res://src/ui/screens/game_over/game_over_screen.tscn: Centre/Card/Body/Pages/RankingScroll",
+		"res://src/ui/screens/stalkleheads/company_picker.tscn: .",
+		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PickerLayer/PickerRow/PickerFrame/CompanyPicker",
+		"res://src/ui/screens/stalkleheads/company_tab.tscn: Scroll",
+		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PagesRow/Pages/CompanyTab/Scroll",
+		"res://src/ui/screens/stalkleheads/music_tab.tscn: Top/ListFrame/ListColumn/Scroll",
+		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PagesRow/Pages/MusicTab/Top/ListFrame/ListColumn/Scroll",
+	]
 	var dir_paths: Array[String] = ["res://src/ui/screens/", "res://src/ui/widgets/"]
 	var checked: int = 0
 	for path: String in _tscn_files_under(dir_paths):
-		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-		for i: int in lines.size():
-			if lines[i].begins_with("vertical_scroll_mode = "):
-				checked += 1
-				assert_eq(lines[i], "vertical_scroll_mode = %d" % ScrollContainer.SCROLL_MODE_RESERVE,
-					"%s:%d" % [path, i + 1])
+		var scene: PackedScene = load(path) as PackedScene
+		var root: Node = scene.instantiate()
+		for scroll: ScrollContainer in _scroll_containers_in(root):
+			if undecided.has("%s: %s" % [path, root.get_path_to(scroll)]):
+				continue
+			checked += 1
+			assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_RESERVE,
+				"%s: %s" % [path, root.get_path_to(scroll)])
+		root.free()
 	assert_gte(checked, 6, "found the lists")
+
+
+func _scroll_containers_in(root: Node) -> Array[ScrollContainer]:
+	var found: Array[ScrollContainer] = []
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		var scroll: ScrollContainer = node as ScrollContainer
+		if scroll != null:
+			found.append(scroll)
+		# Internal children are left out: a PopupMenu's own engine-built
+		# ScrollContainer is not one of this game's lists.
+		pending.append_array(node.get_children())
+	return found
 
 
 func _tscn_files_under(roots: Array[String]) -> Array[String]:
@@ -1154,7 +1231,7 @@ func _tscn_files_under(roots: Array[String]) -> Array[String]:
 ## preferred that to whole pages), but the marker sits in one column on every
 ## step, and every word reaches the screen uncovered. D175.
 func test_the_strip_shows_every_word_with_the_marker_held_still() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
 	var description: String = (
@@ -1198,7 +1275,7 @@ func test_the_strip_shows_every_word_with_the_marker_held_still() -> void:
 ## widths (2026-11-14); they have had them since, so the spacer only stole room
 ## from the messages. The message column now runs up to the ready button. D175.
 func test_the_messages_run_up_to_the_ready_button() -> void:
-	var screen: Control = _two_player_screen()
+	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var bar: HBoxContainer = screen.get_node("Root/BottomBar/Bar")
 	var info: Control = screen.get_node("%InfoLabel")

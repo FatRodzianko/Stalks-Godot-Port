@@ -109,13 +109,20 @@ func test_the_music_volume_is_clamped() -> void:
 # --------------------------------------------------------------- muting
 
 func test_mute_is_the_buss_and_is_not_saved() -> void:
+	# The whole file is compared, not one guessed key name: nothing has ever
+	# written `music_muted`, so looking for it could not fail, while a mute
+	# saved as a zero volume (or anything else) would have passed.
+	# docs/test-audit.md FM9.
+	Audio.set_music_volume_percent(65)
+	var before: String = FileAccess.get_file_as_string(UserSettings.file_path)
+	assert_ne(before, "", "the settings file exists to compare against")
+
 	Audio.set_music_muted(true)
 	assert_true(Audio.is_music_muted())
 	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")))
 	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "effects still sound")
-	var file: ConfigFile = ConfigFile.new()
-	file.load(UserSettings.file_path)
-	assert_false(file.has_section_key(UserSettings.SECTION_AUDIO, "music_muted"))
+	assert_eq(FileAccess.get_file_as_string(UserSettings.file_path), before,
+		"muting should leave the saved settings exactly as they were")
 
 
 func test_muting_keeps_the_track() -> void:

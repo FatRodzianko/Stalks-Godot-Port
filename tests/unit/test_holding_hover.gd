@@ -63,6 +63,16 @@ func test_the_move_is_the_last_years_price_before_and_after() -> void:
 		expected = MarketReadouts.percent_change(change.price_before, change.price_after * 2)
 	assert_almost_eq(MarketReadouts.year_move_percent(_session.state(), row.id), expected, 0.0001)
 
+	# The lines above rebuild the answer with the readout's own formula, and
+	# the first priced stalk is berry bonds, which never moves, so they compare
+	# 0 with 0. A stalk that moved, against a figure worked out by hand: this
+	# seed takes PG&Enron from 100 to 116 in year 1, so +16%.
+	# docs/test-audit.md FU25.
+	var moved: StalkYearChange = _session.state().latest_result().change_for(&"pgenron")
+	assert_eq([moved.price_before, moved.price_after, moved.did_split], [100, 116, false],
+		"the seeded year this figure was worked out for")
+	assert_almost_eq(MarketReadouts.year_move_percent(_session.state(), &"pgenron"), 16.0, 0.0001)
+
 
 func test_a_split_year_compares_the_holding_not_the_halved_price() -> void:
 	var result: YearResult = YearResult.new()
