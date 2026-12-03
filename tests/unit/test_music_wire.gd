@@ -140,6 +140,8 @@ func test_the_client_is_told_the_hosts_position() -> void:
 	await _harness.settle(self)
 	var on_client: int = _harness.client.music_position_msec()
 	assert_gte(on_client, held, "picks up where the host is")
+	# A real-time bound: the position runs on the wall clock during the settle,
+	# so only a machine stalled for two seconds could fail this.
 	assert_lt(on_client, held + 2000, "roughly: no more than the time since")
 
 

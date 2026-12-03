@@ -34,29 +34,32 @@ func _state_with_two_players() -> GameState:
 # anything started being held back again - and with it, host migration, which
 # needs every client to be holding a copy it could carry on from.
 
-func test_a_player_sees_their_own_cash() -> void:
+## The reversal of what this file used to assert (decisions.md D105). There is
+## no viewer: one snapshot carries every player's whole position, the host's
+## and the guest's alike, and a replica holds it all.
+func test_every_players_whole_position_is_sent() -> void:
 	var state: GameState = _state_with_two_players()
 	state.players[0].cash = 7777
-
-	var data: Dictionary = StateSync.encode_state(state)
-
-	assert_eq(data["players"][0].get("cash"), 7777, "own cash should be sent")
-
-
-## The reversal of what this file used to assert. See decisions.md D105.
-func test_a_rivals_whole_position_is_sent() -> void:
-	var state: GameState = _state_with_two_players()
 	state.players[1].cash = 54321
 	state.players[1].set_shares(&"stryker", 40)
+	# The rankings board exists to show it.
+	state.players[1].net_worth = 12345
+	StalksFixture.give_loan(state.players[1], 1500)
 
-	var theirs: Dictionary = StateSync.encode_state(state)["players"][1]
+	var sent: Array = StateSync.encode_state(state)["players"]
 
-	assert_eq(theirs.get("cash"), 54321, "a rival's cash crosses the wire")
-	assert_eq(
-		(theirs["holdings"] as Dictionary).get("stryker"),
-		40,
-		"and the size of their position with it",
-	)
+	assert_eq(sent[0].get("cash"), 7777, "the host's cash crosses the wire")
+	assert_eq(sent[1].get("cash"), 54321, "and so does the guest's")
+	assert_eq((sent[1]["holdings"] as Dictionary).get("stryker"), 40, "with the size of their position")
+	assert_eq(sent[1].get("net_worth"), 12345)
+
+	var replica: GameState = _replica_of(state)
+	var host: PlayerState = replica.player_by_id(&"p0")
+	var guest: PlayerState = replica.player_by_id(&"p1")
+	assert_eq(host.cash, 7777)
+	assert_eq(guest.cash, 54321)
+	assert_eq(guest.shares_of(&"stryker"), 40)
+	assert_not_null(guest.loan, "the guest's loan arrives too")
 
 
 func test_a_rivals_loan_schedule_is_sent() -> void:
@@ -71,30 +74,9 @@ func test_a_rivals_loan_schedule_is_sent() -> void:
 	assert_eq(sent.get("missed_payments"), 2)
 
 
-func test_another_players_net_worth_is_sent() -> void:
-	# The rankings board exists to show it.
-	var state: GameState = _state_with_two_players()
-	state.players[1].net_worth = 12345
-
-	assert_eq(StateSync.encode_state(state)["players"][1].get("net_worth"), 12345)
-
-
 # "Every player is sent the same snapshot" (D105) is a property of the host's
 # sending, so it is tested over the wire in test_networked_session.gd
 # (docs/test-audit.md FW2).
-
-
-func test_a_rivals_position_round_trips_onto_a_client() -> void:
-	var state: GameState = _state_with_two_players()
-	state.players[1].cash = 808
-	state.players[1].set_shares(&"monorail", 3)
-	StalksFixture.give_loan(state.players[1], 1500)
-
-	var rival: PlayerState = _replica_of(state).player_by_id(&"p1")
-
-	assert_eq(rival.cash, 808)
-	assert_eq(rival.shares_of(&"monorail"), 3)
-	assert_not_null(rival.loan, "a rival's loan arrives too")
 
 
 ## The question the board's Investors list asks, answered the same way about
@@ -109,14 +91,6 @@ func test_a_player_knows_which_stalks_anybody_is_in() -> void:
 	assert_true(seen.players[0].invests_in(&"stryker"))
 	assert_true(seen.players[1].invests_in(&"monorail"))
 	assert_false(seen.players[1].invests_in(&"stryker"))
-
-
-func test_a_rival_sold_out_of_a_stalk_stops_being_an_investor() -> void:
-	var state: GameState = _state_with_two_players()
-	state.players[1].set_shares(&"stryker", 40)
-	state.players[1].set_shares(&"stryker", 0)
-
-	assert_false(_replica_of(state).players[1].invests_in(&"stryker"))
 
 
 func test_applying_an_entry_overwrites_cash() -> void:

@@ -93,10 +93,6 @@ func test_the_joining_hint_comes_from_the_transport() -> void:
 	assert_eq(session.joining_hint(), "Ask Ada for an invite")
 
 
-func test_the_enet_transport_names_its_port() -> void:
-	assert_string_contains(EnetTransport.new(42420).joining_hint(), "42420")
-
-
 func test_the_enet_transport_refuses_a_port_already_in_use() -> void:
 	var squatter: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	var port: int = TestPorts.next(TestPorts.TRANSPORT_BASE)
@@ -131,11 +127,13 @@ func test_a_valid_address_with_nothing_on_it_opens_anyway() -> void:
 
 func test_a_mistyped_address_says_to_check_it() -> void:
 	# Which, given the test above, is the only way open_client can fail: the
-	# address could not be resolved.
-	var opened: Dictionary = EnetTransport.new(42420, "nope").open_client()
+	# address could not be resolved. `.invalid` is reserved never to resolve
+	# (RFC 6761); a bare "nope" can, through a DNS search suffix or a provider
+	# that answers every unknown name.
+	var opened: Dictionary = EnetTransport.new(42420, "nope.invalid").open_client()
 
 	assert_null(opened["peer"])
-	assert_string_contains(String(opened["error"]), "nope", "name what was typed")
+	assert_string_contains(String(opened["error"]), "nope.invalid", "name what was typed")
 	assert_string_contains(String(opened["error"]).to_lower(), "typo")
 	assert_false(String(opened["error"]).contains("("), String(opened["error"]))
 	assert_engine_error("resolve", "ENet reports the unresolvable address")

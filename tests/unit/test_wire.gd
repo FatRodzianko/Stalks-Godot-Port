@@ -388,8 +388,9 @@ func test_every_year_s_market_news_reaches_the_client_by_id() -> void:
 	assert_gt(drawn, 0, "the shipped content drew some market news")
 
 
-## The new host's random stream carries on, its draws now the same as the old
-## host's would have been - the base game's rule (D105), held in this mode.
+## A StalkleHeads replica is allowed to take over as host - the base game's
+## rule (D105), held in this mode. That the new host's draws are the ones the
+## old host would have made is test_a_promoted_host_makes_the_years_the_old_host_would_have.
 func test_a_stalkleheads_match_can_change_hosts() -> void:
 	var played: WireMatch = WireMatch.start(11)
 	played.play(3)
@@ -686,7 +687,7 @@ func test_a_base_snapshot_clears_a_stale_market() -> void:
 	var played: WireMatch = WireMatch.start(11)
 	var replica: GameState = _welcomed(played.state, _client_library())
 	var library: ContentLibrary = ContentLibrary.load_from()
-	var base: MatchAuthority = LocalSession.build_authority(GameSettings.new(), library, ["You"] as Array[String])
+	var base: MatchAuthority = LocalSession.build_authority(StalksFixture.seeded(GameSettings.new()), library, ["You"] as Array[String])
 
 	StateSync.apply_state(replica, StateSync.encode_state(base.state, 0), library)
 
