@@ -12,6 +12,9 @@ extends GutTest
 ## — only what changed.
 
 
+var _volume_before: int = 0
+
+
 func _silence() -> void:
 	for player: AudioStreamPlayer in Audio.voices():
 		player.stop()
@@ -20,6 +23,14 @@ func _silence() -> void:
 
 func before_each() -> void:
 	_silence()
+	_volume_before = Audio.volume_percent()
+
+
+## Puts the volume back even when a test fails halfway, so the next test does
+## not inherit it (docs/test-audit.md FM5). The tests still restore it inline
+## as well, which is harmless.
+func after_each() -> void:
+	Audio.set_volume_percent(_volume_before)
 
 
 ## Which clips are loaded into players right now, in no particular order.

@@ -1196,8 +1196,10 @@ var _rejoining: bool = false
 ## Where the remembered match is kept. Replaced in tests, which must not write
 ## over the player's own record - running the suite would otherwise either wipe
 ## a match they meant to go back to or invent one that does not exist. The same
-## kind of seam as `_steam_transports`.
-var _last_match_path: String = LastMatch.PATH
+## kind of seam as `_steam_transports`. Starts from `LastMatch.file_path`, which
+## the test run has already moved, so a test that forgets to set this still
+## cannot reach the player's file (D316).
+var _last_match_path: String = LastMatch.file_path
 
 
 # ------------------------------------------- is the remembered game still on?

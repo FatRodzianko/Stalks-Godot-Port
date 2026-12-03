@@ -171,3 +171,29 @@ func test_the_title_screen_remembers_nothing() -> void:
 
 	assert_eq(next_time.chosen_settings().max_years, 10, "the documented default")
 	assert_eq((next_time.get_node("%SeedField") as LineEdit).text, "")
+
+
+## The suite must never read or write the player's own files (D316). The game
+## and its tests share one `user://` folder, and before this a test run rewrote
+## the player's settings and REJOIN GAME record. `tests/fixtures/test_run_setup.gd`
+## moves both before the first test; this fails if a run skipped it, for
+## instance one started without `.gutconfig.json`.
+func test_the_suite_does_not_use_the_players_own_files() -> void:
+	assert_ne(UserSettings.file_path, UserSettings.PATH, "settings must go to the test run's file")
+	assert_ne(LastMatch.file_path, LastMatch.PATH, "and so must the rejoin record")
+
+
+## With no path, both files go to `file_path` rather than to `PATH`.
+func test_a_save_with_no_path_goes_to_file_path() -> void:
+	var settings: UserSettings = UserSettings.load_from()
+	var before: int = settings.volume_percent
+	settings.volume_percent = 13
+	settings.save_to()
+	assert_eq(UserSettings.load_from(UserSettings.file_path).volume_percent, 13)
+	settings.volume_percent = before
+	settings.save_to()
+
+	LastMatch.remember(77, "Probe")
+	assert_eq(LastMatch.load_from(LastMatch.file_path).lobby_id, 77)
+	LastMatch.forget()
+	assert_false(LastMatch.load_from().exists(), "and forgotten from the same place")

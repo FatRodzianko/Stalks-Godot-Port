@@ -1062,11 +1062,26 @@ The line is: anything `Main` decides is tested; anything Steam decides is not.
 from play: `lobby_failed` was connected only when hosting, so a join Steam
 refused reported nothing to anybody (D112).
 
-**A test that drives `Main` must set `_last_match_path`.** The remembered match
-lives in `user://last_match.cfg` and the real game writes it on the way to the
-board, so a suite that left the default would either wipe a match somebody
-meant to go back to or invent one that does not exist. The seam exists for that
-and nothing else.
+**The suite never touches the player's own files** (decisions.md D316). The
+game and its tests share one `user://` folder, and before 2026-12-03 a run
+rewrote the player's `settings.cfg` and wrote or deleted their
+`last_match.cfg`. Only one file, `test_main_rejoin.gd`, ever set
+`_last_match_path`, and some settings tests did not put back what they changed.
+
+Now `.gutconfig.json` names `tests/fixtures/test_run_setup.gd` as GUT's
+`pre_run_script`. Before the first test it points `UserSettings.file_path` and
+`LastMatch.file_path` at `user://test_run/`, empties that folder, and puts the
+`Audio` autoload back at the default settings. Every load or save called
+without a path, in the game code and in the tests, then uses the test files.
+`test_user_settings.gd` fails if a run skipped the hook, for example one started
+without `.gutconfig.json`.
+
+What is still the test's job: **leave the test file as you found it.** The
+file is shared by every test in the run, so a test that changes a setting puts
+it back, and a test that makes `Main` remember a match forgets it in
+`after_each`. Otherwise the next test depends on this one. `Main._last_match_path`
+is still there for a test that wants a file of its own, as
+`test_main_rejoin.gd` does.
 
 ### No test may touch Steam
 

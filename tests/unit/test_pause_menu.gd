@@ -80,6 +80,10 @@ func test_quitting_asks_the_host_rather_than_acting() -> void:
 func test_the_volume_slider_applies_without_a_preview_clip() -> void:
 	# The title screen plays a clip so you can hear the level. In a match that
 	# would be a bull-market sound in a year that might be a bear one.
+	var volume_before: int = Audio.volume_percent()
+	# Cleared first, so "no clip" is about this slider and not about which
+	# test happened to run before this one (docs/test-audit.md FU3).
+	Audio.stop_volume_preview()
 	var menu: PauseMenu = _pause()
 	menu.open()
 	var slider: HSlider = menu.settings_panel().get_node("%VolumeSlider")
@@ -88,7 +92,7 @@ func test_the_volume_slider_applies_without_a_preview_clip() -> void:
 
 	assert_eq(Audio.volume_percent(), 35)
 	assert_null(Audio.preview_voice().stream, "no clip was loaded")
-	Audio.set_volume_percent(100)
+	Audio.set_volume_percent(volume_before)
 
 
 func test_escape_during_a_match_opens_the_pause_menu() -> void:

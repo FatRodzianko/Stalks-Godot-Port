@@ -20,6 +20,7 @@ extends RefCounted
 ## exported game.
 
 
+## Where the game keeps the record. Read through `file_path`, never directly.
 const PATH: String = "user://last_match.cfg"
 
 const SECTION: String = "match"
@@ -32,6 +33,12 @@ var lobby_id: int = 0
 ## rejoined. Empty is allowed and simply means the sentence leaves it out.
 var game_name: String = ""
 
+## The file the functions below use when they are not handed one. `PATH` in the
+## game; the test run points it elsewhere before any test starts, so the suite
+## can neither erase a match the player meant to go back to nor invent one
+## (`tests/fixtures/test_run_setup.gd`, docs/decisions.md D316).
+static var file_path: String = PATH
+
 
 ## Whether there is a match to offer. A record with no lobby id is no record.
 func exists() -> bool:
@@ -42,10 +49,10 @@ func exists() -> bool:
 ##
 ## A missing or unreadable file is the ordinary case — most runs have never
 ## played an online match — so neither is logged.
-static func load_from(path: String = PATH) -> LastMatch:
+static func load_from(path: String = "") -> LastMatch:
 	var remembered: LastMatch = LastMatch.new()
 	var file: ConfigFile = ConfigFile.new()
-	if file.load(path) != OK:
+	if file.load(_chosen(path)) != OK:
 		return remembered
 	remembered.lobby_id = int(file.get_value(SECTION, "lobby_id", 0))
 	remembered.game_name = String(file.get_value(SECTION, "game_name", ""))
@@ -57,13 +64,13 @@ static func load_from(path: String = PATH) -> LastMatch:
 ## Silent on failure, like `UserSettings.save_to`: a player whose disk is full
 ## has larger problems than a forgotten rejoin, and nothing here is worth
 ## interrupting a match for.
-static func remember(lobby_id_to_keep: int, name_of_game: String, path: String = PATH) -> void:
+static func remember(lobby_id_to_keep: int, name_of_game: String, path: String = "") -> void:
 	if lobby_id_to_keep == 0:
 		return
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "lobby_id", lobby_id_to_keep)
 	file.set_value(SECTION, "game_name", name_of_game)
-	file.save(path)
+	file.save(_chosen(path))
 
 
 ## Throws the record away, so the title screen stops offering a match that has
@@ -73,7 +80,15 @@ static func remember(lobby_id_to_keep: int, name_of_game: String, path: String =
 ## relay that is having a bad minute would otherwise destroy the only route
 ## back into a game that is still being played. A button that says "That game
 ## no longer exists." is a smaller problem than a seat nobody can return to.
-static func forget(path: String = PATH) -> void:
-	if not FileAccess.file_exists(path):
+static func forget(path: String = "") -> void:
+	var at: String = _chosen(path)
+	if not FileAccess.file_exists(at):
 		return
-	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(at)
+
+
+## The path a caller named, or `file_path` when it named none.
+static func _chosen(path: String) -> String:
+	if path.is_empty():
+		return file_path
+	return path

@@ -6,8 +6,9 @@ extends GutTest
 ## check what the music player holds and where the bus is set, as
 ## test_audio_service.gd does for the effects.
 ##
-## `Audio` is the real autoload and `user://settings.cfg` the real file: the
-## volume is put back after every test, as test_company_chart_width.gd does.
+## `Audio` is the real autoload. `UserSettings` reads the test run's own file
+## (D316), and the volume is still put back after every test, as
+## test_company_chart_width.gd does, so one test cannot set up the next.
 
 
 const TEST_PATH: String = "user://test_music_settings.cfg"
@@ -113,7 +114,7 @@ func test_mute_is_the_buss_and_is_not_saved() -> void:
 	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")))
 	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "effects still sound")
 	var file: ConfigFile = ConfigFile.new()
-	file.load(UserSettings.PATH)
+	file.load(UserSettings.file_path)
 	assert_false(file.has_section_key(UserSettings.SECTION_AUDIO, "music_muted"))
 
 
@@ -218,6 +219,9 @@ func test_missing_buses_are_rebuilt_and_the_sliders_work_again() -> void:
 	assert_eq(Audio.music_volume_percent(), 40, "and so does the music slider")
 	Audio._apply(effects_volume)
 	Audio._apply_to_bus(Audio.MUSIC_BUS, music_volume)
+	# The rebuilt bus has the equalizer off and flat. Put back what the file
+	# says, so the next test starts from the saved state and not this one's.
+	Audio._apply_equalizer(_saved_user.music_eq_on, _saved_user.music_eq_gains)
 
 
 func test_buses_that_loaded_are_left_alone() -> void:

@@ -22,6 +22,7 @@ extends RefCounted
 ## exported game.
 
 
+## Where the game keeps the file. Read through `file_path`, never directly.
 const PATH: String = "user://settings.cfg"
 
 const SECTION_AUDIO: String = "audio"
@@ -114,16 +115,24 @@ var confirm_margin_buys: bool = DEFAULT_CONFIRM_MARGIN_BUYS
 ## Whether the year a margin call sold stalks for the player says what it sold.
 var show_margin_sales: bool = DEFAULT_SHOW_MARGIN_SALES
 
+## The file `load_from` and `save_to` use when they are not handed one. `PATH`
+## in the game. **The test run points it somewhere else** before any test starts
+## (`tests/fixtures/test_run_setup.gd`), because the game and its tests share one
+## `user://` folder: before that, running the suite on the machine the game is
+## played on rewrote the player's volume, resolution and the rest. See
+## docs/decisions.md D316.
+static var file_path: String = PATH
+
 
 ## Reads the file, or returns the defaults above if there is not one.
 ##
 ## A missing or corrupt file is not a failure: it is what the first run looks
 ## like. Godot's `ConfigFile.load` reports both the same way and both deserve
 ## the same answer, so neither is logged.
-static func load_from(path: String = PATH) -> UserSettings:
+static func load_from(path: String = "") -> UserSettings:
 	var settings: UserSettings = UserSettings.new()
 	var file: ConfigFile = ConfigFile.new()
-	if file.load(path) != OK:
+	if file.load(_chosen(path)) != OK:
 		return settings
 
 	settings.volume_percent = clampi(
@@ -170,7 +179,7 @@ static func load_from(path: String = PATH) -> UserSettings:
 ## Writes the file. Silent on failure, because a player whose disk is full has
 ## larger problems than a forgotten volume and nothing here is worth
 ## interrupting a game for.
-func save_to(path: String = PATH) -> void:
+func save_to(path: String = "") -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION_AUDIO, "volume_percent", volume_percent)
 	file.set_value(SECTION_AUDIO, "music_volume_percent", music_volume_percent)
@@ -186,4 +195,11 @@ func save_to(path: String = PATH) -> void:
 	file.set_value(SECTION_GAME, "show_margin_sales", show_margin_sales)
 	file.set_value(SECTION_DISPLAY, "resolution_width", resolution.x)
 	file.set_value(SECTION_DISPLAY, "resolution_height", resolution.y)
-	file.save(path)
+	file.save(_chosen(path))
+
+
+## The path a caller named, or `file_path` when it named none.
+static func _chosen(path: String) -> String:
+	if path.is_empty():
+		return file_path
+	return path

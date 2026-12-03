@@ -11845,3 +11845,50 @@ equalizer's preset list on StalkleHeads' MUSIC tab.
 
 **Rules out:** hiding the mark (the highlighted row is where the mouse is, not
 which game is chosen, so the list needs it).
+
+
+### D316 - The test suite keeps its own settings and rejoin record
+
+**Found by the test audit (docs/test-audit.md FM2, FM5).** The game and its
+tests share one `user://` folder: on Windows,
+`%APPDATA%\Godot\app_userdata\Stalks Stalks Stalks\`. A suite run on the machine
+the game is played on rewrote the player's `settings.cfg`. After the audit's
+baseline run it held volume 100 and a 1280×720 resolution, which D126 does not
+allow. The run also wrote, then deleted, `last_match.cfg`, the record REJOIN GAME
+uses. The only guard was a rule in docs/testing.md that each test driving
+`Main` sets `_last_match_path`. One file followed it.
+
+- **`UserSettings.file_path` and `LastMatch.file_path`**, static variables that
+  start as `PATH`. Every `load_from()`, `save_to()`, `remember()` and `forget()`
+  called without a path uses them. In the game nothing changes.
+- **A GUT `pre_run_script`**, `tests/fixtures/test_run_setup.gd`, named in
+  `.gutconfig.json`. Before the first test it:
+  - points both variables at `user://test_run/`;
+  - deletes what an earlier run left there;
+  - puts the `Audio` autoload back at the default settings, because autoloads
+    start before the hook and `Audio` began from the player's file.
+- **`Main._last_match_path` starts from `LastMatch.file_path`**, so a test that
+  never sets it still cannot reach the player's record.
+- **A guard test**, `test_the_suite_does_not_use_the_players_own_files` in
+  `test_user_settings.gd`, fails if a run started without the hook.
+- **Cleanup that was missing**, so that no test depends on the order the tests
+  run in:
+  - `test_main_migration.gd` forgets the match it remembered.
+  - `test_audio_service.gd` restores the volume in `after_each`.
+  - `test_pause_menu.gd` restores the volume it set, and clears the preview
+    before asserting there is none.
+  - `test_music_audio.gd` re-applies the stored equalizer after rebuilding the
+    buses.
+
+**Why one switch rather than a path on every test.** The rule that every test
+choose its own path was written down and was not followed. The settings file is
+read and written from more than twenty places in `src/`, so passing a path
+through all of them would put a test concern into the game's own signatures. A
+single switch, set once before any test, covers tests not yet written as well.
+
+**Rules out:**
+- a custom `user://` folder in `project.godot`, which would move the player's
+  real files as well;
+- the game detecting that it is under test;
+- leaving the cleanup to each test's good behavior alone.
+

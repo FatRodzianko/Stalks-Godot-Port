@@ -56,6 +56,10 @@ func after_each() -> void:
 	# MultiplayerAPI. Left there it would reach the next test.
 	if _main != null and _main._session != null:
 		_main._discard_session(true)
+	# Taking over a match remembers it for REJOIN GAME. Forgotten here so the
+	# next test does not start with a record this one wrote (docs/test-audit.md
+	# FM2). The file is the test run's own (D316), never the player's.
+	LastMatch.forget()
 
 
 ## A client session that believes it is connected, because it is: it joined the
