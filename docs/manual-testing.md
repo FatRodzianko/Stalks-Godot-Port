@@ -5183,7 +5183,7 @@ will not show MARGIN CALL; the same checks are covered by
 
 <a id="section-bl"></a>
 
-### BL - Checkboxes in the game's colours (decisions.md D313, D314)
+### BL - Checkboxes in the game's colours (decisions.md D313, D314) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D313. To check a
 checkout before exporting: the file `assets/sprites/ui/checkbox_checked.png` exists.
@@ -5222,7 +5222,7 @@ a black tick.
 
 <a id="section-bm"></a>
 
-### BM - A dropdown's choice marks in the game's colours (decisions.md D315)
+### BM - A dropdown's choice marks in the game's colours (decisions.md D315) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D315. To check a
 checkout before exporting: the file `assets/sprites/ui/radio_checked.png` exists.
