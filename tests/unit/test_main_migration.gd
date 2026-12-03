@@ -11,9 +11,11 @@ extends GutTest
 ## (`StubSteamService`).
 ##
 ## What is still out of reach is the transport: there is no Steam plugin in a
-## test run, so a session that would really be built cannot be. Each test below
-## therefore stops at the decision it is about. See decisions.md D108 and
-## docs/testing.md.
+## test run, so a session that would really be built cannot be. Most tests below
+## therefore stop at the decision they are about. The last section swaps the
+## transport for ENet on loopback and goes the whole way: reconnecting to a new
+## host, and a new host keeping the music and messages. See decisions.md D108
+## and docs/testing.md.
 
 
 const ME: int = 9001
@@ -24,9 +26,19 @@ const LOBBY: int = 4242
 const MainScene: PackedScene = preload("res://src/ui/screens/main/main.tscn")
 
 
+## Counts the subtrees given a multiplayer API of their own, so no two tests
+## in a run share a path: a registration cannot be removed (see
+## `NetHarness._exit_tree`).
+static var _worlds: int = 0
+
 var _main: Main
 var _steam: StubSteamService
 var _transports: StubTransportSource
+
+## Only the tests that run over a real network set these.
+var _pump: ApiPump
+var _new_host_peer: MultiplayerPeer
+var _stale_session_id: int = 0
 
 
 func before_each() -> void:
@@ -56,6 +68,12 @@ func after_each() -> void:
 	# MultiplayerAPI. Left there it would reach the next test.
 	if _main != null and _main._session != null:
 		_main._discard_session(true)
+	# The new host a network test stood up in a world of its own.
+	if _new_host_peer != null:
+		_new_host_peer.close()
+	_new_host_peer = null
+	_pump = null
+	_stale_session_id = 0
 	# Taking over a match remembers it for REJOIN GAME. Forgotten here so the
 	# next test does not start with a record this one wrote (docs/test-audit.md
 	# FM2). The file is the test run's own (D316), never the player's.
@@ -476,3 +494,209 @@ func test_a_rematch_that_starts_without_you_leaves_you_on_the_results() -> void:
 		client.rematch_is_offered(),
 		"and the way in must stop looking open",
 	)
+
+
+# ------------------------------------------------------ over a real network
+#
+# Everything above stops at a decision, because the stub transport carries
+# nothing. These go the whole way over real ENet sockets on loopback, with
+# ports from `TestPorts`, so they reach the two ends of a handover nothing
+# else does: a client settling in behind whoever Steam picked
+# (`_settle_in_behind_the_new_host`), and a new host keeping the music and the
+# conversations it held as a client (docs/test-audit.md, M gaps 1-3).
+#
+# **Main gets a multiplayer API of its own.** The new host it reconnects to
+# lives in this same process, and one tree has one default API, so each end
+# is rooted at its own node - `Main` here, a world node for the new host - as
+# `NetHarness` does it. An RPC resolves by the session's path from its API's
+# root, which is `Session` on both sides.
+
+## A match three years in with three seats: the host who leaves, this player,
+## and the one Steam names next. Built once for each end, because a take-over
+## changes the copy it is handed.
+func _three_seat_match() -> GameState:
+	var state: GameState = StalksFixture.make_state(10, 3)
+	state.settings.game_name = "Friday night"
+	state.year = 3
+	state.hosted_by = &"p0"
+	state.players[0].steam_id = DEPARTED
+	state.players[1].steam_id = ME
+	state.players[2].steam_id = SOMEBODY
+	return state
+
+
+## Roots `Main` at a multiplayer API of its own and points its transports at
+## ENet on `port`.
+func _give_main_a_network(port: int) -> void:
+	_worlds += 1
+	_main.name = "Main%d" % _worlds
+	var api: MultiplayerAPI = MultiplayerAPI.create_default_interface()
+	get_tree().set_multiplayer(api, _main.get_path())
+	var source: EnetSource = EnetSource.new()
+	source.port = port
+	_main._steam_transports = source
+	_pump = ApiPump.new()
+	_pump.apis.append(api)
+	add_child_autofree(_pump)
+
+
+## The player Steam names takes the match over from their own copy, in a
+## world of its own, listening on `port`.
+func _somebody_takes_over(port: int) -> void:
+	var opened: Dictionary = HostSession.take_over(
+		EnetTransport.new(port), _three_seat_match(), ContentLibrary.load_from(), &"p2", 0
+	)
+	assert_eq(String(opened["error"]), "", "the new host should open")
+	var new_host: HostSession = opened["session"]
+	var world: Node = Node.new()
+	world.name = "NewHostWorld%d" % _worlds
+	add_child_autofree(world)
+	world.add_child(new_host)
+	var api: MultiplayerAPI = MultiplayerAPI.create_default_interface()
+	get_tree().set_multiplayer(api, world.get_path())
+	_pump.apis.append(api)
+	_new_host_peer = opened["peer"]
+	new_host.attach_peer(_new_host_peer)
+
+
+## This player, a client of the departed host, with a conversation open. The
+## deck is built on a seeded RNG rather than the session's own, which
+## randomizes.
+func _this_player_mid_match() -> ClientSession:
+	var client: ClientSession = _main._session as ClientSession
+	client._state = _three_seat_match()
+	client._local_player_id = &"p1"
+	client._match_is_on = true
+	client.messages().record_sent(&"p1", &"p2", "Sell before the split")
+	client._music = MusicDeck.new(
+		SoundtrackCatalog.load_default(), StalksFixture.rng(StalksFixture.TEST_SEED)
+	)
+	return client
+
+
+## Puts a deck where a fresh one would not be: a reordered list and a track
+## other than the first, playing. Returns the track it is on, which is neither
+## the first in the list nor the first a fresh deck would start on.
+func _move_the_music(deck: MusicDeck, now_msec: int) -> StringName:
+	assert_gt(deck.order().size(), 3, "the test needs at least four tracks")
+	var moved: StringName = deck.order()[2]
+	assert_eq(deck.move(moved, 0), "")
+	var playing: StringName = deck.order()[3]
+	assert_eq(deck.select(playing, now_msec), "")
+	return playing
+
+
+## The new connection is the one that landed, not the session the departed
+## host left behind, which also says it has joined (D108).
+func _the_new_connection_has_landed() -> bool:
+	var client: ClientSession = _main._session as ClientSession
+	if client == null or client.get_instance_id() == _stale_session_id:
+		return false
+	return client.has_joined()
+
+
+## Steam names somebody else; this player reconnects to them for real and
+## settles in. Returns whether the connection landed.
+func _follow_somebody_over_the_network() -> bool:
+	var port: int = TestPorts.next(TestPorts.HARNESS_BASE)
+	_give_main_a_network(port)
+	_this_player_mid_match()
+	_somebody_takes_over(port)
+	_stale_session_id = _main._session.get_instance_id()
+	_steam.owner_steam_id = SOMEBODY
+	_host_leaves()
+
+	_tick()
+	await wait_until(_the_new_connection_has_landed, NetHarness.JOIN_TIMEOUT_SECONDS)
+	if not _the_new_connection_has_landed():
+		return false
+	# The poll that notices it landed. The engine's own frames may already have
+	# run it, and then this finds no migration and does nothing.
+	_tick()
+	return true
+
+
+## This player is the one Steam names, and hosts the match on a real socket.
+func _take_the_match_over_on_the_network() -> void:
+	_give_main_a_network(TestPorts.next(TestPorts.HARNESS_BASE))
+	_steam.owner_steam_id = ME
+	_host_leaves()
+	# Standing in for the playing screen being up, as above.
+	_main._migrating_in_match = true
+	_tick()
+	_tick()
+
+
+func test_reconnecting_to_the_new_host_lands_on_the_board_of_the_same_match() -> void:
+	var landed: bool = await _follow_somebody_over_the_network()
+
+	assert_true(landed, "the client should reach the new host")
+	assert_null(_main._migration, "the migration should be over")
+	assert_true(_main.current_screen() is GameplayScreen, "back on the board")
+	var client: ClientSession = _main._session as ClientSession
+	assert_eq(client.local_player_id(), &"p1", "in the same seat")
+	assert_eq(client.state().year, 3, "the same year")
+	assert_eq(client.state().settings.game_name, "Friday night", "the same match")
+	assert_eq(client.state().hosted_by, &"p2", "behind the new host")
+
+
+## Same seat, same match, so the conversation comes along (D197).
+func test_reconnecting_to_the_new_host_keeps_the_conversations() -> void:
+	var landed: bool = await _follow_somebody_over_the_network()
+
+	assert_true(landed, "the client should reach the new host")
+	var lines: Array[MessageBook.Line] = _main._session.messages().lines(&"p2")
+	assert_eq(lines.size(), 1, "the conversation should have come along")
+	if lines.size() == 1:
+		assert_eq(lines[0].text, "Sell before the split")
+
+
+## The deck this player's client was mirroring is where the match's music
+## carries on from, so a handover does not restart it (main.gd, `adopt_music`).
+func test_a_new_host_keeps_the_music_it_was_hearing() -> void:
+	var client: ClientSession = _this_player_mid_match()
+	var playing: StringName = _move_the_music(client.music(), client.music_now_msec())
+	var order: Array[StringName] = client.music().order()
+
+	_take_the_match_over_on_the_network()
+
+	assert_true(_main._session is HostSession, "it should be hosting")
+	var deck: MusicDeck = _main._session.music()
+	assert_eq(deck.current(), playing, "the same track")
+	assert_eq(deck.status(), MusicDeck.Status.PLAYING, "still playing")
+	assert_eq(deck.order(), order, "in the same order")
+
+
+func test_a_new_host_keeps_the_conversations() -> void:
+	_this_player_mid_match()
+
+	_take_the_match_over_on_the_network()
+
+	assert_true(_main._session is HostSession, "it should be hosting")
+	var lines: Array[MessageBook.Line] = _main._session.messages().lines(&"p2")
+	assert_eq(lines.size(), 1, "the conversation should have come along")
+
+
+## Hands `Main` ENet transports on one port instead of Steam ones.
+class EnetSource:
+	extends SteamTransportSource
+
+	var port: int = 0
+
+	func host_in(_lobby_id: int) -> Transport:
+		return EnetTransport.new(port)
+
+	func client_to(_lobby_id: int, _owner_steam_id: int) -> Transport:
+		return EnetTransport.new(port)
+
+
+## Polls the APIs registered for a subtree, which the engine may not. Polling
+## one twice in a frame is harmless.
+class ApiPump:
+	extends Node
+
+	var apis: Array[MultiplayerAPI] = []
+
+	func _process(_delta: float) -> void:
+		for api: MultiplayerAPI in apis:
+			api.poll()
