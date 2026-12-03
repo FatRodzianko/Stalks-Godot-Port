@@ -7,7 +7,15 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 - **Q3 Still serving its purpose.** Has the code moved on, so the test now checks a dead path or an old rule?
 - **Q4 Still relevant.** Is it a duplicate, does it test a removed feature, or is it covered better elsewhere?
 
-**Nothing was changed.** No test was deleted, rewritten or weakened. Fixes wait for the owner's approval, by category (see "Fix categories" below).
+**Fix status (2026-12-03).** The owner approved categories 1, 2 and 3. All three are applied and merged to `main`:
+
+| Category | Decision | What was done |
+|---|---|---|
+| 1. Real-file isolation | D316 | A GUT pre-run hook moves settings and the rejoin record into a folder of the run's own. A guard test fails if the hook is skipped. |
+| 2. False greens | D317 | About 60 tests fixed in 34 files. Each fix was proved by breaking the guarded `src/` code on purpose and watching the test go red. FH8 was reverted to category 4, and FU4 found four scenes that break D174 (left on an `undecided` list for the owner). |
+| 3. Flakiness | D318 | One port allocator with a block per process, no bind retry, fixed test seeds, caps on 24 loops, condition waits instead of fixed real-time waits, no deprecation warnings, no orphans. |
+
+Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 
 **Method.** Eight parallel auditors each read one area against the current `src/` and `docs/decisions.md`. A few findings were backed by probe scripts run outside the repository. The lead then re-checked every high finding, and most medium ones, against the code. Where that re-check changed a finding, the change is noted in "Lead corrections".
 
