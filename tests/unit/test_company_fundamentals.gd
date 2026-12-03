@@ -89,24 +89,38 @@ func test_retention_reaches_revenue_but_not_the_industry_share() -> void:
 	assert_almost_eq(payer.revenue_growth_percent, 21.0, 0.000001)
 
 
-func test_earnings_season_draws_exactly_twice() -> void:
+## The draws that ship (D205): `EarningsYearResolver.draw_ahead` makes next
+## year's draws a year early, one swing per industry in id order, then
+## `draw_company_earnings` for each living company in the market's order: a
+## regime roll and a growth roll from the landed regime's band. A twin RNG
+## replays that contract by hand. docs/test-audit.md FE4.
+func test_next_years_draws_are_one_swing_per_industry_then_two_per_living_company() -> void:
+	var resolver: EarningsYearResolver = EarningsYearResolver.new()
 	for seed_value: int in 40:
+		var state: GameState = _draw_state([&"b_industry", &"a_industry"], 3)
+		var companies: Array[CompanyState] = state.market.companies
+		for index: int in companies.size():
+			companies[index].regime = EarningsRegime.ALL[(seed_value + index) % 5]
+			companies[index].years_in_regime = (seed_value + index) % 3
+		state.stalk_by_id(companies[1].id).is_bankrupt = true
+
 		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
 		var twin: RandomNumberGenerator = StalksFixture.rng(seed_value)
-		var company: CompanyState = CompanyState.new(_profile(8.0, 35, 100, seed_value * 2))
-		company.regime = EarningsRegime.ALL[seed_value % 5]
-		company.years_in_regime = seed_value % 3
-		var from: EarningsRegime.Value = company.regime
-		var aged: int = company.years_in_regime
-		company.advance_earnings(5.0, 10, rng)
+		var draws: KeptDraws = resolver.draw_ahead(state, rng)
 
-		var landed: EarningsRegime.Value = RegimeRules.regime_for_roll(
-			from, twin.randi_range(1, 100), seed_value * 2, aged
-		)
-		var band: Vector2i = RegimeRules.GROWTH_BAND[landed]
-		twin.randi_range(band.x, band.y)
-		assert_eq(company.regime, landed)
-		assert_eq(rng.state, twin.state, "seed %d" % seed_value)
+		assert_eq(draws.industry_rolls[&"a_industry"],
+			twin.randi_range(-IndustryState.SWING, IndustryState.SWING), "seed %d" % seed_value)
+		assert_eq(draws.industry_rolls[&"b_industry"],
+			twin.randi_range(-IndustryState.SWING, IndustryState.SWING), "seed %d" % seed_value)
+		for company: CompanyState in [companies[0], companies[2]]:
+			var landed: EarningsRegime.Value = RegimeRules.regime_for_roll(
+				company.regime, twin.randi_range(1, 100), company.profile.quality, company.years_in_regime
+			)
+			var band: Vector2i = RegimeRules.GROWTH_BAND[landed]
+			assert_eq(draws.regimes[company.id], landed, "seed %d" % seed_value)
+			assert_eq(draws.growth_rolls[company.id], twin.randi_range(band.x, band.y), "seed %d" % seed_value)
+		assert_false(draws.regimes.has(companies[1].id), "a bankrupt company draws nothing")
+		assert_eq(rng.state, twin.state, "seed %d: no other draw" % seed_value)
 
 
 func test_years_in_regime_counts_up_and_resets_on_change() -> void:
@@ -148,33 +162,57 @@ func test_industry_performance_is_clamped_to_thirty() -> void:
 	assert_eq(IndustryState.next_performance(-100.0, -20.0, StalksFixture.rng(1)), -30.0)
 
 
-func test_industries_advance_in_id_order_whatever_order_they_are_held_in() -> void:
-	var names: Array[StringName] = [&"tech", &"energy", &"food"]
-	var held: Array[IndustryState] = []
-	for industry_id: StringName in names:
-		var definition: IndustryDefinition = IndustryDefinition.new()
-		definition.id = industry_id
-		held.append(IndustryState.new(definition))
-	var reversed: Array[IndustryState] = []
-	for industry: IndustryState in held:
-		var twin: IndustryState = IndustryState.new(industry.definition)
-		reversed.push_front(twin)
+## Next year's swings are drawn in id order however the market holds its
+## industries, so a seed draws the same match on every peer. Checked on the
+## shipped path, `EarningsYearResolver.draw_ahead` (D205), against a twin RNG
+## drawing in id order. docs/test-audit.md FE3.
+func test_industries_draw_in_id_order_whatever_order_they_are_held_in() -> void:
+	var resolver: EarningsYearResolver = EarningsYearResolver.new()
+	var held: GameState = _draw_state([&"tech", &"energy", &"food"], 0)
+	var reversed: GameState = _draw_state([&"food", &"energy", &"tech"], 0)
+	var rng: RandomNumberGenerator = StalksFixture.rng(99)
+	var other_rng: RandomNumberGenerator = StalksFixture.rng(99)
+	var twin: RandomNumberGenerator = StalksFixture.rng(99)
 
-	IndustryState.advance_all(held, 5.0, StalksFixture.rng(99))
-	IndustryState.advance_all(reversed, 5.0, StalksFixture.rng(99))
-	for industry: IndustryState in held:
-		for twin: IndustryState in reversed:
-			if twin.id == industry.id:
-				assert_eq(twin.performance, industry.performance, String(industry.id))
+	var held_draws: KeptDraws = resolver.draw_ahead(held, rng)
+	var reversed_draws: KeptDraws = resolver.draw_ahead(reversed, other_rng)
+
+	for industry_id: StringName in [&"energy", &"food", &"tech"]:
+		var expected: int = twin.randi_range(-IndustryState.SWING, IndustryState.SWING)
+		assert_eq(held_draws.industry_rolls[industry_id], expected, String(industry_id))
+		assert_eq(reversed_draws.industry_rolls[industry_id], expected, String(industry_id))
+	assert_eq(rng.state, twin.state)
+	assert_eq(other_rng.state, twin.state)
 
 
 func test_one_industry_draws_once() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(5)
 	var twin: RandomNumberGenerator = StalksFixture.rng(5)
-	var industry: IndustryState = IndustryState.new(IndustryDefinition.new())
-	industry.advance(3.0, rng)
-	twin.randi_range(-15, 15)
+	var draws: KeptDraws = EarningsYearResolver.new().draw_ahead(_draw_state([&"solo"], 0), rng)
+	assert_eq(draws.industry_rolls[&"solo"], twin.randi_range(-IndustryState.SWING, IndustryState.SWING))
 	assert_eq(rng.state, twin.state)
+
+
+## A hand-made market for `draw_ahead`: industries held in the order given and
+## `company_count` companies, each with a board row so it counts as living.
+## Built here rather than from the shipped roster, so adding content cannot
+## change what these tests draw (D320).
+func _draw_state(industry_ids: Array[StringName], company_count: int) -> GameState:
+	var state: GameState = GameState.new(StalksFixture.make_settings(10))
+	var market: EarningsMarket = EarningsMarket.new()
+	for industry_id: StringName in industry_ids:
+		var definition: IndustryDefinition = IndustryDefinition.new()
+		definition.id = industry_id
+		market.industries.append(IndustryState.new(definition))
+	for index: int in company_count:
+		var profile: CompanyProfile = _profile(8.0, 35, 100, 20 + index * 30)
+		profile.id = StringName("company_%d" % index)
+		market.companies.append(CompanyState.new(profile))
+		var row: StalkDefinition = StalkDefinition.new()
+		row.id = profile.id
+		state.stalks.append(StalkState.new(row))
+	state.market = market
+	return state
 
 
 func test_standing_is_six_hundredths_of_performance() -> void:

@@ -128,8 +128,24 @@ func test_softening_shrinks_moves_in_a_long_game() -> void:
 		"softened bull move peaked at %d, expected at most 21" % highest)
 
 
-func test_truncation_runs_toward_zero_like_the_original_cast() -> void:
-	# C#'s (int) cast truncates toward zero for both signs; int() must match, or
-	# softened bear moves would be a point too harsh.
-	assert_eq(int(-13.5), -13)
-	assert_eq(int(13.5), 13)
+func test_a_softened_bear_move_truncates_toward_zero() -> void:
+	# C#'s (int) cast truncates toward zero for both signs, and the model must
+	# match, or softened bear moves would be a point too harsh. strYker's bear
+	# range of 15..50 at 99 years (multiplier 0.45) is int(-6.75)..int(-22.5),
+	# so exactly -22..-6: a floor would reach -7 and -23. The contrarian move
+	# is switched off so every delta is a softened normal one.
+	# docs/test-audit.md FS9.
+	var long_state: GameState = StalksFixture.make_state(99, 1)
+	long_state.settings.contrarian_chance_percent = 0
+	var long_stryker: StalkState = long_state.stalk_by_id(&"stryker")
+	var rng: RandomNumberGenerator = StalksFixture.rng(6006)
+	var lowest: int = 0
+	var highest: int = -1000
+
+	for i: int in 20000:
+		var delta: int = _model.next_change(long_stryker, MarketMood.Value.BEAR, long_state, rng)
+		lowest = mini(lowest, delta)
+		highest = maxi(highest, delta)
+
+	assert_eq(highest, -6, "the smallest softened bear drop should be int(-15 * 0.45) = -6")
+	assert_eq(lowest, -22, "the largest softened bear drop should be int(-50 * 0.45) = -22")

@@ -110,12 +110,36 @@ func test_the_shipped_stat_blocks_match_the_documented_values() -> void:
 		assert_eq(stalk.is_price_static, row[6] as bool, "%s static flag" % stalk_id)
 
 
-func test_loading_is_deterministic_in_order() -> void:
+func test_the_shipped_stalks_load_in_ascending_id_order() -> void:
 	# Directory listing order is not guaranteed across platforms, and the stalk
-	# order affects iteration in the simulation.
-	var second: ContentLibrary = ContentLibrary.load_from()
-	for i: int in _library.stalks.size():
-		assert_eq(_library.stalks[i].id, second.stalks[i].id)
+	# order affects iteration in the simulation, so `load_from` sorts by id.
+	# Comparing two loads on one machine could not catch a missing sort; the
+	# order itself is the guarantee. docs/test-audit.md FS11.
+	for i: int in range(1, _library.stalks.size()):
+		assert_lt(String(_library.stalks[i - 1].id), String(_library.stalks[i].id),
+			"stalk %d is out of id order" % i)
+
+
+func test_stalks_are_ordered_by_id_not_by_file_name() -> void:
+	# The shipped files are named after their ids, so sorting file names alone
+	# would pass the test above. Here the file names run the other way.
+	# This run's own folder (tests/fixtures/test_run_setup.gd, D316).
+	var folder: String = UserSettings.file_path.get_base_dir().path_join("stalk_order")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var by_file: Dictionary[String, StringName] = {
+		"a_file.tres": &"zulu",
+		"b_file.tres": &"mike",
+		"c_file.tres": &"alpha",
+	}
+	for file_name: String in by_file:
+		var saved: Error = ResourceSaver.save(_good_stalk(by_file[file_name]), folder.path_join(file_name))
+		assert_eq(saved, OK, "could not write %s" % file_name)
+
+	var library: ContentLibrary = ContentLibrary.load_from(folder)
+	var ids: Array[StringName] = []
+	for stalk: StalkDefinition in library.stalks:
+		ids.append(stalk.id)
+	assert_eq(ids, [&"alpha", &"mike", &"zulu"] as Array[StringName])
 
 
 # --------------------------------------------------------------------- factories
