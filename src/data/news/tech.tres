@@ -75,6 +75,20 @@ moves = 16
 text = "The collective knowledge of all humankind has coalesced to create the most realistic jiggle physics you've ever seen"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
+[sub_resource type="Resource" id="Resource_jqyp0"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_1"
+industry_id = &"tech"
+text = "Manufacturers have been unable to keep up with robo-lubricant demans. Is opening trade with North Korea the answer?"
+requires_same_year = Array[StringName]([&"mkt_bull_surge_1"])
+
+[sub_resource type="Resource" id="Resource_1yehi"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_2"
+industry_id = &"tech"
+text = "Major advancements in robo-lubricant leave many tech workers reconsidering their Christmas purchases"
+requires_same_year = Array[StringName]([&"mkt_any_any_1"])
+
 [resource]
 script = ExtResource("5_llmmf")
-industry_reports = Array[ExtResource("4_hcxdw")]([SubResource("Resource_4yia1"), SubResource("Resource_j5p02"), SubResource("Resource_l11eu"), SubResource("Resource_fwv65"), SubResource("Resource_itm56"), SubResource("Resource_8m4sl"), SubResource("Resource_og2sm"), SubResource("Resource_a7m0i"), SubResource("Resource_x32vk")])
+industry_reports = Array[ExtResource("4_hcxdw")]([SubResource("Resource_4yia1"), SubResource("Resource_j5p02"), SubResource("Resource_l11eu"), SubResource("Resource_fwv65"), SubResource("Resource_itm56"), SubResource("Resource_8m4sl"), SubResource("Resource_og2sm"), SubResource("Resource_a7m0i"), SubResource("Resource_x32vk"), SubResource("Resource_jqyp0"), SubResource("Resource_1yehi")])

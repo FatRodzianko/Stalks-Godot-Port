@@ -74,12 +74,20 @@ mood = 1
 moves = 8
 headline = "Mr. Market Rejoices as More Federal Holidays are Cut"
 
+[sub_resource type="Resource" id="Resource_asjd0"]
+script = ExtResource("3_clpi7")
+target_id = &"tech"
+moves = 24
+
 [sub_resource type="Resource" id="Resource_twyq3"]
 script = ExtResource("3_x0qgy")
 id = &"mkt_bull_surge_1"
-mood = 1
-moves = 16
 headline = "IT'S THE FUTURE WE ALWAYS DREAMED OF!"
+text = "Tech workers leave their spouses in droves in favor of child robot wives. \"It's not just for our bosses anymore.\""
+target_industry = &"tech"
+amount = 10
+requires = Array[StringName]([&"mkt_any_any_1"])
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_asjd0")])
 
 [sub_resource type="Resource" id="Resource_c3n7b"]
 script = ExtResource("3_x0qgy")
@@ -132,6 +140,20 @@ mood = 2
 moves = 1
 headline = "It's Over"
 requires = Array[StringName]([&"mkt_bear_down_2"])
+
+[sub_resource type="Resource" id="Resource_1ixhk"]
+script = ExtResource("3_clpi7")
+target_id = &"tech"
+moves = 24
+
+[sub_resource type="Resource" id="Resource_k83mj"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_1"
+headline = "The Chrome Dome Decision: Should the state recognize marriage between a man and a robot?"
+text = "Founder and former CEO of \"PasteMates,\" the seminal fluid sharing platform, will argue before the Supreme Court that banning robot marriage violates his 14th Ammendment rights. He asks, politely, that you ignore how young his robot bride is in appearance. \"Robots don't have an age, in the traditional sense\""
+target_industry = &"tech"
+amount = 10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_1ixhk")])
 
 [sub_resource type="Resource" id="Resource_wh_com_much_worse"]
 script = ExtResource("6_1ixhk")
@@ -240,7 +262,7 @@ text = "Fresh squeezed {company} juice"
 
 [resource]
 script = ExtResource("5_asjd0")
-market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f")])
+market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
 whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu")])
 source_rock_solid = "S. E. Hotdog"
