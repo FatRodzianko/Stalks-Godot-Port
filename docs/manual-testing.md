@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl)
 
 ---
 
@@ -5093,7 +5093,7 @@ will not show MARGIN CALL; the same checks are covered by
 17. If a question starting **This buy costs** appears, click **Buy on margin**.
 18. Click **HOLDINGS** on the right.
 19. Hold the mouse over **TEAM** on the holding row.
-20. Check the tooltip reads **Teamsters Pension Fund**, and under it a signed percent such as **+21%**.
+20. Check the tooltip reads **Teamsters Pension Fund**, and under it a signed percent such as **+21%**, green if it starts with +, red if it starts with -.
 21. Hold the mouse over the **92** on the same row.
 22. Check the same tooltip appears.
 23. Click **Ready for New Year**.
@@ -5180,6 +5180,45 @@ will not show MARGIN CALL; the same checks are covered by
 104. Close the news.
 105. Click **LOANS** in the bottom-left corner.
 106. Check there is no **Show what a margin call sold** box.
+
+<a id="section-bl"></a>
+
+### BL - Checkboxes in the game's colours (decisions.md D313, D314)
+
+One machine, no Steam. Run on a locally exported build containing D313. To check a
+checkout before exporting: the file `assets/sprites/ui/checkbox_checked.png` exists.
+
+A themed box is small and dark with a thin frame. Ticked, the frame is green with a
+solid green square inside. Godot's own box, which should appear nowhere, is white with
+a black tick.
+
+1. Start the game.
+2. Click **SETTINGS**.
+3. Check the **Fullscreen**, **CRT**, **News** and **Margin** boxes are themed.
+4. Click the **CRT** box.
+5. Check it shows the green square.
+6. Click the **CRT** box again.
+7. Check the square is gone.
+8. Click **SINGLE PLAYER**.
+9. Check the **Loans** box is themed.
+10. Click **HOST ONLINE**.
+11. Check the **Invite only** box is themed.
+12. Click **SINGLE PLAYER**.
+13. Set **Game** to **StalkleHeads**.
+14. Click **START**.
+15. Click **Ready for New Year**.
+16. Check the news panel's **Don't show again** box is themed, if the news shows.
+17. Close the news.
+18. Click **MARGIN** in the bottom-left corner.
+19. Check the **Buy on margin** and **Show what a margin call sold** boxes are themed.
+20. Hold the mouse over **Buy on margin**'s words.
+21. Check the words turn green.
+22. Close the MARGIN dialog.
+23. Type **1** in the first row's box on the **EXCHANGE** tab.
+24. Click that row's **BUY**.
+25. Click **HOLDINGS** on the right.
+26. Hold the mouse over the ticker on the holding row.
+27. Check the tooltip shows the full name, and under it a percent: green if it starts with +, red if it starts with -, grey if it is 0%.
 
 ### Known gaps, so they are not surprises
 

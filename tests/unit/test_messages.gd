@@ -277,6 +277,29 @@ func _trader(session: GameSession) -> NpcTraderState:
 	return session.state().market.desk.traders[0]
 
 
+## The shipped lines a trader may answer with for one slot: its own lines for
+## it if it has any, else its strategy's, as `NpcChatResponder` draws them.
+## Tests check a reply is one of these, so they test which slot was picked and
+## keep passing as the lines are written (they once compared against the
+## placeholder, and failed the day real lines replaced it).
+static func _slot_texts(
+	trader: NpcTraderState, topic: NpcChatLine.Topic, value: NpcChatLine.Case
+) -> PackedStringArray:
+	var chat: NpcChatContent = MatchSetup.load_library(GameMode.Value.STALKLEHEADS).chat
+	var own: PackedStringArray = PackedStringArray()
+	var general: PackedStringArray = PackedStringArray()
+	for line: NpcChatLine in chat.lines:
+		if line.topic != topic or line.case != value:
+			continue
+		if line.npc_id == trader.id:
+			own.append(line.text)
+		elif line.npc_id == &"" and line.strategy == trader.strategy:
+			general.append(line.text)
+	if own.is_empty():
+		return general
+	return own
+
+
 func _play_a_year(session: LocalSession) -> void:
 	for player: PlayerState in session.state().players:
 		session.set_ready(player.id, true)
@@ -291,10 +314,9 @@ func test_a_message_to_a_trader_gets_its_reply() -> void:
 	assert_eq(chat[0].from_id, &"p0")
 	assert_eq(chat[0].text, "hi there")
 	assert_eq(chat[1].from_id, trader.id)
-	assert_eq(
-		chat[1].text,
-		NpcChatLine.placeholder_for(NpcChatLine.Topic.GREETING, trader.strategy, NpcChatLine.Case.ANY),
-	)
+	var greetings: PackedStringArray = _slot_texts(trader, NpcChatLine.Topic.GREETING, NpcChatLine.Case.ANY)
+	assert_false(greetings.is_empty(), "set-up: the slot has lines")
+	assert_has(greetings, chat[1].text, "a greeting for this trader")
 	assert_eq(session.messages().unread_from(trader.id), 1, "the reply is unread until the chat is opened")
 
 
@@ -396,19 +418,20 @@ func test_money_in_a_reply_uses_the_format_handed_in() -> void:
 func test_my_trades_reads_the_trade_noted_this_year_and_forgets_it_after() -> void:
 	var session: LocalSession = _local()
 	var trader: NpcTraderState = _trader(session)
-	var no_trades: String = NpcChatLine.placeholder_for(
-		NpcChatLine.Topic.MY_TRADES, trader.strategy, NpcChatLine.Case.NO_TRADES
+	var no_trades: PackedStringArray = _slot_texts(
+		trader, NpcChatLine.Topic.MY_TRADES, NpcChatLine.Case.NO_TRADES
 	)
+	assert_false(no_trades.is_empty(), "set-up: the slot has lines")
 	session.send_message(trader.id, "what about my trades")
-	assert_eq(session.messages().lines(trader.id)[1].text, no_trades, "nothing noted yet")
+	assert_has(no_trades, session.messages().lines(trader.id)[1].text, "nothing noted yet")
 
 	session.note_own_trade(session.state().stalks[0].id, 5)
 	session.send_message(trader.id, "what about my trades")
-	assert_ne(session.messages().lines(trader.id)[3].text, no_trades, "the noted trade is read")
+	assert_does_not_have(no_trades, session.messages().lines(trader.id)[3].text, "the noted trade is read")
 
 	_play_a_year(session)
 	session.send_message(trader.id, "what about my trades")
-	assert_eq(session.messages().lines(trader.id)[5].text, no_trades, "forgotten once a year is played")
+	assert_has(no_trades, session.messages().lines(trader.id)[5].text, "forgotten once a year is played")
 
 
 func test_messaging_traders_leaves_the_match_as_it_was() -> void:
@@ -1074,12 +1097,12 @@ func test_a_message_to_a_trader_draws_its_reply_and_leaves_no_dot() -> void:
 	var chat: ChatPanel = tab.chat_with(trader.id)
 	chat.field().text = "hi"
 	chat.send_button().pressed.emit()
-	var greeting: String = NpcChatLine.placeholder_for(
-		NpcChatLine.Topic.GREETING, trader.strategy, NpcChatLine.Case.ANY
-	)
-	assert_eq(chat.line_texts(), PackedStringArray([
-		"You: hi", "%s: %s" % [trader.definition.display_name, greeting],
-	]))
+	var lines: PackedStringArray = chat.line_texts()
+	assert_eq(lines.size(), 2, "what was sent, then the reply")
+	assert_eq(lines[0], "You: hi")
+	var said: String = lines[1].trim_prefix("%s: " % trader.definition.display_name)
+	assert_ne(said, lines[1], "the reply is the trader's")
+	assert_has(_slot_texts(trader, NpcChatLine.Topic.GREETING, NpcChatLine.Case.ANY), said)
 	assert_eq(chat.field().text, "")
 	assert_eq(_session.messages().unread_from(trader.id), 0, "read as it was drawn in the open chat")
 	assert_eq(tab.player_button(trader.id).icon, StatusDot.unread(false))

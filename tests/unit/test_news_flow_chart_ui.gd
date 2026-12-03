@@ -243,13 +243,69 @@ func test_a_box_shows_kind_id_conditions_and_the_first_words() -> void:
 	assert_eq(box.words_text(), "Words of ind_any_down_9", "no headline, so the text")
 
 
-func test_every_shipped_news_item_is_listed_and_none_is_in_a_chain_yet() -> void:
+## Every shipped item is listed, and the chain list holds exactly the chains
+## the shipped items declare with `requires` and `requires_same_year`, worked
+## out here from the files rather than written down. It once asserted there
+## were none, which stopped being true with the first chain the owner wrote
+## (`mkt_bear_crash_2` requiring `mkt_bear_down_2`, 2026-12-02).
+func test_every_shipped_news_item_is_listed_with_the_chains_it_declares() -> void:
 	var lines: Array[Resource] = _shipped_lines()
 	var chart: NewsChart = _chart()
 	_show(chart, lines)
 	assert_eq(chart.news_item_labels().size(), lines.size())
-	assert_eq(chart.chain_labels(), PackedStringArray(), "no shipped item uses requires (news-flow-chart.md §1.1)")
-	assert_eq(chart.boxes().size(), 0)
+
+	var groups: Array[Array] = _declared_chains(lines)
+	assert_eq(chart.chain_labels().size(), groups.size(), "one entry per declared chain")
+	if groups.is_empty():
+		assert_eq(chart.boxes().size(), 0, "no chain, nothing drawn")
+		return
+	# The first chain is opened: its boxes are one declared chain, whole.
+	var drawn: PackedStringArray = _box_ids(chart)
+	var matched: bool = false
+	for group: Array in groups:
+		var ids: PackedStringArray = []
+		for id: StringName in group:
+			ids.append(String(id))
+		ids.sort()
+		matched = matched or ids == drawn
+	assert_true(matched, "the boxes drawn are one declared chain: %s" % [drawn])
+
+
+## The groups of shipped items joined by `requires` or `requires_same_year`,
+## either way round: what the chart calls chains. Items with no link are left
+## out, as the chart leaves them out.
+static func _declared_chains(lines: Array[Resource]) -> Array[Array]:
+	var links: Dictionary[StringName, Array] = {}
+	for line: Resource in lines:
+		var id: StringName = line.get("id")
+		for field: String in ["requires", "requires_same_year"]:
+			var needed: Variant = line.get(field)
+			if needed == null:
+				continue
+			for other: StringName in needed:
+				if not links.has(id):
+					links[id] = []
+				if not links.has(other):
+					links[other] = []
+				links[id].append(other)
+				links[other].append(id)
+	var seen: Dictionary[StringName, bool] = {}
+	var groups: Array[Array] = []
+	for start: StringName in links.keys():
+		if seen.has(start):
+			continue
+		var group: Array[StringName] = []
+		var waiting: Array[StringName] = [start]
+		seen[start] = true
+		while not waiting.is_empty():
+			var at: StringName = waiting.pop_back()
+			group.append(at)
+			for next: StringName in links[at]:
+				if not seen.has(next):
+					seen[next] = true
+					waiting.append(next)
+		groups.append(group)
+	return groups
 
 
 func test_the_search_box_narrows_the_list_by_id_or_words() -> void:

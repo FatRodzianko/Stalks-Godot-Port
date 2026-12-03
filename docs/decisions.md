@@ -11778,3 +11778,49 @@ It lists each sale in D311's wording, then the total, and has a
 `ConfirmPanel` (a report has one answer, not two);
 `WipeOutRow`'s before-and-after columns (a forced sale has no "after");
 remembering the choice per match.
+
+### D313 - Checkboxes are drawn in the game's colours, from one theme entry
+
+Godot's own checkbox is a white box with a black tick. Beside the game's dark
+green panels it looked like it came from another program, and in Settings the
+boxes also took the Button look, filling the row with a green bar when ticked.
+
+- **Four 10 by 10 icons** in `assets/sprites/ui/`: unticked (a `BORDER_STRONG`
+  frame on `SURFACE`), ticked (an `ACCENT` frame with a 4 by 4 `ACCENT` square
+  inside, like a terminal's `[■]`), and both again disabled (`BORDER` frame on
+  `BACKGROUND`, the square in `TEXT_FAINT`).
+- **Drawn by `tools/checkbox_icons.gd`**, from `Palette` by name, so a colour
+  change is a re-run rather than repainting by eye. Run it, then
+  `--headless --import`.
+- **One `CheckBox` entry in `stalks_theme.tres`**: the icons (radio variants
+  too), no background in any state, a one-pixel accent outline for keyboard
+  focus, and the label in `TEXT` that turns `ACCENT` on hover. Every checkbox
+  in the game reads it: Settings, the single-player and host setup, the MARGIN
+  dialog, and the Don't show again boxes on the confirm, news and margin sale
+  panels. None of them sets a colour of its own.
+
+**Rules out:** per-scene styling of each box; drawing the box in code with
+`_draw` (the theme already has a slot for exactly this). The News Flow editor
+tool (`addons/`) is the editor's, not the game's, and keeps Godot's look.
+
+### D314 - The holding hover's move is green, red or faint
+
+The hover from D310 shows the year's move on its own line. It is now coloured
+as the board's CHG column is: `Palette.for_percent`, so a move printed as 0%
+is faint, not green.
+
+- **A built tooltip.** Godot's plain tooltip cannot colour part of its text, so
+  `HoldingRow._make_custom_tooltip` builds two labels in the theme's
+  `TooltipLabel` style, the second coloured. `tooltip_text` still holds the
+  plain text, which is what Godot checks to decide there is a tooltip at all,
+  and what the tests read.
+- **The name passes the hover to the row.** The ticker (a `MarqueeLabel`)
+  has an empty tooltip, and it lets the mouse pass, so Godot walks up to the
+  row, the first control with tooltip text, and asks it to build the tooltip.
+  Before, the ticker carried its own plain copy.
+- Before the first year there is no move, so the plain tooltip (the name
+  alone) is used.
+
+**Rules out:** a `RichTextLabel` with BBCode (more moving parts for one
+coloured line); ": " between name and move, which was only wanted if the move
+could share the name's line - it never does.

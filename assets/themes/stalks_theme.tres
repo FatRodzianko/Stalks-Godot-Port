@@ -2,6 +2,10 @@
 
 [ext_resource type="FontFile" uid="uid://ccfps8600otkd" path="res://assets/fonts/Terminus.ttf" id="1_pr7vg"]
 [ext_resource type="FontFile" uid="uid://blbk8q2rlet0o" path="res://assets/fonts/Terminus-Bold.ttf" id="2_8rq4n"]
+[ext_resource type="Texture2D" uid="uid://svq31ggpswta" path="res://assets/sprites/ui/checkbox_checked.png" id="cb_checkbox_checked"]
+[ext_resource type="Texture2D" uid="uid://cn2u27naa5141" path="res://assets/sprites/ui/checkbox_unchecked.png" id="cb_checkbox_unchecked"]
+[ext_resource type="Texture2D" uid="uid://c84ekqp3002ig" path="res://assets/sprites/ui/checkbox_checked_disabled.png" id="cb_checkbox_checked_disabled"]
+[ext_resource type="Texture2D" uid="uid://k6ros0sbh3fw" path="res://assets/sprites/ui/checkbox_unchecked_disabled.png" id="cb_checkbox_unchecked_disabled"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avfrm"]
 content_margin_left = 1.0
@@ -578,6 +582,24 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_checkbox"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_checkbox_focus"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
@@ -626,8 +648,28 @@ ChartRich/constants/line_separation = 0
 ChartRich/font_sizes/normal_font_size = 12
 ChartRich/fonts/normal_font = ExtResource("1_pr7vg")
 CheckBox/colors/font_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
+CheckBox/colors/font_disabled_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
+CheckBox/colors/font_focus_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
+CheckBox/colors/font_hover_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+CheckBox/colors/font_hover_pressed_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+CheckBox/colors/font_pressed_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
+CheckBox/constants/h_separation = 5
 CheckBox/font_sizes/font_size = 12
 CheckBox/fonts/font = ExtResource("1_pr7vg")
+CheckBox/icons/checked = ExtResource("cb_checkbox_checked")
+CheckBox/icons/checked_disabled = ExtResource("cb_checkbox_checked_disabled")
+CheckBox/icons/radio_checked = ExtResource("cb_checkbox_checked")
+CheckBox/icons/radio_checked_disabled = ExtResource("cb_checkbox_checked_disabled")
+CheckBox/icons/radio_unchecked = ExtResource("cb_checkbox_unchecked")
+CheckBox/icons/radio_unchecked_disabled = ExtResource("cb_checkbox_unchecked_disabled")
+CheckBox/icons/unchecked = ExtResource("cb_checkbox_unchecked")
+CheckBox/icons/unchecked_disabled = ExtResource("cb_checkbox_unchecked_disabled")
+CheckBox/styles/disabled = SubResource("StyleBoxEmpty_checkbox")
+CheckBox/styles/focus = SubResource("StyleBoxFlat_checkbox_focus")
+CheckBox/styles/hover = SubResource("StyleBoxEmpty_checkbox")
+CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_checkbox")
+CheckBox/styles/normal = SubResource("StyleBoxEmpty_checkbox")
+CheckBox/styles/pressed = SubResource("StyleBoxEmpty_checkbox")
 Danger/base_type = &"Label"
 Danger/colors/font_color = Color(0.8980392, 0.3764706, 0.30980393, 1)
 Danger/font_sizes/font_size = 12

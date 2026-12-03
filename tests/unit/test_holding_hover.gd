@@ -100,7 +100,9 @@ func test_stalkleheads_holdings_show_the_full_name_and_the_years_move() -> void:
 	))
 	assert_string_contains(expected, "%")
 	assert_eq(holding.tooltip_text, expected, "the whole row")
-	assert_eq((holding.get_node("%Name") as Control).tooltip_text, expected, "and the ticker")
+	var ticker: Control = holding.get_node("%Name")
+	assert_eq(ticker.tooltip_text, "", "the ticker falls through to the row")
+	assert_eq(ticker.mouse_filter, Control.MOUSE_FILTER_PASS)
 
 
 func test_the_base_game_holdings_show_the_same() -> void:
@@ -116,3 +118,34 @@ func test_the_base_game_holdings_show_the_same() -> void:
 		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
 	)))
 	assert_string_contains(holding.tooltip_text, "%")
+
+
+# ------------------------------------------------------------- the colour (D314)
+
+func _move_line(tip: Control) -> Label:
+	return tip.get_node("Move") as Label
+
+
+func test_the_move_is_coloured_by_its_sign() -> void:
+	for case: Array in [[21.0, Palette.BULL], [-8.0, Palette.BEAR], [0.2, Palette.TEXT_FAINT]]:
+		var tip: Control = HoldingRow.hover_tooltip("Teamsters Pension Fund", case[0])
+		var move: Label = _move_line(tip)
+		assert_eq(move.text, Palette.format_percent_change(case[0]))
+		assert_eq(move.get_theme_color("font_color"), case[1], str(case[0]))
+		tip.free()
+
+
+func test_the_row_builds_the_coloured_hover_once_there_is_a_year() -> void:
+	_start(GameMode.Value.STALKLEHEADS)
+	_session.set_ready(&"p0", true)
+	var row: StalkState = _first_priced()
+	_buy_one(row)
+	var holding: HoldingRow = _screen.market_tabs().side_panel().holding_row(row.id)
+	var tip: Control = holding._make_custom_tooltip(holding.tooltip_text) as Control
+	assert_not_null(tip)
+	if tip == null:
+		return
+	var move: float = MarketReadouts.year_move_percent(_session.state(), row.id)
+	assert_eq(_move_line(tip).text, Palette.format_percent_change(move))
+	assert_eq(_move_line(tip).get_theme_color("font_color"), Palette.for_percent(move))
+	tip.free()

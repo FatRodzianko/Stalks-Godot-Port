@@ -1,7 +1,9 @@
 extends Control
 ## Opens the title screen's SETTINGS tab so its layout can be looked at.
 ##
-## Run with Godot's Movie Maker; see tools/loan_shot.gd for the command.
+## Run with Godot's Movie Maker; see tools/loan_shot.gd for the command. Add
+## `-- --tab=single` for the SINGLE PLAYER tab instead, with its Loans box
+## (the checkboxes, D313).
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -27,4 +29,7 @@ func _process(_delta: float) -> void:
 	_stage.game().show_menu()
 	var menu: MainMenu = _stage.game().current_screen() as MainMenu
 	if menu != null:
-		menu.show_mode(MainMenu.Mode.SETTINGS)
+		var mode: MainMenu.Mode = MainMenu.Mode.SETTINGS
+		if OS.get_cmdline_user_args().has("--tab=single"):
+			mode = MainMenu.Mode.SINGLE
+		menu.show_mode(mode)

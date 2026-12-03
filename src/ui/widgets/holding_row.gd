@@ -29,6 +29,11 @@ var _stalk_id: StringName = &""
 var _is_header: bool = false
 var _compact: bool = false
 
+## What the hover shows (D310): the full name and the year's move, kept so the
+## tooltip can be built with the move in colour (D314).
+var _full_name: String = ""
+var _year_move: float = NAN
+
 
 func _ready() -> void:
 	_sell_button.pressed.connect(_on_sell_pressed)
@@ -80,8 +85,13 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 		_name_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		_name_label.set_full_text(stalk.definition.display_name)
-	_name_label.tooltip_text = TermTips.fit(hover_text(stalk.definition.display_name, year_move))
-	tooltip_text = TermTips.fit(hover_text(stalk.definition.display_name, year_move))
+	_full_name = stalk.definition.display_name
+	_year_move = year_move
+	tooltip_text = TermTips.fit(hover_text(_full_name, year_move))
+	# Empty, so hovering the name falls through to the row's coloured tooltip:
+	# the name lets the mouse pass (MarqueeLabel), and Godot asks the first
+	# control up the tree that has tooltip text to build the tooltip (D314).
+	_name_label.tooltip_text = ""
 	_owned_label.text = str(shares_held)
 	# Just the number — the field is too narrow for "max N" plus more than three
 	# digits. The word lives in the tooltip.
@@ -95,6 +105,33 @@ static func hover_text(full_name: String, year_move: float) -> String:
 	if is_nan(year_move):
 		return full_name
 	return "%s\n%s" % [full_name, Palette.format_percent_change(year_move)]
+
+
+## Godot calls this to build the hover. The move gets its own line in
+## green, red or faint, as the board's CHG column colours it (D314). Before the
+## first year there is no move, and the plain tooltip is used.
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _is_header or is_nan(_year_move):
+		return null
+	return hover_tooltip(_full_name, _year_move)
+
+
+## The coloured hover: the name in the tooltip's own colour, then the move in
+## `Palette.for_percent`. Static, for tests and `tools/loan_shot.gd`.
+static func hover_tooltip(full_name: String, year_move: float) -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	var name_line: Label = Label.new()
+	name_line.theme_type_variation = &"TooltipLabel"
+	name_line.text = TermTips.fit(full_name)
+	box.add_child(name_line)
+	var move_line: Label = Label.new()
+	move_line.name = "Move"
+	move_line.theme_type_variation = &"TooltipLabel"
+	move_line.text = Palette.format_percent_change(year_move)
+	move_line.add_theme_color_override("font_color", Palette.for_percent(year_move))
+	box.add_child(move_line)
+	return box
 
 
 func set_trading_open(is_open: bool) -> void:

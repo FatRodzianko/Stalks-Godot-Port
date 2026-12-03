@@ -188,7 +188,7 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 		"holding_tip":
 			screen.market_tabs().side_button(SidePanel.Page.HOLDINGS).pressed.emit()
 			var holding: HoldingRow = screen.market_tabs().side_panel().holding_row(dear.id)
-			_draw_tooltip_of(holding.get_node("%Name"))
+			_draw_tooltip_of(holding.get_node("%Name"), holding._make_custom_tooltip(holding.tooltip_text) as Control)
 		"hint":
 			# The quantity boxes with Buy on margin on: the margin maximum in red.
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
@@ -207,14 +207,17 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 
 ## Movie Maker draws no tooltips (nothing hovers), so this draws one: the
 ## control's own tooltip text in the theme's TooltipPanel and TooltipLabel, where
-## a hover just inside its bottom-left corner would put it.
-func _draw_tooltip_of(target: Control) -> void:
+## a hover just inside its bottom-left corner would put it. `content` is the
+## control's own custom tooltip when it builds one (`_make_custom_tooltip`).
+func _draw_tooltip_of(target: Control, content: Control = null) -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"TooltipPanel"
-	var label: Label = Label.new()
-	label.theme_type_variation = &"TooltipLabel"
-	label.text = target.tooltip_text
-	panel.add_child(label)
+	if content == null:
+		var label: Label = Label.new()
+		label.theme_type_variation = &"TooltipLabel"
+		label.text = target.tooltip_text
+		content = label
+	panel.add_child(content)
 	# Beside the control, so the game's theme reaches it; drawn on top.
 	panel.top_level = true
 	panel.z_index = 100
