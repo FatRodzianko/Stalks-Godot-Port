@@ -57,6 +57,34 @@ func _shorted(state: GameState, company_id: StringName, shares: int) -> void:
 	state.market.desk = desk
 
 
+## A desk of one trader whose target is `target` whatever the board says,
+## through the `choose_target` seam, so a trading branch is reached on a
+## hand-built board without arranging P/Es to pick it.
+func _fixed_desk(definition: NpcTraderDefinition, target: StringName) -> FixedTargetDesk:
+	var desk: FixedTargetDesk = FixedTargetDesk.new()
+	desk.fixed_target = target
+	desk.traders.append(NpcTraderState.new(definition))
+	return desk
+
+
+## Puts `company_id` in a squeeze with `remaining_percent` of its short
+## interest still open (D220), at `price`.
+func _in_squeeze(state: GameState, company_id: StringName, price: int, remaining_percent: int) -> void:
+	var company: CompanyState = _set_company(state, company_id, price, state.market.company_by_id(company_id).profit)
+	company.squeeze_premium = 50
+	company.squeeze_remaining_percent = remaining_percent
+
+
+## An `NpcDesk` whose every trader wants `fixed_target`.
+class FixedTargetDesk:
+	extends NpcDesk
+
+	var fixed_target: StringName = &""
+
+	func choose_target(_strategy: NpcStrategy.Value, _state: GameState, _pick: int) -> StringName:
+		return fixed_target
+
+
 # ----------------------------------------------------------------- the content
 
 func test_the_desk_is_twenty_four_traders_three_per_strategy() -> void:
@@ -363,6 +391,126 @@ func test_a_short_trader_covers_when_its_target_moves() -> void:
 	assert_eq(year.net_shares[elsewhere], 30, "covering is buying")
 	assert_gt(trader.short_of(target), 0)
 	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED_AND_SHORTED, "D258")
+
+
+## D220: a short in a squeezed company is bought back only by the year's cover
+## roll, rounded up, even though it is not the target; the target is then
+## shorted on what the trader is worth after that.
+func test_a_short_in_a_squeeze_is_bought_back_by_the_cover_roll_beside_a_target() -> void:
+	var state: GameState = _new_state()
+	_in_squeeze(state, &"stryker", 200, 80)
+	_set_company(state, &"meowly", 100, state.market.company_by_id(&"meowly").profit)
+	var desk: NpcDesk = _fixed_desk(_trader(NpcStrategy.Value.SHORT, &"t", 100000), &"meowly")
+	var trader: NpcTraderState = desk.traders[0]
+	trader.set_short(&"stryker", 300)
+	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5), 20)
+
+	# 20% of 300 is 60 bought back at 200: cash 100000 - 12000 = 88000, short
+	# 240 at 200 owed, so worth 88000 - 48000 = 40000 to size the new short on.
+	var appetite: int = year.appetites[&"t"]
+	@warning_ignore("integer_division")
+	var wanted: int = 40000 * 45 * appetite / 10000 / 100
+	assert_gt(wanted, 0, "set-up: the target is shorted")
+	assert_eq(trader.short_of(&"stryker"), 240, "only the cover roll of it")
+	assert_eq(year.net_shares.get(&"stryker", 0), 60, "covering is buying")
+	assert_eq(trader.short_of(&"meowly"), wanted)
+	assert_eq(year.net_shares.get(&"meowly", 0), -wanted)
+	assert_eq(trader.cash, 88000 + wanted * 100)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED_AND_SHORTED)
+
+
+## D220: with no target a short seller still buys back the cover roll of a
+## squeezed short, rounded up, and leaves every other short as it is.
+func test_with_no_target_only_a_squeezed_short_is_bought_back() -> void:
+	var state: GameState = _new_state()
+	_in_squeeze(state, &"stryker", 200, 80)
+	_set_company(state, &"mafia", 50, state.market.company_by_id(&"mafia").profit)
+	var desk: NpcDesk = _fixed_desk(_trader(NpcStrategy.Value.SHORT, &"t", 100000), &"")
+	var trader: NpcTraderState = desk.traders[0]
+	trader.set_short(&"stryker", 300)
+	trader.set_short(&"mafia", 30)
+	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5), 35)
+
+	# 35% of 300 is 105 exactly; bought at 200.
+	assert_eq(trader.short_of(&"stryker"), 195)
+	assert_eq(year.net_shares.get(&"stryker", 0), 105)
+	assert_eq(trader.cash, 100000 - 105 * 200)
+	assert_eq(trader.short_of(&"mafia"), 30, "not squeezed and no target: left alone")
+	assert_false(year.net_shares.has(&"mafia"))
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED)
+
+	# Rounding up: 35% of 10 is 3.5, so 4.
+	trader.set_short(&"stryker", 10)
+	var cash_before: int = trader.cash
+	year = desk.act(state, StalksFixture.rng(6), 35)
+	assert_eq(trader.short_of(&"stryker"), 6)
+	assert_eq(trader.cash, cash_before - 4 * 200)
+
+	# Out of the squeeze, with no target, nothing is bought back at all.
+	state.market.company_by_id(&"stryker").squeeze_premium = 0
+	cash_before = trader.cash
+	year = desk.act(state, StalksFixture.rng(7), 35)
+	assert_eq(trader.short_of(&"stryker"), 6)
+	assert_eq(trader.short_of(&"mafia"), 30)
+	assert_eq(trader.cash, cash_before)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.HELD)
+
+
+## D220: once a squeeze's fuel is gone (none of its short interest left open),
+## the rest of the short is bought back at once, whatever the roll.
+func test_a_squeezed_short_with_its_fuel_gone_is_bought_back_whole() -> void:
+	var state: GameState = _new_state()
+	_in_squeeze(state, &"stryker", 200, 0)
+	var desk: NpcDesk = _fixed_desk(_trader(NpcStrategy.Value.SHORT, &"t", 100000), &"")
+	var trader: NpcTraderState = desk.traders[0]
+	trader.set_short(&"stryker", 300)
+	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5), 20)
+	assert_eq(trader.short_of(&"stryker"), 0)
+	assert_eq(year.net_shares.get(&"stryker", 0), 300)
+	assert_eq(trader.cash, 100000 - 300 * 200)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED)
+
+
+## A short seller short more of its target than it now wants buys the
+## difference back, and that is COVERED, not SHORTED.
+func test_a_short_larger_than_wanted_is_reduced_to_size() -> void:
+	var state: GameState = _new_state()
+	_set_company(state, &"meowly", 100, state.market.company_by_id(&"meowly").profit)
+	var desk: NpcDesk = _fixed_desk(_trader(NpcStrategy.Value.SHORT, &"t", 150000), &"meowly")
+	var trader: NpcTraderState = desk.traders[0]
+	trader.set_short(&"meowly", 1000)
+	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5))
+
+	# Worth 150000 - 1000 * 100 = 50000; at most 45% * 130% of it is shorted,
+	# 292 shares, so the 1000 is cut back.
+	var appetite: int = year.appetites[&"t"]
+	@warning_ignore("integer_division")
+	var wanted: int = 50000 * 45 * appetite / 10000 / 100
+	assert_lt(wanted, 1000, "set-up: it wants less than it has")
+	assert_eq(trader.short_of(&"meowly"), wanted)
+	assert_eq(year.net_shares.get(&"meowly", 0), 1000 - wanted, "buying back")
+	assert_eq(trader.cash, 150000 - (1000 - wanted) * 100)
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.COVERED)
+
+
+## A long trader that sells what is not its target and cannot afford a single
+## share of the target has SOLD, not SWITCHED.
+func test_a_long_trader_that_sells_and_cannot_buy_has_sold() -> void:
+	var state: GameState = _new_state()
+	_set_company(state, &"mafia", 50, state.market.company_by_id(&"mafia").profit)
+	_set_company(state, &"pillows", 100, state.market.company_by_id(&"pillows").profit)
+	var desk: NpcDesk = _fixed_desk(_trader(NpcStrategy.Value.MOMENTUM, &"t", 0), &"pillows")
+	var trader: NpcTraderState = desk.traders[0]
+	trader.set_shares(&"mafia", 1)
+	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5))
+
+	# The sale raises 50; 45% * at most 130% of 50 is 29 coins, under one share.
+	assert_eq(trader.shares_of(&"mafia"), 0)
+	assert_eq(trader.cash, 50)
+	assert_eq(year.net_shares.get(&"mafia", 0), -1)
+	assert_eq(trader.shares_of(&"pillows"), 0)
+	assert_false(year.net_shares.has(&"pillows"))
+	assert_eq(year.actions[&"t"], NpcTraderDefinition.Situation.SOLD)
 
 
 func test_short_interest_sums_the_desk() -> void:

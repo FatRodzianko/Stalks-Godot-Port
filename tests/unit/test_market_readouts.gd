@@ -2,8 +2,8 @@ extends GutTest
 ## StalkleHeads phase S7, the half with no screen: the figures the tabs show
 ## (`MarketReadouts`), the year digest (`YearDigest`), the per-year record the
 ## history keeps (`EarningsYearResult.companies_after`) and the text charts
-## (`TextChart`). See docs/stalkleheads-design.md §6.3, §7 and decisions.md
-## D179.
+## (`TextChart`), and the short squeeze in words (`YearEventText`). See
+## docs/stalkleheads-design.md §6.3, §7 and decisions.md D179, D213, D220.
 ##
 ## Each readout is checked against an independent working-out from the raw
 ## state, over seeded matches, so a readout that drifts from what it claims to
@@ -490,3 +490,101 @@ func test_the_shared_formatter_prints_ratios_and_missing_figures() -> void:
 	assert_eq(Palette.format_signed_decimal(0.84, 2), "+0.84")
 	assert_eq(Palette.format_signed_decimal(-0.24, 2), "-0.24")
 	assert_eq(Palette.format_signed_decimal(0.001, 2), "0.00", "no plus on a figure that prints as zero")
+
+
+# ------------------------------------------------- the squeeze in words
+
+## `_hand_state` with a board row for each company, named "Hand A" to "Hand D",
+## and squeeze words of the test's own whose company token is filled in.
+func _squeeze_words_state() -> GameState:
+	var state: GameState = _hand_state()
+	for company: CompanyState in state.market.companies:
+		var definition: StalkDefinition = StalkDefinition.new()
+		definition.id = company.id
+		definition.display_name = "Hand %s" % String(company.id).right(1).to_upper()
+		state.stalks.append(StalkState.new(definition))
+	var words: SpecialEventDefinition = SpecialEventDefinition.new()
+	words.flavour_text = "Squeeze words for %s." % NewsSelector.COMPANY_TOKEN
+	state.market.squeeze_words = words
+	return state
+
+
+## The year a squeeze fires: the template's words with the company named, and
+## its lift (D213).
+func test_a_squeeze_that_fires_is_its_words_and_its_lift() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.squeezed = true
+	result.short_interest_flagged = [&"hand_b", &"hand_a"] as Array[StringName]
+	result.squeeze_moves[&"hand_b"] = 40
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.squeeze_text, "Squeeze words for Hand B.")
+	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B rose by 40"]))
+	assert_eq(words.squeeze_change, 40)
+	assert_eq(words.strip_text(), "Squeeze words for Hand B.", "no market news: the squeeze's words")
+	assert_eq(words.strip_effect(), "Hand B rose by 40")
+	assert_false(words.is_empty())
+
+	state.market.squeeze_words = null
+	words = YearEventText.of(state, result)
+	assert_eq(words.squeeze_text, "", "no template: unnamed")
+	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B rose by 40"]), "but still says what it did")
+
+
+## A squeeze that ends says "Short squeeze over" with the whole lift off, one
+## line a company in id order (D220).
+func test_a_squeeze_that_ends_says_short_squeeze_over() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.squeeze_moves[&"hand_c"] = -30
+	result.squeeze_moves[&"hand_a"] = -12
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.squeeze_text, "", "nothing fired this year")
+	assert_eq(words.squeeze_effects, PackedStringArray([
+		"Short squeeze over: Hand A fell by 12",
+		"Short squeeze over: Hand C fell by 30",
+	]))
+	assert_eq(words.squeeze_change, -12, "colored by the first line")
+	assert_eq(words.strip_effect(), "Short squeeze over: Hand A fell by 12; Short squeeze over: Hand C fell by 30")
+
+
+## A squeeze that holds says "Short squeeze holds" and which way its lift
+## drifted, one line a company in id order (D220).
+func test_a_squeeze_that_holds_says_short_squeeze_holds() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.squeeze_drift_moves[&"hand_d"] = 7
+	result.squeeze_drift_moves[&"hand_b"] = -5
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.squeeze_effects, PackedStringArray([
+		"Short squeeze holds: Hand B fell by 5",
+		"Short squeeze holds: Hand D rose by 7",
+	]))
+	assert_eq(words.squeeze_change, -5)
+
+	# A drift of 0 still holds, and reads as rising by 0.
+	result.squeeze_drift_moves.clear()
+	result.squeeze_drift_moves[&"hand_a"] = 0
+	words = YearEventText.of(state, result)
+	assert_eq(words.squeeze_effects, PackedStringArray(["Short squeeze holds: Hand A rose by 0"]))
+
+
+## All three in one year come in a fixed order: the new lift, then each
+## squeeze over, then each that held; the color is the lift's.
+func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.squeezed = true
+	result.short_interest_flagged = [&"hand_d"] as Array[StringName]
+	result.squeeze_moves[&"hand_d"] = 25
+	result.squeeze_moves[&"hand_a"] = -18
+	result.squeeze_drift_moves[&"hand_c"] = 3
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.squeeze_text, "Squeeze words for Hand D.")
+	assert_eq(words.squeeze_effects, PackedStringArray([
+		"Hand D rose by 25",
+		"Short squeeze over: Hand A fell by 18",
+		"Short squeeze holds: Hand C rose by 3",
+	]))
+	assert_eq(words.squeeze_change, 25)
+	assert_eq(words.full_text(), "Squeeze words for Hand D.", "the panel shows the words, not the effects")
