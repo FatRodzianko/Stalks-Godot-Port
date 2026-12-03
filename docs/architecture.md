@@ -1111,6 +1111,19 @@ Non-negotiable, and the thing most worth protecting:
    minimum payment **truncates**. Both are tested.
 5. Range endpoints are **inclusive**, a deliberate divergence from the original's
    max-exclusive C# behaviour. See `game-rules.md` §4.5.
+6. **Money stops at a ceiling** (`MoneyRules.CEILING`, 4e18) rather than wrapping.
+   - The products and sums that grow with wealth go through `MoneyRules.times`
+     and `plus`: net worth, holdings value, trade costs and proceeds, and
+     dividends.
+   - Below the ceiling they are exact, so nothing a capped match produces is
+     affected.
+   - See decisions.md D308.
+7. **Playing a match on past its end** ("just one more turn",
+   `MatchAuthority.continue_match`) only adds years to the end of the same
+   random stream.
+   - The years before it are the same as if the match had stopped.
+   - The same seed always plays on the same way.
+   - See decisions.md D308 and [one-more-turn-plan.md](one-more-turn-plan.md).
 
 ---
 

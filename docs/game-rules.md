@@ -959,6 +959,20 @@ selling. After they ready up on year N:
 `CalculateNetWorth` triggers `DetermineWhoWonGame()` once
 `currentYear > maxNumberOfYears`.
 
+**Playing on (port only, solo only).** The original stops here. The port's result
+screen offers **JUST ONE MORE TURN** in a single-player match.
+
+- Pressing it plays the same match on: the same seed, nothing reset, trading open
+  again.
+- It never ends by itself. The player leaves when they like.
+- The winner stays the one declared at the real end.
+- The configured length still governs everything tuned by it.
+- The year label drops the length (`Year: 23`).
+
+Money in any match stops at 4e18 rather than wrapping round. Only a match played
+on for centuries gets near it. See decisions.md D308 and
+[one-more-turn-plan.md](one-more-turn-plan.md).
+
 ---
 
 ## 13. Steam achievements

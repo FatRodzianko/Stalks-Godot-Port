@@ -805,6 +805,39 @@ list onto the chart is covered by section AA only.
   it, so the tests that open it make the window larger and put it back.
 - **How it looks**: box sizes, the split between the panels, readability.
 
+### Just one more turn (D308)
+
+`tests/unit/test_one_more_turn.gd`:
+
+- **The sim, in both modes, on the shipped content:**
+  - playing on is refused before the end and the second time
+  - a continued match never ends again, and only the real end is a final year
+  - `max_years` never changes
+  - the years before the end are identical whether or not the match is played
+    on
+  - the same seed plays on identically
+  - StalkleHeads keeps next year's draws in place every continued year
+- **The session:** `game_over` fires once.
+- **The money ceiling:**
+  - exact below it, saturating at it
+  - the measured wrap (8.9e16 shares at 101) is now worth the ceiling, and its
+    sale stops there
+- **The pause menu (phase 2):**
+  - YEAR BY YEAR lists every year so far, and again after another year
+  - Escape backs out of it one step
+  - RESULTS is offered only in a continued match, and leads to the up-to-date
+    result screen and back to the board
+- **The screens, through `Main`:**
+  - the button is offered solo
+  - it brings back a playable board, with `Year: N` and no "Finish Year"
+  - the result screen of a continued match keeps the real verdict, counts the
+    years played, hides VIEW BOARD and lists every year
+
+**Not tested:**
+
+- A networked match: playing on is not built there.
+- How a 19-digit sum of money looks in a label.
+
 ### StalkleHeads balance: the tool and its smoke test
 
 Phase S2 added `tools/balance_report.gd`, the balance tool. How to run it is in

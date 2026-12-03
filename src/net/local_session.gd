@@ -143,6 +143,25 @@ func give_yeehaw(giver_id: StringName) -> void:
 	yeehaw_given.emit(giver_id, receiver_id)
 
 
+## A finished solo match can be played on past its end (D308). True as well
+## once it is being played on, so the result screen opened from the pause menu
+## still offers the way back to the board.
+func can_continue_match() -> bool:
+	var game: GameState = state()
+	return game != null and (game.is_over or game.continued)
+
+
+## Plays the finished match on. The UI swaps back to the board itself: nothing
+## about a year has happened yet, so there is no year to signal. In a match
+## already being played on there is nothing to do.
+func continue_match() -> void:
+	if state().continued:
+		return
+	var reason: String = _authority.continue_match()
+	if not reason.is_empty():
+		action_rejected.emit(_local_player_id, reason)
+
+
 # -------------------------------------------------------------------- internals
 
 ## One shape for every request that either changes a player or is refused.

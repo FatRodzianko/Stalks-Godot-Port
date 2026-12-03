@@ -24,8 +24,11 @@ signal rematch_join_requested
 ## way instead, because it replaced the board rather than sitting over it.
 signal view_board_requested
 
+## Play this match on past its end: "just one more turn" (D308). Main decides
+## what that means; this screen only reports the click.
+signal continue_requested
+
 const RankingRowScene: PackedScene = preload("res://src/ui/widgets/ranking_row.tscn")
-const HistoryRowScene: PackedScene = preload("res://src/ui/widgets/history_row.tscn")
 
 @onready var _verdict_label: Label = %Verdict
 @onready var _detail_label: Label = %Detail
@@ -36,6 +39,7 @@ const HistoryRowScene: PackedScene = preload("res://src/ui/widgets/history_row.t
 @onready var _rematch_note: Label = %RematchNote
 @onready var _menu_button: Button = %MenuButton
 @onready var _board_button: Button = %ViewBoardButton
+@onready var _continue_button: Button = %ContinueButton
 @onready var _standings_tab: Button = %StandingsTab
 @onready var _history_tab: Button = %HistoryTab
 @onready var _ranking_scroll: ScrollContainer = %RankingScroll
@@ -73,14 +77,13 @@ func _ready() -> void:
 	_rematch_button.pressed.connect(_on_rematch_button_pressed)
 	_menu_button.pressed.connect(_on_menu_button_pressed)
 	_board_button.pressed.connect(_on_board_button_pressed)
+	_continue_button.pressed.connect(_on_continue_button_pressed)
 	_standings_tab.pressed.connect(_on_standings_tab_pressed)
 	_history_tab.pressed.connect(_on_history_tab_pressed)
 
 	_again_button.visible = _play_again_is_offered
 
-	var header: HistoryRow = HistoryRowScene.instantiate()
-	_history_header_slot.add_child(header)
-	header.configure_as_header()
+	YearHistory.add_header(_history_header_slot)
 
 	_attach()
 	_refresh_rematch()
@@ -249,7 +252,14 @@ func display(state: GameState, local_player_id: StringName) -> void:
 
 
 func _render() -> void:
-	var result: YearResult = _state.latest_result()
+	_refresh_continue()
+	# The verdict comes from the year that ended the match. In a match played
+	# on past its end that is no longer the latest year: the winners were
+	# decided there and stay decided (D308). The standings below are today's.
+	var latest: YearResult = _state.latest_result()
+	var result: YearResult = _state.final_result()
+	if result == null:
+		result = latest
 	# Written as a block rather than `result.winners if result != null else []`,
 	# which looked right and was not: the bare `[]` is an untyped `Array`, and
 	# assigning one to an `Array[StringName]` fails at *run* time, so the
@@ -290,7 +300,7 @@ func _render() -> void:
 				else "down %s" % Palette.format_money(-change)
 			),
 			Palette.format_money(started),
-			_state.settings.max_years,
+			years_played(_state),
 		]
 		_detail_label.add_theme_color_override("font_color", Palette.for_change(change))
 
@@ -303,7 +313,7 @@ func _render() -> void:
 		child.queue_free()
 
 	var order: Array[StringName] = (
-		result.rankings if result != null else TradeRules.rank(_state.players)
+		latest.rankings if latest != null else TradeRules.rank(_state.players)
 	)
 	var host_id: StringName = _state.host_player_id()
 	for index: int in order.size():
@@ -317,6 +327,15 @@ func _render() -> void:
 	_build_history()
 
 
+## How many years the match has run. The configured length for a match that
+## ended where it was meant to; more for one played on past its end, whose
+## current year has not been played yet (D308).
+static func years_played(state: GameState) -> int:
+	if not state.continued:
+		return state.settings.max_years
+	return state.year - 1
+
+
 # ----------------------------------------------------------------- year by year
 #
 # The match's own history, which every machine already has: a client appends
@@ -328,67 +347,10 @@ func _render() -> void:
 # tab costs one row and the board is already dense enough elsewhere.
 
 ## One row per year: the year, its mood, what you were worth at the end of it,
-## and what the market did.
+## and what the market did. Built by `YearHistory`, which the pause menu's
+## history page shares, so the two can never describe a year differently.
 func _build_history() -> void:
-	for child: Node in _history_list.get_children():
-		_history_list.remove_child(child)
-		child.queue_free()
-
-	for result: YearResult in _state.history:
-		var row: HistoryRow = HistoryRowScene.instantiate()
-		_history_list.add_child(row)
-		row.display(
-			result.year,
-			result.mood,
-			result.net_worths.get(_local_player_id, 0),
-			_what_happened_in(result),
-		)
-
-
-## A year in a phrase.
-##
-## The event first, because it is the thing with a name; then splits and
-## bankruptcies, which are rarer and worth knowing about. A quiet year says so
-## rather than leaving the column blank, which reads as missing data.
-func _what_happened_in(result: YearResult) -> String:
-	var parts: PackedStringArray = PackedStringArray()
-
-	if result is EarningsYearResult:
-		var words: YearEventText = YearEventText.of(_state, result as EarningsYearResult)
-		if not words.strip_effect().is_empty():
-			parts.append(words.strip_effect())
-	elif result.event != null:
-		var target: StalkState = _state.stalk_by_id(result.event.target_stalk_id)
-		var target_name: String = String(result.event.target_stalk_id)
-		if target != null:
-			target_name = target.definition.display_name
-		var direction: String = "fell"
-		if result.event.price_change > 0:
-			direction = "rose"
-		parts.append("%s %s %d" % [target_name, direction, absi(result.event.price_change)])
-
-	var splits: Array[StringName] = result.split_ids()
-	if not splits.is_empty():
-		parts.append("split: %s" % ", ".join(_names_of(splits)))
-
-	var bankruptcies: Array[StringName] = result.bankrupt_ids()
-	if not bankruptcies.is_empty():
-		parts.append("bankrupt: %s" % ", ".join(_names_of(bankruptcies)))
-
-	if parts.is_empty():
-		return "a quiet year"
-	return " — ".join(parts)
-
-
-func _names_of(stalk_ids: Array[StringName]) -> PackedStringArray:
-	var names: PackedStringArray = PackedStringArray()
-	for stalk_id: StringName in stalk_ids:
-		var stalk: StalkState = _state.stalk_by_id(stalk_id)
-		if stalk != null:
-			names.append(stalk.definition.display_name)
-		else:
-			names.append(String(stalk_id))
-	return names
+	YearHistory.fill(_history_list, _state, _local_player_id)
 
 
 func _on_standings_tab_pressed() -> void:
@@ -445,3 +407,22 @@ func _on_menu_button_pressed() -> void:
 ## The player wants the finished board rather than the summary of it.
 func _on_board_button_pressed() -> void:
 	view_board_requested.emit()
+
+
+func _on_continue_button_pressed() -> void:
+	continue_requested.emit()
+
+
+## Shows JUST ONE MORE TURN when the session can play this match on, which is a
+## solo match only (D308). In a match that is already being played on, it is
+## the way back to the board, and VIEW BOARD, which shows a finished board to
+## look at, has nothing to show that the playable board does not.
+func _refresh_continue() -> void:
+	var can_continue: bool = _session != null and _session.can_continue_match()
+	_continue_button.visible = can_continue
+	_board_button.visible = not (_state != null and _state.continued)
+
+
+## For tests: whether JUST ONE MORE TURN is on offer.
+func continue_is_offered() -> bool:
+	return _continue_button.visible

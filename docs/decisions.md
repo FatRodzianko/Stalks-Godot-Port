@@ -11572,3 +11572,80 @@ right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
 not yet played; a `GridContainer` in place of
 `CellRow`s, which would lose the shared row widget the other text tables use;
 column widths that fit only this match's numbers.
+
+### D308 - Just one more turn: a finished solo match can be played on, and money stops at a ceiling
+**2026-12-02 · Accepted** (the owner's request; answers recorded in one-more-turn-plan.md §6)
+
+When a solo match ends, the result screen offers **JUST ONE MORE TURN** (the
+owner's words). Pressing it plays the same match on past its end: the same
+seed, nothing reset, for as long as the player likes. The full plan, the
+measurements and the multiplayer proposal are in
+[one-more-turn-plan.md](one-more-turn-plan.md).
+
+- **`GameState.continued`.** `continue_match` (on `MatchAuthority`, then
+  `GameSession`) sets it, clears `is_over`, and calls the pipeline's existing
+  `open_match` hook. `YearSettlement` ends a match only when
+  `has_passed_final_year() and not continued`, so a continued match never ends
+  by itself.
+- **The real end stays the end.**
+  - Only its result is `is_final_year`, and it holds the winners.
+    `GameState.final_result()` finds it.
+  - `game_over` fires once. So the achievement reporter, the rejoin record and
+    the lobby marking behave exactly as before. Achievements are not changed.
+- **`settings.max_years` is never changed.** Everything tuned by match length
+  keeps the original match's value: softening, StalkleHeads growth damping,
+  whisper and news expectations.
+- **Determinism.**
+  - Playing on draws from the same match RNG, from where the final year left
+    it.
+  - StalkleHeads' final advance draws nothing ahead, because there was no next
+    year. So `open_match` draws next year's earnings on continuing, and step 14
+    of the year draws them every year after (`or state.continued`).
+  - The same seed played on always plays the same extra years. The years before
+    are untouched. Both are tested in both modes.
+- **The screens.**
+  - The year label reads `Year: 23` once played on (the owner's choice),
+    `Year: 17/20` before.
+  - The ready button no longer offers to finish a last year.
+  - The market tab's mood strip keeps drawing past the configured length.
+  - The result screen's verdict comes from the real end, its standings and
+    "after N years" from today. In a continued match it hides VIEW BOARD and
+    keeps JUST ONE MORE TURN as the way back to the board.
+  - Playing on does not mute the music or remember the match for REJOIN GAME:
+    it is the same game, not a new one, and a solo one.
+- **The pause menu (phase 2).**
+  - **RESULTS**, only in a continued match, opens the result screen brought up
+    to date. It is the only way to that screen once a match is played on, since
+    the match never ends again.
+  - **YEAR BY YEAR**, in every match, shows the same list as the result screen's
+    tab of that name, filled fresh each time it opens.
+  - Both lists are filled by `YearHistory` (`src/ui/year_history.gd`). The
+    wording of a year lives there once.
+  - LEAVE TO TITLE SCREEN and QUIT TO DESKTOP are unchanged: they ask, then
+    leave, with no summary (the owner, Q3).
+- **Solo only.** A networked match needs everybody's agreement. That is plan §5
+  and waits for the owner.
+- **`MoneyRules`: money stops at 4e18 instead of wrapping.**
+  - **Why.** Measured by playing real matches on for 1,000 years: a player who
+    reinvests everything wraps net worth from +8.4e18 to −9.2e18 in years 767
+    to 939 (base game), inside `price * shares` in `TradeRules.net_worth`.
+    StalkleHeads gets as close.
+  - **Where.** Net worth, holdings value, a buy's cost, a sale's proceeds, a
+    forced margin sale's proceeds and dividends now go through
+    `MoneyRules.times` and `plus`.
+  - **Below the ceiling they are exact**, so the golden history does not move.
+  - **The ceiling is 4e18, not 2^62**, so that a sum of two values at the
+    ceiling still fits in an `int`.
+- **Left alone (the owner, Q4).** Played on long enough, every moving stalk
+  goes bankrupt and the board stops moving. That is the match's natural end.
+- **Recorded for later (the owner).** Hitting the ceiling should set off a
+  special event of its own. `MoneyRules.is_at_ceiling` is the detector. The
+  event is unwritten.
+
+**Rules out:**
+
+- changing `max_years` to extend a match
+- a second `game_over` or a second set of winners
+- reseeding the RNG for the extra years
+- playing on in a networked match before plan §5 is approved
+- floats for money to dodge the wrap

@@ -155,6 +155,6 @@ func _pay_dividends(state: GameState, result: YearResult) -> void:
 				continue
 			var held: int = player.shares_of(stalk.id)
 			if held > 0:
-				paid += held * stalk.dividend_per_share(result.mood)
-		player.cash += paid
+				paid = MoneyRules.plus(paid, MoneyRules.times(held, stalk.dividend_per_share(result.mood)))
+		player.cash = MoneyRules.plus(player.cash, paid)
 		result.dividends[player.id] = paid

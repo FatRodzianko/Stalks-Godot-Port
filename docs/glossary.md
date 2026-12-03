@@ -27,6 +27,22 @@ stalk, independently. See [game-rules.md §4.3](game-rules.md).
 Important subtlety: this is the **normal move only** and deliberately **excludes** any
 special-event movement, matching the original game.
 
+**Continued match / playing on / "just one more turn"** — a finished solo match
+that the player chose to keep playing past its configured length, with the JUST
+ONE MORE TURN button on the result screen.
+
+- It is the same match, with the same seed, the same board and the same money.
+- It never ends by itself.
+- `GameState.continued` is set.
+- The winner was decided at the real end.
+
+See decisions.md D308.
+
+**Money ceiling** — 4e18 (`MoneyRules.CEILING`), the most money the game will
+hold. Arithmetic on wealth stops there instead of wrapping round to a huge
+negative number, which a 64-bit `int` otherwise does silently. See decisions.md
+D308.
+
 **Special event** — one flavoured price shock per year, aimed at a single named
 stalk, drawn from a mood-specific pool. Carries comedic flavour text and a price
 delta. 45 bull and 45 bear events exist. See [game-rules.md §5](game-rules.md).

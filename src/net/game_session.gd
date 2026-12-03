@@ -527,6 +527,19 @@ func _now_msec() -> int:
 # cannot do either. Doing nothing is the right answer for a solo game, which is
 # why these are empty rather than abstract. See docs/decisions.md D124.
 
+## Whether a finished match can be played on past its end from here ("just one
+## more turn", D308). Solo only for now: a networked match needs everybody to
+## agree, which is docs/one-more-turn-plan.md §5 and not built.
+func can_continue_match() -> bool:
+	return false
+
+
+## Plays the finished match on. Does nothing where `can_continue_match` is false,
+## or where the match is already being played on.
+func continue_match() -> void:
+	pass
+
+
 ## Whether this session can offer a rematch — true only on a networked host.
 func can_offer_rematch() -> bool:
 	return false

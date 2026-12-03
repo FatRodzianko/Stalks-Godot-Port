@@ -325,7 +325,7 @@ static func mood_chart_text(state: GameState) -> String:
 	var numbers: String = ""
 	var marks: String = ""
 	for year: int in range(first, first + MOOD_YEARS):
-		if year > state.settings.max_years:
+		if year > state.settings.max_years and not state.continued:
 			break
 		numbers += str(year).rpad(MOOD_CELL)
 		var mark: String = UNPLAYED_MARK

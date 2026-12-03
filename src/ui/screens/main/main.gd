@@ -303,6 +303,8 @@ func show_pause_menu() -> void:
 		add_child(_pause_menu)
 		_pause_menu.leave_requested.connect(_ask_about_leaving)
 		_pause_menu.quit_requested.connect(_ask_about_quitting)
+		_pause_menu.results_requested.connect(show_results)
+	_pause_menu.show_match(_session.state(), _session.local_player_id())
 	# Each screen swap adds the new screen last, which would cover this.
 	move_child(_pause_menu, -1)
 	_pause_menu.open()
@@ -1625,6 +1627,7 @@ func show_results() -> void:
 	over.play_again_requested.connect(_on_play_again)
 	over.menu_requested.connect(show_menu)
 	over.view_board_requested.connect(show_final_board)
+	over.continue_requested.connect(_on_continue_requested)
 	# **Solo only.** `_on_play_again` starts a single-player match, which in a
 	# networked game means walking out on everybody still reading the result —
 	# and on the host, tearing the match down around them. See
@@ -1656,6 +1659,28 @@ func show_final_board() -> void:
 	gameplay.connection_ended.connect(_on_connection_ended)
 	_swap(gameplay)
 	gameplay.show_as_final_board()
+
+
+## JUST ONE MORE TURN: the finished match is played on past its end (D308).
+##
+## The session makes the match playable again; this only puts a playable board
+## back. **Not `_show_gameplay`**, which treats every board it shows as a new
+## game - it mutes the music (the owner's rule for a new game) and remembers the
+## match for REJOIN GAME. Playing on is the same game, and a solo one, so
+## neither applies.
+##
+## Reached from the result screen both when the match has just ended and,
+## later, when the player opened the results from the pause menu of a match
+## already being played on; `continue_match` does nothing the second time.
+func _on_continue_requested() -> void:
+	if _session == null or not _session.can_continue_match():
+		return
+	_session.continue_match()
+	var gameplay: GameplayScreen = GameplayScene.instantiate()
+	gameplay.setup(_session, _avatar_cache())
+	gameplay.match_finished.connect(_on_match_finished)
+	gameplay.connection_ended.connect(_on_connection_ended)
+	_swap(gameplay)
 
 
 # ------------------------------------------------------------------ the rematch

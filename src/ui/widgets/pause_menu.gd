@@ -39,6 +39,10 @@ signal leave_requested
 ## leaving: both are a press away from ending the session you are in.
 signal quit_requested
 
+## Show the result screen. Offered only in a match played on past its end
+## (D308), which never reaches that screen by itself.
+signal results_requested
+
 
 @onready var _buttons_page: VBoxContainer = %ButtonsPage
 @onready var _settings_page: VBoxContainer = %SettingsPage
@@ -48,6 +52,17 @@ signal quit_requested
 @onready var _quit_button: Button = %QuitButton
 @onready var _back_button: Button = %BackButton
 @onready var _settings: SettingsPanel = %Settings
+@onready var _history_button: Button = %HistoryButton
+@onready var _results_button: Button = %ResultsButton
+@onready var _history_page: VBoxContainer = %HistoryPage
+@onready var _history_header_slot: MarginContainer = %HistoryHeaderSlot
+@onready var _history_list: VBoxContainer = %HistoryList
+@onready var _history_back_button: Button = %HistoryBackButton
+
+## The match under this menu, for its year-by-year page. Read when the page is
+## shown, never copied, so the page is always up to date.
+var _state: GameState = null
+var _player_id: StringName = &""
 
 
 func _ready() -> void:
@@ -56,6 +71,10 @@ func _ready() -> void:
 	_leave_button.pressed.connect(_on_leave_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_back_button.pressed.connect(show_buttons)
+	_history_button.pressed.connect(show_history)
+	_history_back_button.pressed.connect(show_buttons)
+	_results_button.pressed.connect(_on_results_pressed)
+	YearHistory.add_header(_history_header_slot)
 	close()
 
 
@@ -76,6 +95,14 @@ func close() -> void:
 	visible = false
 
 
+## Tells the menu which match it is over, before `open`. RESULTS shows only in a
+## match played on past its end (D308); the year-by-year page is in every match.
+func show_match(state: GameState, player_id: StringName) -> void:
+	_state = state
+	_player_id = player_id
+	_results_button.visible = state != null and state.continued
+
+
 func is_open() -> bool:
 	return visible
 
@@ -85,9 +112,36 @@ func is_showing_settings() -> bool:
 	return _settings_page.visible
 
 
+## True when the year-by-year page is the one on display.
+func is_showing_history() -> bool:
+	return _history_page.visible
+
+
 func show_buttons() -> void:
 	_buttons_page.visible = true
 	_settings_page.visible = false
+	_history_page.visible = false
+
+
+## Swaps in the year-by-year list: the same list as the result screen's YEAR BY
+## YEAR tab, filled fresh from the match each time, so a player can follow the
+## years of a match still being played - the owner's request alongside D308.
+func show_history() -> void:
+	YearHistory.fill(_history_list, _state, _player_id)
+	_buttons_page.visible = false
+	_settings_page.visible = false
+	_history_page.visible = true
+	_history_back_button.grab_focus()
+
+
+## The rows on the year-by-year page. For tests.
+func history_rows() -> Array[Node]:
+	return _history_list.get_children()
+
+
+## Whether RESULTS is on offer. For tests.
+func results_is_offered() -> bool:
+	return _results_button.visible
 
 
 ## Swaps in the shared settings panel.
@@ -97,6 +151,7 @@ func show_buttons() -> void:
 func show_settings() -> void:
 	_settings.refresh()
 	_buttons_page.visible = false
+	_history_page.visible = false
 	_settings_page.visible = true
 	_back_button.grab_focus()
 
@@ -109,6 +164,11 @@ func settings_panel() -> SettingsPanel:
 func _on_resume_pressed() -> void:
 	close()
 	resume_requested.emit()
+
+
+func _on_results_pressed() -> void:
+	close()
+	results_requested.emit()
 
 
 func _on_leave_pressed() -> void:
@@ -125,8 +185,8 @@ func _on_quit_pressed() -> void:
 	quit_requested.emit()
 
 
-## Escape backs out one step: from settings to the buttons, from the buttons to
-## the game. The key that opens the menu is the key that gets rid of it.
+## Escape backs out one step: from settings or the year-by-year page to the
+## buttons, from the buttons to the game. The key that opens the menu is the key that gets rid of it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -134,7 +194,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.keycode != KEY_ESCAPE:
 		return
 	accept_event()
-	if is_showing_settings():
+	if is_showing_settings() or is_showing_history():
 		show_buttons()
 		return
 	_on_resume_pressed()

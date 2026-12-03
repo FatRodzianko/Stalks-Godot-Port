@@ -32,6 +32,10 @@ Unity game's functionality — not just its economy — and §17 is the list of 
 original did that the port does not yet. The scope of a port comes from the original
 game, not from the rules document.
 
+**Playing a match on past its end?**
+**[one-more-turn-plan.md](one-more-turn-plan.md)**: the design, the overflow
+measurements, and the multiplayer proposal.
+
 **Never used Godot before?** Read
 **[godot-editor-guide.md](godot-editor-guide.md)** after step 4.
 

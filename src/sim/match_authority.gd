@@ -197,6 +197,26 @@ func advance_year() -> YearResult:
 	return _resolver.advance_year(state, _rng)
 
 
+## Plays a finished match on past its end: "just one more turn" (D308).
+##
+## Refused unless the match is over and has not been continued already. Draws
+## from the same random stream, where the final year left it, so the same seed
+## continued always plays the same extra years and nothing before them moves.
+##
+## `open_match` is the existing hook for "make sure next year's draws exist":
+## the final advance of a StalkleHeads match skips drawing them, and this puts
+## them in place. In the base game it does nothing.
+func continue_match() -> String:
+	if not state.is_over:
+		return "The game is not over."
+	if state.continued:
+		return "The game is already being played on."
+	state.is_over = false
+	state.continued = true
+	_resolver.open_match(state, _rng)
+	return ""
+
+
 ## How far this match's random stream has run.
 ##
 ## **Part of match state, not a detail of the generator.** A match is

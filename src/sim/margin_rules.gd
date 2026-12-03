@@ -485,7 +485,7 @@ static func forced_sale_plan(player: PlayerState, state: GameState) -> Array[Mar
 static func apply_forced_sale(player: PlayerState, state: GameState) -> Array[MarginYearChange.Sale]:
 	var plan: Array[MarginYearChange.Sale] = forced_sale_plan(player, state)
 	for sale: MarginYearChange.Sale in plan:
-		var proceeds: int = sale.shares * sale.price
+		var proceeds: int = MoneyRules.times(sale.shares, sale.price)
 		player.add_shares(sale.stalk_id, -sale.shares)
 		var repaid: int = mini(proceeds, player.margin_owed)
 		player.margin_owed -= repaid

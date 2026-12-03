@@ -23,7 +23,7 @@ const BANKRUPT_AT_OR_BELOW: int = 0
 # ---------------------------------------------------------------- buying/selling
 
 static func purchase_cost(stalk: StalkState, shares: int) -> int:
-	return stalk.price * shares
+	return MoneyRules.times(stalk.price, shares)
 
 
 ## The most shares of `stalk` that `player` could currently afford. Returns 0 for
@@ -107,7 +107,7 @@ static func apply_buy(player: PlayerState, stalk: StalkState, shares: int) -> vo
 
 ## Applies a sale. Caller must have validated first.
 static func apply_sell(player: PlayerState, stalk: StalkState, shares: int) -> void:
-	player.cash += stalk.price * shares
+	player.cash = MoneyRules.plus(player.cash, MoneyRules.times(stalk.price, shares))
 	player.add_shares(stalk.id, -shares)
 
 
@@ -123,9 +123,8 @@ static func net_worth(player: PlayerState, state: GameState) -> int:
 	for stalk: StalkState in state.stalks:
 		if not stalk.has_value():
 			continue
-		total += stalk.price * player.shares_of(stalk.id)
-	total -= player.owes()
-	return total
+		total = MoneyRules.plus(total, MoneyRules.times(stalk.price, player.shares_of(stalk.id)))
+	return MoneyRules.plus(total, -player.owes())
 
 
 ## Total market value of a player's holdings, excluding cash and loans.
@@ -133,7 +132,7 @@ static func holdings_value(player: PlayerState, state: GameState) -> int:
 	var total: int = 0
 	for stalk: StalkState in state.stalks:
 		if stalk.has_value():
-			total += stalk.price * player.shares_of(stalk.id)
+			total = MoneyRules.plus(total, MoneyRules.times(stalk.price, player.shares_of(stalk.id)))
 	return total
 
 

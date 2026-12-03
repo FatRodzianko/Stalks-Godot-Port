@@ -668,7 +668,12 @@ func refresh() -> void:
 
 
 func _refresh_year(game: GameState) -> void:
-	_year_label.text = "Year: %d/%d" % [game.year, game.settings.max_years]
+	# Past its end a match has no length left to count towards, so the owner
+	# chose to drop it there: "Year: 23" (D308).
+	if game.continued:
+		_year_label.text = "Year: %d" % game.year
+	else:
+		_year_label.text = "Year: %d/%d" % [game.year, game.settings.max_years]
 
 	var latest: YearResult = game.latest_result()
 	if latest != null:
@@ -820,7 +825,7 @@ func _refresh_bottom_bar(game: GameState, player: PlayerState) -> void:
 		_ready_button.text = "Waiting..."
 	else:
 		_ready_button.disabled = false
-		if game.year >= game.settings.max_years:
+		if game.year >= game.settings.max_years and not game.continued:
 			_ready_button.text = "Finish Year %d" % game.settings.max_years
 		else:
 			_ready_button.text = "Ready for New Year"

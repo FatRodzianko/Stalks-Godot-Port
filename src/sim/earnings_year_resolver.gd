@@ -189,7 +189,8 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	#     The final year too: a match of N years settles once more into year
 	#     N + 1, which moves every price, so its whispers are worth hearing
 	#     (D219). The same place in the stream as drawing them at its start.
-	if state.year <= state.settings.max_years:
+	#     A continued match has a next year every year (D308).
+	if state.year <= state.settings.max_years or state.continued:
 		market.next_draws = draw_ahead(state, rng)
 	return result
 
@@ -679,7 +680,7 @@ func _pay_dividends(state: GameState, result: EarningsYearResult) -> void:
 				continue
 			var held: int = player.shares_of(row.id)
 			if held > 0:
-				paid += held * result.dividend_per_share[row.id]
-		player.cash += paid
+				paid = MoneyRules.plus(paid, MoneyRules.times(held, result.dividend_per_share[row.id]))
+		player.cash = MoneyRules.plus(player.cash, paid)
 		result.dividends[player.id] = paid
 	market.desk.settle_dividends(result.dividend_per_share)

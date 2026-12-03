@@ -36,8 +36,9 @@ static func settle(state: GameState, result: YearResult) -> void:
 
 	# Game end. The original's condition is `currentYear > maxNumberOfYears`, so
 	# a 10-year match plays years 1..10 and then settles once more into year 11,
-	# which ends it. See docs/game-rules.md §12.
-	if state.has_passed_final_year():
+	# which ends it. See docs/game-rules.md §12. A continued match has ended
+	# once already and never ends again by itself (D308).
+	if state.has_passed_final_year() and not state.continued:
 		state.is_over = true
 		result.is_final_year = true
 		result.winners = TradeRules.winners(state.players)

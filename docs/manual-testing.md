@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi)
 
 ---
 
@@ -4936,6 +4936,102 @@ checkout before exporting: `src/ui/widgets/cell_row.gd` has a function named
 29. Check the grid is back as before.
 
 **Report:** any step that did not match, with a screenshot.
+
+<a id="section-bi"></a>
+
+### BI - Just one more turn: playing a solo match on (decisions.md D308)
+
+One machine, no Steam. Run on a locally exported build containing D308. To check a
+checkout before exporting: the file `src/sim/money_rules.gd` exists.
+
+**Part 1 - the base game.**
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **Stalks Stalks Stalks**.
+4. Set **Years** to **2**.
+5. Click **START**.
+6. Check the top of the board reads **Year: 0/2**.
+7. Press **Ready for New Year**.
+8. Press **Ready for New Year**.
+9. Check the button now reads **Finish Year 2**.
+10. Press **Finish Year 2**.
+11. Check the result screen shows **You win**.
+12. Check the detail line ends **after 2 years**.
+13. Check there is a button **JUST ONE MORE TURN**.
+14. Check its text fits inside the button.
+15. Check all four buttons fit inside the card, side by side.
+16. Click **JUST ONE MORE TURN**.
+17. Check the board is back.
+18. Check the top of the board reads **Year: 3**.
+19. Check the bottom button reads **Ready for New Year**.
+20. Buy one share of any stalk.
+21. Check the purchase goes through.
+22. Press **Ready for New Year**.
+23. Check the board stays up, and reads **Year: 4**.
+24. Press **Ready for New Year**.
+25. Check the board reads **Year: 5**.
+26. Press **Escape**.
+27. Click **LEAVE TO TITLE SCREEN**.
+28. Click **Leave**.
+29. Check the title screen shows, with no result screen first.
+
+**Part 2 - StalkleHeads.**
+
+30. Click **SINGLE PLAYER**.
+31. Set **Game** to **StalkleHeads**.
+32. Set **Years** to **2**.
+33. Click **START**.
+34. Press **Ready for New Year**.
+35. Click **Close** on the news.
+36. Press **Ready for New Year**.
+37. Click **Close** on the news.
+38. Press **Finish Year 2**.
+39. Click **Close** on the news, if it shows.
+40. Click **JUST ONE MORE TURN**.
+41. Check the board reads **Year: 3**.
+42. Press **Ready for New Year**.
+43. Check the news shows for year 4.
+44. Click **Close** on the news.
+45. Click **MARKET**.
+46. Check the mood strip's year numbers carry on past 2, and years 1 to 4 each have **B** or **b** under them.
+47. Press **Ready for New Year** six more times, clicking **Close** on the news each time.
+48. Check the board reads **Year: 10**.
+49. Click **MARKET**.
+50. Check the mood strip's last marked year is 10.
+51. Click **COMPANY**.
+52. Check the price chart shows candles up to year 10.
+
+**Part 3 - the pause menu.**
+
+53. Press **Escape**.
+54. Check the menu has a **RESULTS** button.
+55. Click **YEAR BY YEAR**.
+56. Check the list has one row for each year from 1 to 10.
+57. Check every row has a year, a mood, a net worth and a description.
+58. Press **Escape**.
+59. Check the menu's buttons are back.
+60. Click **RESULTS**.
+61. Check the result screen shows **You win**.
+62. Check the detail line ends **after 9 years**.
+63. Check there is no **View board** button.
+64. Click **YEAR BY YEAR** on the result screen.
+65. Check the list runs to year 10.
+66. Click **JUST ONE MORE TURN**.
+67. Check the board is back and reads **Year: 10**.
+68. Press **Escape**.
+69. Click **LEAVE TO TITLE SCREEN**.
+70. Click **Leave**.
+71. Click **SINGLE PLAYER**.
+72. Set **Years** to **10**.
+73. Click **START**.
+74. Press **Ready for New Year** three times, clicking **Close** on the news each time if it shows.
+75. Press **Escape**.
+76. Check there is no **RESULTS** button.
+77. Click **YEAR BY YEAR**.
+78. Check the list has rows for years 1 to 3.
+79. Click **BACK**.
+80. Click **BACK TO THE GAME**.
 
 ### Known gaps, so they are not surprises
 

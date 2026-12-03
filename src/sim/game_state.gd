@@ -27,6 +27,16 @@ var history: Array[YearResult] = []
 
 var is_over: bool = false
 
+## True once a finished match has been played on past its end ("just one more
+## turn", docs/one-more-turn-plan.md).
+##
+## **The configured length does not change.** `settings.max_years` keeps the
+## value the match was set up with, so everything tuned by match length stays
+## as it was. What this changes is only that passing the limit no longer ends
+## the match: it already ended once, at the real end, whose result is the one
+## marked `is_final_year` and holds the winners. See docs/decisions.md D308.
+var continued: bool = false
+
 ## The StalkleHeads market - fundamentals, industries, sentiment, the index - or
 ## null in a base-game match, which never reads it. See EarningsMarket and
 ## docs/stalkleheads-design.md §10.2.
@@ -162,6 +172,18 @@ func clear_ready_flags() -> void:
 ## original's game-end condition (`currentYear > maxNumberOfYears`).
 func has_passed_final_year() -> bool:
 	return settings != null and year > settings.max_years
+
+
+## The result of the year that ended the match, or null while it has not ended.
+##
+## In a match that has not been continued this is simply the latest result. In
+## a continued one it is further back: the winners were decided there and stay
+## decided (docs/one-more-turn-plan.md §2.4).
+func final_result() -> YearResult:
+	for index: int in range(history.size() - 1, -1, -1):
+		if history[index].is_final_year:
+			return history[index]
+	return null
 
 
 func latest_result() -> YearResult:
