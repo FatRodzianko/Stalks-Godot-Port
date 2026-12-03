@@ -70,7 +70,7 @@ func _result_card(players: int) -> Control:
 	var screen: GameOverScreen = GameOverScene.instantiate()
 	_laid_out(screen)
 	screen.display(_state_with(players), &"p0")
-	await wait_frames(2)
+	await wait_physics_frames(2)
 	return screen.get_node("Centre/Card")
 
 
@@ -81,7 +81,7 @@ func test_the_result_card_is_the_same_size_on_either_tab() -> void:
 	var standings: float = card.size.y
 
 	(card.get_node("%HistoryTab") as Button).pressed.emit()
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_eq(
 		card.size.y, standings,
@@ -116,7 +116,7 @@ func _lobby_card(players: int, status: String) -> Control:
 	for index: int in players:
 		_seat_row(list, index)
 	(screen.get_node("%Status") as Label).text = status
-	await wait_frames(2)
+	await wait_physics_frames(2)
 	return screen.get_node("Centre/Card")
 
 
@@ -170,7 +170,7 @@ func _lobby_scroll(players: int) -> Control:
 	var list: VBoxContainer = screen.get_node("%PlayerList")
 	for index: int in players:
 		_seat_row(list, index)
-	await wait_frames(2)
+	await wait_physics_frames(2)
 	return list.get_parent()
 
 # -------------------------------------------------- matching the title screen
@@ -191,7 +191,7 @@ const ALIGNMENT_SLACK: float = 2.0
 func _title_screen() -> Control:
 	var menu: Control = MenuScene.instantiate()
 	_laid_out(menu)
-	await wait_frames(3)
+	await wait_physics_frames(3)
 	return menu
 
 
@@ -257,7 +257,7 @@ func test_a_status_message_does_not_move_the_title_screen() -> void:
 	var before: Vector2 = _marks(menu)
 
 	menu.show_status("Creating a lobby...")
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_eq(_marks(menu), before, "saying something must not move the column")
 
@@ -267,7 +267,7 @@ func test_a_message_that_wraps_does_not_move_the_title_screen_either() -> void:
 	var before: Vector2 = _marks(menu)
 
 	menu.show_problem(LONG_PROBLEM)
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_eq(_marks(menu), before, "a long message must not move it either")
 
@@ -275,11 +275,11 @@ func test_a_message_that_wraps_does_not_move_the_title_screen_either() -> void:
 func test_clearing_a_message_does_not_move_the_title_screen() -> void:
 	var menu: Control = await _title_screen()
 	menu.show_problem(LONG_PROBLEM)
-	await wait_frames(2)
+	await wait_physics_frames(2)
 	var showing: Vector2 = _marks(menu)
 
 	menu.show_problem("")
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	assert_eq(_marks(menu), showing, "and taking it away must not move it back")
 
@@ -295,7 +295,7 @@ func test_switching_tabs_does_not_move_the_title_screen() -> void:
 		MainMenu.Mode.HOST, MainMenu.Mode.JOIN, MainMenu.Mode.SETTINGS,
 	]:
 		menu.show_mode(mode)
-		await wait_frames(2)
+		await wait_physics_frames(2)
 		assert_eq(_marks(menu), before, "tab %d must not move the column" % mode)
 
 
@@ -306,7 +306,7 @@ func test_switching_tabs_does_not_move_the_title_screen() -> void:
 func test_the_message_sits_below_the_quit_button() -> void:
 	var menu: Control = await _title_screen()
 	menu.show_problem("Steam is not running.")
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	_assert_clear_of_the_column(menu)
 
@@ -314,7 +314,7 @@ func test_the_message_sits_below_the_quit_button() -> void:
 func test_a_message_that_wraps_still_sits_below_the_quit_button() -> void:
 	var menu: Control = await _title_screen()
 	menu.show_problem(LONG_PROBLEM)
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	_assert_clear_of_the_column(menu)
 
@@ -337,7 +337,7 @@ func test_a_message_clears_the_quit_button_on_a_supporter_screen() -> void:
 	var menu: MainMenu = screen as MainMenu
 	menu.show_supporter_note(true)
 	menu.show_problem("Steam is not running.")
-	await wait_frames(2)
+	await wait_physics_frames(2)
 
 	_assert_clear_of_the_column(menu)
 

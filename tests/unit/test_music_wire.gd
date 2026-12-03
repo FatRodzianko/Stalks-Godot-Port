@@ -302,13 +302,13 @@ func test_a_solo_game_plays_and_ends_tracks_by_itself() -> void:
 	assert_eq(solo.request_music(GameSession.MusicRequest.PLAY), "")
 	assert_eq(solo.music().status(), MusicDeck.Status.PLAYING)
 	solo.music_time_shift_msec = LENGTH + 1
-	await wait_frames(2)
+	await wait_physics_frames(2)
 	assert_eq(solo.music().current(), D)
 
 
 func test_a_new_host_carries_on_from_its_own_copy() -> void:
 	var settings: GameSettings = StalksFixture.make_settings()
-	var mirror: MusicDeck = MusicDeck.new(_catalog(), RandomNumberGenerator.new())
+	var mirror: MusicDeck = MusicDeck.new(_catalog(), StalksFixture.rng(1))
 	mirror.move(A, 0)
 	mirror.select(C, 0)
 	var host: GameSession = LocalSession.create(settings, _library)

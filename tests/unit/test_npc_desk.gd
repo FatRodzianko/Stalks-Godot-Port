@@ -722,7 +722,12 @@ func test_a_squeezed_company_is_not_shorted_again_or_flagged() -> void:
 	var resolver: EarningsYearResolver = _shipped_resolver()
 	var company: CompanyState = state.market.company_by_id(&"stryker")
 	var last: int = state.market.desk.short_interest(&"stryker")
+	var loop_guard: int = 0
 	while company.in_squeeze():
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		assert_false(state.market.desk.flagged_companies(state).has(&"stryker"), "not flagged while squeezed")
 		assert_eq(MarketReadouts.short_status(state, &"stryker"), MarketReadouts.ShortStatus.SQUEEZED)
 		resolver.advance_year(state, rng)

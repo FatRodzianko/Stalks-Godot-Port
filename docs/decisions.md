@@ -11950,3 +11950,61 @@ delete the list.
 
 **Rules out:** deleting or loosening a test to make it pass. Every change here
 only made a test stricter or made it reach the case it names.
+
+
+### D318 - A test cannot hang the suite or flake on the clock (test audit, batch 3)
+
+**Fix category 3 of docs/test-audit.md: flakiness.** None of these had failed
+yet. Each could make a run red, or never finish, for a reason that has nothing
+to do with the code under test.
+
+**Ports (FW28, FW29, FC12).** There were two port allocators:
+- `NetHarness` drew a random base in 42400-42999. That range holds the game's
+  own default port, 42420.
+- `TestPorts` counted from the same fixed numbers in every process, so two
+  suites running at once took the same ports.
+
+Now there is one allocator, `TestPorts`. Each process takes a block of 500
+ports, picked from its process id, between 43000 and 48999. Callers get bands
+inside the block, and `NetHarness` gets the widest. The harness's retry on a
+failed bind is gone. A failed bind logs an engine error, and GUT fails the test
+for that whatever happens next, so the retry only hid the cause. Two runs at
+once still share a block one time in twelve. Ruling that out would need a probe
+bind, which fails the same way.
+
+**The test-run folder (follows D316).** Two suites running at once shared
+`user://test_run/settings.cfg`. In batch 2, one run read a setting the other had
+just written. Each run now has `user://test_run/<process id>/`, and the setup
+hook deletes the folders of runs that have finished.
+
+**Seeds (FW8, FS19, FS20, FN9).**
+- `StalksFixture.make_settings()` now sets `StalksFixture.TEST_SEED`. Before,
+  every networked test played a market seeded from the clock.
+- `StalksFixture.seeded()` does the same for the ten tests that start a match
+  from `GameSettings.new()`.
+- Five unseeded `RandomNumberGenerator`s now come from `StalksFixture.rng`. Two
+  of them, in `test_npc_chat_responder.gd`, meant that "nothing typed is
+  repeated" checked different lines on every run.
+
+**Loops (FS18, FE15, FW14 and 21 more).** 24 `while` loops waited for a match to
+end, a loan to settle or a squeeze to finish, with no limit. Each now counts its
+rounds and calls `fail_test` past `StalksFixture.LOOP_CAP` (500).
+
+**Real-time waits (FN12).** The two trader-typing tests in `test_messages.gd`
+waited a fixed number of seconds; one had 0.3 s to spare. They now `wait_until`
+the reply or the dots, with a five-second limit that only a reply that never
+comes would reach. The splash-screen tests still wait real time, because time is
+what they test. The audit found they cannot flake: the test and the tween run on
+the same clock.
+
+**Also:**
+- the 14 deprecated `wait_frames` calls are now `wait_physics_frames`, which is
+  what GUT says they always were;
+- the three sessions `test_transport.gd` left as orphans are freed.
+
+**Not done:** the fixed two- or three-frame layout waits (FH18). They have never
+flaked, and the audit recommends keeping them unless one does.
+
+**Rules out:** a retry around a bind, a real-time wait for something the test
+can watch, and a test match seeded from the clock.
+

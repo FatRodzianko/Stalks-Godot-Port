@@ -417,7 +417,12 @@ func test_a_seeded_match_with_a_borrower_runs_to_the_end() -> void:
 	authority.advance_year()
 	var borrower: PlayerState = state.players[0]
 	var borrowing_buys: int = 0
+	var loop_guard: int = 0
 	while not state.is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		if not borrower.is_bankrupt:
 			# Sell everything, then buy the dearest row with all of buying power.
 			for held_id: StringName in borrower.held_stalk_ids():

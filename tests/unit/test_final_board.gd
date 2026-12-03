@@ -20,7 +20,12 @@ func _finished_match() -> Main:
 	main.start_match(settings)
 
 	var session: GameSession = main.session()
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(session.local_player_id(), true)
 	return main
 
@@ -79,7 +84,7 @@ func test_a_board_still_being_played_is_not_a_way_back() -> void:
 	# The same button readies up during a match, and must go on doing that.
 	var main: Main = MainScene.instantiate()
 	add_child_autofree(main)
-	main.start_match(GameSettings.new())
+	main.start_match(StalksFixture.seeded(GameSettings.new()))
 
 	var board: GameplayScreen = main.current_screen() as GameplayScreen
 	var button: Button = board.get_node("%ReadyButton")

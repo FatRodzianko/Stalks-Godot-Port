@@ -92,9 +92,19 @@ func test_two_sessions_with_the_same_seed_play_identically() -> void:
 	var first: LocalSession = _make_session(10, false, 777)
 	var second: LocalSession = _make_session(10, false, 777)
 
+	var loop_guard_2: int = 0
 	while not first.state().is_over:
+		loop_guard_2 += 1
+		if loop_guard_2 > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		first.set_ready(&"p0", true)
+	var loop_guard: int = 0
 	while not second.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		second.set_ready(&"p0", true)
 
 	assert_eq(first.state().history.size(), second.state().history.size())
@@ -256,7 +266,12 @@ func test_a_full_solo_game_can_be_played_through_the_session() -> void:
 
 
 func test_trading_is_refused_once_the_game_is_over() -> void:
+	var loop_guard: int = 0
 	while not _session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		_session.set_ready(&"p0", true)
 
 	watch_signals(_session)

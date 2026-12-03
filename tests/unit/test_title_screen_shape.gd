@@ -146,7 +146,7 @@ func test_the_overlay_is_only_on_the_title_screen() -> void:
 	main.show_menu()
 	assert_true(layer.visible, "on the title screen")
 
-	main.start_match(GameSettings.new())
+	main.start_match(StalksFixture.seeded(GameSettings.new()))
 	assert_false(layer.visible, "and gone once a match starts")
 
 

@@ -308,7 +308,12 @@ func test_no_stalk_price_ever_goes_negative_over_a_long_match() -> void:
 	var resolver: YearResolver = StalksFixture.real_resolver(defs)
 	var rng: RandomNumberGenerator = StalksFixture.rng(555)
 
+	var loop_guard: int = 0
 	while not state.is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		resolver.advance_year(state, rng)
 		for stalk: StalkState in state.stalks:
 			assert_true(stalk.price >= 0,
@@ -320,7 +325,12 @@ func test_trading_closes_once_the_game_is_over() -> void:
 	var state: GameState = StalksFixture.make_state(2, 1, defs)
 	var resolver: YearResolver = StalksFixture.real_resolver(defs)
 	var rng: RandomNumberGenerator = StalksFixture.rng(9)
+	var loop_guard: int = 0
 	while not state.is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		resolver.advance_year(state, rng)
 	assert_false(state.is_trading_open())
 
@@ -340,7 +350,12 @@ func test_the_same_seed_reproduces_a_whole_match() -> void:
 		var state: GameState = StalksFixture.make_state(20, 3, defs)
 		var resolver: YearResolver = StalksFixture.real_resolver(defs)
 		var rng: RandomNumberGenerator = StalksFixture.rng(99)
+		var loop_guard: int = 0
 		while not state.is_over:
+			loop_guard += 1
+			if loop_guard > StalksFixture.LOOP_CAP:
+				fail_test("never finished: a match that does not end, or a year that does not advance")
+				break
 			resolver.advance_year(state, rng)
 		fingerprints.append(_fingerprint(state))
 
@@ -356,7 +371,12 @@ func test_different_seeds_produce_different_matches() -> void:
 		var state: GameState = StalksFixture.make_state(20, 3, defs)
 		var resolver: YearResolver = StalksFixture.real_resolver(defs)
 		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
+		var loop_guard: int = 0
 		while not state.is_over:
+			loop_guard += 1
+			if loop_guard > StalksFixture.LOOP_CAP:
+				fail_test("never finished: a match that does not end, or a year that does not advance")
+				break
 			resolver.advance_year(state, rng)
 		fingerprints.append(_fingerprint(state))
 

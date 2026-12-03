@@ -966,7 +966,12 @@ func test_long_stalk_names_are_not_hard_clipped() -> void:
 
 func test_a_bankrupt_stalk_is_marked_and_cannot_be_bought() -> void:
 	# Play out a full match and check any stalk that failed is presented as such.
+	var loop_guard: int = 0
 	while not _session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	var found_bankrupt: bool = false
@@ -992,7 +997,12 @@ func test_the_screen_announces_the_finished_match_outward() -> void:
 	# The screen no longer writes a game-over line itself; it tells whoever owns
 	# it, which shows the result screen. Keeps the screens ignorant of each other.
 	watch_signals(_screen)
+	var loop_guard: int = 0
 	while not _session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	assert_signal_emitted(_screen, "match_finished")
@@ -1025,7 +1035,12 @@ func test_every_row_has_identical_column_geometry() -> void:
 
 
 func test_the_final_year_button_says_what_it_does() -> void:
+	var loop_guard: int = 0
 	while _session.state().year < _session.state().settings.max_years:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	assert_eq((_screen.get_node("%ReadyButton") as Button).text, "Finish Year 10",
@@ -1034,7 +1049,12 @@ func test_the_final_year_button_says_what_it_does() -> void:
 
 func test_what_is_on_screen_matches_a_headless_simulation_of_the_same_seed() -> void:
 	# The Phase 4 acceptance criterion: the UI invents nothing.
+	var loop_guard_2: int = 0
 	while not _session.state().is_over:
+		loop_guard_2 += 1
+		if loop_guard_2 > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	var library: ContentLibrary = ContentLibrary.load_from()
@@ -1043,7 +1063,12 @@ func test_what_is_on_screen_matches_a_headless_simulation_of_the_same_seed() -> 
 	settings.rng_seed = 20261114
 	var headless: LocalSession = LocalSession.create(settings, library)
 	add_child_autofree(headless)
+	var loop_guard: int = 0
 	while not headless.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		headless.set_ready(&"p0", true)
 
 	assert_eq(

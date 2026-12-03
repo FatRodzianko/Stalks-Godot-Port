@@ -100,7 +100,7 @@ func test_escape_during_a_match_opens_the_pause_menu() -> void:
 	# does anything mid-match a key that offers to end your game.
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 
 	host.show_pause_menu()
 
@@ -111,7 +111,7 @@ func test_escape_during_a_match_opens_the_pause_menu() -> void:
 func test_leaving_from_the_pause_menu_still_asks_first() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 
 	_press(host.pause_menu(), "LeaveButton")
@@ -125,7 +125,7 @@ func test_the_pause_menu_does_not_survive_a_screen_change() -> void:
 	# of its buttons mean anything.
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 
 	host.show_menu()
@@ -158,7 +158,7 @@ func test_the_title_screen_has_a_way_out_of_the_game() -> void:
 func test_quitting_from_the_pause_menu_asks_first() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 
 	_press(host.pause_menu(), "QuitButton")
@@ -174,7 +174,7 @@ func test_quitting_from_the_pause_menu_asks_first() -> void:
 func test_the_yes_on_that_question_closes_the_game() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 
 	_press(host.pause_menu(), "QuitButton")
@@ -194,7 +194,7 @@ func test_the_yes_on_that_question_closes_the_game() -> void:
 func test_saying_no_leaves_the_match_alone() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 	_press(host.pause_menu(), "QuitButton")
 	if host.quit_prompt() == null:
@@ -213,7 +213,7 @@ func test_saying_no_leaves_the_match_alone() -> void:
 func test_leaving_and_quitting_do_not_share_a_confirmation() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 	_press(host.pause_menu(), "LeaveButton")
 
@@ -233,7 +233,7 @@ func test_leaving_and_quitting_do_not_share_a_confirmation() -> void:
 func test_the_pause_menu_closes_when_the_question_comes_up() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
-	host.start_match(GameSettings.new())
+	host.start_match(StalksFixture.seeded(GameSettings.new()))
 	host.show_pause_menu()
 
 	_press(host.pause_menu(), "QuitButton")

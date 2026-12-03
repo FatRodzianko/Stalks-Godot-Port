@@ -6,6 +6,16 @@ extends RefCounted
 ## Lives outside tests/unit so GUT does not scan it for tests.
 
 
+## The seed `make_settings` gives every test match. Any number but 0 would do.
+const TEST_SEED: int = 20261203
+
+## How many times a test may go round a "play until it is over" loop before it
+## gives up and fails. Far above any match a test plays (99 years at most), so
+## it is only ever reached by a fault: readying that stops advancing the year,
+## or a match that never ends. Without it such a fault hangs the whole suite
+## instead of failing one test (docs/test-audit.md FS18, FE15, FW14).
+const LOOP_CAP: int = 500
+
 ## The ten shipped stalks, with the exact stat blocks from docs/game-rules.md §3.
 ## Columns: id, display name, bear range, bull range, bear div, bull div, static.
 const STALK_ROWS: Array = [
@@ -116,11 +126,27 @@ static func news_with_market(shipped: NewsContent, lines: Array[MarketNews]) -> 
 	return content
 
 
+## Settings for a test match: ten years, 10,000 starting cash, and a fixed seed.
+##
+## **The seed is fixed** (docs/test-audit.md FW8). A seed of 0 means "pick one
+## from the clock" (`LocalSession.build_authority`), so before this every
+## networked test played a different market on every run. No assertion is known
+## to depend on the draw, but a test that does would then flake once in a while
+## instead of failing every time. A test about the clock seed sets
+## `rng_seed = 0` itself.
 static func make_settings(max_years: int = 10) -> GameSettings:
 	var s: GameSettings = GameSettings.new()
 	s.max_years = max_years
 	s.starting_cash = 10000
+	s.rng_seed = TEST_SEED
 	return s
+
+
+## `settings` with the test seed, for a test that starts a match from the
+## game's own defaults rather than from `make_settings`. Returns the same object.
+static func seeded(settings: GameSettings) -> GameSettings:
+	settings.rng_seed = TEST_SEED
+	return settings
 
 
 ## A state holding every stalk and `player_count` players, each with starting cash.

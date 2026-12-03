@@ -148,7 +148,12 @@ func test_the_session_reports_the_end_once() -> void:
 	add_child_autofree(session)
 	watch_signals(session)
 
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(&"p0", true)
 	assert_signal_emit_count(session, "game_over", 1)
 	assert_true(session.can_continue_match())
@@ -207,7 +212,12 @@ func _finished_match() -> Main:
 	settings.rng_seed = SEED
 	main.start_match(settings)
 	var session: GameSession = main.session()
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(session.local_player_id(), true)
 	return main
 

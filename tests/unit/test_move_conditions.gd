@@ -170,7 +170,7 @@ func test_market_news_reads_this_years_moves_before_its_coins() -> void:
 	own.move_conditions.append(_condition(MoveCondition.Target.ITS_SUBJECT, &"", NewsBands.bit(NewsBands.Move.CRASH)))
 	book.market_news.append(own)
 	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var rng: RandomNumberGenerator = StalksFixture.rng(1)
 	var shown: Dictionary[StringName, bool] = {}
 
 	var quiet: MovesBeforeNews = MovesBeforeNews.of_index_move(0.0)

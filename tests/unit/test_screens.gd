@@ -197,7 +197,12 @@ func test_finishing_a_match_shows_the_result_screen() -> void:
 	main.start_match(_settings(2))
 
 	var session: LocalSession = main.session()
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(&"p0", true)
 
 	assert_true(main.current_screen() is GameOverScreen,
@@ -223,7 +228,12 @@ func test_play_again_starts_a_fresh_market_rather_than_a_replay() -> void:
 	var first_seed: int = main.session().seed_value()
 
 	var session: LocalSession = main.session()
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(&"p0", true)
 
 	var over: GameOverScreen = main.current_screen()
@@ -241,7 +251,12 @@ func _finished_state(years: int = 2) -> LocalSession:
 		_settings(years), ContentLibrary.load_from()
 	)
 	add_child_autofree(session)
+	var loop_guard: int = 0
 	while not session.state().is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		session.set_ready(&"p0", true)
 	return session
 
@@ -293,7 +308,12 @@ func _playing(loans: bool = true, advance_to: int = 0) -> Array:
 	add_child_autofree(main)
 	main.start_match(_settings(10, loans))
 	var screen: Control = main.current_screen()
+	var loop_guard: int = 0
 	while main.session().state().year < advance_to:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		(screen.get_node("%ReadyButton") as Button).pressed.emit()
 	return [main, screen, main.session()]
 
@@ -774,7 +794,12 @@ func test_the_bottom_bar_holds_one_height_for_a_whole_match() -> void:
 
 	# Stops one short of the end on purpose: the final year swaps this screen
 	# out for the result screen, and there is no bar left to measure.
+	var loop_guard: int = 0
 	while session.state().year < session.state().settings.max_years:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		ready_button.pressed.emit()
 	await get_tree().process_frame
 	assert_eq(_bar_height(screen), settled, "the last year changed the bar's height")

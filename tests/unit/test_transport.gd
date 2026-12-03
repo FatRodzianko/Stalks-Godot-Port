@@ -27,6 +27,9 @@ func test_a_host_can_be_built_on_a_transport_that_is_not_enet() -> void:
 
 	assert_eq(String(result["error"]), "", "a non-ENet transport should be accepted")
 	assert_not_null(result["session"])
+	# A session is a Node and this one never joins the tree, so it is freed
+	# here or GUT reports it as an orphan.
+	autofree(result["session"])
 	assert_false(
 		result["peer"] is ENetMultiplayerPeer,
 		"the test is pointless if the peer is ENet after all",
@@ -35,6 +38,7 @@ func test_a_host_can_be_built_on_a_transport_that_is_not_enet() -> void:
 
 func test_a_client_can_be_built_on_a_transport_that_is_not_enet() -> void:
 	var result: Dictionary = ClientSession.join(StubTransport.new(), _library, "Guest")
+	autofree(result["session"])
 
 	assert_eq(String(result["error"]), "")
 	assert_not_null(result["session"])
@@ -84,6 +88,7 @@ func test_the_joining_hint_comes_from_the_transport() -> void:
 	var session: HostSession = HostSession.host(
 		transport, _settings(), _library, "Ada"
 	)["session"]
+	autofree(session)
 
 	assert_eq(session.joining_hint(), "Ask Ada for an invite")
 

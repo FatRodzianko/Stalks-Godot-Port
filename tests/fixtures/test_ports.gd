@@ -12,31 +12,68 @@ extends RefCounted
 ## next run — and it sat in docs/testing.md as unexplained for a day before the
 ## engine error underneath it ("Couldn't create an ENet host") named the cause.
 ##
-## Counting is enough. A port is never handed out twice in a process, and the
-## previous process's ports went back to the operating system when it exited.
+## Counting is enough within one run. A port is never handed out twice in a
+## process.
+##
+## **Two runs at once.** This project is worked on in several git worktrees, and
+## two suites can run side by side. When every process counted from the same
+## fixed numbers, they took the same ports in the same order and the second to
+## bind failed (docs/test-audit.md FW29). So each process takes its own block of
+## `BLOCK_SIZE` ports, chosen from its process id, and counts inside that.
+## Two runs still share a block one time in `BLOCK_COUNT`; a probe could rule
+## that out, but see the next paragraph.
 ##
 ## **No probe bind.** Checking a port by binding it would push an engine error
 ## on the attempt that failed, and GUT fails a test for an engine error it was
 ## not told to expect — so the check would cause the thing it was meant to
-## prevent. Uniqueness within the run is what the fault needed.
+## prevent. The same is why `NetHarness` no longer retries on a failed bind.
 ##
-## Each caller takes its own range so two scripts cannot meet in the middle.
-## Ranges are in the IANA dynamic range and avoid the game's own default of
-## 42420, which a developer may well have a copy of the game sitting on.
+## Each caller takes its own band inside the block, so two scripts cannot meet
+## in the middle. Every block sits between 43000 and 48999: clear of the game's
+## own default of 42420, which a developer may well have a copy of the game
+## sitting on, and below 49152, where the operating system picks ports for its
+## own outgoing connections.
 
 
-## Where each caller's run of ports begins. Spaced far enough apart that a long
-## script cannot walk into the next one.
-const LOBBY_BASE: int = 43100
-const LAUNCH_BASE: int = 43600
-const TRANSPORT_BASE: int = 44800
+## Where the first block starts, how wide each block is, and how many there are.
+const FIRST_BLOCK: int = 43000
+const BLOCK_SIZE: int = 500
+const BLOCK_COUNT: int = 12
+
+## Each caller's band, as an offset into the process's block. `NetHarness`
+## starts about two hundred matches a run, so it gets the wide band.
+const LOBBY_BASE: int = 0
+const LAUNCH_BASE: int = 50
+const TRANSPORT_BASE: int = 100
+const HARNESS_BASE: int = 150
+
+## How many ports each band holds. Past that, a band starts again at its first
+## port, which the test that took it closed long ago.
+const BAND_WIDTH: Dictionary[int, int] = {
+	LOBBY_BASE: 50,
+	LAUNCH_BASE: 50,
+	TRANSPORT_BASE: 50,
+	HARNESS_BASE: 350,
+}
 
 
 static var _taken: Dictionary[int, int] = {}
 
+## This process's block, worked out on first use. -1 until then.
+static var _block: int = -1
 
-## The next unused port at or after `base`.
+
+## The next unused port in `base`'s band of this process's block.
 static func next(base: int) -> int:
 	var offset: int = _taken.get(base, 0)
 	_taken[base] = offset + 1
-	return base + offset
+	return block_start() + base + offset % BAND_WIDTH[base]
+
+
+## The first port of this process's block.
+static func block_start() -> int:
+	if _block < 0:
+		# Windows process ids are multiples of four, so the last two bits say
+		# nothing and are dropped before picking a block.
+		_block = (OS.get_process_id() / 4) % BLOCK_COUNT
+	return FIRST_BLOCK + _block * BLOCK_SIZE

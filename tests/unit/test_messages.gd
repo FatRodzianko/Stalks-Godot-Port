@@ -9,6 +9,10 @@ extends GutTest
 
 const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
 
+## The longest a test waits for a trader's reply to land before failing. Far
+## longer than any delay a test sets, so it is never what decides a pass.
+const REPLY_WAIT_LIMIT_SEC: float = 5.0
+
 
 # ------------------------------------------------------------- the sanitiser
 #
@@ -327,7 +331,10 @@ func test_a_trader_reply_waits_for_its_pause() -> void:
 	assert_eq(session.send_message(trader.id, "hi"), "")
 	assert_eq(session.messages().lines(trader.id).size(), 1, "only what was sent, at first")
 	assert_true(session.messages().is_typing(trader.id), "typing meanwhile")
-	await wait_seconds(0.4)
+	# Waits for the reply rather than for a fixed time, so a slow run cannot
+	# assert before it lands (docs/test-audit.md FN12). The limit only stops a
+	# reply that never comes from hanging the run.
+	await wait_until(_has_lines.bind(session.messages(), trader.id, 2), REPLY_WAIT_LIMIT_SEC)
 	var chat: Array[MessageBook.Line] = session.messages().lines(trader.id)
 	assert_eq(chat.size(), 2, "the reply arrives after the pause")
 	assert_eq(chat[1].from_id, trader.id)
@@ -1119,12 +1126,29 @@ func test_a_trader_chat_shows_the_trader_typing_with_moving_dots() -> void:
 	chat.send_button().pressed.emit()
 	var name: String = trader.definition.display_name
 	assert_eq(chat.typing_text(), name + ".")
-	await wait_seconds(1.5 / ChatPanel.TYPING_DOTS_PER_SECOND)
+	# Each wait is for the thing itself, not a fixed time (docs/test-audit.md
+	# FN12). The reply takes a full second, so the dots are seen moving first.
+	await wait_until(_typing_is_not.bind(chat, name + "."), REPLY_WAIT_LIMIT_SEC)
 	assert_ne(chat.typing_text(), name + ".", "the dots move")
 	assert_true(chat.typing_text().begins_with(name + "."))
-	await wait_seconds(0.8)
+	await wait_until(_typing_is.bind(chat, ""), REPLY_WAIT_LIMIT_SEC)
 	assert_eq(chat.typing_text(), "", "gone once the reply is in")
 	assert_eq(chat.line_texts().size(), 2)
+
+
+## For `wait_until`: whether `book` holds at least `count` lines with `id`.
+func _has_lines(book: MessageBook, id: StringName, count: int) -> bool:
+	return book.lines(id).size() >= count
+
+
+## For `wait_until`: whether the chat's typing line reads `text`.
+func _typing_is(chat: ChatPanel, text: String) -> bool:
+	return chat.typing_text() == text
+
+
+## For `wait_until`: whether the chat's typing line has stopped reading `text`.
+func _typing_is_not(chat: ChatPanel, text: String) -> bool:
+	return chat.typing_text() != text
 
 
 func _open_trader_chat() -> ChatPanel:

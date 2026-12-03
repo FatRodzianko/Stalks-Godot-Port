@@ -281,7 +281,12 @@ func test_the_minimum_payment_drifts_by_one_from_truncation() -> void:
 	LoanRules.process_year_end(_player)
 
 	var seen: Dictionary[int, bool] = {}
+	var loop_guard: int = 0
 	while not loan.is_settled():
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		seen[loan.min_payment] = true
 		LoanRules.apply_payment(_player, loan.min_payment)
 		LoanRules.process_year_end(_player)

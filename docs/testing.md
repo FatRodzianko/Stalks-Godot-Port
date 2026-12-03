@@ -90,6 +90,22 @@ beside them without being mistaken for test scripts.
 `StalksFixture.rng(seed)`. A test whose outcome depends on unseeded randomness is a
 bug, not a test — it will eventually fail for no reason and be ignored.
 
+A match is seeded too. `StalksFixture.make_settings()` sets
+`StalksFixture.TEST_SEED`, and a test that starts from the game's own
+`GameSettings.new()` wraps it in `StalksFixture.seeded(...)`. A seed of 0 means
+"take one from the clock", which is right for the game and wrong for a test.
+
+**A loop that plays until the match is over has a cap.** A `while` that waits
+on something the game does counts its rounds, and calls `fail_test` past
+`StalksFixture.LOOP_CAP`. Without the cap, a fault where readying no longer
+advances the year hangs the whole suite instead of failing one test.
+
+**Wait for the thing, not for a time.** Use `wait_until` with a named check and
+a generous limit rather than `wait_seconds`, as the trader-typing tests in
+`test_messages.gd` do. A real-time wait passes or fails with the speed of the
+machine. The splash screen's tests still wait real time, because time is what
+they test.
+
 **Statistical assertions are seeded too.** Checks like "the contrarian move fires
 ~10% of the time" run 60,000 seeded iterations with a generous tolerance. The point
 is to catch a *wrong implementation* (50%, or 0%), not to validate Godot's RNG, so
@@ -974,11 +990,14 @@ possible are each easy to get wrong:
    polls both by hand in `_process`. In the real game there is one API, the tree's
    own, and Godot polls it; this is a harness concern only.
 
-Ports are handed out sequentially from a random per-run base rather than picked
-at random per harness. Random picking collided often enough to redden a run, and
-a failed bind is not silent — ENet logs an engine error, which GUT counts
-against the test. A retry remains as a safety net for a socket left over from a
-previous run.
+Ports come from `TestPorts` (`tests/fixtures/test_ports.gd`), like every other
+test that binds a socket. Each process takes its own block of ports, chosen from
+its process id, between 43000 and 48999, clear of the game's default 42420. It
+counts upward inside the block, so no two tests in a run share a port, and two
+suites running at once (one per worktree) usually get different blocks. A
+failed bind is not silent: ENet logs an engine error, which GUT counts against
+the test. So there is no retry, since it could only hide the cause
+(decisions.md D318).
 
 **Only one `Main` can hold a peer per process.** `Main` uses the tree's default
 `MultiplayerAPI`, as a shipped game should, and a tree has exactly one of those,
@@ -1070,7 +1089,8 @@ rewrote the player's `settings.cfg` and wrote or deleted their
 
 Now `.gutconfig.json` names `tests/fixtures/test_run_setup.gd` as GUT's
 `pre_run_script`. Before the first test it points `UserSettings.file_path` and
-`LastMatch.file_path` at `user://test_run/`, empties that folder, and puts the
+`LastMatch.file_path` at a folder of the run's own, `user://test_run/<process id>/`
+(deleting those of runs that have finished), and puts the
 `Audio` autoload back at the default settings. Every load or save called
 without a path, in the game code and in the tests, then uses the test files.
 `test_user_settings.gd` fails if a run skipped the hook, for example one started

@@ -264,7 +264,7 @@ func test_market_year_slots_are_the_latest_year() -> void:
 			loser = row.id
 	assert_ne(gainer, loser)
 	var content: NpcChatContent = _market_lines("{mood}|{move}|{gainer}|{gainer_move}|{loser}|{loser_move}")
-	var rng := RandomNumberGenerator.new()
+	var rng := StalksFixture.rng(SEED)
 	var responder := NpcChatResponder.new(content, rng, _money, _percent)
 	var reply: String = responder.reply(_trader(NpcStrategy.Value.VALUE).id, "market?", _state(), &"p0")
 	assert_eq(reply, "|".join([
@@ -319,7 +319,12 @@ func test_a_tip_is_what_the_traders_rule_picks_now() -> void:
 ## it needs instead of taking whichever one the seed lands on.
 func _played_to(mood: MarketMood.Value) -> WireMatch:
 	var played: WireMatch = WireMatch.start(SEED, 3, YEARS + 5)
+	var loop_guard: int = 0
 	while not played.state.is_over:
+		loop_guard += 1
+		if loop_guard > StalksFixture.LOOP_CAP:
+			fail_test("never finished: a match that does not end, or a year that does not advance")
+			break
 		WireMatch.play_year(played.authority)
 		if played.state.latest_result().mood == mood:
 			return played
@@ -415,7 +420,7 @@ func test_nothing_the_player_typed_is_ever_repeated() -> void:
 	# Every reply is an authored line with game values in it. A marker word in
 	# every message, whatever else it says, never comes back out.
 	var responder: NpcChatResponder = NpcChatResponder.new(
-		NpcChatContent.load_dir(), RandomNumberGenerator.new(), _money,
+		NpcChatContent.load_dir(), StalksFixture.rng(SEED), _money,
 	)
 	var vocabulary: PackedStringArray = [
 		"hi", "my", "own", "market", "should", "bot", "bye", "did", "GINK", "pillow",
@@ -437,7 +442,7 @@ func test_nothing_the_player_typed_is_ever_repeated() -> void:
 func test_asking_never_moves_the_match() -> void:
 	var before: PackedStringArray = WireMatch.state_lines(_state())
 	var responder: NpcChatResponder = NpcChatResponder.new(
-		NpcChatContent.load_dir(), RandomNumberGenerator.new(), _money,
+		NpcChatContent.load_dir(), StalksFixture.rng(SEED), _money,
 	)
 	var messages: PackedStringArray = [
 		"hello", "who are you", "strategy", "what did you do", "what do you own", "GINK",
