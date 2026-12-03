@@ -12172,3 +12172,16 @@ breaking the code it guards and watching it go red. None found a bug.
   - Fixing that changes the base game's network data. Deleting them or keeping
     them for it is the owner's decision. They stay until then.
 
+### D324 - The event-bag snapshot functions are deleted
+
+**2026-12-03, the owner's decision on gap 10 of docs/test-audit.md (D323).**
+`EventPool.event_ids`, `bag_state` and `restore_bags` are deleted. D177 added
+them so StalkleHeads could keep its event bags with the match. D209 replaced
+StalkleHeads' special events with market news and removed every caller, and
+nothing has called them since.
+
+**What this rules out:** keeping them for the base-game gap that D177 and
+game-rules.md §5 leave open, where a promoted host reshuffles the bags. Fixing
+that changes the base game's network data. If it is ever fixed, D177 describes
+how they worked, and `git log -S restore_bags` finds the code.
+
