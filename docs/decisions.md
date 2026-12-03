@@ -11892,3 +11892,55 @@ single switch, set once before any test, covers tests not yet written as well.
 - the game detecting that it is under test;
 - leaving the cleanup to each test's good behavior alone.
 
+
+### D317 - Tests that could not fail now can (test audit, batch 2)
+
+**What was done.** The test audit (docs/test-audit.md, fix category 2) found
+tests that would stay green with the rule they name broken. About 60 were
+fixed, across 34 files, in four groups: sim and StalkleHeads economy; news,
+chat and networking; migration, audio and core UI; and StalkleHeads UI with
+the editor smoke check. Only test files changed. Three tests were added: a
+second PANIC case, a board-header click, and a raw-RPC snapshot check that
+replaces the old snapshot test.
+
+**How each fix was proved.** Each fix was proved the same way. The `src/`
+behavior the test guards was broken on purpose, and the test had to go red.
+Then the file was restored and the test had to go green again. Examples:
+- removing the creator handover in `ChatRooms.leave` (FN1);
+- removing the row-click wiring (FU1);
+- paying away players nothing (FM1);
+- removing each static-stalk check from `YearResolver` (FS1);
+- throwing away skipped events in `EventPool` (FS7).
+
+Several old assertions stayed green under the same change. That is what the
+audit meant by a false green.
+
+**No fix found a rule broken in the shipped code, with one exception.**
+
+The scroll-bar check (FU4) now opens every screen and widget scene and reads
+each `ScrollContainer`'s real mode. Before, it read only the scene text, which
+skipped any container left at the default mode. D174 says lists reserve their
+bar's width. Four scene nodes do not (seven paths, because `market_tabs.tscn`
+instances three of them):
+- `game_over_screen.tscn` RankingScroll
+- `company_picker.tscn` (its root)
+- `company_tab.tscn` Scroll
+- `music_tab.tscn` Top/ListFrame/ListColumn/Scroll
+
+The MUSIC list is the likely visible one: its TRACK/LENGTH header sits outside
+the scroll, so LENGTH moves out of line when the bar appears. The seven paths
+are listed as `undecided` in
+`test_gameplay_screen.gd::test_every_list_reserves_its_scroll_bar_width`, so
+the suite stays green while the owner decides. Any other list left at the
+default still fails. To enforce D174 on them, set the scenes to RESERVE and
+delete the list.
+
+**Not done, and why:**
+- **FN4**, the regime validator's matrix check, cannot be exercised without a
+  seam in `src/`, because `RegimeRules.TRANSITION` is a constant. It waits for
+  a decision on that seam.
+- **Retargeting, timing, duplicates and documentation** were left to the other
+  categories. Timing items are fix category 3, which is batch 3.
+
+**Rules out:** deleting or loosening a test to make it pass. Every change here
+only made a test stricter or made it reach the case it names.
