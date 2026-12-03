@@ -412,9 +412,13 @@ func test_a_message_to_a_trader_is_cleaned_first() -> void:
 func test_money_in_a_reply_uses_the_format_handed_in() -> void:
 	var session: LocalSession = _local()
 	var trader: NpcTraderState = _trader(session)
-	for line: NpcChatLine in session._library.chat.lines:
-		if line.topic == NpcChatLine.Topic.COMPANY:
-			line.text = "{price}"
+	# The lines belong to the shipped book, which load() caches: edit copies.
+	var lines: Array[NpcChatLine] = session._library.chat.lines
+	for index: int in lines.size():
+		if lines[index].topic == NpcChatLine.Topic.COMPANY:
+			var copy: NpcChatLine = lines[index].duplicate()
+			copy.text = "{price}"
+			lines[index] = copy
 	session.use_money_format(Palette.format_money)
 	var row: StalkState = session.state().stalks[0]
 	session.send_message(trader.id, "what about %s" % row.definition.display_name)
@@ -949,7 +953,7 @@ func test_an_away_player_is_marked_in_the_bar() -> void:
 	assert_eq(tab.chat_with(&"p1").detail_text(), MessagesTab.AWAY_MARK)
 
 
-func test_the_bar_has_no_rich_text_and_no_words_chat_with() -> void:
+func test_the_bar_does_not_say_chat_with() -> void:
 	var tab: MessagesTab = _show()
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
 	tab.open_chat(&"p1")

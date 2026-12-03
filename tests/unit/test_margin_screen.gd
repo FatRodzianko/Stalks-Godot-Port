@@ -752,8 +752,6 @@ func test_interest_is_in_the_years_summary() -> void:
 
 # ---------------------------------------------------------------- fit
 
-## The new lines fit the 640 x 360 picture: the board with the margin lines and
-## the call, and the dialog in a call, the longest it gets.
 ## D274: below 40% with no call, READY says how far a fall wipes the player
 ## out, and Go back opens the margin account. Above 40% it asks nothing.
 func test_ready_below_the_clearing_level_warns_about_a_wipe_out() -> void:
@@ -940,6 +938,8 @@ func test_ready_above_the_clearing_level_asks_nothing() -> void:
 	assert_eq(_state().year, year + 1)
 
 
+## The new lines fit the 640 x 360 picture: the board with the margin lines and
+## the call, and the dialog in a call, the longest it gets.
 func test_the_margin_lines_and_dialog_fit_the_picture() -> void:
 	_start()
 	_put_in_call(_dear_company())

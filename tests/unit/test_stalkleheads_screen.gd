@@ -635,8 +635,6 @@ func test_the_arrows_walk_the_companies_and_wrap() -> void:
 	assert_eq(tab.shown_id(), order[order.size() - 1], "wraps")
 
 
-## Opening a company from a click lights COMPANY alone, not COMPANY and the
-## tab the click came from.
 ## COMPANIES opens the list over the tab; a click picks a company and closes
 ## it; the NPC column counts the desk's holders.
 func test_the_company_list_picks_a_company() -> void:
@@ -680,6 +678,8 @@ func test_the_company_list_picks_a_company() -> void:
 	assert_false(tabs.is_picker_open(), "a tab change closes it")
 
 
+## Opening a company from a click lights COMPANY alone, not COMPANY and the
+## tab the click came from.
 func test_opening_a_company_lights_one_tab() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)
 	_tabs().show_company(_first_living_company().id)

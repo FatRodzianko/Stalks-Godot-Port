@@ -343,6 +343,7 @@ func test_chatter_names_the_tickers_a_trader_traded() -> void:
 	for year: int in range(1, state.year + 1):
 		var desk: NpcDeskYear = MarketReadouts.result_for_year(state, year).desk
 		var chatter: Dictionary = NewsSelector.news_for(state, year).chatter
+		assert_eq(chatter.size(), desk.trader_ids.size(), "one line for every trader, in year %d" % year)
 		for trader_id: StringName in desk.trader_ids:
 			var situation: NpcTraderDefinition.Situation = desk.actions[trader_id]
 			var buys: Array[StringName] = desk.traded_by(trader_id, true)
@@ -590,8 +591,7 @@ func test_next_years_draws_are_kept_and_then_used() -> void:
 
 ## Whispers are heard from the end of year 1, and at the end of the final year
 ## too, about the year that settles the match (D219).
-## Nobody can trade in year 0, so there are no whispers then (D207): the
-## first round is heard at the end of year 1, and none after the last year.
+## Nobody can trade in year 0, so there are no whispers then (D207).
 func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 	var fresh: WireMatch = WireMatch.start(SEED, 3, 5)
 	assert_null(NewsSelector.latest_whispers(fresh.state), "none in year 0")
@@ -1081,21 +1081,6 @@ func test_the_validator_checks_lines_for_any_company_of_an_industry() -> void:
 
 
 # --------------------------------------------------------------- chatter
-
-func test_each_trader_says_its_own_line_for_what_it_did() -> void:
-	var played: WireMatch = _played(SEED, 5)
-	var state: GameState = played.state
-	for year: int in range(1, 6):
-		var news: YearNews = NewsSelector.news_for(state, year)
-		var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
-		assert_eq(news.chatter.size(), result.desk.trader_ids.size(), "every trader has a line for every situation")
-		for trader_id: StringName in result.desk.trader_ids:
-			var trader: NpcTraderDefinition = state.market.desk.trader_by_id(trader_id).definition
-			var written: String = trader.chatter_for(result.desk.actions[trader_id])
-			# The trader's own line, with its ticker tokens filled (D255).
-			assert_eq(news.chatter[trader_id].get_slice(" ", 0), written.get_slice(" ", 0))
-			assert_false(news.chatter[trader_id].contains("{"), news.chatter[trader_id])
-
 
 func test_a_strategy_line_speaks_for_a_trader_with_none_and_fills_its_tokens() -> void:
 	var played: WireMatch = _played(SEED, 5)
