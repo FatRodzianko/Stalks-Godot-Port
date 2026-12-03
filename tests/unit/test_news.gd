@@ -635,7 +635,14 @@ func test_a_whispers_truth_is_what_next_year_brought() -> void:
 				industries += 1
 				change = next.industry_performance[line.subject]
 				expected = WhisperRules.band_for(change, WhisperRules.INDUSTRY_EDGES)
-				assert_true(line.text.contains(state.market.industry_by_id(line.subject).definition.display_name))
+				# The words need not name the industry: "There's no more oil" is
+				# fine as written, because resting the mouse on any whisper says
+				# in plain words what it is about (D319).
+				var industry_name: String = state.market.industry_by_id(line.subject).definition.display_name
+				assert_true(
+					WhisperRow.plain_claim(line, state).begins_with(industry_name),
+					"the tooltip names the industry: %s" % line.text,
+				)
 			else:
 				var after: CompanyState = next.companies_after[line.subject]
 				if after.price <= 0:

@@ -67,7 +67,7 @@ Which kinds of text take which slots:
 | Market news, `headline` | none | |
 | Industry headline | `{industry}` | The industry the headline is about |
 | Company news | `{company}`, `{industry}` | The company the line was drawn for, and its industry. A line for "any company of an industry" gets the company it was drawn for |
-| Whisper about an industry | `{industry}` | |
+| Whisper about an industry | `{industry}` | Optional. The words need not name the industry: resting the mouse on a whisper always shows a plain sentence naming what it is about, such as "Energy will fall sharply" (decisions.md D319) |
 | Whisper about a company, a squeeze or a crash | `{company}`, `{industry}` | The company the rumor is about, and its industry |
 | NPC chatter | `{trader}`, `{company}`, `{bought}`, `{sold}`, `{shorted}`, `{covered}` | `{company}` is the company the trader's rule picked that year, and is empty when it picked nothing. Each ticker slot is empty when the trader did nothing of that kind. A short seller's `{bought}` and `{sold}` are always empty: use `{shorted}` and `{covered}` instead (D255) |
 | The short squeeze, `flavour_text` | `{company}` | The squeezed company |

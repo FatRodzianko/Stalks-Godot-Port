@@ -12008,3 +12008,25 @@ flaked, and the audit recommends keeping them unless one does.
 **Rules out:** a retry around a bind, a real-time wait for something the test
 can watch, and a test match seeded from the clock.
 
+
+### D319 - A whisper about an industry need not name it
+
+**2026-12-03, the owner's answer.** Two industry whispers in
+`src/data/news/market.tres` do not name their industry:
+`whisp_industry_much_worse_2` ("There's no more oil") and
+`whisp_industry_much_worse_3`. A test required every industry whisper's words
+to contain the industry's name. It had never drawn either line, until the news
+added in commit 7966a0a changed which lines that seed draws.
+
+**The lines stay as written.** The industry is already on screen. Resting the
+mouse on any whisper's words shows its plain claim, such as "Energy will fall
+sharply" (`WhisperRow.plain_claim`). On the Company tab, an industry's whispers
+appear only on that industry's companies.
+
+`test_a_whispers_truth_is_what_next_year_brought` now asserts that the plain
+claim names the industry, instead of the words. `{industry}` stays available in
+an industry whisper, and docs/text-slots.md now says it is optional.
+
+**Rules out:** requiring a rumor to spell out its subject when the screen
+already does.
+
