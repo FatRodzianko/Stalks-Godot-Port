@@ -4902,7 +4902,8 @@ history says so.
 ### BH - StalkleHeads: the Company tab's earnings table is a grid (decisions.md D307)
 
 One machine, no Steam. Run on a locally exported build containing D307. To check a
-checkout before exporting: `assets/themes/stalks_theme.tres` contains `GridRowStripe`.
+checkout before exporting: `src/ui/widgets/cell_row.gd` has a function named
+`set_cell_shown`.
 
 1. Start the game.
 2. Click **SINGLE PLAYER**.
@@ -4911,21 +4912,28 @@ checkout before exporting: `assets/themes/stalks_theme.tres` contains `GridRowSt
 5. Click **START**.
 6. Press **Ready for New Year**.
 7. Click **Close** on the news.
-8. Repeat steps 6 and 7 until the year shown is 17.
-9. Click **COMPANY**.
-10. Check **TABLE** is highlighted above the table.
-11. Check dark lines run between every row and every column of the table, and around its outside.
-12. Check the Expenses, Margin and Price rows have a lighter background than the rows around them.
-13. Check the five year headings read "Year 13" to "Year 17", each whole, none touching the next.
-14. Check no number in the table is cut off at either edge of its cell.
-15. Check each number has a gap between it and the line on its right.
-16. Check each row caption has a gap between it and the line on its left.
-17. Click the **>** at the right of the company name until a company with six-figure revenue is shown, or eight times.
-18. Repeat steps 13 to 16 for that company.
-19. Click **PRICE**.
-20. Check the chart shows and is as wide as the table was.
-21. Click **TABLE**.
-22. Check the grid is back as before.
+8. Click **COMPANY**.
+9. Check the table has two year columns, "Year 0" and "Year 1", and the grid ends right after "Year 1", with no empty columns.
+10. Press **Ready for New Year**.
+11. Click **Close** on the news.
+12. Click **COMPANY**.
+13. Check the table now has three year columns, ending at "Year 2".
+14. Repeat steps 10 and 11 until the year shown is 17.
+15. Click **COMPANY**.
+16. Check the table has five year columns, "Year 13" to "Year 17".
+17. Check **TABLE** is highlighted above the table.
+18. Check dark lines run between every row and every column of the table, and around its outside.
+19. Check the Expenses, Margin and Price rows have a lighter background than the rows around them.
+20. Check each year heading is whole and none touches the next.
+21. Check no number in the table is cut off at either edge of its cell.
+22. Check each number has a gap between it and the line on its right.
+23. Check each row caption has a gap between it and the line on its left.
+24. Click the **>** at the right of the company name until a company with six-figure revenue is shown, or eight times.
+25. Repeat steps 20 to 23 for that company.
+26. Click **PRICE**.
+27. Check the chart shows.
+28. Click **TABLE**.
+29. Check the grid is back as before.
 
 **Report:** any step that did not match, with a screenshot.
 

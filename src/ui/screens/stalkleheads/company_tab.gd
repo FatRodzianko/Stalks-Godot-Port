@@ -337,14 +337,9 @@ func _add_earnings_row(widths: Array[int], aligns: Array[int]) -> CellRow:
 func _show_earnings(state: GameState, company: CompanyState) -> void:
 	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, YEARS_SHOWN)
 	var years: Array[int] = MarketReadouts.history_years(state, YEARS_SHOWN)
-	for column: int in YEARS_SHOWN:
+	_show_year_columns(records.size())
+	for column: int in records.size():
 		var cell: int = column + 1
-		if column >= records.size():
-			_year_row.set_cell(cell, "")
-			for line: Line in _lines:
-				_lines[line].set_cell(cell, "")
-			_split_row.set_cell(cell, "")
-			continue
 		var record: CompanyState = records[column]
 		_year_row.set_cell(cell, "Year %d" % years[column])
 		_lines[Line.REVENUE].set_cell(cell, Palette.format_decimal(record.revenue, 0))
@@ -447,11 +442,21 @@ func _show_chart(state: GameState, company: CompanyState) -> void:
 
 
 func _show_no_earnings() -> void:
+	_show_year_columns(0)
+
+
+## Shows the first `count` year columns and hides the rest, emptied (D307):
+## a year with no figures yet has no column, rather than a blank one. The
+## table grows a column a year, up to `YEARS_SHOWN`.
+func _show_year_columns(count: int) -> void:
+	var rows: Array[CellRow] = earnings_rows()
+	rows.append(_split_row)
 	for column: int in YEARS_SHOWN:
-		_year_row.set_cell(column + 1, "")
-		for line: Line in _lines:
-			_lines[line].set_cell(column + 1, "")
-		_split_row.set_cell(column + 1, "")
+		var cell: int = column + 1
+		for row: CellRow in rows:
+			row.set_cell_shown(cell, column < count)
+			if column >= count:
+				row.set_cell(cell, "")
 
 
 # ------------------------------------------------------------------ news

@@ -86,6 +86,19 @@ func set_cell(index: int, text: String) -> void:
 		_labels[index].text = text
 
 
+## Shows or hides one cell. A hidden cell takes no width, so the cells after
+## it close up: a table can grow a column at a time (D307).
+func set_cell_shown(index: int, shown: bool) -> void:
+	if index >= 0 and index < _labels.size():
+		_labels[index].visible = shown
+
+
+func cell_shown(index: int) -> bool:
+	if index >= 0 and index < _labels.size():
+		return _labels[index].visible
+	return false
+
+
 ## A theme type variation for one cell: `Faint`, `Bull`, `SubHeading`.
 func set_cell_variation(index: int, variation: StringName) -> void:
 	if index >= 0 and index < _labels.size():

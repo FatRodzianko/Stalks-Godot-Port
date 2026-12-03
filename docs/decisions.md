@@ -11548,6 +11548,11 @@ right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
   seven-figure revenue - plus the padding. The caption column stays 16:
   "Earnings/share" plus the padding. The charts take the table's width, so they
   are wider by the same 10 characters.
+- **A year with no figures yet has no column** (the owner, on seeing the
+  first version in year 1 with three empty columns). The table starts with
+  Year 0 and grows a column a year until it has five; the grid ends after the
+  last year shown. A hidden cell takes no width (`CellRow.set_cell_shown`). The
+  charts keep the full five-column width from the start, as before.
 - **The split mark line sits under the grid, not in it** (`GridCellPadded`:
   padding, no lines), so an empty line does not show as an empty row.
 - **Rows are as wide as their cells** (`SIZE_SHRINK_BEGIN`), so lines and
@@ -11562,6 +11567,7 @@ right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
 - **Base game unchanged.** Only this table uses the new variations; the golden
   hash does not move.
 
-**Rules out:** colour overrides on nodes; a `GridContainer` in place of
+**Rules out:** colour overrides on nodes; empty columns waiting for years
+not yet played; a `GridContainer` in place of
 `CellRow`s, which would lose the shared row widget the other text tables use;
 column widths that fit only this match's numbers.

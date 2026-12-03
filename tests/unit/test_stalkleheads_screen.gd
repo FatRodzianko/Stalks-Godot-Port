@@ -565,6 +565,27 @@ func test_the_earnings_table_is_a_padded_striped_grid_that_clips_nothing() -> vo
 	assert_false(rows[1].cell_overflows(0), "the longest caption is clipped")
 
 
+## D307: a year with no figures yet has no column. In year 1 there are two,
+## Year 0 and Year 1, and the grid ends after them; by year 6 all five show.
+func test_the_earnings_table_grows_a_column_a_year_up_to_five() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var company: CompanyState = _first_living_company()
+	_tabs().show_company(company.id)
+	var tab: CompanyTab = _tabs().company_tab()
+	var expected: int = MarketReadouts.company_history(_state(), company.id, CompanyTab.YEARS_SHOWN).size()
+	assert_eq(expected, 2, "year 1 has two years of figures")
+	for row: CellRow in tab.earnings_rows():
+		for cell: int in range(1, row.cell_count()):
+			assert_eq(row.cell_shown(cell), cell <= expected, "column %d" % cell)
+	assert_eq(tab.years_line(), "EARNINGS Year 0 Year 1")
+	for _year: int in 5:
+		_session.set_ready(&"p0", true)
+	_tabs().show_company(company.id)
+	for row: CellRow in tab.earnings_rows():
+		for cell: int in range(1, row.cell_count()):
+			assert_true(row.cell_shown(cell), "column %d in year 6" % cell)
+
+
 ## D158 and §14 q7: Yearly Change includes the event, and the ledger breaks it
 ## down - so the ledger's total is the board's change, for every company.
 func test_the_ledgers_total_is_the_boards_change() -> void:
