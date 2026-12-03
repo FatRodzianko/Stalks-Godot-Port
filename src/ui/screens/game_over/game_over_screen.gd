@@ -293,12 +293,12 @@ func _render() -> void:
 	if me != null:
 		var started: int = _state.settings.starting_cash
 		var change: int = me.net_worth - started
+		var direction: String = "up %s" % Palette.format_money(change)
+		if change < 0:
+			direction = "down %s" % Palette.format_money(-change)
 		_detail_label.text = "You finished on %s, %s from %s after %d years." % [
 			Palette.format_money(me.net_worth),
-			(
-				"up %s" % Palette.format_money(change) if change >= 0
-				else "down %s" % Palette.format_money(-change)
-			),
+			direction,
 			Palette.format_money(started),
 			years_played(_state),
 		]

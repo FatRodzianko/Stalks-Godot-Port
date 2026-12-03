@@ -134,10 +134,10 @@ func refresh() -> void:
 	_title.text = _match_name()
 	# The transport says how to be joined — a port now, a Steam invite later.
 	# This screen does not know which, and should not grow a branch for it.
-	_subtitle.text = (
-		_host.joining_hint() if is_hosting() and not _host.joining_hint().is_empty()
-		else "Waiting for the host to start"
-	)
+	if is_hosting() and not _host.joining_hint().is_empty():
+		_subtitle.text = _host.joining_hint()
+	else:
+		_subtitle.text = "Waiting for the host to start"
 
 	_rebuild_list()
 

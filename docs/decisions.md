@@ -12101,3 +12101,36 @@ guards and watching it go red.
 **What this rules out:** a test that names a shipped news id or a content
 count, or that computes its expected value with the code it checks.
 
+### D322 - The convention checker proves its own rules can fail
+
+**2026-12-03, fix category 5 of docs/test-audit.md, approved by the owner.**
+
+- **The gap (FC1).** The split-conditional rule caught only the three-line
+  form, a line that is just `if x > 3`. The two-line form, `a if cond` above
+  `else b`, passed, and five of them were in `src/` while the suite was green:
+  `steam_service.gd`, `gameplay_screen.gd` (two), `game_over_screen.gd` and
+  `lobby_screen.gd`. They are now if/else blocks with the same behavior. The
+  rule also flags a line starting `else ` that is not an else block, and a
+  line ending on `if` or `else`.
+- **Why it went unnoticed (FC2).** No test ever gave a rule a line that breaks
+  it. A predicate that can never match passes whatever the source says. Every
+  rule in `tests/unit/test_conventions.gd` is now a named `_is_...` function.
+  `test_every_rule_flags_its_bad_sample_and_passes_its_good_one` checks each
+  against one bad line and one good line.
+- **Four CLAUDE.md rules that had no check.** All four held already, with no
+  violations, and now a test keeps them that way:
+  - `src/sim` has no node base class, no `get_node`, `get_tree()`,
+    `get_parent()` or `$` path, and no autoload.
+  - No code draws from Godot's global random generator: no global
+    `randi`/`randf` family, `shuffle()` or `pick_random()`.
+  - Every `@rpc` states who may call it, where it runs and how it travels.
+  - No node path from `/root`.
+- **Proof.** Each new rule was broken on purpose and went red: a global
+  `randi()` and an `await get_tree()` in `src/sim`, an `@rpc("any_peer")`, a
+  `get_node("/root/Audio")`, the old lobby split put back, and the split
+  predicate made to return false.
+
+**What this rules out:** a convention check without a known-bad sample. A new
+rule gets a row in the sample table when it is added. A new autoload must be
+added to `_is_node_use`'s pattern, or `src/sim` could reach it unseen.
+

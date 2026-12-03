@@ -198,10 +198,9 @@ func start() -> String:
 	var status: int = int(result.get("status", -1))
 	if status != 0:
 		var verbal: String = String(result.get("verbal", ""))
-		var reason: String = (
-			verbal if not verbal.is_empty()
-			else "Steam could not start (code %d). Is Steam running?" % status
-		)
+		var reason: String = verbal
+		if verbal.is_empty():
+			reason = "Steam could not start (code %d). Is Steam running?" % status
 		unavailable.emit(reason)
 		return reason
 

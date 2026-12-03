@@ -15,6 +15,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 | 2. False greens | D317 | About 60 tests fixed in 34 files. Each fix was proved by breaking the guarded `src/` code on purpose and watching the test go red. FH8 was reverted to category 4, and FU4 found four scenes that break D174 (left on an `undecided` list for the owner). |
 | 3. Flakiness | D318 | One port allocator with a block per process, no bind retry, fixed test seeds, caps on 24 loops, condition waits instead of fixed real-time waits, no deprecation warnings, no orphans. |
 | 4. Stale targets | D321 | FS9, FS11, FE3, FE4, FH7, FH8, FH14 and FW22 now test the code that ships or content they build themselves. 2 tests deleted (each replaced) and 1 moved. Every rewritten test was proved by breaking the `src/` code it guards. Adding news cannot turn any of them red. |
+| 5. Convention checker | D322 | The split-conditional rule now catches the two-line form, and the 5 live splits are if/else blocks. Every rule is a named predicate tested against a bad and a good line. Four rules added: node-free `src/sim`, no global RNG, explicit `@rpc` modes, no `/root` paths. |
 
 Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 

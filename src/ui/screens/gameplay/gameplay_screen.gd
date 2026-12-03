@@ -1056,10 +1056,10 @@ func _on_sell_amount_changed(stalk_id: StringName, shares: int) -> void:
 		var row: HoldingRow = child as HoldingRow
 		if row == null or row.stalk_id() != stalk_id:
 			continue
-		row.set_sell_blocked(
-			"" if shares <= 0
-			else _session.why_not_sell(_session.local_player_id(), stalk_id, shares)
-		)
+		var why_not: String = ""
+		if shares > 0:
+			why_not = _session.why_not_sell(_session.local_player_id(), stalk_id, shares)
+		row.set_sell_blocked(why_not)
 
 
 func _on_buy_requested(stalk_id: StringName, shares: int) -> void:
@@ -1675,10 +1675,9 @@ func _show_event(result: YearResult) -> void:
 		return
 
 	var target: StalkState = _session.state().stalk_by_id(result.event.target_stalk_id)
-	var target_name: String = (
-		target.definition.display_name if target != null
-		else String(result.event.target_stalk_id)
-	)
+	var target_name: String = String(result.event.target_stalk_id)
+	if target != null:
+		target_name = target.definition.display_name
 	# Through the label rather than straight onto `text`, so a long description
 	# returns to its first line instead of opening wherever the last one had
 	# been scrolled to. See decisions.md D100.

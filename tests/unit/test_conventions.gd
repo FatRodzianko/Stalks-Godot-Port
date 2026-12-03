@@ -31,6 +31,19 @@ const OWN_ADDON_DIR: String = "res://addons/news_flow_chart"
 ## the placeholder rule as well. See `test_no_document_has_a_leftover_placeholder`.
 const DOCS_DIR: String = "res://docs"
 
+## The simulation, which must not depend on a node (CLAUDE.md, "Architecture").
+const SIM_DIR: String = "res://src/sim"
+
+var _node_use: RegEx = RegEx.create_from_string(
+	"^extends (Node|Control|CanvasItem)\\b|get_node|get_tree\\(|get_parent\\(|\\$[A-Za-z%\"]|\\bAudio\\."
+)
+var _global_random: RegEx = RegEx.create_from_string(
+	"(^|[^.\\w])(randi|randf|randi_range|randf_range|randfn|randomize)\\(|\\.shuffle\\(\\)|\\.pick_random\\(\\)"
+)
+var _rpc_with_modes: RegEx = RegEx.create_from_string(
+	"^@rpc\\(\"(authority|any_peer)\", \"(call_remote|call_local)\", \"(reliable|unreliable|unreliable_ordered)\"(, \\d+)?\\)"
+)
+
 
 func _gd_files(dir_path: String) -> PackedStringArray:
 	return _files_under(dir_path, ".gd")
@@ -84,15 +97,19 @@ func _offenders_in(paths: PackedStringArray, matcher: Callable) -> PackedStringA
 
 
 # --------------------------------------------------------------- the rules
+#
+# Each rule is a named predicate below the tests, `_is_...(line) -> bool`, so
+# `test_every_rule_flags_its_bad_sample_and_passes_its_good_one` can feed it a
+# line that breaks the rule and one that does not. A predicate that can never
+# match passes on any source at all; that is how the split-conditional rule
+# missed five two-line splits (docs/test-audit.md FC1, FC2, decisions.md D322).
 
 func test_no_inline_function_is_connected_to_a_signal() -> void:
 	# `connect(func() -> void: thing.emit(x))` is the style that prompted this
 	# file. It reads as nonsense to anyone who has not met a lambda, it buries
 	# behaviour inside wiring, and it cannot be found by searching for a name.
 	# Give it a name: `connect(_on_kick_button_pressed)`.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool: return line.contains(".connect(func")
-	)
+	var offenders: PackedStringArray = _offenders(_is_inline_connect)
 	assert_eq(offenders, PackedStringArray(), "inline functions connected to signals")
 
 
@@ -100,31 +117,14 @@ func test_no_signal_is_connected_straight_to_another_signals_emit() -> void:
 	# `connect(play_requested.emit)` works, but passing one signal's `emit` as
 	# a callable is a Godot idiom rather than something readable. A named
 	# method that emits is one more line and says what it is for.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			var at: int = line.find(".connect(")
-			if at == -1:
-				return false
-			return line.substr(at + 9).contains(".emit)")
-	)
+	var offenders: PackedStringArray = _offenders(_is_emit_connect)
 	assert_eq(offenders, PackedStringArray(), "signals connected to another signal's emit")
 
 
 func test_every_connection_target_has_a_name() -> void:
 	# The general form of both rules above: whatever is connected must be
 	# something a reader can go and look up.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			var at: int = line.find(".connect(")
-			if at == -1:
-				return false
-			var target: String = line.substr(at + 9).strip_edges()
-			# A connection split across lines puts the target on the next one;
-			# that is caught by the inline-function rule instead.
-			if target.is_empty():
-				return false
-			return target.begins_with("func")
-	)
+	var offenders: PackedStringArray = _offenders(_is_unnamed_connect)
 	assert_eq(offenders, PackedStringArray(), "connections to something unnamed")
 
 
@@ -135,39 +135,16 @@ func test_every_tooltip_is_wrapped_to_the_house_width() -> void:
 	# (D184). The year-by-year list missed it and its long years ran off the
 	# screen, found in play on 2026-12-03 (D309). A short literal needs no
 	# wrapping and is allowed as it is.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			var at: int = line.find("tooltip_text = ")
-			if at == -1 or line.strip_edges().begins_with("#"):
-				return false
-			var value: String = line.substr(at + 15).strip_edges()
-			if value.contains("TermTips.fit("):
-				return false
-			var is_literal: bool = (
-				value.begins_with("\"") and value.ends_with("\"")
-				and value.count("\"") == 2
-			)
-			return not (is_literal and value.length() - 2 <= TermTips.MAX_CHARS)
-	)
+	var offenders: PackedStringArray = _offenders(_is_unwrapped_tooltip)
 	assert_eq(offenders, PackedStringArray(), "tooltips not wrapped by TermTips.fit")
 
 
 func test_no_conditional_expression_is_split_across_lines() -> void:
 	# GDScript allows `value_if_true if condition else value_if_false`, and on
-	# one short line it reads fine. Split across three lines it puts the
-	# condition in the middle, after the answer, which is backwards for anyone
-	# reading top to bottom. An if/else block says the same thing in the order
-	# a person thinks it.
-	#
-	# Matches a line that is only a condition: `if x > 3` with no colon, which
-	# can only be the middle of a split conditional expression.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			var trimmed: String = line.strip_edges()
-			if not trimmed.begins_with("if "):
-				return false
-			return not trimmed.ends_with(":")
-	)
+	# one short line it reads fine. Split across lines it puts the condition
+	# after the answer, which is backwards for anyone reading top to bottom.
+	# An if/else block says the same thing in the order a person thinks it.
+	var offenders: PackedStringArray = _offenders(_is_split_conditional)
 	assert_eq(offenders, PackedStringArray(), "conditional expressions split over lines")
 
 
@@ -180,15 +157,7 @@ func test_no_exported_packed_array_defaults_to_an_array_literal() -> void:
 	# Packed type) and the editor shows the file's values. Typed
 	# `Array[...] = []` exports are not affected. Found when
 	# src/data/chat/keywords.tres showed no words (decisions.md D257).
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			if not line.begins_with("@export"):
-				return false
-			var at: int = line.find(": Packed")
-			if at == -1:
-				return false
-			return line.substr(at).replace(" ", "").contains("Array=[")
-	)
+	var offenders: PackedStringArray = _offenders(_is_packed_export_with_literal)
 	assert_eq(offenders, PackedStringArray(), "exported Packed arrays defaulting to []")
 
 
@@ -197,12 +166,7 @@ func test_no_source_file_has_a_leftover_placeholder() -> void:
 	# shipped in doc comments this way, and later five "—" ones — a second
 	# placeholder, used by the same kind of script, that this check did not
 	# know to look for. Add the marker here the moment you invent it.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			if line.contains("{WARN}") or line.contains("ARROW"):
-				return true
-			return line.contains("DASH") or line.contains("@@")
-	)
+	var offenders: PackedStringArray = _offenders(_is_source_placeholder)
 	assert_eq(offenders, PackedStringArray(), "unsubstituted placeholders")
 
 
@@ -217,16 +181,78 @@ func test_no_source_file_has_a_debugging_trace_left_in() -> void:
 	# faults were diagnosed by guesswork before it had a log. Those lines are
 	# tagged `MIGRATION_LOG` and go to the log file (development.md S10);
 	# nothing else may take this exit. See decisions.md D108a.
-	var offenders: PackedStringArray = _offenders(
-		func(line: String) -> bool:
-			var trimmed: String = line.strip_edges()
-			if trimmed.begins_with("#"):
-				return false
-			if trimmed.begins_with("print(MIGRATION_LOG,"):
-				return false
-			return trimmed.begins_with("print(") or trimmed.contains("[TRACE]")
-	)
+	var offenders: PackedStringArray = _offenders(_is_stray_print)
 	assert_eq(offenders, PackedStringArray(), "stray print statements")
+
+
+## CLAUDE.md, "Separate the simulation from the scene tree": `src/sim` has no
+## node dependencies, so the economy runs in a test with no window, scene or
+## peer. No node base class, no tree lookups, no autoload.
+func test_the_simulation_touches_no_node() -> void:
+	var files: PackedStringArray = _gd_files(SIM_DIR)
+	assert_gt(files.size(), 20, "expected to find the simulation's scripts")
+	var offenders: PackedStringArray = _offenders_in(files, _is_node_use)
+	assert_eq(offenders, PackedStringArray(), "node dependencies in the simulation")
+
+
+## CLAUDE.md, "Money and Determinism": every random draw goes through an
+## injected `RandomNumberGenerator`, so a match replays from its seed. The
+## global functions, `shuffle()` and `pick_random()` all use Godot's own
+## generator, which nothing seeds.
+func test_no_code_uses_the_global_random_generator() -> void:
+	var offenders: PackedStringArray = _offenders(_is_global_random)
+	assert_eq(offenders, PackedStringArray(), "draws from the global random generator")
+
+
+## CLAUDE.md, "Multiplayer": every `@rpc` states who may call it, where it
+## runs and how it travels, rather than leaning on Godot's defaults.
+func test_every_rpc_states_its_modes() -> void:
+	var offenders: PackedStringArray = _offenders(_is_rpc_without_modes)
+	assert_eq(offenders, PackedStringArray(), "@rpc without all three modes")
+
+
+## CLAUDE.md, "Autoloads": a global service is reached by its singleton name,
+## never by a path from the root, which breaks when the tree changes.
+func test_no_code_reaches_a_node_from_the_root() -> void:
+	var offenders: PackedStringArray = _offenders(_is_root_path)
+	assert_eq(offenders, PackedStringArray(), "node paths from /root")
+
+
+## Every predicate above flags a line that breaks its rule and passes one that
+## keeps it. Without this, a predicate that can never match leaves its rule
+## green whatever the source says (docs/test-audit.md FC2).
+func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
+	var samples: Array[Array] = [
+		# [predicate, a line it must flag, a line it must pass]
+		[_is_inline_connect, "\tbutton.pressed.connect(func() -> void: go())", "\tbutton.pressed.connect(_on_button_pressed)"],
+		[_is_emit_connect, "\tbutton.pressed.connect(play_requested.emit)", "\tbutton.pressed.connect(_on_button_pressed)"],
+		[_is_unnamed_connect, "\tbutton.pressed.connect( func() -> void: go())", "\tbutton.pressed.connect(_on_button_pressed)"],
+		[_is_unwrapped_tooltip, "\tlabel.tooltip_text = long_text", "\tlabel.tooltip_text = TermTips.fit(long_text)"],
+		[_is_unwrapped_tooltip, "\tlabel.tooltip_text = \"%s\"" % "x".repeat(TermTips.MAX_CHARS + 1), "\tlabel.tooltip_text = \"Short\""],
+		[_is_split_conditional, "\t\tif x > 3", "\tif x > 3:"],
+		[_is_split_conditional, "\t\telse \"down\"", "\telse:"],
+		[_is_split_conditional, "\t\t\"up\" if x > 0 else", "\tvar a: int = 1 if x else 2"],
+		[_is_packed_export_with_literal, "@export var words: PackedStringArray = []", "@export var words: PackedStringArray = PackedStringArray()"],
+		[_is_source_placeholder, "## A DASH B", "## A - B"],
+		[_is_stray_print, "\tprint(\"here\")", "\tprint(MIGRATION_LOG, \"promoted\")"],
+		[_is_node_use, "extends Node", "extends RefCounted"],
+		[_is_node_use, "\tvar n: Node = get_node(\"Thing\")", "\tvar n: int = node_count"],
+		[_is_node_use, "\tawait get_tree().process_frame", "\tvar tree: int = 0"],
+		[_is_node_use, "\tAudio.play_click()", "\tvar audio: int = 0"],
+		[_is_global_random, "\tvar roll: int = randi_range(1, 6)", "\tvar roll: int = rng.randi_range(1, 6)"],
+		[_is_global_random, "\tvar roll: float = randf()", "\tvar roll: float = rng.randf()"],
+		[_is_global_random, "\tdeck.shuffle()", "\tdeck.sort()"],
+		[_is_global_random, "\tvar card: int = deck.pick_random()", "\tvar card: int = deck[rng.randi_range(0, 3)]"],
+		[_is_rpc_without_modes, "@rpc(\"any_peer\")", "@rpc(\"any_peer\", \"call_remote\", \"reliable\")"],
+		[_is_rpc_without_modes, "@rpc", "@rpc(\"authority\", \"call_local\", \"unreliable_ordered\", 2)"],
+		[_is_root_path, "\tvar audio: Node = get_node(\"/root/Audio\")", "\tAudio.play_click()"],
+	]
+	for sample: Array in samples:
+		var rule: Callable = sample[0]
+		var bad: String = sample[1]
+		var good: String = sample[2]
+		assert_true(rule.call(bad), "%s should flag: %s" % [rule.get_method(), bad])
+		assert_false(rule.call(good), "%s should pass: %s" % [rule.get_method(), good])
 
 
 ## The same placeholder rule, applied to `docs/`.
@@ -299,3 +325,106 @@ func test_the_scan_actually_reaches_the_source() -> void:
 		"%s/decisions.md" % DOCS_DIR in documents,
 		"a known document should be among those scanned",
 	)
+
+
+# ---------------------------------------------------------- the predicates
+
+
+func _is_comment(line: String) -> bool:
+	return line.strip_edges().begins_with("#")
+
+
+func _is_inline_connect(line: String) -> bool:
+	return line.contains(".connect(func")
+
+
+func _is_emit_connect(line: String) -> bool:
+	var at: int = line.find(".connect(")
+	if at == -1:
+		return false
+	return line.substr(at + 9).contains(".emit)")
+
+
+## A connection split across lines puts its target on the next line, where
+## this cannot see it. None exist today (docs/test-audit.md FC3).
+func _is_unnamed_connect(line: String) -> bool:
+	var at: int = line.find(".connect(")
+	if at == -1:
+		return false
+	return line.substr(at + 9).strip_edges().begins_with("func")
+
+
+func _is_unwrapped_tooltip(line: String) -> bool:
+	var at: int = line.find("tooltip_text = ")
+	if at == -1 or _is_comment(line):
+		return false
+	var value: String = line.substr(at + 15).strip_edges()
+	if value.contains("TermTips.fit("):
+		return false
+	var is_literal: bool = value.begins_with("\"") and value.ends_with("\"") and value.count("\"") == 2
+	return not (is_literal and value.length() - 2 <= TermTips.MAX_CHARS)
+
+
+## Seen one line at a time, a split conditional shows as a line that is only a
+## condition (`if x > 3` with no colon), a line that starts with `else` and is
+## not an else block, or a line that ends on `if` or `else`. The first form was
+## the only one checked until D322; five two-line splits had got past it.
+func _is_split_conditional(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	var trimmed: String = line.strip_edges()
+	if trimmed.begins_with("if ") or trimmed.begins_with("else "):
+		return not trimmed.ends_with(":")
+	return trimmed.ends_with(" if") or trimmed.ends_with(" else")
+
+
+func _is_packed_export_with_literal(line: String) -> bool:
+	if not line.begins_with("@export"):
+		return false
+	var at: int = line.find(": Packed")
+	if at == -1:
+		return false
+	return line.substr(at).replace(" ", "").contains("Array=[")
+
+
+func _is_source_placeholder(line: String) -> bool:
+	if line.contains("{WARN}") or line.contains("ARROW"):
+		return true
+	return line.contains("DASH") or line.contains("@@")
+
+
+func _is_stray_print(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	var trimmed: String = line.strip_edges()
+	if trimmed.begins_with("print(MIGRATION_LOG,"):
+		return false
+	return trimmed.begins_with("print(") or trimmed.contains("[TRACE]")
+
+
+## Node base classes, tree lookups and autoloads, named in project.godot's
+## `[autoload]` section (only `Audio` today; add a new one here).
+func _is_node_use(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	return _node_use.search(line) != null
+
+
+func _is_global_random(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	return _global_random.search(line) != null
+
+
+## `@rpc` with all three modes: who may call, where it runs, how it travels.
+## A channel number after them is allowed.
+func _is_rpc_without_modes(line: String) -> bool:
+	if not line.strip_edges().begins_with("@rpc"):
+		return false
+	return _rpc_with_modes.search(line.strip_edges()) == null
+
+
+func _is_root_path(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	return line.contains("\"/root") or line.contains("$\"/root") or line.contains("^\"/root")
