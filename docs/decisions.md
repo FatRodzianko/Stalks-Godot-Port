@@ -12238,3 +12238,39 @@ owner.** Findings already fixed by D316-D325 were checked and skipped.
   - FU15, FU23, FU26, FC15, FC18, FC19: moves across files.
   - The FU4 scroll-bar scenes stay on the undecided list.
 
+### D327 - Loan warnings ask LoanRules; the board is tested at its real size
+
+**2026-12-03, findings FU5, FU7 and FU8 of docs/test-audit.md, fixed at the
+owner's request.**
+
+- **FU5, a game rule worked out in a node.**
+  - **The problem.**
+    - The loan panel wrote out "10%", "15%", "25%" and "a third seizes" by
+      hand.
+    - The gameplay screen worked out for itself which miss costs which
+      percentage, a second copy of the rule in `LoanRules.process_year_end`.
+    - CLAUDE.md says a node never computes a game rule.
+  - **The fix.** `LoanRules` now answers each question:
+    - `max_loan_percent()`
+    - `next_miss_seizes(missed_so_far)`
+    - `miss_multiplier(miss_number)`, which `process_year_end` charges with
+    - `next_miss_penalty_percent(missed_so_far)`
+  - **On screen.** Both screens use these functions. "Third" comes from the new
+    `Palette.ordinal_word`, so the panel's words read as before.
+  - **Proof.**
+    - `test_loan_rules.gd` pins the answers to 25, 10, 15 and seizure on the
+      third miss, then checks each against what the year end really charges.
+    - With the first-miss multiplier moved to 1.20, only the tests that pin
+      the rule went red. Both screens followed.
+    - Putting "10%" back by hand in either screen turned the screen tests red.
+- **FU7 and FU8, layout tested at twice the real room.**
+  - **The problem.** Three tests laid the board out at 1280x720, but a screen
+    is always 640x360, whatever the window (D96, D126).
+  - **The fix.** They now run at 640x360. The squashed half of the scroll-bar
+    test runs at 640x200.
+  - **What "the board has room" means now.** All ten rows fit: the scroll is
+    as tall as the rows' own minimum heights add up to, and no bar shows. At
+    640x360 that is 210 px for 169.
+  - **Proof.** Rows 30 px tall turned two tests red, and an uninset header
+    turned the alignment test red.
+

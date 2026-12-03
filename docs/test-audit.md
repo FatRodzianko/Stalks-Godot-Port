@@ -19,6 +19,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 | 6. Ranked gaps | D323 | 34 new tests for gaps 1, 2, 3, 5, 6, 7 and 9 (4 and 8 were closed by D321 and D322). No bugs found. Gap 10 was unused code; the owner had it deleted (D324). |
 | 7. testing.md refresh | D326 | About 25 false or stale claims corrected, every count recounted (2,277 tests in 85 scripts). |
 | 8. Duplicates and cosmetics | D326 | 15 fewer tests: duplicates merged or deleted, each covered by another test. Stale comments, misplaced docstrings and dead lines fixed. Three convention checks widened. The test-run cleanup bug was fixed (D325). |
+| FU5, FU7, FU8 | D327 | The loan warnings ask `LoanRules` instead of hard-coding the rule. The board tests run at 640x360. |
 
 Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 
