@@ -946,6 +946,26 @@ func test_coming_back_clears_the_away_flag() -> void:
 	)
 
 
+## **The fault this guards (D120).** The reclaim path once seated the returning
+## peer without telling the host's own screens, so the host's board went on
+## calling them away. The board's reaction is tested in test_client_board.gd by
+## emitting `player_joined` by hand; this checks that a real reclaim emits it,
+## once, with the returning player's id (docs/test-audit.md FW22).
+func test_coming_back_tells_the_host_who_rejoined() -> void:
+	if not await _match_with_steam_ids():
+		return
+	if not await _harness.drop_client(self):
+		return
+	watch_signals(_harness.host)
+
+	var back: ClientSession = _come_back()
+	await _harness.settle(self, 30)
+
+	assert_true(back.has_joined(), "the test needs the welcome to land")
+	assert_signal_emit_count(_harness.host, "player_joined", 1)
+	assert_signal_emitted_with_parameters(_harness.host, "player_joined", [&"p1"])
+
+
 ## **The fault this guards.** The welcome says who you are and what the match
 ## looks like; it does not say whether the match has *started*. A client that is
 ## only welcomed cannot tell a lobby from a game - year 0 is a real year - so it

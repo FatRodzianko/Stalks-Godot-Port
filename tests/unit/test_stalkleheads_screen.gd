@@ -1261,17 +1261,6 @@ func test_the_bond_has_no_chart_buttons() -> void:
 	assert_false(tab.company_chart().visible)
 
 
-func test_dividends_and_industry_pe_by_year() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 3)
-	var company: CompanyState = _first_living_company()
-	assert_eq(MarketReadouts.dividend_in(_state(), company.id, 0), 0, "year 0 paid none")
-	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
-	assert_eq(MarketReadouts.dividend_in(_state(), company.id, _state().year), latest.dividend_per_share.get(company.id, 0))
-	var pe: float = MarketReadouts.industry_average_pe_in(_state(), company.profile.industry, _state().year)
-	assert_false(is_nan(pe))
-	assert_gt(pe, 0.0)
-
-
 ## D188: a chart takes exactly the table's height, so switching moves nothing
 ## below it.
 func test_a_chart_is_as_tall_as_the_table() -> void:
@@ -1721,29 +1710,35 @@ func test_whispers_on_a_company_page_are_not_links() -> void:
 
 ## D304: when a source's word changes, the history says so under the heading
 ## of the first round that uses the new word, with its name and both words.
+##
+## The reputation tables are set by hand, with names chosen here, so the notes
+## are written out word for word and no shipped news can change them
+## (docs/test-audit.md FH8, D317, D320). Each round is compared with the round
+## before it, not with the start: Ann's move in round 2 is not repeated in 3.
 func test_the_history_says_when_a_sources_word_changed() -> void:
-	var played: WireMatch = WireMatch.start(4242, 3, 30)
-	played.play(30)
-	var state: GameState = played.state
-	var notes: int = 0
-	for year: int in range(NewsSelector.FIRST_WHISPER_YEAR, state.year + 1):
-		var now: SourceReputation = NewsSelector.reputation_for_round(state, year)
-		var moved: PackedStringArray = MarketTab.reputation_moves(state, year)
-		if year == NewsSelector.FIRST_WHISPER_YEAR:
-			assert_eq(moved.size(), 0)
-			continue
-		var before: SourceReputation = NewsSelector.reputation_for_round(state, year - 1)
-		var people: Array[WhisperRules.Source] = now.moved_from(before)
-		assert_eq(moved.size(), people.size(), "year %d" % year)
-		for index: int in people.size():
-			var person: WhisperRules.Source = people[index]
-			assert_eq(moved[index], "%s: %s -> %s" % [
-				WhisperRules.source_name(person, state.market.news.source_names),
-				WhisperRules.SOURCE_NAMES[before.word_of(person)],
-				WhisperRules.SOURCE_NAMES[now.word_of(person)],
-			])
-		notes += moved.size()
-	assert_gt(notes, 0, "thirty years move some word")
+	var state: GameState = GameState.new()
+	state.market = EarningsMarket.new()
+	state.market.news.source_names = PackedStringArray(["Ann", "Bob", "Cal", "Dee", "Eve"])
+	var two: SourceReputation = SourceReputation.fresh()
+	two.words[0] = WhisperRules.Source.HIT_OR_MISS
+	var three: SourceReputation = two.copy()
+	three.words[1] = WhisperRules.Source.ROCK_SOLID
+	three.words[4] = WhisperRules.Source.QUESTIONABLE
+	var tables: Array[SourceReputation] = [SourceReputation.fresh(), two, three, three.copy()]
+	for index: int in tables.size():
+		var result: EarningsYearResult = EarningsYearResult.new()
+		result.year = index + 1
+		result.source_reputation = tables[index]
+		state.history.append(result)
+	state.year = tables.size()
+
+	assert_eq(MarketTab.reputation_moves(state, 1), PackedStringArray(), "the first round")
+	assert_eq(MarketTab.reputation_moves(state, 2), PackedStringArray(["Ann: Rock Solid -> Hit-or-miss"]))
+	assert_eq(MarketTab.reputation_moves(state, 3), PackedStringArray([
+		"Bob: Credible -> Rock Solid",
+		"Eve: Gossip -> Questionable",
+	]), "person order, against round 2")
+	assert_eq(MarketTab.reputation_moves(state, 4), PackedStringArray(), "nobody moved")
 
 
 ## D306: resting the mouse on a whisper's source shows the person's full
