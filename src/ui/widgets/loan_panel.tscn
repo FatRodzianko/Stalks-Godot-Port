@@ -257,6 +257,12 @@ autowrap_mode = 3
 [node name="CloseRow" type="HBoxContainer" parent="Centre/Dialog/Body"]
 layout_mode = 2
 
+[node name="ShowMarginSales" type="CheckBox" parent="Centre/Dialog/Body/CloseRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Show what a margin call sold"
+
 [node name="Spacer" type="Control" parent="Centre/Dialog/Body/CloseRow"]
 layout_mode = 2
 size_flags_horizontal = 3

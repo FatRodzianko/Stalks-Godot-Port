@@ -268,7 +268,10 @@ func _refresh_holdings(state: GameState, board_order: Array[StringName]) -> void
 			row.info_requested.connect(_on_row_info_requested)
 			_holding_rows[stalk_id] = row
 		_holdings_list.move_child(row, index)
-		row.display(state.stalk_by_id(stalk_id), _context.held(stalk_id))
+		row.display(
+			state.stalk_by_id(stalk_id), _context.held(stalk_id),
+			MarketReadouts.year_move_percent(state, stalk_id),
+		)
 		_context.prepare_holding(row, stalk_id)
 	_holdings_none.visible = held_ids.is_empty()
 

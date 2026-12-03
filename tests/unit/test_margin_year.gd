@@ -168,6 +168,35 @@ func test_a_call_not_settled_is_sold_for_at_the_prices_the_player_saw_and_enters
 	)
 
 
+## The preview READY's question shows (D311) is the sale the year makes: the
+## same holdings, shares and prices, and the same total, for several calls of
+## different depth. Both come from `MarginRules.forced_sale_plan`; this is the
+## check that the year does not sell anything the plan did not say.
+func test_the_preview_is_exactly_the_sale_the_year_makes() -> void:
+	for owed_percent: int in [72, 80, 90, 99]:
+		var setup: Array = _one_year_in()
+		var state: GameState = setup[0]
+		var player: PlayerState = state.players[0]
+		_put_in_call(state, player)
+		var held: int = TradeRules.holdings_value(player, state)
+		@warning_ignore("integer_division")
+		player.margin_owed = held * owed_percent / 100
+		var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(player, state)
+		var value: int = MarginRules.forced_sale_value(player, state)
+		var preview: PackedStringArray = MarginSaleText.lines(plan, state)
+		assert_false(plan.is_empty(), "owing %d%%: a sale" % owed_percent)
+
+		var result: EarningsYearResult = (setup[1] as EarningsYearResolver).advance_year(state, setup[2])
+		var sold: Array[MarginYearChange.Sale] = result.margin_change_for(player.id).forced_sales
+		assert_eq(sold.size(), plan.size(), "owing %d%%: as many sales" % owed_percent)
+		for index: int in mini(sold.size(), plan.size()):
+			assert_eq(sold[index].stalk_id, plan[index].stalk_id)
+			assert_eq(sold[index].shares, plan[index].shares)
+			assert_eq(sold[index].price, plan[index].price)
+		assert_eq(MarginSaleText.total(sold), value, "owing %d%%: the same total" % owed_percent)
+		assert_eq(MarginSaleText.lines(sold, state), preview, "owing %d%%: the same words" % owed_percent)
+
+
 func test_an_away_player_is_sold_for_like_anyone_else() -> void:
 	var setup: Array = _one_year_in()
 	var state: GameState = setup[0]

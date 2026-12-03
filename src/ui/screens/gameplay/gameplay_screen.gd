@@ -25,6 +25,7 @@ const StalkPanelScene: PackedScene = preload("res://src/ui/widgets/stalk_panel.t
 const MarketTabsScene: PackedScene = preload("res://src/ui/screens/stalkleheads/market_tabs.tscn")
 const YearDigestScene: PackedScene = preload("res://src/ui/widgets/year_digest_panel.tscn")
 const WipeOutPanelScene: PackedScene = preload("res://src/ui/widgets/wipe_out_panel.tscn")
+const MarginSalePanelScene: PackedScene = preload("res://src/ui/widgets/margin_sale_panel.tscn")
 
 const MESSAGE_SECONDS: float = 5.0
 
@@ -118,6 +119,10 @@ var _news_panel: NewsPanel
 ## YOU WERE WIPED OUT (D274). Built the first time it is needed, so it is
 ## added after the news and sits in front of it.
 var _wipe_out_panel: WipeOutPanel
+
+## What a margin call sold for the player, after the year (D312). Built the
+## first time it is needed.
+var _margin_sale_panel: MarginSalePanel
 
 ## A company's details, opened by clicking its row.
 var _stalk_panel: StalkPanel
@@ -445,6 +450,28 @@ func _report_a_wipe_out(result: YearResult) -> void:
 	_wipe_out_panel.show_report(change, _session.state())
 
 
+## The year a margin call the local player did not cover sold stalks for them:
+## say what, in front of the news (D312). From the year's record as it reached
+## this machine, so a client shows the host's sale, never one of its own. Before
+## the wipe-out report, so a year that does both puts the wipe-out in front.
+func _report_a_margin_sale(result: YearResult) -> void:
+	var change: MarginYearChange = result.margin_change_for(_session.local_player_id())
+	if change == null or change.forced_sales.is_empty():
+		return
+	if not MarginSalePanel.is_wanted():
+		return
+	if _margin_sale_panel == null:
+		_margin_sale_panel = MarginSalePanelScene.instantiate()
+		add_child(_margin_sale_panel)
+	move_child(_margin_sale_panel, -1)
+	_margin_sale_panel.show_report(change, _session.state())
+
+
+## The margin sale report, or null before one was needed. For tests.
+func margin_sale_panel() -> MarginSalePanel:
+	return _margin_sale_panel
+
+
 ## The wipe-out report, or null before one was needed. For tests.
 func wipe_out_panel() -> WipeOutPanel:
 	return _wipe_out_panel
@@ -734,7 +761,7 @@ func _refresh_holdings(game: GameState, player: PlayerState) -> void:
 		held_any = true
 		var row: HoldingRow = HoldingRowScene.instantiate()
 		_holding_list.add_child(row)
-		row.display(stalk, shares)
+		row.display(stalk, shares, MarketReadouts.year_move_percent(game, stalk.id))
 		row.set_trading_open(trading)
 		row.sell_requested.connect(_on_sell_requested)
 		row.sell_all_requested.connect(_on_sell_all_requested)
@@ -1177,6 +1204,10 @@ func _is_in_margin_call(player: PlayerState) -> bool:
 ## not; it says what will be sold.
 func _ask_about_the_margin_call(player: PlayerState) -> void:
 	var game: GameState = _session.state()
+	# What would go, holding by holding (D311): the plan the year carries out at
+	# step 0, at these same prices, so this is the sale and not an estimate.
+	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(player, game)
+	var sale_lines: String = "\n".join(MarginSaleText.lines(plan, game))
 	# The owner's wording (third manual run of AU), figures from the rules.
 	_confirm_panel.ask(
 		"You have a margin call: Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
@@ -1185,7 +1216,8 @@ func _ask_about_the_margin_call(player: PlayerState) -> void:
 			Palette.format_money(MarginRules.forced_sale_value(player, game))
 		)
 		+ "starting with your largest holdings. "
-		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT,
+		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT
+		+ "\n\n" + sale_lines,
 		"Ready anyway",
 		"Go back",
 	)
@@ -1447,6 +1479,7 @@ func _on_year_resolved(result: YearResult) -> void:
 	# is easy to miss and this is the one thing each year that moves the market
 	# under them. Every year, including the quiet ones. See decisions.md D101.
 	_announce_the_news(result)
+	_report_a_margin_sale(result)
 	_report_a_wipe_out(result)
 
 

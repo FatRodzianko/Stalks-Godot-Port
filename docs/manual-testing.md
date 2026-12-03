@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk)
 
 ---
 
@@ -5059,6 +5059,127 @@ checkout before exporting: `tests/unit/test_conventions.gd` has a test named
 16. Press **Ready for New Year** until the result screen shows.
 17. Click **YEAR BY YEAR**.
 18. Repeat steps 9 to 13 on this list.
+
+<a id="section-bk"></a>
+
+### BK - Holdings hover and the margin call's forced sale (decisions.md D310, D311, D312)
+
+One machine, no Steam. Run on a locally exported build containing D312. To check a
+checkout before exporting: the file `src/ui/widgets/margin_sale_panel.gd` exists.
+
+Seeds 113, 174 and 196 each lead to a real margin call at the next year end when the
+stalk and share count named below are bought on margin in year 1, and the forced sale
+does not wipe the player out. They were found by playing each seed through the
+session headlessly on 2026-12-03. If a later change to the market moves them, step 26
+will not show MARGIN CALL; the same checks are covered by
+`tests/unit/test_margin_screen.gd`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Check the **Margin** row's box is ticked.
+5. Type **113** in **Seed**.
+6. Click **START**.
+7. Click **Ready for New Year**.
+8. Close the news.
+9. Check the year shown is 1.
+10. Click **MARGIN** in the bottom-left corner.
+11. Check **Show what a margin call sold**, beside **Close**, is ticked. If it is not ticked, click it.
+12. Tick **Buy on margin**.
+13. Close the MARGIN dialog.
+14. On the **EXCHANGE** tab, find the row **TEAM**.
+15. Type **92** in TEAM's box.
+16. Click TEAM's **BUY**.
+17. If a question starting **This buy costs** appears, click **Buy on margin**.
+18. Click **HOLDINGS** on the right.
+19. Hold the mouse over **TEAM** on the holding row.
+20. Check the tooltip reads **Teamsters Pension Fund**, and under it **This year:** with a signed percent.
+21. Hold the mouse over the **92** on the same row.
+22. Check the same tooltip appears.
+23. Click **Ready for New Year**.
+24. Close the news.
+25. Check the year shown is 2.
+26. Check the HOLDINGS panel shows **MARGIN CALL** in red.
+27. Click **Ready for New Year**.
+28. Check a question appears starting **You have a margin call**.
+29. Check that under the question there is a line starting **TEAM:**, then a number of shares, **at**, a price, and an amount.
+30. Check the price on that line is the PRICE in TEAM's row on the EXCHANGE tab.
+31. Check the amount on that line is the amount in the question's sentence **of stalks will be sold**.
+32. Write down the TEAM line.
+33. Click **Ready anyway**.
+34. Check a panel titled **SOLD FOR THE MARGIN CALL** appears in front of the news.
+35. Check its TEAM line is the line written down at step 32.
+36. Check **Total:** shows the same amount.
+37. Check **Don't show again** is not ticked.
+38. Click **Close**.
+39. Close the news if it is showing.
+40. Press **Escape**.
+41. Click **LEAVE TO TITLE SCREEN**.
+42. Click **SINGLE PLAYER**.
+43. Set **Game** to **StalkleHeads**.
+44. Type **174** in **Seed**.
+45. Click **START**.
+46. Repeat steps 7 to 14.
+47. Type **70** in TEAM's box.
+48. Repeat steps 16 and 17.
+49. Repeat steps 23 to 27.
+50. Click **Ready anyway**.
+51. Check the **SOLD FOR THE MARGIN CALL** panel appears.
+52. Tick **Don't show again**.
+53. Click **Close**.
+54. Close the news if it is showing.
+55. Press **Escape**.
+56. Click **LEAVE TO TITLE SCREEN**.
+57. Click **SINGLE PLAYER**.
+58. Set **Game** to **StalkleHeads**.
+59. Type **196** in **Seed**.
+60. Click **START**.
+61. Click **Ready for New Year**.
+62. Close the news.
+63. Click **MARGIN** in the bottom-left corner.
+64. Check **Show what a margin call sold** is not ticked.
+65. Tick **Buy on margin**.
+66. Close the MARGIN dialog.
+67. Type **89** in **BBBB**'s box.
+68. Click BBBB's **BUY**.
+69. If a question starting **This buy costs** appears, click **Buy on margin**.
+70. Repeat steps 23 to 27.
+71. Click **Ready anyway**.
+72. Check no **SOLD FOR THE MARGIN CALL** panel appears.
+73. Check the bottom bar reads **Margin call sale** with an amount.
+74. Close the news if it is showing.
+75. Click **MARGIN** in the bottom-left corner.
+76. Click **Show what a margin call sold** so it is ticked.
+77. Close the MARGIN dialog.
+78. Press **Escape**.
+79. Click **LEAVE TO TITLE SCREEN**.
+80. Click **SINGLE PLAYER**.
+81. Set **Game** to **StalkleHeads**.
+82. Type **196** in **Seed**.
+83. Click **START**.
+84. Repeat steps 7 to 14.
+85. Type **89** in **BBBB**'s box.
+86. Click BBBB's **BUY**.
+87. If a question starting **This buy costs** appears, click **Buy on margin**.
+88. Repeat steps 23 to 27.
+89. Click **Ready anyway**.
+90. Check the **SOLD FOR THE MARGIN CALL** panel appears.
+91. Click **Close**.
+92. Press **Escape**.
+93. Click **LEAVE TO TITLE SCREEN**.
+94. Click **SINGLE PLAYER**.
+95. Set **Game** to **Stalks Stalks Stalks**.
+96. Click **START**.
+97. Click **Ready for New Year**.
+98. Close the news.
+99. Type **1** in the box of the first row under **Available Stalks**.
+100. Click that row's **BUY**.
+101. Hold the mouse over the stalk's name under **Your Stalks**.
+102. Check the tooltip shows the stalk's full name, and under it **This year:** with a signed percent.
+103. Click **Ready for New Year**.
+104. Close the news.
+105. Click **LOANS** in the bottom-left corner.
+106. Check there is no **Show what a margin call sold** box.
 
 ### Known gaps, so they are not surprises
 

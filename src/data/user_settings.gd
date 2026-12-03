@@ -72,6 +72,12 @@ const DEFAULT_SHOW_NEWS: bool = true
 ## not, and starts off in every match. See decisions.md D268.
 const DEFAULT_CONFIRM_MARGIN_BUYS: bool = true
 
+## **On until a player turns it off.** After a year in which a margin call was
+## not covered and stalks were sold for the player, a panel lists what was sold.
+## It has a "Don't show again" box, and the MARGIN dialog's "Show what a
+## margin call sold" turns it back on. See decisions.md D312.
+const DEFAULT_SHOW_MARGIN_SALES: bool = true
+
 
 var volume_percent: int = DEFAULT_VOLUME
 
@@ -104,6 +110,9 @@ var show_news: bool = DEFAULT_SHOW_NEWS
 
 ## Whether a BUY that borrows on margin asks first.
 var confirm_margin_buys: bool = DEFAULT_CONFIRM_MARGIN_BUYS
+
+## Whether the year a margin call sold stalks for the player says what it sold.
+var show_margin_sales: bool = DEFAULT_SHOW_MARGIN_SALES
 
 
 ## Reads the file, or returns the defaults above if there is not one.
@@ -146,6 +155,9 @@ static func load_from(path: String = PATH) -> UserSettings:
 	settings.confirm_margin_buys = bool(
 		file.get_value(SECTION_GAME, "confirm_margin_buys", DEFAULT_CONFIRM_MARGIN_BUYS)
 	)
+	settings.show_margin_sales = bool(
+		file.get_value(SECTION_GAME, "show_margin_sales", DEFAULT_SHOW_MARGIN_SALES)
+	)
 	# Stored as two integers rather than a Vector2i so the file stays something
 	# a person can read and correct by hand after a bad resolution has locked
 	# them out of the settings screen.
@@ -171,6 +183,7 @@ func save_to(path: String = PATH) -> void:
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
 	file.set_value(SECTION_GAME, "show_news", show_news)
 	file.set_value(SECTION_GAME, "confirm_margin_buys", confirm_margin_buys)
+	file.set_value(SECTION_GAME, "show_margin_sales", show_margin_sales)
 	file.set_value(SECTION_DISPLAY, "resolution_width", resolution.x)
 	file.set_value(SECTION_DISPLAY, "resolution_height", resolution.y)
 	file.save(path)

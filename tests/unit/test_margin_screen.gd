@@ -25,6 +25,7 @@ func before_each() -> void:
 	var known: UserSettings = UserSettings.load_from()
 	known.show_news = true
 	known.confirm_margin_buys = true
+	known.show_margin_sales = true
 	known.save_to()
 
 
@@ -593,6 +594,7 @@ func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
 	_put_in_call(_dear_company())
 	var year: int = _state().year
 	var sold: int = MarginRules.forced_sale_value(_player(), _state())
+	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(_player(), _state())
 
 	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
@@ -605,6 +607,7 @@ func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
 		+ "If you ready now and don't cover, %s of stalks will be sold at this year's prices, " % Palette.format_money(sold)
 		+ "starting with your largest holdings. "
 		+ "Your stalks will be sold until your equity is back up to 40%."
+		+ "\n\n" + "\n".join(MarginSaleText.lines(plan, _state()))
 	))
 	assert_eq((confirm.get_node("%ConfirmButton") as Button).text, "Ready anyway")
 
@@ -637,6 +640,99 @@ func test_the_year_in_review_shows_the_forced_sale() -> void:
 	assert_string_contains(text, row.definition.board_symbol())
 	assert_string_contains(text, "Margin owed")
 	assert_string_contains(_screen.info_text(), "Margin call sale")
+
+
+## READY's question lists each holding that would go (D311), and after the year
+## the report lists the same lines: the preview and the sale cannot disagree.
+func test_the_question_lists_the_sale_and_the_report_after_the_year_matches_it() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(_player(), _state())
+	var preview: PackedStringArray = MarginSaleText.lines(plan, _state())
+	assert_eq(preview.size(), 1, "one holding, so one line")
+	assert_string_starts_with(preview[0], "%s: %d shares at %s, " % [
+		row.definition.board_symbol(), plan[0].shares, Palette.format_money(row.price),
+	])
+
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	var question: String = _message(_screen.confirm_panel())
+	assert_string_ends_with(question, "\n".join(preview))
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+
+	var panel: MarginSalePanel = _screen.margin_sale_panel()
+	assert_not_null(panel)
+	if panel == null:
+		return
+	assert_true(panel.is_showing())
+	assert_eq(panel.sales_lines(), preview, "what was sold is what was shown")
+	var change: MarginYearChange = _state().history[-1].margin_change_for(&"p0")
+	assert_eq(panel.total_text(), "Total: %s" % Palette.format_money(change.forced_sale_proceeds()))
+	assert_false(panel.dont_show_again_box().button_pressed, "unticked the first time")
+	assert_string_contains(panel.why_text(), "40%")
+
+
+func test_dont_show_again_on_the_sale_report_is_kept_and_stops_it() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+	var panel: MarginSalePanel = _screen.margin_sale_panel()
+	panel.dont_show_again_box().button_pressed = true
+	assert_false(UserSettings.load_from().show_margin_sales, "saved the moment it is ticked")
+	panel.hide_panel()
+
+	# Called again, not covered again: no report this time.
+	_close_news()
+	_player().clear_holdings()
+	_put_in_call(_dear_company())
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+	assert_false(_state().history[-1].margin_change_for(&"p0").forced_sales.is_empty(), "set-up: sold again")
+	assert_false(panel.is_showing())
+
+
+func test_a_year_with_no_forced_sale_shows_no_report() -> void:
+	_start()
+	_session.request_margin_borrow(&"p0", 1000)
+	_session.set_ready(&"p0", true)
+	assert_null(_screen.margin_sale_panel())
+
+
+## The MARGIN dialog is the way back from the report's Don't show again. Not
+## Settings: the title screen's card is a fixed size and has no room (D312).
+func test_the_margin_dialog_turns_the_sale_report_back_on() -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.show_margin_sales = false
+	stored.save_to()
+	_start()
+	var panel: LoanPanel = _open_margin_panel()
+	var check: CheckBox = panel.margin_sales_switch()
+	assert_true(check.visible)
+	assert_false(check.button_pressed, "shows the setting as it is")
+	check.button_pressed = true
+	assert_true(UserSettings.load_from().show_margin_sales)
+
+
+func test_the_base_games_loan_dialog_has_no_sale_report_switch() -> void:
+	_start(GameMode.Value.BASE)
+	_session.set_ready(&"p0", true)
+	_close_news()
+	var panel: LoanPanel = _open_margin_panel()
+	assert_false(panel.margin_sales_switch().visible)
+
+
+func test_the_sale_report_fits_the_picture() -> void:
+	_start()
+	_put_in_call(_dear_company())
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+	_screen.size = Vector2(640, 360)
+	await wait_physics_frames(2)
+	var dialog: Control = _screen.margin_sale_panel().get_node("Centre/Dialog")
+	var size: Vector2 = dialog.get_combined_minimum_size()
+	assert_true(size.x <= 640.0, "the report needs %d px across" % size.x)
+	assert_true(size.y <= 360.0, "the report needs %d px down" % size.y)
 
 
 func test_a_year_with_nothing_on_margin_has_no_section() -> void:

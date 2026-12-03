@@ -1,0 +1,118 @@
+extends GutTest
+## Hovering a holding (decisions.md D310): StalkleHeads' HOLDINGS panel and the
+## base game's Your Stalks board both show the company's full name and how far
+## the holding moved over the last year, from `MarketReadouts.year_move_percent`.
+
+
+const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
+
+const SEED: int = 20261203
+
+var _screen: GameplayScreen
+var _session: LocalSession
+var _saved_user: UserSettings
+
+
+func before_each() -> void:
+	_saved_user = UserSettings.load_from()
+	var known: UserSettings = UserSettings.load_from()
+	known.show_news = false
+	known.save_to()
+
+
+func after_each() -> void:
+	_saved_user.save_to()
+
+
+func _start(mode: GameMode.Value) -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = mode
+	settings.max_years = 20
+	settings.player_count = 1
+	settings.rng_seed = SEED
+	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
+	_screen = ScreenScene.instantiate()
+	_screen.setup(_session)
+	add_child_autofree(_screen)
+	add_child_autofree(_session)
+
+
+## A living stalk with a price, the first on the board.
+func _first_priced() -> StalkState:
+	for row: StalkState in _session.state().stalks:
+		if row.has_value():
+			return row
+	return null
+
+
+func _buy_one(row: StalkState) -> void:
+	_session.request_buy(&"p0", row.id, 1)
+	_screen.refresh()
+
+
+# ------------------------------------------------------------- the readout
+
+func test_the_move_is_the_last_years_price_before_and_after() -> void:
+	_start(GameMode.Value.BASE)
+	var row: StalkState = _first_priced()
+	assert_true(is_nan(MarketReadouts.year_move_percent(_session.state(), row.id)), "no year yet")
+	_session.set_ready(&"p0", true)
+	var change: StalkYearChange = _session.state().latest_result().change_for(row.id)
+	var expected: float = MarketReadouts.percent_change(change.price_before, change.price_after)
+	if change.did_split:
+		expected = MarketReadouts.percent_change(change.price_before, change.price_after * 2)
+	assert_almost_eq(MarketReadouts.year_move_percent(_session.state(), row.id), expected, 0.0001)
+
+
+func test_a_split_year_compares_the_holding_not_the_halved_price() -> void:
+	var result: YearResult = YearResult.new()
+	var change: StalkYearChange = StalkYearChange.new()
+	change.stalk_id = &"x"
+	change.price_before = 150
+	change.price_after = 85
+	change.did_split = true
+	result.stalk_changes.append(change)
+	var state: GameState = GameState.new()
+	state.history.append(result)
+	# 150 -> 170 before halving: two shares of 85 against one of 150.
+	assert_almost_eq(MarketReadouts.year_move_percent(state, &"x"), 13.333, 0.01)
+
+
+func test_the_hover_text() -> void:
+	assert_eq(HoldingRow.hover_text("Meowly", NAN), "Meowly")
+	assert_eq(HoldingRow.hover_text("Meowly", 6.4), "Meowly\nThis year: +6%")
+	assert_eq(HoldingRow.hover_text("Meowly", -4.0), "Meowly\nThis year: -4%")
+
+
+# ------------------------------------------------------------- the screens
+
+func test_stalkleheads_holdings_show_the_full_name_and_the_years_move() -> void:
+	_start(GameMode.Value.STALKLEHEADS)
+	_session.set_ready(&"p0", true)
+	var row: StalkState = _first_priced()
+	_buy_one(row)
+	var holding: HoldingRow = _screen.market_tabs().side_panel().holding_row(row.id)
+	assert_not_null(holding)
+	if holding == null:
+		return
+	var expected: String = TermTips.fit(HoldingRow.hover_text(
+		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
+	))
+	assert_string_contains(expected, "This year: ")
+	assert_eq(holding.tooltip_text, expected, "the whole row")
+	assert_eq((holding.get_node("%Name") as Control).tooltip_text, expected, "and the ticker")
+
+
+func test_the_base_game_holdings_show_the_same() -> void:
+	_start(GameMode.Value.BASE)
+	_session.set_ready(&"p0", true)
+	var row: StalkState = _first_priced()
+	_buy_one(row)
+	var holding: HoldingRow = _screen.holding_row_for(row.id)
+	assert_not_null(holding)
+	if holding == null:
+		return
+	assert_eq(holding.tooltip_text, TermTips.fit(HoldingRow.hover_text(
+		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
+	)))
+	assert_string_contains(holding.tooltip_text, "This year: ")

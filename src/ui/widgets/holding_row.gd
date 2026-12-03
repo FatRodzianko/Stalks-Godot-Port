@@ -66,23 +66,35 @@ func configure_as_header() -> void:
 	_sell_all_button.visible = false
 
 
-func display(stalk: StalkState, shares_held: int) -> void:
+## `year_move` is the holding's move over the last year, in percent
+## (`MarketReadouts.year_move_percent`), or NAN before the first year ends.
+func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> void:
 	if _is_header:
 		return
 	_stalk_id = stalk.id
 	# The full name is shown, and scrolls on hover when it does not fit. The
-	# compact row shows the ticker, with the name as its tooltip.
+	# compact row shows the ticker. Either way, hovering the row gives the full
+	# name and the year's move (D310).
 	if _compact:
 		_name_label.set_full_text(String(stalk.definition.ticker))
-		_name_label.tooltip_text = TermTips.fit(stalk.definition.display_name)
 		_name_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		_name_label.set_full_text(stalk.definition.display_name)
+	_name_label.tooltip_text = TermTips.fit(hover_text(stalk.definition.display_name, year_move))
+	tooltip_text = TermTips.fit(hover_text(stalk.definition.display_name, year_move))
 	_owned_label.text = str(shares_held)
 	# Just the number — the field is too narrow for "max N" plus more than three
 	# digits. The word lives in the tooltip.
 	_amount_field.placeholder_text = str(shares_held)
 	_amount_field.tooltip_text = TermTips.fit("Most you can sell: %d" % shares_held)
+
+
+## What hovering a holding shows: the company's full name, and under it the
+## year's move when there has been a year. Static, for tests.
+static func hover_text(full_name: String, year_move: float) -> String:
+	if is_nan(year_move):
+		return full_name
+	return "%s\nThis year: %s" % [full_name, Palette.format_percent_change(year_move)]
 
 
 func set_trading_open(is_open: bool) -> void:

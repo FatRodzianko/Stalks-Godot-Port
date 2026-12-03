@@ -11675,3 +11675,105 @@ screen and on the pause menu (D308), so both had it.
 
 **Rules out:** a custom tooltip control (`_make_custom_tooltip`) for one
 widget; a wider limit for the history list alone.
+
+### D310 - Hovering a holding shows the company's full name and its year's move, in both games
+**2026-12-03 · Accepted** (the owner asked for it on StalkleHeads' HOLDINGS panel)
+
+Mousing over a holding shows two lines: the company's full name, and
+`This year: +6%`. The whole row carries the tooltip, and the ticker carries the
+same one, so it does not matter where on the row the pointer rests.
+
+- **The figure is the holding's move over the last year**:
+  `MarketReadouts.year_move_percent`, the latest `StalkYearChange`'s price
+  before against its price after. In a year the stalk split it compares two
+  shares after with one before, because the split doubled every holding. The
+  halved price would read as a fall of about half when nothing was lost.
+- **It includes the special event.** That matches StalkleHeads' CHG column,
+  which says it includes it (`TermTips.CHANGE`). The base game's "Yearly
+  Change" column leaves the event out on purpose (game-rules.md §5), so in the
+  base game the tooltip can differ from that column in an event year. The
+  tooltip is about what *your holding* did, and the event moved it too.
+- **Rounded to a whole percent** by `Palette.format_percent_change`, the
+  shared formatter. Wrapped by `TermTips.fit` (D309).
+- **The base game gets it too.** The base game uses the same `HoldingRow` and
+  every machine keeps `state.history` (D118). It cost one argument. Before
+  the first year ends there is no move, and the tooltip is the name alone.
+- **From the year's record, not worked out by the row.** The readout is in
+  the sim layer. The row prints what it is given.
+
+**Rules out:** the move since the player bought (needs a cost basis nobody
+keeps); a percent column on HOLDINGS (the panel is 26 characters wide).
+
+### D311 - READY's margin call question lists what would be sold, from the plan the year carries out
+**2026-12-03 · Accepted** (the owner asked to see the auto-sale ahead of time)
+
+READY's question in an open call already said how much would be sold. It now
+lists the sale under that, one line per holding: `TEAM: 50 shares at $181, $9,050`.
+
+- **The same function as the real sale.** The lines come from
+  `MarginRules.forced_sale_plan`. That is the function
+  `MarginRules.apply_forced_sale` carries out at step 0 of the next year
+  (`EarningsYearResolver._sell_for_margin_calls`). The preview and the sale
+  cannot choose differently.
+- **The prices are this year's, and that is exact, not an estimate.** The
+  forced sale is step 0, before anything is drawn and before prices move. It
+  sells at the prices the player is looking at. Prices do not move inside a
+  trading window. So the only thing that can change the list is the player's
+  own trading after closing the question. The sentence above the list already
+  said "at this year's prices", so no new wording was needed for it.
+- **One formatter for both ends.** `MarginSaleText` words the preview here and
+  the report after the year (D312). The two can only differ if the sales do.
+- **Checked** by `test_the_preview_is_exactly_the_sale_the_year_makes`
+  (`test_margin_year.gd`): four calls of different depth, holding by holding,
+  shares, price, total and wording. And by
+  `test_the_question_lists_the_sale_and_the_report_after_the_year_matches_it`
+  (`test_margin_screen.gd`), on screen.
+
+**Rules out:** a second, approximate calculation for the preview; showing the
+list in the MARGIN dialog too (it already says what must be sold, and the
+question is where the player decides).
+
+### D312 - After a year that sold for a margin call, a panel says what was sold
+**2026-12-03 · Accepted** (the owner asked whether the game ever said what was sold on their behalf)
+
+**The answer before this change:** yes, but only in two places that are easy to
+miss. The bottom bar's year summary said `Margin call sale $9,050`, a total
+only. The year in review's YOUR MARGIN ACCOUNT section had one line,
+`Sold for the margin call  TEAM 50 at 181  = $9,050`. The year in review sits
+inside the news panel, and a player who ticked the news panel's
+"Don't show again" never saw it. The wipe-out report (D274) covers only a
+wipe-out, not a forced sale.
+
+**Now** a panel, SOLD FOR THE MARGIN CALL, comes up after such a year. It shows
+in front of the news, and behind a wipe-out report if the same year did both.
+It lists each sale in D311's wording, then the total, and has a
+"Don't show again" box and Close.
+
+- **The title is the year in review's own caption**, "Sold for the margin
+  call", in capitals as panel titles are. The sentence under it is plain
+  explanation, not the owner's wording: what happened and where the money went.
+- **Don't show again** is unticked when the panel appears. It only appears
+  while the setting is on. Ticking it saves at once, as the news panel's does
+  (D102). The setting is `UserSettings.show_margin_sales`, key
+  `show_margin_sales` in the `[game]` section of `user://settings.cfg`, on by
+  default.
+- **The way back is the MARGIN dialog**, not Settings: a switch, "Show what a
+  margin call sold", on the dialog's bottom row beside **Close**, kept in the settings file like
+  the report's box. Without it the box would be a one-way door (D102, D268).
+  Settings was tried first. The title screen's card is a fixed 196 px (D290
+  rules out growing it), Settings already fills it, and the two margin
+  switches side by side need about 655 px where the card has 460. So it went to
+  the one place every margin player has, which is also the only kind of game
+  the report appears in. It shows only in a margin game; the base game's loan
+  dialog never has it.
+- **Multiplayer: the host's sale, never a local one.** The panel reads the
+  local player's `MarginYearChange.forced_sales` from the year's record. On a
+  client that record arrived from the host in the year's message
+  (`StateSync._encode_margin_changes`, already on the wire since M2). A client
+  computes nothing. `test_wire.gd` already checks that a replica's year
+  matches the host's, forced sales included.
+
+**Rules out:** a Settings row (it moves the title screen, see above); reusing
+`ConfirmPanel` (a report has one answer, not two);
+`WipeOutRow`'s before-and-after columns (a forced sale has no "after");
+remembering the choice per match.

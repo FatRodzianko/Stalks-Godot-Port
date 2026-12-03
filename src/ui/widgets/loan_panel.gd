@@ -36,10 +36,16 @@ const EQUITY_GOOD_PERCENT: int = 55
 const FALL_GOOD_PERCENT: int = 40
 const FALL_CLOSE_PERCENT: int = 20
 
+## The tooltip of the switch that turns the margin sale report on and off.
+const SALES_SWITCH_TIP: String = (
+	"After a year, list what a margin call sold for you. Kept between games."
+)
+
 
 @onready var _title_label: Label = %Title
 @onready var _terms_label: Label = %Terms
 @onready var _switch: CheckBox = %BuyOnMargin
+@onready var _sales_switch: CheckBox = %ShowMarginSales
 @onready var _pay_label: Label = %PayLabel
 @onready var _status_label: Label = %Status
 @onready var _borrow_box: VBoxContainer = %BorrowBox
@@ -79,6 +85,7 @@ func _ready() -> void:
 	_borrow_field.text_changed.connect(_on_borrow_amount_changed)
 	_pay_field.text_changed.connect(_on_pay_amount_changed)
 	_switch.toggled.connect(_on_switch_toggled)
+	_sales_switch.toggled.connect(_on_sales_switch_toggled)
 
 
 func setup(session: GameSession) -> void:
@@ -169,6 +176,7 @@ func refresh() -> void:
 	_pay_minimum_button.visible = true
 	_repay_max_button.visible = false
 	_switch.visible = false
+	_sales_switch.visible = false
 	_status_label.visible = true
 	_figures.visible = false
 	_terms_label.text = _terms_text()
@@ -296,6 +304,11 @@ func _refresh_margin(player: PlayerState) -> void:
 	_switch.visible = true
 	_switch.tooltip_text = TermTips.fit(TermTips.BUY_ON_MARGIN)
 	_switch.set_pressed_no_signal(_buy_on_margin)
+	# The way back from the margin sale report's Don't show again (D312). Kept
+	# between games, unlike Buy on margin, so it is read from the settings file.
+	_sales_switch.visible = true
+	_sales_switch.tooltip_text = TermTips.fit(SALES_SWITCH_TIP)
+	_sales_switch.set_pressed_no_signal(UserSettings.load_from().show_margin_sales)
 
 	var in_call: bool = MarginRules.is_in_call(player, game)
 	var room: int = MarginRules.borrowing_room(player, game)
@@ -499,6 +512,13 @@ func _on_pay_minimum_pressed() -> void:
 	payment_requested.emit(player.loan.min_payment)
 
 
+## Saved at once, as the report's own Don't show again box is.
+func _on_sales_switch_toggled(on: bool) -> void:
+	var stored: UserSettings = UserSettings.load_from()
+	stored.show_margin_sales = on
+	stored.save_to()
+
+
 func _on_switch_toggled(on: bool) -> void:
 	_buy_on_margin = on
 	buy_on_margin_toggled.emit(on)
@@ -554,6 +574,10 @@ func repay_button() -> Button:
 
 func repay_amount_text() -> String:
 	return _pay_field.text
+
+
+func margin_sales_switch() -> CheckBox:
+	return _sales_switch
 
 
 func buy_on_margin_switch() -> CheckBox:

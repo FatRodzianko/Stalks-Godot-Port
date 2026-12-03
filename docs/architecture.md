@@ -920,6 +920,11 @@ than parts of a screen:
 - **`WipeOutPanel`** — YOU WERE WIPED OUT, after a margin wipe-out (D274): one
   `WipeOutRow` per holding, then cash, the total, what was owed and the equity, from
   the year's `MarginYearChange`.
+- **`MarginSalePanel`** — SOLD FOR THE MARGIN CALL, after a year whose forced sale
+  sold for the local player (D312). Its lines come from `MarginSaleText`
+  (`src/ui/margin_sale_text.gd`), which also words READY's preview of the same
+  sale (D311). It has its own Don't show again, kept in `UserSettings.show_margin_sales`;
+  the MARGIN dialog (`LoanPanel`) has the switch that turns it back on.
 
 A widget knows nothing about the screen holding it: each emits what was asked
 for and the owner decides. `SettingsPanel` is the one exception, and knowingly

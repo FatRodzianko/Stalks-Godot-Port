@@ -256,7 +256,6 @@ static func industry_average_pe(state: GameState, industry_id: StringName) -> fl
 	return _mean_pe(state, living_members(state, industry_id))
 
 
-## The mean P/E of every living company with earnings: the market P/E.
 ## A move from `before` to `after` as a percentage of `before`: a price's
 ## year-on-year change. `NONE` from nothing.
 static func percent_change(before: int, after: int) -> float:
@@ -265,6 +264,27 @@ static func percent_change(before: int, after: int) -> float:
 	return (after - before) * 100.0 / float(before)
 
 
+## How far a holding of `stalk_id` moved in the last year, as a percentage:
+## the latest year's price before against its price after. A split year
+## compares two shares after against one before, since the split doubled every
+## holding (`YearResolver`, `EarningsYearResolver`), so it is the holding's
+## value that moved, not the halved price. `NONE` before the first year ends
+## or for a stalk the year did not price. Both games: the HOLDINGS tooltip
+## (decisions.md D310).
+static func year_move_percent(state: GameState, stalk_id: StringName) -> float:
+	var latest: YearResult = state.latest_result()
+	if latest == null:
+		return NONE
+	var change: StalkYearChange = latest.change_for(stalk_id)
+	if change == null:
+		return NONE
+	var after: int = change.price_after
+	if change.did_split:
+		after *= 2
+	return percent_change(change.price_before, after)
+
+
+## The mean P/E of every living company with earnings: the market P/E.
 static func market_pe(state: GameState) -> float:
 	var alive: Array[CompanyState] = []
 	for company: CompanyState in state.market.companies:

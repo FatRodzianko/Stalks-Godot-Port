@@ -841,6 +841,30 @@ enough to need nothing. `test_conventions.gd` checks this (D309).
 - A networked match: playing on is not built there.
 - How a 19-digit sum of money looks in a label.
 
+### Holdings hover and the margin call's forced sale (D310-D312)
+
+- **`tests/unit/test_holding_hover.gd`:**
+  - the year's move is the latest year's price before and after
+  - a split year compares the holding, not the halved price
+  - the hover text, with and without a year behind it
+  - StalkleHeads' HOLDINGS row and the base game's Your Stalks row both carry it
+- **`tests/unit/test_margin_year.gd`:** the preview READY shows is exactly the sale the
+  year makes. This is checked at four call depths, holding by holding, with the same
+  shares, prices, total and wording.
+- **`tests/unit/test_margin_screen.gd`:**
+  - READY's question ends with the sale's lines
+  - after the year, SOLD FOR THE MARGIN CALL lists the same lines and the total, with
+    Don't show again unticked
+  - ticking it saves at once and stops the next report
+  - no report in a year with no forced sale
+  - the MARGIN dialog's switch turns it back on, and the base game's loan
+    dialog has no such switch
+  - it fits 640 x 360
+
+**Not tested:** a client's report in a networked match on screen. The record it reads
+is the host's, and `test_wire.gd` checks that a replica's years match the host's,
+forced sales included.
+
 ### StalkleHeads balance: the tool and its smoke test
 
 Phase S2 added `tools/balance_report.gd`, the balance tool. How to run it is in

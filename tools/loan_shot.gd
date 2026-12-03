@@ -32,7 +32,8 @@ extends Control
 ## fall that could happen in play), `buy` (the first borrowing BUY's
 ## question), `review` (E: the year in review after a forced sale) or `capped` (a
 ## settled call: the boxes cut to the 40% limit, with the dearest box's tooltip
-## drawn beside it).
+## drawn beside it), `sold` (SOLD FOR THE MARGIN CALL after the year, D312) or
+## `holding_tip` (a holding on HOLDINGS with its hover drawn beside it, D310).
 ##
 ## **The loans dialog**: add `-- --loans=dialog` instead, for the same loans
 ## picture with the loan dialog open over it.
@@ -157,7 +158,9 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 		player.margin_owed = dear.price * 95
 		player.margin_call = true
 		player.net_worth = TradeRules.net_worth(player, state)
-	if _margin in ["call", "call_dialog", "ready", "review"]:
+	if _margin == "holding_tip":
+		session.request_buy(&"p0", dear.id, 5)
+	if _margin in ["call", "call_dialog", "ready", "review", "sold"]:
 		player.set_shares(dear.id, 100)
 		player.cash = 0
 		player.margin_owed = dear.price * 100 * 80 / 100
@@ -179,6 +182,13 @@ func _show_margin(screen: GameplayScreen, ready_button: Button) -> void:
 			# Opened by hand, as clicking the event does, in case this machine
 			# has the year's news turned off.
 			screen.call("_on_more_requested")
+		"sold":
+			ready_button.pressed.emit()
+			(screen.confirm_panel().get_node("%ConfirmButton") as Button).pressed.emit()
+		"holding_tip":
+			screen.market_tabs().side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+			var holding: HoldingRow = screen.market_tabs().side_panel().holding_row(dear.id)
+			_draw_tooltip_of(holding.get_node("%Name"))
 		"hint":
 			# The quantity boxes with Buy on margin on: the margin maximum in red.
 			(screen.get_node("%LoanButton") as Button).pressed.emit()
