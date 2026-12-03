@@ -12134,3 +12134,41 @@ count, or that computes its expected value with the code it checks.
 rule gets a row in the sample table when it is added. A new autoload must be
 added to `_is_node_use`'s pattern, or `src/sim` could reach it unseen.
 
+### D323 - Tests for the gaps the audit ranked highest
+
+**2026-12-03, fix category 6 of docs/test-audit.md, approved by the owner.**
+These are new tests only; nothing in `src/` changed. Each one was proved by
+breaking the code it guards and watching it go red. None found a bug.
+
+- **Gap 1 and G2, the host's own checks.** Every networked test went through
+  `ClientSession`, which stops a request before it is sent, so the host's
+  refusal never ran. `test_host_refuses_raw_requests.gd` sends each economy
+  request raw from a connected peer with no seat. The host refuses every one
+  and the match is unchanged. A raw negative margin borrow is refused too. Let
+  through, it would make the debt negative.
+- **Gap 2, a pinned StalkleHeads trace.** `test_stalkleheads_golden.gd`,
+  beside the base game's `test_golden_history.gd`, which is unchanged.
+  - Market news takes a draw from the match's stream and moves prices, so a
+    trace on the shipped books would re-pin whenever news is added (D320). The
+    trace uses four market news lines built in the test. Company news,
+    whispers and chatter take no draw and move nothing.
+  - Its record is written to `user://`, not the run's own folder, so the file
+    a failure points at survives the next run.
+- **Gap 3, Main after a migration.** `test_main_migration.gd` now drives Main
+  over real ENet on loopback: settling in behind the new host, and a new host
+  keeping the music deck and messages.
+- **Gaps 5, 6 and 9.**
+  - Gap 5: the NPC short seller's squeeze branches, in `test_npc_desk.gd`.
+  - Gap 6: the D220 crash-whisper rate checked roll by roll, in
+    `test_news.gd`.
+  - Gap 9: the "Short squeeze over" and "holds" wording, in
+    `test_market_readouts.gd`.
+- **Gap 7, a StalkleHeads rematch.** `test_stalkleheads_rematch.gd`.
+- **Gap 10 is not a test.**
+  - `EventPool.bag_state`, `restore_bags` and `event_ids` have had no caller
+    since the D209 change removed StalkleHeads' special events.
+  - Their only possible use is the base-game gap that D177 and game-rules.md
+    §5 leave open: a promoted host reshuffles the event bags.
+  - Fixing that changes the base game's network data. Deleting them or keeping
+    them for it is the owner's decision. They stay until then.
+
