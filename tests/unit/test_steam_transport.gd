@@ -22,6 +22,9 @@ const RowScene: PackedScene = preload("res://src/ui/widgets/steam_lobby_row.tscn
 
 func test_it_is_a_transport() -> void:
 	# The whole point: a session takes this exactly as it takes EnetTransport.
+	# Settled when the script is parsed rather than when the assert runs: a
+	# SteamTransport that stopped extending Transport would stop this file
+	# loading.
 	assert_true(SteamTransport.new(123) is Transport)
 
 
@@ -108,11 +111,13 @@ func _browser() -> LobbyBrowser:
 	return browser
 
 
+## A crash guard: what fails it is an engine error from pressing Refresh with
+## no service, which GUT counts as a failure.
 func test_the_browser_survives_having_no_service() -> void:
 	var browser: LobbyBrowser = _browser()
 	assert_eq(browser.lobby_rows().size(), 0)
 	browser.get_node("%RefreshButton").pressed.emit()
-	assert_true(true, "pressing things with no service must not crash")
+	assert_eq(browser.lobby_rows().size(), 0, "refreshing with no service lists nothing")
 
 
 func test_the_browser_lists_what_steam_reports() -> void:
@@ -336,6 +341,10 @@ func test_a_row_asks_to_join_and_nothing_more() -> void:
 ## Steam is started at launch now rather than on the first click of Join Game,
 ## which visibly stalled the panel (D59, amended). The suite still must not
 ## reach for Steam, so the warm-up skips itself without a display.
+##
+## A crash guard: the asserts only confirm the setting. What fails this test is
+## an engine error from the warm-up reaching for Steam, which GUT counts as a
+## failure.
 func test_warming_up_steam_does_nothing_without_a_display() -> void:
 	var main: Main = preload("res://src/ui/screens/main/main.tscn").instantiate()
 	add_child_autofree(main)
@@ -358,6 +367,8 @@ func test_warming_up_steam_does_nothing_without_a_display() -> void:
 # they must do nothing rather than fault. See manual-testing.md A9 for the
 # behaviour itself, and decisions.md D106.
 
+## A crash guard: the lobby id was 0 before the calls as well. What fails this
+## test is an engine error from any of the three calls.
 func test_lobby_visibility_is_a_no_op_without_steam() -> void:
 	var service: SteamService = SteamService.new()
 	add_child_autofree(service)

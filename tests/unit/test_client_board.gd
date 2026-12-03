@@ -232,7 +232,6 @@ func test_a_client_can_ready_up_from_the_board() -> void:
 	var board: GameplayScreen = await _client_board()
 
 	var ready_button: Button = board.get_node("%ReadyButton")
-	gut.p("client ready button disabled: %s" % ready_button.disabled)
 	ready_button.pressed.emit()
 	await _harness.settle(self)
 
@@ -254,14 +253,11 @@ func test_a_clients_board_opens_for_trading_in_year_one() -> void:
 	await _harness.settle(self)
 	await wait_process_frames(2)
 
-	gut.p("host year: %d" % _harness.host.state().year)
-	gut.p("client year: %d" % _harness.client.state().year)
 	assert_eq(_harness.client.state().year, 1, "the client should have advanced too")
 
 	var first_row: StalkRow = board.get_node("%StalkList").get_child(0)
 	var buy_button: Button = first_row.get_node("%BuyButton")
 	var amount: LineEdit = first_row.get_node("%Amount")
-	gut.p("client buy disabled: %s, field editable: %s" % [buy_button.disabled, amount.editable])
 	assert_false(buy_button.disabled, "a client should be able to buy in year 1")
 	assert_true(amount.editable, "and type an amount")
 

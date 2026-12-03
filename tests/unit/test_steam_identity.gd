@@ -49,7 +49,9 @@ func test_a_player_has_no_steam_account_by_default() -> void:
 
 
 ## The lobby list is built from the synced roster, so an account that does not
-## survive the snapshot reaches nobody but the host.
+## survive the snapshot reaches nobody but the host. A rival's account is sent
+## like anybody's: it is already visible to everyone in a Steam lobby through
+## Steam itself, so hiding it would protect nothing and break the avatars.
 func test_a_steam_account_survives_the_snapshot() -> void:
 	var state: GameState = _two_players()
 	state.players[1].steam_id = 76561197960287930
@@ -59,18 +61,6 @@ func test_a_steam_account_survives_the_snapshot() -> void:
 	StateSync.apply_state(received, encoded, ContentLibrary.load_from())
 
 	assert_eq(received.players[1].steam_id, 76561197960287930)
-
-
-## It is already visible to everyone in a Steam lobby through Steam itself, so
-## hiding it from the snapshot would protect nothing and break the avatars.
-func test_a_steam_account_is_not_redacted_from_rivals() -> void:
-	var state: GameState = _two_players()
-	state.players[1].steam_id = 7656119796028793
-
-	var seen_by_ada: Dictionary = StateSync.encode_state(state)
-	var rival: Dictionary = seen_by_ada["players"][1]
-
-	assert_eq(int(rival.get("steam_id", 0)), 7656119796028793)
 
 
 # ------------------------------------------------------- the portrait itself
@@ -159,6 +149,9 @@ func test_nothing_steam_shaped_answers_yes_when_steam_is_absent() -> void:
 	assert_eq(service.local_steam_id(), 0)
 
 
+## A crash guard more than anything: `avatar_ready` would arrive later even with
+## Steam, so the assertion proves little. What fails this test is an engine
+## error from asking for a portrait with no Steam to ask.
 func test_asking_for_an_avatar_without_steam_does_nothing() -> void:
 	var service: SteamService = SteamService.new()
 	add_child_autofree(service)

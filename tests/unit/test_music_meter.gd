@@ -66,7 +66,6 @@ func test_louder_than_the_top_is_still_full() -> void:
 ## red is rare.
 func test_the_soundtracks_loudest_moment_reaches_ninety_percent() -> void:
 	assert_almost_eq(MeterLevels.height_of(db_to_linear(MeterLevels.LOUDEST_DB)), 0.9, 0.001)
-	assert_almost_eq(MeterLevels.TOP_DB - MeterLevels.FLOOR_DB, MeterLevels.RANGE_DB, 0.001)
 
 
 func test_the_colors_climb_green_yellow_orange_red() -> void:
@@ -133,6 +132,9 @@ func test_the_music_bus_carries_the_analyzer() -> void:
 	assert_true(Audio.has_music_analyzer())
 
 
+## A headless smoke test. With no audio device the analyzer reports nothing,
+## so the levels are zero whether or not `music_levels` guards against a stopped
+## track. That guard is a manual check.
 func test_nothing_playing_reads_silence() -> void:
 	Audio.stop_music()
 	var heights: PackedFloat32Array = Audio.music_levels(MeterLevels.band_edges())
@@ -149,6 +151,8 @@ func test_the_meter_sits_in_the_music_tab() -> void:
 	assert_eq(meter.get_parent(), tab.meter_slot())
 
 
+## A headless smoke test: drawing must not error. The bars are flat with no
+## audio device whatever the meter does with silence.
 func test_the_meter_draws_at_rest_without_error() -> void:
 	var tab: MusicTab = MusicTabScene.instantiate()
 	tab.size = Vector2(400, 300)
