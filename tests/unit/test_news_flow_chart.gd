@@ -73,6 +73,52 @@ func _editor() -> NewsBookEditor:
 	return NewsBookEditor.new(_shipped_books())
 
 
+## Books made here, laid out as the shipped ones are (market.tres, energy.tres,
+## companies.tres, so `NewsBookRouter` finds a book for each new item), with
+## one or two items of each kind the editor tests draw arrows between. Every
+## `requires` starts empty. Tests about the rules run on these rather than on
+## the shipped books, which the owner keeps adding news and arrows to with this
+## very tool (D320, docs/test-audit.md FH14). The ids are made-up stand-ins:
+## nothing here checks the shipped books hold them.
+func _scratch_editor() -> NewsBookEditor:
+	var market: NewsBook = NewsBook.new()
+	var crash: MarketNews = MarketNews.new()
+	crash.id = &"mkt_bear_crash_1"
+	crash.mood = NewsBands.Mood.BEAR
+	crash.moves = NewsBands.bit(NewsBands.Move.CRASH)
+	crash.headline = "placeholder"
+	market.market_news.assign([crash])
+	var whisper: Whisper = Whisper.new()
+	whisper.id = &"whisp_company_worse_1"
+	whisper.text = "placeholder"
+	market.whispers.assign([whisper])
+
+	var energy: NewsBook = NewsBook.new()
+	var reports: Array[IndustryReport] = []
+	for id: String in ["ind_energy_surge_1", "ind_energy_surge_2", "ind_energy_down_1", "ind_energy_down_2"]:
+		var report: IndustryReport = _item(id)
+		report.industry_id = &"energy"
+		reports.append(report)
+	energy.industry_reports = reports
+
+	var companies: NewsBook = NewsBook.new()
+	var news: Array[CompanyNews] = []
+	for id: String in ["cnews_mafia_bear_1", "cnews_mafia_bear_2"]:
+		var company: CompanyNews = CompanyNews.new()
+		company.id = StringName(id)
+		company.company_id = &"mafia"
+		company.text = "placeholder"
+		news.append(company)
+	companies.company_news = news
+
+	var books: Dictionary[String, NewsBook] = {
+		"%s/market.tres" % SCRATCH_DIR: market,
+		"%s/energy.tres" % SCRATCH_DIR: energy,
+		"%s/companies.tres" % SCRATCH_DIR: companies,
+	}
+	return NewsBookEditor.new(books)
+
+
 func _requires(editor: NewsBookEditor, id: StringName) -> Array[StringName]:
 	return editor.find(id).get("requires")
 
@@ -137,12 +183,26 @@ func test_the_number_follows_the_highest_taken_and_never_reuses_a_retired_id() -
 	assert_eq(NewsIdMaker.next_id(market, lookalikes), &"mkt_bear_crash_1", "only this exact prefix counts")
 
 
+## The one id test on the shipped books, and it names none of them: a copy of
+## every shipped item, made again, gets an id that no live or retired id has,
+## numbered past every id with its prefix. Adding news cannot make it wrong
+## (D320, docs/test-audit.md FH14).
 func test_a_new_id_never_collides_with_the_shipped_news() -> void:
-	var editor: NewsBookEditor = _editor()
-	var market: MarketNews = MarketNews.new()
-	market.mood = NewsBands.Mood.BULL
-	market.moves = NewsBands.bit(NewsBands.Move.FLAT)
-	assert_eq(NewsIdMaker.next_id(market, editor.taken_ids()), &"mkt_bull_flat_3", "the shipped book has _1 and _2")
+	var retired: Array[StringName] = ContentLibrary.read_retired_news_ids(ContentLibrary.RETIRED_NEWS_IDS_PATH)
+	var editor: NewsBookEditor = NewsBookEditor.new(_shipped_books(), retired)
+	var taken: Array[StringName] = editor.taken_ids()
+	var lines: Array[Resource] = editor.content().all_lines()
+	assert_false(lines.is_empty(), "the shipped books hold news")
+	for line: Resource in lines:
+		var made_again: Resource = line.duplicate()
+		var id: StringName = NewsIdMaker.next_id(made_again, taken)
+		assert_false(taken.has(id), "%s, made again, is given %s, which is taken" % [line.get("id"), id])
+		var prefix: String = NewsIdMaker.prefix_for(made_again)
+		var number: int = String(id).trim_prefix(prefix + "_").to_int()
+		for other: StringName in taken:
+			var rest: String = String(other).trim_prefix(prefix + "_")
+			if String(other).begins_with(prefix + "_") and rest.is_valid_int():
+				assert_gt(number, rest.to_int(), "%s comes after %s" % [id, other])
 
 
 # ------------------------------------------------------------------- the router
@@ -218,13 +278,13 @@ func test_an_arrow_that_would_close_a_loop_is_found() -> void:
 
 
 func test_a_new_item_gets_its_id_and_goes_in_its_book() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	var industry: IndustryReport = IndustryReport.new()
 	industry.industry_id = &"energy"
 	industry.moves = NewsBands.bit(NewsBands.Move.SURGE)
 	industry.text = "placeholder"
 	assert_eq(editor.add(industry, SCRATCH_DIR), "")
-	assert_eq(industry.id, &"ind_energy_surge_3", "the shipped book has _1 and _2")
+	assert_eq(industry.id, &"ind_energy_surge_3", "the scratch book has _1 and _2")
 	assert_eq(editor.book_path_of(industry.id), "%s/energy.tres" % SCRATCH_DIR)
 	assert_eq(editor.changed_paths(), ["%s/energy.tres" % SCRATCH_DIR] as Array[String], "only that book changed")
 
@@ -260,7 +320,7 @@ func test_an_item_whose_book_is_missing_is_refused() -> void:
 
 
 func test_linking_writes_requires_and_refuses_what_cannot_work() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	assert_eq(editor.link(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")
 	assert_eq(_requires(editor, &"ind_energy_down_1"), [&"mkt_bear_crash_1"] as Array[StringName])
 	assert_string_contains(editor.link(&"mkt_bear_crash_1", &"ind_energy_down_1"), "already requires")
@@ -270,17 +330,18 @@ func test_linking_writes_requires_and_refuses_what_cannot_work() -> void:
 
 
 func test_removing_one_arrow_keeps_the_rest() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	editor.link(&"mkt_bear_crash_1", &"ind_energy_down_1")
+	editor.link(&"ind_energy_surge_1", &"ind_energy_down_1")
 	editor.link(&"ind_energy_down_1", &"cnews_mafia_bear_1")
 	assert_eq(editor.unlink(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")
-	assert_eq(_requires(editor, &"ind_energy_down_1"), [] as Array[StringName])
+	assert_eq(_requires(editor, &"ind_energy_down_1"), [&"ind_energy_surge_1"] as Array[StringName], "its other arrow in stays")
 	assert_eq(_requires(editor, &"cnews_mafia_bear_1"), [&"ind_energy_down_1"] as Array[StringName], "b to c stays")
 	assert_string_contains(editor.unlink(&"mkt_bear_crash_1", &"ind_energy_down_1"), "does not require")
 
 
 func test_deleting_an_item_removes_its_arrows_and_retires_its_id() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	editor.link(&"mkt_bear_crash_1", &"ind_energy_down_1")
 	editor.link(&"ind_energy_down_1", &"cnews_mafia_bear_1")
 	assert_eq(editor.delete(&"ind_energy_down_1"), "")
@@ -293,11 +354,11 @@ func test_deleting_an_item_removes_its_arrows_and_retires_its_id() -> void:
 	again.moves = NewsBands.bit(NewsBands.Move.DOWN)
 	again.text = "placeholder"
 	editor.add(again, SCRATCH_DIR)
-	assert_eq(again.id, &"ind_energy_down_3", "not the deleted _1, nor the shipped _2")
+	assert_eq(again.id, &"ind_energy_down_3", "not the deleted _1, nor the scratch book's _2")
 
 
 func test_a_field_can_be_changed_but_an_id_cannot() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	assert_eq(editor.set_field(&"mkt_bear_crash_1", &"amount", -5), "")
 	assert_eq(editor.find(&"mkt_bear_crash_1").get("amount"), -5)
 	assert_string_contains(editor.set_field(&"mkt_bear_crash_1", &"id", &"renamed"), "fixed")
@@ -306,15 +367,23 @@ func test_a_field_can_be_changed_but_an_id_cannot() -> void:
 
 
 ## The whole round trip: edit, save, load the saved books afresh, and the
-## content validator accepts them with the edits in place.
+## content validator accepts them with the edits in place. It runs on the
+## shipped books so the validator sees real content, and links to whichever
+## market news comes first rather than a named one (D320).
 func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 	var editor: NewsBookEditor = _editor()
+	var leader_id: StringName = &""
+	for line: Resource in editor.content().all_lines():
+		if line is MarketNews:
+			leader_id = line.get("id")
+			break
+	assert_ne(leader_id, &"", "the shipped books hold market news")
 	var company: CompanyNews = CompanyNews.new()
 	company.company_id = &"stryker"
 	company.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	company.text = "placeholder"
 	editor.add(company, SCRATCH_DIR)
-	editor.link(&"mkt_bear_crash_1", company.id)
+	assert_eq(editor.link(leader_id, company.id), "")
 	assert_eq(editor.save_changed(), [] as Array[String])
 	assert_true(editor.changed_paths().is_empty(), "nothing left to save")
 
@@ -331,7 +400,7 @@ func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 	assert_eq(library.errors, [] as Array[String])
 	var saved: CompanyNews = NewsBookEditor.new(reloaded).find(company.id) as CompanyNews
 	assert_not_null(saved, "the new item was saved")
-	assert_eq(saved.requires, [&"mkt_bear_crash_1"] as Array[StringName], "with its arrow")
+	assert_eq(saved.requires, [leader_id] as Array[StringName], "with its arrow")
 
 
 func test_retired_ids_are_written_under_the_file_explanation() -> void:
@@ -634,7 +703,7 @@ func test_same_year_links_are_their_own_arrows_and_join_chains() -> void:
 
 
 func test_a_same_year_link_is_drawn_only_from_an_earlier_kind_in_the_year() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	assert_eq(editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1"), "")
 	assert_eq(_leaders(editor, &"cnews_mafia_bear_1"), [&"mkt_bear_crash_1"] as Array[StringName])
 	assert_eq(editor.link_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")
@@ -649,14 +718,14 @@ func test_a_same_year_link_is_drawn_only_from_an_earlier_kind_in_the_year() -> v
 
 
 func test_a_mix_of_both_kinds_that_would_loop_is_refused() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	editor.link_same_year(&"mkt_bear_crash_1", &"cnews_mafia_bear_1")
 	assert_string_contains(editor.link(&"cnews_mafia_bear_1", &"mkt_bear_crash_1"), "loop")
 	assert_eq(_requires(editor, &"mkt_bear_crash_1"), [] as Array[StringName])
 
 
 func test_removing_from_the_tree_and_deleting_cut_same_year_arrows_too() -> void:
-	var editor: NewsBookEditor = _editor()
+	var editor: NewsBookEditor = _scratch_editor()
 	editor.link_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1")
 	editor.link_same_year(&"ind_energy_down_1", &"cnews_mafia_bear_1")
 	assert_eq(editor.unlink_same_year(&"mkt_bear_crash_1", &"ind_energy_down_1"), "")

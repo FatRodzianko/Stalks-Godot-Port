@@ -72,15 +72,36 @@ func _show(
 	return editor
 
 
-## The shipped books, loaded fresh, keyed by paths in the scratch folder.
-func _show_shipped(chart: NewsChart) -> NewsBookEditor:
-	var books: Dictionary[String, NewsBook] = {}
-	for file_name: String in DirAccess.get_files_at(ContentLibrary.NEWS_DIR):
-		if not file_name.ends_with(".tres"):
-			continue
-		var path: String = "%s/%s" % [ContentLibrary.NEWS_DIR, file_name]
-		var book: NewsBook = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
-		books["%s/%s" % [SCRATCH_DIR, file_name]] = book
+## Books made here, laid out as the shipped ones are (market.tres,
+## energy.tres, companies.tres, so each kind of new item has its book), with
+## `mkt_bear_crash_1` and `_2` and `ind_energy_up_1` and `_2` already in them,
+## so a new item's number is seen to follow the highest. The shipped books are
+## not used: the owner keeps adding news to them with this tool (D320,
+## docs/test-audit.md FH14).
+func _show_scratch_books(chart: NewsChart) -> NewsBookEditor:
+	var market: NewsBook = NewsBook.new()
+	var market_news: Array[MarketNews] = []
+	for id: String in ["mkt_bear_crash_1", "mkt_bear_crash_2"]:
+		var line: MarketNews = MarketNews.new()
+		line.id = StringName(id)
+		line.mood = NewsBands.Mood.BEAR
+		line.moves = NewsBands.bit(NewsBands.Move.CRASH)
+		line.headline = "Words of %s" % id
+		market_news.append(line)
+	market.market_news = market_news
+	var energy: NewsBook = NewsBook.new()
+	var reports: Array[IndustryReport] = []
+	for id: String in ["ind_energy_up_1", "ind_energy_up_2"]:
+		var report: IndustryReport = _item(id)
+		report.industry_id = &"energy"
+		report.moves = NewsBands.bit(NewsBands.Move.UP)
+		reports.append(report)
+	energy.industry_reports = reports
+	var books: Dictionary[String, NewsBook] = {
+		"%s/market.tres" % SCRATCH_DIR: market,
+		"%s/energy.tres" % SCRATCH_DIR: energy,
+		"%s/companies.tres" % SCRATCH_DIR: NewsBook.new(),
+	}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
 	chart.show_content(editor, NewsChainNames.new(), [] as Array[String], NewsFieldChoices.library_from_files())
 	return editor
@@ -522,8 +543,8 @@ func test_an_item_dropped_on_the_chart_gets_a_box_where_it_was_dropped() -> void
 
 func test_each_kind_is_created_with_its_id_in_its_book() -> void:
 	var chart: NewsChart = _chart()
-	var editor: NewsBookEditor = _show_shipped(chart)
-	var shipped_count: int = chart.news_item_labels().size()
+	var editor: NewsBookEditor = _show_scratch_books(chart)
+	var count_before: int = chart.news_item_labels().size()
 	var cases: Array[Dictionary] = [
 		{
 			"kind": NewsKind.Value.MARKET,
@@ -569,7 +590,7 @@ func test_each_kind_is_created_with_its_id_in_its_book() -> void:
 		assert_eq(editor.book_path_of(id), "%s/%s" % [SCRATCH_DIR, case["book"]], String(id))
 		assert_not_null(chart.box_for(id), "%s has a box" % id)
 		assert_eq(editor.find(id).get("text"), "Written by the test")
-	assert_eq(chart.news_item_labels().size(), shipped_count + cases.size())
+	assert_eq(chart.news_item_labels().size(), count_before + cases.size())
 
 
 func test_cancel_makes_nothing() -> void:
