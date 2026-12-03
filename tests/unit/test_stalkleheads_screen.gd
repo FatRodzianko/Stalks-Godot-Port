@@ -63,6 +63,12 @@ func _exchange() -> ExchangeTab:
 	return _tabs().exchange()
 
 
+## The board's heading row. Sorting goes through a click on it, so a test
+## also covers the heading's wiring to the tab (docs/test-audit.md FH12).
+func _header() -> CompanyRow:
+	return _exchange().get_node("%HeaderSlot").get_child(0)
+
+
 func _player() -> PlayerState:
 	return _state().player_by_id(&"p0")
 
@@ -265,8 +271,10 @@ func test_collapsing_and_sorting_change_nothing_in_the_match() -> void:
 	var before: Dictionary = StateSync.encode_state(_state(), 0)
 	for industry: IndustryState in _state().market.industries:
 		_click(_exchange().group_row_for(industry.id))
-	_exchange()._on_header_sort_requested(CompanyRow.SORT_PE)
-	_exchange()._on_header_sort_requested(CompanyRow.SORT_PE)
+	_click_label(_header().get_node("%Pe"))
+	_click_label(_header().get_node("%Pe"))
+	assert_eq(_exchange().sort_column(), CompanyRow.SORT_PE)
+	assert_true(_exchange().is_sorted_descending(), "both clicks reached the board")
 	_screen.refresh()
 	assert_eq(var_to_bytes(StateSync.encode_state(_state(), 0)), var_to_bytes(before))
 
@@ -276,20 +284,21 @@ func test_sorting_by_pe_orders_each_group_and_never_crosses_one() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 5)
 	var groups_before: Array[StringName] = _groups_in(_exchange().visible_order())
 
-	_exchange()._on_header_sort_requested(CompanyRow.SORT_PE)
+	_click_label(_header().get_node("%Pe"))
 	var ascending: Array[StringName] = _exchange().visible_order()
 	assert_eq(_groups_in(ascending), groups_before, "the groups do not move")
 	_assert_each_group_ordered_by_pe(ascending, false)
 
-	_exchange()._on_header_sort_requested(CompanyRow.SORT_PE)
+	_click_label(_header().get_node("%Pe"))
 	assert_true(_exchange().is_sorted_descending(), "a second click reverses")
 	_assert_each_group_ordered_by_pe(_exchange().visible_order(), true)
 
 
 func test_a_refresh_keeps_the_chosen_sort() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 2)
-	_exchange()._on_header_sort_requested(CompanyRow.SORT_PRICE)
+	_click_label(_header().get_node("%Price"))
 	var sorted: Array[StringName] = _exchange().visible_order()
+	assert_eq(_exchange().sort_column(), CompanyRow.SORT_PRICE, "the click reached the board")
 	_screen.refresh()
 	assert_eq(_exchange().visible_order(), sorted)
 
@@ -591,15 +600,19 @@ func test_the_earnings_table_grows_a_column_a_year_up_to_five() -> void:
 func test_the_ledgers_total_is_the_boards_change() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 4)
 	var latest: EarningsYearResult = _state().latest_result()
+	var checked: int = 0
 	for company: CompanyState in _state().market.companies:
 		var ledger: PriceLedger = latest.ledger_for(company.id)
 		if ledger == null or _state().stalk_by_id(company.id).is_bankrupt:
 			continue
+		checked += 1
 		_tabs().show_company(company.id)
 		var lines: PackedStringArray = _tabs().company_tab().ledger().lines_text()
 		var stalk: StalkState = _state().stalk_by_id(company.id)
 		assert_eq(lines[lines.size() - 1], "Total %s" % Palette.format_change(stalk.last_yearly_change), String(company.id))
 		assert_eq(lines[4], "This event %s" % Palette.format_change(ledger.this_years_event))
+	# Skipping every company would leave nothing asserted (docs/test-audit.md FH11).
+	assert_gt(checked, 0, "some company has a ledger")
 
 
 ## The arrows walk the companies in the match's own order and wrap; sorting
@@ -1529,8 +1542,10 @@ func test_the_earnings_report_is_one_plain_line_naming_the_company() -> void:
 	assert_eq(lines[0], "EARNINGS")
 	var name: String = _state().stalk_by_id(company.id).definition.display_name
 	assert_true(lines[1].begins_with(ReportWriter.possessive(name) + " revenue "), lines[1])
-	assert_ne(lines[2], lines[1])
-	assert_false(lines[2].begins_with("EARNINGS"), "no commentary line under it")
+	# What follows the one line is the next section's heading or nothing
+	# (docs/test-audit.md FH9).
+	if lines.size() > 2:
+		assert_has(["IN THE NEWS", CompanyTab.WHISPERS_HEADING], lines[2], "no commentary line under it")
 
 
 func test_a_living_company_has_its_own_news_every_year() -> void:
@@ -1729,6 +1744,26 @@ func test_the_history_says_when_a_sources_word_changed() -> void:
 			])
 		notes += moved.size()
 	assert_gt(notes, 0, "thirty years move some word")
+	# The loop above builds each note the way `reputation_moves` does, so it
+	# can only catch a wrong format. These are this seed's own notes, written
+	# out (docs/test-audit.md FH8). Each person is
+	# named for the word they start with; the names are the shipped book's.
+	var names: PackedStringArray = state.market.news.source_names
+	var hit_or_miss: String = WhisperRules.source_name(WhisperRules.Source.HIT_OR_MISS, names)
+	var credible: String = WhisperRules.source_name(WhisperRules.Source.CREDIBLE, names)
+	var questionable: String = WhisperRules.source_name(WhisperRules.Source.QUESTIONABLE, names)
+	assert_eq(MarketTab.reputation_moves(state, 4), PackedStringArray([
+		"%s: Hit-or-miss -> Credible" % hit_or_miss,
+	]))
+	assert_eq(MarketTab.reputation_moves(state, 9), PackedStringArray([
+		"%s: Credible -> Rock Solid" % hit_or_miss,
+	]))
+	assert_eq(MarketTab.reputation_moves(state, 18), PackedStringArray([
+		"%s: Credible -> Hit-or-miss" % credible,
+		"%s: Questionable -> Gossip" % questionable,
+	]))
+	assert_eq(MarketTab.reputation_moves(state, 3), PackedStringArray(), "a year when no word moved")
+	assert_eq(notes, 10, "every note in thirty years")
 
 
 ## D306: resting the mouse on a whisper's source shows the person's full

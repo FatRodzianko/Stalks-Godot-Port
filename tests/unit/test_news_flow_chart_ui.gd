@@ -967,7 +967,19 @@ func test_the_selected_arrow_is_drawn_in_its_own_color() -> void:
 	_show(chart, _example())
 	var canvas: NewsChartCanvas = chart.get_node("%Chart")
 	assert_eq(canvas.get_theme_color(&"activity"), NewsChartCanvas.SELECTED_COLOR)
-	assert_ne(NewsChartCanvas.SELECTED_COLOR, Color.WHITE, "not the arrows' own white")
+	# An arrow is drawn in the colors of the dots it joins, so the selected
+	# color must differ from the colors the boxes really give their dots, not
+	# from a constant (docs/test-audit.md FH15).
+	var above: NewsItemBox = chart.box_for(&"a")
+	var below: NewsItemBox = chart.box_for(&"b")
+	var arrow_colors: Array[Color] = [
+		above.get_slot_color_right(NewsItemBox.LINK_SLOT),
+		below.get_slot_color_left(NewsItemBox.LINK_SLOT),
+		above.get_slot_color_right(NewsItemBox.SAME_YEAR_SLOT),
+		below.get_slot_color_left(NewsItemBox.SAME_YEAR_SLOT),
+	]
+	for color: Color in arrow_colors:
+		assert_ne(canvas.get_theme_color(&"activity"), color, "not an arrow's own color")
 
 
 # ------------------------------------------------------- Phase 4: deleting (D230, D231)
@@ -1155,6 +1167,11 @@ func test_the_details_panel_has_no_delete_button() -> void:
 	chart.choose_item(&"h")
 	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
 	assert_null(details.get_node_or_null("%DeleteButton"), "deleting is the box's right-click menu")
+	# By its words as well as its name, so a renamed one is still found
+	# (docs/test-audit.md FH16).
+	for node: Node in details.find_children("*", "Button", true, false):
+		var button: Button = node as Button
+		assert_false(button.text.to_lower().contains("delete"), "%s is not a delete button" % button.name)
 
 
 func test_save_writes_the_retired_ids() -> void:

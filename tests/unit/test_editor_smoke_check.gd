@@ -36,3 +36,25 @@ func test_the_editor_opens_every_news_item_and_the_news_flow_tab_without_crashin
 	assert_true(last.begins_with("NEWS FLOW SMOKE CHECK PASSED"),
 		"the editor got through every news item and the tab; it stopped at: %s" % last)
 	assert_eq(exit_code, 0, "and quit cleanly, not by crashing")
+	# The pass line alone would also be written after opening nothing, if the
+	# books were not found or a list name stopped matching (docs/test-audit.md
+	# FC9), so the count it carries must be every shipped item.
+	var shipped: int = _shipped_item_count()
+	assert_gt(shipped, 0, "the news books were found")
+	assert_true(last.contains(": %d news items opened" % shipped),
+		"every one of the %d shipped news items was opened: %s" % [shipped, last])
+
+
+## Every item in every news book, counted here rather than by the check
+## itself, so a mistake in the check's own walk cannot agree with itself.
+func _shipped_item_count() -> int:
+	var count: int = 0
+	for file_name: String in DirAccess.get_files_at(ContentLibrary.NEWS_DIR):
+		if not file_name.ends_with(".tres"):
+			continue
+		var book: NewsBook = load("%s/%s" % [ContentLibrary.NEWS_DIR, file_name]) as NewsBook
+		if book == null:
+			continue
+		count += book.market_news.size() + book.industry_reports.size() + book.company_news.size()
+		count += book.whispers.size() + book.chatter.size()
+	return count

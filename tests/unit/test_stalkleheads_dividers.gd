@@ -191,13 +191,22 @@ func test_only_the_industries_news_scrolls() -> void:
 	assert_lt(title.global_position.y, title_before.y, "the news moved up")
 
 
-## News that fits shows no bar (D174).
+## News that fits shows no bar (D174). The year has no headline, so the tab
+## itself drops that section and what is left fits. Nothing is hidden or
+## rewritten by hand, so this is the tab's own news fitting and not an emptied
+## column (docs/test-audit.md FH1). At 640 x 360 the real sections with a
+## headline, even a one-line one, do not fit, so that cannot be the case here.
 func test_short_industries_news_shows_no_scroll_bar() -> void:
-	_start(6)
+	_start(5)
+	_state().market.news = NewsContent.new()
+	_session.set_ready(&"p0", true)
+	_close_news()
 	var tab: IndustriesTab = _industries()
-	for name: String in ["ReportRule", "ReportTitle", "Report", "OutlookRule", "OutlookTitle", "Outlook"]:
-		(tab.get_node("%" + name) as Control).visible = false
 	await wait_physics_frames(3)
+	assert_false((tab.get_node("%Report") as Control).visible, "the tab dropped the empty headline")
+	for name: String in ["MembersTitle", "Members", "OutlookTitle", "Outlook"]:
+		assert_true((tab.get_node("%" + name) as Control).visible, "%s is shown" % name)
+	assert_false((tab.get_node("%Outlook") as Label).text.is_empty(), "there is news left to fit")
 	assert_false(tab.news_scroll().get_v_scroll_bar().visible)
 
 
