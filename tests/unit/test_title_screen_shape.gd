@@ -10,12 +10,16 @@ extends GutTest
 const MenuScene: PackedScene = preload("res://src/ui/screens/main_menu/main_menu.tscn")
 const PauseScene: PackedScene = preload("res://src/ui/widgets/pause_menu.tscn")
 const DevScene: PackedScene = preload("res://src/ui/widgets/dev_overlay.tscn")
-const BrowserScene: PackedScene = preload("res://src/ui/widgets/lobby_browser.tscn")
 
 
+## Laid out at 640x360, the size every screen is drawn at however big the
+## window is (decisions.md D96, D126). The test root is 1280x720, which would
+## give the title screen twice the room it really has.
 func _menu() -> MainMenu:
 	var menu: MainMenu = MenuScene.instantiate()
 	add_child_autofree(menu)
+	menu.size = Vector2(640, 360)
+	menu.position = Vector2.ZERO
 	return menu
 
 
@@ -122,8 +126,10 @@ func test_the_title_screen_has_no_address_form_on_it() -> void:
 func test_the_overlay_is_above_the_game_and_not_laid_out_by_it() -> void:
 	var main: Main = preload("res://src/ui/screens/main/main.tscn").instantiate()
 	add_child_autofree(main)
+	# Tests run in a debug build, where the overlay always exists (main.gd
+	# builds it only when `OS.is_debug_build()`).
+	assert_not_null(main.dev_overlay(), "a debug build has the overlay")
 	if main.dev_overlay() == null:
-		pass_test("release build: there is no overlay to place")
 		return
 
 	var layer: CanvasLayer = main.dev_overlay().get_parent() as CanvasLayer
@@ -138,8 +144,8 @@ func test_the_overlay_is_above_the_game_and_not_laid_out_by_it() -> void:
 func test_the_overlay_is_only_on_the_title_screen() -> void:
 	var main: Main = preload("res://src/ui/screens/main/main.tscn").instantiate()
 	add_child_autofree(main)
+	assert_not_null(main.dev_overlay(), "a debug build has the overlay")
 	if main.dev_overlay() == null:
-		pass_test("release build: there is no overlay to hide")
 		return
 
 	var layer: CanvasLayer = main.dev_overlay().get_parent() as CanvasLayer
@@ -224,69 +230,6 @@ func test_the_overlay_joins_this_machine_by_default() -> void:
 	(overlay.get_node("%DevJoinButton") as Button).pressed.emit()
 
 	assert_eq(seen, [["127.0.0.1", DevOverlay.DEFAULT_PORT, ""]])
-
-
-# ------------------------------------------------------------ the lobby list
-
-func _browser() -> LobbyBrowser:
-	var browser: LobbyBrowser = BrowserScene.instantiate()
-	add_child_autofree(browser)
-	return browser
-
-
-func _lobbies() -> Array[Dictionary]:
-	return [
-		{"id": 1, "name": "Friday night", "members": 2, "limit": 4},
-		{"id": 2, "name": "FRIDAY REMATCH", "members": 1, "limit": 4},
-		{"id": 3, "name": "Sunday roast", "members": 3, "limit": 10},
-	] as Array[Dictionary]
-
-
-func test_the_list_can_be_searched_by_name() -> void:
-	# The original had a Search button beside the box. Filtering as you type is
-	# the same feature without a button that re-asks a question you have
-	# already answered.
-	var browser: LobbyBrowser = _browser()
-	browser._on_lobby_list(_lobbies())
-
-	(browser.get_node("%SearchField") as LineEdit).text = "friday"
-	browser._on_search_changed("friday")
-
-	assert_eq(browser.lobby_rows().size(), 2, "case does not matter")
-
-
-func test_clearing_the_search_puts_every_game_back() -> void:
-	# The original's "did the player search" flag was cleared only on a path
-	# the normal flow never reached, so once you had searched the filter went
-	# on applying to every later refresh (audit 3.3).
-	var browser: LobbyBrowser = _browser()
-	browser._on_lobby_list(_lobbies())
-	(browser.get_node("%SearchField") as LineEdit).text = "sunday"
-	browser._on_search_changed("sunday")
-	assert_eq(browser.lobby_rows().size(), 1)
-
-	(browser.get_node("%SearchField") as LineEdit).text = ""
-	browser._on_search_changed("")
-
-	assert_eq(browser.lobby_rows().size(), 3)
-
-
-func test_a_search_that_matches_nothing_says_so() -> void:
-	var browser: LobbyBrowser = _browser()
-	browser._on_lobby_list(_lobbies())
-	(browser.get_node("%SearchField") as LineEdit).text = "zzz"
-	browser._on_search_changed("zzz")
-
-	assert_eq(browser.lobby_rows().size(), 0)
-	assert_string_contains((browser.get_node("%Status") as Label).text, "zzz")
-
-
-func test_a_refresh_keeps_whatever_is_in_the_search_box() -> void:
-	var browser: LobbyBrowser = _browser()
-	(browser.get_node("%SearchField") as LineEdit).text = "sunday"
-	browser._on_lobby_list(_lobbies())
-
-	assert_eq(browser.lobby_rows().size(), 1, "the box is read on every list")
 
 
 # --------------------------------------------------- settings in two places

@@ -315,23 +315,11 @@ func test_the_scroll_wheel_does_not_close_it() -> void:
 
 # ------------------------------------------ not showing the news again
 
-func test_ticking_dont_show_again_is_remembered() -> void:
-	var screen: Control = _board_at_design_size()
-	await wait_process_frames(2)
-	var panel: NewsPanel = screen.news_panel()
-	panel.show_news("Monorail train cars installed with no brakes.", "")
-
-	panel.dont_show_again_box().button_pressed = true
-
-	assert_false(UserSettings.load_from().show_news, "written down at once")
-	assert_false(NewsPanel.is_wanted())
-
-
-## Saved on the tick, not on the close.
+## Remembered, and saved on the tick, not on the close.
 ##
 ## A player who ticks the box and then quits another way - Alt+F4 on a
 ## fullscreen window - still gets what they asked for next time.
-func test_it_is_saved_without_waiting_for_the_panel_to_close() -> void:
+func test_ticking_dont_show_again_is_remembered() -> void:
 	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
 	var panel: NewsPanel = screen.news_panel()
@@ -341,6 +329,7 @@ func test_it_is_saved_without_waiting_for_the_panel_to_close() -> void:
 
 	assert_true(panel.is_open(), "still open")
 	assert_false(UserSettings.load_from().show_news, "and already saved")
+	assert_false(NewsPanel.is_wanted())
 
 
 ## The box shows the setting as it stands (decisions.md D183): clear while
