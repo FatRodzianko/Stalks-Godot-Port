@@ -533,6 +533,51 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gcell"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+draw_center = false
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gpad"]
+content_margin_left = 6.0
+content_margin_top = 0.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grow"]
+content_margin_left = 1.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_left = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_growa"]
+content_margin_left = 1.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
+border_width_left = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghead"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
@@ -613,8 +658,26 @@ Faint/base_type = &"Label"
 Faint/colors/font_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
 Faint/font_sizes/font_size = 12
 Faint/fonts/font = ExtResource("1_pr7vg")
+GridCell/base_type = &"Label"
+GridCell/styles/normal = SubResource("StyleBoxFlat_gcell")
+GridCellFaint/base_type = &"GridCell"
+GridCellFaint/colors/font_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
+GridCellHeading/base_type = &"GridCell"
+GridCellHeading/colors/font_color = Color(0.43137255, 0.90588236, 0.627451, 1)
+GridCellHeading/fonts/font = ExtResource("2_8rq4n")
+GridCellPadded/base_type = &"Label"
+GridCellPadded/colors/font_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
+GridCellPadded/styles/normal = SubResource("StyleBoxFlat_gpad")
 GridContainer/constants/h_separation = 4
 GridContainer/constants/v_separation = 2
+GridHead/base_type = &"PanelContainer"
+GridHead/styles/panel = SubResource("StyleBoxFlat_ghead")
+GridRow/base_type = &"PanelContainer"
+GridRow/styles/panel = SubResource("StyleBoxFlat_grow")
+GridRowStripe/base_type = &"PanelContainer"
+GridRowStripe/styles/panel = SubResource("StyleBoxFlat_growa")
+GridVBox/base_type = &"VBoxContainer"
+GridVBox/constants/separation = 0
 HBoxContainer/constants/separation = 3
 HScrollBar/styles/grabber = SubResource("StyleBoxFlat_ll6ov")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_qe85d")

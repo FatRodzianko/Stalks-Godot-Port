@@ -151,6 +151,33 @@ func cell_text(index: int) -> String:
 	return _labels[index].text
 
 
+## Whether a cell's text is wider than the room inside it, its padding taken
+## off, so the label clips it. For tests: a column that is too narrow shows
+## here before anybody sees "Year 13Year 14" on screen (D307).
+func cell_overflows(index: int) -> bool:
+	if index < 0 or index >= _labels.size():
+		return false
+	var label: Label = _labels[index]
+	var font: Font = label.get_theme_font(&"font")
+	var font_size: int = label.get_theme_font_size(&"font_size")
+	var text_width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var room: float = label.size.x
+	var style: StyleBox = label.get_theme_stylebox(&"normal")
+	if style != null:
+		room -= style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+	return text_width > room
+
+
+## One character of the cell's padding, on each side, or none (D307).
+func cell_padding(index: int) -> Vector2:
+	if index < 0 or index >= _labels.size():
+		return Vector2.ZERO
+	var style: StyleBox = _labels[index].get_theme_stylebox(&"normal")
+	if style == null:
+		return Vector2.ZERO
+	return Vector2(style.get_margin(SIDE_LEFT), style.get_margin(SIDE_RIGHT))
+
+
 func cell_count() -> int:
 	return _labels.size()
 

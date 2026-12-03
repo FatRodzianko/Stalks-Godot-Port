@@ -11521,3 +11521,47 @@ one place.
 
 **Rules out:** renaming D305's boxes to say "display", which would have dropped
 the names already written in a book.
+
+### D307 - The Company tab's earnings table is a grid
+**2026-12-02 · Accepted** (the owner's request, from a screenshot with the lines drawn on)
+
+The earnings table (TABLE view) was hard to read: the year headings ran into
+each other ("Year 13Year 14") and wide figures sat against the edge of their
+cell. Each "Year 13" is seven characters in a column seven wide, so two
+right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
+
+- **Lines.** Every cell is a `GridCell` label: a dark line on its right and
+  bottom, the faint line colour `MinorRule` uses (D254). Each line of the table
+  is a `GridRow` panel with the same line on its left; the year line is
+  `GridHead`, which adds one on top. Together they close the grid on all four
+  sides. `GridCellFaint` and `GridCellHeading` are `GridCell` with the `Faint`
+  and `SubHeading` colours, because a label has one variation and the cells
+  need both the lines and a colour.
+- **Stripes.** Every second figure line (Expenses, Margin, Price) is
+  `GridRowStripe`: `GridRow` filled with the button fill, the next step up
+  from the background in the existing palette. The panel colour one step
+  darker was tried first and was barely visible through the CRT overlay.
+- **Padding.** A grid cell has one character (6 px) of room inside each side,
+  so text never touches a line (asked for by the owner). The leading space the
+  captions used for an indent is gone; the padding does that job.
+- **Widths.** A year column is now 9 characters: 7 of text - "Year 20", or a
+  seven-figure revenue - plus the padding. The caption column stays 16:
+  "Earnings/share" plus the padding. The charts take the table's width, so they
+  are wider by the same 10 characters.
+- **The split mark line sits under the grid, not in it** (`GridCellPadded`:
+  padding, no lines), so an empty line does not show as an empty row.
+- **Rows are as wide as their cells** (`SIZE_SHRINK_BEGIN`), so lines and
+  stripes stop at the table's edge rather than running under the ledger.
+- **The earnings box has no gap between lines** (`GridVBox`, separation 0): a
+  1 px gap would break the left line and the stripes. Each cell's bottom line
+  takes that pixel instead, so the table is the same height.
+- **Checked** by `test_the_earnings_table_is_a_padded_striped_grid_that_clips_nothing`,
+  which measures text against the room inside each cell (`CellRow.cell_overflows`)
+  and fails at a year column of 8. `tools/company_table_shot.tscn` renders the
+  table for a before and after picture.
+- **Base game unchanged.** Only this table uses the new variations; the golden
+  hash does not move.
+
+**Rules out:** colour overrides on nodes; a `GridContainer` in place of
+`CellRow`s, which would lose the shared row widget the other text tables use;
+column widths that fit only this match's numbers.

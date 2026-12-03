@@ -63,11 +63,23 @@ const WhisperRowScene: PackedScene = preload("res://src/ui/widgets/whisper_row.t
 const WHISPERS_HEADING: String = "WHISPERS FROM THE AVENUE"
 
 ## The earnings table: a caption column, then one column per year.
+##
+## It is drawn as a grid (D307): every cell has one character of padding each
+## side and a dark line on its right and bottom (`GridCell`), and every other
+## line has a stripe behind it (`GridRowStripe`). So a width here is the text
+## plus two: a year column holds seven characters, "Year 20" or a
+## seven-figure revenue, and the caption column holds "Earnings/share".
 const YEARS_SHOWN: int = 5
 const CAPTION_CHARS: int = 16
-const YEAR_CHARS: int = 7
+const YEAR_CHARS: int = 9
 
 const SPLIT_MARK: String = "^split"
+
+## The earnings grid's line styles (D307): the year line, closed on top and
+## left; then the figures, plain and striped by turns, closed on the left.
+const GRID_HEAD: StringName = &"GridHead"
+const GRID_ROW: StringName = &"GridRow"
+const GRID_ROW_STRIPE: StringName = &"GridRowStripe"
 
 ## What the earnings area shows: the table, or one of the charts.
 enum View { TABLE, PRICE, SALES, MARGIN, PER_SHARE, PE }
@@ -201,16 +213,20 @@ func _ready() -> void:
 		aligns.append(CellRow.RIGHT)
 	_year_row = _add_earnings_row(widths, aligns)
 	_year_row.set_cell(0, "EARNINGS")
-	_year_row.set_row_variation(&"Faint")
-	_year_row.set_cell_variation(0, &"SubHeading")
+	_year_row.set_framed(GRID_HEAD)
+	_year_row.set_row_variation(&"GridCellFaint")
+	_year_row.set_cell_variation(0, &"GridCellHeading")
 	for line: Line in LINE_CAPTIONS:
 		var row: CellRow = _add_earnings_row(widths, aligns)
-		row.set_cell(0, " " + LINE_CAPTIONS[line])
-		row.set_cell_variation(0, &"Faint")
+		row.set_cell(0, LINE_CAPTIONS[line])
+		row.set_framed(grid_row_style(_lines.size()))
+		row.set_row_variation(&"GridCell")
+		row.set_cell_variation(0, &"GridCellFaint")
 		row.set_cell_tooltip(0, LINE_TIPS[line])
 		_lines[line] = row
+	# Under the grid, not in it: padded the same so a mark sits under its year.
 	_split_row = _add_earnings_row(widths, aligns)
-	_split_row.set_row_variation(&"Faint")
+	_split_row.set_row_variation(&"GridCellPadded")
 
 	_chart.custom_minimum_size = Vector2(CHART_WIDTH, _earnings.get_combined_minimum_size().y)
 	var group: ButtonGroup = ButtonGroup.new()
@@ -301,10 +317,20 @@ static func chart_span_years(state: GameState) -> int:
 	return mini(state.settings.max_years, CHART_YEARS_AT_MOST)
 
 
+## The style of the earnings grid's figure line at `index` (0 is Revenue):
+## every second line is striped, starting with the second.
+static func grid_row_style(index: int) -> StringName:
+	if index % 2 == 1:
+		return GRID_ROW_STRIPE
+	return GRID_ROW
+
+
 func _add_earnings_row(widths: Array[int], aligns: Array[int]) -> CellRow:
 	var row: CellRow = CellRowScene.instantiate()
 	_earnings.add_child(row)
 	row.configure(widths, aligns)
+	# As wide as its cells, so the grid's lines and stripes end with the table.
+	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return row
 
 
@@ -600,6 +626,14 @@ func identity_text() -> String:
 
 func earnings_line(line: Line) -> String:
 	return _lines[line].line_text()
+
+
+## The earnings grid's lines, the year line first, for tests (D307).
+func earnings_rows() -> Array[CellRow]:
+	var rows: Array[CellRow] = [_year_row]
+	for line: Line in _lines:
+		rows.append(_lines[line])
+	return rows
 
 
 func years_line() -> String:

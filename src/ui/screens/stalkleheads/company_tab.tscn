@@ -110,7 +110,7 @@ layout_mode = 2
 [node name="Earnings" type="VBoxContainer" parent="Scroll/Body/Middle/EarningsArea"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TightVBox"
+theme_type_variation = &"GridVBox"
 
 [node name="CompanyChart" parent="Scroll/Body/Middle/EarningsArea" instance=ExtResource("5_chart")]
 unique_name_in_owner = true

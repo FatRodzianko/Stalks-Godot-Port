@@ -534,6 +534,37 @@ func test_the_company_tab_shows_five_years_of_earnings() -> void:
 	assert_eq(tab.earnings_line(CompanyTab.Line.REVENUE), " ".join(revenue))
 
 
+## D307: the earnings table is a grid. The year line is closed on top, the
+## figures are striped by turns, every cell is padded a character each side,
+## and nothing is clipped - not this match's figures, and not the widest a
+## column must hold ("Year 20", a seven-figure revenue).
+func test_the_earnings_table_is_a_padded_striped_grid_that_clips_nothing() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 6)
+	var company: CompanyState = _first_living_company()
+	_tabs().show_company(company.id)
+	await wait_process_frames(2)
+	var tab: CompanyTab = _tabs().company_tab()
+	var rows: Array[CellRow] = tab.earnings_rows()
+	assert_eq(rows.size(), 1 + CompanyTab.LINE_CAPTIONS.size())
+	assert_eq(rows[0].theme_type_variation, CompanyTab.GRID_HEAD)
+	for index: int in range(1, rows.size()):
+		var expected: StringName = CompanyTab.GRID_ROW
+		if index % 2 == 0:
+			expected = CompanyTab.GRID_ROW_STRIPE
+		assert_eq(rows[index].theme_type_variation, expected, "line %d" % index)
+	for row: CellRow in rows:
+		for cell: int in row.cell_count():
+			assert_eq(row.cell_padding(cell), Vector2(CellRow.CELL_WIDTH, CellRow.CELL_WIDTH))
+			assert_false(row.cell_overflows(cell), "clipped: '%s'" % row.cell_text(cell))
+	# The widest each column must hold.
+	rows[0].set_cell(1, "Year 20")
+	rows[1].set_cell(2, "9999999")
+	assert_false(rows[0].cell_overflows(1), "Year 20 is clipped")
+	assert_false(rows[1].cell_overflows(2), "a seven-figure revenue is clipped")
+	rows[1].set_cell(0, "Earnings/share")
+	assert_false(rows[1].cell_overflows(0), "the longest caption is clipped")
+
+
 ## D158 and §14 q7: Yearly Change includes the event, and the ledger breaks it
 ## down - so the ledger's total is the board's change, for every company.
 func test_the_ledgers_total_is_the_boards_change() -> void:

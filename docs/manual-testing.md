@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh)
 
 ---
 
@@ -4896,6 +4896,38 @@ history says so.
 17. Check each current whisper shows a name with a word in brackets under it.
 
 **Report:** any step that did not match; whether no change line appeared by year 20.
+
+<a id="section-bh"></a>
+
+### BH - StalkleHeads: the Company tab's earnings table is a grid (decisions.md D307)
+
+One machine, no Steam. Run on a locally exported build containing D307. To check a
+checkout before exporting: `assets/themes/stalks_theme.tres` contains `GridRowStripe`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Set **Years** to **20**.
+5. Click **START**.
+6. Press **Ready for New Year**.
+7. Click **Close** on the news.
+8. Repeat steps 6 and 7 until the year shown is 17.
+9. Click **COMPANY**.
+10. Check **TABLE** is highlighted above the table.
+11. Check dark lines run between every row and every column of the table, and around its outside.
+12. Check the Expenses, Margin and Price rows have a lighter background than the rows around them.
+13. Check the five year headings read "Year 13" to "Year 17", each whole, none touching the next.
+14. Check no number in the table is cut off at either edge of its cell.
+15. Check each number has a gap between it and the line on its right.
+16. Check each row caption has a gap between it and the line on its left.
+17. Click the **>** at the right of the company name until a company with six-figure revenue is shown, or eight times.
+18. Repeat steps 13 to 16 for that company.
+19. Click **PRICE**.
+20. Check the chart shows and is as wide as the table was.
+21. Click **TABLE**.
+22. Check the grid is back as before.
+
+**Report:** any step that did not match, with a screenshot.
 
 ### Known gaps, so they are not surprises
 
