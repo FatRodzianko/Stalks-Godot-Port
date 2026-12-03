@@ -11679,8 +11679,9 @@ widget; a wider limit for the history list alone.
 ### D310 - Hovering a holding shows the company's full name and its year's move, in both games
 **2026-12-03 · Accepted** (the owner asked for it on StalkleHeads' HOLDINGS panel)
 
-Mousing over a holding shows two lines: the company's full name, and
-`This year: +6%`. The whole row carries the tooltip, and the ticker carries the
+Mousing over a holding shows two lines: the company's full name, and its
+move over the last year, `+6%` (no caption: the owner, after the first
+pictures). The whole row carries the tooltip, and the ticker carries the
 same one, so it does not matter where on the row the pointer rests.
 
 - **The figure is the holding's move over the last year**:

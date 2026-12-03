@@ -13,6 +13,9 @@ extends Control
 ## machine in the year's record from the host (`StateSync`); nothing here
 ## works a sale out.
 ##
+## Laid out as the news panel is: the box centered on its own line, Close
+## centered under it.
+##
 ## **Don't show again** is unticked whenever the panel appears (it only appears
 ## while the setting is on) and is saved the moment it is ticked, as the news
 ## panel's is. The MARGIN dialog has the switch that turns it back on.

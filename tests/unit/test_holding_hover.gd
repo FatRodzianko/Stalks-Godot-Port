@@ -80,8 +80,8 @@ func test_a_split_year_compares_the_holding_not_the_halved_price() -> void:
 
 func test_the_hover_text() -> void:
 	assert_eq(HoldingRow.hover_text("Meowly", NAN), "Meowly")
-	assert_eq(HoldingRow.hover_text("Meowly", 6.4), "Meowly\nThis year: +6%")
-	assert_eq(HoldingRow.hover_text("Meowly", -4.0), "Meowly\nThis year: -4%")
+	assert_eq(HoldingRow.hover_text("Meowly", 6.4), "Meowly\n+6%")
+	assert_eq(HoldingRow.hover_text("Meowly", -4.0), "Meowly\n-4%")
 
 
 # ------------------------------------------------------------- the screens
@@ -98,7 +98,7 @@ func test_stalkleheads_holdings_show_the_full_name_and_the_years_move() -> void:
 	var expected: String = TermTips.fit(HoldingRow.hover_text(
 		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
 	))
-	assert_string_contains(expected, "This year: ")
+	assert_string_contains(expected, "%")
 	assert_eq(holding.tooltip_text, expected, "the whole row")
 	assert_eq((holding.get_node("%Name") as Control).tooltip_text, expected, "and the ticker")
 
@@ -115,4 +115,4 @@ func test_the_base_game_holdings_show_the_same() -> void:
 	assert_eq(holding.tooltip_text, TermTips.fit(HoldingRow.hover_text(
 		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
 	)))
-	assert_string_contains(holding.tooltip_text, "This year: ")
+	assert_string_contains(holding.tooltip_text, "%")

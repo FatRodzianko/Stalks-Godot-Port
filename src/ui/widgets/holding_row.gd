@@ -90,11 +90,11 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 
 
 ## What hovering a holding shows: the company's full name, and under it the
-## year's move when there has been a year. Static, for tests.
+## year's move ("+21%") when there has been a year. Static, for tests.
 static func hover_text(full_name: String, year_move: float) -> String:
 	if is_nan(year_move):
 		return full_name
-	return "%s\nThis year: %s" % [full_name, Palette.format_percent_change(year_move)]
+	return "%s\n%s" % [full_name, Palette.format_percent_change(year_move)]
 
 
 func set_trading_open(is_open: bool) -> void:

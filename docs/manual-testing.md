@@ -5093,7 +5093,7 @@ will not show MARGIN CALL; the same checks are covered by
 17. If a question starting **This buy costs** appears, click **Buy on margin**.
 18. Click **HOLDINGS** on the right.
 19. Hold the mouse over **TEAM** on the holding row.
-20. Check the tooltip reads **Teamsters Pension Fund**, and under it **This year:** with a signed percent.
+20. Check the tooltip reads **Teamsters Pension Fund**, and under it a signed percent such as **+21%**.
 21. Hold the mouse over the **92** on the same row.
 22. Check the same tooltip appears.
 23. Click **Ready for New Year**.
@@ -5175,7 +5175,7 @@ will not show MARGIN CALL; the same checks are covered by
 99. Type **1** in the box of the first row under **Available Stalks**.
 100. Click that row's **BUY**.
 101. Hold the mouse over the stalk's name under **Your Stalks**.
-102. Check the tooltip shows the stalk's full name, and under it **This year:** with a signed percent.
+102. Check the tooltip shows the stalk's full name, and under it a signed percent such as **+6%**.
 103. Click **Ready for New Year**.
 104. Close the news.
 105. Click **LOANS** in the bottom-left corner.

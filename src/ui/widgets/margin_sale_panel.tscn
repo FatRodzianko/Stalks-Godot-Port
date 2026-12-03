@@ -65,21 +65,16 @@ layout_mode = 2
 theme_type_variation = &"Faint"
 text = ""
 
-[node name="CloseRow" type="HBoxContainer" parent="Centre/Dialog/Body"]
-layout_mode = 2
-
-[node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body/CloseRow"]
+[node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"Faint"
 text = "Don't show again"
 
-[node name="Spacer" type="Control" parent="Centre/Dialog/Body/CloseRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="CloseButton" type="Button" parent="Centre/Dialog/Body/CloseRow"]
+[node name="CloseButton" type="Button" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"PrimaryButton"
 text = "Close"
