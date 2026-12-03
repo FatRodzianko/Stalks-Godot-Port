@@ -4939,7 +4939,7 @@ checkout before exporting: `src/ui/widgets/cell_row.gd` has a function named
 
 <a id="section-bi"></a>
 
-### BI - Just one more turn: playing a solo match on (decisions.md D308)
+### BI - Just one more turn: playing a solo match on (decisions.md D308) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D308. To check a
 checkout before exporting: the file `src/sim/money_rules.gd` exists.
@@ -5035,7 +5035,7 @@ checkout before exporting: the file `src/sim/money_rules.gd` exists.
 
 <a id="section-bj"></a>
 
-### BJ - Long tooltips wrap beneath the pointer (decisions.md D309)
+### BJ - Long tooltips wrap beneath the pointer (decisions.md D309) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D309. To check a
 checkout before exporting: `tests/unit/test_conventions.gd` has a test named

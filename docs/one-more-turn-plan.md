@@ -406,4 +406,4 @@ See §5.
   - Leave and quit as today.
 - **Q4 — the dying board:** leave it for now.
 
-Still open: phase 3, multiplayer, waits for the owner's approval of §5.
+Still open: phase 3, multiplayer (§5), is **on hold** at the owner's word (2026-12-03) while other issues are addressed.
