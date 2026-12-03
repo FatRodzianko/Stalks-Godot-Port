@@ -7,7 +7,6 @@ extends GutTest
 ## `MatchAuthority`, exactly as a solo game does. The screen half drives `Main`.
 
 
-const WireMatch := preload("res://tests/fixtures/wire_match.gd")
 const MainScene: PackedScene = preload("res://src/ui/screens/main/main.tscn")
 const PauseScene: PackedScene = preload("res://src/ui/widgets/pause_menu.tscn")
 

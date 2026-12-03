@@ -276,12 +276,10 @@ func test_a_ninety_nine_year_match_runs_to_completion() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(7)
 
 	# Give every player a position so splits, bankruptcies and dividends all bite.
-	state.year = 1
 	for player: PlayerState in state.players:
 		player.set_shares(&"stryker", 20)
 		player.set_shares(&"berry_bonds", 10)
 		player.set_shares(&"teamsters", 15)
-	state.year = 0
 
 	var advances: int = 0
 	while not state.is_over and advances < 200:

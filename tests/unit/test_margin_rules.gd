@@ -283,29 +283,22 @@ func test_selling_part_of_the_call_amount_leaves_the_call_open() -> void:
 	assert_eq(MarginRules.call_amount(_player, _state), 2760 - 40 * 34, "the rest still to sell")
 
 
-func test_a_settled_call_refuses_a_buy_that_would_reopen_it() -> void:
-	_after_the_crash()
-	MarginRules.year_end(_player, _state)
-	TradeRules.apply_sell(_player, _mafia, 82)
-	# Holdings 3,722, equity 1,500: at most 3,750 may be held, so 28 more of
-	# stalks keeps 40% and 29 does not. PILLOWS at 35: none can be bought.
-	_monorail.price = 11
-	assert_eq(MarginRules.validate_buy(_player, _monorail, 2, _state, false), "", "22 more keeps 40%")
-	assert_eq(MarginRules.validate_buy(_player, _pillows, 1, _state, false), MarginRules.BACK_INTO_CALL_REASON)
-
-
-## Regression (owner, after AU): the boxes offered what cash buys while BUY
-## refused it. The limit is exactly what validate_buy allows.
+## A settled call refuses a buy that would reopen it. Regression (owner, after
+## AU): the boxes offered what cash buys while BUY refused it, so the limit is
+## exactly what validate_buy allows.
 func test_the_most_a_settled_call_may_buy_is_what_validate_buy_allows() -> void:
 	_after_the_crash()
 	MarginRules.year_end(_player, _state)
 	TradeRules.apply_sell(_player, _mafia, 82)
-	# As above: 28 of room. MONORAIL at 11: 2 shares; PILLOWS at 35: none.
+	# Holdings 3,722, equity 1,500: at most 3,750 may be held, so 28 more in
+	# value keeps 40% and 29 does not. MONORAIL at 11: 2 shares (22) fit, 3 (33)
+	# do not. PILLOWS at 35: none can be bought.
 	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 1000), 2)
 	assert_eq(MarginRules.shares_within_call_limit(_player, _pillows, _state, 1000), 0)
 	assert_eq(MarginRules.shares_within_call_limit(_player, _monorail, _state, 1), 1, "never more than asked")
-	assert_eq(MarginRules.validate_buy(_player, _monorail, 2, _state, false), "")
+	assert_eq(MarginRules.validate_buy(_player, _monorail, 2, _state, false), "", "22 more keeps 40%")
 	assert_eq(MarginRules.validate_buy(_player, _monorail, 3, _state, false), MarginRules.BACK_INTO_CALL_REASON)
+	assert_eq(MarginRules.validate_buy(_player, _pillows, 1, _state, false), MarginRules.BACK_INTO_CALL_REASON)
 
 
 func test_the_call_limit_is_none_in_an_open_call_and_absent_without_one() -> void:
