@@ -864,13 +864,17 @@ enough to need nothing. `test_conventions.gd` checks this (D309).
     dialog has no such switch
   - it fits 640 x 360
 
-**Not tested:** a client's report in a networked match on screen. A real mouse
-hover: Movie Maker shows no tooltip for a pushed mouse event, so the coloured
-tooltip is checked by calling `_make_custom_tooltip` directly, and by manual
-section BL. The themed checkbox (D313) has no automated check; it is a theme
-entry and four images, checked by screenshot and manual section BL. The record it reads
-is the host's, and `test_wire.gd` checks that a replica's years match the host's,
-forced sales included.
+**Not tested:**
+
+- A client's report in a networked match on screen. The record it reads is the
+  host's, and `test_wire.gd` checks that a replica's years match the host's,
+  forced sales included.
+- A real mouse hover. Movie Maker shows no tooltip for a pushed mouse event, so
+  the coloured tooltip is checked by calling `_make_custom_tooltip` directly,
+  and by manual section BL.
+- The themed checkboxes (D313) and a dropdown's round marks (D315). They are
+  theme entries and eight images, checked by screenshot and manual sections BL
+  and BM.
 
 ### StalkleHeads balance: the tool and its smoke test
 

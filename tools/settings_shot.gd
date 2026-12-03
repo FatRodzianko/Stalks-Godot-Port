@@ -3,7 +3,8 @@ extends Control
 ##
 ## Run with Godot's Movie Maker; see tools/loan_shot.gd for the command. Add
 ## `-- --tab=single` for the SINGLE PLAYER tab instead, with its Loans box
-## (the checkboxes, D313).
+## (the checkboxes, D313), or `-- --tab=game_list` for that tab with the Game
+## dropdown's list open (its radio marks, D315).
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -19,6 +20,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
+	# The list opens once the tab has been laid out, or it opens in the corner.
+	if _frames == 6 and OS.get_cmdline_user_args().has("--tab=game_list"):
+		var shown: MainMenu = _stage.game().current_screen() as MainMenu
+		(shown.get_node("%GameModeOption") as OptionButton).show_popup()
 	if _frames != 3:
 		return
 	# The studio splash is what is on screen at frame 3 in any run with a real
@@ -30,6 +35,8 @@ func _process(_delta: float) -> void:
 	var menu: MainMenu = _stage.game().current_screen() as MainMenu
 	if menu != null:
 		var mode: MainMenu.Mode = MainMenu.Mode.SETTINGS
-		if OS.get_cmdline_user_args().has("--tab=single"):
+		var args: PackedStringArray = OS.get_cmdline_user_args()
+		if args.has("--tab=single") or args.has("--tab=game_list"):
 			mode = MainMenu.Mode.SINGLE
 		menu.show_mode(mode)
+

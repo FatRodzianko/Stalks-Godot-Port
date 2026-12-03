@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://cn2u27naa5141" path="res://assets/sprites/ui/checkbox_unchecked.png" id="cb_checkbox_unchecked"]
 [ext_resource type="Texture2D" uid="uid://c84ekqp3002ig" path="res://assets/sprites/ui/checkbox_checked_disabled.png" id="cb_checkbox_checked_disabled"]
 [ext_resource type="Texture2D" uid="uid://k6ros0sbh3fw" path="res://assets/sprites/ui/checkbox_unchecked_disabled.png" id="cb_checkbox_unchecked_disabled"]
+[ext_resource type="Texture2D" uid="uid://b7lehmwhi7w4p" path="res://assets/sprites/ui/radio_checked.png" id="rb_radio_checked"]
+[ext_resource type="Texture2D" uid="uid://d3y5qcf18y2co" path="res://assets/sprites/ui/radio_unchecked.png" id="rb_radio_unchecked"]
+[ext_resource type="Texture2D" uid="uid://bqpc440a2wgv7" path="res://assets/sprites/ui/radio_checked_disabled.png" id="rb_radio_checked_disabled"]
+[ext_resource type="Texture2D" uid="uid://cp2nlcqhr1k1k" path="res://assets/sprites/ui/radio_unchecked_disabled.png" id="rb_radio_unchecked_disabled"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avfrm"]
 content_margin_left = 1.0
@@ -658,10 +662,10 @@ CheckBox/font_sizes/font_size = 12
 CheckBox/fonts/font = ExtResource("1_pr7vg")
 CheckBox/icons/checked = ExtResource("cb_checkbox_checked")
 CheckBox/icons/checked_disabled = ExtResource("cb_checkbox_checked_disabled")
-CheckBox/icons/radio_checked = ExtResource("cb_checkbox_checked")
-CheckBox/icons/radio_checked_disabled = ExtResource("cb_checkbox_checked_disabled")
-CheckBox/icons/radio_unchecked = ExtResource("cb_checkbox_unchecked")
-CheckBox/icons/radio_unchecked_disabled = ExtResource("cb_checkbox_unchecked_disabled")
+CheckBox/icons/radio_checked = ExtResource("rb_radio_checked")
+CheckBox/icons/radio_checked_disabled = ExtResource("rb_radio_checked_disabled")
+CheckBox/icons/radio_unchecked = ExtResource("rb_radio_unchecked")
+CheckBox/icons/radio_unchecked_disabled = ExtResource("rb_radio_unchecked_disabled")
 CheckBox/icons/unchecked = ExtResource("cb_checkbox_unchecked")
 CheckBox/icons/unchecked_disabled = ExtResource("cb_checkbox_unchecked_disabled")
 CheckBox/styles/disabled = SubResource("StyleBoxEmpty_checkbox")
@@ -824,6 +828,14 @@ PopupMenu/colors/font_color = Color(0.90588236, 0.93333334, 0.9137255, 1)
 PopupMenu/colors/font_hover_color = Color(0.050980393, 0.078431375, 0.06666667, 1)
 PopupMenu/font_sizes/font_size = 12
 PopupMenu/fonts/font = ExtResource("1_pr7vg")
+PopupMenu/icons/checked = ExtResource("cb_checkbox_checked")
+PopupMenu/icons/checked_disabled = ExtResource("cb_checkbox_checked_disabled")
+PopupMenu/icons/radio_checked = ExtResource("rb_radio_checked")
+PopupMenu/icons/radio_checked_disabled = ExtResource("rb_radio_checked_disabled")
+PopupMenu/icons/radio_unchecked = ExtResource("rb_radio_unchecked")
+PopupMenu/icons/radio_unchecked_disabled = ExtResource("rb_radio_unchecked_disabled")
+PopupMenu/icons/unchecked = ExtResource("cb_checkbox_unchecked")
+PopupMenu/icons/unchecked_disabled = ExtResource("cb_checkbox_unchecked_disabled")
 PopupMenu/styles/hover = SubResource("StyleBoxFlat_braxb")
 PopupMenu/styles/panel = SubResource("StyleBoxFlat_x7mtd")
 PrimaryButton/base_type = &"Button"

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm)
 
 ---
 
@@ -5219,6 +5219,35 @@ a black tick.
 25. Click **HOLDINGS** on the right.
 26. Hold the mouse over the ticker on the holding row.
 27. Check the tooltip shows the full name, and under it a percent: green if it starts with +, red if it starts with -, grey if it is 0%.
+
+<a id="section-bm"></a>
+
+### BM - A dropdown's choice marks in the game's colours (decisions.md D315)
+
+One machine, no Steam. Run on a locally exported build containing D315. To check a
+checkout before exporting: the file `assets/sprites/ui/radio_checked.png` exists.
+
+A themed mark is a small round ring with a thin frame. The chosen one is green with a
+green dot inside. Godot's own mark, which should appear nowhere, is a grey disc or a
+white ring.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Click the **Game** dropdown.
+4. Check the chosen game has the green ring with a dot, and the other a plain ring.
+5. Click **StalkleHeads**.
+6. Click the **Game** dropdown.
+7. Check the dot is now on **StalkleHeads**.
+8. Click **StalkleHeads** to close the list.
+9. Click **SETTINGS**.
+10. Click the **Resolution** dropdown.
+11. Check the marks are themed.
+12. Press **Escape** to close the list.
+13. Click **SINGLE PLAYER**.
+14. Click **START**.
+15. Click **MUSIC**.
+16. Click the equalizer's preset dropdown.
+17. Check the marks are themed.
 
 ### Known gaps, so they are not surprises
 

@@ -11824,3 +11824,24 @@ is faint, not green.
 **Rules out:** a `RichTextLabel` with BBCode (more moving parts for one
 coloured line); ": " between name and move, which was only wanted if the move
 could share the name's line - it never does.
+
+### D315 - A dropdown's list marks its choice with a round box in the game's colours
+
+After D313 the checkboxes matched the game, but an open dropdown still marked
+its choice with Godot's own grey disc and white ring. Three dropdowns show
+these: **Game** on the setup screens, **Resolution** in Settings, and the
+equalizer's preset list on StalkleHeads' MUSIC tab.
+
+- **Four round icons** in `assets/sprites/ui/` (`radio_*.png`), the same
+  colours as D313's square ones: a one-pixel ring, and a dot inside when
+  chosen. Drawn by the same `tools/checkbox_icons.gd`.
+- **Round, not square**, because a round mark is what says "one of these",
+  where a square one says "any of these". The square icons stay on checkboxes.
+- **`PopupMenu` in the theme** takes the round icons for its radio items, which
+  is what an `OptionButton`'s list is made of, and the square ones for check
+  items, should a menu ever have them. `CheckBox`'s radio slots, used when
+  boxes share a `ButtonGroup`, take the round ones too; no box in the game does
+  that today.
+
+**Rules out:** hiding the mark (the highlighted row is where the mouse is, not
+which game is chosen, so the list needs it).
