@@ -765,6 +765,65 @@ func test_squeeze_and_crash_whispers_come_on_top_of_the_two_from_a_questionable_
 	assert_gt(held, 0, "and some squeezed seed did not")
 
 
+## D220: the crash whisper is heard as often as the squeeze would end next
+## year - a roll of 1-100 at most the end chance for the squeezed company's
+## fuel left at the year's end and that year's mood. One squeezed year is
+## found by searching seeds; its record's fuel and mood are then set to five
+## cases whose chances are written out here (D220's formula: 15 + 70% of the
+## shorts covered, 10 more after a bear year or fewer after a bull one,
+## within 5-95). Every roll over a fixed run of seeds is checked against its
+## chance, so `<` for `<=`, the wrong company's fuel or the wrong year's mood
+## fails, and the rate heard is the chance.
+func test_the_crash_whisper_is_heard_as_often_as_the_squeeze_would_end() -> void:
+	var library: ContentLibrary = _library()
+	var state: GameState = null
+	for seed_value: int in 80:
+		var candidate: GameState = _shorted_year_one(library, seed_value)
+		if not NewsSelector.squeezed_at_end_of(candidate, 1).is_empty():
+			state = candidate
+			break
+	assert_not_null(state, "some seed squeezed stryker in year 1")
+	if state == null:
+		return
+	var subject: StringName = NewsSelector.squeezed_at_end_of(state, 1)
+	var result: EarningsYearResult = MarketReadouts.result_for_year(state, 1)
+	var record: CompanyState = result.companies_after[subject]
+	# The live company is left at another fuel, so reading it instead of the
+	# year's record gives another chance.
+	state.market.company_by_id(subject).squeeze_remaining_percent = 50
+	var bull: MarketMood.Value = MarketMood.Value.BULL
+	var bear: MarketMood.Value = MarketMood.Value.BEAR
+	# [fuel left %, the year's mood, the chance in %]
+	var cases: Array[Array] = [[100, bull, 5], [70, bull, 26], [70, bear, 46], [30, bull, 54], [0, bear, 95]]
+	const ROLLS: int = 1000
+	for case: Array in cases:
+		record.squeeze_remaining_percent = case[0]
+		result.mood = case[1]
+		var chance: int = case[2]
+		var label: String = "fuel %d%%, %s" % [case[0], MarketMood.Value.keys()[case[1]]]
+		var heard: int = 0
+		var wrong: int = 0
+		var first_wrong: String = ""
+		var at_the_edge: int = 0
+		for roll_seed: int in ROLLS:
+			var roll: int = StalksFixture.rng(roll_seed).randi_range(1, 100)
+			var said: StringName = NewsSelector.crash_whisper_subject(state, 1, StalksFixture.rng(roll_seed))
+			var expected: StringName = &""
+			if roll <= chance:
+				expected = subject
+			if roll == chance:
+				at_the_edge += 1
+			if said == subject:
+				heard += 1
+			if said != expected:
+				wrong += 1
+				if first_wrong.is_empty():
+					first_wrong = "roll %d heard %s" % [roll, said]
+		assert_eq(wrong, 0, "%s: every roll at most %d heard, none above (%s)" % [label, chance, first_wrong])
+		assert_gt(at_the_edge, 0, "%s: some roll landed on the chance itself" % label)
+		assert_almost_eq(float(heard) * 100.0 / float(ROLLS), float(chance), 4.0, label)
+
+
 ## The line heard is one written for the outcome its source told, never for
 ## the truth when they differ.
 func test_the_line_heard_is_written_for_what_the_source_told() -> void:
