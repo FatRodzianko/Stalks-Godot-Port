@@ -81,6 +81,18 @@ static func sentence_case(text: String) -> String:
 	return text.left(1).to_upper() + text.substr(1)
 
 
+## "first", "second" ... "tenth", in words, for sentences such as "your third
+## miss". Past ten, the figure: "11th".
+static func ordinal_word(value: int) -> String:
+	var words: PackedStringArray = [
+		"first", "second", "third", "fourth", "fifth",
+		"sixth", "seventh", "eighth", "ninth", "tenth",
+	]
+	if value >= 1 and value <= words.size():
+		return words[value - 1]
+	return MarketReadouts.ordinal(value)
+
+
 static func list_names(names: PackedStringArray) -> String:
 	if names.is_empty():
 		return ""

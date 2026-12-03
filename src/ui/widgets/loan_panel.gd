@@ -205,9 +205,9 @@ func _terms_text() -> String:
 		"Terms: %d years at %d%% interest, compounded yearly. " % [
 			LoanRules.TERM_YEARS, int(LoanRules.ANNUAL_RATE * 100.0),
 		]
-		+ "You may borrow up to 25%% of your net worth, minimum %s. " % (
-			Palette.format_money(LoanRules.MIN_PRINCIPAL)
-		)
+		+ "You may borrow up to %d%% of your net worth, minimum %s. " % [
+			LoanRules.max_loan_percent(), Palette.format_money(LoanRules.MIN_PRINCIPAL),
+		]
 		+ "One loan per game — even after you pay it off."
 	)
 
@@ -245,7 +245,8 @@ func _why_minimum_is_disabled(loan: LoanState) -> String:
 
 
 ## Spelled out rather than left to be discovered. The escalation is 10%, then
-## 15%, then seizure — see docs/game-rules.md 9.3.
+## 15%, then seizure — see docs/game-rules.md 9.3. The figures come from
+## `LoanRules`, so the warning says what the year end will charge (D327).
 func _consequence_of_not_paying(loan: LoanState) -> String:
 	# The commonest confusion: the pay controls appear the instant you borrow,
 	# which looks like a demand for money you have only just received.
@@ -254,13 +255,30 @@ func _consequence_of_not_paying(loan: LoanState) -> String:
 			"Nothing is due yet — your first payment is next year. "
 			+ "You may still pay early, but never less than the minimum."
 		)
-	if loan.missed_payments == 1:
-		return "One payment missed. A second adds 15% to the balance."
-	if loan.missed_payments == 2:
-		return "Two payments missed. A third seizes everything you own."
+	var missed: int = loan.missed_payments
+	if missed > 0:
+		return "%s %s" % [_missed_so_far(missed), _what_the_next_miss_does(missed)]
 	if not loan.paid_this_year:
-		return "Missing this payment adds 10% to the balance."
+		if LoanRules.next_miss_seizes(0):
+			return "Missing this payment seizes everything you own."
+		return "Missing this payment adds %d%% to the balance." % LoanRules.next_miss_penalty_percent(0)
 	return "Paid for this year. You may still pay more."
+
+
+func _missed_so_far(missed: int) -> String:
+	if missed == 1:
+		return "One payment missed."
+	if missed == 2:
+		return "Two payments missed."
+	return "%d payments missed." % missed
+
+
+## "A second adds 15% to the balance." or "A third seizes everything you own."
+func _what_the_next_miss_does(missed: int) -> String:
+	var next: String = "A %s" % Palette.ordinal_word(missed + 1)
+	if LoanRules.next_miss_seizes(missed):
+		return "%s seizes everything you own." % next
+	return "%s adds %d%% to the balance." % [next, LoanRules.next_miss_penalty_percent(missed)]
 
 
 ## Borrowed once and cleared. One loan per game, so there is nothing to offer.

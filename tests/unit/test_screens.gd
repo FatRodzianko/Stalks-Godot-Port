@@ -66,23 +66,32 @@ func test_the_root_has_the_anchors_that_make_that_work() -> void:
 
 
 func test_the_playing_screen_fills_the_window_through_the_host() -> void:
-	# The whole chain: viewport -> Main -> gameplay screen.
-	var bits: Array = await _in_viewport(MainScene, Vector2i(1280, 720))
+	# The whole chain: viewport -> Main -> gameplay screen. 640 x 360 is the
+	# only size a screen is ever laid out at, however big the window (D96,
+	# D126); the window scales the picture, not the layout. docs/test-audit.md
+	# FU7.
+	var bits: Array = await _in_viewport(MainScene, Vector2i(640, 360))
 	var main: Main = bits[1]
 	main.start_match(_settings())
 	await get_tree().process_frame
 	await get_tree().process_frame
 
 	var screen: Control = main.current_screen()
-	assert_eq(screen.size, Vector2(1280, 720),
+	assert_eq(screen.size, Vector2(640, 360),
 		"the playing screen should fill the window too")
 
-	# And the board should therefore have room for all ten stalks.
+	# And the board should therefore have room for all ten stalks: every row
+	# inside the scroll's height, none of them squeezed below its own minimum.
 	var list: VBoxContainer = screen.get_node("%StalkList")
 	assert_eq(list.get_child_count(), 10)
 	var scroll: ScrollContainer = screen.get_node("%StalkScroll")
-	assert_gt(scroll.size.y, 300.0,
-		"the market board should get real height, not a sliver")
+	var rows_need: float = 0.0
+	for row: Control in list.get_children():
+		rows_need += row.get_combined_minimum_size().y
+	rows_need += list.get_theme_constant("separation") * (list.get_child_count() - 1)
+	assert_true(scroll.size.y >= rows_need,
+		"the market board should hold all ten rows: %.0f px for %.0f" % [scroll.size.y, rows_need])
+	assert_false(scroll.get_v_scroll_bar().visible, "so it needs no scroll bar")
 
 
 # ------------------------------------------------------------------- main menu
@@ -441,7 +450,7 @@ func test_the_prompt_names_what_it_will_cost() -> void:
 	(screen.get_node("%ReadyButton") as Button).pressed.emit()
 
 	var message: String = screen.confirm_panel().get_node("%Message").text
-	assert_string_contains(message, _penalty_text(LoanRules.FIRST_MISS_MULTIPLIER),
+	assert_string_contains(message, _penalty_text(0),
 		"the first miss's penalty")
 
 
@@ -493,7 +502,7 @@ func test_the_panel_warns_about_the_consequence_of_missing_a_payment() -> void:
 	var panel: LoanPanel = screen.loan_panel()
 	panel.show_panel()
 	assert_string_contains(panel.warning_text(),
-		_penalty_text(LoanRules.FIRST_MISS_MULTIPLIER), "the first miss's penalty")
+		_penalty_text(0), "the first miss's penalty")
 
 	# The second miss's wording, and the borrowing limit in the terms, are
 	# written out in the panel too; a rule change must turn this red rather
@@ -503,18 +512,28 @@ func test_the_panel_warns_about_the_consequence_of_missing_a_payment() -> void:
 	loan.missed_payments = 1
 	panel.show_panel()
 	assert_string_contains(panel.warning_text(),
-		_penalty_text(LoanRules.SECOND_MISS_MULTIPLIER), "the second miss's penalty")
+		_penalty_text(1), "the second miss's penalty")
 	assert_string_contains((panel.get_node("%Terms") as Label).text,
-		"%d%%" % roundi(LoanRules.MAX_NET_WORTH_FRACTION * 100.0), "the borrowing limit")
+		"%d%%" % LoanRules.max_loan_percent(), "the borrowing limit")
+
+	# Two missed: the next one seizes, and the panel says so in words.
+	loan.missed_payments = 2
+	panel.show_panel()
+	assert_eq(panel.warning_text(), "Two payments missed. A third seizes everything you own.")
 
 
-## The percentage a missed-payment multiplier adds, as the player reads it.
-##
-## Derived from `LoanRules` rather than written as "10%", so the tests follow
-## the rule and a widget that writes the number out by hand is caught when the
-## rule moves. docs/test-audit.md FU5.
-func _penalty_text(multiplier: float) -> String:
-	return "%d%%" % roundi((multiplier - 1.0) * 100.0)
+## The percentage the next miss adds, as the player reads it, from the same
+## `LoanRules` function the screens use. test_loan_rules.gd pins it to 10 and
+## 15 and checks it against the year end (docs/test-audit.md FU5, D327).
+func _penalty_text(missed_so_far: int) -> String:
+	return "%d%%" % LoanRules.next_miss_penalty_percent(missed_so_far)
+
+
+func test_an_ordinal_is_a_word_up_to_ten() -> void:
+	assert_eq(Palette.ordinal_word(1), "first")
+	assert_eq(Palette.ordinal_word(3), "third")
+	assert_eq(Palette.ordinal_word(10), "tenth")
+	assert_eq(Palette.ordinal_word(11), "11th")
 
 
 # ------------------------------------------------- borrowing should not confuse
@@ -607,7 +626,7 @@ func test_the_prompt_counts_the_misses_already_on_record() -> void:
 
 	var message: String = screen.confirm_panel().get_node("%Message").text
 	assert_string_contains(message.to_lower(), "missed 1")
-	assert_string_contains(message, _penalty_text(LoanRules.SECOND_MISS_MULTIPLIER),
+	assert_string_contains(message, _penalty_text(1),
 		"the second miss's penalty")
 
 
@@ -626,6 +645,7 @@ func test_the_prompt_warns_when_the_next_miss_ends_the_game() -> void:
 
 	var message: String = screen.confirm_panel().get_node("%Message").text.to_lower()
 	assert_string_contains(message, "seized")
+	assert_string_contains(message, "your third miss", "the miss is counted in words")
 
 
 func test_choosing_to_pay_first_opens_the_loan_panel() -> void:

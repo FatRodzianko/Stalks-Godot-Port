@@ -1276,11 +1276,13 @@ func _ask_about_the_wipe_out(player: PlayerState) -> void:
 ## Names the penalty, because "are you sure?" without a consequence is noise.
 func _ask_about_the_unpaid_loan(player: PlayerState) -> void:
 	var missed_so_far: int = player.loan.missed_payments
-	var penalty: String = "Your balance will grow by %d%%." % _penalty_percent_for(
+	var penalty: String = "Your balance will grow by %d%%." % LoanRules.next_miss_penalty_percent(
 		missed_so_far
 	)
-	if missed_so_far >= LoanRules.MISSES_BEFORE_DEFAULT - 1:
-		penalty = "That would be your third miss: your stalks are seized and you are out."
+	if LoanRules.next_miss_seizes(missed_so_far):
+		penalty = "That would be your %s miss: your stalks are seized and you are out." % (
+			Palette.ordinal_word(missed_so_far + 1)
+		)
 	_confirm_panel.ask(
 		"You still owe %s on your loan this year. %s%s" % [
 			Palette.format_money(player.loan.min_payment),
@@ -1298,15 +1300,6 @@ func _misses_so_far(missed: int) -> String:
 	if missed == 0:
 		return ""
 	return "You have missed %d already. " % missed
-
-
-## Derived from the multipliers rather than written out again, so the number the
-## player is shown cannot drift from the number they are charged.
-func _penalty_percent_for(missed_so_far: int) -> int:
-	var multiplier: float = LoanRules.SECOND_MISS_MULTIPLIER
-	if missed_so_far == 0:
-		multiplier = LoanRules.FIRST_MISS_MULTIPLIER
-	return int(round((multiplier - 1.0) * 100.0))
 
 
 ## The player chose to end the year with the payment outstanding.

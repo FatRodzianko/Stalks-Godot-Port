@@ -65,6 +65,39 @@ static func max_loan_for(player: PlayerState) -> int:
 	return int(player.net_worth * MAX_NET_WORTH_FRACTION)
 
 
+## The borrowing limit as the percentage a player reads: 25.
+static func max_loan_percent() -> int:
+	return roundi(MAX_NET_WORTH_FRACTION * 100.0)
+
+
+# --------------------------------------------------------- missing a payment
+#
+# What the next miss will do, asked by the screens that warn about it. They
+# ask here rather than working it out, so the warning cannot drift from what
+# `process_year_end` charges (docs/test-audit.md FU5, decisions.md D327).
+
+## Whether a player who has missed `missed_so_far` payments loses everything on
+## the next one.
+static func next_miss_seizes(missed_so_far: int) -> bool:
+	return missed_so_far + 1 >= MISSES_BEFORE_DEFAULT
+
+
+## What a missed payment multiplies the balance by, given how many have been
+## missed counting this one: 1.10 for the first, 1.15 after that.
+static func miss_multiplier(miss_number: int) -> float:
+	if miss_number == 1:
+		return FIRST_MISS_MULTIPLIER
+	return SECOND_MISS_MULTIPLIER
+
+
+## The percentage the next miss adds to the balance: 10, then 15. Zero when the
+## next miss seizes everything instead.
+static func next_miss_penalty_percent(missed_so_far: int) -> int:
+	if next_miss_seizes(missed_so_far):
+		return 0
+	return roundi((miss_multiplier(missed_so_far + 1) - 1.0) * 100.0)
+
+
 # ------------------------------------------------------------------ taking a loan
 
 static func validate_take_loan(
@@ -189,10 +222,7 @@ static func process_year_end(player: PlayerState) -> LoanYearChange:
 			_default(player, loan, change)
 			return change
 
-		var multiplier: float = SECOND_MISS_MULTIPLIER
-		if loan.missed_payments == 1:
-			multiplier = FIRST_MISS_MULTIPLIER
-		var penalised: int = int(loan.balance * multiplier)
+		var penalised: int = int(loan.balance * miss_multiplier(loan.missed_payments))
 		change.penalty_added = penalised - loan.balance
 		loan.balance = penalised
 		loan.min_payment = minimum_payment(loan.balance, loan.years_remaining)

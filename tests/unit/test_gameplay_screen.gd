@@ -919,8 +919,9 @@ func test_the_board_header_columns_line_up_with_the_rows() -> void:
 	# A reported bug: the header was built by hand and had one fewer child than
 	# the rows, so it lost less to separations and every column sat 20px off.
 	# The header is now the row widget in header mode, and the scrollbar width is
-	# compensated for. This test is what stops either regressing.
-	_screen.size = Vector2(1280, 720)
+	# compensated for. This test is what stops either regressing. Laid out at
+	# 640 x 360, the only size a screen ever is (D126, docs/test-audit.md FU8).
+	_screen.size = Vector2(640, 360)
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -1160,13 +1161,15 @@ func test_a_scroll_bar_is_wide_enough_and_stands_out_from_its_track() -> void:
 ## its width is held either way, so the header inset (D36) stays exact. See
 ## decisions.md D174.
 func test_a_scroll_bar_shows_only_when_its_list_overflows() -> void:
+	# At 640 x 360, the only size a screen ever is (D126), and squashed below
+	# it for the overflow half (docs/test-audit.md FU8).
 	var scroll: ScrollContainer = _screen.get_node("%StalkScroll")
-	_screen.size = Vector2(1280, 720)
+	_screen.size = Vector2(640, 360)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_false(scroll.get_v_scroll_bar().visible, "the base board fits: no bar")
 
-	_screen.size = Vector2(1280, 240)
+	_screen.size = Vector2(640, 200)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(scroll.get_v_scroll_bar().visible, "a squashed board overflows: bar")

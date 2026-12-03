@@ -323,6 +323,28 @@ func test_second_missed_payment_adds_fifteen_percent() -> void:
 	assert_false(change.defaulted)
 
 
+## What the screens warn a player about, asked of `LoanRules` rather than
+## worked out on screen (docs/test-audit.md FU5, decisions.md D327). Exact
+## figures, then each checked against what the year end really charges.
+func test_the_next_miss_is_ten_percent_then_fifteen_then_seizure() -> void:
+	assert_eq(LoanRules.max_loan_percent(), 25)
+	assert_eq(LoanRules.next_miss_penalty_percent(0), 10)
+	assert_eq(LoanRules.next_miss_penalty_percent(1), 15)
+	assert_eq(LoanRules.next_miss_penalty_percent(2), 0, "the third miss seizes instead")
+	assert_false(LoanRules.next_miss_seizes(0))
+	assert_false(LoanRules.next_miss_seizes(1))
+	assert_true(LoanRules.next_miss_seizes(2))
+
+	var loan: LoanState = _solvent_borrower()
+	LoanRules.process_year_end(_player)  # free first year
+	for missed: int in [0, 1]:
+		var before: int = loan.balance
+		var change: LoanYearChange = LoanRules.process_year_end(_player)
+		assert_eq(change.penalty_added, before * LoanRules.next_miss_penalty_percent(missed) / 100,
+			"miss %d charges what the warning said" % (missed + 1))
+	assert_true(LoanRules.process_year_end(_player).defaulted, "and the third seizes, as warned")
+
+
 func test_a_penalty_raises_the_minimum_payment() -> void:
 	var loan: LoanState = _solvent_borrower()
 	LoanRules.process_year_end(_player)
