@@ -5062,7 +5062,7 @@ checkout before exporting: `tests/unit/test_conventions.gd` has a test named
 
 <a id="section-bk"></a>
 
-### BK - Holdings hover and the margin call's forced sale (decisions.md D310, D311, D312)
+### BK - Holdings hover and the margin call's forced sale (decisions.md D310, D311, D312) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D312. To check a
 checkout before exporting: the file `src/ui/widgets/margin_sale_panel.gd` exists.
