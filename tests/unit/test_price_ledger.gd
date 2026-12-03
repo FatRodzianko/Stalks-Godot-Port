@@ -2,10 +2,15 @@ extends GutTest
 ## The StalkleHeads ledger (property P1) and same-seed determinism, run over the
 ## real roster. See docs/stalkleheads-design.md §3.5, §12.1 and decisions.md D133.
 ##
-## The year here is a stand-in for S3's `EarningsYearResolver`, which does not
-## exist yet: industries roll, earnings move, an event lands on one company, a
-## random net-shares figure stands in for the desk, prices are set, and splits
-## run. Its order is §4's; its event and flow inputs are synthetic.
+## The year here is hand-rolled, not `EarningsYearResolver`: industries roll,
+## earnings move, an event lands on one company, a random net-shares figure
+## stands in for the desk, prices are set, and splits run. Its order is §4's;
+## its event and flow inputs are synthetic, so every company sees a wide spread
+## of flow every year. P1 on the real pipeline is test_earnings_year_resolver.gd's
+## `test_every_ledger_balances_and_is_the_yearly_change`. The industry and
+## earnings draws here call `IndustryState.advance_all` and
+## `CompanyState.advance_earnings`, which the game itself no longer calls
+## (decisions.md D205, D321).
 
 
 const SEEDS: int = 40

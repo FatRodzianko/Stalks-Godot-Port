@@ -298,9 +298,12 @@ func test_prices_are_valued_on_last_years_sentiment_not_this_years() -> void:
 			assert_eq(company.sentiment, carried_in, "year %d %s" % [result.year, company_id])
 
 
-func test_the_mood_label_moves_no_price_except_through_the_market_news() -> void:
-	# Flip last year's label and keep its number. With no news to draw, the
-	# label has nothing left to influence, so every price must be identical.
+func test_the_mood_label_moves_no_price_outside_a_squeeze() -> void:
+	# Flip last year's label and keep its number. Since D301 the market news is
+	# chosen from this year's moves, not last year's label, so the one reader
+	# left before prices is a running squeeze's end chance and drift (D220).
+	# The quiet resolver has no squeeze template, so no squeeze starts: with
+	# that channel shut on purpose, every price must be identical.
 	var a: GameState = _new_state()
 	var b: GameState = _new_state()
 	var resolver_a: EarningsYearResolver = _quiet_resolver()

@@ -5,8 +5,10 @@ extends GutTest
 ## both, the actions in `MatchAuthority`, and the year digest's record.
 ## MarginRules' own arithmetic is test_margin_rules.gd.
 ##
-## Margin is switched on here by setting `GameSettings.margin_enabled` directly:
-## no match turns it on until phase M4. Every RNG is seeded.
+## Margin is switched on here by setting `GameSettings.margin_enabled` directly,
+## so each test chooses it without going through the lobby. In a real match,
+## `MatchSetup.apply_mode_rules` turns it on from the Loans switch (phase M4,
+## decisions.md D265). Every RNG is seeded.
 
 
 var _library: ContentLibrary

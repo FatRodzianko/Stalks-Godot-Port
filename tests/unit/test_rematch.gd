@@ -343,7 +343,9 @@ func test_an_ask_from_somebody_who_leaves_is_withdrawn() -> void:
 	await _harness.settle(self, 10)
 	assert_eq(_harness.host.rematch_asked_for_by().size(), 1, "the test needs the ask")
 
-	if not await _harness.drop_client(self):
+	var dropped: bool = await _harness.drop_client(self)
+	assert_true(dropped, "set-up: the host should notice the client leave")
+	if not dropped:
 		return
 
 	assert_eq(
