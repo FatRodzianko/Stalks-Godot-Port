@@ -324,7 +324,7 @@ func show_block_state(is_blocked: bool) -> void:
 		_block_button.tooltip_text = "Show their messages again"
 	else:
 		_block_button.text = BLOCK_CAPTION
-		_block_button.tooltip_text = "Drop their messages. They are not told."
+		_block_button.tooltip_text = TermTips.fit("Drop their messages. They are not told.")
 
 
 func block_button() -> Button:

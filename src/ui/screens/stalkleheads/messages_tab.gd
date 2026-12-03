@@ -470,7 +470,7 @@ func _draw_dots() -> void:
 		room.text = ALL_PLAYERS_CAPTION
 		room.icon = StatusDot.unread(room_unread > 0)
 		room.set_pressed_no_signal(_open.has(MessageRules.ALL_PLAYERS))
-		room.tooltip_text = "Everybody else in the match sees these"
+		room.tooltip_text = TermTips.fit("Everybody else in the match sees these")
 	for room_id: StringName in _book.room_ids():
 		var room_button: Button = _buttons.get(room_id, null)
 		var room_copy: ChatRooms.Room = _book.room(room_id)
@@ -479,7 +479,7 @@ func _draw_dots() -> void:
 		room_button.text = room_copy.name
 		room_button.icon = StatusDot.unread(_book.unread_from(room_id) > 0)
 		room_button.set_pressed_no_signal(_open.has(room_id))
-		room_button.tooltip_text = "%s: %d in the room" % [room_copy.name, room_copy.members.size()]
+		room_button.tooltip_text = TermTips.fit("%s: %d in the room" % [room_copy.name, room_copy.members.size()])
 	for player: PlayerState in _state.players:
 		var button: Button = _buttons.get(player.id, null)
 		if button == null:
@@ -504,9 +504,9 @@ func _draw_dots() -> void:
 		if player.id == _local_id:
 			button.tooltip_text = "Your notes"
 		elif unread > 0:
-			button.tooltip_text = "%s: %d unread" % [player.display_name, unread]
+			button.tooltip_text = TermTips.fit("%s: %d unread" % [player.display_name, unread])
 		else:
-			button.tooltip_text = player.display_name
+			button.tooltip_text = TermTips.fit(player.display_name)
 	for trader_id: StringName in _traders:
 		var trader_button: Button = _buttons.get(trader_id, null)
 		if trader_button == null:
@@ -515,7 +515,7 @@ func _draw_dots() -> void:
 		trader_button.text = _traders[trader_id].display_name
 		trader_button.icon = StatusDot.unread(trader_unread > 0)
 		trader_button.set_pressed_no_signal(_open.has(trader_id))
-		trader_button.tooltip_text = SidePanel.trader_caption(_traders[trader_id])
+		trader_button.tooltip_text = TermTips.fit(SidePanel.trader_caption(_traders[trader_id]))
 
 
 ## Only open chats show portraits, and only while the tab is showing does it

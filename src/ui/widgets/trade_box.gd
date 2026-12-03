@@ -91,13 +91,13 @@ func set_checks(buy_reason: String, sell_reason: String) -> void:
 func set_affordable_hint(maximum: int, on_margin: bool = false, margin_most: int = 0, limit: String = "") -> void:
 	_margin_hint = on_margin
 	_amount.placeholder_text = str(maximum)
-	_amount.tooltip_text = "Most you can afford: %d" % maximum
+	_amount.tooltip_text = TermTips.fit("Most you can afford: %d" % maximum)
 	if not limit.is_empty():
 		_amount.tooltip_text = "Most you can buy: %d" % maximum + "\n" + TermTips.fit(limit)
 	elif on_margin:
 		_amount.tooltip_text = TermTips.fit("Most you can afford on margin: %d" % maximum)
 	elif margin_most > maximum:
-		_amount.tooltip_text = "Most you can afford: %d\nOn margin: %d" % [maximum, margin_most]
+		_amount.tooltip_text = TermTips.fit("Most you can afford: %d\nOn margin: %d" % [maximum, margin_most])
 	if _amount.theme_type_variation != &"InvalidLineEdit":
 		_amount.theme_type_variation = _resting_variation()
 

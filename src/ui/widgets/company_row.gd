@@ -155,7 +155,7 @@ func show_sort(column: StringName, descending: bool) -> void:
 			_name.set_full_text(caption)
 		else:
 			label.text = caption
-		label.tooltip_text = _heading_tips.get(each, "")
+		label.tooltip_text = TermTips.fit(_heading_tips.get(each, ""))
 		_style_heading(each, false)
 
 

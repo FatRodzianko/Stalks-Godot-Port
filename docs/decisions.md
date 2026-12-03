@@ -11649,3 +11649,29 @@ measurements and the multiplayer proposal are in
 - reseeding the RNG for the extra years
 - playing on in a networked match before plan §5 is approved
 - floats for money to dodge the wrap
+
+### D309 - Every tooltip is wrapped by `TermTips.fit`, and a test says so
+**2026-12-03 · Accepted** (the owner, from play: a long year's tooltip in YEAR BY YEAR ran off the screen)
+
+The year-by-year list's WHAT HAPPENED tooltip held the whole year on one line.
+A long year ("…rose 10 - split: My Pillow, Your Pillow, We're All Pillows!, …")
+was wider than the window, so Godot drew it against the screen's edge, away
+from the pointer, and cut it off. It is the same `HistoryRow` on the result
+screen and on the pause menu (D308), so both had it.
+
+- **The rule already existed** for StalkleHeads (D184). `TermTips.fit` wraps a
+  tooltip at `MAX_CHARS` (36), and a narrow tooltip sits beneath the pointer.
+  `HistoryRow` predates it and never adopted it. Neither did a dozen other
+  tooltips whose text can be long: player and room names, the yeehaw refusal,
+  "X is bankrupt.", the whisper source, three literals of 38 to 40 characters.
+- **Now every `tooltip_text` in `src/` goes through `TermTips.fit`.** The one
+  exception is a string literal of `MAX_CHARS` or fewer, which has nothing to
+  wrap. `fit` leaves already-short text unchanged, so short tooltips look the
+  same as before.
+- **Checked** by `test_every_tooltip_is_wrapped_to_the_house_width` in
+  `tests/unit/test_conventions.gd`. It names the file and line of any
+  assignment that does neither. The rule was written down and still drifted,
+  which is why it is a test now (D60).
+
+**Rules out:** a custom tooltip control (`_make_custom_tooltip`) for one
+widget; a wider limit for the history list alone.

@@ -72,7 +72,7 @@ func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, 
 	_source.text = source_words(line)
 	# Who it is and how their word has moved, when the mouse rests on the
 	# source (D306).
-	_source.tooltip_text = source_tooltip_words(line)
+	_source.tooltip_text = TermTips.fit(source_tooltip_words(line))
 	_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	var company: StringName = &""
 	if linked:

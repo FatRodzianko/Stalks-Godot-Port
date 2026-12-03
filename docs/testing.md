@@ -833,6 +833,9 @@ list onto the chart is covered by section AA only.
   - the result screen of a continued match keeps the real verdict, counts the
     years played, hides VIEW BOARD and lists every year
 
+Every tooltip in `src/` is wrapped by `TermTips.fit`, or is a literal short
+enough to need nothing. `test_conventions.gd` checks this (D309).
+
 **Not tested:**
 
 - A networked match: playing on is not built there.

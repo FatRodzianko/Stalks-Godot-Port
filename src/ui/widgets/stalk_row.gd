@@ -88,7 +88,7 @@ func display(stalk: StalkState) -> void:
 	_amount_field.editable = not stalk.is_bankrupt
 	_buy_button.disabled = stalk.is_bankrupt
 	if stalk.is_bankrupt:
-		_buy_button.tooltip_text = "%s is bankrupt." % stalk.definition.display_name
+		_buy_button.tooltip_text = TermTips.fit("%s is bankrupt." % stalk.definition.display_name)
 
 	theme_type_variation = &"BankruptCard" if stalk.is_bankrupt else &"Card"
 
@@ -173,7 +173,7 @@ func set_affordable_hint(maximum: int) -> void:
 	if _is_header or _is_bankrupt:
 		return
 	_amount_field.placeholder_text = str(maximum)
-	_amount_field.tooltip_text = "Most you can afford: %d" % maximum
+	_amount_field.tooltip_text = TermTips.fit("Most you can afford: %d" % maximum)
 
 
 func shares_entered() -> int:

@@ -42,4 +42,6 @@ func display(year: int, mood: MarketMood.Value, net_worth: int, summary: String)
 	_mood_label.add_theme_color_override("font_color", Palette.for_mood(mood))
 	_net_worth_label.text = Palette.format_money(net_worth)
 	_summary_label.text = summary
-	_summary_label.tooltip_text = summary
+	# Wrapped like every other tooltip (D184), or a long year is one line
+	# wider than the screen and Godot pushes it against the far edge.
+	_summary_label.tooltip_text = TermTips.fit(summary)

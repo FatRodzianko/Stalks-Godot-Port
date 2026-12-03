@@ -67,7 +67,7 @@ func display(
 	_ready_dot.visible = true
 	if player.is_away:
 		_ready_dot.modulate = Palette.TEXT_FAINT
-		_ready_dot.tooltip_text = "Not here — the year goes on without them"
+		_ready_dot.tooltip_text = TermTips.fit("Not here — the year goes on without them")
 	elif is_ready:
 		_ready_dot.modulate = Palette.BULL
 		_ready_dot.tooltip_text = "Ready for the new year"

@@ -128,6 +128,30 @@ func test_every_connection_target_has_a_name() -> void:
 	assert_eq(offenders, PackedStringArray(), "connections to something unnamed")
 
 
+func test_every_tooltip_is_wrapped_to_the_house_width() -> void:
+	# Godot draws a tooltip one line per newline, so a long one runs across
+	# the screen and is pushed against its far edge, away from the pointer.
+	# Every tooltip goes through `TermTips.fit`, which wraps at `MAX_CHARS`
+	# (D184). The year-by-year list missed it and its long years ran off the
+	# screen, found in play on 2026-12-03 (D309). A short literal needs no
+	# wrapping and is allowed as it is.
+	var offenders: PackedStringArray = _offenders(
+		func(line: String) -> bool:
+			var at: int = line.find("tooltip_text = ")
+			if at == -1 or line.strip_edges().begins_with("#"):
+				return false
+			var value: String = line.substr(at + 15).strip_edges()
+			if value.contains("TermTips.fit("):
+				return false
+			var is_literal: bool = (
+				value.begins_with("\"") and value.ends_with("\"")
+				and value.count("\"") == 2
+			)
+			return not (is_literal and value.length() - 2 <= TermTips.MAX_CHARS)
+	)
+	assert_eq(offenders, PackedStringArray(), "tooltips not wrapped by TermTips.fit")
+
+
 func test_no_conditional_expression_is_split_across_lines() -> void:
 	# GDScript allows `value_if_true if condition else value_if_false`, and on
 	# one short line it reads fine. Split across three lines it puts the

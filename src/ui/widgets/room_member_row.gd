@@ -24,7 +24,7 @@ func _ready() -> void:
 func show_player(player_id: StringName, player_name: String, marks: String, action: String) -> void:
 	_player_id = player_id
 	_name.text = player_name
-	_name.tooltip_text = player_name
+	_name.tooltip_text = TermTips.fit(player_name)
 	_marks.text = marks
 	_marks.visible = not marks.is_empty()
 	_action.text = action

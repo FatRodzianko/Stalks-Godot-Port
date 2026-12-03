@@ -888,7 +888,7 @@ func _refresh_yeehaw(game: GameState) -> void:
 		_yeehaw_button.text = "Give Yeehaw"
 		var no_give: String = _session.why_not_give_yeehaw(me)
 		_yeehaw_button.disabled = not no_give.is_empty()
-		_yeehaw_button.tooltip_text = no_give
+		_yeehaw_button.tooltip_text = TermTips.fit(no_give)
 		# Just the name. The sentence version used to live here and made this
 		# corner wide enough to shove the event strip along; the bottom bar
 		# already announces who asked, and this is the part that has to persist
@@ -901,7 +901,7 @@ func _refresh_yeehaw(game: GameState) -> void:
 	_yeehaw_button.text = "Can I Get a Yeehaw?"
 	var no_ask: String = _session.why_not_request_yeehaw(me)
 	_yeehaw_button.disabled = not no_ask.is_empty()
-	_yeehaw_button.tooltip_text = no_ask
+	_yeehaw_button.tooltip_text = TermTips.fit(no_ask)
 	_yeehaw_note.text = "needs other players"
 	_yeehaw_note.visible = game.players.size() < YeehawRules.MIN_PLAYERS
 

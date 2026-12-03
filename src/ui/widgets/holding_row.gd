@@ -82,7 +82,7 @@ func display(stalk: StalkState, shares_held: int) -> void:
 	# Just the number — the field is too narrow for "max N" plus more than three
 	# digits. The word lives in the tooltip.
 	_amount_field.placeholder_text = str(shares_held)
-	_amount_field.tooltip_text = "Most you can sell: %d" % shares_held
+	_amount_field.tooltip_text = TermTips.fit("Most you can sell: %d" % shares_held)
 
 
 func set_trading_open(is_open: bool) -> void:

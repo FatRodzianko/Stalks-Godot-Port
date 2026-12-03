@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj)
 
 ---
 
@@ -5032,6 +5032,33 @@ checkout before exporting: the file `src/sim/money_rules.gd` exists.
 78. Check the list has rows for years 1 to 3.
 79. Click **BACK**.
 80. Click **BACK TO THE GAME**.
+
+<a id="section-bj"></a>
+
+### BJ - Long tooltips wrap beneath the pointer (decisions.md D309)
+
+One machine, no Steam. Run on a locally exported build containing D309. To check a
+checkout before exporting: `tests/unit/test_conventions.gd` has a test named
+`test_every_tooltip_is_wrapped_to_the_house_width`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **Stalks Stalks Stalks**.
+4. Set **Years** to **20**.
+5. Click **START**.
+6. Press **Ready for New Year** until the year shown is 15.
+7. Press **Escape**.
+8. Click **YEAR BY YEAR**.
+9. Find a row whose WHAT HAPPENED ends in "...".
+10. Hold the mouse over that row's WHAT HAPPENED text.
+11. Check the tooltip shows the whole text over several short lines.
+12. Check the tooltip appears just below the mouse pointer.
+13. Check no part of the tooltip is cut off by the edge of the window.
+14. Click **BACK**.
+15. Click **BACK TO THE GAME**.
+16. Press **Ready for New Year** until the result screen shows.
+17. Click **YEAR BY YEAR**.
+18. Repeat steps 9 to 13 on this list.
 
 ### Known gaps, so they are not surprises
 
