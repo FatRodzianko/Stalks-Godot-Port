@@ -10,16 +10,18 @@ extends GutTest
 ## saved only under `user://`.
 
 
-const SCRATCH_DIR: String = "user://news_flow_chart_test"
+## Inside this run's own folder (D318), so two runs side by side cannot
+## empty each other's books.
+var _scratch_dir: String = UserSettings.file_path.get_base_dir().path_join("news_flow_chart_test")
 
 
 func before_each() -> void:
-	DirAccess.make_dir_recursive_absolute(SCRATCH_DIR)
+	DirAccess.make_dir_recursive_absolute(_scratch_dir)
 
 
 func after_each() -> void:
-	for file_name: String in DirAccess.get_files_at(SCRATCH_DIR):
-		DirAccess.remove_absolute("%s/%s" % [SCRATCH_DIR, file_name])
+	for file_name: String in DirAccess.get_files_at(_scratch_dir):
+		DirAccess.remove_absolute("%s/%s" % [_scratch_dir, file_name])
 
 
 func _library() -> ContentLibrary:
@@ -65,7 +67,7 @@ func _shipped_books() -> Dictionary[String, NewsBook]:
 			continue
 		var path: String = "%s/%s" % [ContentLibrary.NEWS_DIR, file_name]
 		var book: NewsBook = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
-		books["%s/%s" % [SCRATCH_DIR, file_name]] = book
+		books["%s/%s" % [_scratch_dir, file_name]] = book
 	return books
 
 
@@ -112,9 +114,9 @@ func _scratch_editor() -> NewsBookEditor:
 	companies.company_news = news
 
 	var books: Dictionary[String, NewsBook] = {
-		"%s/market.tres" % SCRATCH_DIR: market,
-		"%s/energy.tres" % SCRATCH_DIR: energy,
-		"%s/companies.tres" % SCRATCH_DIR: companies,
+		"%s/market.tres" % _scratch_dir: market,
+		"%s/energy.tres" % _scratch_dir: energy,
+		"%s/companies.tres" % _scratch_dir: companies,
 	}
 	return NewsBookEditor.new(books)
 
@@ -224,7 +226,7 @@ func test_each_new_item_goes_in_the_book_the_shipped_ones_are_in() -> void:
 	assert_eq(NewsBookRouter.book_file_for(MarketNews.new()), "market.tres")
 	assert_eq(NewsBookRouter.book_file_for(Whisper.new()), "market.tres")
 	assert_eq(NewsBookRouter.book_file_for(NpcChatter.new()), "market.tres")
-	assert_eq(NewsBookRouter.book_path_for(MarketNews.new(), SCRATCH_DIR), "%s/market.tres" % SCRATCH_DIR)
+	assert_eq(NewsBookRouter.book_path_for(MarketNews.new(), _scratch_dir), "%s/market.tres" % _scratch_dir)
 
 
 # ------------------------------------------------------------------- the graph
@@ -283,10 +285,10 @@ func test_a_new_item_gets_its_id_and_goes_in_its_book() -> void:
 	industry.industry_id = &"energy"
 	industry.moves = NewsBands.bit(NewsBands.Move.SURGE)
 	industry.text = "placeholder"
-	assert_eq(editor.add(industry, SCRATCH_DIR), "")
+	assert_eq(editor.add(industry, _scratch_dir), "")
 	assert_eq(industry.id, &"ind_energy_surge_3", "the scratch book has _1 and _2")
-	assert_eq(editor.book_path_of(industry.id), "%s/energy.tres" % SCRATCH_DIR)
-	assert_eq(editor.changed_paths(), ["%s/energy.tres" % SCRATCH_DIR] as Array[String], "only that book changed")
+	assert_eq(editor.book_path_of(industry.id), "%s/energy.tres" % _scratch_dir)
+	assert_eq(editor.changed_paths(), ["%s/energy.tres" % _scratch_dir] as Array[String], "only that book changed")
 
 
 func test_an_item_goes_in_a_book_whose_list_is_read_only() -> void:
@@ -297,12 +299,12 @@ func test_an_item_goes_in_a_book_whose_list_is_read_only() -> void:
 	var empty: Array[IndustryReport] = []
 	empty.make_read_only()
 	market.industry_reports = empty
-	var path: String = "%s/market.tres" % SCRATCH_DIR
+	var path: String = "%s/market.tres" % _scratch_dir
 	var editor: NewsBookEditor = NewsBookEditor.new({path: market} as Dictionary[String, NewsBook])
 	var industry: IndustryReport = IndustryReport.new()
 	industry.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	industry.text = "test"
-	assert_eq(editor.add(industry, SCRATCH_DIR), "")
+	assert_eq(editor.add(industry, _scratch_dir), "")
 	assert_eq(editor.find(industry.id), industry)
 	assert_eq(market.industry_reports.size(), 1)
 	assert_eq(editor.delete(industry.id), "")
@@ -310,11 +312,11 @@ func test_an_item_goes_in_a_book_whose_list_is_read_only() -> void:
 
 
 func test_an_item_whose_book_is_missing_is_refused() -> void:
-	var books: Dictionary[String, NewsBook] = {"%s/market.tres" % SCRATCH_DIR: NewsBook.new()}
+	var books: Dictionary[String, NewsBook] = {"%s/market.tres" % _scratch_dir: NewsBook.new()}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
 	var industry: IndustryReport = IndustryReport.new()
 	industry.industry_id = &"energy"
-	assert_string_contains(editor.add(industry, SCRATCH_DIR), "no book energy.tres")
+	assert_string_contains(editor.add(industry, _scratch_dir), "no book energy.tres")
 	assert_eq(industry.id, &"", "no id given out")
 	assert_true(editor.changed_paths().is_empty())
 
@@ -353,7 +355,7 @@ func test_deleting_an_item_removes_its_arrows_and_retires_its_id() -> void:
 	again.industry_id = &"energy"
 	again.moves = NewsBands.bit(NewsBands.Move.DOWN)
 	again.text = "placeholder"
-	editor.add(again, SCRATCH_DIR)
+	editor.add(again, _scratch_dir)
 	assert_eq(again.id, &"ind_energy_down_3", "not the deleted _1, nor the scratch book's _2")
 
 
@@ -382,16 +384,16 @@ func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 	company.company_id = &"stryker"
 	company.moves = NewsBands.bit(NewsBands.Move.CRASH)
 	company.text = "placeholder"
-	editor.add(company, SCRATCH_DIR)
+	editor.add(company, _scratch_dir)
 	assert_eq(editor.link(leader_id, company.id), "")
 	assert_eq(editor.save_changed(), [] as Array[String])
 	assert_true(editor.changed_paths().is_empty(), "nothing left to save")
 
 	var reloaded: Dictionary[String, NewsBook] = _shipped_books()
-	for path: String in DirAccess.get_files_at(SCRATCH_DIR):
-		var saved_path: String = "%s/%s" % [SCRATCH_DIR, path]
+	for path: String in DirAccess.get_files_at(_scratch_dir):
+		var saved_path: String = "%s/%s" % [_scratch_dir, path]
 		reloaded[saved_path] = ResourceLoader.load(saved_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
-	assert_eq(DirAccess.get_files_at(SCRATCH_DIR).size(), 1, "only the changed book was saved")
+	assert_eq(DirAccess.get_files_at(_scratch_dir).size(), 1, "only the changed book was saved")
 	var books: Array[NewsBook] = []
 	books.assign(reloaded.values())
 	var library: ContentLibrary = _library()
@@ -404,7 +406,7 @@ func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 
 
 func test_retired_ids_are_written_under_the_file_explanation() -> void:
-	var path: String = "%s/retired.txt" % SCRATCH_DIR
+	var path: String = "%s/retired.txt" % _scratch_dir
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("# why this file exists\n#\n\nold_one\n")
 	file.close()
@@ -430,13 +432,13 @@ func test_a_chain_is_called_by_its_key_until_it_is_named() -> void:
 
 
 func test_names_are_written_and_read_back() -> void:
-	var path: String = "%s/chains.cfg" % SCRATCH_DIR
+	var path: String = "%s/chains.cfg" % _scratch_dir
 	var chain_names: NewsChainNames = NewsChainNames.new()
 	chain_names.names = {&"a": "Oil crisis", &"f": "The \"big\" one"}
 	assert_eq(chain_names.write(path), OK)
 	var read: NewsChainNames = NewsChainNames.read(path)
 	assert_eq(read.names, chain_names.names)
-	assert_true(NewsChainNames.read("%s/none.cfg" % SCRATCH_DIR).names.is_empty(), "no file, no names")
+	assert_true(NewsChainNames.read("%s/none.cfg" % _scratch_dir).names.is_empty(), "no file, no names")
 
 
 func test_a_name_moves_to_a_new_root_put_in_front() -> void:
@@ -551,7 +553,7 @@ func test_detach_cuts_every_arrow_and_joins_nothing_around_it() -> void:
 	var lines: Array[Resource] = _example()
 	var book: NewsBook = NewsBook.new()
 	book.industry_reports.assign(lines)
-	var editor: NewsBookEditor = NewsBookEditor.new({"%s/market.tres" % SCRATCH_DIR: book} as Dictionary[String, NewsBook])
+	var editor: NewsBookEditor = NewsBookEditor.new({"%s/market.tres" % _scratch_dir: book} as Dictionary[String, NewsBook])
 	assert_eq(editor.detach(&"b"), "")
 	assert_not_null(editor.find(&"b"), "still in its book")
 	assert_eq(_requires(editor, &"b"), [] as Array[StringName])
@@ -569,7 +571,7 @@ func test_a_snapshot_restored_puts_a_deleted_item_back_as_the_same_object() -> v
 	var lines: Array[Resource] = _example()
 	var book: NewsBook = NewsBook.new()
 	book.industry_reports.assign(lines)
-	var path: String = "%s/market.tres" % SCRATCH_DIR
+	var path: String = "%s/market.tres" % _scratch_dir
 	var editor: NewsBookEditor = NewsBookEditor.new({path: book} as Dictionary[String, NewsBook])
 	var saved: Dictionary = editor.snapshot()
 	assert_eq(editor.delete(&"b"), "")
@@ -607,10 +609,10 @@ func test_retired_ids_count_as_changed_until_written() -> void:
 	var lines: Array[Resource] = [_item("a")]
 	var book: NewsBook = NewsBook.new()
 	book.industry_reports.assign(lines)
-	editor = NewsBookEditor.new({"%s/market.tres" % SCRATCH_DIR: book} as Dictionary[String, NewsBook])
+	editor = NewsBookEditor.new({"%s/market.tres" % _scratch_dir: book} as Dictionary[String, NewsBook])
 	editor.delete(&"a")
 	assert_true(editor.retired_ids_changed())
-	assert_eq(editor.save_retired_ids("%s/retired.txt" % SCRATCH_DIR), "")
+	assert_eq(editor.save_retired_ids("%s/retired.txt" % _scratch_dir), "")
 	assert_false(editor.retired_ids_changed())
 
 

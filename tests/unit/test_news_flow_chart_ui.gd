@@ -18,7 +18,9 @@ extends GutTest
 
 
 const CHART_SCENE: String = "res://addons/news_flow_chart/ui/news_chart.tscn"
-const SCRATCH_DIR: String = "user://news_flow_chart_ui_test"
+## Inside this run's own folder (D318), so two runs side by side cannot
+## empty each other's books.
+var _scratch_dir: String = UserSettings.file_path.get_base_dir().path_join("news_flow_chart_ui_test")
 
 var _checks_run: int = 0
 ## GUT's own window size, put back after a test that needed room for a
@@ -27,7 +29,7 @@ var _window_size: Vector2i = Vector2i.ZERO
 
 
 func before_each() -> void:
-	DirAccess.make_dir_recursive_absolute(SCRATCH_DIR)
+	DirAccess.make_dir_recursive_absolute(_scratch_dir)
 	_checks_run = 0
 
 
@@ -35,15 +37,15 @@ func after_each() -> void:
 	if _window_size != Vector2i.ZERO:
 		get_tree().root.size = _window_size
 		_window_size = Vector2i.ZERO
-	for file_name: String in DirAccess.get_files_at(SCRATCH_DIR):
-		DirAccess.remove_absolute("%s/%s" % [SCRATCH_DIR, file_name])
+	for file_name: String in DirAccess.get_files_at(_scratch_dir):
+		DirAccess.remove_absolute("%s/%s" % [_scratch_dir, file_name])
 
 
 func _chart() -> NewsChart:
 	var chart: NewsChart = (load(CHART_SCENE) as PackedScene).instantiate() as NewsChart
-	chart.news_dir = SCRATCH_DIR
-	chart.chain_names_path = "%s/news_chains.cfg" % SCRATCH_DIR
-	chart.retired_ids_path = "%s/news_retired_ids.txt" % SCRATCH_DIR
+	chart.news_dir = _scratch_dir
+	chart.chain_names_path = "%s/news_chains.cfg" % _scratch_dir
+	chart.retired_ids_path = "%s/news_retired_ids.txt" % _scratch_dir
 	chart.check_problems = _count_check
 	add_child_autofree(chart)
 	return chart
@@ -66,7 +68,7 @@ func _show(
 	for line: Resource in lines:
 		var list: Array = book.get(NewsKind.list_name(NewsKind.of(line)))
 		list.append(line)
-	var books: Dictionary[String, NewsBook] = {"%s/market.tres" % SCRATCH_DIR: book}
+	var books: Dictionary[String, NewsBook] = {"%s/market.tres" % _scratch_dir: book}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
 	chart.show_content(editor, names, problems, NewsFieldChoices.library_from_files())
 	return editor
@@ -98,9 +100,9 @@ func _show_scratch_books(chart: NewsChart) -> NewsBookEditor:
 		reports.append(report)
 	energy.industry_reports = reports
 	var books: Dictionary[String, NewsBook] = {
-		"%s/market.tres" % SCRATCH_DIR: market,
-		"%s/energy.tres" % SCRATCH_DIR: energy,
-		"%s/companies.tres" % SCRATCH_DIR: NewsBook.new(),
+		"%s/market.tres" % _scratch_dir: market,
+		"%s/energy.tres" % _scratch_dir: energy,
+		"%s/companies.tres" % _scratch_dir: NewsBook.new(),
 	}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
 	chart.show_content(editor, NewsChainNames.new(), [] as Array[String], NewsFieldChoices.library_from_files())
@@ -403,7 +405,7 @@ func test_only_the_validators_news_errors_are_problems() -> void:
 
 
 func test_the_problems_file_reads_back_what_was_written() -> void:
-	var path: String = "user://news_flow_chart_ui_test.json"
+	var path: String = _scratch_dir.path_join("problems.json")
 	var problems: Array[String] = ["one", "two"]
 	assert_eq(NewsProblems.write_result(problems, path), OK)
 	assert_eq(NewsProblems.read_result(path), problems)
@@ -587,7 +589,7 @@ func test_each_kind_is_created_with_its_id_in_its_book() -> void:
 		details.field_changed.emit(&"text", "Written by the test")
 		details.create_pressed.emit()
 		var id: StringName = case["id"]
-		assert_eq(editor.book_path_of(id), "%s/%s" % [SCRATCH_DIR, case["book"]], String(id))
+		assert_eq(editor.book_path_of(id), "%s/%s" % [_scratch_dir, case["book"]], String(id))
 		assert_not_null(chart.box_for(id), "%s has a box" % id)
 		assert_eq(editor.find(id).get("text"), "Written by the test")
 	assert_eq(chart.news_item_labels().size(), count_before + cases.size())
@@ -703,7 +705,7 @@ func test_save_writes_the_changed_books_and_names_then_checks_again() -> void:
 	assert_false(chart.has_unsaved_changes())
 	assert_eq(_checks_run, checks_before + 1, "Problems is refreshed after a save")
 
-	var path: String = "%s/market.tres" % SCRATCH_DIR
+	var path: String = "%s/market.tres" % _scratch_dir
 	var saved: NewsBook = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
 	var required: Array[StringName] = []
 	for line: IndustryReport in saved.industry_reports:
@@ -720,7 +722,7 @@ func test_nothing_is_written_until_save() -> void:
 	chart.link(&"c", &"d")
 	chart.choose_chain(0)
 	chart.rename_chain("Oil crisis")
-	assert_false(FileAccess.file_exists("%s/market.tres" % SCRATCH_DIR))
+	assert_false(FileAccess.file_exists("%s/market.tres" % _scratch_dir))
 	assert_false(FileAccess.file_exists(chart.chain_names_path))
 
 
