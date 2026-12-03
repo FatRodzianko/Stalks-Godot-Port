@@ -4899,7 +4899,7 @@ history says so.
 
 <a id="section-bh"></a>
 
-### BH - StalkleHeads: the Company tab's earnings table is a grid (decisions.md D307)
+### BH - StalkleHeads: the Company tab's earnings table is a grid (decisions.md D307) — **passed 2026-12-02**
 
 One machine, no Steam. Run on a locally exported build containing D307. To check a
 checkout before exporting: `src/ui/widgets/cell_row.gd` has a function named

@@ -11564,6 +11564,7 @@ right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
   which measures text against the room inside each cell (`CellRow.cell_overflows`)
   and fails at a year column of 8. `tools/company_table_shot.tscn` renders the
   table for a before and after picture.
+- **Checked by hand** as section BH of manual-testing.md: passed 2026-12-02.
 - **Base game unchanged.** Only this table uses the new variations; the golden
   hash does not move.
 
