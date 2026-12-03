@@ -12030,3 +12030,32 @@ an industry whisper, and docs/text-slots.md now says it is optional.
 **Rules out:** requiring a rumor to spell out its subject when the screen
 already does.
 
+
+### D320 - Tests do not break because news was added
+
+**2026-12-03, the owner's question:** does it make sense for a test to break
+every time content is added? No. The news added in commit 7966a0a turned three
+tests red without any fault in the code. D319 dealt with one of them. These
+are the other two:
+
+- **`test_news.gd` `test_the_shipped_news_loads_and_validates_clean`** asserted
+  exactly 12 market headlines. That was D209's check that the twelve old
+  headlines all moved into the new format, and they did. The count line is
+  gone. The rest of the test stays, since none of it depends on how much news
+  there is: no load errors or warnings, no old prefix, and a target named for
+  every line that moves a price.
+- **`test_wire.gd` `test_a_rejoiner_sees_their_margin_call`** relied on seed
+  4242 putting somebody in a margin call. The new news changed that seed's
+  prices, so it stopped doing so. The test now takes the first of the margin
+  seeds that does, and fails only if none of them does. It still goes red when
+  a rejoiner's snapshot loses the call.
+
+**The rule:**
+- A test about the shipped content checks that the content is well formed. It
+  does not check how much of it there is.
+- A test about the rules builds its own content, or looks for a case rather
+  than assuming one seed gives it.
+- The remaining tests tied to shipped news are fix category 4 of
+  docs/test-audit.md: FH14, about seven news-flow-chart tests, and FH8.
+- `test_golden_history.gd` is the deliberate exception. It pins the base game,
+  whose content does not change.

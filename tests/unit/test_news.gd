@@ -91,7 +91,9 @@ func test_the_shipped_news_loads_and_validates_clean() -> void:
 	var library: ContentLibrary = _library()
 	assert_eq(library.errors, [] as Array[String])
 	assert_eq(library.warnings, [] as Array[String])
-	assert_eq(library.news.market_news.size(), 12, "the twelve headlines, moved over (D209)")
+	# No count of lines: news is written all the time, and a count here only
+	# ever failed because somebody added some. It was D209's check that the
+	# twelve old headlines all moved over, which they did.
 	for line: MarketNews in library.news.market_news:
 		assert_false(line.headline.begins_with("MARKET HEADLINE"), "%s lost its old prefix" % line.id)
 		if line.amount != 0:

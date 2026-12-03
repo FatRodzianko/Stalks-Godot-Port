@@ -253,11 +253,20 @@ func test_on_margin_every_snapshot_and_year_is_the_hosts() -> void:
 
 ## A player who leaves while in a call and is welcomed back sees the call, and
 ## the whole record of what margin did, year for year.
+##
+## The match is the first of the margin seeds in which somebody is called. It
+## used to be seed 4242 alone, and new news content changed that seed's prices
+## so nobody was called any more: a red test with no fault in the code. Which
+## seed calls somebody depends on the news, so the test looks for one.
 func test_a_rejoiner_sees_their_margin_call() -> void:
-	var played: WireMatch = WireMatch.start(4242, 3, 99, true)
-	var year: int = _first_call(played, 40)
-	assert_gt(year, 0, "the script puts somebody in a call")
-	if year < 0:
+	var played: WireMatch = null
+	for seed_value: int in SEEDS + MORE_MARGIN_SEEDS:
+		var candidate: WireMatch = WireMatch.start(seed_value, 3, 99, true)
+		if _first_call(candidate, 40) > 0:
+			played = candidate
+			break
+	assert_not_null(played, "one of the margin seeds puts somebody in a call")
+	if played == null:
 		return
 
 	var rejoined: GameState = _welcomed(played.state, _client_library())
