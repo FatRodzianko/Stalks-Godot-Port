@@ -12185,3 +12185,56 @@ game-rules.md §5 leave open, where a promoted host reshuffles the bags. Fixing
 that changes the base game's network data. If it is ever fixed, D177 describes
 how they worked, and `git log -S restore_bags` finds the code.
 
+### D325 - Test runs remove old runs' folders by age
+
+**2026-12-03, a bug in D318 found during the test audit's last batch.** The
+pre-run hook gave each run its own folder and deleted the folders of runs
+whose process had exited, checked with `OS.is_process_running`. On Windows that
+function answers false for any process the caller did not start, which was
+checked against a running `explorer.exe`. So every run deleted the settings
+file of every other run still going. The settings tests then failed now and
+then, but only with two suites running at once: "shows the setting", "saved
+the moment it is ticked" and "kept as a local setting".
+
+`tests/fixtures/test_run_setup.gd` now writes a `started` file into its folder
+and deletes only folders with nothing written for a day. A full run takes
+under ten minutes.
+
+**What this rules out:** using `OS.is_process_running` for a process this one
+did not start.
+
+### D326 - testing.md refreshed; duplicates and cosmetics cleared
+
+**2026-12-03, fix categories 7 and 8 of docs/test-audit.md, approved by the
+owner.** Findings already fixed by D316-D325 were checked and skipped.
+
+- **testing.md (7).** About 25 claims that were false or stale are corrected.
+  Examples:
+  - the pre-D205 whisper claims
+  - the four StalkleHeads tabs, now six
+  - the 1.5x scale step
+  - the 25% squeeze chance, now the D272 ramp
+  - click-to-pin on the marquee
+  - the networked test said to cover raw requests
+  Rows were added for `test_one_more_turn.gd` and `test_holding_hover.gd`.
+  Every per-file count is recounted: 2,277 tests in 85 scripts.
+- **Duplicates (8).** Duplicate tests were merged or deleted, 15 fewer in all.
+  Each deleted test's assertions are already made by a named test that is at
+  least as strict, or were moved into one first.
+- **Cosmetics (8).** Comments that no longer matched the code, docstrings on
+  the wrong test, and lines that did nothing were fixed. Debugging prints were
+  removed. The unused `StalksFixture.one_stalk` is deleted. `StubSteamService`
+  now declares its variables in script order.
+- **Wider convention checks (8).** Three checks in `test_conventions.gd` catch
+  more:
+  - a connection whose target is on the next line
+  - every `print` variant anywhere in a line
+  - placeholder markers in `docs/` from one shared list
+- **Left open** (other categories or the owner's call):
+  - FN4 needs a seam in `src/`.
+  - FU5: the loan panel builds its own wording and derives a penalty in a
+    node.
+  - FU7, FU8: the board layout is tested at 1280x720.
+  - FU15, FU23, FU26, FC15, FC18, FC19: moves across files.
+  - The FU4 scroll-bar scenes stay on the undecided list.
+
