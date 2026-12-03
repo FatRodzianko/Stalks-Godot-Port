@@ -16,10 +16,16 @@ extends GutHookScript
 ##    called without a path then uses the test files, in the game code and in
 ##    the tests alike.
 ## 2. Gives this run a folder of its own, named for its process id, and
-##    deletes the folders of runs that have finished. Two suites can run at
-##    once, one per git worktree, and when they shared one settings file a
-##    test in one run read a setting the other had just written (seen during
-##    the test audit's batch 2). No run depends on the one before it.
+##    deletes the folders of old runs. Two suites can run at once, one per git
+##    worktree, and when they shared one settings file a test in one run read
+##    a setting the other had just written (seen during the test audit's batch
+##    2). No run depends on the one before it.
+##
+##    "Old" is by age, not by asking whether the process is still running:
+##    on Windows, `OS.is_process_running` answers false for any process this
+##    one did not start, so the first version deleted the files of runs still
+##    going in other worktrees, and their settings tests failed now and then
+##    (decisions.md D325).
 ## 3. Puts the `Audio` autoload back at the default settings. Autoloads start
 ##    before this script runs, so `Audio` began from the player's real file.
 ##
@@ -31,11 +37,21 @@ extends GutHookScript
 ## Where test runs keep their own copies, one folder per run inside it.
 const FOLDER: String = "user://test_run"
 
+## A file each run writes when it starts, holding nothing; its modified time
+## says when the run began.
+const STARTED: String = "started"
+
+## How long after it last wrote anything a run's folder is kept. A full run
+## takes under ten minutes, so a folder untouched for a day is from a run that
+## has finished.
+const KEEP_SECONDS: int = 24 * 60 * 60
+
 
 func run() -> void:
 	_remove_finished_runs()
 	var mine: String = FOLDER.path_join(str(OS.get_process_id()))
 	DirAccess.make_dir_recursive_absolute(mine)
+	FileAccess.open(mine.path_join(STARTED), FileAccess.WRITE).close()
 	UserSettings.file_path = mine.path_join("settings.cfg")
 	LastMatch.file_path = mine.path_join("last_match.cfg")
 
@@ -55,19 +71,35 @@ func run() -> void:
 	Audio.set_music_lofi_rate_khz(defaults.music_lofi_rate_khz)
 
 
-## Deletes the folders of runs whose process has exited. A run still going in
-## another worktree keeps its folder.
+## Deletes the folders of runs that have written nothing for `KEEP_SECONDS`.
+## A run still going in another worktree has written recently and keeps its
+## folder.
 func _remove_finished_runs() -> void:
 	if not DirAccess.dir_exists_absolute(FOLDER):
 		return
+	var now: int = int(Time.get_unix_time_from_system())
 	for name: String in DirAccess.get_directories_at(FOLDER):
-		if not name.is_valid_int() or OS.is_process_running(name.to_int()):
-			continue
 		var run_folder: String = FOLDER.path_join(name)
-		for file_name: String in DirAccess.get_files_at(run_folder):
-			DirAccess.remove_absolute(run_folder.path_join(file_name))
-		DirAccess.remove_absolute(run_folder)
+		if now - _last_written(run_folder) > KEEP_SECONDS:
+			_remove_tree(run_folder)
 	# The single shared file the first version of this script used.
 	for file_name: String in DirAccess.get_files_at(FOLDER):
 		DirAccess.remove_absolute(FOLDER.path_join(file_name))
 
+
+## The newest modified time of any file under `folder`, or 0 if it holds none.
+func _last_written(folder: String) -> int:
+	var newest: int = 0
+	for file_name: String in DirAccess.get_files_at(folder):
+		newest = maxi(newest, FileAccess.get_modified_time(folder.path_join(file_name)))
+	for name: String in DirAccess.get_directories_at(folder):
+		newest = maxi(newest, _last_written(folder.path_join(name)))
+	return newest
+
+
+func _remove_tree(folder: String) -> void:
+	for name: String in DirAccess.get_directories_at(folder):
+		_remove_tree(folder.path_join(name))
+	for file_name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file_name))
+	DirAccess.remove_absolute(folder)

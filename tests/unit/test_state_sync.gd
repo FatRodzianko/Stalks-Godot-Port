@@ -9,7 +9,8 @@ extends GutTest
 ## **The rule these guard is integrity, not secrecy.** Every client sees every
 ## player's position (decisions.md D105); no client may change one. The first
 ## half is this file; the second is `host_session.gd` validating every request
-## against its own state, tested in test_host_session.gd.
+## against its own state, tested in test_host_refuses_raw_requests.gd and
+## test_networked_session.gd.
 
 
 var _library: ContentLibrary
