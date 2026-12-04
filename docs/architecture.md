@@ -244,6 +244,8 @@ signal player_changed(player_id: StringName)
 signal action_rejected(player_id: StringName, reason: String)
 signal ready_state_changed(player_id: StringName, is_ready: bool)
 signal game_over(winners: Array[StringName])
+signal yeehaw_requested(player_id: StringName)
+signal yeehaw_given(giver_id: StringName, receiver_id: StringName, clip: int)  # clip: D333
 
 func state() -> GameState                    # read to render; never write
 func local_player_id() -> StringName
@@ -289,6 +291,12 @@ GameSession              interface; a Node, so the two networked sides can use @
 | `LocalSession` | Single player. Owns a `MatchAuthority` and turns its answers into signals. |
 | `HostSession` | The same `MatchAuthority`, plus peer-to-player mapping and broadcast. |
 | `ClientSession` | Sends requests, applies snapshots. Holds no authority object at all. |
+
+**Presentation picks have their own random numbers.** Shuffle's next track
+(`_music_rng`, D289) and which yeehaw clip plays (`_yeehaw_rng`, D333) are
+drawn in `GameSession` from unseeded generators of their own, never from the
+match's seeded one, so they can never move a price. The host picks and sends
+the result; a client only plays what it is sent.
 
 The roster is built from arrivals rather than declared in advance: a host opens a
 lobby as the only player, each joiner is seated when it introduces itself with

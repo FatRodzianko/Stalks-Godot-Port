@@ -1036,8 +1036,10 @@ func _apply_yeehaw_give(giver_id: StringName) -> void:
 	if not reason.is_empty():
 		_reject(giver_id, reason)
 		return
-	yeehaw_given.emit(giver_id, receiver_id)
-	_rpc_yeehaw_given.rpc(String(giver_id), String(receiver_id))
+	# Picked here, once, and sent: every player hears the same clip (D333).
+	var clip: int = _pick_yeehaw_clip()
+	yeehaw_given.emit(giver_id, receiver_id, clip)
+	_rpc_yeehaw_given.rpc(String(giver_id), String(receiver_id), clip)
 	_broadcast_state(giver_id)
 
 

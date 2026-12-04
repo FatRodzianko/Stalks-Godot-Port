@@ -65,6 +65,7 @@ The GPL above does **not** grant rights to:
 | `scream-sonniss-female.wav` | "Female_Scream_005" from SoundBits, *Screams & Shouts 2 - Humans*, Sonniss GDC 2016 Game Audio Bundle — shortened to 1.3 s and level-matched | Sonniss #GameAudioGDC bundle license: royalty-free, no attribution required, may be distributed; may not be sold on its own. |
 | `scream-sonniss-warrior.wav` | "Male Warrior 2 Scream, Battle, War, Cry, Fight, Shout 3" from 344 Audio, *Medieval Battle*, Sonniss GDC 2020 Game Audio Bundle — level-matched | As above. |
 | `bull1`, `bull2`, `bear1`, `bear2`, `glass-shattering`, `yeehaw` (`.wav`) | Carried over from the original game as MP3, levelled to the same loudness and re-saved as WAV | Origin not recorded. |
+| `yeehaws/12_08_yeehaw.wav`, `12_09_yeehaw.wav`, `13_08_yeehaw.wav`, `14_08_yeehaw.wav` | Supplied by the copyright holder on 2026-12-04, levelled to the other effects and re-saved as 16-bit WAV | As the copyright holder's own work, above. |
 
 ## Music
 

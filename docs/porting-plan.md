@@ -532,6 +532,8 @@ GDExtension**, not the module build and not Foundation for Steamworks — see
 ## Phase 7 — Polish ✅ Complete
 
 - ~~Sound: bull, bear, bankruptcy, yeehaw~~ — **done 2026-11-15** (D72).
+  **2026-12-04:** four recorded yeehaws replace the original's one, picked at
+  random and the same for every player (D333).
   The original's seven effects are in `assets/audio/`, copied on the owner's
   instruction after the licensing question was put to them. A mood plays two
   clips layered and a bankruptcy plays glass and a scream once per year, both

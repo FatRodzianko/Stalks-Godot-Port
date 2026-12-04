@@ -140,7 +140,7 @@ func give_yeehaw(giver_id: StringName) -> void:
 	if not reason.is_empty():
 		action_rejected.emit(giver_id, reason)
 		return
-	yeehaw_given.emit(giver_id, receiver_id)
+	yeehaw_given.emit(giver_id, receiver_id, _pick_yeehaw_clip())
 
 
 ## A finished solo match can be played on past its end (D308). True as well

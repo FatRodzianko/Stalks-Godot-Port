@@ -1429,9 +1429,10 @@ func _on_yeehaw_requested(player_id: StringName) -> void:
 	refresh()
 
 
-func _on_yeehaw_given(giver_id: StringName, receiver_id: StringName) -> void:
+func _on_yeehaw_given(giver_id: StringName, receiver_id: StringName, clip: int) -> void:
 	# Everybody hears it, not just the two involved. That is the point of it.
-	Audio.play_yeehaw()
+	# The same clip for everybody: the host picked it (D333).
+	Audio.play_yeehaw(clip)
 
 	var giver: PlayerState = _session.state().player_by_id(giver_id)
 	var receiver: PlayerState = _session.state().player_by_id(receiver_id)

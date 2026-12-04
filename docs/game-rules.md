@@ -894,6 +894,9 @@ Purely social. No mechanical effect. The owner calls it **a critical feature**.
   1-player game can neither give nor receive.
 - When given, **all players hear the "YeeHaw!" sound**.
 
+**In this port** (D333) there are four yeehaw clips, not one. Each yeehaw plays
+one picked at random, and every player hears the same one.
+
 Implemented via `PlayerRequestOrGiveYeehaw` → `CmdRequestYeehaw` /
 `CmdGiveYeehaw` → `RpcYeehawRequested` / `RpcYeehawGiven`, with the sound broadcast
 through `RpcPlayBearOrBullSounds("yeehaw")`.

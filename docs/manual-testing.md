@@ -5321,6 +5321,36 @@ REJOIN GAME after playing on.
 43. On A, press **LEAVE**.
 44. On B, click **Main menu**.
 
+<a id="section-bo"></a>
+
+### BO - Four yeehaws, the same one for everybody (decisions.md D333)
+
+Two Steam accounts on two machines, **A** and **B**, with sound on. A hosts. Run on
+locally exported builds containing D333. To check a checkout before exporting: the
+folder `assets/audio/yeehaws/` holds four `.wav` files.
+
+`test_networked_session.gd` checks both machines are handed the same clip. What only
+this run can show is that the clips sound right: as loud as the volume preview, and
+the same one on both machines.
+
+1. On A, start the game.
+2. On A, click **SETTINGS**.
+3. On A, move the volume slider and let go.
+4. On A, note how loud the preview clip is.
+5. On A, click **HOST ONLINE**.
+6. On A, click the **HOST ONLINE** button at the bottom right.
+7. On B, start the game.
+8. On B, click **JOIN GAME**.
+9. On B, pick A's game from the list.
+10. On B, press **READY**.
+11. On A, press **START**.
+12. On A, click **Can I Get a Yeehaw?**.
+13. On B, click **Give Yeehaw**.
+14. On both machines, check a yeehaw plays, about as loud as the preview in step 4.
+15. On both machines, check it is the same yeehaw.
+16. Repeat steps 12 to 15 seven more times.
+17. Check more than one different yeehaw was heard across the eight.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

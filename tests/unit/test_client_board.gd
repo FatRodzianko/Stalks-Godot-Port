@@ -407,7 +407,7 @@ func test_pressing_give_answers_the_request_for_everybody() -> void:
 	var board: GameplayScreen = await _client_board()
 	var given: Array = []
 	_harness.host.yeehaw_given.connect(
-		func(giver: StringName, receiver: StringName) -> void: given.append([giver, receiver])
+		func(giver: StringName, receiver: StringName, _clip: int) -> void: given.append([giver, receiver])
 	)
 
 	_harness.host.request_yeehaw(&"p0")

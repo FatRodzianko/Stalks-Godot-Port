@@ -94,7 +94,7 @@ func _on_year_resolved(result: YearResult) -> void:
 	_remember_holdings()
 
 
-func _on_yeehaw_given(giver_id: StringName, _receiver_id: StringName) -> void:
+func _on_yeehaw_given(giver_id: StringName, _receiver_id: StringName, _clip: int) -> void:
 	if giver_id != _session.local_player_id():
 		# The stat counts what you hand out, not what you are given.
 		return

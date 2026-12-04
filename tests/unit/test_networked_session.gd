@@ -144,10 +144,10 @@ func test_giving_a_yeehaw_is_broadcast_to_both_sides() -> void:
 	var on_host: Array = []
 	var on_client: Array = []
 	_harness.host.yeehaw_given.connect(
-		func(giver: StringName, receiver: StringName) -> void: on_host.append([giver, receiver])
+		func(giver: StringName, receiver: StringName, _clip: int) -> void: on_host.append([giver, receiver])
 	)
 	_harness.client.yeehaw_given.connect(
-		func(giver: StringName, receiver: StringName) -> void: on_client.append([giver, receiver])
+		func(giver: StringName, receiver: StringName, _clip: int) -> void: on_client.append([giver, receiver])
 	)
 
 	# Somebody has to be asking before there is anything to give.
@@ -160,6 +160,50 @@ func test_giving_a_yeehaw_is_broadcast_to_both_sides() -> void:
 	assert_eq(on_client, [[&"p1", &"p0"]], "and so should everybody else")
 
 
+## The host picks which yeehaw clip plays and sends the pick, so the client
+## hears the one the host heard (D333).
+func test_every_player_hears_the_same_yeehaw_clip() -> void:
+	if not await _connect():
+		return
+
+	var on_host: Array[int] = []
+	var on_client: Array[int] = []
+	_harness.host.yeehaw_given.connect(
+		func(_g: StringName, _r: StringName, clip: int) -> void: on_host.append(clip)
+	)
+	_harness.client.yeehaw_given.connect(
+		func(_g: StringName, _r: StringName, clip: int) -> void: on_client.append(clip)
+	)
+
+	# Several, so a client that picked its own clip would very likely differ.
+	for round: int in 8:
+		_harness.host.request_yeehaw(&"p0")
+		await _harness.settle(self)
+		_harness.client.give_yeehaw(&"p1")
+		await _harness.settle(self)
+
+	assert_eq(on_host.size(), 8, "every yeehaw was given")
+	assert_eq(on_client, on_host, "the client heard the clips the host picked")
+	for clip: int in on_host:
+		assert_between(clip, 0, AudioService.YEEHAWS.size() - 1, "a pick is a clip in the pool")
+
+
+## Which clip plays is presentation: it must not draw from the match's
+## generator, or every price after the first yeehaw would change (D333).
+func test_a_yeehaw_does_not_touch_the_match_random_numbers() -> void:
+	if not await _connect():
+		return
+
+	var before: int = _harness.host._authority.rng_state()
+	_harness.host.request_yeehaw(&"p0")
+	await _harness.settle(self)
+	_harness.client.give_yeehaw(&"p1")
+	await _harness.settle(self)
+
+	assert_false(_harness.host.state().is_yeehaw_pending(), "the yeehaw was given")
+	assert_eq(_harness.host._authority.rng_state(), before, "the match's generator is where it was")
+
+
 func test_the_host_refuses_a_self_yeehaw_from_a_client() -> void:
 	if not await _connect():
 		return
@@ -170,7 +214,7 @@ func test_the_host_refuses_a_self_yeehaw_from_a_client() -> void:
 	)
 	var given: Array = []
 	_harness.client.yeehaw_given.connect(
-		func(_g: StringName, _r: StringName) -> void: given.append(true)
+		func(_g: StringName, _r: StringName, _c: int) -> void: given.append(true)
 	)
 
 	# The client asks, then tries to answer its own ask.

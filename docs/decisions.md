@@ -12413,3 +12413,49 @@ D308 let a finished solo match be played on. This extends it to a networked one.
 - **Tested by** `test_one_more_turn_networked.gd` (24 tests, over a real
   socket). **Not tested:** Steam's half - the lobby state and the rejoin
   record - which needs two Steam accounts; manual-testing.md section BN.
+
+### D333 - Four yeehaws, one picked at random, the same one for everybody
+**2026-12-04 · Accepted** (the owner, who recorded the clips) · **amends** D221
+
+- **Four yeehaw clips** in `assets/audio/yeehaws/` (`AudioService.YEEHAWS`)
+  replace the original's one. Every time a yeehaw is given, one of the four is
+  picked at random. The original's `assets/audio/yeehaw.wav` is no longer
+  played; the file is kept.
+- **Levelled to `bull2` like every other clip (D221).** `bull2` is confirmed in
+  code as the clip the volume slider previews (`play_volume_preview` plays
+  `BULL[1]`). The files themselves were re-saved by `tools/level_sounds.gd`
+  (16-bit WAV, 44.1 kHz), not given a volume offset in data, so the existing
+  test `test_every_clip_is_as_loud_as_the_volume_preview` covers them with no
+  new mechanism. Loudest 300 ms, measured in Godot after import:
+
+  | Clip | Before | Gain | After |
+  |---|---|---|---|
+  | bull2 (the preview) | -37.7 dBFS | | -37.7 |
+  | 12_08_yeehaw | -33.1 | -4.6 dB | -37.7 |
+  | 12_09_yeehaw | -32.1 | -5.6 dB | -37.7 |
+  | 13_08_yeehaw | -37.6 | -0.1 dB | -37.7 |
+  | 14_08_yeehaw | -37.1 | -0.6 dB | -37.7 |
+
+- **The session picks, once, where the yeehaw is given, and sends the pick.**
+  `GameSession.yeehaw_given` carries a third value, `clip`. The host picks it
+  in `_apply_yeehaw_give` and sends it in the same `_rpc_yeehaw_given` that
+  already announced the yeehaw, so every player hears the same clip. Offline,
+  `LocalSession` picks it. The audio service only looks it up, wrapped round
+  the pool (`AudioService.yeehaw_clip`), so no number can miss.
+  - Each client picking its own would have been one line less, and every
+    player would hear a different yeehaw for the same moment.
+- **The pick has its own random numbers**, `GameSession._yeehaw_rng`, unseeded,
+  as shuffle's are (D289). The match's generator is never touched: a draw from
+  it would change every price after the first yeehaw, and replays and
+  `test_golden_history.gd` with them. A test checks the match generator's
+  state is unchanged across a yeehaw.
+
+**Rules out:** a per-clip volume offset in data (the files are levelled
+instead); a client picking its own clip; the clip drawn from the match's
+seeded generator.
+
+**Tested by** `test_audio_service.gd` (four clips, each pick plays its own,
+wrapping, every clip reachable from the session's pick, all at the preview's
+level) and `test_networked_session.gd` (host and client hear the same clips
+over a real socket; the match generator is untouched). **Not tested:** what
+the clips sound like; manual-testing.md section BO.

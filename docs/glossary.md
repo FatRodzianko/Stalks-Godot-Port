@@ -109,7 +109,7 @@ the first year is free.
 
 **Yeehaw** — a purely social gesture. A player asks for one; any *other* player may
 give it; all players then hear a "YeeHaw!" sound effect. No mechanical effect
-whatsoever. Impossible in a one-player game, since you cannot give yourself one.
+whatsoever. Impossible in a one-player game, since you cannot give yourself one. The port has four clips and picks one at random each time, the same for every player (D333).
 
 **Game settings** — the options chosen before a match: starting cash, number of
 years, number of players, whether loans are enabled. The original called these "lobby

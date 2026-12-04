@@ -39,8 +39,10 @@ signal game_over(winners: Array[StringName])
 signal yeehaw_requested(player_id: StringName)
 
 ## Somebody gave one. Every player hears about it and plays the sound — see
-## docs/game-rules.md §10.
-signal yeehaw_given(giver_id: StringName, receiver_id: StringName)
+## docs/game-rules.md §10. `clip` is which yeehaw to play, picked once where
+## the yeehaw was given (the host, or this machine offline) by
+## `_pick_yeehaw_clip`, and carried to every player so all hear the same one.
+signal yeehaw_given(giver_id: StringName, receiver_id: StringName, clip: int)
 
 ## The host has reopened the lobby and is willing to play again. The result
 ## screen turns this into a way in; nothing else listens.
@@ -97,6 +99,12 @@ var _music: MusicDeck = null
 ## Shuffle's own random numbers, never the match's (D289). Unseeded: which
 ## track shuffle picks is not part of any match and nothing replays it.
 var _music_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+## Which yeehaw clip plays, its own random numbers and never the match's
+## (D333). Unseeded, like `_music_rng`: the clip is presentation, nothing
+## replays it, and drawing from the match's generator would change every
+## price after the first yeehaw. Made on first use.
+var _yeehaw_rng: RandomNumberGenerator = null
 
 ## Added to the music's clock. A test seam only: it lets a test reach the end
 ## of a track without waiting for it. Always 0 in play.
@@ -686,6 +694,19 @@ func why_not_give_yeehaw(giver_id: StringName) -> String:
 func yeehaw_requested_by() -> StringName:
 	var game: GameState = state()
 	return game.yeehaw_requested_by if game != null else &""
+
+
+## A random pick for the yeehaw about to be given: an index into
+## `AudioService.YEEHAWS`. Called by whichever session decides (the host, or
+## this machine offline), once per yeehaw, and sent with `yeehaw_given`.
+##
+## From `_yeehaw_rng`, never the match's generator (D333). Only the pool's
+## size is read from the audio service, so the pick stays in range.
+func _pick_yeehaw_clip() -> int:
+	if _yeehaw_rng == null:
+		_yeehaw_rng = RandomNumberGenerator.new()
+		_yeehaw_rng.randomize()
+	return _yeehaw_rng.randi_range(0, AudioService.YEEHAWS.size() - 1)
 
 
 ## The most shares of `stalk_id` that `player_id` could afford right now.

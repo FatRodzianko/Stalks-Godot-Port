@@ -273,8 +273,8 @@ func _rpc_yeehaw_asked(player_id: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_yeehaw_given(giver_id: String, receiver_id: String) -> void:
-	_on_yeehaw_given_pushed(StringName(giver_id), StringName(receiver_id))
+func _rpc_yeehaw_given(giver_id: String, receiver_id: String, clip: int) -> void:
+	_on_yeehaw_given_pushed(StringName(giver_id), StringName(receiver_id), clip)
 
 
 ## The host has gone back to the lobby and is willing to play again. Every
@@ -508,7 +508,7 @@ func _on_yeehaw_ask_pushed(_player_id: StringName) -> void:
 	pass
 
 
-func _on_yeehaw_given_pushed(_giver_id: StringName, _receiver_id: StringName) -> void:
+func _on_yeehaw_given_pushed(_giver_id: StringName, _receiver_id: StringName, _clip: int) -> void:
 	pass
 
 

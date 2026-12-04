@@ -430,8 +430,8 @@ func _on_yeehaw_ask_pushed(player_id: StringName) -> void:
 	yeehaw_requested.emit(player_id)
 
 
-func _on_yeehaw_given_pushed(giver_id: StringName, receiver_id: StringName) -> void:
-	yeehaw_given.emit(giver_id, receiver_id)
+func _on_yeehaw_given_pushed(giver_id: StringName, receiver_id: StringName, clip: int) -> void:
+	yeehaw_given.emit(giver_id, receiver_id, clip)
 
 
 ## A message the host passed on. Checked again here, because this is the last

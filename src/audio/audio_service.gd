@@ -73,7 +73,21 @@ const SCREAMS: Array[AudioStream] = [
 	preload("res://assets/audio/wilhelm-scream-4.wav"),
 	preload("res://assets/audio/wilhelm-scream-5.wav"),
 ]
-const YEEHAW: AudioStream = preload("res://assets/audio/yeehaw.wav")
+
+## The yeehaws, one picked at random each time somebody gives one (D333). The
+## session picks, not this service: on a networked match the host picks once
+## and sends the pick with the yeehaw, so every player hears the same clip.
+## Here it is only looked up, wrapped to the pool by `yeehaw_clip`.
+##
+## Recorded for this port; the original had one yeehaw. Each is levelled to
+## `bull2` like every other clip (D221). The original's single yeehaw,
+## `assets/audio/yeehaw.wav`, is no longer played.
+const YEEHAWS: Array[AudioStream] = [
+	preload("res://assets/audio/yeehaws/12_08_yeehaw.wav"),
+	preload("res://assets/audio/yeehaws/12_09_yeehaw.wav"),
+	preload("res://assets/audio/yeehaws/13_08_yeehaw.wav"),
+	preload("res://assets/audio/yeehaws/14_08_yeehaw.wav"),
+]
 
 ## The bus every effect goes to, so one volume governs all of them.
 const BUS: StringName = &"SFX"
@@ -199,8 +213,17 @@ func play_bankruptcy() -> void:
 	_next_scream = (_next_scream + 1) % SCREAMS.size()
 
 
-func play_yeehaw() -> void:
-	_play(YEEHAW)
+## One yeehaw: `YEEHAWS[clip]`, wrapped to the pool. `clip` is the number
+## the session picked for this yeehaw (`GameSession.yeehaw_given`), so every
+## player handed the same number hears the same clip.
+func play_yeehaw(clip: int) -> void:
+	_play(yeehaw_clip(clip))
+
+
+## The clip a pick plays. Any number is accepted, negative included, and
+## wrapped round the pool, so a pick can never miss it.
+static func yeehaw_clip(clip: int) -> AudioStream:
+	return YEEHAWS[posmod(clip, YEEHAWS.size())]
 
 
 ## A single clip, so somebody moving the volume slider can hear the result.

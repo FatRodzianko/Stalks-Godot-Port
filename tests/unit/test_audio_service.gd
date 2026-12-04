@@ -115,7 +115,7 @@ func _every_clip() -> Array[AudioStream]:
 	clips.append_array(AudioService.BEAR)
 	clips.append(AudioService.GLASS)
 	clips.append_array(AudioService.SCREAMS)
-	clips.append(AudioService.YEEHAW)
+	clips.append_array(AudioService.YEEHAWS)
 	return clips
 
 
@@ -140,8 +140,45 @@ func test_no_scream_follows_itself() -> void:
 
 
 func test_a_yeehaw_is_one_clip() -> void:
-	Audio.play_yeehaw()
-	assert_eq(_sounding(), [AudioService.YEEHAW] as Array[AudioStream])
+	Audio.play_yeehaw(0)
+	assert_eq(_sounding(), [AudioService.YEEHAWS[0]] as Array[AudioStream])
+
+
+func test_there_are_four_yeehaws_and_no_two_alike() -> void:
+	assert_eq(AudioService.YEEHAWS.size(), 4)
+	for index: int in AudioService.YEEHAWS.size():
+		assert_not_null(AudioService.YEEHAWS[index], "clip %d should load" % index)
+		assert_eq(AudioService.YEEHAWS.find(AudioService.YEEHAWS[index]), index, "clip %d is listed twice" % index)
+
+
+## The pick is the clip: the same number plays the same clip on every machine
+## (D333), which is what makes the host's pick worth sending.
+func test_each_pick_plays_its_own_clip() -> void:
+	for index: int in AudioService.YEEHAWS.size():
+		Audio.play_yeehaw(index)
+		var heard: Array[AudioStream] = _sounding()
+		assert_eq(heard[-1] if not heard.is_empty() else null, AudioService.YEEHAWS[index])
+		_silence()
+
+
+## Every yeehaw picks one of the four at random (D333). Two hundred picks
+## missing a clip at a quarter each is about 1 in 10^24, so this cannot flake.
+func test_the_session_picks_every_yeehaw_clip_in_range() -> void:
+	var session: LocalSession = LocalSession.new()
+	var seen: Dictionary[int, bool] = {}
+	for pick: int in 200:
+		var clip: int = session._pick_yeehaw_clip()
+		assert_between(clip, 0, AudioService.YEEHAWS.size() - 1)
+		seen[clip] = true
+	session.free()
+	assert_eq(seen.size(), AudioService.YEEHAWS.size(), "every clip comes up")
+
+
+func test_a_pick_outside_the_pool_wraps_round_it() -> void:
+	var size: int = AudioService.YEEHAWS.size()
+	assert_eq(AudioService.yeehaw_clip(size), AudioService.YEEHAWS[0])
+	assert_eq(AudioService.yeehaw_clip(size + 2), AudioService.YEEHAWS[2])
+	assert_eq(AudioService.yeehaw_clip(-1), AudioService.YEEHAWS[size - 1])
 
 
 func test_there_are_enough_players_for_a_year_and_a_yeehaw_at_once() -> void:
@@ -149,7 +186,7 @@ func test_there_are_enough_players_for_a_year_and_a_yeehaw_at_once() -> void:
 	# players the newer sound would cut off the older one.
 	Audio.play_mood(MarketMood.Value.BEAR)
 	Audio.play_bankruptcy()
-	Audio.play_yeehaw()
+	Audio.play_yeehaw(0)
 
 	assert_eq(_sounding().size(), 5, "nothing should have been cut off")
 
