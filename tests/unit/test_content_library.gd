@@ -310,6 +310,27 @@ func test_validator_catches_events_on_a_static_stalk() -> void:
 	assert_true(str(library.errors).contains("static-price"))
 
 
+## The regime transition matrix is code, not content, but the validator checks
+## it with everything else (design §8.2). Handed a broken matrix, it names each
+## bad row; handed the real one, nothing (docs/test-audit.md FN4, D330).
+func test_validator_names_each_broken_transition_row() -> void:
+	var matrix: Dictionary = RegimeRules.TRANSITION.duplicate(true)
+	matrix[EarningsRegime.Value.GROWTH] = [42, 19, 28, 8, 2]
+	matrix[EarningsRegime.Value.STEADY] = [16, 50, 18, 16]
+	matrix.erase(EarningsRegime.Value.DISTRESS)
+
+	assert_eq(ContentLibrary.transition_matrix_errors(matrix), PackedStringArray([
+		"The transition row for %s has 5 entries summing to 99; it needs 5 summing to 100."
+			% EarningsRegime.name_of(EarningsRegime.Value.GROWTH),
+		"The transition row for %s has 4 entries summing to 100; it needs 5 summing to 100."
+			% EarningsRegime.name_of(EarningsRegime.Value.STEADY),
+		"The transition row for %s has 0 entries summing to 0; it needs 5 summing to 100."
+			% EarningsRegime.name_of(EarningsRegime.Value.DISTRESS),
+	]))
+	assert_eq(ContentLibrary.transition_matrix_errors(RegimeRules.TRANSITION), PackedStringArray(),
+		"the real matrix is clean")
+
+
 func test_validator_reports_every_problem_not_just_the_first() -> void:
 	var stalk: StalkDefinition = _good_stalk()
 	stalk.display_name = ""

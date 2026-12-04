@@ -299,7 +299,10 @@ ind_any_up_3
 	assert_true(ContentLibrary.read_retired_news_ids("user://no_such_file.txt").is_empty(), "no file, no retired ids")
 
 
-func test_the_validator_checks_the_transition_matrix_and_the_strategies() -> void:
+## The transition matrix half of this test summed the constant itself and never
+## reached the validator; that check is now tested with broken matrices in
+## test_content_library.gd (docs/test-audit.md FN4).
+func test_a_strategy_nobody_follows_is_a_warning_not_an_error() -> void:
 	var library: ContentLibrary = _library()
 	var kept: Array[NpcTraderDefinition] = []
 	for trader: NpcTraderDefinition in library.traders:
@@ -310,11 +313,6 @@ func test_the_validator_checks_the_transition_matrix_and_the_strategies() -> voi
 	library.validate()
 	assert_true(library.is_valid(), "a strategy nobody follows is allowed")
 	assert_true(library.warnings.has("No trader follows the PANIC strategy."))
-	for regime: EarningsRegime.Value in EarningsRegime.ALL:
-		var total: int = 0
-		for odds: int in RegimeRules.TRANSITION[regime]:
-			total += odds
-		assert_eq(total, 100)
 
 
 func test_a_traders_own_chatter_becomes_a_news_line() -> void:

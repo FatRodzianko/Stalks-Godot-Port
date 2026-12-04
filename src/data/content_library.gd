@@ -401,14 +401,24 @@ func _validate_traders() -> void:
 ## regime unreachable or over-likely without any error, so it is checked with
 ## everything else.
 func _validate_transition_matrix() -> void:
+	errors.append_array(transition_matrix_errors(RegimeRules.TRANSITION))
+
+
+## What is wrong with `matrix`, one line per bad row: a row missing, the wrong
+## length, or not summing to 100. Takes the matrix rather than reading the
+## constant so a test can hand it a broken one (docs/test-audit.md FN4,
+## decisions.md D330).
+static func transition_matrix_errors(matrix: Dictionary) -> PackedStringArray:
+	var found: PackedStringArray = []
 	for regime: EarningsRegime.Value in EarningsRegime.ALL:
-		var row: Array = RegimeRules.TRANSITION.get(regime, [])
+		var row: Array = matrix.get(regime, [])
 		var total: int = 0
 		for odds: int in row:
 			total += odds
 		if row.size() != EarningsRegime.ALL.size() or total != 100:
-			errors.append("The transition row for %s has %d entries summing to %d; it needs %d summing to 100."
+			found.append("The transition row for %s has %d entries summing to %d; it needs %d summing to 100."
 				% [EarningsRegime.name_of(regime), row.size(), total, EarningsRegime.ALL.size()])
+	return found
 
 
 ## The news (design §8.1, §8.2). Every id unique across every category;
