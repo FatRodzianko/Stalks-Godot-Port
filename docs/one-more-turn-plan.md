@@ -343,18 +343,33 @@ anything about it. **The owner's answer (Q4): leave it for now.**
 
 ### Phase 3 — multiplayer (designed; build after approval)
 
-See §5: design, protocol, edge cases, phases 3a to 3c, mockups, open questions.
+See §5: design, protocol, edge cases, phases 3a to 3c, how it lands and how to take it out again.
 
 ---
 
-## 5. Multiplayer — design and build plan (proposed 2026-12-03, awaiting approval)
+## 5. Multiplayer — design and build plan (revised 2026-12-03, awaiting build approval)
 
-**The owner's shape:**
+**Restore point.** The git tag `before-multiplayer-one-more-turn` marks `main`
+just before any of this was built: solo one more turn (both modes) is in,
+multiplayer is not. The build lands on `main` as **one merge commit**, so it can
+be taken out again in either of two ways (§5.8).
 
-- The host offers to continue, and the players vote.
-- Anyone who does not want to continue leaves.
-- If every remaining player votes yes, the match resumes from where it left
-  off, with no real end.
+**The shape: the host decides, and nobody votes.** It is the rematch's shape
+(D124) applied to playing on, and it replaced a first draft built on a vote:
+
+- The first draft opened a vote and played on when every connected player had
+  said yes. D124 had already rejected exactly that ("everybody must agree, then
+  it starts"): the agreement is shared state that has to survive drops and host
+  migrations, and a vote with no timer can wait for ever, while a timer is
+  something this project has decided against.
+- Other games split the same way. Where the group must agree (a ready check, a
+  fighting-game rematch, a Source-engine vote) there is always a countdown.
+  Where there is no countdown (Among Us, Jackbox, most Steam lobby games) the
+  host decides and anyone who does not want to play leaves.
+- **Playing on is a "ready for the new year?".** The seats are the same seats,
+  so the ordinary year gate already decides who is waited on (D47, D110). No
+  new waiting rule is needed. This was the owner's point, and it is why a
+  player still reading the results is waited on (§5.4).
 
 ### 5.1 How it plays
 
@@ -362,240 +377,177 @@ See §5: design, protocol, edge cases, phases 3a to 3c, mockups, open questions.
    - Every machine shows the result screen.
    - `game_over` fires once.
    - Achievements are reported.
-   - The rejoin record is forgotten.
+   - The rejoin record is forgotten, and the host marks the Steam lobby
+     finished.
 2. **The host's result screen shows JUST ONE MORE TURN** beside Return to
-   lobby (mockup M1). The host chooses one:
-   - **Return to lobby** starts a rematch (D124), as today.
-   - **JUST ONE MORE TURN** offers to play on.
+   lobby. The host chooses:
+   - **Return to lobby** starts a rematch (D124), unchanged.
+   - **JUST ONE MORE TURN** plays the match on, at once.
+   - **Main menu** leaves; a migration makes somebody else the host, and their
+     result screen offers the same choice.
+3. **JUST ONE MORE TURN, on the host:**
+   - `continue_match()` runs and the host broadcasts the match.
+   - The host goes to the board: `Year: 21`, the same seed, the same seats.
+   - Every ready flag is clear, so the rankings show every client as red: the
+     year waits for them, as any year does.
+4. **On each client:**
+   - **Nothing moves them.** They stay on whatever screen they are on.
+   - The result screen's note reads **"Ann has continued the game"** (the
+     host's name), and its buttons become View board, Main menu and
+     **Play On**. Request rematch and Request to Play On go.
+   - **Play On** takes them to the board. They trade and press Finish as in
+     any year.
+   - **Main menu** leaves the match (§5.4).
+5. **Year 21 resolves once every player present has finished.**
+6. **From then on it is an ordinary match with no end**, as in solo: the
+   winner stays the real end's, and the pause menu has RESULTS and YEAR BY
+   YEAR.
 
-   Whichever is pressed first rules out the other.
-3. **Pressing JUST ONE MORE TURN opens the vote.**
-   - The host counts as yes.
-   - Every client's result screen shows JUST ONE MORE TURN and a line saying
-     the host wants to play on (mockup M3).
-   - The ranking dots show the vote, on every machine: green for yes, red for
-     not answered yet. They are the same dots the board uses for "ready", and
-     mean the same thing: who is still being waited on.
-4. **Each client answers in one of two ways:**
-   - **Yes:** they press JUST ONE MORE TURN. Their button greys out, and the
-     note names who is still being waited for (mockups M2, M4).
-   - **No:** they press **Main menu**, as they can today. That is leaving. The
-     host sees an ordinary disconnect, and nobody waits on them any more.
-5. **When every connected player has said yes**, the host plays the match on:
-   - `continue_match()` runs on the host.
-   - The host broadcasts the snapshot.
-   - Every machine still in the match goes back to the board (mockup M5).
-   - Nobody presses anything more. The last yes is what starts it.
-6. **From then on it is an ordinary match with no end**, exactly as in solo:
-   - The year label reads `Year: 21`.
-   - Pause-menu RESULTS and YEAR BY YEAR work as in solo.
-   - The winner stays the real end's.
+### 5.2 Before the host chooses
 
-### 5.1a Before the host chooses (mockup M0)
+A client's result screen shows View board, Main menu, **Request to Play On**
+and **Request rematch**.
 
-**A client sees today's result screen, unchanged:** View board, Main menu and
-**Request rematch**.
+- Both requests are requests, not choices. Each names the client on the host's
+  screen ("Cy asked for another game." exists today; "Dee asked to play on."
+  is its twin) and commits the client to nothing. Nothing reads them as a gate
+  (D124: *if it ever gates anything it has become the first rejected design
+  again*).
+- A client who has asked for one and gets the other simply gets the other. A
+  request is never a no.
 
-- **No JUST ONE MORE TURN, and no Return to lobby.** A client can neither offer
-  a rematch nor open a vote. Both are the host's (D124).
-- **Request rematch is a request, not a choice.**
-  - It names the client on the host's screen ("Bob asked for another game.").
-  - It commits the client to nothing.
+### 5.3 Switching between the two
 
-**So a client cannot have "selected Return to lobby" before the host picks.**
-The two cases where a client has done something:
+**One decision at a time.** Whichever the host picks rules out the other:
 
-- **The client pressed Request rematch, then the host picks JUST ONE MORE
-  TURN.**
-  - The request is dropped.
-  - The vote opens on the client's screen like everybody else's (M3).
-  - The earlier request does not count as a no. Only Main menu is a no.
-- **The host picks Return to lobby.** The rematch runs exactly as today:
-  - The client's button turns into Return to lobby.
-  - Pressing it takes a seat in the new lobby.
+- **After Return to lobby, no playing on.** `offer_rematch` replaces the
+  finished match with a new one (new seed, roster rebuilt from arrivals), so
+  there is nothing left to play on. The host's JUST ONE MORE TURN goes, and
+  so does every client's Request to Play On.
+- **After JUST ONE MORE TURN, no rematch.** A running match cannot offer one:
+  `can_offer_rematch` requires a finished match. The host's way out is the
+  same as anybody's: leave from the Esc menu.
 
-Open question M-Q4: should a client also be able to *ask* for one more turn, as
-they can ask for a rematch?
+### 5.4 Who is waited on, who leaves, who comes back
 
-### 5.1b Switching between the two
+- **A player still reading the results is waited on** (owner, 2026-12-03). The
+  year gate (`waiting_on`) waits for every player present who has not pressed
+  Finish, and somebody on the result screen has not. They show a red dot like
+  any slow player.
+- **Somebody who walked off is handled as in any year:** if their connection
+  drops, their seat goes away and the year stops waiting; the host can kick
+  them.
+- **Main menu is leaving.** The seat stays in the match as an away seat
+  (D110): it keeps its money and holdings, collects dividends, keeps its place
+  in the standings with a grey dot, and no year waits for it. Taking a seat
+  with holdings out mid-match would take shares off the market, which is an
+  economy change.
+- **Coming back depends on when they left.**
+  - *After* the host played on: their machine had remembered the match again
+    (below), so REJOIN GAME offers it, as in any running match.
+  - *Before* the host played on: their machine forgot the match when it ended
+    (step 1 of §5.1), so their title screen does not offer it. Leaving from
+    the results before the host chooses is final in practice. Keeping the
+    record would mean undoing D115 for every finished match, to cover a
+    player who left a game that was over.
+- **No new players.** The lobby stays closed; only the finished match's seats
+  exist.
 
-- **JUST ONE MORE TURN → Return to lobby: yes, while the vote is open** (mockup
-  M2).
-  - Return to lobby stays on the host's screen during the vote.
-  - Pressing it closes the vote and starts the rematch exactly as today. Every
-    client's screen drops the vote and offers Return to lobby instead.
-  - This is also the host's way out of a vote somebody never answers (M-Q2).
-- **Once the vote completes and the match plays on, no.** A running match cannot
-  offer a rematch: `can_offer_rematch` requires a finished match.
-  - The host's way out is the same as any player's: leave from the Esc menu.
-- **Return to lobby → JUST ONE MORE TURN: no.**
-  - `offer_rematch` replaces the host's match with a brand-new one: a new seed,
-    a roster rebuilt from whoever arrives (D124).
-  - The finished match no longer exists on the host, so there is nothing left
-    to play on.
-  - The host's JUST ONE MORE TURN disappears the moment Return to lobby is
-    pressed.
-  - This is not a new limit. It is how the rematch already works.
-
-### 5.2 Who is in the continued match
-
-- **A player who said no keeps their seat, as an away player** (D110). This is
-  open question M-Q1.
-  - The seat keeps its money and holdings, collects dividends, and stays in
-    the standings with a grey dot (mockup M5, "Dee (away)").
-  - The year does not wait for them.
-  - This is what any player who drops out of a running match already gets.
-  - Removing a seat with holdings in the middle of a match would take shares
-    out of the market, which is an economy change.
-- **Leaving is final in practice.** A leaver's machine forgot the rejoin record
-  when the match ended (step 1), so REJOIN GAME does not offer this match. The
-  host would let them back, since the match is running, but nothing on their
-  screen leads there.
-- **A player who was already away when the match ended** is not waited on,
-  just as readiness never waits on an away player. Their seat carries on away.
-  - They can come back with REJOIN GAME if their title screen still remembers
-    the match.
-  - It may not. Their machine forgets a match the moment Steam says the lobby
-    is OVER (D115), and in the time before the vote ends it says exactly that.
-- **No new players.** The lobby stays closed. Only seats from the finished
-  match exist.
-
-### 5.3 Protocol (host-authoritative, every RPC with an explicit mode)
+### 5.5 Protocol (host-authoritative, every RPC with an explicit mode)
 
 | Direction | RPC | Mode | What it carries |
 |---|---|---|---|
-| host → all | `_rpc_continue_offered(yes_ids)` | `("authority", "call_remote", "reliable")` | that a vote is open, and who has said yes |
-| client → host | `_rpc_continue_vote()` | `("any_peer", "call_remote", "reliable")` | "yes", from this peer |
-| host → all | `_rpc_continue_votes(yes_ids)` | `("authority", "call_remote", "reliable")` | the updated yes list, after every vote or departure |
-| host → all | `_rpc_match_continued(snapshot)` | `("authority", "call_remote", "reliable")` | the playable match; the client adopts it and swaps to the board |
+| client → host | `_rpc_ask_to_play_on()` | `("any_peer", "call_remote", "reliable")` | nothing; the sender's peer id is who asked (D45), as `_rpc_ask_for_rematch` |
+| host → all | `_rpc_match_continued(snapshot)` | `("authority", "call_remote", "reliable")` | the playable match; the client adopts it and stays on its screen |
 
-**Host checks, at the top of `_rpc_continue_vote`.** A failed check drops the
-packet silently, as the rematch's checks do (D124), because none of these is a
-packet a player could have sent on purpose. The vote counts only if:
+Two RPCs, and no vote state. The asked-for list is the rematch's twin: the host
+keeps the names, shows them, and nothing reads them.
 
-- a vote is open
-- the match is over and has not been played on
-- the peer has a seat
-- the peer has not voted already
+**Host checks at the top of `_rpc_ask_to_play_on`,** dropping a failing packet
+silently as the rematch does: the match is over, has not been played on, no
+rematch has been offered, and the peer has a seat.
 
-**Host state.** The host keeps a yes list (`_continue_yes`). These change it:
+**The snapshot gains `continued`** (`state_sync.gd`): a client needs it for the
+year label and the ready button, and a host taking over after a migration
+needs it so the match never ends again. Next year's StalkleHeads draws already
+travel in the market snapshot (`market_sync.gd`, D205).
 
-- **A disconnect** takes the player off the list. It may also complete the
-  vote: "everybody connected has said yes" is checked again on every departure,
-  just as readiness is.
-- **Offering a rematch** closes the vote.
-- **Migration.** The vote is not part of the snapshot, so a host migration
-  during the vote ends it. The new host sees an ordinary finished match and can
-  offer again. A vote lasts a minute; writing it into the snapshot is not worth
-  the risk.
+**Steam lobby and rejoin, when the match is played on:**
 
-**The snapshot gains `continued`** (`state_sync.gd`):
+- The host sets the lobby back to playing (`hide_lobby_from_the_browser`),
+  undoing `mark_lobby_finished`.
+- Every machine still connected remembers the match again
+  (`_remember_this_match`), so REJOIN GAME works from here on.
 
-- A client adopting a match played on needs it for the year label and the
-  ready button.
-- A host taking over a continued match needs it so the match never ends again.
-- Next year's StalkleHeads draws already travel in the market snapshot
-  (`market_sync.gd`, D205), so continuing needs nothing more there.
-
-**Steam lobby and rejoin.** When the match is played on, these are undone, so a
-player who drops from the continued match can come back with REJOIN GAME like
-in any running match:
-
-- The host sets the lobby back to playing (`hide_lobby_from_the_browser`).
-  `mark_lobby_finished` had set it to OVER.
-- Every machine still in the match remembers it again (`_remember_this_match`).
-
-### 5.4 Edge cases
+### 5.6 Edge cases
 
 | Case | What happens |
 |---|---|
-| The host is alone, because everybody else left or was already away | The vote completes at once: the host's own yes is everybody connected. It plays on with the others' seats away. |
-| A client never answers | The vote waits. The host can still press Return to lobby (which closes the vote, §5.1b) or Main menu. Open question M-Q2. |
-| A client pressed Request rematch before the vote | The request is dropped when the vote opens. It is not a no (§5.1a). |
-| The host presses Return to lobby during the vote | The vote closes and the rematch starts as today. There is no way back to the vote (§5.1b). |
-| The host presses Main menu during the vote | The host leaves. Migration picks a new host (D105). The vote is gone, and the new host's screen offers the choice again. |
-| A client is on the final board (VIEW BOARD) when the vote opens | The board's bottom bar shows the same notice line, as it does for a rematch (`RematchNotice`). BACK TO RESULTS is where they vote. |
-| The last yes arrives while a client is on the final board | That client is swapped to the playable board like everybody else. |
-| A stray vote packet with no vote open, or from a seat that has voted | Dropped silently (the checks in §5.3). |
+| The host is alone, because everybody else left | JUST ONE MORE TURN plays on with the others' seats away. Nobody is waited on. |
+| A client is on the final board (View board) when the host plays on | The board's bottom bar shows the same note, as it does for a rematch (`RematchNotice`). BACK TO RESULTS, then Play On. |
+| A client asked to play on, then the host returns to the lobby | The rematch runs as today. The request is forgotten with the finished match. |
+| A stray `_rpc_ask_to_play_on` after the host chose | Dropped (the checks in §5.5). |
+| The host leaves from the results | Migration (D105). The new host's result screen offers the choice; the lobby stays marked finished meanwhile. |
 | Host migration in a continued match | `continued` travels, so the new host never ends the match. |
-| Achievements | `game_over` is not emitted again. Per-year checks run as they do in any year. Nothing changes. |
+| Achievements | `game_over` is not emitted again. Nothing changes. |
 
-### 5.5 Build phases
+### 5.7 Build phases
 
 **3a — the protocol, no screens.** `HostSession`, `ClientSession`,
-`GameSession`, `StateSync`. Tests use the two-peer ENet harness
+`GameSession`, `StateSync`. Tests on the two-peer harness
 (`tests/fixtures/net_harness.gd`):
 
-- An offer reaches every client.
-- Yes votes from all connected players continue the match on every machine.
-- The host's and a client's states are identical after five continued years.
-- A disconnect during the vote is not waited for, and completes the vote when
-  it was the last one outstanding.
+- JUST ONE MORE TURN continues the match on every machine; host and client
+  states are identical after five continued years.
+- A client who has not pressed Finish holds the year; one who drops does not.
 - The leaver's seat is away and still ranked.
-- Stray and duplicate votes are dropped.
-- Offering a rematch closes the vote, and the other way round.
+- Request to Play On names the client on the host and gates nothing; stray
+  asks are dropped.
+- A rematch rules out playing on, and the other way round.
 - `continued` survives a snapshot and a host migration.
-- A host alone continues at once.
+- A host alone continues.
 
 **3b — the screens.** `GameOverScreen`, `RematchNotice`, `Main`:
 
-- JUST ONE MORE TURN on the host's and the clients' result screens.
-- Vote dots, and the "Waiting for …" line.
-- Main swaps every machine to the board on `match_continued`.
+- JUST ONE MORE TURN on the host; Request to Play On, then Play On, on
+  clients; the "has continued the game" note.
+- Main swaps the host to the board on continue, and a client on Play On.
 - The Steam lobby state and the rejoin record are restored.
 
-Tests are scene tests through `Main` with the harness.
+Scene tests through `Main` with the harness.
 
 **3c — documents.** A decision entry, game-rules §12, glossary, testing, and a
 manual section with two local exports joining over JOIN GAME.
 
-**Size.** It touches these files: `host_session.gd`, `client_session.gd`,
-`networked_session.gd`, `game_session.gd`, `state_sync.gd`, `main.gd`,
-`game_over_screen.gd`, `rematch_notice.gd`. Nothing in `src/sim/` changes:
-`continue_match` already exists. About the size of the rematch build.
+**Size.** `host_session.gd`, `client_session.gd`, `networked_session.gd`,
+`game_session.gd`, `state_sync.gd`, `main.gd`, `game_over_screen.gd`,
+`rematch_notice.gd`. Nothing in `src/sim/` changes. Smaller than the vote
+design: two RPCs instead of four, and no tally.
 
-### 5.6 Mockups
+### 5.8 Landing, and taking it out again
 
-The mockups are rendered from the real screens in a four-seat match, with the
-proposed texts and dots set by hand. They are not built.
+The build is done on its own branch and merged into `main` with
+`git merge --no-ff`, so all of it is one merge commit. Two ways back:
 
-| | Screen | Machine |
-|---|---|---|
-| M0 | Result screen before the host chooses: Request rematch, as today. No vote yet | client (Cy) |
-| M1 | Result screen, before choosing: JUST ONE MORE TURN beside Return to lobby | host |
-| M2 | Vote open: Ann (host) and Bob have said yes. "Waiting for Cy and Dee." JUST ONE MORE TURN is greyed; Return to lobby is still there (§5.1b) | host |
-| M3 | Vote open, not yet answered: the notice line, and JUST ONE MORE TURN | client (Cy) |
-| M4 | Cy has said yes. "Waiting for Dee." | client |
-| M5 | Played on: Year 21. Dee said no and left, so her seat is away (grey dot) | any |
+- **Take out only the multiplayer build, keep everything since:**
+  `git revert -m 1 <merge commit>`, then commit and push. History is kept;
+  the revert is itself a commit that can be reverted later to bring it back.
+- **Go back to exactly how things were:** compare against, or check out, the
+  tag `before-multiplayer-one-more-turn`. Use this to look, not to reset
+  `main`: resetting would also throw away anything else merged since.
 
-### 5.7 Open questions for the owner
+### 5.9 The owner's answers (2026-12-03)
 
-- **M-Q1 — a player who says no:** does their seat stay as an away seat
-  (recommended), or leave the match entirely?
-  - As an away seat it keeps its holdings and its place in the standings, as
-    any dropped player's does.
-  - Leaving the match entirely would mean selling their holdings off the
-    market or freezing them.
-- **M-Q2 — a player who never answers:**
-  - Recommended: the host waits. The host can still go back to the lobby or
-    leave.
-  - Alternative: give the host a second press that plays on without them, and
-    disconnects them.
-- **M-Q4 — may a client ask for one more turn?** It would mirror Request
-  rematch: a button on the client's screen that only names them on the host's,
-  and decides nothing.
-  - Recommended: **yes**, as Request rematch does.
-    - The client's row would have four buttons, the same as the host's row in
-      M1 and M2, which fits.
-    - It costs one more client-to-host RPC, and a name in the host's notice
-      line.
-    - The button's words are the owner's.
-  - An earlier draft said no, on the grounds that it would crowd the row. That
-    was wrong for the reason above, and was withdrawn on 2026-12-03.
-- **M-Q3 — the client's notice line.** Placeholder: "The host wants to play on.
-  JUST ONE MORE TURN to stay, Main menu to leave." It explains rather than sets a
-  tone, but the owner may want other words. "Waiting for …" reuses the board's
-  existing line.
+- **No vote.** The host decides, as for a rematch.
+- **A player still reading the results is waited on**, like any player who
+  has not pressed Finish.
+- **Client buttons:** **Request to Play On** before the host chooses;
+  **Play On** once the host has played on.
+- **Client note once the host plays on:** "<host's name> has continued the
+  game".
+- The earlier open questions are settled by the above: M-Q1 (a leaver keeps an
+  away seat) and M-Q4 (clients may ask) are yes; M-Q2 (a player who never
+  answers) no longer exists; M-Q3 is the note above.
 
 ## 6. The owner's answers (2026-12-02)
 
@@ -609,4 +561,4 @@ proposed texts and dots set by hand. They are not built.
   - Leave and quit as today.
 - **Q4 — the dying board:** leave it for now.
 
-Still open: phase 3, multiplayer. It was on hold on 2026-12-03, then designed the same day (§5), and waits for the owner's approval and answers to §5.7.
+Still open: phase 3, multiplayer. It was on hold on 2026-12-03, then designed the same day (§5), and was revised the same day to the host-decides design. Its open questions are answered (§5.9); it waits for the owner's approval to build.
