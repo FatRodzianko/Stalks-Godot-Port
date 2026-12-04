@@ -12,6 +12,10 @@ extends GutTest
 ## — only what changed.
 
 
+## The developer tool that measures clip loudness; the level test uses its
+## measure rather than a copy of it (docs/test-audit.md FC15).
+const MeasureLoudness := preload("res://tools/measure_loudness.gd")
+
 var _volume_before: int = 0
 
 
@@ -104,26 +108,6 @@ func test_bankruptcies_take_turns_through_every_scream() -> void:
 	assert_eq(heard[-1], heard[0], "then round again from the start")
 
 
-## How loud the loudest 300 ms of `stream` is, in dBFS, decoded by Godot.
-## The same measure as `tools/measure_loudness.gd`.
-func _loudness_db(stream: AudioStream) -> float:
-	const RATE: float = 44100.0
-	var playback: AudioStreamPlayback = stream.instantiate_playback()
-	playback.start(0.0)
-	var mixed: PackedVector2Array = playback.mix_audio(1.0, int(stream.get_length() * RATE) + 1)
-	playback.stop()
-
-	var window: int = int(0.3 * RATE)
-	var running: float = 0.0
-	var loudest: float = 0.0
-	for index: int in mixed.size():
-		running += mixed[index].length_squared() / 2.0
-		if index >= window:
-			running -= mixed[index - window].length_squared() / 2.0
-		loudest = maxf(loudest, running / float(window))
-	return linear_to_db(sqrt(loudest))
-
-
 ## Every clip the service can play.
 func _every_clip() -> Array[AudioStream]:
 	var clips: Array[AudioStream] = []
@@ -140,9 +124,9 @@ func test_every_clip_is_as_loud_as_the_volume_preview() -> void:
 	# else, which hurt, and the yeehaw sat 19 dB above the rest. The preview
 	# is what a player sets the volume by, so every clip is levelled to it.
 	# D221.
-	var preview: float = _loudness_db(AudioService.BULL[1])
+	var preview: float = MeasureLoudness.loudest_window_db(AudioService.BULL[1])
 	for clip: AudioStream in _every_clip():
-		assert_almost_eq(_loudness_db(clip), preview, 1.0, clip.resource_path)
+		assert_almost_eq(MeasureLoudness.loudest_window_db(clip), preview, 1.0, clip.resource_path)
 
 
 func test_no_scream_follows_itself() -> void:

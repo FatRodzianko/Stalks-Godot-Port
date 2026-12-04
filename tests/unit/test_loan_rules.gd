@@ -319,7 +319,13 @@ func test_second_missed_payment_adds_fifteen_percent() -> void:
 
 	var change: LoanYearChange = LoanRules.process_year_end(_player)
 	assert_eq(loan.missed_payments, 2)
-	assert_eq(change.penalty_added, int(before * 1.15) - before, "15% penalty")
+	# Written out by hand rather than as `int(before * 1.15) - before`, which is
+	# the code's own formula and would follow a change of rounding direction
+	# (docs/test-audit.md FC18). After the first miss the balance is 2650 + 265
+	# = 2915, and a year's 6% interest makes it 3089 (3089.9, truncated). 15% of
+	# 3089 is 463.35, truncated to 463.
+	assert_eq(before, 3089, "2915 with a year's interest")
+	assert_eq(change.penalty_added, 463, "15% of 3089, truncated")
 	assert_false(change.defaulted)
 
 
