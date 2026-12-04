@@ -78,8 +78,10 @@ transport seam (D56), and it held.
   accepted, and `Main` joins that lobby (`_on_steam_invited_to`). Accepting an
   invite worked between two installs of the beta branch on 2026-11-20
   ([publishing.md](publishing.md) §5).
-- Achievements are catalogued (`src/data/achievements.gd`) but nothing unlocks
-  them yet.
+- Achievements are catalogued (`src/data/achievements.gd`), decided by
+  `src/sim/achievement_rules.gd` and reported to Steam by
+  `src/net/achievement_reporter.gd`. Unlocking is deliberately not tried by
+  hand on a real account (publishing.md §5).
 - Steam persona names are used for the local player; other players' names come
   from the lobby handshake as before.
 

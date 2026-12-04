@@ -141,12 +141,12 @@ No price column — the price is on the Available Stalks board.
 
 **Not in the original.** StalkleHeads is the port's second mode
 ([stalkleheads-design.md](stalkleheads-design.md) §7). Its playing screen is the base
-one above with the three panels of `MainGameplayPanel` replaced by tabs (four, and MESSAGES, D192); the top
+one above with the three panels of `MainGameplayPanel` replaced by tabs (four, then MESSAGES, D192, and MUSIC, D291); the top
 and bottom bars are unchanged (decisions.md D180).
 
 ```
 ┌ top bar, as above ─────────────────────────────────────────────────────────┐
-│ [EXCHANGE] [MARKET] [INDUSTRIES] [COMPANY] [MESSAGES ■]  [HOLDINGS] ...    │
+│ [EXCHANGE] [MARKET] [INDUSTRIES] [COMPANY] [MESSAGES ■] [MUSIC] [HOLDINGS] │
 │ EXCHANGE:                                                                  │
 │  SYM  NAME      PRICE  CHG   EPS  P/E  DIV HELD [qty] BUY SELL ║CASH $9,467 ║
 │  - CONSUMER GOODS       +3%       14.2                         ║YOUR STALKS ║
@@ -200,7 +200,7 @@ regime ("SLOWING, 1st year"), then "HELD N" and a trade box; the company's descr
 whole, however many lines it takes; buttons TABLE, PRICE, SALES, MARGIN, PER SHARE,
 P/E choosing what the earnings area shows (D188): five years of revenue, expenses,
 profit, margin, earnings per share, price and P/E, with `^split` under a year it split
-(TABLE, the default), or a drawn chart of the whole match the same size - price
+(TABLE, the default, drawn as a lined, striped grid, D307), or a drawn chart of the whole match the same size - price
 candles without wicks, revenue and profit bars, a margin line, earnings and dividend
 per share bars, P/E against the industry's; per-share charts split-adjusted; each
 year as wide as with the whole match drawn (at most 20 years), so the chart grows
@@ -223,9 +223,12 @@ button ends in a 6 x 6 square, the rankings' ready-dot shape: grey with nothing
 unread, yellow while any conversation has an unread line. On the right, 22
 characters wide, PLAYERS: every player including you ("(you)" after your name,
 "(away)" after a player who has dropped), each a button ending in the same square
-for messages from that player. Clicking a name opens its chat on the left: a header
-("Chat with Ann", or "Notes - only you see these" for your own name), the history
-oldest first, "Name: text" per line with your own lines muted and written "You",
+for messages from that player. Under the players come **CHAT ROOMS** (D279-D286)
+and the **DESK** traders (D261). Clicking a name opens its chat on the left: a bar
+across its top (D275) with a framed square (a Steam portrait, a first letter, "A"
+for ALL PLAYERS and rooms, or the desk's robot), the name, and a faint word such as
+"(blocked)" ("Notes - only you see these" for your own name), then the history in a
+dark bordered box (D276), oldest first, "Name: text" per line with your own lines muted and written "You",
 scrolling to the newest; then the message box and SEND. After Enter or SEND the
 cursor stays in the box (D198). A refusal shows in red under
 the box as "Not sent: " and the reason, and the text stays. A second name opens a
@@ -235,11 +238,13 @@ With no chat open, a faint line says how to open one. Text is plain printable AS
 
 **ALL PLAYERS** (D195) heads the list whenever anybody else is in the match: a
 chat whose every message goes to everybody else, with its own square and the
-header "Chat with all players". **Blocking** (D196): a chat with one other player
-has **BLOCK** at the right of its header, and **UNBLOCK** once pressed. A blocked
-player's name in the list is grey (theme variation `BlockedName`) with "(blocked)"
-after it, and their chat's header ends "(blocked)". Notes and the room have no
-button.
+name "All players" on its bar. **Blocking** (D196, D284): a chat with one other
+player has **BLOCK** on its bar, and **UNBLOCK** once pressed; a right-click on the
+player's name offers Block or Unblock too. A blocked player's name in the list is
+grey (theme variation `BlockedName`) with "(blocked)" after it, and their chat's
+bar says "(blocked)". Notes, traders and rooms have no BLOCK; a room's bar has
+LEAVE instead. **Chat rooms** are made and managed from a right-click menu on the
+list (Create Chat Room, Members..., Leave Room); offline there are none.
 
 **Capitals.** Captions and phrases on the StalkleHeads screens start with a capital
 ("Index level", "Year 2", "Biggest earnings surprise"); all-capital headings and
@@ -252,7 +257,9 @@ sections, and widens to 480 px. Clicking the year's event in the top strip opens
 **Tooltips** on every financial term (column headings, the Market figures, the
 Company lines, the ledger) give a short definition (`src/ui/term_tips.gd`), wrapped
 at 36 characters, on an opaque panel with a bright border, its corner under the
-pointer.
+pointer. Since D309 every tooltip in `src/`, in both games, is wrapped the same way
+by `TermTips.fit`, and a test checks it. Hovering a holding row shows the
+company's full name and its move over the last year, in both games (D310, D314).
 
 ---
 
@@ -287,10 +294,10 @@ between them (decisions.md D86).
 
 | Tab | Holds |
 |---|---|
-| **SINGLE PLAYER** | Your name, years, starting cash, loans, seed, **START** |
-| **HOST ONLINE** | Game name, years, starting cash, max players, loans, invite only, seed, **HOST ONLINE** |
+| **SINGLE PLAYER** | Your name, game, years, starting cash, loans (margin in StalkleHeads), seed, **START** |
+| **HOST ONLINE** | Game name, game, years, starting cash, max players, loans (margin in StalkleHeads), invite only, seed, **HOST ONLINE** |
 | **JOIN GAME** | The lobby list, with a search box and REFRESH. Loads when the tab is opened |
-| **SETTINGS** | Sound, resolution, fullscreen, CRT, news |
+| **SETTINGS** | Sound, music, resolution, fullscreen, CRT, news, margin |
 
 Single Player and Host Online are **one panel**, not two. Years, starting cash,
 loans and seed are settings of the match and identical either way; what differs
@@ -308,7 +315,7 @@ Stalks Stalks or StalkleHeads, switched by clicking it, D194), then HOST and JOI
 ## The icon
 
 `icon.svg` at the project root: a green line graph on a dark rounded square,
-hand-written, four elements. The stroke is `#6ee7a0`, the same bull green the
+hand-written, three elements. The stroke is `#6ee7a0`, the same bull green the
 board uses for a price that went up, so it belongs to the palette rather than
 sitting beside it. Change one and change the other.
 
@@ -319,7 +326,9 @@ It becomes the `.exe` icon through `config/icon` in `project.godot`; see
 
 - **`GameOverPanel`** — `GameWinnerText`, `DidLocalPlayerWinText`,
   `EndGameMessageText`, `BackButton`. The port has a fuller result screen with
-  final standings and a year-by-year history (D73)
+  final standings and a year-by-year history (D73), and a button that plays a
+  finished match on: JUST ONE MORE TURN alone (D308); online the host decides,
+  and a client may Request to Play On (D332)
 - **`EscMenuPanel`** — `ResumeGame`, `SettingsButton`, `ExitToDesktop`, and a
   settings menu with a fullscreen toggle, resolution, and a volume slider.
   **Built 2026-11-16** as `PauseMenu`, showing the same `SettingsPanel` widget

@@ -1,6 +1,16 @@
 # MUSIC: a shared soundtrack player for StalkleHeads (plan)
 
-**Status: approved 2026-12-01, being built.** Written 2026-12-01; the owner
+**Status (updated 2026-12-04): built.**
+
+- **Built:** phases M0 to M7, 2026-12-01 to 2026-12-02 (decisions.md
+  D287-D297), including both stretch goals, the level meter (M5, D292) and
+  the equalizer (M6, D293), plus LO-FI (D296, D297). Later fix: D331.
+  Manual test BB passed 2026-12-02.
+- **Open:** nothing in the code. Content ID (§7) is the owner's to check in
+  DistroKid before release.
+- **Not built:** RESET on the equalizer (Flat is the reset, D293).
+
+Written 2026-12-01; the owner
 answered the questions the same day (§7): option A for the files, the music
 all rights reserved, every recommendation taken. The owner also redrew the
 page (§3.4) and added two stretch goals, a level meter and an equalizer
@@ -28,7 +38,7 @@ declared and why a request carries no sender).
 
 ## 1. What exists today
 
-**There is no music.** The only sound is effects.
+As written on 2026-12-01, before the build. **There was no music.** The only sound was effects.
 
 | Piece | File | Job |
 |---|---|---|
@@ -445,7 +455,7 @@ before its manual test steps are handed over.
 
 ### M3 — The wire
 
-- The nine RPCs (§5), the host's checks and rate limit, pushes on change, the
+- The RPCs (§5; built as three, not nine, D290), the host's checks and rate limit, pushes on change, the
   host advancing on `finished`, the welcome sends, migration adoption,
   rematch behaviour.
 - **Tests (two peers in one process, as §5.2 of architecture.md):** a client's
@@ -555,4 +565,4 @@ widget. The copies the owner reviews are in the session notes folder, under
 | `06-drag-in-progress.png` | Track 47 picked up, about to land between 49 and 48 |
 | `07-settings-pause-menu.png` | The Esc menu with the new Music row |
 | `08-settings-title-screen.png` | The title screen's SETTINGS with the new Music row |
-| `owner-layout.webp` | **The owner's redraw**: three columns, the side panel open, the meter and the equalizer. The two white boxes are editing leftovers. This is the layout being built. |
+| `owner-layout.webp` | **The owner's redraw**: three columns, the side panel open, the meter and the equalizer. The two white boxes are editing leftovers. This is the layout that was built. |

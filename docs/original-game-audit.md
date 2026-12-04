@@ -33,7 +33,9 @@ behaviour came from*, never to suggest reproducing its shape.
 
 Each audited item carries a status, first judged against the port as it stood on
 **2026-11-16** (phases 0–7 built; see `porting-plan.md`) and rechecked against the
-code on 2026-11-28:
+code on 2026-11-28 and again on 2026-12-04. **As of 2026-12-04 nothing is
+Missing or [OPEN]:** every §17 gap is ported or changed, and every §20 question
+is answered.
 
 | Mark | Meaning |
 |---|---|
@@ -281,9 +283,10 @@ local games, which the original had no need of.
 **The leader is whoever joined first** — the flag is set when the lobby player list
 is still empty. There is no host migration: if the leader leaves, the lobby ends.
 
-**What the lobby does not have**, in the original or the port: chat, kicking, any way
+**What the lobby does not have**, in the original or the port: chat, any way
 to change the match settings after creation, and any display of the settings that
-were chosen. A joiner's only information about the match is whatever the browser row
+were chosen. (The original had no kicking either; the port's host can kick from
+the lobby, a port addition.) A joiner's only information about the match is whatever the browser row
 told them.
 
 **A player arriving while the lobby is full** is disconnected once the server sees
@@ -577,6 +580,8 @@ there is still a way out once the panel is gone.
 **Changed.** The port replaces this with a dedicated result screen carrying final
 standings and a year-by-year history, plus `Play Again` alone and a rematch online
 (D124). The **final board** can still be inspected, through **View board**. See §17.9.
+The port also lets a finished match be played on, solo (D308) and networked
+(D332); the original had no such thing.
 
 ---
 
@@ -669,7 +674,8 @@ would miss it.
 ### 17.1 No in-game pause menu — **Ported 2026-11-16**
 
 Escape during a match opens an overlay with **BACK TO THE GAME**, **SETTINGS**,
-**LEAVE TO TITLE SCREEN** and **QUIT TO DESKTOP**. Escape backs out one step: from
+**YEAR BY YEAR**, **LEAVE TO TITLE SCREEN** and **QUIT TO DESKTOP**, plus
+**RESULTS** in a match played on past its end (both added with D308). Escape backs out one step: from
 the settings page to the buttons, from the buttons to the game.
 
 **Settings is the same panel the title screen shows** - sound, resolution and
@@ -873,7 +879,9 @@ scale thinking it was lost by accident.
 ## 18. Port functionality the original never had
 
 Listed so that a plan aimed at parity does not treat these as surplus and remove them.
-All are already built.
+All are already built. Later additions (host migration, rejoin, rematch, one more
+turn, StalkleHeads with its messages, chat rooms and music player) are listed in
+[porting-plan.md](porting-plan.md) under Phase 8 and *Asked for after Phase 7*.
 
 | Addition | Why it exists |
 |---|---|

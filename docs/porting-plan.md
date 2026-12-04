@@ -3,6 +3,16 @@
 Phased schedule for the port. Rules are in `game-rules.md`; structure is in
 `architecture.md`.
 
+**Status (updated 2026-12-04):**
+
+- **Built:** Phases 0 to 7, every parity gap below, every Phase 8 follow-up
+  except one, and the work under *Asked for after Phase 7* (StalkleHeads,
+  messages and chat rooms, trader chat, the music player, one more turn).
+- **Open:** the port is on a Steam beta branch; replacing the published game
+  on the default branch is a separate decision
+  ([publishing.md](publishing.md) §6).
+- **Not built, no plan:** a bot taking over a vacant slot (Phase 8).
+
 **Scope comes from the original game, not from `game-rules.md`.** That document
 specifies the economy exhaustively and says almost nothing about menus, settings, the
 lobby browser or the pause menu — all of which are functionality a player notices.
@@ -620,6 +630,22 @@ Kept here so the record of what exists stays in one place.
   own, and so is LO-FI, a bitcrusher. The music files are not in the
   repository (D287). Full record in
   music-player-plan.md.
+- **StalkleHeads**, an additive game mode — **built 2026-11-21 to
+  2026-11-28** (D128 onward, phases S0 to S9). Prices come from a simulated market of
+  companies with earnings, industries and news. Full record in
+  stalkleheads-design.md; tuning in stalkleheads-tuning.md. Trading on margin
+  in it followed on 2026-11-29 (D265-D274, margin-trading-study.md).
+- **Private messages** — **built 2026-11-23** (D192-D198). A MESSAGES tab in
+  StalkleHeads: player to player, ALL PLAYERS, notes to yourself, blocking.
+  Relayed by the host and never part of the match.
+- **Messaging the desk traders** — **built 2026-11-29** (D240, D256-D263,
+  D298). Replies are lines the owner writes, picked by rules; most are still
+  placeholders. Full record in npc-chat-feasibility.md.
+- **A bar over each chat, and chat rooms** — **built 2026-11-30 to
+  2026-12-01** (D275-D286). Full record in messages-chatrooms-plan.md.
+- **Just one more turn** — a finished match can be played on. Solo **built
+  2026-12-02** (D308), networked **built 2026-12-03** (D332, the host decides);
+  manual tests BI and BN passed. Full record in one-more-turn-plan.md.
 
 ---
 
@@ -663,9 +689,10 @@ permanently.
 
 ## Phase 8 — Requested follow-ups, after the port ships
 
-Three things the owner has asked for that are **not** port work: the original did
-none of them. Recorded here with enough reasoning to act on, and deliberately not
-started, so the port ships first.
+Things the owner has asked for that are **not** port work: the original did
+none of them. First recorded as three items deliberately not started, so the
+port ships first; more were added as they were asked for. **All are built except
+the bot**, which has no plan and no date.
 
 ### Public holdings — seeing who owns what — **done 2026-11-18**
 
@@ -840,7 +867,8 @@ called the single-player path, so it walked the player out of the game and, on
 the host, tore the session down around everybody else. The original has no
 rematch at all, so the button is hidden rather than rewired (D122). A
 multiplayer rematch is a feature in its own right and is not built: the design,
-its edge cases and its cost are written up outside the repository.
+its edge cases and its cost are written up outside the repository. *(Since built
+the same day: "A rematch" below, D124.)*
 
 **B7a, B7c and B7d confirmed in play on 2026-11-20**, two accounts on two
 machines: the client stayed on the standings when the host left, the finished
@@ -900,7 +928,10 @@ private unless asked for.
 nothing while the alternative is choosing for everybody. Note the redaction tests
 in `test_state_sync.gd` encode the current rule and will need to express both.
 
-### A bot takes over a vacant slot
+### A bot takes over a vacant slot — **not built**
+
+Not started, and nothing scheduled. A dropped player's seat is away and still
+ranked (D110) instead.
 
 When a player drops, a bot plays their position rather than the slot sitting empty.
 
@@ -959,6 +990,10 @@ resume. Nothing reads it yet.
 
 "StalkleHeads" mode (earnings reports, industries, momentum, indices, charts, news
 hinting at events) and JSON-authored custom stalks are **out of scope** for the port.
+
+*Since written:* StalkleHeads was built after the port, as an additive mode
+(*Asked for after Phase 7*, above). Custom stalks were built and then taken back
+out (D119).
 
 They are not, however, ignored: `architecture.md` §7 records the four decisions taken
 now specifically so those features are additive later rather than a rewrite — the

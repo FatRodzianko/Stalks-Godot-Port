@@ -4,6 +4,10 @@
 D224, D225, D230).** §6 records the owner's answers that shaped the design.
 **Phases 5-8, agreed and built on 2026-11-28 (D241-D244), are in §7:**
 filters, more than one move, an industry as subject, and same-year links.
+**Added since, all built:** an editor smoke check (D300), movement conditions on
+every kind (D302) and scrolling a box into view (D303), in §3.2, §3.6 and §7.6.
+**Open:** nothing planned. Chain names (`src/data/news_chains.cfg`) are built but
+no chain has been renamed yet.
 
 The News Flow Chart is an editor tool for writing StalkleHeads news as connected
 chains. Take a market headline that leads to an industry headline, which in turn
@@ -193,6 +197,7 @@ chain** gives it a name of your own, such as "Oil crisis". Names are the one
 thing the tool stores, in `src/data/news_chains.cfg`: a plain text file of
 `root id = name`. The file sits beside `src/data/news/`, not inside it, so the
 loader never reads it as a book. It holds names and nothing else, never arrows.
+The file is created by the first rename; none ships yet.
 
 The name follows its root. Suppose you add an item in front of the old root, so
 the old root now requires something. The tool moves the name to the new root.
@@ -336,6 +341,7 @@ addons/news_flow_chart/
     delete_confirm.tscn / .gd the question asked before Delete resource or Remove from tree (Phase 4, D231)
   editor/                     needs the running editor; manual tests only
     id_dropdown_inspector.gd  EditorInspectorPlugin + EditorProperty (Phase 4)
+    editor_smoke_check.gd     opens every news item and the tab in a headless editor (D300)
 ```
 
 The house rules carry over. Static typing is required. Signals are connected in
@@ -633,7 +639,9 @@ the base game only.
 does not change:
 
 1. **Market news**, at the start of the year, by the economy, before any price
-   is set, because it moves prices (`MarketNewsRules`, D209).
+   is set, because it moves prices (`MarketNewsRules`, D209). Since D301 it is
+   chosen from this year's mood and moves, worked out first without its coins
+   (`MovesBeforeNews`).
 2. The prices are set.
 3. **Industry headlines**, one per industry (`NewsSelector._select_reports`).
 4. **Company news**, one per company (`_select_company_news`).

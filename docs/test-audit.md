@@ -7,7 +7,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 - **Q3 Still serving its purpose.** Has the code moved on, so the test now checks a dead path or an old rule?
 - **Q4 Still relevant.** Is it a duplicate, does it test a removed feature, or is it covered better elsewhere?
 
-**Fix status (2026-12-03).** The owner approved categories 1, 2 and 3. All three are applied and merged to `main`:
+**Fix status (2026-12-03).** The owner approved all eight categories, then the findings left open by them (FU4, FU5, FU7, FU8, FU15, FU23, FU26, FC15, FC18, FC19, FN4). All are applied and merged to `main`. Nothing from the audit is pending:
 
 | Category | Decision | What was done |
 |---|---|---|
@@ -166,7 +166,7 @@ The full list is in each area section.
 
 ## Fix categories
 
-Every finding falls into one of these. The owner chooses which to apply.
+Every finding falls into one of these. The owner chose to apply all eight (D316-D326); the findings they left open were fixed afterward (D327-D331). See "Fix status" at the top.
 
 | # | Category | Findings | Touches src/? |
 |---|---|---|---|

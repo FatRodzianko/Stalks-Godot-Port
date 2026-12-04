@@ -1,8 +1,9 @@
 # Publishing a build to Steam
 
 How a build on this machine becomes a build Steam will install. Doing this at
-least once is the remaining gate on two things nothing here can test: accepting
-a Steam **invite**, and unlocking an **achievement** (porting-plan.md, Phase 6).
+least once was the gate on two things nothing here can test: accepting a Steam
+**invite**, and unlocking an **achievement** (porting-plan.md, Phase 6). It was
+first done on 2026-11-20, to a beta branch (section 5).
 
 Read [exporting.md](exporting.md) first — it covers producing the build. This
 document covers only what happens after there is one.
@@ -67,7 +68,7 @@ generated fresh each time rather than committed.
 
    It checks the folder holds a real build, refuses if `steam_appid.txt` has
    found its way in, lists exactly what will be uploaded, and prints the
-   upload command. It does **not** upload.
+   upload command. It does **not** upload unless you add `-Run`.
 
 3. Read the file list it printed. Four files: the `.exe`, the `.pck`, and two
    DLLs. If anything else is there, stop and work out why.

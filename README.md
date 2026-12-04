@@ -50,7 +50,7 @@ with two Steam accounts.
 | On Steam | A beta branch since 2026-11-20, played from real installs. Not on the default branch: replacing the published game is a separate decision ([publishing.md](docs/publishing.md) §6) |
 | Also built | **StalkleHeads**, a second game mode in which prices come from a simulated market of earnings, industries and traders. Phases S0 to S9 are done, balance tuning included (closed 2026-11-28); play reports can still reopen a balance setting. See [stalkleheads-design.md](docs/stalkleheads-design.md) |
 | Also here | The **News Flow Chart**, a Godot editor tool for writing StalkleHeads news ([news-flow-chart.md](docs/news-flow-chart.md)) |
-| Tests | Over 1,500, all passing. Coverage and what is still untested: [testing.md](docs/testing.md) |
+| Tests | Over 2,300, all passing. Coverage and what is still untested: [testing.md](docs/testing.md) |
 
 ---
 
@@ -87,7 +87,7 @@ src/
   sim/        The entire economy. No nodes, no networking, no scene tree.
   data/       Authored content and settings (.tres resources).
   net/        Sessions, the ENet and Steam transports, sync, host migration.
-  audio/      The sound effects service, the one autoload.
+  audio/      Sound effects and music, played by the one autoload.
   ui/         Screens and reusable widgets.
 assets/       Themes, sprites, fonts, audio.
 tests/

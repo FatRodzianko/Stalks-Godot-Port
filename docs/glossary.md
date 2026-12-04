@@ -40,6 +40,18 @@ asks for it (D332).
 
 See decisions.md D308 and D332.
 
+**Year by year (YEAR BY YEAR)** — the list of every year played, one row each
+with what happened, on a tab of the result screen and in the pause menu in every
+match. A year with nothing to report reads "A quiet year...". Filled by
+`YearHistory` (`src/ui/year_history.gd`). In a continued match the pause menu
+also has **RESULTS**, the result screen brought up to date (decisions.md D308).
+
+**Holding hover** — resting the mouse on a holding (the base game's Your Stalks
+row, StalkleHeads' HOLDINGS) shows the company's full name and its move over the
+last year, such as `+6%`, green, red or faint as the board colors a change. The
+move includes the special event and counts a split as no change
+(`MarketReadouts.year_move_percent`; decisions.md D310, D314).
+
 **Money ceiling** — 4e18 (`MoneyRules.CEILING`), the most money the game will
 hold. Arithmetic on wealth stops there instead of wrapping round to a huge
 negative number, which a 64-bit `int` otherwise does silently. See decisions.md
@@ -57,8 +69,9 @@ an odd price) and every holder's share count doubles. See
 holders lose every share in it, with no compensation. The board entry stays visible,
 overlaid with "BANKRUPT!!!".
 
-**Bankrupt (a player)** — a player who misses a third loan payment. Their cash, net
-worth and holdings are all set to zero.
+**Bankrupt (a player)** — a player who misses a third loan payment (or, in
+StalkleHeads, is wiped out on margin). Their cash, net worth and holdings are all
+set to zero.
 
 **Dividend** — a fixed payment per share held, paid once a year, with a different rate
 for bull and bear years. Paid *after* splits, so a stalk that just split pays out on
@@ -111,6 +124,11 @@ the first year is free.
 give it; all players then hear a "YeeHaw!" sound effect. No mechanical effect
 whatsoever. Impossible in a one-player game, since you cannot give yourself one. The port has four clips and picks one at random each time, the same for every player (D333).
 
+**Yeehaw clip** — one of the four recorded yeehaw sounds (`Audio.YEEHAWS`,
+`assets/audio/yeehaws/`). The session picks one with its own random numbers,
+never the match's, and on a networked match the host sends the pick with the
+yeehaw so every player hears the same one (decisions.md D333).
+
 **Game settings** — the options chosen before a match: starting cash, number of
 years, number of players, whether loans are enabled. The original called these "lobby
 settings" because every match ran through a Steam lobby; renamed here because the
@@ -119,6 +137,12 @@ port must support true offline single-player.
 ---
 
 ## StalkleHeads terms
+
+**News Flow Chart / News Flow tab** — an editor plugin (`addons/news_flow_chart/`)
+that adds a **News Flow** tab to the Godot editor. It draws StalkleHeads' news
+items as boxes joined by arrows, one chain at a time, and edits them: create,
+join, remove, save. It is a tool for writing content, not part of the game. See
+[news-flow-chart.md](news-flow-chart.md) and decisions.md D223-D231.
 
 **News item** — one entry in a news book: a market news, industry headline,
 company news, whisper or chatter line. The News Flow Chart's word for what the
@@ -310,7 +334,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Ticker** — a company's short code, four or five capitals (`PLLW`, `STRYK`), shown beside its name on the StalkleHeads board (column SYM). Authored on the stalk definition (`StalkDefinition.ticker`); the base game has them too but never shows them.
 
-**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth), with a fifth, **MESSAGES**, beside them (see Messages below). Code: `MarketTabs` (decisions.md D180).
+**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth), with a fifth, **MESSAGES**, and a sixth, **MUSIC**, beside them (see Messages below, and MUSIC tab). Code: `MarketTabs` (decisions.md D180).
 
 **Industry group** — on the EXCHANGE board, an industry's header line (its year and average P/E) with its companies beneath. Click the header to collapse or expand it. The bond and the index sit in a group of their own, INDEX & BOND.
 
@@ -325,6 +349,11 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 **YoY (year on year)** — a change measured against the same figure a year earlier, as a percentage of the earlier one. The Company tab's ledger shows the price's.
 
 **Why the price moved** — the Company tab's ledger widget: last year's price, this year's, and every point between them attributed to earnings, multiple, industry, this event, last event faded and flow. Its total is the board's CHG. Code: `LedgerWidget`.
+
+**Earnings grid** — the Company tab's earnings table (TABLE view), drawn as a
+spreadsheet: ruled cells with padding inside, every second figure line striped,
+and one column per year played, up to five (decisions.md D307). The theme
+variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **The year in review** — the extra block at the top of the news panel in a StalkleHeads match: the market's move and mood, each industry's year, and the year's outliers (biggest earnings surprise, biggest disappointment, dividend cut, what the desk piled into). Code: `YearDigest`, `YearDigestPanel` (design §6.3).
 
@@ -371,6 +400,11 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 **Reputation (of a source)** — since decisions.md D304, the word a whisper source has now, earned from how its whispers came out: it falls a word fast after a miss and climbs slowly. The word is the truth: it sets how far the source bends whispers and how often it is heard. One record for the match. The code is `SourceReputation`.
 
 **Source name** — each of the five whisper sources is one person with a name, the same every match, shown above its word (decisions.md D252). The person starts at the rating it is named for; its word can then move (D304). Placeholders `A. Whisper` (Rock Solid) to `E. Whisper` (Gossip) until the owner writes them. They are set in a news book's Whisper Source Names, one box per starting rating (D305). Each also has a full name, shown when the mouse rests on the short one, with its rating and, if moved, the rating it started at (D306).
+
+**Display name / full name (whisper source)** — the two names a whisper source
+may have (D306): the short **display name** shown above its word beside every
+whisper, and an optional **full name** shown in the tooltip when the mouse rests
+on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Value (of a company, in a whisper)** — its fair value times its shares: what the price would be before market news, trading and any squeeze, for the whole company, so a split does not change it. A company whisper is about how it moves next year (decisions.md D249).
 
@@ -452,6 +486,14 @@ settled call buys nothing that would take equity below 40% again until the next 
 **Forced sale (forced liquidation)** — the sale made for a player whose margin call was
 not cleared: largest holding first, at the prices the player saw, before the next
 year's prices are set.
+
+**SOLD FOR THE MARGIN CALL (margin sale report)** — the panel shown after a year
+whose start made a forced sale for this player: each sale (`TEAM: 50 shares at
+$181, $9,050`), then the total, with a **Don't show again** box. READY's question
+in an open call lists the same sale in advance, from the same plan
+(`MarginRules.forced_sale_plan`, worded by `MarginSaleText`; decisions.md D311,
+D312). Turned back on from the margin account dialog's "Show what a margin call
+sold" switch.
 
 **Wiped out** — margin owed at or above everything the player has at a year end. The year it happens, YOU WERE WIPED OUT shows what each holding was worth at the year's start and end against what was owed.
 Everything is sold, the rest is written off, and the player is bankrupt, as a third
@@ -630,6 +672,12 @@ client is never a second source of truth.
 Theme is generated from it. Also holds the money and signed-change formatters, so
 every figure on screen is written the same way.
 
+**TermTips** — `src/ui/term_tips.gd`: the tooltip text that explains the game's
+terms (P/E, equity %, buying power...), and `TermTips.fit`, which wraps any
+tooltip at 36 characters (`MAX_CHARS`) so it sits under the pointer instead of
+running off the screen. Every `tooltip_text` in `src/` goes through `fit`, and
+`tests/unit/test_conventions.gd` checks it (decisions.md D309).
+
 **Theme type variation** — Godot's mechanism for naming a look (`Heading`, `Numeric`,
 `Bull`, `Card`, `PrimaryButton`) that a control opts into. How this project styles
 things without per-node colour overrides.
@@ -682,7 +730,24 @@ D195.
 
 **Chat room** (messages) — a named chat with a chosen set of players, made by
 one of them, who invites and removes; anybody in it may leave. Its id starts with
-`#`. The host keeps who is in each. See decisions.md D279.
+`#` (`#r1`, `#r2`...). The host keeps who is in each. A name is at most 24
+characters; a player may run 10 rooms and a match holds 20 (`ChatRooms`).
+Listed under CHAT ROOMS, between PLAYERS and DESK. Offline there are none. See
+decisions.md D279-D286 and [messages-chatrooms-plan.md](messages-chatrooms-plan.md).
+
+**Admin** (chat room) — the member who runs a room: its creator, then, if they
+leave, the member who joined earliest ("Y is the Admin now."). Only the admin
+invites and kicks. Marked "Admin" in the MEMBERS box (decisions.md D282, D286).
+
+**Chat bar** (messages) — the bar along the top of each chat: a 16 x 16 square
+in a green frame (a Steam portrait, the first letter of the name, the robot for
+a desk trader, or A for ALL PLAYERS and a room), the name, a faint word after it
+such as "(away)" or a desk role, and the chat's buttons: BLOCK or UNBLOCK for a
+player, MEMBERS and LEAVE for a room (decisions.md D275, D282-D286).
+
+**MEMBERS box** (messages) — the small box a room's MEMBERS button opens, pinned
+to the top right of the room's lines: who is in the room, with KICK and INVITE
+for the admin, and CLOSE (decisions.md D282, D283).
 
 **Blocked** (messages) — a player whose messages this machine drops, set with
 BLOCK at the top of their chat. Silent: nobody else, the blocked player included,

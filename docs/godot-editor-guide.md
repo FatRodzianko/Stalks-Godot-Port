@@ -156,16 +156,19 @@ The panel fills with test names and ends with a summary:
 ```
 Totals
 ------
-Scripts              58
-Tests              1563
-Passing Tests      1563
-Asserts           55943
-Time              193.69s
+Scripts              86
+Tests              2311
+Passing Tests      2310
+Risky/Pending         1
+Asserts           70683
+Time              527.98s
 
 ---- All tests passed! ----
 ```
 
-The counts grow as tests are added. Among other things they check: a stalk
+The one pending test compares the soundtrack list with its MP3s, which a fresh
+clone does not have ([development.md §3](development.md)). The counts grow as
+tests are added. Among other things they check: a stalk
 at 153 splits to 77 and not 76; a stalk at exactly 150 does *not* split; BERRY BONDS
 never moves across a 99-year game; dividends are paid on the *doubled* share count
 after a split; and the same seed reproduces an entire 20-year match identically.
@@ -201,8 +204,10 @@ The best single file to look at is the one that runs a game year.
 2. Double-click **`year_resolver.gd`**.
 3. The centre panel switches to the **Script** editor.
 
-Scroll to `advance_year()`. It is the ten numbered steps of an end-of-year sequence,
-in order, with a comment on each. Reading that function tells you how the game works
+Scroll to `advance_year()`. It is the numbered steps of an end-of-year sequence,
+in order, with a comment on each. Steps 1 to 7 are written out there; steps 8 to 10
+(loans, standings, game end) are shared with StalkleHeads and live in
+`src/sim/year_settlement.gd`. Reading that function tells you how the game works
 more directly than anything else in the project.
 
 Two other short ones worth a look:

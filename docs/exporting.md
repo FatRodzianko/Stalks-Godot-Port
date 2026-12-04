@@ -229,10 +229,10 @@ See [section 2.5](#25-if-the-dialog-is-empty-when-you-expect-a-preset) → **Pro
 
 ### The command-line equivalent
 
-Only worth knowing if you ever want to build without opening the editor:
+Only worth knowing if you ever want to build without opening the editor. `<godot>` is the console executable ([development.md](development.md) §2):
 
 ```
-& "..\Godot_v4.7.2-stable_win64\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-debug "Windows Desktop" "..\stalks-build\StalksStalksStalks.exe"
+<godot> --headless --path . --export-debug "Windows Desktop" "..\stalks-build\StalksStalksStalks.exe"
 ```
 
 `--export-release` instead of `--export-debug` for a release build. The preset
@@ -273,7 +273,7 @@ the Steamworks partner site.
 ### If you only want direct (non-Steam) play
 
 Nothing else is needed. No `steam_appid.txt`, no Steam client, no accounts.
-The build runs and Solo, Host and Join all work. That is the point of keeping
+The build runs, SINGLE PLAYER works, and a debug build's DEV panel hosts and joins (a release build has no DEV panel, so it plays online over Steam only). That is the point of keeping
 ENet (decisions.md D56).
 
 ---
@@ -310,7 +310,7 @@ project's own icon, not anything Godot supplies — Godot's default is a blue
 robot head, and seeing one of those on a finished game is how you know nobody
 set an icon.
 
-It lives at `icon.svg` in the project root and is four elements of hand-written
+It lives at `icon.svg` in the project root and is three elements of hand-written
 SVG: a rounded dark panel, a polyline stepping up to a peak, and a dot on the
 peak. The stroke is `#6ee7a0`, which is **the theme's bull green** — the colour
 the board uses for a price that went up. It matches the game by construction

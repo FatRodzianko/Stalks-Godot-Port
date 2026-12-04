@@ -32,10 +32,10 @@ text has no slots.
 | Text | File | Field | Code that fills it |
 |---|---|---|---|
 | Market news | `src/data/news/market.tres`, list **Market News** | `text` (the `headline` takes no slots) | `YearEventText.of` |
-| Industry headlines | same file, **Industry Reports** | `text` | `NewsSelector._select_reports` |
-| Company news | same file, **Company News** | `text` | `NewsSelector` |
-| Whispers | same file, **Whispers** | `text` | `NewsSelector` (the whisper round) |
-| NPC chatter | same file, **Chatter**, and each trader's own in `src/data/traders/` | `text` | `NewsSelector` (chatter) |
+| Industry headlines | one file per industry in `src/data/news/` (`tech.tres` and so on), **Industry Reports** | `text` | `NewsSelector._select_reports` |
+| Company news | `market.tres` and `companies.tres`, **Company News** | `text` | `NewsSelector` |
+| Whispers | `market.tres`, **Whispers** | `text` | `NewsSelector` (the whisper round) |
+| NPC chatter | each trader's own file in `src/data/traders/` (`chatter_bought` and the other `chatter_` fields); a news file's **Chatter** list can also hold lines for every trader of a strategy (none ships) | `chatter_` fields, or `text` | `NewsSelector._select_chatter` |
 | The short squeeze | `src/data/squeeze/short_squeeze.tres` | `flavour_text` | `YearEventText.of` |
 | Desk-trader chat replies | `src/data/chat/*.tres` | `text` | `NpcChatResponder` |
 

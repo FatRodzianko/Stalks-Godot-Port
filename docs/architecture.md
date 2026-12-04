@@ -24,6 +24,9 @@ follows from that.
 ├─────────────────────────────────────────────────────────┤
 │  src/data/        Resource definitions (.tres).         │
 │                   Content, not behaviour.               │
+├─────────────────────────────────────────────────────────┤
+│  src/audio/       The Audio autoload and the music      │
+│                   deck. Sound only; no rules.           │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -75,7 +78,7 @@ events (decisions.md D29).
 ### Loading and validating
 
 ```gdscript
-class_name ContentLibrary extends RefCounted
+class_name ContentLibrary extends RefCounted   # src/data/content_library.gd
 
 static func load_from(dir_path := "res://src/data/stalks") -> ContentLibrary
 func is_valid() -> bool
@@ -111,11 +114,13 @@ class_name GameSettings extends Resource
 
 @export var starting_cash: int = 10000
 @export var max_years: int = 10
-@export var player_count: int = 1
+@export var player_count: int = 10          # the lobby's seat limit
 @export var loans_enabled: bool = false
 @export var rng_seed: int = 0               # 0 = pick one and record it
 @export var bull_weight: int = 7            # 7/12 bull, 5/12 bear
 @export var bear_weight: int = 5
+# abridged: also game_name, mode, invite_only, multiple_loans_enabled,
+# margin_enabled, contrarian_chance_percent and the long-game softening values
 ```
 
 ---
@@ -129,9 +134,13 @@ GameState
  ├── settings: GameSettings
  ├── year: int
  ├── history: Array[YearResult]     # every year so far, from Year 0
- ├── stalks:  Array[StalkState]     # id, price, last_change, is_bankrupt, did_split
+ ├── is_over, continued: bool       # match ended; played on past its end (D308)
+ ├── yeehaw_requested_by, hosted_by: StringName
+ ├── stalks:  Array[StalkState]     # id, price, last_yearly_change, is_bankrupt,
+ │                                  #   did_split
  ├── market:  EarningsMarket        # StalkleHeads only; null in the base game (§9)
- └── players: Array[PlayerState]    # id, cash, holdings, loan, net_worth
+ └── players: Array[PlayerState]    # id, cash, holdings, loan, margin_owed,
+                                    #   net_worth, is_ready, is_away, ...
                                     #   holdings: Dictionary[StringName, int]
                                     #   loan: LoanState or null
 LoanState                           # balance, min_payment, years_remaining,
@@ -147,13 +156,27 @@ longer blocks a new one, which replaces it; it is still one loan at a time. Use
 `PlayerState.owes()` for the amount outstanding, which is zero once the loan is paid
 off or written off by a default.
 
+The rules themselves are stateless classes of static functions in `src/sim/`:
+`TradeRules` (buying, selling, net worth, standings), `LoanRules`, `MarginRules`,
+`MoneyRules` (the ceiling, §8), `YeehawRules` (who may ask for or give a yeehaw;
+no economic effect) and `AchievementRules` (read only by
+`src/net/achievement_reporter.gd`). `MatchAuthority` calls the others; so do the
+sessions' `why_not_*` pre-checks (§5.1). `EventPool` draws the base game's special
+event from a per-mood bag.
+
+**The one autoload is `Audio`** (`src/audio/audio_service.gd`, registered in
+`project.godot`): sound effects, the four yeehaw clips (D333) and the music player
+the shared `MusicDeck` drives (§5.9). It holds no rules.
+
 ### The year advance is one function
 
 ```gdscript
 func advance_year(state: GameState, rng: RandomNumberGenerator) -> YearResult:
 ```
 
-It runs the ten steps in `game-rules.md` §4.1 in order, mutates `state`, and returns
+It is declared on `YearPipeline` (`src/sim/year_pipeline.gd`), which the base game's
+`YearResolver` and StalkleHeads' `EarningsYearResolver` both extend; `MatchSetup`
+builds one when the match starts (D171). `YearResolver.advance_year` runs the ten steps in `game-rules.md` §4.1 in order, mutates `state`, and returns
 an **immutable record of everything that happened**. Steps 8-10 (loans, net worth and
 standings, game end) and closing the year (ready flags, history) are not in
 `YearResolver` itself: they are `YearSettlement.settle`, a stateless class both year
@@ -165,14 +188,16 @@ class_name YearResult extends RefCounted
 var year: int
 var mood: MarketMood.Value
 var event: SpecialEventDefinition          # may be null
-var price_changes: Dictionary              # stalk id -> {before, base_delta,
-                                           #   event_delta, after}
-var splits: Array[StringName]
-var bankruptcies: Array[StringName]
-var dividends: Dictionary                  # player id -> amount
-var loan_events: Array                     # penalties, interest, defaults
-var net_worths: Dictionary                 # player id -> net worth
+var stalk_changes: Array[StalkYearChange] # per stalk: price_before, base_delta,
+                                           #   event_delta, price_after, did_split,
+                                           #   went_bankrupt (see split_ids(), bankrupt_ids())
+var dividends: Dictionary[StringName, int] # player id -> amount
+var loan_changes: Array[LoanYearChange]    # penalties, interest, defaults
+var margin_changes: Array[MarginYearChange]
+var net_worths: Dictionary[StringName, int]
 var rankings: Array[StringName]
+var winners: Array[StringName]
+var is_final_year: bool
 ```
 
 `YearResult` is the keystone of the design. It serves four jobs at once:
@@ -202,12 +227,11 @@ Price movement is **a strategy, not a hardcoded formula**:
 class_name PriceModel extends RefCounted
 
 ## Returns this year's base price delta for one stalk.
-## `market` is the whole market, read-only, so a model may consider other stalks.
+## `state` is the whole market, read-only, so a model may consider other stalks.
 func next_change(
     stalk: StalkState,
-    definition: StalkDefinition,
     mood: MarketMood.Value,
-    market: GameState,
+    state: GameState,
     rng: RandomNumberGenerator,
 ) -> int:
     push_error("abstract")
@@ -246,6 +270,12 @@ signal ready_state_changed(player_id: StringName, is_ready: bool)
 signal game_over(winners: Array[StringName])
 signal yeehaw_requested(player_id: StringName)
 signal yeehaw_given(giver_id: StringName, receiver_id: StringName, clip: int)  # clip: D333
+signal rematch_offered                       # rematch, D124 (§6)
+signal rematch_requested(player_id: StringName)
+signal rematch_joined
+signal match_continued                       # played on past its end, D308 / D332
+signal play_on_requested(player_id: StringName)
+signal music_changed                         # shared music deck, §5.9
 
 func state() -> GameState                    # read to render; never write
 func local_player_id() -> StringName
@@ -270,6 +300,10 @@ func why_not_margin_repay(player_id: StringName, amount: int) -> String
 func why_not_request_yeehaw(player_id: StringName) -> String
 func why_not_give_yeehaw(giver_id: StringName) -> String
 func max_affordable(player_id: StringName, stalk_id: StringName) -> int
+
+# Also on the interface, described where they are used: messages and chat rooms
+# (§5.8), the music deck (§5.9), rematch and play-on (can_continue_match,
+# continue_match, ask_to_play_on, offer_rematch, ask_for_rematch, join_rematch).
 ```
 
 It is a **Node**, not a `RefCounted`: the later `HostSession` and `ClientSession` need
@@ -331,6 +365,14 @@ than validated against. See D45.
 On top of that, every `any_peer` entry point re-validates through
 `MatchAuthority`: sufficient cash, loan eligibility, correct phase. The original
 validated on the server too; the port keeps that and makes it structural.
+
+**Every RPC is declared in `src/net/networked_session.gd`**, all `reliable` and
+`call_remote`, so the full wire is one file:
+
+| Direction | RPCs |
+|---|---|
+| Client to host (`any_peer`) | `_rpc_introduce`, `_rpc_buy`, `_rpc_buy_on_margin`, `_rpc_sell`, `_rpc_take_loan`, `_rpc_pay_loan`, `_rpc_margin_borrow`, `_rpc_margin_repay`, `_rpc_set_ready`, `_rpc_ask_yeehaw`, `_rpc_give_yeehaw`, `_rpc_ask_for_rematch`, `_rpc_ask_to_play_on`, `_rpc_want_rematch`, `_rpc_send_message`, `_rpc_create_room`, `_rpc_invite_to_room`, `_rpc_kick_from_room`, `_rpc_leave_room`, `_rpc_restore_room`, `_rpc_music_request` |
+| Host to client (`authority`) | `_rpc_welcome`, `_rpc_match_started`, `_rpc_turned_away`, `_rpc_state`, `_rpc_rejected`, `_rpc_year`, `_rpc_ready_changed`, `_rpc_yeehaw_asked`, `_rpc_yeehaw_given`, `_rpc_rematch_offered`, `_rpc_match_continued`, `_rpc_rematch_joined`, `_rpc_message`, `_rpc_room`, `_rpc_room_gone`, `_rpc_room_event`, `_rpc_music_state`, `_rpc_music_order` |
 
 ### 5.1 Responsiveness without prediction
 
@@ -405,7 +447,9 @@ recipient, and the host builds one snapshot and sends the same one to everybody.
 | Holdings, with amounts | yes |
 | Loan balance, schedule, missed payments | yes |
 | Net worth | yes |
-| Display name, ready flag, bankruptcy, Steam ID | yes |
+| Display name, ready flag, bankruptcy, Steam ID, away flag | yes |
+| Margin owed and margin call, when either is set | yes |
+| Year, `is_over`, `continued`, `hosted_by`, `yeehaw_requested_by`, the match settings | yes |
 | How far the match's random stream has run | yes |
 | In StalkleHeads: the market's state - companies (with any squeeze in their price), industries, the desk's books, the flow input (§9, D176, D213); the event bags until D209 replaced special events with market news | yes |
 
@@ -441,7 +485,7 @@ who owns the lobby now and acts on the answer.
 - `LobbyMigration` (src/net/lobby_migration.gd) is that decision with no Steam
   in it - `WAITING`, `BECOME_HOST`, `JOIN_NEW_HOST`, `GAVE_UP` - and is the
   part that can be tested without two Steam accounts.
-- `Main` polls Steam every half second, holds on to the match while it waits,
+- `Main` polls Steam once a second (`MIGRATION_POLL_SECONDS`), holds on to the match while it waits,
   and ignores the dying session's own `connection_ended` meanwhile.
 - The new owner calls `HostSession.take_over`, which wraps its own `GameState`
   in a `MatchAuthority`, adopts the random stream's position and closes the
@@ -912,7 +956,7 @@ the answer to come from.
 
 ### Widgets shared between screens
 
-Three things are shown in more than one place and are therefore widgets rather
+These are shown in more than one place and are therefore widgets rather
 than parts of a screen:
 
 - **`SettingsPanel`** — sound, resolution, fullscreen. The title screen's
@@ -1201,7 +1245,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `npc_desk_year.gd` | **S4.** What the desk did in a year: each trader's appetite, target and action, and the net shares traded |
 | sim | `short_interest_rules.gd` | **S4.** The flag threshold and the squeeze chance (D165); since D213 the spike, the hold and how fast shorts cover |
 | data | `game_mode.gd` | **S5.** `GameMode.Value`: BASE or STALKLEHEADS. Each mode's name and lobby word (D171) |
-| sim | `year_pipeline.gd` | **S5.** The base class of `YearResolver` and `EarningsYearResolver`: `advance_year` and `record_trade` (D171) |
+| sim | `year_pipeline.gd` | **S5.** The base class of `YearResolver` and `EarningsYearResolver`: `advance_year` and `record_trade` (D171); since D205 also `open_match` |
 | sim | `match_setup.gd` | **S5.** The one place the mode is read: content, board, pipeline, forced settings, take-over refusal (D171) |
 | net | `market_sync.gd` | **S6.** The StalkleHeads half of the wire: the market block of a snapshot, and a year as its draws, both as packed rows; called only by `StateSync` (D176-D178). Since D304 a year also carries the whisper sources' reputation, ten integers |
 | tools | `wire_report.gd` | **S6.** Measures the snapshot, the year packet and the welcome in both modes, in bytes (D178) |
@@ -1236,8 +1280,9 @@ call, interest, the forced sale and being wiped out, all on two fields of
 `PlayerState`, `margin_owed` and `margin_call` (D273). `owes()` adds `margin_owed`
 to the loan balance, so `TradeRules.net_worth` subtracts it with no other change.
 `MarginYearChange` records what a year did to one account. Everything is behind
-`GameSettings.margin_enabled`, which nothing sets until phase M4, so neither the
-base game nor today's StalkleHeads reaches any of it.
+`GameSettings.margin_enabled`, which nothing set until phase M4; since then only
+`MatchSetup.apply_mode_rules` sets it, for a StalkleHeads match with Loans on, so
+the base game never reaches any of it.
 
 Since phase M2 the year runs it: `YearSettlement.process_margin`, beside
 `process_loans` and behind the same kind of setting (D152), charges interest and
@@ -1395,9 +1440,11 @@ A match is the base game or StalkleHeads, chosen before it starts:
 title screen (Game row) -> GameSettings.mode
 Main._loaded_library(mode) -> MatchSetup.load_library   base content, + fundamentals for StalkleHeads
 LocalSession.build_authority
-    MatchSetup.apply_mode_rules(settings)               StalkleHeads: multiple_loans_enabled on
+    MatchSetup.apply_mode_rules(settings)               StalkleHeads: multiple_loans_enabled on;
+                                                        Loans on means margin on, loans off (D274)
     MatchSetup.new_game_state(settings, library)        the board (and the market)
     MatchSetup.new_pipeline(settings, library)          YearResolver or EarningsYearResolver
+    pipeline.open_match(state, rng)                     StalkleHeads draws year 1 ahead (D205)
     MatchAuthority.new(state, pipeline, rng)
 ```
 
@@ -1408,8 +1455,9 @@ its pipeline with `MatchSetup.new_pipeline`, and first asks
 Since S6 a client's copy has one, so only a snapshot from an older build is refused.
 
 **`YearPipeline`** (`src/sim/year_pipeline.gd`) is the base class of both resolvers:
-`advance_year`, and `record_trade`, which `MatchAuthority` calls after every accepted
-trade. The base game's `record_trade` does nothing. That is how a player's trade
+`advance_year`, `open_match` (called once by `LocalSession.build_authority` on a
+fresh match; only StalkleHeads draws ahead in it, D205), and `record_trade`, which
+`MatchAuthority` calls after every accepted trade. The base game's `record_trade` does nothing. That is how a player's trade
 becomes flow in StalkleHeads without `MatchAuthority` knowing the mode.
 
 **Reaching the client.** The mode travels in the snapshot's settings. A joining
@@ -1482,9 +1530,12 @@ GameplayScreen (base game's, unchanged around the boards)
                      LedgerWidget, its news, investors, desk table with each
                      trader's chatter under its line
     MessagesTab      two ChatPanels side by side and the player list, each
-                     name a Button with a StatusDot icon (§5.8, D192)
+                     name a Button with a StatusDot icon, then DESK and
+                     CHAT ROOMS (§5.8, D192, D281)
+    MusicTab         the shared music player (§5.9, D291)
     Body (MarginContainer: every child over the same rectangle)
-      PagesRow       the four tabs, and SideSpace (a free column on EXCHANGE)
+      PagesRow       Pages (the six tabs above), and SideSpace (a free column
+                     on EXCHANGE)
       PickerLayer    CompanyPicker in an OverlayFrame, over the Company tab
       SideLayer      SidePanel in an OverlayFrame: HOLDINGS (compact
                      HoldingRows), RANKINGS, DESK (with CHATTER) - over the tab

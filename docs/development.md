@@ -116,11 +116,12 @@ You should see roughly:
 ```
 Totals
 ------
-Scripts              58
-Tests              1563
-Passing Tests      1563
-Asserts           55943
-Time              193.69s
+Scripts              86
+Tests              2311
+Passing Tests      2310
+Risky/Pending         1
+Asserts           70683
+Time              527.98s
 
 ---- All tests passed! ----
 ```
@@ -177,7 +178,8 @@ addons/godotsteam/
 addons/news_flow_chart/
                  Ours: the News Flow Chart, an editor tool for writing news
                  (news-flow-chart.md). Not part of the game. Adds the
-                 News Flow tab; core/ logic, ui/ screens, check/ validator run.
+                 News Flow tab; core/ logic, ui/ screens, check/ validator run,
+                 editor/ hooks into the Godot editor (Inspector, smoke check).
 assets/
   themes/        Shared Theme resources. All colours and fonts belong here.
   sprites/
@@ -484,7 +486,8 @@ requires_same_year = Array[StringName]([&"mkt_bull_flat_1"])
 In the News Flow tab, drag from the leader's **right** dot to the follower's
 **left** dot. A loop through either kind of link, or a mix of both, is refused.
 
-`situation` (chatter): 0 BOUGHT, 1 SOLD, 2 SHORTED, 3 COVERED, 4 HELD.
+`situation` (chatter): 0 BOUGHT, 1 SOLD, 2 SHORTED, 3 COVERED, 4 HELD,
+5 SWITCHED, 6 COVERED_AND_SHORTED.
 `strategy` (chatter): 0 VALUE, 1 MOMENTUM, 2 CONTRARIAN, 3 INCOME, 4 INDEXER,
 5 PANIC, 6 GROWTH, 7 SHORT.
 
@@ -779,9 +782,11 @@ it is changed there as an ordinary code change (decisions.md D150).
 | `--rep-heard=word\|person` | How often a source is heard: by its word now, or by the word it started with | `word` |
 | `--whisper-sources=A,B,C,D,E` | How often each source is heard, as weights, in the same order. `5,15,25,30,25` makes Rock Solid one whisper in twenty. Each source keeps its honesty (D237). `1,1,1,1,1` is the even pick the game had before D238 | `5,10,25,30,30` |
 
-**Trading on margin** (margin-trading-study.md, phase M0). The game has no margin
-account yet, so these are not overrides of a published number: they are the tool's
-own model of the accepted rules (decisions.md D266), kept in `balance_match.gd`. A
+**Trading on margin** (margin-trading-study.md, phase M0). These are not overrides
+of a published number: they are the tool's own model of the accepted rules
+(decisions.md D266), kept in `balance_match.gd` and written before the game had a
+margin account. The game's own rules are `src/sim/margin_rules.gd`, with the same
+default numbers; the tool does not call them. A
 borrowing strategy re-borrows to its leverage every time it rebalances, which always
 clears a call, so the strategy a call can actually catch is `HOLD`, which never trades
 after year 1. A wiped-out strategy ends at 0 and plays no more.
@@ -983,8 +988,9 @@ Full detail in [../CLAUDE.md](../CLAUDE.md). The ones that bite most often:
 - **Everything is typed.** Untyped declarations are a *parse error*, not a warning.
   `var x := 5` (inferred) is fine; `var x = 5` will not load.
 - **All money is `int`.** Never a float for cash, prices, dividends or balances.
-- **Randomness is injected**, never global `randi()`. `Array.shuffle()` is banned in
-  `src/sim` for the same reason.
+- **Randomness is injected**, never global `randi()`. `Array.shuffle()` and
+  `pick_random()` are banned in all of `src/` for the same reason, and
+  `test_conventions.gd` checks it.
 - **`snake_case`** files and functions, **`PascalCase`** classes and nodes,
   **`CONSTANT_CASE`** constants, **past-tense** signal names (`year_advanced`, not
   `advance_year`).
@@ -997,7 +1003,8 @@ Full detail in [../CLAUDE.md](../CLAUDE.md). The ones that bite most often:
 
 ## 8. Committing
 
-- Run the suite before committing. It takes about three minutes.
+- Run the suite before committing. It takes several minutes (about nine on a
+  busy machine, December 2026).
 - `.godot/` is generated and gitignored. Never commit it.
 - The Steamworks SDK is **not redistributable** and must never be committed, even to
   a private repository. `.gitignore` already blocks the usual paths.

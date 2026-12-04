@@ -45,9 +45,9 @@ with no Steam dependency at all.
 | Game name | up to 24 characters | named after the host |
 | Game | Stalks Stalks Stalks or StalkleHeads | **Stalks Stalks Stalks** (the base game) |
 | Starting cash | **150–69,420** | **10,000** |
-| Number of years | 2–99 | — |
-| Number of players | 1–10 | — |
-| Loans enabled | on/off | — |
+| Number of years | 2–99 | 10 |
+| Number of players | 1–10 | 4 on the title screen's form |
+| Loans enabled | on/off | off |
 | Invite only | on/off | **off** (Steam only; meaningless offline) |
 
 **Game** is new in the port (StalkleHeads phase S5): which game the match is. The
@@ -822,8 +822,9 @@ Dividends are paid at step 10, before this, so they count toward equity.
   you back in a margin call.") until the next year end. The quantity boxes' "most you
   can buy" is cut to the same limit (`shares_within_call_limit`): (equity × 100 −
   holdings × 40) / (40 × price) shares, rounded down.
-- READY asks first, saying what will be sold, and never blocks (as §9.5's loan reminder
-  does not).
+- READY asks first, saying what will be sold and listing the sale holding by holding,
+  from the same `forced_sale_plan` the year carries out (D311), and never blocks (as
+  §9.5's loan reminder does not).
 
 **Warnings before a wipe-out** (D274, added after one arrived unannounced). A call is
 only checked at the year end, so a big enough fall in one year goes straight from no
@@ -876,7 +877,8 @@ by the match ending, since equity is what is ranked either way.
 
 **Privacy** (D270). A player's margin record for the year (the sale, interest, the call,
 a wipe-out) is shown only to that player, in the year in review's YOUR MARGIN ACCOUNT
-section. The account itself travels in every snapshot like every other figure (D105),
+section, and after a forced sale in a **SOLD FOR THE MARGIN CALL** panel listing each
+sale (D312). The account itself travels in every snapshot like every other figure (D105),
 so a promoted host enforces the same sale.
 
 **Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3%),
@@ -920,8 +922,10 @@ is disabled rather than hidden, so the top bar does not reflow (D37); and an
 unanswered request is cleared when the year advances, where the original left it
 pending forever and locked the button for the rest of the match (D52).
 
-The sound is wired: a given yeehaw plays the yeehaw clip for everybody, through the
-`Audio` autoload (decisions.md D72).
+The sound is wired: a given yeehaw plays a yeehaw clip for everybody, through the
+`Audio` autoload (decisions.md D72). The session picks which of the four
+(`_pick_yeehaw_clip`, its own random numbers, never the match's), and on a
+networked match the host sends the pick with the yeehaw (D333).
 
 ---
 
@@ -1032,8 +1036,8 @@ The shouting variants are dead. Do not reintroduce them.
 
 The original's lifetime counters test `== 1000` and `== 100` rather than `>=`.
 If a `StoreStats` call ever fails on exactly the right game, the achievement is
-missed forever. The port should use `>=` throughout. This changes no outcome
-that the original would have produced correctly.
+missed forever. The port uses `>=` throughout (`src/sim/achievement_rules.gd`).
+This changes no outcome that the original would have produced correctly.
 
 
 ---
@@ -1055,7 +1059,6 @@ Carried here so the port fixes them deliberately rather than inheriting them.
 
 ## 15. Still open
 
-- Achievement thresholds beyond the two confirmed above (§13).
 - Whether the long-game softening thresholds, already `GameSettings` fields, become
   options a player can see (§4.4).
 

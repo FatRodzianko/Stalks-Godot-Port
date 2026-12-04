@@ -1,8 +1,11 @@
 # Just one more turn — plan
 
-**Status:** 2026-12-02. The owner answered §6. Single-player phases 1 and 2 are
-built (decisions.md D308). Phase 3 (multiplayer) is a recommendation only and waits for the
-owner's approval.
+**Status:** updated 2026-12-04. All three phases are built.
+
+- **Built:** phases 1 and 2, single player (decisions.md D308); phase 3,
+  multiplayer, the host decides (D332, §5). Manual test BN passed 2026-12-04.
+- **Open:** nothing. The owner answered §5.9 and §6.
+- **Not planned:** fixing the dying board (§3.4, Q4: leave it for now).
 
 **What it is.** When a match reaches its final year, the player can keep playing
 the same match: more years, on the same seed, with nothing reset, for as long as
@@ -561,4 +564,4 @@ The build is done on its own branch and merged into `main` with
   - Leave and quit as today.
 - **Q4 — the dying board:** leave it for now.
 
-Phase 3, multiplayer, was designed, revised to the host-decides design and built on 2026-12-03 (§5, D332). What it delivered differs from §5 in one place: a client's result screen hides VIEW BOARD once the host has played on, as the solo screen does in a continued match, since Play On is the way to the board. Steam's half waits on manual-testing.md section BN.
+Phase 3, multiplayer, was designed, revised to the host-decides design and built on 2026-12-03 (§5, D332). What it delivered differs from §5 in one place: a client's result screen hides VIEW BOARD once the host has played on, as the solo screen does in a continued match, since Play On is the way to the board. Steam's half was checked by hand: manual-testing.md section BN, passed 2026-12-04.

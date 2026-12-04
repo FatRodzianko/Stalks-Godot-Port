@@ -302,6 +302,8 @@ desk is less worth reading. Widening it to 7.5% makes LOWPE and TREND level at 3
   `NewsSelector.SHARED_WHISPERS_PER_YEAR` (1) and `PERSONAL_WHISPERS_PER_YEAR` (1;
   before D245, two shared), `NewsSelector.SQUEEZE_WHISPER_SOURCE`
   (Questionable), `WhisperRules.SOURCE_WEIGHTS` (how often each source is heard).
+  Since D304 a source's odds and weight are those of its current word, which
+  `SourceReputation` moves during a match (see "Source reputation" below).
 - **Value:** Rock Solid 65% true (35% one band off, never further), Credible
   40, Hit-or-miss 30, Questionable 20, Gossip 10; two whispers a year; sources
   heard 5/10/25/30/30 (D253; before it 85/60/40/30/20 and 15/15/25/25/20, D238;
@@ -446,14 +448,14 @@ These are not numbers to sweep but features to add or not, each waiting on play:
 
 | # | What | Where it is written | What would decide it |
 |---|---|---|---|
-| 6 | **Market news amounts.** The shipped market news moves no price (D209). Lines with amounts would put event noise back into prices | `src/data/news/market.tres` | The owner's writing. Re-run section 1 when lines with amounts are added: the event noise was worth about two points to LOWPE before D209 |
+| 6 | **Market news amounts.** At D209 no shipped market news moved a price; six lines now do, by 5 to 20 coins (D301 measured the effect as small). More lines with amounts would put event noise back into prices | `src/data/news/market.tres` | The owner's writing. Re-run section 1 when lines with amounts are added: the event noise was worth about two points to LOWPE before D209 |
 | 7 | **The VALUE cohort.** D170 named it the second lever after the clamp. With TREND leading it is no longer the problem | `src/data/traders/` | Only if LOWPE leads again |
 | — | **Dividend smoothing**: boards holding a dividend flat through a bad year | design §3.10a, "considered and left out" | Whether a dividend cut reads as too sudden in play |
 | — | **A capped short for players** | §14 q10 | Whether players ask to bet against a company directly |
 | — | **A cheap/expensive marker** on the board | §14 q9 | Whether reading P/E proves too hard in play |
 | — | **A "flatten groups" toggle** on the Exchange | §14 q12 | Whether players ask for it |
 | — | **Pace**: four tabs in a party game | §12.2, §13.2 risk 2 | Manual section AD2, sheet line **i** |
-| — | **Shared and personal whispers** in multiplayer | §14, "Still open" | The owner's request of 2026-11-27; not scheduled |
+| — | **Shared and personal whispers** in multiplayer | §14 | Built: one shared and one personal whisper a round (D245, D248) |
 
 Key personnel, prices within the year and NPC thoughts are separate tasks (§14,
 "Still open") and are not part of this agenda.
@@ -470,7 +472,8 @@ further.
 1. **Whispers (lever 5). Decided 2026-11-28 ([D238](decisions.md)):** sources
    heard 15/15/25/25/20. Reading the whispers now wins 35.5% of ten-year matches
    (4,000 seeds), from 38.2%. The owner has said a perfect whisper reader doing
-   well is acceptable; further steps are in lever 5's tables.
+   well is acceptable; further steps are in lever 5's tables. Retuned since:
+   D253 (odds 65/40/30/20/10, sources 5/10/25/30/30) and D304 (reputation).
 2. **Play reports.** Still open after S9: section AD of manual-testing.md. Sheet
    line **k** is about whispers. A report that a lever reads badly on screen is a
    reason to reopen it here.
@@ -490,8 +493,8 @@ further.
 | 2026-11-29 | A squeeze chance by short percent added to the tool and measured (lever 0) | D271 (tool only) | `TREND` 29.6% on `d8bb548`, P4 holds |
 | 2026-11-29 | The squeeze chance from a flat 25% to 20% at 10% shorted rising to 50% at 75% | D272 | `TREND` 29.1%, P4 holds by 0.9 |
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
-| 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D304 | WHISPER 31.4% to 28.6%; P4 holds |
 | 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 28.8% against 29.1% (after D272) |
+| 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D304 | WHISPER 31.4% to 28.6%; P4 holds |
 
 ## Whisper retune after D249 (2026-11-29, D253)
 
@@ -520,8 +523,8 @@ strategies winning at least 4%, `RANDOM` to the leader 0.59.
 The balance tool's own model of the accepted margin rules (margin-trading-study.md
 §5 (b) and §11 M0; development.md lists the options): leverage 1.5, interest 8% a year,
 a call below 30% of holdings at year end, a call not cleared sold for at the next
-year's start back to 40%, and a player at 0 equity or below wiped out. The game has no
-margin account yet. 4,000 seeds a row, the default ten strategies, flow from the desk
+year's start back to 40%, and a player at 0 equity or below wiped out. The game had no
+margin account yet when this was measured (built since, M1-M5). 4,000 seeds a row, the default ten strategies, flow from the desk
 and the players. The rows in each table were run on the same code, so they compare
 with each other.
 

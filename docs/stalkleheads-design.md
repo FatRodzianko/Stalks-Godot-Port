@@ -1,7 +1,11 @@
 # StalkleHeads — game design document
 
 **Status: design approved by the owner on 2026-11-21. Phases S0 to S8 are built
-(2026-11-21 to 2026-11-23); S9, balance tuning, was closed on 2026-11-28.** §11 has
+(2026-11-21 to 2026-11-23); S9, balance tuning, was closed on 2026-11-28. Built since:
+W1 and W1b (whispers), M0-M5 (trading on margin), W3 (source reputation), and the
+later changes listed under §11's table; W2 was reversed. Open: the items under §14
+"Still open" (key personnel, prices within the year, NPC thoughts, and the messaging
+items left out) and play reports.** §11 has
 the phase table and [stalkleheads-tuning.md](stalkleheads-tuning.md) the tuning
 record, the place to start if the mode is tuned again.
 Every open question in §14 is answered. The balance figures were re-measured on
@@ -756,9 +760,12 @@ Unionized Submissives LLC was missing from the owner's first list and was placed
 Consumer Goods on the same day (question 15 in [§14](#14-open-questions-for-the-owner)),
 which brings Consumer Goods to three with one placeholder.
 
-So **five companies are placeholders.** They need a ticker too, and until they have
+So **five companies were placeholders.** They need a ticker too, and until they have
 real ones they use `TRNA`, `TRNB`, `CONA`, `TECA` and `FODA`, chosen to be obviously
-temporary. Every shipped company keeps the ticker it already has (Unionized Submissives
+temporary. *All five have since been named by the owner* (`src/data/companies/`):
+ElectroMotorTronics (`EMTR`) and Easy Breezy Airways (still `TRNB`) in Transportation,
+GinkgoPals (`GINK`) in Consumer Goods, BoobTube (`BBBB`) in Technology, and Seed
+Genes (`SGNX`) in Food. Every shipped company keeps the ticker it already has (Unionized Submissives
 LLC is `SUBS`).
 
 **Why three per industry — the mechanical reason, kept for the record.**
@@ -839,7 +846,7 @@ revenue moves this year.
 | `DISTRESS` | −45% … −15% | 1% |
 
 Margin does not jump: each year it moves **one third of the way** toward its regime's
-target, truncating. So a collapse takes a few years and is visible coming — which is
+target, not truncated: margin is a float ratio ([D130](decisions.md)). So a collapse takes a few years and is visible coming — which is
 the point, because a margin falling while revenue still rises is the single most
 useful early warning in the whole mode.
 
@@ -1325,7 +1332,7 @@ front half and leaves the back half alone.
 | 2 | Earnings season | — | **new**: per company, regime advances, revenue and margin move, earnings per share recomputed (§3.3) |
 | 3 | Valuation | — | **new**: multiple per company from sentiment, standing and regime; then fair value (§3.4) |
 | 0 | Forced sales | — | **new, with margin** (D267): any player still in a margin call from the last year end has stalks sold at the prices they saw, largest holding first, before anything is drawn. The sales are this year's flow ([game-rules.md §9.7](game-rules.md)) |
-| 4 | Draw the event | step 4, after prices moved | **moved earlier**: drawn now, so it is an input to the price rather than a correction to it |
+| 4 | Draw the event | step 4, after prices moved | **moved earlier**: drawn now, so it is an input to the price rather than a correction to it. *As built:* market news in place of the special event (D209), chosen from this year's mood and moves worked out first without its coins (`MovesBeforeNews`, D301) |
 | 5 | Set prices | steps 1–3: mood roll, base move, bankruptcy pass | **replaced**: the identity, once, including last year's flow (§3.5) |
 | 6 | Recompute the index | — | **new**: Mutuals from the constituents' pre-split moves (§3.9) |
 | 7 | **Report the mood** | step 1, *before* prices, as a roll | **moved to the end and derived**: bull or bear is what the index did. Next year's sentiment is set here (§3.1) |
@@ -1397,7 +1404,7 @@ note asks for more, and more is right for two reasons beyond liveliness:
    stops "mirror the biggest cohort" being mechanical.
 
 **The computational cost is nothing.** One decision per trader per year is
-twenty-four decisions a year, against a market of fifteen rows — a few hundred
+twenty-four decisions a year, against a market of twenty rows — a few hundred
 operations in a step that already walks every company and every player. The real cost
 is **state size**, not time, and [§9.2](#92-state-size-estimated) budgets it: the design
 scales comfortably to about fifty traders, and the limit is what has to cross the wire
@@ -1522,8 +1529,8 @@ conditions:
   continue from the copy it already holds, and a derived copy is not a match.
 
 The existing test `test_the_same_seed_reproduces_a_whole_match` in
-`tests/unit/test_year_resolver.gd` is the pattern; it needs a StalkleHeads sibling that
-asserts the NPC positions are identical too.
+`tests/unit/test_year_resolver.gd` is the pattern; its StalkleHeads sibling, of the
+same name, is in `tests/unit/test_earnings_year_resolver.gd`.
 
 ---
 
@@ -1755,6 +1762,11 @@ owed, which reads MARGIN CALL in `Danger` while a call is open. The bottom bar's
 button reads **MARGIN**, with this year end's interest under it and the call on the
 reminder line. The loan dialog becomes the **Margin Account**, with the **Buy on
 margin** switch. The year in review gains YOUR MARGIN ACCOUNT, for the viewer only.
+READY's question in a call lists the forced sale holding by holding (D311), and after
+a year with a forced sale a SOLD FOR THE MARGIN CALL panel says what was sold (D312).
+
+**Hovering a holding** on the HOLDINGS page shows the company's full name and its
+year's move, green, red or faint (D310, D314); the base game's holdings do the same.
 
 **Holdings fold into the board as a HELD column**, so buying and selling one company
 happens in one row and the base game's separate "Your Stalks" panel is not needed. This
@@ -1858,6 +1870,10 @@ the NPC table. On MARKET: bright between THE MARKET and INDEX, BY YEAR. On the s
 panel's DESK page: bright over SHORT INTEREST and CHATTER, dark between two traders'
 chatter. A hidden section takes its rule with it (§8.2).
 
+**The earnings table as built** (D307) is a grid: every cell lined, every second
+figure line striped, one character of padding each side, year columns 9 characters
+wide, and a column only for a year that has figures (from Year 0, up to five).
+
 **The ledger on the right is the mode's thesis in one widget.** Every point of the
 year's move, attributed, summing to the total. If a player ever asks "why did this go
 down?", this is the answer, and it is arithmetic rather than a story.
@@ -1929,9 +1945,9 @@ what categories exist, what fields each carries, and how the game chooses one at
 runtime.
 
 **No flavour text has been written here.** Every example below reads
-`[… placeholder]`, deliberately. [CLAUDE.local.md](../CLAUDE.local.md) is emphatic that
-taglines, jokes and anything whose job is tone belong to the owner, and that an empty
-label beats an invented one; the game's voice already exists in the original's events
+`[… placeholder]`, deliberately. The owner writes all flavor text: taglines, jokes and
+anything whose job is tone belong to the owner, placeholders stay until the owner
+writes the words, and an empty label beats an invented one; the game's voice already exists in the original's events
 (*"You invite your son to go bowling with you. Things don't end \"well.\""*) and
 anything written to fill a gap reads as generic beside it.
 
@@ -2079,7 +2095,8 @@ bundles onto the company's own resource; market and industry content gets one `.
 per industry plus one for the market.
 
 **As built (S8):** not bundled. Every news line lives in a `NewsBook` in
-`src/data/news/`, one per industry plus one for the market, and says what it is
+`src/data/news/`, one per industry plus one for the market (and, since D211,
+`companies.tres` for company news about one named company), and says what it is
 about in its own fields; see [D199](decisions.md) for why.
 
 ### 8.4 Whispers that foreshadow — **built 2026-11-23** (decisions.md D205, D206)
@@ -2184,7 +2201,10 @@ one company or industry it alone fits), `outcome` (one of the five bands) and `t
 `trigger` and `truth_chance_percent` are gone. The owner writes the pool: as many
 lines per band as wanted, every band needing at least one general line for companies
 and one for industries. The placeholders are one per band and kind:
-`WHISPER: {company}, much better`, `WHISPER: {industry}, worse`.
+`WHISPER: {company}, much better`, `WHISPER: {industry}, worse`. (Since D242 `outcome`
+is `outcomes`, a set of bands, and since D249 the bands are next year's move. Since
+D319 an industry whisper need not name its industry: hovering any whisper shows a
+plain sentence saying what it is about. The slots are in [text-slots.md](text-slots.md).)
 
 #### On the wire
 
@@ -2220,8 +2240,9 @@ players **tracking how reliable** each one is, and, as a stretch, a source's
 **reputation** changing with its record. This section is the design for all of it,
 with a recommendation on each idea. **W1 (shared and personal whispers) is built**
 as written here with the owner's answers at the end; named sources (W2) and
-reputation (W3) are not, and their recommendations below are the starting design
-for when they are taken up.
+reputation (W3) were not then, and their recommendations below were the starting design.
+*Since:* W2 was built and reversed (§8.7, D250-D252), and reputation was built as
+W3 on 2026-12-02 in a different shape (D304; §11).
 
 #### What a player hears in a round
 
@@ -2393,7 +2414,7 @@ proposed:
 |---|---|---|
 | **W1** ✅ done 2026-11-28 | Shared and personal whispers, the five ratings shown as now. `NewsSelector` (one shared slot, a personal round per player id), the three views, tests (determinism per player; a rejoiner and a promoted host hear the same; no screen shows another player's; a lone player hears two), the balance-tool lever and runs, decisions, docs, a manual test section | StalkleHeads whispers only. No price moves; golden hash unchanged |
 | **W2** (replaced by §8.7) | Named sources: the dealt table, placeholder names, the rating hidden, the SOURCES list, the learning WHISPER, measurement, decisions, docs, a manual test section | Whispers' display only |
-| **W3** (folded into §8.7's W2) | Reputation, if play of W2 asks for it | Whispers only; designed and measured first |
+| **W3** (folded into §8.7's W2; ✅ built on its own 2026-12-02, D304) | Reputation, if play of W2 asks for it | Whispers only; designed and measured first |
 
 The squeeze and crash whispers are untouched in every phase. The base game has no
 whispers and is untouched.
@@ -2543,6 +2564,11 @@ step.
 > rating, keeping only a fixed name per rating (Rock Solid is always the same
 > person), for flavor and a possible chat later. Nothing below is in the game now;
 > it stays as the record of what was tried and measured.
+>
+> **Since (D304-D306, W3 in §11):** reputation returned in another shape. Each
+> person starts at the rating it is named for, and its word moves with one record
+> for the match, which sets its odds and how often it is heard. Names are set in
+> a `NewsBook` as a display name and a full name per starting rating.
 >
 > **Simplified (D251), before that.** On screen this read as too complicated. As built then: a
 > whisper shows its source's name and one word under it, the reputation that
@@ -3018,6 +3044,7 @@ is now an input to every price through `flow`, so it cannot come last.
 | **M0-M5 — Trading on margin** ✅ **Done 2026-11-29** | A margin account in place of the loans, [margin-trading-study.md](margin-trading-study.md) §11. **Delivered:** M0 the balance tool's margin levers (the gate: TREND within noise of no borrowing); M1 `MarginRules` and `PlayerState.margin_owed` and `margin_call` ([D273](decisions.md)); M2 step 0 and step 11 in the year, borrow, repay and a BUY that borrows in `MatchAuthority`; M3 the wire, the requests and the bytes in §9.2; M4 the screens, `MatchSetup` turning it on for Loans ([D274](decisions.md)); M5 [game-rules.md §9.7](game-rules.md) and these sections. Tests: `test_margin_rules.gd`, `test_margin_year.gd`, `test_margin_screen.gd`, margin cases in `test_wire.gd`, `test_state_sync.gd` and `test_balance_smoke.gd`. Manual section AU. Decisions D265-D270, D273, D274 | Medium | No | — |
 | **W2 — Named sources and reputation** ↩ **Reversed 2026-11-28** | §8.7. **Delivered:** five named sources a match, one of each rating, hidden, dealt from year 1's draws; drift 10% a year, one step, not by the record; each whisper's claimed rating (true 60%, otherwise better); a SOURCES list in VIEW HISTORY, each player's own, scored +2/+1/-1/-2/-4 with the last three; placeholder names from the books' `source_names`; the balance tool's learning WHISPER, WHISPER_TOLD, WHISPER_BLIND, `--source-drift`, `--claim-honesty` ([D250](decisions.md)). The golden hash did not move. **Measured:** told 45.9%, learning 45.2%, blind 44.7%: hiding the rating does not move the balance. **Scope:** to be checked by hand as section AL of [manual-testing.md](manual-testing.md); names and the "says:" wording the owner's **Then** ([D251](decisions.md)): simplified on the owner's word - no claim, no SOURCES table; a whisper shows its source's name and the reputation word it has earned (Hit-or-miss to start, a step up when one comes true, down when not, two steps a word); the history says Came true or Wrong **Then** ([D252](decisions.md)): reversed on the owner's word; whispers show their source's rating again, and each rating keeps one fixed name (placeholders `A. Whisper` to `E. Whisper`), shown above it. Checked by hand as section AM, passed 2026-11-29 | Medium | No | — |
 | **W3 — Source reputation** ✅ **Done 2026-12-02** | **Delivered** ([D304](decisions.md)): each named source's word moves with its record - exact +2, right direction +1, the wrong way a cost by word, up at +4, down at -2 - and the word sets its odds and how often it is heard; one record for the match, worked out by the host and sent with the year; a change note in VIEW HISTORY; off switch `SourceReputation.ENABLED`; balance levers `--reputation`, `--rep-climb`, `--rep-drop`, `--rep-heard`. **Measured:** WHISPER 31.4% to 28.6%. Checked by hand as section BG of [manual-testing.md](manual-testing.md), passed 2026-12-02 | Medium | No | — |
+| **Later changes, outside the phases** ✅ **Built 2026-11-29 to 2026-12-04** | Not planned phases; each has its decision. **News:** News Flow Chart editor tool ([news-flow-chart.md](news-flow-chart.md), D223-D231, D241-D244, D300, D303); market news chosen by the year it is shown in (`MovesBeforeNews`, D301); movement conditions on every kind of news line (`NewsMoves`, `MoveCondition`, D302); an industry whisper need not name its industry (D319). **Whispers:** each source's display name and full name, one labelled box per starting rating in a `NewsBook` (D305, D306); a company named in a whisper links to its page (D299). **Trader chat:** desk traders answer messages (D256-D263); MARKET replies may name the last year's figures (D298; [text-slots.md](text-slots.md)). **Screens:** the Company tab's earnings table as a grid (D307); hovering a holding shows the company's full name and its year's move (D310, D314). **Margin:** READY's call question lists the sale (D311); a SOLD FOR THE MARGIN CALL panel after the year (D312). | — | — | — |
 
 **S0 comes first because it is the cheapest insurance in the plan.** Every later phase
 claims not to touch the base game; S3 is the one that actually moves code inside
@@ -3170,8 +3197,8 @@ this mode adds:
 - The **lobby browser row** showing the mode, including an older-build lobby with no
   `mode` key showing none (§9.4).
 - The **payload size** of a long match's welcome, measured on a real connection rather
-  than estimated. §9.2's figures are estimates, and the desk is about three quarters of
-  them.
+  than estimated. §9.2's figures were estimates when this was written; S6 and M3
+  measured them with `tools/wire_report.gd` (§9.2), but not on a real connection.
 - **The pace.** Whether four tabs in a party game is a good idea cannot be tested. It
   needs friends, a 10-year match and somebody watching whether anyone is bored.
 
@@ -3214,7 +3241,9 @@ from the first draft is **closed**. What remains is the gradient with match leng
 
 §1 argues this is partly intrinsic — compounding means any real edge dominates a long
 enough match, and the base game escapes it only by having no edge — so the question is
-how much to flatten it rather than whether to. Two levers are identified and **neither
+how much to flatten it rather than whether to. *(Figures as of the design; S9
+measured the levers and the owner chose not to flatten, D235;
+[stalkleheads-tuning.md](stalkleheads-tuning.md) lever 2.)* Two levers are identified and **neither
 is measured**: scaling the `flow` clamp down with match length (§3.10, worth 18 points
 at 25 years on its own), and damping the valuation premium in long matches as well as
 the growth bands. A third, raising the `truth_chance` on whispers so deep reads are less
@@ -3244,6 +3273,8 @@ never published — only its odds. Whether that is enough is a play question.
 **4. State size over 99 years.** §9.2 believes it is solved by design, but the
 numbers in it are estimates and not measurements. It is cheap to get wrong quietly
 (nobody plays a 99-year match until somebody does) and cheap to measure early.
+*Measured since (S6, M3, §9.2): the heaviest welcome is about 235 KB, under half the
+512 KB limit.*
 
 **5. Two games to maintain forever.** Every future change has to be considered twice.
 A new stalk needs a profile as well as a stat block; a new event may need an industry
@@ -3296,7 +3327,8 @@ recommendation", the recommendation is what is recorded.
 rather than left open:
 
 - **Companies not yet created** are named by industry and letter — *Transportation
-  Company A*, *Technology Company A* — with temporary tickers (§3.2.3).
+  Company A*, *Technology Company A* — with temporary tickers (§3.2.3). *All five are
+  named since (§3.2.3).*
 - **News text** in all six categories of §8 is placeholder text that begins with its
   category, so a reader can tell at a glance which slot a line fills (§8.3).
 - **Industry display names** are the owner's: Energy, Transportation, Financial
@@ -3307,7 +3339,8 @@ rather than left open:
 ### Still open
 
 **None from S4.** Its measurement ([D167](decisions.md)) is closed: the SHORT target is
-the highest P/E ([D169](decisions.md)), the squeeze ships at 25% / +25, and flow's cost
+the highest P/E ([D169](decisions.md)), the squeeze ships at 25% / +25 (since changed:
+4% of price per point shorted, D213/D233, and a 20%-50% chance by short interest, D272), and flow's cost
 is accepted until S5 re-measures it ([D170](decisions.md)).
 
 **Key personnel: asked for on 2026-11-22, not scheduled.** The owner wants a KEY
@@ -3377,9 +3410,11 @@ Until it is designed, nothing in S8 or S9 should assume a company has no officer
 the Company tab has room below NPC ACTIVITY.
 
 **Shared and personal whispers: asked for on 2026-11-27; W1 built 2026-11-28
-(§8.5). Named sources (W2) and reputation (W3) not scheduled. Whispers about
+(§8.5). Whispers about
 what happens rather than about expectations: built 2026-11-28 as W1b (§8.6, D249). Named sources, their claims, reputation and
-drift: built 2026-11-28 as W2 (§8.7, D250), then reversed (D252); each rating keeps a fixed name.** In a
+drift: built 2026-11-28 as W2 (§8.7, D250), then reversed (D252); each rating keeps a fixed name. Reputation
+rebuilt 2026-12-02 as W3 (D304): a source's word moves with its record; each source has a display name and a
+full name (D305, D306).** In a
 multiplayer match each player should hear two whispers a round: **one shared**, the
 same for every player, and **one personal**, unique to that player. Today every
 player hears the same round (§8.4, D205), worked out on every peer from the history,
@@ -3402,7 +3437,10 @@ so nothing about whispers travels. Questions when it is taken up:
 were built ([D192](decisions.md), [D193](decisions.md)). Not built, on the owner's
 word, and waiting on design or content:
 
-- **Messages to and from NPCs.** A PLAYERS / NPCS switch on the MESSAGES tab's list;
+- **Messages to and from NPCs.** *Built in part since:* a player can message a desk
+  trader on the MESSAGES tab and it replies from written lines (trader chat,
+  D256-D263, D298; `NpcChatResponder`). Still not built: a trader starting a
+  conversation itself. As first written: a PLAYERS / NPCS switch on the MESSAGES tab's list;
   desk traders replying, or starting a conversation themselves. It needs either
   written lines (the owner's to write, like the trader chatter and the NPC thoughts
   above) or a chat-bot feature, and a rule for when an NPC speaks. Whatever an NPC
@@ -3419,8 +3457,8 @@ word, and waiting on design or content:
   saving it on disk against something that outlives a match, such as a Steam id.
 
 Every question raised by this document has an answer. What remains is
-content the owner will write over time — the five placeholder companies, the trader
-names and every news line — and the measurement in S2, which may reopen a number but
+content the owner will write over time — the trader names and chatter and every
+news line (the five placeholder companies are named since) — and the measurement in S2, which may reopen a number but
 not a decision.
 
 ---

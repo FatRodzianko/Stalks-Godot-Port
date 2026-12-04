@@ -1,10 +1,21 @@
 # Messaging the desk traders: design and content plan
 
-**Status (2026-11-29): built.** All five phases of §8.4 are done (decisions.md
-D240, D256, D259-D261): the MESSAGES tab lists the desk traders, and a message
-to one gets its reply after a short pause. Every reply is still a placeholder
-for the owner to write. Sections 1 to 7 are the study as it was written before
-the build, with the owner's answers; §8 is how it was built.
+**Status (updated 2026-12-04): built.**
+
+- **Built:** all five phases of §8.4, 2026-11-29 (decisions.md D240, D256,
+  D259-D261): the MESSAGES tab lists the desk traders, and a message to one
+  gets its reply after a short pause. Added since: the typing pause and
+  OFF_TOPIC words (D262), suggested messages behind `/?` and a **?** button
+  (D263), the traders' robot picture (D278), MARKET replies that name the last
+  year's figures (D298). Manual section AQ passed 2026-11-29.
+- **Open:** writing the replies, the owner's job. On 2026-12-04, 26 of the
+  159 slots in `src/data/chat/` held written lines and 133 were still
+  placeholders.
+- **Not planned:** option C's yearly line (ruled out by the owner), desk
+  traders in chat rooms (D286).
+
+Sections 1 to 7 are the study as it was written before the build, with the
+owner's answers; §8 is how it was built.
 
 The question: can a StalkleHeads player send a private message to an NPC desk
 trader on the MESSAGES tab and get an automatic reply that stays in character,
@@ -520,3 +531,5 @@ tab about 100 lines; C5 is writing. One session's work.
 - **A delay before a reply** was added on 2026-11-29 (decisions.md D262).
 - **OFF_TOPIC keywords** were added on 2026-11-29 (§5.4, D262).
 - **Buttons for the common questions (option B)**, unless typing proves poor.
+  The nearest thing built is D263's suggested messages, which fill the box
+  rather than send.

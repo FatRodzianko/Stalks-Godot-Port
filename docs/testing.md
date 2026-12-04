@@ -128,9 +128,9 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-2280 tests in 85 scripts (measured 2026-12-03, after the test audit's fixes, D316-D331).
+2311 tests in 86 scripts (counted 2026-12-04, after D333; the test audit's fixes are D316-D331).
 
-The networked tests account for most of that time — each one opens a real socket.
+A full run takes under ten minutes (D325). The networked tests account for most of that time — each one opens a real socket.
 
 | File | Covers | Tests |
 |---|---|---|
@@ -950,8 +950,10 @@ in four; RANDOM's median keeps half its starting cash; the best reader's median 
 RANDOM's. **It does not assert P4**: thirty matches could not measure it. The tool
 measured it at 29.6% over 4,000 ten-year seeds on the real pipeline (D161).
 
-**Not covered yet:** news (S8); loans and leverage; Mutuals as a player's holding;
-anything about how a real person plays. Re-run the tool when each arrives. The S4
+**Not covered yet:** the base game's loans; Mutuals as a player's holding;
+anything about how a real person plays. Re-run the tool when each arrives. News
+(S8) and margin leverage (M0) have since arrived: the smoke test's matches play
+the shipped news, and its margin tests are in the table above. The S4
 measurement, with the desk, is decisions.md D167; the SHORT target that made P4 pass
 is D169. S5 re-ran it once players' trades reached flow in the game: LOWPE 27.7%,
 identical to D170 (D172). S8 re-ran it after next year's earnings began to be drawn a
@@ -1032,7 +1034,7 @@ the test. So there is no retry, since it could only hide the cause
 so two `Main` instances overwrite each other's peer. Two *sessions* work only
 because the harness gives each its own subtree and API. So the handshake is
 tested at the session level, and `Main` is tested one session at a time — the
-reasoning is spelled out at the top of `test_lobby_screen.gd`.
+reasoning is spelled out in a comment partway down `test_lobby_screen.gd`.
 
 A third peer needs its own world too, for the same reason: mounted as a sibling
 it cannot be named `Session`, and the host's RPCs would fail with "Failed to get
@@ -1365,7 +1367,7 @@ Before trusting a regression test, take the fix out and watch it fail. That is
 cheap, and it is the only thing that separates a test which guards behaviour from
 one that merely runs.
 
-Two of these tests exist specifically because a layout bug regressed once and would
+Two tests in `test_gameplay_screen.gd` exist specifically because a layout bug regressed once and would
 not announce itself: `test_the_board_header_columns_line_up_with_the_rows` compares
 every header column's position and width against the row's, and
 `test_long_stalk_names_are_not_hard_clipped` checks the ellipsis behaviour and the

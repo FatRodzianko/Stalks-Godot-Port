@@ -1,8 +1,19 @@
 # MESSAGES: a top bar per chat, and chat rooms (plan)
 
-**Status: T1 (the bar, D275), the message box (D276) T2 (Steam portraits, D277) and T3 (the traders' robot, D278) built 2026-11-30, so part 1 is done; R1 (rooms on the host, D279) built the same day; R2 (rooms over the wire, D280) and R3 (on screen, D281) built 2026-12-01, so part 2 is done; the owner's last answers are D286, and R4 is not planned.** Written 2026-11-30 for the owner to
-approve before any code changes. The top bar (part 1) is built first and the chat
-rooms (part 2) second. Decision numbers continue from D275 when building starts.
+**Status (updated 2026-12-04): built.**
+
+- **Built:** part 1, the top bar: T1 (D275), the message box (D276), T2 Steam
+  portraits (D277), T3 the traders' robot (D278), 2026-11-30. Part 2, chat
+  rooms: R1 (D279) 2026-11-30, R2 (D280) and R3 (D281, revised in D282 and
+  D283) 2026-12-01. Block and Unblock in the right-click menu (D284, D285).
+  Manual sections AV to BA passed.
+- **Open:** nothing. Every question in §5 is answered; the last answers are
+  D286.
+- **Not planned:** R4 (admins chosen by hand, desk traders in rooms), D286.
+
+Written 2026-11-30 for the owner to approve before any code changes; §1 to §3
+describe the game as it was then, with corrections where the build differed.
+Decision numbers run D275 to D286.
 
 Read first, if you are new: `docs/architecture.md` §5.8 (private messages), and
 decisions D192 (the relay), D193 (what a message may contain), D195 (ALL
@@ -23,6 +34,10 @@ PLAYERS), D196 (blocking), D197 (host migration keeps the book) and D260 to D263
 ---
 
 ## 1. How MESSAGES works today
+
+As of 2026-11-30, before the build. Since then the header is the bar (part 1),
+`_rpc_message`'s third argument is `chat_id: String`, not `in_room` (R2), and
+BLOCK? reads BLOCK (D285).
 
 **Messages are not part of the game.** They are never in `GameState`, never use
 the seeded random stream and never travel in a snapshot (D192). The host is a
@@ -234,7 +249,7 @@ id (D45). Every `any_peer` RPC checks `multiplayer.is_server()` first.
 |---|---|
 | `_rpc_room(room_id, name, creator_id, members)` | every member, each time anything about the room changes. The whole room each time: it is at most ten ids, and a whole copy cannot drift. |
 | `_rpc_room_gone(room_id)` | a player who left or was removed |
-| `_rpc_room_event(room_id, kind, actor_id, target_id)` | every member, for the faint "Ann invited Bob." lines |
+| `_rpc_room_event(room_id, kind, actor_id, target_id, unread)` | every member, for the faint "Ann invited Bob." lines |
 
 **Messages to a room** use the existing `_rpc_send_message(room_id, text)`.
 `MessageRules.why_not_relay` learns one more case: a `#` recipient must be a room
@@ -280,8 +295,8 @@ The tick list in the create panel and the invite list leave traders out.
 | Limit | Value | Why |
 |---|---|---|
 | Room name | 1 to 24 characters, after `MessageRules.clean` (printable ASCII). Names need not be unique. | 24 matches the lobby name box; long enough for a phrase, and the bar scrolls what does not fit. |
-| Rooms a player may have created and still own | 3 | Stops one player filling everybody's list. |
-| Rooms in a match | 10 | A list on the right that still fits beside the players and the desk. |
+| Rooms a player may have created and still own | 10 (was 3; D286) | Stops one player filling everybody's list. |
+| Rooms in a match | 20 (was 10; D286) | Left at 10, one player could use up every room. The list scrolls. |
 | Members | 1 to everyone in the match (10). A room may be created with just the creator; it is dissolved when the last member leaves. | |
 | Room changes (create, invite, kick, leave) | 5 per 10 s per player, on the host, using `MessageLimiter` | Stops add/remove spam. Separate from the message limit. |
 | Messages in a room | The existing message limits | Same path as any message. |
@@ -340,7 +355,7 @@ decision. (The `AvatarFrame` border is part of T1, since every avatar has it.)
 leave, creator hand-over, dissolve, limits, the permission rule chosen in Q5;
 `MessageRules.why_not_relay` for `#` ids.
 - Tests (`test_chat_rooms.gd`, new): every refusal has a reason; name cleaning
-  and length; 3-owned and 10-total limits; only the creator kicks; the creator
+  and length; 3-owned and 10-total limits (now 10 and 20, D286); only the creator kicks; the creator
   cannot be kicked; leaving passes the room on in join order; the last leave
   dissolves it; a trader id is refused as an invitee.
 
@@ -374,7 +389,7 @@ bar; faint event lines; dots.
 |---|---|---|
 | Q1 | Robot: **decided**, the owner redraws the sprite at 16 x 16 in theme colors (2.4). | |
 | Q2 | Without Steam: **decided**, the first letter (taken as recommended when the owner said to start T1; D275). | |
-| Q3 | **Decided** (D286): the letter A, in the ALL PLAYERS bar and every room's bar. ALL PLAYERS' bar: blank square, as built in T1; say if it should hold something. | Blank |
+| Q3 | **Decided** (D286): the letter A, in the ALL PLAYERS bar and every room's bar. Was: ALL PLAYERS' bar, a blank square, as built in T1. | Blank |
 | Q4 | Words in the bar: **decided** as recommended (D275). | |
 | Q5 | **Decided** (2026-11-30): the creator invites and kicks, for now (D279). Permissions: 1 creator invites and kicks, 2 anyone invites / creator kicks, or 3 creator plus admins (3.3)? | 1 |
 | Q6 | **Decided:** join at once. Invited players join at once and can leave, or must accept first? | Join at once |

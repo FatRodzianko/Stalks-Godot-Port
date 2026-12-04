@@ -101,7 +101,8 @@ connections were written in a style this document forbids, over several weeks,
 without anybody noticing — by the same author who wrote the rule.
 
 So the readability rules that matter are now checked by
-`tests/unit/test_conventions.gd`, which scans `src/` as text and fails with the
+`tests/unit/test_conventions.gd`, which scans `src/` (and the project's own addon,
+`addons/news_flow_chart/`) as text and fails with the
 file and line. It scans `docs/` for leftover substitution placeholders too —
 added on 2026-11-15, and it found five the moment it was written. If you add a rule here that you actually care about, add a check
 for it. A rule nobody runs is a rule nobody follows. See decisions.md D60.
@@ -252,7 +253,7 @@ own input and their own view.
 - Keep networking behind a thin interface so the simulation has no knowledge of
   transport. The economy layer must run in a single-player test with no peer at all.
 - Build and test against Godot's built-in `ENetMultiplayerPeer` first. Steam is a
-  transport swap, not a rewrite — see `docs/steam-integration.md` when that starts.
+  transport swap, not a rewrite — see `docs/steam-integration.md`.
 - Use `@rpc` with explicit modes (`@rpc("any_peer", "call_remote", "reliable")`) —
   always state the mode, never rely on defaults. Economy RPCs are `reliable`.
 - Authority checks go at the top of every `any_peer` RPC.
