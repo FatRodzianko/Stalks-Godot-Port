@@ -5323,7 +5323,7 @@ REJOIN GAME after playing on.
 
 <a id="section-bo"></a>
 
-### BO - Four yeehaws, the same one for everybody (decisions.md D333)
+### BO - Four yeehaws, the same one for everybody (decisions.md D333) — **passed 2026-12-04**
 
 Two Steam accounts on two machines, **A** and **B**, with sound on. A hosts. Run on
 locally exported builds containing D333. To check a checkout before exporting: the
