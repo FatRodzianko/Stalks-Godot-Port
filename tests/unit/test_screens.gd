@@ -529,13 +529,6 @@ func _penalty_text(missed_so_far: int) -> String:
 	return "%d%%" % LoanRules.next_miss_penalty_percent(missed_so_far)
 
 
-func test_an_ordinal_is_a_word_up_to_ten() -> void:
-	assert_eq(Palette.ordinal_word(1), "first")
-	assert_eq(Palette.ordinal_word(3), "third")
-	assert_eq(Palette.ordinal_word(10), "tenth")
-	assert_eq(Palette.ordinal_word(11), "11th")
-
-
 # ------------------------------------------------- borrowing should not confuse
 #
 # Reported from play: "when you click borrow, you're immediately prompted about
@@ -570,41 +563,6 @@ func test_the_greyed_pay_minimum_button_says_why() -> void:
 	var button: Button = screen.loan_panel().get_node("%PayMinimumButton")
 	assert_true(button.disabled, "nothing is owed yet")
 	assert_string_contains(button.tooltip_text.to_lower(), "next year")
-
-
-func test_paying_early_is_still_allowed_on_a_fresh_loan() -> void:
-	# The minimum is already satisfied, but paying down the balance is not.
-	# This is why the manual field stays usable while the button is greyed.
-	var bits: Array = _with_a_fresh_loan()
-	var session: LocalSession = bits[2]
-	var loan: LoanState = session.state().player_by_id(&"p0").loan
-	var owed_before: int = loan.balance
-
-	# At least the minimum: partial payments are refused outright, which is why
-	# the field says "min N" rather than accepting any figure.
-	session.pay_loan(&"p0", loan.min_payment)
-
-	assert_lt(
-		session.state().player_by_id(&"p0").loan.balance, owed_before,
-		"an early payment should still reduce the balance",
-	)
-
-
-func test_a_payment_below_the_minimum_is_refused_with_a_reason() -> void:
-	# What the player sees if they type a small number into the field that stays
-	# usable while "Pay minimum" is greyed.
-	var bits: Array = _with_a_fresh_loan()
-	var session: LocalSession = bits[2]
-	var refusals: Array[String] = []
-	session.action_rejected.connect(
-		func(_id: StringName, reason: String) -> void: refusals.append(reason)
-	)
-
-	session.pay_loan(&"p0", 1)
-
-	assert_eq(refusals.size(), 1)
-	if refusals.size() == 1:
-		assert_string_contains(refusals[0].to_lower(), "minimum")
 
 
 # --------------------------------------------- the prompt should say where you are
@@ -1030,18 +988,6 @@ func test_the_tooltip_says_everything_the_row_says() -> void:
 	var label: Label = rows[0].get_node("%Name")
 	assert_eq(label.tooltip_text, TermTips.fit(label.text))
 	assert_string_contains(label.tooltip_text, "(Host)")
-
-
-func test_the_first_player_is_the_host() -> void:
-	# The rule the marker rests on, asserted where it lives rather than being
-	# re-derived as `players[0]` by every screen that needs it.
-	var state: GameState = StalksFixture.make_state(10, 3)
-	assert_eq(state.host_player_id(), state.players[0].id)
-
-
-func test_an_empty_match_has_no_host_rather_than_crashing() -> void:
-	var state: GameState = GameState.new(null)
-	assert_eq(state.host_player_id(), &"")
 
 
 func test_a_player_called_you_is_not_labelled_you_twice() -> void:

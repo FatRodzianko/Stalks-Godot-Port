@@ -737,18 +737,6 @@ func test_the_host_alone_is_told_they_can_still_start() -> void:
 	assert_false(lobby.get_node("%StartButton").disabled)
 
 
-func test_several_waiting_players_are_listed_readably() -> void:
-	# Shared with the playing screen, which says the same thing while waiting
-	# for a year to start.
-	assert_eq(Palette.list_names(PackedStringArray([])), "")
-	assert_eq(Palette.list_names(PackedStringArray(["Ann"])), "Ann")
-	assert_eq(Palette.list_names(PackedStringArray(["Ann", "Bob"])), "Ann and Bob")
-	assert_eq(
-		Palette.list_names(PackedStringArray(["Ann", "Bob", "Cal"])),
-		"Ann, Bob and Cal",
-	)
-
-
 # ------------------------------------------------------- the all-ready gate
 #
 # Start waits for everybody. The host's way out of a lobby held up by somebody
@@ -783,29 +771,6 @@ func test_start_opens_once_the_last_player_readies_up() -> void:
 	await _harness.settle(self)
 
 	assert_false(_harness.host.lobby_is_open(), "and now it starts")
-
-
-func test_the_host_does_not_have_to_ready_themselves() -> void:
-	# Start is the host's readiness. Requiring both would be the dead button
-	# again, one turn later.
-	var lobby: LobbyScreen = await _lobby_on_host()
-	if lobby == null:
-		return
-	_harness.client.set_ready(&"p1", true)
-	await _harness.settle(self)
-
-	assert_false(_harness.host.state().player_by_id(&"p0").is_ready)
-	assert_eq(_harness.host.why_not_start(), "", "the host is not waited on")
-
-
-func test_a_host_alone_can_start() -> void:
-	_harness = NetHarness.new()
-	add_child(_harness)
-	assert_eq(_harness.start(StalksFixture.make_settings(), _library, "Ada"), "")
-
-	assert_eq(_harness.host.why_not_start(), "")
-	_harness.host.start_match()
-	assert_false(_harness.host.lobby_is_open())
 
 
 func test_un_readying_closes_the_start_again() -> void:
@@ -883,29 +848,6 @@ func test_pressing_the_kick_button_removes_the_player() -> void:
 	assert_eq(lobby.player_rows().size(), 1, "the row should go with them")
 
 
-func test_the_host_cannot_kick_themselves() -> void:
-	var lobby: LobbyScreen = await _lobby_on_host()
-	if lobby == null:
-		return
-	assert_ne(_harness.host.kick_player(&"p0"), "")
-	assert_eq(_harness.host.state().players.size(), 2, "nobody removed")
-
-
-func test_kicking_is_refused_once_the_match_has_started() -> void:
-	# Removing somebody from a running match is a different act with different
-	# consequences for the economy. Nothing asks for it yet.
-	var lobby: LobbyScreen = await _lobby_on_host()
-	if lobby == null:
-		return
-	_harness.client.set_ready(&"p1", true)
-	await _harness.settle(self)
-	_harness.host.start_match()
-	await _harness.settle(self)
-
-	assert_ne(_harness.host.kick_player(&"p1"), "")
-	assert_eq(_harness.host.state().players.size(), 2, "still both playing")
-
-
 func test_the_host_is_told_how_to_get_unstuck() -> void:
 	var lobby: LobbyScreen = await _lobby_on_host()
 	if lobby == null:
@@ -939,36 +881,6 @@ func test_a_joining_client_says_it_is_connecting() -> void:
 	assert_string_contains((lobby.get_node("%Status") as Label).text.to_lower(), "connecting")
 	assert_true((lobby.get_node("%ReadyButton") as Button).disabled,
 		"there is nothing to be ready for until the host answers")
-
-
-func test_a_join_that_never_completes_gives_up() -> void:
-	# Over ENet a vanished host produces a disconnect signal. Over Steam the
-	# session just goes quiet, so a clock is the only thing that catches it.
-	var client: ClientSession = _client_awaiting_welcome()
-	var endings: Array[String] = []
-	client.connection_lost.connect(func(reason: String) -> void: endings.append(reason))
-
-	client._process(ClientSession.JOIN_TIMEOUT_SECONDS - 1.0)
-	assert_eq(endings.size(), 0, "it must not give up early")
-
-	client._process(2.0)
-	assert_eq(endings.size(), 1, "it must give up eventually")
-	if endings.is_empty():
-		return
-	assert_string_contains(endings[0].to_lower(), "host")
-
-
-func test_the_clock_stops_once_the_host_answers() -> void:
-	# Otherwise a seated player would be thrown out mid-lobby.
-	var client: ClientSession = _client_awaiting_welcome()
-	var endings: Array[String] = []
-	client.connection_lost.connect(func(reason: String) -> void: endings.append(reason))
-
-	client._on_welcomed(&"p1", StateSync.encode_state(StalksFixture.make_state(10, 2)))
-	assert_true(client.has_joined(), "the test needs a welcomed client")
-
-	client._process(ClientSession.JOIN_TIMEOUT_SECONDS * 2.0)
-	assert_eq(endings, [] as Array[String])
 
 
 # -------------------------------------------------------------- inviting people

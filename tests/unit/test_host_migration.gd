@@ -315,6 +315,18 @@ func test_a_game_with_no_stated_host_still_names_one() -> void:
 	assert_eq(state.host_player_id(), &"p0")
 
 
+func test_the_first_player_is_the_host() -> void:
+	# The rule the marker rests on, asserted where it lives rather than being
+	# re-derived as `players[0]` by every screen that needs it.
+	var state: GameState = StalksFixture.make_state(10, 3)
+	assert_eq(state.host_player_id(), state.players[0].id)
+
+
+func test_an_empty_match_has_no_host_rather_than_crashing() -> void:
+	var state: GameState = GameState.new(null)
+	assert_eq(state.host_player_id(), &"")
+
+
 # ---------------------------------------------------- why somebody is refused
 #
 # The reasons an arrival is turned away, decided in one place

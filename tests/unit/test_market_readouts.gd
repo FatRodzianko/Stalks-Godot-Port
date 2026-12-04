@@ -476,6 +476,14 @@ func test_a_percent_change_is_of_the_starting_figure() -> void:
 	assert_true(is_nan(MarketReadouts.percent_change(0, 10)), "nothing to start from")
 
 
+## A sim function, so it is tested beside the rest of MarketReadouts rather
+## in the chart widget's file (docs/test-audit.md FU26).
+func test_a_split_is_restated_on_todays_shares() -> void:
+	assert_almost_eq(MarketReadouts.per_share_adjusted(200.0, 1000, 2000), 100.0, 0.001)
+	assert_almost_eq(MarketReadouts.per_share_adjusted(8.0, 1000, 1000), 8.0, 0.001)
+	assert_true(is_nan(MarketReadouts.per_share_adjusted(NAN, 1000, 2000)))
+
+
 # ------------------------------------------------------------- formatting
 
 func test_the_shared_formatter_prints_ratios_and_missing_figures() -> void:
@@ -490,6 +498,25 @@ func test_the_shared_formatter_prints_ratios_and_missing_figures() -> void:
 	assert_eq(Palette.format_signed_decimal(0.84, 2), "+0.84")
 	assert_eq(Palette.format_signed_decimal(-0.24, 2), "-0.24")
 	assert_eq(Palette.format_signed_decimal(0.001, 2), "0.00", "no plus on a figure that prints as zero")
+
+
+func test_several_waiting_players_are_listed_readably() -> void:
+	# Shared with the playing screen, which says the same thing while waiting
+	# for a year to start.
+	assert_eq(Palette.list_names(PackedStringArray([])), "")
+	assert_eq(Palette.list_names(PackedStringArray(["Ann"])), "Ann")
+	assert_eq(Palette.list_names(PackedStringArray(["Ann", "Bob"])), "Ann and Bob")
+	assert_eq(
+		Palette.list_names(PackedStringArray(["Ann", "Bob", "Cal"])),
+		"Ann, Bob and Cal",
+	)
+
+
+func test_an_ordinal_is_a_word_up_to_ten() -> void:
+	assert_eq(Palette.ordinal_word(1), "first")
+	assert_eq(Palette.ordinal_word(3), "third")
+	assert_eq(Palette.ordinal_word(10), "tenth")
+	assert_eq(Palette.ordinal_word(11), "11th")
 
 
 # ------------------------------------------------- the squeeze in words

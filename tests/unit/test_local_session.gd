@@ -318,9 +318,28 @@ func test_paying_a_loan_is_validated() -> void:
 
 	watch_signals(session)
 	session.pay_loan(&"p0", 1)  # below the minimum
-	assert_signal_emitted(session, "action_rejected")
+	assert_signal_emit_count(session, "action_rejected", 1, "refused once, with one reason")
 	var reason: String = get_signal_parameters(session, "action_rejected")[1]
 	assert_string_contains(reason, "The minimum payment is")
+
+
+## The minimum is already met in a loan's first year, but paying the balance
+## down is not; this is why the loan panel's field stays usable while its "Pay
+## minimum" button is greyed. Moved from test_screens.gd, which it never
+## needed (docs/test-audit.md FU15).
+func test_paying_early_is_still_allowed_on_a_fresh_loan() -> void:
+	var session: LocalSession = _make_session(10, true, 31337)
+	session.set_ready(&"p0", true)
+	session.request_loan(&"p0", LoanRules.max_loan_for(session.state().player_by_id(&"p0")))
+	var loan: LoanState = session.state().player_by_id(&"p0").loan
+	assert_true(loan.paid_this_year, "a fresh loan owes nothing this year")
+	var owed_before: int = loan.balance
+	var paid: int = loan.min_payment
+
+	session.pay_loan(&"p0", paid)
+
+	assert_eq(loan.balance, owed_before - paid,
+		"an early payment still reduces the balance by what was paid")
 
 
 func test_a_player_may_ready_up_with_an_unpaid_loan() -> void:

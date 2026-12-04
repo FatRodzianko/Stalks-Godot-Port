@@ -110,8 +110,3 @@ func test_a_message_replaces_the_chart() -> void:
 	assert_eq(chart.message(), "Nothing yet.")
 	assert_true(chart.series().is_empty())
 
-
-func test_a_split_is_restated_on_todays_shares() -> void:
-	assert_almost_eq(MarketReadouts.per_share_adjusted(200.0, 1000, 2000), 100.0, 0.001)
-	assert_almost_eq(MarketReadouts.per_share_adjusted(8.0, 1000, 1000), 8.0, 0.001)
-	assert_true(is_nan(MarketReadouts.per_share_adjusted(NAN, 1000, 2000)))

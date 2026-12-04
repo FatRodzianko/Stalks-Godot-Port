@@ -12274,3 +12274,34 @@ owner's request.**
   - **Proof.** Rows 30 px tall turned two tests red, and an uninset header
     turned the alignment test red.
 
+### D328 - Tests live in the file for what they test
+
+**2026-12-03, findings FU15, FU23 and FU26 of docs/test-audit.md, fixed at the
+owner's request.** Thirteen tests sat in screen test files without touching a
+screen. They moved to the files for the code they test, so somebody looking
+for a rule's tests finds them beside the rule's other tests.
+
+- **FU15, out of `test_screens.gd`:**
+  - The host-is-the-first-player pair moved to `test_host_migration.gd`.
+  - Paying a fresh loan early moved to `test_local_session.gd`. It now checks
+    the balance falls by exactly what was paid, not just that it fell. A
+    payment that took one less off went red; the old check stayed green.
+  - The below-minimum refusal was a duplicate. Its one extra check, that the
+    refusal comes once, was added to `test_paying_a_loan_is_validated` before
+    the test was deleted.
+- **FU23, out of `test_lobby_screen.gd`:** six session tests moved to
+  `test_networked_session.gd`, and the `Palette.list_names` test moved to
+  `test_market_readouts.gd` beside the shared formatter. The six are:
+  - the host need not ready themselves
+  - a host alone can start
+  - the host cannot kick themselves
+  - no kicking once the match is on
+  - a join that never completes gives up
+  - the join clock stops once the host answers
+
+  They no longer build a lobby screen they never read, and their signal
+  handlers are named methods.
+- **FU26:** `MarketReadouts.per_share_adjusted` moved from
+  `test_drawn_chart.gd` to `test_market_readouts.gd`.
+  `Palette.ordinal_word` (D327) moved there too.
+

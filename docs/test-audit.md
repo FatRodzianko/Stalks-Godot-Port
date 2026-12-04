@@ -20,6 +20,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 | 7. testing.md refresh | D326 | About 25 false or stale claims corrected, every count recounted (2,277 tests in 85 scripts). |
 | 8. Duplicates and cosmetics | D326 | 15 fewer tests: duplicates merged or deleted, each covered by another test. Stale comments, misplaced docstrings and dead lines fixed. Three convention checks widened. The test-run cleanup bug was fixed (D325). |
 | FU5, FU7, FU8 | D327 | The loan warnings ask `LoanRules` instead of hard-coding the rule. The board tests run at 640x360. |
+| FU15, FU23, FU26 | D328 | Thirteen tests moved out of screen files into the files for what they test. One duplicate was merged. |
 
 Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 
