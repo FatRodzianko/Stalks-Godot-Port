@@ -391,6 +391,52 @@ See §5: design, protocol, edge cases, phases 3a to 3c, mockups, open questions.
    - Pause-menu RESULTS and YEAR BY YEAR work as in solo.
    - The winner stays the real end's.
 
+### 5.1a Before the host chooses (mockup M0)
+
+**A client sees today's result screen, unchanged:** View board, Main menu and
+**Request rematch**.
+
+- **No JUST ONE MORE TURN, and no Return to lobby.** A client can neither offer
+  a rematch nor open a vote. Both are the host's (D124).
+- **Request rematch is a request, not a choice.**
+  - It names the client on the host's screen ("Bob asked for another game.").
+  - It commits the client to nothing.
+
+**So a client cannot have "selected Return to lobby" before the host picks.**
+The two cases where a client has done something:
+
+- **The client pressed Request rematch, then the host picks JUST ONE MORE
+  TURN.**
+  - The request is dropped.
+  - The vote opens on the client's screen like everybody else's (M3).
+  - The earlier request does not count as a no. Only Main menu is a no.
+- **The host picks Return to lobby.** The rematch runs exactly as today:
+  - The client's button turns into Return to lobby.
+  - Pressing it takes a seat in the new lobby.
+
+Open question M-Q4: should a client also be able to *ask* for one more turn, as
+they can ask for a rematch?
+
+### 5.1b Switching between the two
+
+- **JUST ONE MORE TURN → Return to lobby: yes, while the vote is open** (mockup
+  M2).
+  - Return to lobby stays on the host's screen during the vote.
+  - Pressing it closes the vote and starts the rematch exactly as today. Every
+    client's screen drops the vote and offers Return to lobby instead.
+  - This is also the host's way out of a vote somebody never answers (M-Q2).
+- **Once the vote completes and the match plays on, no.** A running match cannot
+  offer a rematch: `can_offer_rematch` requires a finished match.
+  - The host's way out is the same as any player's: leave from the Esc menu.
+- **Return to lobby → JUST ONE MORE TURN: no.**
+  - `offer_rematch` replaces the host's match with a brand-new one: a new seed,
+    a roster rebuilt from whoever arrives (D124).
+  - The finished match no longer exists on the host, so there is nothing left
+    to play on.
+  - The host's JUST ONE MORE TURN disappears the moment Return to lobby is
+    pressed.
+  - This is not a new limit. It is how the rematch already works.
+
 ### 5.2 Who is in the continued match
 
 - **A player who said no keeps their seat, as an away player** (D110). This is
@@ -464,8 +510,9 @@ in any running match:
 | Case | What happens |
 |---|---|
 | The host is alone, because everybody else left or was already away | The vote completes at once: the host's own yes is everybody connected. It plays on with the others' seats away. |
-| A client never answers | The vote waits. The host can still press Return to lobby or Main menu. Open question M-Q2. |
-| A client presses Request rematch before the offer | The request still names them on the host's screen. Once the vote opens, the rematch button is hidden on every machine. |
+| A client never answers | The vote waits. The host can still press Return to lobby (which closes the vote, §5.1b) or Main menu. Open question M-Q2. |
+| A client pressed Request rematch before the vote | The request is dropped when the vote opens. It is not a no (§5.1a). |
+| The host presses Return to lobby during the vote | The vote closes and the rematch starts as today. There is no way back to the vote (§5.1b). |
 | The host presses Main menu during the vote | The host leaves. Migration picks a new host (D105). The vote is gone, and the new host's screen offers the choice again. |
 | A client is on the final board (VIEW BOARD) when the vote opens | The board's bottom bar shows the same notice line, as it does for a rematch (`RematchNotice`). BACK TO RESULTS is where they vote. |
 | The last yes arrives while a client is on the final board | That client is swapped to the playable board like everybody else. |
@@ -514,8 +561,9 @@ proposed texts and dots set by hand. They are not built.
 
 | | Screen | Machine |
 |---|---|---|
+| M0 | Result screen before the host chooses: Request rematch, as today. No vote yet | client (Cy) |
 | M1 | Result screen, before choosing: JUST ONE MORE TURN beside Return to lobby | host |
-| M2 | Vote open: Ann (host) and Bob have said yes. "Waiting for Cy and Dee." The button is greyed | host |
+| M2 | Vote open: Ann (host) and Bob have said yes. "Waiting for Cy and Dee." JUST ONE MORE TURN is greyed; Return to lobby is still there (§5.1b) | host |
 | M3 | Vote open, not yet answered: the notice line, and JUST ONE MORE TURN | client (Cy) |
 | M4 | Cy has said yes. "Waiting for Dee." | client |
 | M5 | Played on: Year 21. Dee said no and left, so her seat is away (grey dot) | any |
@@ -533,6 +581,11 @@ proposed texts and dots set by hand. They are not built.
     leave.
   - Alternative: give the host a second press that plays on without them, and
     disconnects them.
+- **M-Q4 — may a client ask for one more turn?** It would mirror Request
+  rematch: a button on the client's screen that only names them on the host's,
+  and decides nothing.
+  - Recommended: no for now. The host's screen is where the choice is made, and
+    a second request button would crowd the row.
 - **M-Q3 — the client's notice line.** Placeholder: "The host wants to play on.
   JUST ONE MORE TURN to stay, Main menu to leave." It explains rather than sets a
   tone, but the owner may want other words. "Waiting for …" reuses the board's
