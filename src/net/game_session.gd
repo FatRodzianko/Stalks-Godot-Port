@@ -55,6 +55,16 @@ signal rematch_requested(player_id: StringName)
 ## show the lobby. See `networked_session.gd` for why this is its own signal.
 signal rematch_joined
 
+## The finished match is being played on past its end (D308, D332). Fires on
+## the machine that pressed JUST ONE MORE TURN and, in a networked match, on
+## every client the host tells. Nothing moves anybody: a client's result screen
+## changes its buttons and waits for Play On.
+signal match_continued
+
+## Somebody asked the host to play the finished match on. Host-side only, like
+## `rematch_requested`, and just as advisory: it names them and gates nothing.
+signal play_on_requested(player_id: StringName)
+
 
 ## The shared music player changed: its track, its state, shuffle or the
 ## order (docs/music-player-plan.md, D290). Read `music()` for what it is now.
@@ -527,17 +537,39 @@ func _now_msec() -> int:
 # cannot do either. Doing nothing is the right answer for a solo game, which is
 # why these are empty rather than abstract. See docs/decisions.md D124.
 
-## Whether a finished match can be played on past its end from here ("just one
-## more turn", D308). Solo only for now: a networked match needs everybody to
-## agree, which is docs/one-more-turn-plan.md §5 and not built.
+## Whether this machine can put a playable board up for a finished match: JUST
+## ONE MORE TURN on a solo game or a host, Play On on a client once the host has
+## played on ("just one more turn", D308, D332). True as well in a match that is
+## already being played on, where pressing it is the way back to the board.
 func can_continue_match() -> bool:
 	return false
 
 
 ## Plays the finished match on. Does nothing where `can_continue_match` is false,
-## or where the match is already being played on.
+## or where the match is already being played on. On a client it does nothing
+## at all: only the host plays a match on, and a client's Play On is a change of
+## screen, which is `Main`'s.
 func continue_match() -> void:
 	pass
+
+
+## Whether the host has played this match on, said to a client that has not
+## gone back to the board yet. The result screen and the final board turn it
+## into a note naming the host. False on the host and in a solo game.
+func play_on_is_offered() -> bool:
+	return false
+
+
+## Asks the host to play the finished match on. Advisory: it names the asker on
+## the host's result screen and gates nothing, exactly as `ask_for_rematch`.
+func ask_to_play_on() -> void:
+	pass
+
+
+## Display names of the players who have asked to play on, in roster order.
+## Empty on a client, which is never told who else asked.
+func play_on_asked_for_by() -> PackedStringArray:
+	return PackedStringArray()
 
 
 ## Whether this session can offer a rematch — true only on a networked host.

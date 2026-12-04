@@ -69,6 +69,10 @@ static func encode_state(state: GameState, rng_state: int = 0) -> Dictionary:
 	var data: Dictionary = {
 		"year": state.year,
 		"is_over": state.is_over,
+		# A match played on past its end (D308, D332). Needed by every client
+		# for its year label and ready button, and by whoever takes over as host
+		# so that the match never ends a second time.
+		"continued": state.continued,
 		"rng_state": rng_state,
 		# Public: every board draws a host marker from it, and after a
 		# migration it is the only way to know the marker has moved.
@@ -186,6 +190,7 @@ static func apply_state(
 
 	state.year = int(data.get("year", 0))
 	state.is_over = bool(data.get("is_over", false))
+	state.continued = bool(data.get("continued", false))
 	state.yeehaw_requested_by = StringName(data.get("yeehaw_requested_by", ""))
 	state.hosted_by = StringName(data.get("hosted_by", ""))
 	apply_settings(state, data.get("settings", {}))

@@ -1129,6 +1129,11 @@ Non-negotiable, and the thing most worth protecting:
    - The years before it are the same as if the match had stopped.
    - The same seed always plays on the same way.
    - See decisions.md D308 and [one-more-turn-plan.md](one-more-turn-plan.md).
+   - **Networked** (D332): only the host calls `continue_match`, then sends
+     `_rpc_match_continued(snapshot)` to every client. A client's
+     `continue_match` does nothing; its copy is already played on, and Play On
+     is a change of screen in `Main`. `_rpc_ask_to_play_on` is advisory, like
+     the rematch ask. The snapshot carries `continued`.
 
 ---
 

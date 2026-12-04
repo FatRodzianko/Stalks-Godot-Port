@@ -1532,6 +1532,10 @@ func _mount_session(session: GameSession) -> void:
 	# rematch lobby leaves the result screen behind. The rejoin's `joined`
 	# connection is held here for the same reason.
 	_session.rematch_joined.connect(_on_rematch_landed)
+	# Here for the same reason: the news reaches clients on whatever screen
+	# they are on, and what it changes - the lobby's state on Steam and the
+	# record REJOIN GAME reads - belongs to no screen (D332).
+	_session.match_continued.connect(_on_match_continued)
 	_session.music_changed.connect(_follow_the_music)
 	_follow_the_music()
 	_watch_for_achievements()
@@ -1630,6 +1634,7 @@ func show_results() -> void:
 	over.menu_requested.connect(show_menu)
 	over.view_board_requested.connect(show_final_board)
 	over.continue_requested.connect(_on_continue_requested)
+	over.play_on_ask_requested.connect(_on_play_on_ask_requested)
 	# **Solo only.** `_on_play_again` starts a single-player match, which in a
 	# networked game means walking out on everybody still reading the result —
 	# and on the host, tearing the match down around them. See
@@ -1663,13 +1668,16 @@ func show_final_board() -> void:
 	gameplay.show_as_final_board()
 
 
-## JUST ONE MORE TURN: the finished match is played on past its end (D308).
+## JUST ONE MORE TURN, or a client's Play On: the finished match is played on
+## past its end (D308, D332).
 ##
-## The session makes the match playable again; this only puts a playable board
-## back. **Not `_show_gameplay`**, which treats every board it shows as a new
-## game - it mutes the music (the owner's rule for a new game) and remembers the
-## match for REJOIN GAME. Playing on is the same game, and a solo one, so
-## neither applies.
+## The session makes the match playable again - on a solo game or a host; a
+## client's copy is already playable once the host has said so - and this only
+## puts a playable board back. **Not `_show_gameplay`**, which treats every
+## board it shows as a new game: it mutes the music (the owner's rule for a new
+## game). Playing on is the same game. Remembering it for REJOIN GAME is
+## `_on_match_continued`'s, because a client must be able to come back even if
+## it never pressed Play On.
 ##
 ## Reached from the result screen both when the match has just ended and,
 ## later, when the player opened the results from the pause menu of a match
@@ -1715,6 +1723,25 @@ func _on_rematch_offer_requested() -> void:
 	if _steam != null and _steam.is_running():
 		_steam.reopen_lobby_to_the_browser(_session.state().settings)
 	_show_lobby()
+
+
+## The match has been played on, on this machine or by the host (D332).
+##
+## **A finished match's leftovers are undone**, so the continued match is a
+## running one again everywhere outside it: `_on_match_finished` forgot the
+## rejoin record and the host marked the Steam lobby over. From here a player
+## who drops can come back with REJOIN GAME as in any match. Both calls do
+## nothing in a solo game.
+func _on_match_continued() -> void:
+	_remember_this_match()
+	if _session is HostSession and _steam != null and _steam.is_running():
+		_steam.hide_lobby_from_the_browser()
+
+
+## Request to Play On. As with a rematch, asking decides nothing (D332).
+func _on_play_on_ask_requested() -> void:
+	if _session != null:
+		_session.ask_to_play_on()
 
 
 ## A client is asking for one. Nothing happens here beyond the asking: the host

@@ -120,6 +120,14 @@ func _rpc_ask_for_rematch() -> void:
 	_on_rematch_asked(_sender())
 
 
+## "I would like to play this match on." The twin of `_rpc_ask_for_rematch`:
+## advisory, no arguments, and it gates nothing. Only the host can play a match
+## on. See docs/decisions.md D332.
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_ask_to_play_on() -> void:
+	_on_play_on_asked(_sender())
+
+
 ## "Put me in the rematch." Sent after the host has offered one.
 ##
 ## **Deliberately not a second `_rpc_introduce`.** Reusing that would get the
@@ -276,6 +284,15 @@ func _rpc_rematch_offered() -> void:
 	_on_rematch_offer_pushed()
 
 
+## The host has played the finished match on (D332). Carries the match as it
+## now stands - `continued`, the year after the last, every ready flag clear -
+## so the client can show it without working anything out. The client stays on
+## whatever screen it is on; Play On is what takes it to the board.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_match_continued(state_data: Dictionary) -> void:
+	_on_match_continue_pushed(state_data)
+
+
 ## This client now has a seat in the rematch lobby. Sent to one peer, straight
 ## after its welcome.
 ##
@@ -390,6 +407,10 @@ func _on_rematch_wanted(_peer: int) -> void:
 	pass
 
 
+func _on_play_on_asked(_peer: int) -> void:
+	pass
+
+
 func _on_introduced(_peer: int, _player_name: String, _steam_id: int = 0) -> void:
 	pass
 
@@ -496,6 +517,10 @@ func _on_rematch_offer_pushed() -> void:
 
 
 func _on_rematch_join_pushed() -> void:
+	pass
+
+
+func _on_match_continue_pushed(_state_data: Dictionary) -> void:
 	pass
 
 

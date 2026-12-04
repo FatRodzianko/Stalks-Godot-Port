@@ -25,8 +25,13 @@ signal rematch_join_requested
 signal view_board_requested
 
 ## Play this match on past its end: "just one more turn" (D308). Main decides
-## what that means; this screen only reports the click.
+## what that means; this screen only reports the click. On a client it is Play
+## On, once the host has played the match on (D332).
 signal continue_requested
+
+## A client is asking the host to play the match on: Request to Play On.
+## Advisory, like `rematch_ask_requested` (D332).
+signal play_on_ask_requested
 
 const RankingRowScene: PackedScene = preload("res://src/ui/widgets/ranking_row.tscn")
 
@@ -71,6 +76,10 @@ var _play_again_is_offered: bool = true
 ## decides nothing and a client has no use for anybody else's.
 var _has_asked: bool = false
 
+## Whether this player has already asked the host to play on. The same rule as
+## `_has_asked`, for the other request.
+var _has_asked_to_play_on: bool = false
+
 
 func _ready() -> void:
 	_again_button.pressed.connect(_on_again_button_pressed)
@@ -109,6 +118,12 @@ func _attach() -> void:
 		return
 	_session.rematch_offered.connect(_refresh_rematch)
 	_session.rematch_requested.connect(_on_rematch_requested)
+	_session.match_continued.connect(_on_match_continued)
+	_session.play_on_requested.connect(_on_play_on_requested)
+	# Once the match is played on, the standings' dots mean what the board's
+	# do - who the year is waiting for - so they follow the same news.
+	_session.ready_state_changed.connect(_on_ready_state_changed)
+	_session.player_changed.connect(_on_player_changed)
 	# **The result screen reacts to the match starting by putting its own
 	# controls away, never by changing screen.** `start_match` broadcasts to
 	# every peer, seated or not (`host_session.gd`), so this arrives at players
@@ -128,6 +143,10 @@ func _detach() -> void:
 		return
 	_session.rematch_offered.disconnect(_refresh_rematch)
 	_session.rematch_requested.disconnect(_on_rematch_requested)
+	_session.match_continued.disconnect(_on_match_continued)
+	_session.play_on_requested.disconnect(_on_play_on_requested)
+	_session.ready_state_changed.disconnect(_on_ready_state_changed)
+	_session.player_changed.disconnect(_on_player_changed)
 	if _host != null:
 		_host.match_started.disconnect(_refresh_rematch)
 	if _client != null:
@@ -189,6 +208,10 @@ func _refresh_rematch() -> void:
 		return
 
 	_rematch_note.text = RematchNotice.for_session(_session)
+	# The same news changes the other button: an offered rematch takes Request
+	# to Play On away, and the host playing on turns it into Play On.
+	if is_node_ready():
+		_refresh_continue()
 
 	if _host != null:
 		_rematch_button.visible = _session.can_offer_rematch()
@@ -208,7 +231,11 @@ func _refresh_rematch() -> void:
 	# waiting on them rather than the other way round. Reported from play on
 	# 2026-11-20; the sentence itself is `RematchNotice`, which the final board
 	# shows too.
-	if _session.rematch_is_offered():
+	# **Once the host has played on there is no rematch to ask for**: a match
+	# being played cannot offer one (D332). Play On is the one way forward.
+	if _session.state() != null and _session.state().continued:
+		_rematch_button.visible = false
+	elif _session.rematch_is_offered():
 		_rematch_button.visible = true
 		_rematch_button.disabled = false
 		_rematch_button.text = "Return to lobby"
@@ -229,6 +256,33 @@ func rematch_note_for_testing() -> String:
 
 func _on_rematch_requested(_player_id: StringName) -> void:
 	_refresh_rematch()
+
+
+func _on_play_on_requested(_player_id: StringName) -> void:
+	_refresh_rematch()
+
+
+## The host has played the match on. On a client this is news: the note names
+## the host and the button becomes Play On. Nobody is moved (D332).
+func _on_match_continued() -> void:
+	_refresh_rematch()
+	if _state != null and is_node_ready():
+		_render()
+
+
+func _on_ready_state_changed(_player_id: StringName, _is_ready: bool) -> void:
+	_rerender_if_played_on()
+
+
+func _on_player_changed(_player_id: StringName) -> void:
+	_rerender_if_played_on()
+
+
+## A finished match's standings never change, so only a match being played on
+## has anything to redraw: a dot turning green, or a seat going away.
+func _rerender_if_played_on() -> void:
+	if _state != null and _state.continued and is_node_ready():
+		_render()
 
 
 func _on_rematch_button_pressed() -> void:
@@ -322,7 +376,11 @@ func _render() -> void:
 			continue
 		var row: RankingRow = RankingRowScene.instantiate()
 		_ranking_list.add_child(row)
-		row.display(player, player.id == _local_player_id, true, player.id == host_id)
+		# All green on a finished match, where nobody is waited for. Once it is
+		# played on the year waits for whoever has not finished, including
+		# players still reading this screen (D332), so the dot says so.
+		var shows_ready: bool = not _state.continued or player.is_ready
+		row.display(player, player.id == _local_player_id, shows_ready, player.id == host_id)
 
 	_build_history()
 
@@ -410,17 +468,63 @@ func _on_board_button_pressed() -> void:
 
 
 func _on_continue_button_pressed() -> void:
+	if _offers_request_to_play_on():
+		_has_asked_to_play_on = true
+		_refresh_continue()
+		play_on_ask_requested.emit()
+		return
 	continue_requested.emit()
 
 
-## Shows JUST ONE MORE TURN when the session can play this match on, which is a
-## solo match only (D308). In a match that is already being played on, it is
-## the way back to the board, and VIEW BOARD, which shows a finished board to
-## look at, has nothing to show that the playable board does not.
+## One button, three jobs (D308, D332):
+##
+## - **JUST ONE MORE TURN** in a solo game and on a host, whenever the session
+##   can play the match on.
+## - **Play On** on a client once the host has played on. It is the way to the
+##   board, nothing more: the match is already being played.
+## - **Request to Play On** on a client before the host has chosen, the twin
+##   of Request rematch. Once pressed it stays on screen saying so, for the
+##   reason the rematch's does: a control that vanishes reads as a misfire.
+##
+## In a match being played on, VIEW BOARD goes: it shows a finished board to
+## look at, and the playable board has nothing it does not.
+##
+## **The words are the owner's**, 2026-12-03: JUST ONE MORE TURN, Request to
+## Play On, Play On. "Play On requested" follows "Rematch requested".
 func _refresh_continue() -> void:
+	_board_button.visible = not (_state != null and _state.continued)
+	_continue_button.disabled = false
+	if _client != null and _offers_request_to_play_on():
+		_continue_button.visible = true
+		_continue_button.disabled = _has_asked_to_play_on
+		if _has_asked_to_play_on:
+			_continue_button.text = "Play On requested"
+		else:
+			_continue_button.text = "Request to Play On"
+		return
+
 	var can_continue: bool = _session != null and _session.can_continue_match()
 	_continue_button.visible = can_continue
-	_board_button.visible = not (_state != null and _state.continued)
+	if _client != null:
+		_continue_button.text = "Play On"
+	else:
+		_continue_button.text = "JUST ONE MORE TURN"
+
+
+## Whether this is a client's screen on a finished match the host has neither
+## played on nor reopened the lobby for: the moment a client may ask.
+func _offers_request_to_play_on() -> bool:
+	if _client == null:
+		return false
+	var game: GameState = _session.state()
+	if game == null or not game.is_over or game.continued:
+		return false
+	return not _session.rematch_is_offered()
+
+
+## For tests: the continue button's current words.
+func continue_text() -> String:
+	return _continue_button.text
 
 
 ## For tests: whether JUST ONE MORE TURN is on offer.

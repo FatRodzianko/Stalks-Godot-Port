@@ -160,6 +160,8 @@ func continue_match() -> void:
 	var reason: String = _authority.continue_match()
 	if not reason.is_empty():
 		action_rejected.emit(_local_player_id, reason)
+		return
+	match_continued.emit()
 
 
 # -------------------------------------------------------------------- internals

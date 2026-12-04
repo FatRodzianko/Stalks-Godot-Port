@@ -341,13 +341,13 @@ anything about it. **The owner's answer (Q4): leave it for now.**
 - The history page lists every year played, including continued years.
 - Escape backs out of it one step, as it does from settings.
 
-### Phase 3 — multiplayer (designed; build after approval)
+### Phase 3 — multiplayer (built 2026-12-03, D332)
 
 See §5: design, protocol, edge cases, phases 3a to 3c, how it lands and how to take it out again.
 
 ---
 
-## 5. Multiplayer — design and build plan (revised 2026-12-03, awaiting build approval)
+## 5. Multiplayer — design and build plan (revised and built 2026-12-03, D332)
 
 **Restore point.** The git tag `before-multiplayer-one-more-turn` marks `main`
 just before any of this was built: solo one more turn (both modes) is in,
@@ -561,4 +561,4 @@ The build is done on its own branch and merged into `main` with
   - Leave and quit as today.
 - **Q4 — the dying board:** leave it for now.
 
-Still open: phase 3, multiplayer. It was on hold on 2026-12-03, then designed the same day (§5), and was revised the same day to the host-decides design. Its open questions are answered (§5.9); it waits for the owner's approval to build.
+Phase 3, multiplayer, was designed, revised to the host-decides design and built on 2026-12-03 (§5, D332). What it delivered differs from §5 in one place: a client's result screen hides VIEW BOARD once the host has played on, as the solo screen does in a continued match, since Play On is the way to the board. Steam's half waits on manual-testing.md section BN.
