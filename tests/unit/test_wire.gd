@@ -667,9 +667,11 @@ func test_the_base_games_wire_carries_nothing_new() -> void:
 	var snapshot: Dictionary = StateSync.encode_state(authority.state, 0)
 	var year: Dictionary = StateSync.encode_year_result(result, authority.state)
 
+	# `continued` is the one key added since, on purpose: a match played on past
+	# its end has to say so to every client (D332).
 	assert_eq(
 		snapshot.keys(),
-		["year", "is_over", "rng_state", "hosted_by", "yeehaw_requested_by", "stalks", "players", "settings"],
+		["year", "is_over", "continued", "rng_state", "hosted_by", "yeehaw_requested_by", "stalks", "players", "settings"],
 	)
 	# Margin (margin-trading-study.md M3) adds nothing where there is none.
 	var player_keys: Array = (snapshot["players"] as Array)[0].keys()

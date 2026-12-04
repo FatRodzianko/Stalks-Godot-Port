@@ -84,6 +84,12 @@ var _match_is_on: bool = false
 ## Whether the host has said it is willing to play again. See D124.
 var _rematch_is_offered: bool = false
 
+## Whether the host has played the finished match on (D332). Set by the host's
+## word rather than read from `continued`, because a client that arrives in a
+## match already being played on - a rejoin, a migration reconnect - goes
+## straight to the board and has no news to be told.
+var _play_on_is_offered: bool = false
+
 ## Seconds spent waiting for the welcome, or -1 when not waiting. See
 ## `JOIN_TIMEOUT_SECONDS`.
 var _waiting_for: float = -1.0
@@ -205,6 +211,26 @@ func join_rematch() -> void:
 	_rpc_want_rematch.rpc_id(HOST_PEER_ID)
 
 
+# ------------------------------------------------------------- playing on (D332)
+
+## Play On: true once the host has played the match on. The board it leads to
+## is this client's own copy, already current, so `continue_match` has nothing
+## to do here and the change of screen is `Main`'s.
+func can_continue_match() -> bool:
+	return _has_joined and _state.continued
+
+
+func play_on_is_offered() -> bool:
+	return _play_on_is_offered
+
+
+## Request to Play On. Only while there is a finished match to ask about.
+func ask_to_play_on() -> void:
+	if not _has_joined or not _state.is_over or _state.continued:
+		return
+	_rpc_ask_to_play_on.rpc_id(HOST_PEER_ID)
+
+
 ## A client controls exactly one player and never acts for another. The base
 ## implementation compares against the local id, which is already correct; it is
 ## restated here because it is a security property, not a convenience.
@@ -297,6 +323,7 @@ func _on_welcomed(
 	# or this is an arrival somewhere else entirely. Either way it is not an
 	# offer still waiting to be accepted.
 	_rematch_is_offered = false
+	_play_on_is_offered = false
 	var problem: String = StateSync.apply_state(_state, state_data, _library)
 	if not problem.is_empty():
 		connection_lost.emit(problem)
@@ -369,6 +396,15 @@ func _on_match_start_pushed() -> void:
 	# `start_match` broadcasts to every peer rather than to the seated ones.
 	_rematch_is_offered = false
 	match_started.emit()
+
+
+## The host has played the match on. The snapshot is the whole of it: the
+## client adopts the match and says so, and moves nobody (D332).
+func _on_match_continue_pushed(state_data: Dictionary) -> void:
+	if not _absorb(state_data):
+		return
+	_play_on_is_offered = true
+	match_continued.emit()
 
 
 func _on_rematch_offer_pushed() -> void:

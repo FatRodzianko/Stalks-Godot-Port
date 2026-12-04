@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn)
 
 ---
 
@@ -5248,6 +5248,78 @@ white ring.
 15. Click **MUSIC**.
 16. Click the equalizer's preset dropdown.
 17. Check the marks are themed.
+
+<a id="section-bn"></a>
+
+### BN - Playing a networked match on (decisions.md D332)
+
+Two Steam accounts on two machines, **A** and **B**. A hosts. Run on locally
+exported builds containing D332. To check a checkout before exporting:
+`tests/unit/test_one_more_turn_networked.gd` exists.
+
+`test_one_more_turn_networked.gd` covers the match itself over a real socket.
+What only this run can show is Steam's half: the lobby going back to playing and
+REJOIN GAME after playing on.
+
+**Part 1 - before the host chooses.**
+
+1. On A, start the game.
+2. On A, click **HOST ONLINE**.
+3. On A, set **Years** to **2**.
+4. On A, click the **HOST ONLINE** button at the bottom right.
+5. On B, start the game.
+6. On B, click **JOIN GAME**.
+7. On B, pick A's game from the list.
+8. On B, press **READY**.
+9. On A, press **START**.
+10. On both machines, press the button at the bottom right until the result screen shows, clicking **Close** on the news each time if it shows.
+11. On A, check the buttons are **View board**, **Main menu**, **JUST ONE MORE TURN** and **Return to lobby**.
+12. On B, check the buttons are **View board**, **Main menu**, **Request to Play On** and **Request rematch**.
+13. On B, click **Request to Play On**.
+14. On B, check the button now reads **Play On requested** and cannot be clicked.
+15. On A, check the line above the buttons reads **<B's name> asked to play on.**
+
+**Part 2 - the host plays on.**
+
+16. On B, click **View board**.
+17. On A, click **JUST ONE MORE TURN**.
+18. On A, check the board reads **Year: 3**, with no "/2".
+19. On A, check B's dot in the rankings is red.
+20. On B, check the bottom bar reads **<A's name> has continued the game**.
+21. On B, check the bottom button reads **BACK TO RESULTS**.
+22. On B, click **BACK TO RESULTS**.
+23. On B, check the line above the buttons reads **<A's name> has continued the game**.
+24. On B, check the buttons are **Main menu** and **Play On**.
+25. On A, click **Ready for New Year**.
+26. On A, check the year stays at 3 and the bottom bar says it is waiting for B.
+27. On B, click **Play On**.
+28. On B, check the board reads **Year: 3**.
+29. On B, click **Ready for New Year**.
+30. On both machines, check the board reads **Year: 4**.
+
+**Part 3 - leaving and coming back.**
+
+31. On B, press **Escape**.
+32. On B, click **LEAVE TO TITLE SCREEN**.
+32a. On B, click **Leave**.
+33. On A, check B's dot is grey.
+34. On A, click **Ready for New Year**.
+35. On A, check the board reads **Year: 5**.
+36. On B, check **REJOIN GAME** is on the title screen.
+37. On B, click **REJOIN GAME**.
+38. On B, check the board reads **Year: 5** and B's money and stalks are as they were.
+
+**Part 4 - one decision at a time.**
+
+39. On A, press **Escape**.
+39a. On A, click **LEAVE TO TITLE SCREEN**.
+39b. On A, click **Leave**.
+39c. On B, repeat steps 39 to 39b.
+40. Repeat steps 1 to 10.
+41. On A, click **Return to lobby**.
+42. On B, check **Request to Play On** has gone and the rematch button reads **Return to lobby**.
+43. On A, press **LEAVE**.
+44. On B, click **Main menu**.
 
 ### Known gaps, so they are not surprises
 

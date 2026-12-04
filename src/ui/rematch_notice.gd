@@ -24,11 +24,34 @@ static func for_session(session: GameSession) -> String:
 	if session == null:
 		return ""
 
+	# Host side: who has asked for what. Both kinds can be waiting at once.
+	var lines: PackedStringArray = PackedStringArray()
 	var asked: PackedStringArray = session.rematch_asked_for_by()
 	if not asked.is_empty():
-		return "%s asked for another game." % ", ".join(asked)
+		lines.append("%s asked for another game." % ", ".join(asked))
+	var asked_to_play_on: PackedStringArray = session.play_on_asked_for_by()
+	if not asked_to_play_on.is_empty():
+		lines.append("%s asked to play on." % ", ".join(asked_to_play_on))
+	if not lines.is_empty():
+		return "   ".join(lines)
+
+	# Client side: what the host has decided. The words are the owner's
+	# (2026-12-03), with the host's name in them. See D332.
+	if session.play_on_is_offered():
+		return "%s has continued the game" % _host_name(session)
 
 	if session.rematch_is_offered():
 		return "Host has restarted the lobby"
 
 	return ""
+
+
+## The host's display name, or "Host" when the state cannot say.
+static func _host_name(session: GameSession) -> String:
+	var game: GameState = session.state()
+	if game == null:
+		return "Host"
+	var host: PlayerState = game.player_by_id(game.host_player_id())
+	if host == null:
+		return "Host"
+	return host.display_name

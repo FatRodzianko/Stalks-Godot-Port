@@ -245,6 +245,10 @@ func _attach(session: GameSession) -> void:
 		# player who pressed View board would otherwise be the one person not
 		# told that somebody wants another game. See decisions.md D124.
 		session.rematch_offered.connect(refresh)
+		# A final board on a client turns out to be a match being played on
+		# (D332): the bar says so and its button still leads back to Play On.
+		session.match_continued.connect(refresh)
+		session.play_on_requested.connect(_on_play_on_requested)
 		session.rematch_requested.connect(_on_rematch_requested)
 		_remember_my_shares(session)
 
@@ -295,6 +299,8 @@ func _detach() -> void:
 	_session.yeehaw_given.disconnect(_on_yeehaw_given)
 	_session.ready_state_changed.disconnect(_on_ready_state_changed)
 	_session.rematch_offered.disconnect(refresh)
+	_session.match_continued.disconnect(refresh)
+	_session.play_on_requested.disconnect(_on_play_on_requested)
 	_session.rematch_requested.disconnect(_on_rematch_requested)
 	if _session.messages().changed.is_connected(_on_messages_changed):
 		_session.messages().changed.disconnect(_on_messages_changed)
@@ -836,7 +842,10 @@ func _refresh_rankings(game: GameState) -> void:
 
 
 func _refresh_bottom_bar(game: GameState, player: PlayerState) -> void:
-	if game.is_over and _viewing_final_board:
+	# `_viewing_final_board` alone, not with `is_over`: a client looking at the
+	# final board when the host plays on keeps a board to look at, whose button
+	# is still the way back to the results and Play On (D332).
+	if _viewing_final_board:
 		# The one control on a finished board that still does anything. The
 		# original put a second Quit Game button here when its winner panel was
 		# dismissed, for the same reason: once the panel is gone there has to
@@ -874,6 +883,10 @@ func _refresh_bottom_bar(game: GameState, player: PlayerState) -> void:
 		var notice: String = RematchNotice.for_session(_session)
 		if not notice.is_empty():
 			_info_label.text = "The game is over. %s" % notice
+	elif _viewing_final_board:
+		# The host has played on while this player was looking at the final
+		# board. Said here as well as on the results, as the rematch is.
+		_info_label.text = RematchNotice.for_session(_session)
 
 	# Once you are ready there is nothing left to do but wait, so say who for.
 	# Without this the screen simply stops responding to you, which reads as
@@ -1561,6 +1574,10 @@ func info_text_for_testing() -> String:
 ## The board shows it in the bottom bar, because a finished match is read from
 ## here as well as from the result screen. See decisions.md D124.
 func _on_rematch_requested(_player_id: StringName) -> void:
+	refresh()
+
+
+func _on_play_on_requested(_player_id: StringName) -> void:
 	refresh()
 
 

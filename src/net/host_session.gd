@@ -75,6 +75,11 @@ var _host_player_id: StringName = &""
 ## is not an ask. See docs/decisions.md D124.
 var _rematch_asked_for_by: Array[StringName] = []
 
+## Who has asked to play the finished match on. The twin of
+## `_rematch_asked_for_by`, with the same rules: advisory, host-local, cleared
+## when the host decides either way and when a peer drops. See D332.
+var _play_on_asked_for_by: Array[StringName] = []
+
 ## The finished match's seats, by peer, kept alive across the reset.
 ##
 ## **Two fields of each are read and nothing else:** the display name and the
@@ -458,6 +463,7 @@ func offer_rematch() -> void:
 	)
 	_lobby_is_open = true
 	_rematch_asked_for_by.clear()
+	_play_on_asked_for_by.clear()
 	# The new match's seats are filled by whoever joins, in that order, so
 	# "p1" need not be the same person. A conversation kept under that id
 	# would be with the wrong player.
@@ -481,6 +487,70 @@ func offer_rematch() -> void:
 ## host does instead. Here so the interface has one implementation per side.
 func ask_for_rematch() -> void:
 	pass
+
+
+# ------------------------------------------------------------- playing on (D332)
+#
+# The host decides, as for a rematch, and nobody votes. Playing on keeps the
+# same seats, so who is waited on is the ordinary year's question: every player
+# present who has not pressed Finish, which includes anybody still reading the
+# results. See docs/one-more-turn-plan.md §5.
+
+## True on a finished match the host has not reopened the lobby for, and in a
+## match already being played on, where JUST ONE MORE TURN is the way back to
+## the board. A rematch rules it out: `offer_rematch` replaced the match.
+func can_continue_match() -> bool:
+	if _lobby_is_open:
+		return false
+	return _authority.state.is_over or _authority.state.continued
+
+
+## Plays the finished match on and tells every client, with the match as it now
+## stands. Nobody is moved: the host's own screen is `Main`'s to change, and each
+## client stays where it is until its player presses Play On.
+##
+## **After this there is no rematch to offer.** `can_offer_rematch` wants a
+## finished match, and this one is no longer finished, so the two choices rule
+## each other out without a flag of their own.
+func continue_match() -> void:
+	if not can_continue_match() or _authority.state.continued:
+		return
+	var problem: String = _authority.continue_match()
+	if not problem.is_empty():
+		action_rejected.emit(local_player_id(), problem)
+		return
+	# Both lists were asking for something the host has now decided.
+	_rematch_asked_for_by.clear()
+	_play_on_asked_for_by.clear()
+
+	var snapshot: Dictionary = _snapshot()
+	for peer: int in _player_by_peer:
+		if peer == HOST_PEER_ID:
+			continue
+		_rpc_match_continued.rpc_id(peer, snapshot)
+	match_continued.emit()
+
+
+func play_on_asked_for_by() -> PackedStringArray:
+	var names: PackedStringArray = PackedStringArray()
+	for player: PlayerState in _authority.state.players:
+		if _play_on_asked_for_by.has(player.id):
+			names.append(player.display_name)
+	return names
+
+
+## A client asking to play on. Dropped in silence when there is nothing to ask
+## about - the match is not finished, it is already being played on, or the
+## lobby has been reopened - because none of those is a packet an honest
+## client sends.
+func _on_play_on_asked(peer: int) -> void:
+	var player_id: StringName = _require_player(peer)
+	if player_id.is_empty() or _play_on_asked_for_by.has(player_id):
+		return
+	if _lobby_is_open or not _authority.state.is_over or _authority.state.continued:
+		return
+	_play_on_asked_for_by.append(player_id)
+	play_on_requested.emit(player_id)
 
 
 ## Nor does the host join its own rematch — `offer_rematch` seats it.
@@ -1290,6 +1360,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	# a peer that has dropped would seat a ghost if that peer id came round
 	# again. See docs/decisions.md D124.
 	_rematch_asked_for_by.erase(player_id)
+	_play_on_asked_for_by.erase(player_id)
 	_rematch_identities.erase(peer_id)
 
 	if _lobby_is_open:

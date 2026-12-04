@@ -190,6 +190,7 @@ The networked tests account for most of that time — each one opens a real sock
 | `test_panel_sizes.gd` | **Panels that must not change size under the player**: the result card the same height on either tab and for two players or ten, the lobby card the same for one player or ten and for a one-line or a two-line status, both fitting the 640 x 360 picture the game is drawn into, the roster window not resizing whoever is in it, and the lobby lining up with the title screen at both ends (D125), and the title screen not moving when it shows, wraps or clears a message, or when the player changes tab, and the message landing clear of the column and on screen whether it wraps or not, every screen laid out at the 640x360 the game is actually drawn at, the supporter screen included (D126) | 16 |
 | `test_final_board.gd` | Looking at the board after the match: the result screen offering it, the board rebuilt from the session the match actually ended in rather than a fresh one, the bottom bar becoming the way back, that same button still readying up during a real match, going back and forth repeatedly, asking for a board when there is no match, and Play again surviving in a solo game where it is the only place it works (D122) | 8 |
 | `test_one_more_turn.gd` | **Just one more turn** (D308): playing on refused before the end and the second time; a continued match never ending again, its length unchanged, the years before identical and the same seed playing on the same way, in both modes; StalkleHeads keeping next year's draws; `game_over` once; money exact below the ceiling and saturating at it; the screens and pause menu through `Main`; see "Just one more turn" below | 19 |
+| `test_one_more_turn_networked.gd` | **Playing a networked match on** (D332), over a real socket after a match played to its end: only the host can, the client told without being moved, five continued years identical on both machines in both modes, no second `game_over`, the real winner kept, a client still reading the results holding the year, a leaver kept as an away seat and not waited for, a host alone playing on, Request to Play On naming the client once and deciding nothing, raw asks dropped after the host decided either way, a rematch and playing on ruling each other out, a promoted client never ending the match; the host's and client's result screens, the final board and `Main` with the owner's words | 24 |
 | `test_holding_hover.gd` | **The year's move on a held stalk** (D310, D314): the move from the latest year's prices, a split year compared by holding, the hover text, both modes' holding rows carrying it, and its color by sign; see "Holdings hover" below | 7 |
 | `test_steam_identity.gd` | Everything around the Steam calls without making any: a player's Steam id surviving the snapshot and deliberately not being redacted, a lobby row taking the portrait that is its own and refusing one that is not, a player with no account never showing a blank, the supporter thank-you appearing only when it is earned, and every Steam-shaped question answering no when Steam is absent | 11 |
 | `test_splash_screen.gd` | The studio logo: that it ends, that it ends only once however many times it is told to, that a key or a mouse click gets rid of it while a key release does not, that it times out on its own, that a headless run never shows one, that it hands over to the menu, and that the fade takes the time its constants say - added after a timing change appeared to do nothing | 10 |
@@ -860,9 +861,28 @@ list onto the chart is covered by section AA only.
 Every tooltip in `src/` is wrapped by `TermTips.fit`, or is a literal short
 enough to need nothing. `test_conventions.gd` checks this (D309).
 
+**Networked (D332)**, `tests/unit/test_one_more_turn_networked.gd`, two peers
+over ENet:
+
+- **The protocol:** only the host plays on; the client adopts the match without
+  being moved; continued years identical on both machines, base game and
+  StalkleHeads; no second end; the real winner kept.
+- **Who is waited on:** a client still on the results holds the year; a leaver
+  is an away seat, still ranked, not waited for; a host alone plays on.
+- **Asking:** Request to Play On names the client once and decides nothing;
+  raw asks after either decision are dropped; playing on clears both kinds of
+  ask; a rematch and playing on rule each other out.
+- **Hand-over:** a client promoted to host keeps `continued` and never ends the
+  match.
+- **Screens:** the host's and client's buttons and note in the owner's words,
+  the final board's line, and `Main` taking a client's ask to the host and Play
+  On to a playable board.
+
 **Not tested:**
 
-- A networked match: playing on is not built there.
+- Steam: the lobby going back to playing and REJOIN GAME after playing on. Both
+  need Steam (manual-testing.md section BN).
+- The standings' dots on a client's result screen after the host plays on.
 - How a 19-digit sum of money looks in a label.
 
 ### Holdings hover and the margin call's forced sale (D310-D312)

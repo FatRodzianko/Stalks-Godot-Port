@@ -12360,3 +12360,55 @@ request.**
 - **Tested by** `test_music_tab.gd::test_the_length_heading_ends_where_the_times_end`, with the bar hidden (one track) and showing (forty). Removing the inset turns both checks red (288 against 284).
 - **Not checked by a test.** How it looks: compare the Music tab's LENGTH heading with the times under it.
 
+
+### D332 - Playing a networked match on: the host decides, and the year gate does the waiting
+**2026-12-03, built at the owner's request. Design: docs/one-more-turn-plan.md §5.**
+
+D308 let a finished solo match be played on. This extends it to a networked one.
+
+- **The host decides; nobody votes.** The host's result screen has JUST ONE
+  MORE TURN beside Return to lobby. Pressing it plays the match on at once and
+  tells every client.
+  - A first design opened a vote and waited for every connected player to say
+    yes. That is the design D124 rejected for rematches: the agreement is
+    shared state that must survive drops and host migrations, and a vote with
+    no timer can wait for ever. Games that make a group agree (a ready check,
+    a fighting-game rematch, a Source-engine vote) always run a countdown, and
+    this project has none.
+- **Playing on is a "ready for the new year?".** The seats are the same seats,
+  so the ordinary year gate decides who is waited on (D47, D110). A player still
+  reading the results has not pressed Finish, so the year waits for them; one
+  who drops becomes away and is not waited on; the host can kick. No new
+  waiting rule exists. This was the owner's point.
+- **Nobody is moved.** A client stays on whatever screen it is on. Its result
+  screen says "<host's name> has continued the game" and its button becomes
+  **Play On**, which only changes screen: the client's copy is already the
+  played-on match. The final board says the same and its button still leads
+  back to the results.
+- **Clients may ask first.** **Request to Play On** is the twin of Request
+  rematch: it names the client on the host's screen ("Guest asked to play
+  on.") and gates nothing. The words on all three buttons and the note are the
+  owner's.
+- **One decision at a time, without a flag.** After a rematch is offered,
+  `can_continue_match` is false because the lobby is open and the finished
+  match is gone. After playing on, `can_offer_rematch` is false because the
+  match is no longer finished. Each rules the other out by itself.
+- **Two RPCs.** `_rpc_ask_to_play_on()` (any peer, no arguments, the sender is
+  who asked, dropped in silence when there is nothing to ask about) and
+  `_rpc_match_continued(snapshot)` (authority, to every seated client). The
+  snapshot gains `continued`, so a client knows and a client promoted to host
+  never ends the match again.
+- **A running match again outside the game.** On `match_continued` every
+  machine remembers the match for REJOIN GAME again and the host sets the Steam
+  lobby back to playing, undoing what the real end did (D115).
+  - So a player who leaves **after** the host played on can come back.
+  - One who left the results **before** the host chose cannot: their machine
+    forgot the match when it ended. Keeping the record would mean undoing D115
+    for every finished match, for a player who walked out of a game that was
+    over.
+- **Restore point.** The tag `before-multiplayer-one-more-turn` marks `main`
+  before this was built, and it landed as one merge commit, so
+  `git revert -m 1` on that merge takes it out (plan §5.8).
+- **Tested by** `test_one_more_turn_networked.gd` (24 tests, over a real
+  socket). **Not tested:** Steam's half - the lobby state and the rejoin
+  record - which needs two Steam accounts; manual-testing.md section BN.

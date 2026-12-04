@@ -27,16 +27,18 @@ stalk, independently. See [game-rules.md §4.3](game-rules.md).
 Important subtlety: this is the **normal move only** and deliberately **excludes** any
 special-event movement, matching the original game.
 
-**Continued match / playing on / "just one more turn"** — a finished solo match
-that the player chose to keep playing past its configured length, with the JUST
-ONE MORE TURN button on the result screen.
+**Continued match / playing on / "just one more turn"** — a finished match
+that the player (in a networked match, the host) chose to keep playing past its
+configured length, with the JUST ONE MORE TURN button on the result screen. A
+client then sees **Play On**; before the host chooses, **Request to Play On**
+asks for it (D332).
 
 - It is the same match, with the same seed, the same board and the same money.
 - It never ends by itself.
 - `GameState.continued` is set.
 - The winner was decided at the real end.
 
-See decisions.md D308.
+See decisions.md D308 and D332.
 
 **Money ceiling** — 4e18 (`MoneyRules.CEILING`), the most money the game will
 hold. Arithmetic on wealth stops there instead of wrapping round to a huge

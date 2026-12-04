@@ -959,8 +959,9 @@ selling. After they ready up on year N:
 `CalculateNetWorth` triggers `DetermineWhoWonGame()` once
 `currentYear > maxNumberOfYears`.
 
-**Playing on (port only, solo only).** The original stops here. The port's result
-screen offers **JUST ONE MORE TURN** in a single-player match.
+**Playing on (port only).** The original stops here. The port's result screen
+offers **JUST ONE MORE TURN** in a single-player match and, in a networked match,
+on the host's screen.
 
 - Pressing it plays the same match on: the same seed, nothing reset, trading open
   again.
@@ -968,6 +969,13 @@ screen offers **JUST ONE MORE TURN** in a single-player match.
 - The winner stays the one declared at the real end.
 - The configured length still governs everything tuned by it.
 - The year label drops the length (`Year: 23`).
+- **In a networked match the host decides**; nobody votes. Each client's result
+  screen then says "<host> has continued the game" and offers **Play On**.
+  Before the host chooses, a client may press **Request to Play On**, which only
+  names them on the host's screen. Playing on and a rematch rule each other out.
+- **Who is waited on is the ordinary year's rule**: every player present who has
+  not pressed Finish, including anyone still reading the results. A player who
+  leaves keeps an away seat, as in any match. See decisions.md D332.
 
 Money in any match stops at 4e18 rather than wrapping round. Only a match played
 on for centuries gets near it. See decisions.md D308 and
