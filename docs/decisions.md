@@ -12477,3 +12477,28 @@ company increased by 10" instead of "rose by". A fall still reads "fell by".
 
 **Tested by** `test_market_readouts.gd` (the squeeze and news effect strings).
 **Not tested:** the base game's event effect label, which no test reads.
+
+### D335 - Player shorting: no, not now
+
+**2026-12-04 · Decided by the owner** · player-shorting-study.md §9, §10
+
+**Answered.** Shown the player shorting study and its recommendation, the owner
+answered "no shorting for now". D269 stands: players cannot short.
+
+- **Question 1 of the study's §10 is answered no.** Questions 2-8 only applied if it
+  was yes, and question 9 (run phase X0 first) only if it was not a plain no, so none
+  of them is open.
+- **Why** (the study's §1 and §7). A short loses money on average against almost
+  every signal a player can see: -14.8% a year on the highest P/E, -32.6% on a
+  FLAGGED company, -10.5% on a DISTRESS one. Only a SQUEEZED company pays (+19.9%),
+  which is a bet on the crash. One player shorting DISTRESS companies, counted in
+  short interest, raised LOWPE's win rate to 32.9%, over the P4 line. Shorting with
+  a whisper, the likeliest way to break P4, was not measured. The build is about the
+  size of the margin build (M0-M5).
+- **"For now."** The study stays as the plan if this is reopened: the reduced
+  version (§9), and phase X0, a measurement with no game code, before any build.
+
+**Rules out:** player shorts, and every short-related control, readout and RPC, until
+the owner reopens it.
+
+**Not tested:** nothing was built.

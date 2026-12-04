@@ -1,7 +1,10 @@
 # Player shorting in StalkleHeads: a study
 
-**Status: a study and plan only (2026-12-04). Nothing here is built, and no game code
-changed.** It answers seven questions the owner asked about letting players sell
+**Status: declined for now (2026-12-04, decisions.md D335). The owner answered "no
+shorting for now", so nothing here is built and D269 stands.** The study is kept as
+the plan if it is reopened.
+
+It was a study and plan only; no game code changed. It answers seven questions the owner asked about letting players sell
 stalks short in StalkleHeads. It ends with a recommendation and the decisions that
 are the owner's.
 
@@ -545,6 +548,9 @@ this, build the reduced version, and only after phase X0 passes P4.
 ---
 
 ## 10. Open decisions for the owner
+
+**Answered 2026-12-04 (D335):** question 1 is no, not now. Questions 2-9 depended on
+a yes, so none is open.
 
 | # | Question | Recommended |
 |---|---|---|
