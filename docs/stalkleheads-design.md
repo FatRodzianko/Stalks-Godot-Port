@@ -763,7 +763,7 @@ which brings Consumer Goods to three with one placeholder.
 So **five companies were placeholders.** They need a ticker too, and until they have
 real ones they use `TRNA`, `TRNB`, `CONA`, `TECA` and `FODA`, chosen to be obviously
 temporary. *All five have since been named by the owner* (`src/data/companies/`):
-ElectroMotorTronics (`EMTR`) and Easy Breezy Airways (still `TRNB`) in Transportation,
+ElectroMotorTronics (`EMTR`) and Easy Breezy Airways (`EZBA`, `TRNB` until 2026-12-04) in Transportation,
 GinkgoPals (`GINK`) in Consumer Goods, BoobTube (`BBBB`) in Technology, and Seed
 Genes (`SGNX`) in Food. Every shipped company keeps the ticker it already has (Unionized Submissives
 LLC is `SUBS`).

@@ -6,7 +6,7 @@
 script = ExtResource("1_s3uso")
 id = &"easy-breezy-air"
 display_name = "Easy Breezy Airways"
-ticker = &"TRNB"
+ticker = &"EZBA"
 industry = &"transport"
 description = "Our planes fly, in the sky. Can you believe that? We aren't sure how it works, but you can trust us to get you where your going. Relax, buckle into your standing seat, and let us transport you to destinations unknown. You might not like where you end up, if you're lucky enough to get off the tarmac, but isn't that just the beginning of a great adventure?"
 starting_earnings_per_share = 6.0

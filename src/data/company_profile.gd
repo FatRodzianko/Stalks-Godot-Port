@@ -19,8 +19,9 @@ extends Resource
 
 @export var display_name: String = ""
 
-## Board symbol. Placeholder companies use obviously temporary tickers (TRNA,
-## TRNB, CONA, TECA, FODA) until the owner writes real ones (§3.2.3).
+## Board symbol. Placeholder companies once used obviously temporary tickers
+## (TRNA, TRNB, CONA, TECA, FODA); every shipped company now has a real one
+## (docs/stalkleheads-design.md §3.2.3).
 @export var ticker: StringName = &""
 
 ## The `IndustryDefinition.id` this company belongs to.
