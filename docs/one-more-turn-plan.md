@@ -341,58 +341,202 @@ anything about it. **The owner's answer (Q4): leave it for now.**
 - The history page lists every year played, including continued years.
 - Escape backs out of it one step, as it does from settings.
 
-### Phase 3 — multiplayer (plan only; build after approval)
+### Phase 3 — multiplayer (designed; build after approval)
 
-See §5.
+See §5: design, protocol, edge cases, phases 3a to 3c, mockups, open questions.
 
 ---
 
-## 5. Multiplayer — plan and recommendation
+## 5. Multiplayer — design and build plan (proposed 2026-12-03, awaiting approval)
 
 **The owner's shape:**
 
 - The host offers to continue, and the players vote.
 - Anyone who does not want to continue leaves.
-- If everybody remaining votes yes, the match resumes.
+- If every remaining player votes yes, the match resumes from where it left
+  off, with no real end.
 
-**It fits the rematch's machinery closely** (D124):
+### 5.1 How it plays
 
-- The host offers, using the result screen's REMATCH slot pattern.
-- Each client answers with one RPC.
-- The host decides.
+1. **The match ends as it does today.**
+   - Every machine shows the result screen.
+   - `game_over` fires once.
+   - Achievements are reported.
+   - The rejoin record is forgotten.
+2. **The host's result screen shows JUST ONE MORE TURN** beside Return to
+   lobby (mockup M1). The host chooses one:
+   - **Return to lobby** starts a rematch (D124), as today.
+   - **JUST ONE MORE TURN** offers to play on.
 
-**What it needs:**
+   Whichever is pressed first rules out the other.
+3. **Pressing JUST ONE MORE TURN opens the vote.**
+   - The host counts as yes.
+   - Every client's result screen shows JUST ONE MORE TURN and a line saying
+     the host wants to play on (mockup M3).
+   - The ranking dots show the vote, on every machine: green for yes, red for
+     not answered yet. They are the same dots the board uses for "ready", and
+     mean the same thing: who is still being waited on.
+4. **Each client answers in one of two ways:**
+   - **Yes:** they press JUST ONE MORE TURN. Their button greys out, and the
+     note names who is still being waited for (mockups M2, M4).
+   - **No:** they press **Main menu**, as they can today. That is leaving. The
+     host sees an ordinary disconnect, and nobody waits on them any more.
+5. **When every connected player has said yes**, the host plays the match on:
+   - `continue_match()` runs on the host.
+   - The host broadcasts the snapshot.
+   - Every machine still in the match goes back to the board (mockup M5).
+   - Nobody presses anything more. The last yes is what starts it.
+6. **From then on it is an ordinary match with no end**, exactly as in solo:
+   - The year label reads `Year: 21`.
+   - Pause-menu RESULTS and YEAR BY YEAR work as in solo.
+   - The winner stays the real end's.
 
-1. `HostSession.offer_continue()`, which broadcasts an offer. Its RPC is
-   `@rpc("authority", "call_remote", "reliable")`.
-2. A client votes with `_rpc_continue_vote(yes)`
-   (`@rpc("any_peer", "call_remote", "reliable")`). The authority check goes
-   first, and the vote counts only while an offer is open.
-3. **A no is a leave.** The client discards its session and goes to the title
-   screen. The host sees an ordinary disconnect.
-4. When every **connected** player has voted yes, the host calls
-   `continue_match()`, broadcasts a snapshot, and every machine swaps to the
-   board.
-5. **Away players** (D110) are not waited for, the same rule as readiness.
-   - They remain in the roster, as they would in any year.
-   - A rejoin is allowed again, because `why_not_rejoin` checks `is_over`, which
-     is false once continued.
-   - So the rejoin record must not have been forgotten. Today `Main` forgets it
-     at `game_over`. The continue must re-remember it, and must re-hide the
-     Steam lobby that `mark_lobby_finished` advertised as finished.
-6. **Host migration mid-continuation.** `continued` must travel in the snapshot
-   (`state_sync.gd`), with the RNG state it already carries (D105).
-7. **The winner** stays the real end's (§2.4). The achievement reporter has
-   reported it, and `game_over` is not emitted again.
+### 5.2 Who is in the continued match
 
-**Recommendation: buildable, after phase 1 has been played solo for a while.**
+- **A player who said no keeps their seat, as an away player** (D110). This is
+  open question M-Q1.
+  - The seat keeps its money and holdings, collects dividends, and stays in
+    the standings with a grey dot (mockup M5, "Dee (away)").
+  - The year does not wait for them.
+  - This is what any player who drops out of a running match already gets.
+  - Removing a seat with holdings in the middle of a match would take shares
+    out of the market, which is an economy change.
+- **Leaving is final in practice.** A leaver's machine forgot the rejoin record
+  when the match ended (step 1), so REJOIN GAME does not offer this match. The
+  host would let them back, since the match is running, but nothing on their
+  screen leads there.
+- **A player who was already away when the match ended** is not waited on,
+  just as readiness never waits on an away player. Their seat carries on away.
+  - They can come back with REJOIN GAME if their title screen still remembers
+    the match.
+  - It may not. Their machine forgets a match the moment Steam says the lobby
+    is OVER (D115), and in the time before the vote ends it says exactly that.
+- **No new players.** The lobby stays closed. Only seats from the finished
+  match exist.
 
-- Every piece is a pattern that already exists in the code: offer, vote, seat,
-  snapshot, rejoin.
-- The riskiest piece is the lobby and rejoin bookkeeping in step 5.
-- Estimated at about the size of the rematch build.
+### 5.3 Protocol (host-authoritative, every RPC with an explicit mode)
 
----
+| Direction | RPC | Mode | What it carries |
+|---|---|---|---|
+| host → all | `_rpc_continue_offered(yes_ids)` | `("authority", "call_remote", "reliable")` | that a vote is open, and who has said yes |
+| client → host | `_rpc_continue_vote()` | `("any_peer", "call_remote", "reliable")` | "yes", from this peer |
+| host → all | `_rpc_continue_votes(yes_ids)` | `("authority", "call_remote", "reliable")` | the updated yes list, after every vote or departure |
+| host → all | `_rpc_match_continued(snapshot)` | `("authority", "call_remote", "reliable")` | the playable match; the client adopts it and swaps to the board |
+
+**Host checks, at the top of `_rpc_continue_vote`.** A failed check drops the
+packet silently, as the rematch's checks do (D124), because none of these is a
+packet a player could have sent on purpose. The vote counts only if:
+
+- a vote is open
+- the match is over and has not been played on
+- the peer has a seat
+- the peer has not voted already
+
+**Host state.** The host keeps a yes list (`_continue_yes`). These change it:
+
+- **A disconnect** takes the player off the list. It may also complete the
+  vote: "everybody connected has said yes" is checked again on every departure,
+  just as readiness is.
+- **Offering a rematch** closes the vote.
+- **Migration.** The vote is not part of the snapshot, so a host migration
+  during the vote ends it. The new host sees an ordinary finished match and can
+  offer again. A vote lasts a minute; writing it into the snapshot is not worth
+  the risk.
+
+**The snapshot gains `continued`** (`state_sync.gd`):
+
+- A client adopting a match played on needs it for the year label and the
+  ready button.
+- A host taking over a continued match needs it so the match never ends again.
+- Next year's StalkleHeads draws already travel in the market snapshot
+  (`market_sync.gd`, D205), so continuing needs nothing more there.
+
+**Steam lobby and rejoin.** When the match is played on, these are undone, so a
+player who drops from the continued match can come back with REJOIN GAME like
+in any running match:
+
+- The host sets the lobby back to playing (`hide_lobby_from_the_browser`).
+  `mark_lobby_finished` had set it to OVER.
+- Every machine still in the match remembers it again (`_remember_this_match`).
+
+### 5.4 Edge cases
+
+| Case | What happens |
+|---|---|
+| The host is alone, because everybody else left or was already away | The vote completes at once: the host's own yes is everybody connected. It plays on with the others' seats away. |
+| A client never answers | The vote waits. The host can still press Return to lobby or Main menu. Open question M-Q2. |
+| A client presses Request rematch before the offer | The request still names them on the host's screen. Once the vote opens, the rematch button is hidden on every machine. |
+| The host presses Main menu during the vote | The host leaves. Migration picks a new host (D105). The vote is gone, and the new host's screen offers the choice again. |
+| A client is on the final board (VIEW BOARD) when the vote opens | The board's bottom bar shows the same notice line, as it does for a rematch (`RematchNotice`). BACK TO RESULTS is where they vote. |
+| The last yes arrives while a client is on the final board | That client is swapped to the playable board like everybody else. |
+| A stray vote packet with no vote open, or from a seat that has voted | Dropped silently (the checks in §5.3). |
+| Host migration in a continued match | `continued` travels, so the new host never ends the match. |
+| Achievements | `game_over` is not emitted again. Per-year checks run as they do in any year. Nothing changes. |
+
+### 5.5 Build phases
+
+**3a — the protocol, no screens.** `HostSession`, `ClientSession`,
+`GameSession`, `StateSync`. Tests use the two-peer ENet harness
+(`tests/fixtures/net_harness.gd`):
+
+- An offer reaches every client.
+- Yes votes from all connected players continue the match on every machine.
+- The host's and a client's states are identical after five continued years.
+- A disconnect during the vote is not waited for, and completes the vote when
+  it was the last one outstanding.
+- The leaver's seat is away and still ranked.
+- Stray and duplicate votes are dropped.
+- Offering a rematch closes the vote, and the other way round.
+- `continued` survives a snapshot and a host migration.
+- A host alone continues at once.
+
+**3b — the screens.** `GameOverScreen`, `RematchNotice`, `Main`:
+
+- JUST ONE MORE TURN on the host's and the clients' result screens.
+- Vote dots, and the "Waiting for …" line.
+- Main swaps every machine to the board on `match_continued`.
+- The Steam lobby state and the rejoin record are restored.
+
+Tests are scene tests through `Main` with the harness.
+
+**3c — documents.** A decision entry, game-rules §12, glossary, testing, and a
+manual section with two local exports joining over JOIN GAME.
+
+**Size.** It touches these files: `host_session.gd`, `client_session.gd`,
+`networked_session.gd`, `game_session.gd`, `state_sync.gd`, `main.gd`,
+`game_over_screen.gd`, `rematch_notice.gd`. Nothing in `src/sim/` changes:
+`continue_match` already exists. About the size of the rematch build.
+
+### 5.6 Mockups
+
+The mockups are rendered from the real screens in a four-seat match, with the
+proposed texts and dots set by hand. They are not built.
+
+| | Screen | Machine |
+|---|---|---|
+| M1 | Result screen, before choosing: JUST ONE MORE TURN beside Return to lobby | host |
+| M2 | Vote open: Ann (host) and Bob have said yes. "Waiting for Cy and Dee." The button is greyed | host |
+| M3 | Vote open, not yet answered: the notice line, and JUST ONE MORE TURN | client (Cy) |
+| M4 | Cy has said yes. "Waiting for Dee." | client |
+| M5 | Played on: Year 21. Dee said no and left, so her seat is away (grey dot) | any |
+
+### 5.7 Open questions for the owner
+
+- **M-Q1 — a player who says no:** does their seat stay as an away seat
+  (recommended), or leave the match entirely?
+  - As an away seat it keeps its holdings and its place in the standings, as
+    any dropped player's does.
+  - Leaving the match entirely would mean selling their holdings off the
+    market or freezing them.
+- **M-Q2 — a player who never answers:**
+  - Recommended: the host waits. The host can still go back to the lobby or
+    leave.
+  - Alternative: give the host a second press that plays on without them, and
+    disconnects them.
+- **M-Q3 — the client's notice line.** Placeholder: "The host wants to play on.
+  JUST ONE MORE TURN to stay, Main menu to leave." It explains rather than sets a
+  tone, but the owner may want other words. "Waiting for …" reuses the board's
+  existing line.
 
 ## 6. The owner's answers (2026-12-02)
 
@@ -406,4 +550,4 @@ See §5.
   - Leave and quit as today.
 - **Q4 — the dying board:** leave it for now.
 
-Still open: phase 3, multiplayer (§5), is **on hold** at the owner's word (2026-12-03) while other issues are addressed.
+Still open: phase 3, multiplayer. It was on hold on 2026-12-03, then designed the same day (§5), and waits for the owner's approval and answers to §5.7.
