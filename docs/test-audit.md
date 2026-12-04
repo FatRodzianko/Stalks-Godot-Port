@@ -25,7 +25,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 | FN4 | D330 | The matrix check takes the matrix and is tested with broken rows. |
 | FU4 | D331 | The music list reserves its bar and its LENGTH heading is inset to match; the other three lists have no header outside the scroll and stay at auto. |
 
-Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
+All eight categories and every finding the owner chose are applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 
 **Method.** Eight parallel auditors each read one area against the current `src/` and `docs/decisions.md`. A few findings were backed by probe scripts run outside the repository. The lead then re-checked every high finding, and most medium ones, against the code. Where that re-check changed a finding, the change is noted in "Lead corrections".
 
