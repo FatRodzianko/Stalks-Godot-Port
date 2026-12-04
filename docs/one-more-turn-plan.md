@@ -584,8 +584,14 @@ proposed texts and dots set by hand. They are not built.
 - **M-Q4 — may a client ask for one more turn?** It would mirror Request
   rematch: a button on the client's screen that only names them on the host's,
   and decides nothing.
-  - Recommended: no for now. The host's screen is where the choice is made, and
-    a second request button would crowd the row.
+  - Recommended: **yes**, as Request rematch does.
+    - The client's row would have four buttons, the same as the host's row in
+      M1 and M2, which fits.
+    - It costs one more client-to-host RPC, and a name in the host's notice
+      line.
+    - The button's words are the owner's.
+  - An earlier draft said no, on the grounds that it would crowd the row. That
+    was wrong for the reason above, and was withdrawn on 2026-12-03.
 - **M-Q3 — the client's notice line.** Placeholder: "The host wants to play on.
   JUST ONE MORE TURN to stay, Main menu to leave." It explains rather than sets a
   tone, but the owner may want other words. "Waiting for …" reuses the board's
