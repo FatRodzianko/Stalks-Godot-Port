@@ -1120,6 +1120,17 @@ func test_a_year_always_says_something_happened() -> void:
 		assert_false((row.get_node("%Summary") as Label).text.strip_edges().is_empty())
 
 
+## The owner's words for a year with no event, split or bankruptcy (2026-12-04).
+func test_a_quiet_year_says_so_in_the_owners_words() -> void:
+	var settings: GameSettings = StalksFixture.make_settings()
+	var authority: MatchAuthority = LocalSession.build_authority(
+		settings, ContentLibrary.load_from(), ["You"] as Array[String]
+	)
+	var quiet: YearResult = YearResult.new()
+
+	assert_eq(YearHistory.summary_of(authority.state, quiet), "A quiet year...")
+
+
 func test_the_summary_is_repeated_on_hover_because_the_column_is_narrow() -> void:
 	var over: GameOverScreen = _finished_screen()
 	var rows: Array[Node] = over.history_rows()

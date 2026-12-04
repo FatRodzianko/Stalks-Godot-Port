@@ -1086,8 +1086,9 @@ one row.
 that is wanted it needs somewhere on the board to live, which is a layout
 question rather than a data one.
 
-**A quiet year says "a quiet year"** rather than leaving the column blank,
-because a blank cell reads as missing data.
+**A quiet year says "A quiet year..."** (the owner's words, 2026-12-04; it
+first read "a quiet year") rather than leaving the column blank, because a
+blank cell reads as missing data.
 
 **Two faults the rendering caught that the assertions could not.** The verdict
 read "**You wins**" — the solo player is literally called "You", and that is

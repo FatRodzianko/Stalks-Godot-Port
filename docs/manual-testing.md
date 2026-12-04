@@ -5251,7 +5251,7 @@ white ring.
 
 <a id="section-bn"></a>
 
-### BN - Playing a networked match on (decisions.md D332)
+### BN - Playing a networked match on (decisions.md D332) — **passed 2026-12-04**
 
 Two Steam accounts on two machines, **A** and **B**. A hosts. Run on locally
 exported builds containing D332. To check a checkout before exporting:

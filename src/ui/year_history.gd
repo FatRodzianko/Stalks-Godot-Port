@@ -75,7 +75,8 @@ static func summary_of(state: GameState, result: YearResult) -> String:
 		parts.append("bankrupt: %s" % ", ".join(_names_of(state, bankruptcies)))
 
 	if parts.is_empty():
-		return "a quiet year"
+		# The owner's words, 2026-12-04.
+		return "A quiet year..."
 	return " — ".join(parts)
 
 
