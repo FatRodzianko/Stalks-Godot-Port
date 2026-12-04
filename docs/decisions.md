@@ -12305,3 +12305,26 @@ for a rule's tests finds them beside the rule's other tests.
   `test_drawn_chart.gd` to `test_market_readouts.gd`.
   `Palette.ordinal_word` (D327) moved there too.
 
+### D329 - The level test uses the tool's measure; the 15% penalty is written out
+
+**2026-12-03, findings FC15, FC18 and FC19 of docs/test-audit.md, fixed at the
+owner's request.**
+
+- **FC15.** `test_audio_service.gd` had its own copy of the loudness measure
+  in `tools/measure_loudness.gd`, so the two could drift apart unnoticed. The
+  tool now has static `loudest_window_db` and `peak_db`, and the level test
+  preloads the tool and calls them.
+  - No global class was added, so nothing in `src/` can come to depend on
+    `tools/`.
+  - Proof: shortening the tool's window to 0.05 s turned the level test red.
+- **FC18.** The second-miss test expected `int(before * 1.15) - before`, the
+  code's own formula, which would follow a change of rounding direction. It
+  now expects the hand-worked figures:
+  - the balance 3089: 2915 with a year's 6% interest, truncated
+  - the penalty 463: 15% of 3089 is 463.35, truncated
+
+  The audit had given the balance as 2915; it left out the year's interest.
+  Rounding up instead of truncating now turns three tests red.
+- **FC19.** Already fixed in batch 2: the two seed-dependent fallbacks became
+  assertions (FU10, FW7).
+
