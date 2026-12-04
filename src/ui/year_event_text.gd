@@ -17,7 +17,7 @@ var headline: String = ""
 ## The market news event text, its tokens filled in, or empty.
 var body: String = ""
 
-## What the market news did, such as "Meowly rose by 10", or empty for news
+## What the market news did, such as "Meowly increased by 10", or empty for news
 ## with no effect.
 var effect: String = ""
 
@@ -90,9 +90,9 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 	return words
 
 
-## "Name rose by 10" or "Name fell by 10".
+## "Name increased by 10" or "Name fell by 10".
 static func moved(name: String, change: int) -> String:
-	return "%s %s by %d" % [name, "rose" if change >= 0 else "fell", absi(change)]
+	return "%s %s by %d" % [name, "increased" if change >= 0 else "fell", absi(change)]
 
 
 ## True when there is nothing to say: no market news and no squeeze.

@@ -12459,3 +12459,21 @@ wrapping, every clip reachable from the session's pick, all at the preview's
 level) and `test_networked_session.gd` (host and client hear the same clips
 over a real socket; the match generator is untouched). **Not tested:** what
 the clips sound like; manual-testing.md section BO.
+
+### D334 - A price that goes up "increased by", not "rose by"
+
+2026-12-04. The owner's wording. Every line that names a company and the
+amount its price moved now reads "Meowly increased by 10" or "Every Technology
+company increased by 10" instead of "rose by". A fall still reads "fell by".
+
+- **Two places build the line.** `YearEventText.moved` writes it for
+  StalkleHeads market news and the short squeeze; `GameplayScreen` writes the
+  base game's special-event effect ("Stryker increased by 20"). Both changed.
+- **Only the "<name> rose by <amount>" form.** Words that describe a move
+  without an amount ("rose 9%", "Outcome: rose sharply", "the companies that
+  rose most") are not this line and are unchanged.
+
+**Rules out:** "rose by" on any amount line.
+
+**Tested by** `test_market_readouts.gd` (the squeeze and news effect strings).
+**Not tested:** the base game's event effect label, which no test reads.

@@ -546,16 +546,16 @@ func test_a_squeeze_that_fires_is_its_words_and_its_lift() -> void:
 	result.squeeze_moves[&"hand_b"] = 40
 	var words: YearEventText = YearEventText.of(state, result)
 	assert_eq(words.squeeze_text, "Squeeze words for Hand B.")
-	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B rose by 40"]))
+	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B increased by 40"]))
 	assert_eq(words.squeeze_change, 40)
 	assert_eq(words.strip_text(), "Squeeze words for Hand B.", "no market news: the squeeze's words")
-	assert_eq(words.strip_effect(), "Hand B rose by 40")
+	assert_eq(words.strip_effect(), "Hand B increased by 40")
 	assert_false(words.is_empty())
 
 	state.market.squeeze_words = null
 	words = YearEventText.of(state, result)
 	assert_eq(words.squeeze_text, "", "no template: unnamed")
-	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B rose by 40"]), "but still says what it did")
+	assert_eq(words.squeeze_effects, PackedStringArray(["Hand B increased by 40"]), "but still says what it did")
 
 
 ## A squeeze that ends says "Short squeeze over" with the whole lift off, one
@@ -585,7 +585,7 @@ func test_a_squeeze_that_holds_says_short_squeeze_holds() -> void:
 	var words: YearEventText = YearEventText.of(state, result)
 	assert_eq(words.squeeze_effects, PackedStringArray([
 		"Short squeeze holds: Hand B fell by 5",
-		"Short squeeze holds: Hand D rose by 7",
+		"Short squeeze holds: Hand D increased by 7",
 	]))
 	assert_eq(words.squeeze_change, -5)
 
@@ -593,7 +593,7 @@ func test_a_squeeze_that_holds_says_short_squeeze_holds() -> void:
 	result.squeeze_drift_moves.clear()
 	result.squeeze_drift_moves[&"hand_a"] = 0
 	words = YearEventText.of(state, result)
-	assert_eq(words.squeeze_effects, PackedStringArray(["Short squeeze holds: Hand A rose by 0"]))
+	assert_eq(words.squeeze_effects, PackedStringArray(["Short squeeze holds: Hand A increased by 0"]))
 
 
 ## All three in one year come in a fixed order: the new lift, then each
@@ -609,9 +609,9 @@ func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() 
 	var words: YearEventText = YearEventText.of(state, result)
 	assert_eq(words.squeeze_text, "Squeeze words for Hand D.")
 	assert_eq(words.squeeze_effects, PackedStringArray([
-		"Hand D rose by 25",
+		"Hand D increased by 25",
 		"Short squeeze over: Hand A fell by 18",
-		"Short squeeze holds: Hand C rose by 3",
+		"Short squeeze holds: Hand C increased by 3",
 	]))
 	assert_eq(words.squeeze_change, 25)
 	assert_eq(words.full_text(), "Squeeze words for Hand D.", "the panel shows the words, not the effects")

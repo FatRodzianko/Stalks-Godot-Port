@@ -1695,7 +1695,7 @@ func _show_event(result: YearResult) -> void:
 	_event_flavour.set_full_text(result.event.flavour_text)
 	_event_effect.text = "%s %s by %d" % [
 		target_name,
-		"rose" if result.event.price_change > 0 else "fell",
+		"increased" if result.event.price_change > 0 else "fell",
 		absi(result.event.price_change),
 	]
 	_event_effect.add_theme_color_override(
