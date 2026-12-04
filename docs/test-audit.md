@@ -23,6 +23,7 @@ An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper
 | FU15, FU23, FU26 | D328 | Thirteen tests moved out of screen files into the files for what they test. One duplicate was merged. |
 | FC15, FC18, FC19 | D329 | The level test uses the tool's loudness measure. The 15% penalty is hand-worked (balance 3089, penalty 463). FC19 was already fixed in batch 2. |
 | FN4 | D330 | The matrix check takes the matrix and is tested with broken rows. |
+| FU4 | D331 | The music list reserves its bar and its LENGTH heading is inset to match; the other three lists have no header outside the scroll and stay at auto. |
 
 Categories 4 to 8 are not applied. Finding-level text below is as audited; where a fix landed, the decision entries above say so.
 

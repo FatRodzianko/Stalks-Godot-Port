@@ -1186,19 +1186,17 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# skipped exactly the containers it was meant to catch. docs/test-audit.md
 	# FU4.
 	#
-	# The stricter check found four containers left at auto. Whether D174 should
-	# cover them is not decided yet, so they are listed by name here instead of
-	# being changed by a test fix; any other container left at auto still fails.
-	# The music list is the likely bug: its TRACK/LENGTH header sits outside the
-	# scroll, which is the case D174 exists for.
-	var undecided: Array[String] = [
+	# The stricter check found four containers left at auto. The music list had
+	# a header outside its scroll, the case D174 exists for, and now reserves
+	# its bar (D331). The other three have no header outside the scroll, so
+	# nothing can fall out of line and they stay at auto; they are listed by
+	# name, and any other container left at auto still fails.
+	var no_header_outside: Array[String] = [
 		"res://src/ui/screens/game_over/game_over_screen.tscn: Centre/Card/Body/Pages/RankingScroll",
 		"res://src/ui/screens/stalkleheads/company_picker.tscn: .",
 		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PickerLayer/PickerRow/PickerFrame/CompanyPicker",
 		"res://src/ui/screens/stalkleheads/company_tab.tscn: Scroll",
 		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PagesRow/Pages/CompanyTab/Scroll",
-		"res://src/ui/screens/stalkleheads/music_tab.tscn: Top/ListFrame/ListColumn/Scroll",
-		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PagesRow/Pages/MusicTab/Top/ListFrame/ListColumn/Scroll",
 	]
 	var dir_paths: Array[String] = ["res://src/ui/screens/", "res://src/ui/widgets/"]
 	var checked: int = 0
@@ -1206,7 +1204,7 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 		var scene: PackedScene = load(path) as PackedScene
 		var root: Node = scene.instantiate()
 		for scroll: ScrollContainer in _scroll_containers_in(root):
-			if undecided.has("%s: %s" % [path, root.get_path_to(scroll)]):
+			if no_header_outside.has("%s: %s" % [path, root.get_path_to(scroll)]):
 				continue
 			checked += 1
 			assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_RESERVE,

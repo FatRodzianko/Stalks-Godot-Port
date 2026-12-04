@@ -12351,3 +12351,12 @@ request.**
   matrix is still caught by `test_regime_rules.gd`, which sums the constant's
   rows.
 
+### D331 - The music list's LENGTH heading ends where the times end
+**2026-12-03, finding FU4 of docs/test-audit.md, fixed at the owner's request.**
+
+- **The problem.** The Music tab's TRACK / LENGTH header sits outside the scrolling track list, so the list's scroll bar narrowed the rows but not the header. LENGTH ended about 4 pixels right of the times under it, over the bar.
+- **The fix.** The same as every other list with a header outside its scroll (D36, D174): the list reserves its bar's width (`vertical_scroll_mode = 4`) and the header sits in a `HeaderSlot` margin inset by exactly that width (`music_tab.gd`, `_ready`).
+- **The other three lists FU4 found** (final standings, company picker, Company tab) stay at auto. None has a header outside its scroll, so nothing can fall out of line. `test_every_list_reserves_its_scroll_bar_width` names them as `no_header_outside`.
+- **Tested by** `test_music_tab.gd::test_the_length_heading_ends_where_the_times_end`, with the bar hidden (one track) and showing (forty). Removing the inset turns both checks red (288 against 284).
+- **Not checked by a test.** How it looks: compare the Music tab's LENGTH heading with the times under it.
+

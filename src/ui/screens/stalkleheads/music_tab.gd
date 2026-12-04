@@ -51,6 +51,7 @@ var _shown_current: StringName = &""
 var _scroll_pending: bool = false
 
 @onready var _scroll: ScrollContainer = %Scroll
+@onready var _header_slot: MarginContainer = %HeaderSlot
 @onready var _row_list: VBoxContainer = %Rows
 @onready var _now_playing: MarqueeLabel = %NowPlaying
 @onready var _position: Label = %Position
@@ -98,6 +99,12 @@ func _ready() -> void:
 	Audio.music_mute_changed.connect(_on_audio_music_mute_changed)
 	_show_volume(Audio.music_volume_percent())
 	_show_mute(Audio.is_music_muted())
+	# The list reserves its scrollbar's width whether or not it is showing
+	# (decisions.md D174), and the TRACK / LENGTH header stands outside the list,
+	# so it is inset by exactly that much to keep LENGTH over the times (D331).
+	var bar: VScrollBar = _scroll.get_v_scroll_bar()
+	if bar != null:
+		_header_slot.add_theme_constant_override("margin_right", int(bar.get_combined_minimum_size().x))
 
 
 func _process(_delta: float) -> void:

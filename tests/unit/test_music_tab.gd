@@ -199,6 +199,43 @@ func test_the_list_is_every_track_last_first() -> void:
 	assert_eq(row.name_label().full_text(), "02 B.mp3", "the whole file name")
 
 
+## The LENGTH heading sits outside the scrolling list, so it ends exactly where
+## the times end: over them, not over the scroll bar. Checked with the bar
+## hidden (one track fits) and showing (forty do not). decisions.md D331.
+func test_the_length_heading_ends_where_the_times_end() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	var heading: Label = _music().get_node("%HeaderSlot/Header/LengthHeading")
+	var bar: VScrollBar = (_music().get_node("%Scroll") as ScrollContainer).get_v_scroll_bar()
+
+	_session.use_soundtrack(_numbered_tracks(1))
+	await wait_process_frames(3)
+	assert_false(bar.visible, "one track fits, so no bar")
+	assert_eq(_right_edge(heading), _right_edge(_first_length()), "bar hidden")
+
+	_session.use_soundtrack(_numbered_tracks(40))
+	await wait_process_frames(3)
+	assert_true(bar.visible, "forty do not, so the bar shows")
+	assert_eq(_right_edge(heading), _right_edge(_first_length()), "bar showing")
+
+
+func _numbered_tracks(count: int) -> SoundtrackCatalog:
+	var catalog: SoundtrackCatalog = SoundtrackCatalog.new()
+	catalog.folder = "res://tests/fixtures/"
+	for number: int in range(1, count + 1):
+		catalog.track_ids.append("%02d Track.mp3" % number)
+		catalog.lengths_msec.append(LENGTH)
+	return catalog
+
+
+func _first_length() -> Label:
+	return _music().rows()[0].get_node("%Length")
+
+
+func _right_edge(control: Control) -> int:
+	return roundi(control.global_position.x + control.size.x)
+
+
 func test_the_current_track_carries_its_symbol() -> void:
 	_start()
 	_tabs().select_tab(MarketTabs.Tab.MUSIC)

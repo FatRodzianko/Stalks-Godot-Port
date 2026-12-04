@@ -27,20 +27,24 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TightVBox"
 
-[node name="Header" type="HBoxContainer" parent="Top/ListFrame/ListColumn"]
+[node name="HeaderSlot" type="MarginContainer" parent="Top/ListFrame/ListColumn"]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IconSpace" type="Control" parent="Top/ListFrame/ListColumn/Header"]
+[node name="Header" type="HBoxContainer" parent="Top/ListFrame/ListColumn/HeaderSlot"]
+layout_mode = 2
+
+[node name="IconSpace" type="Control" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
 custom_minimum_size = Vector2(9, 0)
 layout_mode = 2
 
-[node name="TrackHeading" type="Label" parent="Top/ListFrame/ListColumn/Header"]
+[node name="TrackHeading" type="Label" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SubHeading"
 text = "TRACK"
 
-[node name="LengthHeading" type="Label" parent="Top/ListFrame/ListColumn/Header"]
+[node name="LengthHeading" type="Label" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "LENGTH"
@@ -55,6 +59,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
 
 [node name="Rows" type="VBoxContainer" parent="Top/ListFrame/ListColumn/Scroll"]
 unique_name_in_owner = true
