@@ -12328,3 +12328,26 @@ owner's request.**
 - **FC19.** Already fixed in batch 2: the two seed-dependent fallbacks became
   assertions (FU10, FW7).
 
+### D330 - The transition-matrix check takes the matrix
+
+**2026-12-03, finding FN4 of docs/test-audit.md, fixed at the owner's
+request.**
+
+- **The problem.** `ContentLibrary._validate_transition_matrix` read the
+  constant `RegimeRules.TRANSITION`, so no test could hand it a broken row.
+  The test named for it summed the constant itself and never reached the
+  validator.
+- **The fix.** The check is now `ContentLibrary.transition_matrix_errors
+  (matrix)`. The validator calls it with the real constant, so the game
+  behaves as before.
+  - `test_content_library.gd` hands it a matrix with a row summing to 99, a
+    row one entry short and a row missing, and expects the three errors word
+    for word. The real matrix gives none.
+  - The old test in `test_news.gd` keeps its strategy half, under a name that
+    says so.
+- **Proof.** Dropping the row-length check turned the new test red.
+- **Not covered.** That `validate()` calls the check at all: the real matrix
+  is clean, so removing the call changes nothing a test can see. A broken
+  matrix is still caught by `test_regime_rules.gd`, which sums the constant's
+  rows.
+
