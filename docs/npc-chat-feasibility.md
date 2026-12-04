@@ -317,7 +317,7 @@ HOLDINGS question, not one about the player's trades.
 
 The OFF_TOPIC words were chosen on 2026-11-29 (D262) to stay clear of the
 companies: none is a word of a company's name or a ticker, because a keyword
-never names a company, so "pizza" would stop naming Chicen Pizza. Words that are
+never names a company, so "pizza" would stop naming Chichen Pizza. Words that are
 often about the game too ("game", "work", "hot", "show", "job") were left out,
 since OFF_TOPIC is tried before SIGN_OFF and GREETING.
 

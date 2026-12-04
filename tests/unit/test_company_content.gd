@@ -60,7 +60,7 @@ func test_the_roster_is_the_approved_one() -> void:
 		"Video Chrome": &"tech",
 		"Meowly": &"tech",
 		"BoobTube": &"tech",
-		"Chicen Pizza": &"food",
+		"Chichen Pizza": &"food",
 		"Farms+": &"food",
 		"Seed Genes": &"food",
 	}

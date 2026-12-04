@@ -70,9 +70,8 @@ const MAX_STARTING_CASH: int = 69420
 ## Whether players have a margin account (StalkleHeads; see MarginRules and
 ## docs/margin-trading-study.md). **Off by default, which is the base game.**
 ## A setting rather than a mode check, so the shared year settlement may read it
-## (decisions.md D152, as D159 does). Nothing sets it yet: `MatchSetup` turns it
-## on for StalkleHeads in phase M4, once the screen can show it, so the game on
-## `main` stays playable between phases (study §11).
+## (decisions.md D152, as D159 does). `MatchSetup.apply_mode_rules` sets it for
+## a StalkleHeads match whose Loans setting is on (D265).
 @export var margin_enabled: bool = false
 
 ## Seed for the match RNG. Recorded as part of match state so any game can be

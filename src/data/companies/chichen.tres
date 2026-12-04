@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"chichen"
-display_name = "Chicen Pizza"
+display_name = "Chichen Pizza"
 ticker = &"CHPZ"
 industry = &"food"
 description = "When you're here, you're pizano. That's the Chichen Pizza way. The finest frozen pizzas you can find south of the border. Made in Mexico, by Italian American refugees. Gabagool to you and yours"

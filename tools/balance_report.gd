@@ -56,9 +56,10 @@ extends SceneTree
 ##   --rep-heard=word|person  how often a source is heard: by its word now
 ##                         or the word it started with (published word)
 ##
-## Trading on margin (docs/margin-trading-study.md, phase M0). The game has no
-## margin account yet, so these are not overrides of a published number but the
-## tool's own model of the accepted rules (decisions.md D266):
+## Trading on margin (docs/margin-trading-study.md, phase M0). Written before the
+## game had a margin account, so these are not overrides of a published number but
+## the tool's own model of the accepted rules (decisions.md D266); the game's rules
+## are `MarginRules`:
 ##
 ##   --margin=L            leverage a borrowing strategy rebalances to (1 = no
 ##                         borrowing, the default; 1.5 = the accepted limit)
