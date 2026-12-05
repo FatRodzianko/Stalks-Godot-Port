@@ -59,7 +59,8 @@ func display(lobby: Dictionary) -> void:
 static func describe(lobby: Dictionary) -> String:
 	var parts: Array[String] = []
 
-	var mode: String = GameMode.label_for_lobby_value(String(lobby.get("mode", "")))
+	var mode_value: String = String(lobby.get("mode", ""))
+	var mode: String = GameMode.label_for_lobby_value(mode_value)
 	if not mode.is_empty():
 		parts.append(mode)
 
@@ -69,13 +70,20 @@ static func describe(lobby: Dictionary) -> String:
 
 	var cash: int = int(lobby.get("cash", 0))
 	if cash > 0:
-		parts.append("start %s" % Palette.format_money(cash))
+		parts.append("Start %s" % Palette.format_money(cash))
 
+	# In StalkleHeads the same switch turns on margin instead of loans (D274),
+	# so the row names what it actually does there, as the host's setup
+	# screen does.
+	var means_margin: bool = (
+		mode_value == GameMode.lobby_value(GameMode.Value.STALKLEHEADS)
+		and MatchSetup.loans_switch_means_margin(GameMode.Value.STALKLEHEADS)
+	)
 	var loans: String = String(lobby.get("loans", ""))
 	if loans == SteamService.LOANS_ON:
-		parts.append("loans")
+		parts.append("Margin" if means_margin else "Loans")
 	elif loans == SteamService.LOANS_OFF:
-		parts.append("no loans")
+		parts.append("No margin" if means_margin else "No loans")
 
 	return "  ".join(parts)
 

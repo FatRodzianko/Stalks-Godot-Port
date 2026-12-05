@@ -44,14 +44,44 @@ func test_a_row_says_what_you_start_with() -> void:
 
 
 func test_a_row_says_loans_are_on() -> void:
-	assert_string_contains(_detail(_full_lobby()), "loans")
+	assert_string_contains(_detail(_full_lobby()), "Loans")
 
 
 func test_a_row_says_loans_are_off() -> void:
 	var lobby: Dictionary = _full_lobby()
 	lobby["loans"] = SteamService.LOANS_OFF
 
-	assert_string_contains(_detail(lobby), "no loans")
+	assert_string_contains(_detail(lobby), "No loans")
+
+
+func test_the_starting_cash_is_capitalized() -> void:
+	assert_string_contains(_detail(_full_lobby()), "Start $10,000")
+
+
+## In StalkleHeads the Loans switch turns on margin (D274), so the row says
+## margin, as the host's setup screen does.
+func test_a_stalkleheads_row_says_margin_is_on() -> void:
+	var lobby: Dictionary = _full_lobby()
+	lobby["mode"] = GameMode.LOBBY_STALKLEHEADS
+	var detail: String = _detail(lobby)
+
+	assert_string_contains(detail, "Margin")
+	assert_false(detail.contains("oans"), "and never mentions loans")
+
+
+func test_a_stalkleheads_row_says_margin_is_off() -> void:
+	var lobby: Dictionary = _full_lobby()
+	lobby["mode"] = GameMode.LOBBY_STALKLEHEADS
+	lobby["loans"] = SteamService.LOANS_OFF
+
+	assert_string_contains(_detail(lobby), "No margin")
+
+
+func test_a_base_game_row_still_says_loans() -> void:
+	var lobby: Dictionary = _full_lobby()
+	lobby["mode"] = GameMode.LOBBY_BASE
+
+	assert_string_contains(_detail(lobby), "Loans")
 
 
 func test_the_name_and_the_count_are_still_there() -> void:
@@ -79,8 +109,8 @@ func test_a_lobby_that_published_only_some_of_it_shows_only_that() -> void:
 	var detail: String = _detail(lobby)
 
 	assert_string_contains(detail, "12 years")
-	assert_false(detail.contains("loans"), "nothing was said about loans")
-	assert_false(detail.contains("start"), "nor about starting cash")
+	assert_false(detail.containsn("loans"), "nothing was said about loans")
+	assert_false(detail.containsn("start"), "nor about starting cash")
 
 
 func test_a_full_game_cannot_be_joined() -> void:

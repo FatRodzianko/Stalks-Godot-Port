@@ -24,11 +24,18 @@ extends VBoxContainer
 ## whispers (phase S8) are on the Market tab, beside the narrow copy of this
 ## panel, rather than repeated here (decisions.md D203).
 ##
+## **MARGIN CALLS** comes next, under a bright rule, for **every** player and
+## only in a year with something to announce: anybody's margin call, forced
+## sale or wipe-out, one line each (`MarginAnnouncementText`, decisions.md
+## D339). In the narrow layout each line becomes two, the detail under the name
+## and the event.
+##
 ## **YOUR MARGIN ACCOUNT** (margin-trading-study.md §12 E) is a section at the
-## foot, under a bright rule, only for the player it is shown to and only in a
-## year their account had anything happen: a forced sale, interest, a call or a
-## wipe-out. Private (D270), so it needs the viewer's id; without one, and in a
-## year with nothing to say, it is not there.
+## foot, under another bright rule, only for the player it is shown to and only
+## in a year their account had anything happen: a forced sale, interest, a call
+## or a wipe-out. It holds the figures the public lines leave out (what is
+## owed, the interest), so it needs the viewer's id; without one, and in a year
+## with nothing to say, it is not there.
 
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
@@ -54,6 +61,12 @@ const HALF_INDUSTRY_NAME_CHARS: int = 18
 const HALF_INDUSTRY_GAP_CHARS: int = 1
 const HALF_INDENT_CHARS: int = 2
 
+## The narrow layout's width for a public line's player name.
+const HALF_NAME_CHARS: int = 18
+
+## The wide layout's width for a public line's event.
+const EVENT_CHARS: int = 14
+
 
 @onready var _title: CellRow = %TitleRow
 @onready var _market: CellRow = %MarketRow
@@ -68,6 +81,11 @@ var _outlier_rows: Array[CellRow] = []
 var _narrow: bool = false
 var _market_second: CellRow
 var _outlier_details: Array[CellRow] = []
+
+## The public margin section: one box holding its rule, title and lines, built
+## on first use and grown as a year needs more lines.
+var _public_box: VBoxContainer
+var _public_rows: Array[CellRow] = []
 
 ## The margin section: its rule, title and lines, built on first use.
 var _margin_rule: HSeparator
@@ -152,7 +170,55 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 	var margin: MarginYearChange = null
 	if not viewer_id.is_empty():
 		margin = digest.margin_for(viewer_id)
+	_show_public_margin(digest, state)
 	_show_margin(margin, state)
+
+
+## Everybody's margin events, or nothing (D339).
+func _show_public_margin(digest: YearDigest, state: GameState) -> void:
+	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines(digest.margin_changes, state)
+	if _public_box == null:
+		if lines.is_empty():
+			return
+		_public_box = VBoxContainer.new()
+		_public_box.theme_type_variation = theme_type_variation
+		add_child(_public_box)
+		# Above the viewer's own account, if that was built first.
+		if _margin_rule != null:
+			move_child(_public_box, _margin_rule.get_index())
+		_public_box.add_child(Dividers.major())
+		var title: CellRow = CellRowScene.instantiate()
+		_public_box.add_child(title)
+		title.configure([0])
+		title.set_cell_variation(0, &"SubHeading")
+		title.set_texts([MarginAnnouncementText.HEADING])
+	_public_box.visible = not lines.is_empty()
+
+	var per_line: int = 2 if _narrow else 1
+	while _public_rows.size() < lines.size() * per_line:
+		var row: CellRow = CellRowScene.instantiate()
+		_public_box.add_child(row)
+		if not _narrow:
+			row.configure([CAPTION_CHARS, EVENT_CHARS, 0])
+			row.set_cell_variation(1, &"Danger")
+		elif _public_rows.size() % 2 == 0:
+			row.configure([HALF_NAME_CHARS, 0])
+			row.set_cell_variation(1, &"Danger")
+		else:
+			row.configure([HALF_INDENT_CHARS, 0])
+		_public_rows.append(row)
+	for row: CellRow in _public_rows:
+		row.visible = false
+	for index: int in lines.size():
+		var line: PackedStringArray = lines[index]
+		if _narrow:
+			_public_rows[index * 2].set_texts([line[0], line[1]])
+			_public_rows[index * 2].visible = true
+			_public_rows[index * 2 + 1].set_texts(["", line[2]])
+			_public_rows[index * 2 + 1].visible = true
+		else:
+			_public_rows[index].set_texts(line)
+			_public_rows[index].visible = true
 
 
 func _show_industries(digest: YearDigest) -> void:
@@ -282,6 +348,11 @@ func lines_text() -> PackedStringArray:
 		lines.append((row as CellRow).line_text())
 	for row: Node in _outliers.get_children():
 		lines.append((row as CellRow).line_text())
+	if _public_box != null and _public_box.visible:
+		lines.append(MarginAnnouncementText.HEADING)
+		for row: CellRow in _public_rows:
+			if row.visible:
+				lines.append(row.line_text())
 	if _margin_title != null and _margin_title.visible:
 		lines.append(_margin_title.line_text())
 		for row: CellRow in _margin_rows:

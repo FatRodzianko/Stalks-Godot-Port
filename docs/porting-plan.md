@@ -715,6 +715,14 @@ Live during the year, also on the game-over rankings, BERRY BONDS left out. No
 wire change: the data was already on every client. A broader plan (`0b51024`)
 was drafted and reverted the same day (`130e5f8`); this is the only part built.
 
+**Margin events announced to everyone, done 2026-12-04 (D339).** Margin calls,
+forced sales and wipe-outs now show to every player, in a MARGIN CALLS section of
+the year in review. This reverses D270's privacy. The owner chose the placement
+from rendered mockups of four options. No wire change: every player's records were
+already on every client. The wording is placeholder. The same day, the lobby
+list row now reads "Start $X", "Loans" / "No loans", and "Margin" / "No margin"
+for StalkleHeads.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq)
 
 ---
 
@@ -518,8 +518,8 @@ so it stays up for as long as you like.
 29a. Have the other account host a game with a year limit and starting cash
      that are not the defaults, and loans on.
 30. Open **JOIN GAME** and check the search box is **below** the list.
-30a. Check their row shows the year limit, the starting cash and "loans".
-30b. Have them host again with loans off and check the row says "no loans".
+30a. Check their row shows the year limit, "Start" and the starting cash, and "Loans".
+30b. Have them host again with loans off and check the row says "No loans".
 31. Check their game is listed.
 32. Type part of their lobby name into the search box.
 33. Check the list narrows as you type.
@@ -5358,7 +5358,44 @@ the same one on both machines.
 
 <a id="section-bp"></a>
 
-### BP - StalkleHeads: Company charts with text axes (decisions.md D338)
+### BP - Margin events announced to everyone; the lobby row's labels (decisions.md D339)
+
+Two machines, **A** and **B**, on locally exported builds containing D339. A hosts.
+The year in review must be on (Settings), so the news shows when a year turns.
+
+1. On A, start the game.
+2. On A, click **HOST ONLINE**.
+3. On A, set **Game** to **StalkleHeads**.
+4. On A, check the **Margin** row's **Enable Margin Accounts** box is ticked.
+5. On A, click the **HOST ONLINE** button at the bottom right.
+6. On B, start the game.
+7. On B, click **JOIN GAME**.
+8. On B, check A's row reads "StalkleHeads", the years, "Start $" and the cash, and "Margin".
+9. On B, pick A's game from the list.
+10. On B, press **READY**.
+11. On A, press **START**.
+12. On A, click **MARGIN**.
+13. On A, turn **Buy on margin** on.
+14. On A, close the dialog.
+15. On A, buy as many shares of one stalk as buying power allows.
+16. On both machines, press **Ready for New Year** until A's side panel shows **MARGIN CALL**, or A is wiped out.
+17. On B, in the year in review, check a **MARGIN CALLS** section names A with "Margin call", or "Wiped out" and "bankrupt".
+18. On B, check there is no **YOUR MARGIN ACCOUNT** section.
+19. On A, check the same **MARGIN CALLS** line is there, with **YOUR MARGIN ACCOUNT** below it.
+20. If A was called: on both machines, press **Ready for New Year** once more without A selling.
+21. On B, check **MARGIN CALLS** names A with "Forced sale", the stalk sold and the total.
+22. On B, click the **MARKET** tab.
+23. On B, scroll the right half down to the year in review.
+24. On B, check the same lines are there, each split over two lines.
+25. On A, leave the game.
+26. On A, host a base game with loans on.
+27. On B, open **JOIN GAME**.
+28. On B, check A's row reads "Loans", not "Margin".
+
+
+<a id="section-bq"></a>
+
+### BQ - StalkleHeads: Company charts with text axes (decisions.md D338)
 
 One machine, no Steam. Run on a locally exported build containing D338. To check a
 checkout before exporting: the file `src/ui/chart_geometry.gd` contains
