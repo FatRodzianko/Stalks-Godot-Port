@@ -12683,7 +12683,7 @@ plotted data); text axes drawn as pixel lines that only look like characters.
 `-` run, a chart with text axes being whole rows tall and the same as before with
 them off. `test_company_chart_width.gd` - all five Company charts have text axes
 and are whole rows tall, and still line up with the ledger. **Not tested:** how the
-characters look (manual-testing.md BQ).
+characters look (manual-testing.md BQ, **passed 2026-12-04**).
 
 
 ### D339 - Margin calls, forced sales and wipe-outs are announced to every player

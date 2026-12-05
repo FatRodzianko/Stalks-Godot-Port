@@ -5401,7 +5401,7 @@ The year in review must be on (Settings), so the news shows when a year turns.
 
 <a id="section-bq"></a>
 
-### BQ - StalkleHeads: Company charts with text axes (decisions.md D338)
+### BQ - StalkleHeads: Company charts with text axes (decisions.md D338) — **passed 2026-12-04**
 
 One machine, no Steam. Run on a locally exported build containing D338. To check a
 checkout before exporting: the file `src/ui/chart_geometry.gd` contains
