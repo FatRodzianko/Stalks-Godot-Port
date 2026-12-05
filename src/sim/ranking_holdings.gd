@@ -22,14 +22,10 @@ extends RefCounted
 ## one player's screen to the next; alphabetical is the same for everybody.
 ## There can be dozens of companies, so names one per line would not fit.
 ##
-## **The heading follows each mode's own word** (the owner's choice, D336):
-## "Owned:" in the base game, whose holdings column says OWNED, and "Holdings:"
-## in StalkleHeads, whose side panel tab says HOLDINGS. A player with nothing
-## to list gets the heading and "None", as the Company tab's INVESTORS does.
+## **No heading** (the owner's choice, D336): the list sits straight under the
+## player's name. A player with nothing to list reads "None".
 
 
-const HEADING: String = "Owned:"
-const STALKLEHEADS_HEADING: String = "Holdings:"
 const NOTHING: String = "None"
 
 
@@ -52,13 +48,13 @@ static func owned_labels(state: GameState, player: PlayerState) -> PackedStringA
 	return labels
 
 
-## The block the ranking row adds under the player's name: the heading, then
-## the list or "None". Not yet wrapped; the row passes the whole tooltip
+## The block the ranking row adds under the player's name: the list, or
+## "None". Not yet wrapped; the row passes the whole tooltip
 ## through `TermTips.fit`.
 static func tooltip_section(state: GameState, player: PlayerState) -> String:
 	var labels: PackedStringArray = owned_labels(state, player)
 	if labels.is_empty():
 		labels.append(NOTHING)
 	if state.market != null:
-		return STALKLEHEADS_HEADING + "\n" + ", ".join(labels)
-	return HEADING + "\n" + "\n".join(labels)
+		return ", ".join(labels)
+	return "\n".join(labels)
