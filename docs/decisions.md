@@ -12745,7 +12745,7 @@ two-line copy, and no section in a quiet year or an interest-only year.
 `test_margin_announcements_wire.gd` runs over real loopback ENet: the client
 sees the host's call, then its forced sale, then its wipe-out, in its own year
 in review, without a YOUR MARGIN ACCOUNT of its own. **Not tested:** two
-machines over Steam (manual-testing.md BP).
+machines over Steam (manual-testing.md BP), **passed on local exports**.
 
 **Also on 2026-12-04, the lobby list row** now reads `Start $X` and
 `Loans` / `No loans`. In a StalkleHeads lobby it reads `Margin` / `No margin`,
@@ -12898,5 +12898,5 @@ too long.
 and the dialog fits; the heading, Don't show again and Close are outside the
 scroll; the review is inside it; both rules show; and the moved heading is still
 filled in. A short year shows no scroll bar. **Not tested:** dragging the bar
-with a mouse (manual-testing.md BS).
+with a mouse (manual-testing.md BS), **passed 2026-12-05**.
 
