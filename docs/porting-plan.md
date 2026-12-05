@@ -599,6 +599,11 @@ Kept here so the record of what exists stays in one place.
   dropdown doing nothing in fullscreen, and the final stretch filter being out
   of our hands. If either is ever picked up, they are one piece of work.
 
+  **2026-12-04 (D341):** after D96 made it possible, a phosphor mask was built,
+  compared and turned down (a grid at 720p). The scanlines became beams whose
+  width depends on brightness, after crt-geom, which keeps bright text more
+  whole.
+
 - **The display path rebuilt** — **done 2026-11-17** (D96). The game is drawn
   into a `SubViewport` at 640x360 and enlarged by a whole number to fit the
   window. This is what let the CRT effect run at the monitor's resolution,

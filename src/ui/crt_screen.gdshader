@@ -5,14 +5,15 @@
 // The physics is the same and most of it transferred line for line. What
 // changed, and why, is written up in docs/decisions.md D94. The short version:
 //
-//   * **No phosphor mask, still.** The original anchors its R/G/B triad to
-//     output pixels, because a real mask sits on the glass and does not move
-//     with the picture. Until the display path was rebuilt that was impossible
-//     here - the whole shader ran at 640x360, so a three-pixel triad came out
-//     three *game* pixels wide. It is possible now (D96 put this shader at the
-//     monitor's resolution, so FRAGCOORD counts monitor pixels) and simply has
-//     not been built. Anyone adding one should read section 2 of the original
-//     Unity shader rather than invent it.
+//   * **No phosphor mask, by choice.** The original anchors an R/G/B triad
+//     to output pixels. Once D96 put this shader at the monitor's resolution
+//     one could be built, and one was (D341): a triad needs at least three
+//     monitor pixels, a game pixel at 720p is two, and there it read as a
+//     grid over the picture. Built, compared and turned down - read D341
+//     before trying again.
+//   * **The scanlines are not the original's.** It darkens every line by the
+//     same amount; these are beams whose width depends on their brightness,
+//     after crt-geom (see `beam_profile` and D341).
 //   * **No two-source composite and no Y flip.** The original takes the world
 //     and the UI as separate textures because that project renders its UI
 //     through a second camera, and it has to know which way up the blit handed
@@ -30,9 +31,13 @@
 // re-encodes, and the only clamp is the final one, so the effect survives in
 // highlights.
 //
-// **Tuning lives in this file.** The scene that uses it sets no shader
-// parameters at all, so these defaults are the only statement of how the
-// effect looks and a change here is a change you can see in a diff.
+// **Tuning lives in two files, and the material wins.** `crt_screen.tres`
+// lists a value for every parameter below, because Godot's editor writes them
+// all whenever it saves the material, and a value there overrides the default
+// written here. The defaults below are kept equal to the material's so this
+// file still reads as the truth - **change both together.** Until D341 they
+// had drifted: this file said a scanline strength of 0.22 and the game ran at
+// the material's 0.42.
 shader_type canvas_item;
 render_mode unshaded;
 
@@ -149,8 +154,8 @@ group_uniforms scanlines;
 // **The clamp below is about where a fragment is sampled, not about pixels.**
 // A line needs more than two rows of output to exist: a fragment is shaded at
 // the centre of its row, so at exactly two rows per line the samples land on
-// phases 0.25 and 0.75 of the sine, sin squared is equal at both, and every
-// row comes out at precisely the mean. The pattern is there in the maths and
+// phases 0.25 and 0.75 of the line, the same distance from its centre either
+// way, and every row comes out at precisely the mean. The pattern is there in the maths and
 // invisible on the screen. That is not a guess - the first build of this
 // effect asked for 180 lines over 360 rows and rendered a picture identical,
 // row for row, to the one with the effect switched off.
@@ -159,11 +164,21 @@ group_uniforms scanlines;
 // carry all 360 exactly, and a 720-row one is clamped to 240. Below that the
 // comb coarsens rather than disappearing.
 uniform float scanline_count = 360.0;
-// Lowered from 0.30 on 2026-11-17 along with the bleed, then left alone when
-// the comb got finer: a line is now one source row rather than three, so it
-// cuts across a letter far less even at the same strength.
-uniform float scanline_strength : hint_range(0.0, 1.0) = 0.22;
-uniform float line_noise : hint_range(0.0, 1.0) = 0.12;
+// How much of the beam model below is applied: none at zero, all of it at
+// // one. **It means something different from what it did** - until D341 this
+// was the depth of a fixed sine comb, and every line was darkened by the same
+// amount over bright text and black background alike. The beam already makes
+// dim lines deep and bright lines shallow by itself, so this is how far
+// towards that it goes. The number, 0.42, is the one the game already ran at;
+// the change in look is the beam, not a change in strength.
+uniform float scanline_strength : hint_range(0.0, 1.0) = 0.42;
+// How wide the beam is, as a fraction of the gap between lines, where the
+// picture is dark. Bright light widens it from there (see `beam_profile`). At
+// 0.4 a full-brightness channel's beam just about fills the gap between its
+// line and the next, so bright text loses almost nothing to the lines.
+uniform float beam_width : hint_range(0.1, 0.6) = 0.4;
+// The material's value; see "Tuning lives in two files" at the top.
+uniform float line_noise : hint_range(0.0, 1.0) = 0.268;
 uniform float line_noise_speed : hint_range(0.0, 4.0) = 1.0;
 group_uniforms;
 
@@ -309,15 +324,28 @@ float resolved_scanline_count(float rows) {
 }
 
 
-// Tied to the line count rather than to the number of rows on screen, so the
-// pattern keeps its apparent size instead of thinning out as the window grows.
-float scanline_weight(float uv_y, float rows, float noise) {
-	float strength = scanline_strength * mix(1.0 - line_noise, 1.0, noise);
-	float s = sin(fract(uv_y * resolved_scanline_count(rows)) * PI_);
-	s = s * s;
-	// sin squared averages a half, so dividing by the mean leaves overall
-	// brightness alone rather than darkening the whole picture.
-	return mix(1.0 - strength, 1.0, s) / max(1.0 - 0.5 * strength, 1e-4);
+// The light one scanline puts at a distance `d` from its centre, measured in
+// line spacings, for a beam carrying colour `c` (linear light, per channel).
+//
+// **The beam's shape depends on how bright it is**, which is the point of the
+// whole model and is taken from crt-geom (libretro's slang-shaders, by cgwg):
+// a generalised Gaussian whose exponent runs from 2 for a dark channel to 4 for
+// a full one. A dim beam is a narrow bell and leaves a dark gap before the next
+// line; a bright one is flatter-topped and wider and fills the gap. So the
+// lines show in the dark background and all but vanish across bright text,
+// which is what the fixed comb this replaced could not do.
+//
+// **Normalised so a line carries the same light whatever its shape.** The
+// result is divided by the profile's own integral, 2 s Gamma(1 + 1/wid), so a
+// uniform area averages to exactly its own brightness. crt-geom normalises
+// more loosely and darkens by about a quarter; nothing here should darken.
+// Gamma(1 + 1/wid) only runs from 0.886 to 0.906 over this range, so a
+// straight line through those two ends is within a fraction of a per cent.
+vec3 beam_profile(float d, vec3 c) {
+	vec3 wid = 2.0 + 2.0 * pow(clamp(c, vec3(0.0), vec3(1.0)), vec3(4.0));
+	vec3 s = beam_width * sqrt(0.5 * wid);
+	vec3 gamma_term = 0.886 + (wid - 2.0) * 0.01;
+	return exp(-pow(vec3(d) / s, wid)) / (2.0 * s * gamma_term);
 }
 
 
@@ -352,11 +380,29 @@ void fragment() {
 	vec3 col = horizontal_bleed(uv, texel.x, source_size, density);
 	col += beam_glow(uv, texel, source_size, density);
 
-	// The same count the pattern uses, or the noise flickers across lines that
+	// **Two beams light every point: its own line's and the nearer
+	// neighbour's.** Where this pixel sits between them decides how much of
+	// each it gets, and each beam's width depends on its own brightness, so
+	// a bright row above a dark one spills into the dark one's gap - the
+	// tube's glow along the bottom edge of a lit letter. The neighbour is a
+	// second full sample, bleed and glow included, because the light it
+	// spills is the light it actually carries.
+	float lines = resolved_scanline_count(size.y);
+	float across = fract(uv.y * lines);
+	float from_own = abs(across - 0.5);
+	float towards = sign(across - 0.5);
+	vec2 uv_near = uv + vec2(0.0, towards / lines);
+	vec3 near = horizontal_bleed(uv_near, texel.x, source_size, density);
+	near += beam_glow(uv_near, texel, source_size, density);
+	vec3 beams = col * beam_profile(from_own, col)
+		+ near * beam_profile(1.0 - from_own, near);
+
+	// The same count the beams use, or the noise flickers across lines that
 	// are not there.
-	float line_index = floor(uv.y * resolved_scanline_count(size.y));
+	float line_index = floor(uv.y * lines);
 	float noise = hash21(vec2(line_index, floor(TIME * line_noise_speed * 24.0)));
-	col *= scanline_weight(uv.y, size.y, noise);
+	float strength = scanline_strength * mix(1.0 - line_noise, 1.0, noise);
+	col = mix(col, beams, strength);
 
 	vec2 edge = abs(uv * 2.0 - 1.0);
 	vec2 w = max(vignette_width * texel, vec2(1e-5));
