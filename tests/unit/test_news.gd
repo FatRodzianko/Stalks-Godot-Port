@@ -101,7 +101,9 @@ func test_the_shipped_news_loads_and_validates_clean() -> void:
 				line.target_company != &"" or line.target_industry != &"",
 				"%s moves a price, so it names what it moves" % line.id
 			)
-	assert_eq(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
+	# At least, never exactly: the owner keeps adding company news, and an
+	# exact count here failed on the 86th line (D211, D346).
+	assert_gte(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
 	assert_gte(library.news.whispers.size(), 12, "at least five outcomes for a company and an industry, a squeeze and a crash")
 	assert_eq(library.news.chatter.size(), 24 * 7, "every trader's seven lines (D258)")
 
@@ -886,18 +888,17 @@ func test_a_set_of_bands_fits_each_band_ticked_and_none_means_any() -> void:
 
 ## The shipped books were converted from one move to a set of moves; each
 ## kept its one move, as one bit, so every match draws what it drew before.
-func test_every_shipped_line_has_at_most_one_move_or_outcome_after_the_conversion() -> void:
+## Lines may tick several moves (D242), and the owner's do, so only the
+## whispers' rule is checked: a company or industry whisper means at least one
+## outcome, a squeeze or crash whisper none. (This test once also required
+## every news line to tick at most one move, to check the D242 conversion;
+## that stopped being true the moment lines were written for several.)
+func test_every_shipped_whisper_has_outcomes_only_if_it_is_about_a_subject() -> void:
 	var news: NewsContent = _library().news
-	var lines: Array[Resource] = []
-	lines.append_array(news.market_news)
-	lines.append_array(news.industry_reports)
-	lines.append_array(news.company_news)
-	for line: Resource in lines:
-		assert_true(NewsBands.bands_in(line.get("moves")).size() <= 1, "%s" % line.get("id"))
 	for line: Whisper in news.whispers:
 		var count: int = NewsBands.bands_in(line.outcomes).size()
 		if line.about == NewsBands.Subject.COMPANY or line.about == NewsBands.Subject.INDUSTRY:
-			assert_eq(count, 1, "%s" % line.id)
+			assert_gte(count, 1, "%s" % line.id)
 		else:
 			assert_eq(count, 0, "%s: a squeeze or crash whisper has no outcome" % line.id)
 
