@@ -12554,4 +12554,5 @@ panel, tickers), test_screens.gd (game over) and test_client_board.gd (a client
 seeing the host's holdings over a real connection). **Manual test passed
 2026-12-04:** two local exports, base game and StalkleHeads - a real hover on
 the name and net worth, live after a buy and a sell, BERRY BONDS left out, and
-the game-over rankings.
+the game-over rankings. Passed again the same day after the wording changes,
+with no heading and "None".
