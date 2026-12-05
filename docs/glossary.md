@@ -618,16 +618,21 @@ validates an action, applies it, and returns a rejection reason or an empty stri
 Pure: no nodes, no signals, no peers. Both `LocalSession` and `HostSession` own one,
 which is why offline and hosted play cannot resolve an action differently.
 
-**Replica** — the partial copy of the match a client holds. It is overwritten from
-the host's snapshots and never computed locally. "Partial" because this client's own
-cash, holdings and loan are real while other players carry only their public figures.
+**Replica** — the copy of the match a client holds. It is overwritten from the
+host's snapshots and never computed locally. **Complete since 2026-11-18** (D105):
+every player's cash, holdings with amounts, and loan schedule, so a client can
+carry the match on if the host leaves. Holding a figure is not being able to
+change it: the host still validates every request.
 
-**Snapshot** — one encoded, redacted copy of the match, built per recipient and sent
-to one client. What keeps a replica current. See [architecture.md §5.3](architecture.md).
+**Snapshot** — one encoded copy of the whole match. The host builds one and sends
+the same one to every client (`StateSync.encode_state` takes no recipient). What
+keeps a replica current. See [architecture.md §5.3](architecture.md).
 
-**Redaction** — leaving private figures out of a snapshot as it is encoded. A rival's
-cash, holdings and loan schedule are never put on the wire at all, so there is
-nothing private in the payload to leak.
+**Redaction** — *no longer done.* Until 2026-11-18 a snapshot left out a rival's
+cash, share counts and loan schedule as it was encoded. D105 ended it, because a
+new host has to continue the match from a client's copy. What the screens choose
+not to show - share counts in the Investors lists and the rankings tooltip (D103,
+D336) - is a choice about the screen, not about the wire.
 
 **Slot** — a player position in a networked match. Slots are **created as players
 arrive**, not declared up front, and the roster is whoever is present when the host

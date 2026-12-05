@@ -272,6 +272,20 @@ func test_the_result_screen_names_the_winner_and_the_outcome() -> void:
 	assert_eq(over.ranking_count(), 1)
 
 
+## The game-over rankings come from the same row, so they say what each
+## player finished owning (decisions.md D336).
+func test_the_result_screen_rankings_say_what_was_owned() -> void:
+	var session: LocalSession = _finished_state()
+	session.state().player_by_id(&"p0").set_shares(&"mafia", 4817)
+	var over: GameOverScreen = GameOverScene.instantiate()
+	add_child_autofree(over)
+	over.display(session.state(), &"p0")
+
+	var row: RankingRow = over.get_node("%FinalRankings").get_child(0)
+	assert_true(row.tooltip().contains("Mafia HUD Scam"), "got: %s" % row.tooltip())
+	assert_false(row.tooltip().contains("4817"), "never how many")
+
+
 func test_the_result_screen_shows_the_seed_for_reproducing_the_match() -> void:
 	var session: LocalSession = _finished_state()
 	var over: GameOverScreen = GameOverScene.instantiate()
@@ -986,7 +1000,12 @@ func test_the_tooltip_says_everything_the_row_says() -> void:
 	if rows.is_empty():
 		return
 	var label: Label = rows[0].get_node("%Name")
-	assert_eq(label.tooltip_text, TermTips.fit(label.text))
+	# The name and tags first; what the player owns follows them (D336).
+	assert_true(
+		label.tooltip_text.begins_with(TermTips.fit(label.text) + "
+"),
+		"got: %s" % label.tooltip_text,
+	)
 	assert_string_contains(label.tooltip_text, "(Host)")
 
 

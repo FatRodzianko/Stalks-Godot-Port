@@ -838,6 +838,7 @@ func _refresh_rankings(game: GameState) -> void:
 			player.id == _session.local_player_id(),
 			player.is_ready,
 			player.id == host_id,
+			RankingHoldings.tooltip_section(game, player),
 		)
 
 
@@ -1863,6 +1864,11 @@ func holding_row_count() -> int:
 
 func ranking_row_count() -> int:
 	return _ranking_list.get_child_count()
+
+
+## The ranking row at `index`, best first. For tests.
+func ranking_row(index: int) -> RankingRow:
+	return _ranking_list.get_child(index)
 
 
 func loan_panel() -> LoanPanel:

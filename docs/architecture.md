@@ -472,7 +472,9 @@ Consequences worth knowing:
   so there is no "was this field withheld" case to reason about, and the
   tiptoeing the old partial entries required is gone.
 - A client can answer any question about any player locally, which is what the
-  Investors panel reads (`PlayerState.invests_in`).
+  Investors panel reads (`PlayerState.invests_in`), and what the rankings
+  tooltip reads through `RankingHoldings` (src/sim/ranking_holdings.gd, D336):
+  which stalks a player owns, never how many.
 - The rules are asserted in `tests/unit/test_state_sync.gd` and, end to end
   over a real connection, in `tests/unit/test_networked_session.gd`.
 

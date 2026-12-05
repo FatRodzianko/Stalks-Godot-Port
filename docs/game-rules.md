@@ -939,6 +939,11 @@ networked match the host sends the pick with the yeehaw (D333).
   and players bet against a company by reading them (decisions.md D164).
 - Purchases are validated against cash on hand server-side
   (`StalkManager.GetPriceOfPurchase` / `PlayerBuyOrSellStalks`).
+- **Who owns what is public; how many is not shown.** *Not in the original.* A
+  stalk's Investors list names its holders (D103), and hovering a player in the
+  rankings lists what they own (D336). Holding one share is enough to be listed.
+  BERRY BONDS is never named in either. Share counts are on every client (D105)
+  but no screen shows another player's.
 
 ### Failed purchase feedback — improve on the original
 

@@ -134,6 +134,12 @@ No price column — the price is on the Available Stalks board.
 | `PlayerRankingsNetworthText` | Net worth |
 | `PlayerReadyStatusImage` | A coloured dot: ready or not |
 
+**Port addition (D336):** hovering a ranking row's name or net worth shows the
+name and tags, then which stalks the player owns - full names in the base game,
+tickers in StalkleHeads - never how many shares. The same `RankingRow` is used on
+the board, the StalkleHeads side panel's RANKINGS and the game-over rankings, so
+all three show it. The original had no such tooltip.
+
 
 ---
 

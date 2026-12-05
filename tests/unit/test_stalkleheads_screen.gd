@@ -758,6 +758,21 @@ func test_the_company_tab_lists_its_investors_by_name() -> void:
 	assert_eq(_tabs().company_tab().investors_text(), _player().display_name)
 
 
+## RANKINGS on the side panel says which tickers a player owns, never how
+## many shares (decisions.md D336).
+func test_the_side_panel_rankings_tooltip_lists_tickers() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var company: CompanyState = _first_living_company()
+	var ticker: String = _state().stalk_by_id(company.id).definition.board_symbol()
+	_session.request_buy(&"p0", company.id, 3)
+
+	var row: RankingRow = _tabs().side_panel().ranking_row(0)
+	assert_true(row.tooltip().contains(ticker), "got: %s" % row.tooltip())
+	assert_false(
+		row.tooltip().contains(str(_player().shares_of(company.id))), "never how many"
+	)
+
+
 # ----------------------------------------------- the market and industries
 
 func test_the_market_tab_charts_the_index_by_year() -> void:

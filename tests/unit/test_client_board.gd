@@ -57,6 +57,41 @@ func test_the_board_builds_and_fills_for_a_client() -> void:
 	assert_ne(board.get_node("%CashLabel").text, "", "the client's own cash")
 
 
+## Across the wire: the host buys, and the client's rankings say so when the
+## client hovers the host - the stalk, never the share count (D105, D336).
+func test_a_client_sees_what_the_host_owns_in_the_rankings() -> void:
+	if not await _started_match():
+		return
+	var board: GameplayScreen = GameplayScene.instantiate()
+	board.setup(_harness.client)
+	add_child_autofree(board)
+	await wait_process_frames(2)
+
+	# Year 0 has trading closed; both ready to open year 1.
+	_harness.client.set_ready(&"p1", true)
+	_harness.host.set_ready(&"p0", true)
+	await _harness.settle(self)
+
+	var stalk: StalkState = null
+	for candidate: StalkState in _harness.host.state().stalks:
+		if candidate.has_value() and not candidate.definition.investors_are_anonymous:
+			stalk = candidate
+			break
+	_harness.host.request_buy(&"p0", stalk.id, 4)
+	await _harness.settle(self)
+	await wait_process_frames(2)
+	assert_eq(_harness.host.state().player_by_id(&"p0").shares_of(stalk.id), 4, "the host bought")
+
+	var host_row: RankingRow = null
+	var order: Array[StringName] = _harness.client.state().latest_result().rankings
+	host_row = board.ranking_row(order.find(&"p0"))
+	var tip: String = host_row.tooltip().replace("
+", " ")
+	assert_true(tip.begins_with("Host"), "the host's row: %s" % tip)
+	assert_true(tip.contains(stalk.definition.display_name), "got: %s" % tip)
+	assert_false(tip.contains("4 "), "never how many: %s" % tip)
+
+
 # ------------------------------------------------- a swapped-out screen goes quiet
 #
 # The bug behind "the client didn't load anything". `Main` swaps screens with

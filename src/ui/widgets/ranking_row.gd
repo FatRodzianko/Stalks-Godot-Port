@@ -2,6 +2,9 @@ class_name RankingRow
 extends PanelContainer
 ## One player in the rankings: name, net worth, ready status.
 ##
+## Hovering the name or the net worth also says which stalks the player owns,
+## never how many shares (RankingHoldings, decisions.md D336).
+##
 ## Columns match the original's PlayerRankingsListItem — name, networth, and a
 ## coloured dot for whether that player has readied up. See docs/ui-reference.md.
 
@@ -25,7 +28,9 @@ func configure_as_header() -> void:
 	%ReadyHeading.visible = true
 
 
-## `is_host` marks the player whose machine is running the match.
+## `is_host` marks the player whose machine is running the match. `owns` is
+## `RankingHoldings.tooltip_section` for this player, added under the name in
+## the tooltip; empty adds nothing.
 ##
 ## Said in a word rather than with a symbol. The first version used a leading
 ## `*` and explained itself in a tooltip, which meant the only clue on screen
@@ -38,6 +43,7 @@ func display(
 	is_local: bool,
 	is_ready: bool,
 	is_host: bool = false,
+	owns: String = "",
 ) -> void:
 	if _is_header:
 		return
@@ -49,7 +55,14 @@ func display(
 	# tooltip, so hovering a truncated row told you less than the row did.
 	var full: String = player.display_name + _tags_for(player, is_local, is_host)
 	_name_label.text = full
-	_name_label.tooltip_text = TermTips.fit(full)
+	var tip: String = full
+	if not owns.is_empty():
+		tip += "
+" + owns
+	# The net worth gives the same tooltip, so the whole row answers "what do
+	# they own" and not only a few characters of name (D336).
+	_name_label.tooltip_text = TermTips.fit(tip)
+	_net_worth_label.tooltip_text = TermTips.fit(tip)
 
 	if player.is_bankrupt:
 		_net_worth_label.text = "BANKRUPT"
@@ -97,3 +110,13 @@ func _tags_for(player: PlayerState, is_local: bool, is_host: bool) -> String:
 	if tags.is_empty():
 		return ""
 	return " (%s)" % ", ".join(tags)
+
+
+## The hover text, as shown. For tests.
+func tooltip() -> String:
+	return _name_label.tooltip_text
+
+
+## The net worth's hover text, as shown. For tests.
+func net_worth_tooltip() -> String:
+	return _net_worth_label.tooltip_text

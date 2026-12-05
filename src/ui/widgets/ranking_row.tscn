@@ -30,6 +30,7 @@ size_flags_vertical = 1
 theme_type_variation = &"Numeric"
 text = "0"
 horizontal_alignment = 2
+mouse_filter = 0
 
 [node name="ReadyHeading" type="Label" parent="Row"]
 unique_name_in_owner = true

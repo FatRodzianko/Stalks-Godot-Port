@@ -293,7 +293,10 @@ func _refresh_rankings(
 			continue
 		var row: RankingRow = RankingRowScene.instantiate()
 		_ranking_list.add_child(row)
-		row.display(ranked, ranked.id == local_id, ranked.is_ready, ranked.id == host_id)
+		row.display(
+			ranked, ranked.id == local_id, ranked.is_ready, ranked.id == host_id,
+			RankingHoldings.tooltip_section(state, ranked),
+		)
 
 
 # ----------------------------------------------------------------- desk
@@ -404,6 +407,11 @@ func holding_ids() -> Array[StringName]:
 
 func ranking_row_count() -> int:
 	return _ranking_list.get_child_count()
+
+
+## The ranking row at `index`, best first. For tests.
+func ranking_row(index: int) -> RankingRow:
+	return _ranking_list.get_child(index)
 
 
 func desk_lines() -> PackedStringArray:

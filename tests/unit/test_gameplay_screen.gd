@@ -626,6 +626,22 @@ func test_the_name_lets_a_click_reach_the_row() -> void:
 	)
 
 
+## The rankings' hover says what a player owns, and says it live: a buy shows
+## at once, without waiting for the year to end (decisions.md D336).
+func test_the_rankings_tooltip_lists_a_purchase_straight_away() -> void:
+	var stalk: StalkState = _first_named_stalk()
+	assert_false(
+		_screen.ranking_row(0).tooltip().contains(stalk.definition.display_name),
+		"not before buying",
+	)
+	_session.request_buy(&"p0", stalk.id, 7)
+
+	var tip: String = _screen.ranking_row(0).tooltip().replace("
+", " ")
+	assert_true(tip.contains(stalk.definition.display_name), "got: %s" % tip)
+	assert_false(tip.contains(str(_player().shares_of(stalk.id))), "never how many: %s" % tip)
+
+
 ## A company that does list its investors.
 ##
 ## `_first_tradable_stalk` returns BERRY BONDS, which deliberately does not -

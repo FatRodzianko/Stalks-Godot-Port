@@ -12502,3 +12502,52 @@ answered "no shorting for now". D269 stands: players cannot short.
 the owner reopens it.
 
 **Not tested:** nothing was built.
+
+
+### D336 - The rankings tooltip says what a player owns, never how many
+
+**2026-12-04 · Decided by the owner** (mockups approved with every recommendation)
+
+**Decision.** Hovering a player's row in the rankings - the base game board,
+the StalkleHeads side panel's RANKINGS, and the game-over rankings - shows the
+name and tags as before, then a list of what that player owns. Ownership only:
+one share is enough, and no share count is ever shown. The text comes from
+`RankingHoldings` (src/sim/ranking_holdings.gd), a pure helper;
+`RankingRow.display` takes it as a string.
+
+- **One question.** `PlayerState.invests_in`, the same one both Investors lists
+  ask (D103), so the three places can never disagree about who is in what.
+- **No wire change.** Every client already holds every player's holdings (D105).
+- **Live, not frozen at the year's start.** The row is rebuilt on every
+  broadcast, so a trade shows at once, as it already does in the Investors
+  lists. Frozen would have the tooltip disagree with them mid-year. The
+  rankings' *order* stays the year's result, as before.
+- **Base game: full names in board order, one per line.** Ten stalks, always on
+  the board in that order. A long name wraps at `TermTips.MAX_CHARS`.
+- **StalkleHeads: tickers, alphabetical, comma-separated.** The Exchange re-sorts
+  by whatever column a viewer picks, so board order would differ between
+  screens; alphabetical is the same for everybody. Dozens of companies would
+  not fit one per line.
+- **BERRY BONDS is left out, not shown as "(anonymous)".** D103 keeps its
+  investors private; an "(anonymous)" line in a player's tooltip would name
+  them. A player holding only BERRY BONDS reads as owning nothing. Driven by
+  `investors_are_anonymous`, not the id.
+- **The net worth gives the same tooltip** (its `mouse_filter` is now STOP), so
+  the whole row answers except the ready dot, which keeps its own.
+- **Also on the game-over rankings**, which share the row: what each player
+  finished owning.
+- **Wording is placeholder.** "Owns:" and "Owns nothing" (`RankingHoldings.HEADING`,
+  `NOTHING`) await the owner's words.
+
+**History.** A broader public-holdings plan (`0b51024`) was reverted on purpose
+(`130e5f8`). This is the only piece of it built, and nothing else in it is
+implied.
+
+**Rules out:** share counts in the tooltip; a frozen copy of holdings for it;
+naming BERRY BONDS holders anywhere.
+
+**Tested:** tests/unit/test_ranking_holdings.gd (the helper and the row), and one
+test each in test_gameplay_screen.gd (live), test_stalkleheads_screen.gd (side
+panel, tickers), test_screens.gd (game over) and test_client_board.gd (a client
+seeing the host's holdings over a real connection). **Not tested:** the tooltip
+appearing on a real mouse hover, which needs a person.

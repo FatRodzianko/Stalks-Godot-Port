@@ -709,6 +709,12 @@ toggle, and the book is open. What the **screens** show is a separate question
 and unchanged - the Investors panel still lists names without amounts, because
 that is what it was designed to say.
 
+**Rankings tooltip, done 2026-12-04 (D336).** Hovering a player in the
+rankings lists which stalks they own (tickers in StalkleHeads), never how many.
+Live during the year, also on the game-over rankings, BERRY BONDS left out. No
+wire change: the data was already on every client. A broader plan (`0b51024`)
+was drafted and reverted the same day (`130e5f8`); this is the only part built.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

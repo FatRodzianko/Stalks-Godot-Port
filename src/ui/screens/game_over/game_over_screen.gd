@@ -380,7 +380,10 @@ func _render() -> void:
 		# played on the year waits for whoever has not finished, including
 		# players still reading this screen (D332), so the dot says so.
 		var shows_ready: bool = not _state.continued or player.is_ready
-		row.display(player, player.id == _local_player_id, shows_ready, player.id == host_id)
+		row.display(
+			player, player.id == _local_player_id, shows_ready, player.id == host_id,
+			RankingHoldings.tooltip_section(_state, player),
+		)
 
 	_build_history()
 
