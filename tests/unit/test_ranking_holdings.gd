@@ -36,6 +36,12 @@ func _stalkleheads_state() -> GameState:
 	return state
 
 
+## What a player with nothing to list reads: the heading, then "None".
+func _none(heading: String) -> String:
+	return heading + "
+" + RankingHoldings.NOTHING
+
+
 # ------------------------------------------------------------ base game
 
 func test_the_base_game_lists_full_names_in_board_order() -> void:
@@ -70,7 +76,7 @@ func test_one_share_is_enough_to_be_listed() -> void:
 
 func test_a_player_who_owns_nothing_says_so() -> void:
 	var state: GameState = _base_state()
-	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), RankingHoldings.NOTHING)
+	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), _none(RankingHoldings.HEADING))
 
 
 func test_selling_out_takes_a_stalk_off_the_list() -> void:
@@ -78,7 +84,7 @@ func test_selling_out_takes_a_stalk_off_the_list() -> void:
 	var player: PlayerState = state.players[0]
 	player.set_shares(&"mafia", 5)
 	player.set_shares(&"mafia", 0)
-	assert_eq(RankingHoldings.tooltip_section(state, player), RankingHoldings.NOTHING)
+	assert_eq(RankingHoldings.tooltip_section(state, player), _none(RankingHoldings.HEADING))
 
 
 ## Another player's holdings are answered the same way: nothing here is about
@@ -111,7 +117,7 @@ func test_berry_bonds_is_never_listed() -> void:
 func test_owning_only_berry_bonds_reads_as_owning_nothing() -> void:
 	var state: GameState = _base_state()
 	state.players[0].set_shares(&"berry_bonds", 50)
-	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), RankingHoldings.NOTHING)
+	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), _none(RankingHoldings.HEADING))
 
 
 ## The flag decides, not the id: a stalk that is not anonymous is listed.
@@ -148,7 +154,7 @@ func test_stalkleheads_lists_tickers_alphabetically_on_one_line() -> void:
 func test_stalkleheads_leaves_berry_bonds_out_too() -> void:
 	var state: GameState = _stalkleheads_state()
 	state.players[0].set_shares(&"berry_bonds", 9)
-	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), RankingHoldings.NOTHING)
+	assert_eq(RankingHoldings.tooltip_section(state, state.players[0]), _none(RankingHoldings.STALKLEHEADS_HEADING))
 
 
 ## The real StalkleHeads content: every listed label is an authored ticker.

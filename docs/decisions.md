@@ -12540,8 +12540,8 @@ one share is enough, and no share count is ever shown. The text comes from
   2026-12-04 over the placeholder "Owns:": **"Owned:"** in the base game
   (`RankingHoldings.HEADING`), whose holdings column says OWNED, and
   **"Holdings:"** in StalkleHeads (`STALKLEHEADS_HEADING`), whose side panel tab
-  says HOLDINGS. The empty line, "Owns nothing" (`NOTHING`), is still
-  placeholder awaiting the owner's words.
+  says HOLDINGS. A player with nothing to list reads the heading then
+  **"None"** (`NOTHING`), the owner's word, as the Company tab's INVESTORS does.
 
 **History.** A broader public-holdings plan (`0b51024`) was reverted on purpose
 (`130e5f8`). This is the only piece of it built, and nothing else in it is
