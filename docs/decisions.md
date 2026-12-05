@@ -12614,8 +12614,10 @@ place of the in-match name.
 named, the new host's own screen, a missing seat keeping the first sentence,
 the notice drawn over the board, and it clearing on hosting, on giving up, on
 a transport that will not open, and on reconnecting behind a new host over real
-ENet. test_lobby_migration.gd - the name lookup. **Not tested:** anything
-through Steam; the JOIN_NEW_HOST branch has still never run in play (it needs a
+ENet. test_lobby_migration.gd - the name lookup. **Manual test passed
+2026-12-04:** two local exports on two machines, the host quitting - both
+sentences shown on the promoted player's screen and cleared when the board came
+back. **Not tested:** the JOIN_NEW_HOST branch has still never run in play (it needs a
 third machine, manual-testing.md A9 steps 37-40).
 
 ### D338 - Margin calls, forced sales and wipe-outs are announced to every player
