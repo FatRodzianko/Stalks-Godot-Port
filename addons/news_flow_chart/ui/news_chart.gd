@@ -70,6 +70,11 @@ var retired_ids_path: String = ContentLibrary.RETIRED_NEWS_IDS_PATH
 ## news problems. The tests swap in one that runs nothing.
 var check_problems: Callable = NewsProblems.run_check
 
+## What **Update report** runs, returning `{ok, message}` (`NewsCoverageReport`),
+## and what opens the page. The tests swap in ones that run and open nothing.
+var update_report: Callable = NewsCoverageReport.run
+var open_report: Callable = NewsCoverageReport.open_page
+
 ## Where each edit is recorded, as `(action name, state before, state after,
 ## merge key)`. The plugin points it at the editor's own history. When it is
 ## not set, edits go into the tab's own `NewsEditHistory`.
@@ -106,12 +111,17 @@ var _history: NewsEditHistory = NewsEditHistory.new()
 ## What the Filter strip asks for (§7.1). Narrows the chain list and the news
 ## item list; the chart is left alone until **Show all on chart**.
 var _filter: NewsFilter = NewsFilter.new()
+## Whether the report page has been opened since the tab was made. Only the
+## first update opens it; after that the browser tab is refreshed by hand, so
+## each press does not open another one.
+var _report_opened: bool = false
 
 @onready var _new_item_button: MenuButton = %NewItemButton
 @onready var _arrange_button: Button = %ArrangeButton
 @onready var _chain_name_edit: LineEdit = %ChainNameEdit
 @onready var _rename_button: Button = %RenameButton
 @onready var _save_button: Button = %SaveButton
+@onready var _report_button: Button = %ReportButton
 @onready var _status_label: Label = %StatusLabel
 @onready var _chain_list: ItemList = %ChainList
 @onready var _search_box: LineEdit = %SearchBox
@@ -142,6 +152,7 @@ func _ready() -> void:
 	_arrange_button.pressed.connect(arrange)
 	_rename_button.pressed.connect(_on_rename_button_pressed)
 	_save_button.pressed.connect(_on_save_button_pressed)
+	_report_button.pressed.connect(update_coverage_report)
 	_chain_list.item_selected.connect(_on_chain_list_item_selected)
 	_search_box.text_changed.connect(_on_search_box_text_changed)
 	# A click opens an item when the button is let go, not when it is pressed:
@@ -575,6 +586,23 @@ func save() -> Array[String]:
 	else:
 		_set_message(" ".join(failures))
 	return failures
+
+
+## Writes the content coverage page again (decisions.md D348) and says how it
+## went in the status line. It reads the books as saved, so with unsaved
+## changes it says they are not in it. Opens the page the first time only.
+func update_coverage_report() -> void:
+	var result: Dictionary = update_report.call()
+	var message: String = result[&"message"]
+	if result[&"ok"] == true:
+		if has_unsaved_changes():
+			message += " Unsaved changes are not in it: Save, then update again."
+		elif _report_opened:
+			message += " Refresh the report page to see it."
+		if not _report_opened:
+			_report_opened = true
+			open_report.call()
+	_set_message(message)
 
 
 func has_unsaved_changes() -> bool:

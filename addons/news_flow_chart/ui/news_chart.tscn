@@ -45,6 +45,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Save"
 
+[node name="ReportButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Writes content_coverage.html again from the saved news files: what is written and what is left, for every company and industry. Opens it the first time."
+text = "Update report"
+
 [node name="StatusLabel" type="Label" parent="Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2

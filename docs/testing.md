@@ -1020,6 +1020,13 @@ on a tiny world built in memory:
 - optional rows counting toward nothing;
 - chat replies per role.
 
+**The News Flow tab's Update report button (D348)**, in
+`test_news_flow_chart_ui.gd`: the totals in the status line, the page opened
+on the first click only, the note when there are unsaved changes, a failed run
+opening nothing, reading the tool's output, and one real run of the tool in its
+own Godot process, writing the page under `user://`. Opening the page in a
+browser is not tested: the tests swap it for a counter, and it is checked by
+hand (manual-testing.md, BX).
 **Against the real files:**
 - `requirements.cfg` lists every row, with the stretch goals off;
 - the real content requires exactly the owner's arithmetic: 25 a company, 20 an

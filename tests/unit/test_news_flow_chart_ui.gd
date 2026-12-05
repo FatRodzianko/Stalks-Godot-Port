@@ -23,6 +23,10 @@ const CHART_SCENE: String = "res://addons/news_flow_chart/ui/news_chart.tscn"
 var _scratch_dir: String = UserSettings.file_path.get_base_dir().path_join("news_flow_chart_ui_test")
 
 var _checks_run: int = 0
+## The stand-in report's runs and page openings, and what it reports.
+var _reports_run: int = 0
+var _pages_opened: int = 0
+var _report_result: Dictionary = {}
 ## GUT's own window size, put back after a test that needed room for a
 ## dialog (`_room_for_a_dialog`); zero when nothing was changed.
 var _window_size: Vector2i = Vector2i.ZERO
@@ -31,6 +35,9 @@ var _window_size: Vector2i = Vector2i.ZERO
 func before_each() -> void:
 	DirAccess.make_dir_recursive_absolute(_scratch_dir)
 	_checks_run = 0
+	_reports_run = 0
+	_pages_opened = 0
+	_report_result = {&"ok": true, &"message": "Content coverage: 1 of 2 required slots written, 1 pending."}
 
 
 func after_each() -> void:
@@ -47,6 +54,8 @@ func _chart() -> NewsChart:
 	chart.chain_names_path = "%s/news_chains.cfg" % _scratch_dir
 	chart.retired_ids_path = "%s/news_retired_ids.txt" % _scratch_dir
 	chart.check_problems = _count_check
+	chart.update_report = _count_report
+	chart.open_report = _count_page_opened
 	add_child_autofree(chart)
 	return chart
 
@@ -55,6 +64,18 @@ func _chart() -> NewsChart:
 func _count_check() -> Array[String]:
 	_checks_run += 1
 	return [] as Array[String]
+
+
+## Stands in for Update report, which would otherwise start Godot and write
+## the page.
+func _count_report() -> Dictionary:
+	_reports_run += 1
+	return _report_result
+
+
+## Stands in for opening the page in a browser.
+func _count_page_opened() -> void:
+	_pages_opened += 1
 
 
 ## Shows `lines`, all in one book, `market.tres` in the scratch folder.
@@ -732,6 +753,58 @@ func test_save_writes_the_changed_books_and_names_then_checks_again() -> void:
 	assert_eq(required, [&"b", &"c"] as Array[StringName])
 	var names: NewsChainNames = NewsChainNames.read(chart.chain_names_path)
 	assert_eq(names.names, {&"a": "Oil crisis"} as Dictionary[StringName, String])
+
+
+func test_update_report_shows_the_totals_and_opens_the_page_once() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _example())
+	chart.update_coverage_report()
+	assert_eq(_reports_run, 1)
+	assert_eq(_pages_opened, 1, "The first update opens the page")
+	assert_eq(chart.status_text(), "Content coverage: 1 of 2 required slots written, 1 pending.")
+	chart.update_coverage_report()
+	assert_eq(_reports_run, 2)
+	assert_eq(_pages_opened, 1, "Later updates do not open another browser tab")
+	assert_string_contains(chart.status_text(), "Refresh the report page")
+
+
+func test_update_report_says_unsaved_changes_are_not_in_it() -> void:
+	# The report reads the books as saved (D348): an edit not saved yet is
+	# not counted, and the status line has to say so.
+	var chart: NewsChart = _chart()
+	_show(chart, _example())
+	chart.link(&"c", &"d")
+	chart.update_coverage_report()
+	assert_string_contains(chart.status_text(), "Unsaved changes are not in it")
+
+
+func test_a_failed_report_says_so_and_opens_nothing() -> void:
+	var chart: NewsChart = _chart()
+	_show(chart, _example())
+	_report_result = {&"ok": false, &"message": "The report did not update (Godot exited with code 1)."}
+	chart.update_coverage_report()
+	assert_eq(_pages_opened, 0)
+	assert_eq(chart.status_text(), "The report did not update (Godot exited with code 1).")
+
+
+func test_the_report_result_is_read_from_the_tools_output() -> void:
+	var printed: String = "Godot Engine v4.7.2\nContent coverage: 107 of 739 required slots written, 632 pending.\nPage: C:/x.html\n"
+	var good: Dictionary = NewsCoverageReport.result_of(0, printed)
+	assert_true(good[&"ok"])
+	assert_eq(good[&"message"], "Content coverage: 107 of 739 required slots written, 632 pending.")
+	assert_false(NewsCoverageReport.result_of(1, printed)[&"ok"], "A non-zero exit is a failure")
+	assert_false(NewsCoverageReport.result_of(0, "Page: C:/x.html\n")[&"ok"], "No totals line is a failure")
+
+
+func test_the_report_runs_the_real_tool_in_its_own_process() -> void:
+	# The button's real path: a headless Godot process on
+	# tools/content_coverage.gd, writing the page where it is told (here under
+	# user://, so nothing is written under res://).
+	var page_path: String = _scratch_dir.path_join("content_coverage.html")
+	var result: Dictionary = NewsCoverageReport.run(page_path)
+	assert_true(result[&"ok"], str(result[&"message"]))
+	assert_string_contains(str(result[&"message"]), "required slots written")
+	assert_string_contains(FileAccess.get_file_as_string(page_path), "<html")
 
 
 func test_nothing_is_written_until_save() -> void:

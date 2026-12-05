@@ -6,8 +6,10 @@ extends SceneTree
 ##     <godot> --headless --script res://tools/content_coverage.gd
 ##
 ## Writes `content_coverage.html` in the project folder (gitignored) and prints
-## the totals. Open the page in any web browser. Nothing in it is kept by hand:
-## run this again after writing lines and the page is current.
+## the totals. A path given after `--` is written instead (the tests use one
+## under `user://`). The News Flow tab's **Update report** button runs this
+## same script (D348). Open the page in any web browser. Nothing in it is kept
+## by hand: run this again after writing lines and the page is current.
 ##
 ## What counts as required is `tools/content_coverage/requirements.cfg`; how
 ## each slot is decided is `ContentCoverage`. How to read the page:
@@ -40,9 +42,13 @@ func _run() -> int:
 		printerr("The page template at %s is missing its data marker" % CoveragePage.TEMPLATE_PATH)
 		return 1
 
-	var file: FileAccess = FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
+	var output_path: String = OUTPUT_PATH
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	if not arguments.is_empty():
+		output_path = arguments[0]
+	var file: FileAccess = FileAccess.open(output_path, FileAccess.WRITE)
 	if file == null:
-		printerr("Cannot write %s" % OUTPUT_PATH)
+		printerr("Cannot write %s" % output_path)
 		return 1
 	file.store_string(page)
 	file.close()
@@ -53,6 +59,6 @@ func _run() -> int:
 	])
 	if not library.errors.is_empty():
 		print("The content has %d problem(s); the page lists them." % library.errors.size())
-	print("Page: %s" % ProjectSettings.globalize_path(OUTPUT_PATH))
+	print("Page: %s" % ProjectSettings.globalize_path(output_path))
 	return 0
 

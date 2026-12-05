@@ -13189,3 +13189,32 @@ news line requires another, is required, or plays once (`MarketNewsRules.needs_h
 
 **Rules out:** a time limit on held starts; restarting a start before every
 branch has played; a stored or sent "drawn" count.
+
+### D348 - The News Flow tab can update the content coverage page
+
+**2026-12-05 · Accepted**
+
+The News Flow tab's toolbar has an **Update report** button. It writes
+`content_coverage.html` again (D346), shows the totals in the status line, and
+opens the page in the web browser the first time it is clicked.
+
+- **It runs the tool in a Godot process of its own** (`NewsCoverageReport`),
+  the same `tools/content_coverage.gd` a person runs from PowerShell, started
+  the way the Problems check is (D224). Inside the editor every news item is a
+  placeholder whose methods cannot run, and the coverage code calls them. So
+  the report reads the books **as saved**: with unsaved changes the status line
+  says they are not in it. The other way, counting the tab's in-memory items,
+  would need the coverage code to read placeholders through `get` only, and it
+  would differ from the page the command writes.
+- **The page opens on the first click only.** A browser cannot be told to
+  reload a page it already has open, so each click opening it again would leave
+  one tab per click. After the first, the status line says to refresh it.
+- **A page that refreshes itself was considered and not built.** The page is a
+  plain file, and a page opened from a file cannot read other files on disk,
+  so refreshing it would show the same data. It would need a small local
+  server kept running.
+- The tool takes an optional output path after `--`, so the test that runs it
+  for real writes under `user://`, not into the project.
+
+**Rules out:** an in-editor coverage count that differs from the command's;
+auto-saving the books before the report.

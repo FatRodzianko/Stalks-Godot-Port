@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx)
 
 ---
 
@@ -5616,6 +5616,26 @@ thing a person uses. Part 2 undoes the change, so nothing is left to save.
 12. Press **Ctrl+Z**.
 13. Check the **Plays Once** checkbox of **mkt_bear_down_2** is unticked.
 14. Close the editor. If it asks to save, click **Don't Save**.
+
+<a id="section-bx"></a>
+
+### BX - News Flow: the Update report button (decisions.md D348)
+
+In the Godot editor. No game run. The counting is covered by
+`test_content_coverage.gd` and the button by `test_news_flow_chart_ui.gd`; this
+checks the one thing the tests cannot: the page opening in your browser.
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top of the editor.
+3. Check the toolbar has an **Update report** button to the right of **Save**.
+4. Click **Update report**.
+5. Check the page opens in your web browser after a second or two.
+6. Check the status line in the toolbar starts **Content coverage:** and gives
+   the same totals as the top of the page.
+7. Click **Update report** again.
+8. Check no second browser tab opens.
+9. Check the status line ends **Refresh the report page to see it.**
+10. Close the editor.
 
 ### Known gaps, so they are not surprises
 

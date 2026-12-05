@@ -979,7 +979,7 @@ func test_market_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 1
-	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, bool], rng, this_year)
+	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, int], rng, this_year)
 	assert_not_null(drawn)
 	assert_eq(drawn.id, &"fits")
 

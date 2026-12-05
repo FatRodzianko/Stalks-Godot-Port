@@ -164,6 +164,12 @@ needs the width, and a side panel would be too narrow.
 - **Problems.** After every save, the strip at the bottom shows the content
   validator's messages about news. A mistake then shows up at once, rather than
   at the next test run.
+- **Update report.** Writes the content coverage page again (what is written
+  and what is left to write for each company and industry; development.md,
+  "Checking what is left to write") and shows its totals in the status line. It
+  opens the page in the browser the first time; after that, refresh the page.
+  It reads the books as saved, so it says when unsaved changes are not in it
+  (D348).
 
 ---
 

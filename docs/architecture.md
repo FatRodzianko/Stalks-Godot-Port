@@ -1801,3 +1801,4 @@ nothing in `src/` refers to it. It reads the content through
 | `tools/content_coverage/coverage_page.gd` | `CoveragePage`: reads `requirements.cfg`, turns the result into the page's data, puts it into the template |
 | `tools/content_coverage/page_template.html` | The page: layout, styling and its script. The data goes in at its marker |
 | `tools/content_coverage/requirements.cfg` | Which rows count toward the totals |
+| `addons/news_flow_chart/core/news_coverage_report.gd` | `NewsCoverageReport`: the News Flow tab's **Update report** button. Starts `tools/content_coverage.gd` in a headless Godot process of its own, as the Problems check does (D348) |

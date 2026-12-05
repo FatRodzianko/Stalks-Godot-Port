@@ -856,6 +856,19 @@ Double-click that file in File Explorer to open it in your web browser. Run the
 command again after writing lines; the page is replaced. The page is gitignored,
 so it is never committed.
 
+**Or from the editor** (D348):
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top of the editor.
+3. Click **Save** in the tab's toolbar if the status line says **Unsaved**. The
+   report reads the news files as saved, so unsaved edits are not in it.
+4. Click **Update report** in the toolbar.
+5. The status line shows the totals. The first time, the page opens in your web
+   browser.
+6. After writing more lines, click **Save**, then **Update report** again, then
+   refresh the page in the browser. Only the first click opens the page, so
+   each click does not open another browser tab.
+
 **Read it.**
 
 1. **Overall**, at the top: the total, then a table with one row for each kind
