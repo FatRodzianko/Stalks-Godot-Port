@@ -1296,7 +1296,10 @@ makes the call or the wipe-out; `EarningsYearResolver` sells for unsettled calls
 step 0 and records the sales as flow; `MatchAuthority` has `borrow_on_margin`,
 `repay_margin`, and a `buy` that borrows only when the request's `allow_borrow` says
 the player switched it on (D268). The year's records are `YearResult.margin_changes`,
-and `YearDigest.margin_for(player_id)` gives a player their own (D270).
+and `YearDigest.margin_for(player_id)` gives a player their own (D270). Every player's
+calls, forced sales and wipe-outs are announced to all in the year in review's MARGIN
+CALLS section, worded by `MarginAnnouncementText` (`src/ui/margin_announcement_text.gd`,
+presentation only) from the same records (D338).
 
 Since phase M3 it crosses the wire. `StateSync` sends `margin_owed` and the call flag
 with each player, `margin_enabled` with the settings and `margin_changes` with the

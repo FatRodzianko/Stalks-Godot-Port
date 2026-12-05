@@ -875,10 +875,13 @@ for the same way.
 check, but there is no next window, so no forced sale follows. A call cannot be escaped
 by the match ending, since equity is what is ranked either way.
 
-**Privacy** (D270). A player's margin record for the year (the sale, interest, the call,
-a wipe-out) is shown only to that player, in the year in review's YOUR MARGIN ACCOUNT
-section, and after a forced sale in a **SOLD FOR THE MARGIN CALL** panel listing each
-sale (D312). The account itself travels in every snapshot like every other figure (D105),
+**Who sees what** (D270, changed by D338). Calls, forced sales and wipe-outs are
+**announced to every player** in the year in review's **MARGIN CALLS** section, one line
+each: the player, the event, and the equity and what must be sold (a call), each sale
+and the total (a forced sale), or "bankrupt" (a wipe-out). Interest alone is not
+announced. The full record for the year (what was owed, the interest, the equity) is
+still shown only to that player, in YOUR MARGIN ACCOUNT, and after a forced sale in a
+**SOLD FOR THE MARGIN CALL** panel listing each sale (D312). The account itself travels in every snapshot like every other figure (D105),
 so a promoted host enforces the same sale.
 
 **Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3%),

@@ -730,7 +730,7 @@ check that none was missed. *(M4 has turned it on: D274.)*
 - **Shorting** (D269). Option (b) is its foundation; it would be its own study.
 - **Margin numbers in the lobby.** They are constants, like the loans' 6% and 25%.
   Lobby settings could be added later as a small change.
-- **Public calls.** Private to the player (D270). If holdings become public, revisit.
+- **Public calls.** Private to the player (D270). If holdings become public, revisit. **Revisited and built 2026-12-04 (D338): announced to everyone in the year in review.**
 - **The loan dialog's second-loan gap** (D265, "Also found"). Moot in StalkleHeads
   once margin replaces loans there, and the base game allows only one loan.
 

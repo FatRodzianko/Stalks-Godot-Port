@@ -735,6 +735,53 @@ func test_the_sale_report_fits_the_picture() -> void:
 	assert_true(size.y <= 360.0, "the report needs %d px down" % size.y)
 
 
+## D338: the forced sale is announced in MARGIN CALLS, the section every player
+## sees, above the player's own YOUR MARGIN ACCOUNT.
+func test_the_forced_sale_is_announced_above_the_players_own_account() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+
+	var lines: PackedStringArray = _screen.year_digest().lines_text()
+	var heading: int = lines.find(MarginAnnouncementText.HEADING)
+	assert_true(heading >= 0, "the public section is there")
+	var line: String = lines[heading + 1]
+	assert_string_contains(line, _player().display_name)
+	assert_string_contains(line, MarginAnnouncementText.SALE)
+	assert_string_contains(line, row.definition.board_symbol())
+	assert_true(heading < lines.find("YOUR MARGIN ACCOUNT"), "and above the private one")
+
+
+## The Market tab's narrow copy says the same, each line in two: the name and
+## the event, then the detail under them.
+func test_the_market_tabs_copy_announces_it_in_two_lines() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var lines: PackedStringArray = _screen.market_tabs().market_tab().review().lines_text()
+	var heading: int = lines.find(MarginAnnouncementText.HEADING)
+	assert_true(heading >= 0, "the public section is there")
+	assert_string_contains(lines[heading + 1], MarginAnnouncementText.SALE)
+	assert_false(lines[heading + 1].contains(row.definition.board_symbol()), "the detail is not on the first line")
+	assert_string_contains(lines[heading + 2], row.definition.board_symbol())
+
+
+func test_a_year_with_only_interest_announces_nothing() -> void:
+	_start()
+	_session.request_margin_borrow(&"p0", 1000)
+	_session.set_ready(&"p0", true)
+	_close_news()
+	var lines: PackedStringArray = _screen.year_digest().lines_text()
+	assert_false(lines.has(MarginAnnouncementText.HEADING), "interest is not news")
+	assert_true(lines.has("YOUR MARGIN ACCOUNT"), "set-up: the account did change")
+
+
 func test_a_year_with_nothing_on_margin_has_no_section() -> void:
 	_start()
 	_session.set_ready(&"p0", true)

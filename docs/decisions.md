@@ -10112,7 +10112,7 @@ negative holding in the same account with its own maintenance. That would be its
 study and its own balance probe.
 
 ### D270 - Margin: are calls public, and do forced sales move prices?
-**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · margin-trading-study.md §5 (b), §12 E
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · **privacy half changed by D338 (2026-12-04): calls, forced sales and wipe-outs are now announced to everyone** · margin-trading-study.md §5 (b), §12 E
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all". What follows is the recommendation as it was put, now the rule.
@@ -12617,3 +12617,70 @@ a transport that will not open, and on reconnecting behind a new host over real
 ENet. test_lobby_migration.gd - the name lookup. **Not tested:** anything
 through Steam; the JOIN_NEW_HOST branch has still never run in play (it needs a
 third machine, manual-testing.md A9 steps 37-40).
+
+### D338 - Margin calls, forced sales and wipe-outs are announced to every player
+**2026-12-04 · Decided by the owner** · **changes** D270 (its privacy half; forced sales still enter order flow) · game-rules.md §9.7
+
+**What changed.** D270 kept a player's margin events private. The owner decided
+all three are now announced to everyone: a **margin call** made at a year end, a
+**forced sale** at the next year's start, and a **wipe-out**. D270 itself said
+that if holdings became public, announcing calls was the natural next step.
+Holdings became public in D103/D105, and the rankings tooltip shows them (D336).
+
+**Where: the year in review, and nowhere else.** The owner was shown four
+places as real renders: the year in review, the news strip, a tag in the
+rankings, and chat. The owner chose the year in review only. A new section,
+**MARGIN CALLS**, sits under the outliers and above YOUR MARGIN ACCOUNT, with
+one line per event: the player's name, the event in `Danger`, and a detail.
+Every player sees the same lines, including the player they happened to. That
+player still gets YOUR MARGIN ACCOUNT below it, with the figures the public
+line leaves out. The Market tab's narrow copy shows the section too, with each
+line split in two.
+
+- **Not the news strip**, because its effect line is already cut off in a busy
+  year.
+- **Not a rankings tag**, because the name column cut "(margin call)" to
+  "(marg…" in the render.
+- **Not chat**, because chat has no system lines, and adding them would be a
+  new mechanism.
+
+**What each line says** (`MarginAnnouncementText`):
+
+- **Margin call:** the equity percent and what must be sold.
+- **Forced sale:** each sale (ticker, shares, price) and the total.
+- **Wiped out:** "bankrupt".
+
+Interest alone is not announced. It happens to everyone who owes, every year,
+and nobody would act on it. Players come in seat order, and a forced sale comes
+before a call because it happens at the year's start.
+
+**The wording is placeholder.** It is the wording of the mockup the owner
+approved by choosing the placement. The section's heading and the three event
+names are constants in `MarginAnnouncementText`, so changing them is a one-line
+edit. Two label suggestions were offered and not taken up, so they are
+unchanged: "Sell $X of stalks" and "SOLD FOR THE MARGIN CALL".
+
+**No wire change.** `HostSession._advance` already sends the same encoded year
+result to every peer, and that result carries every player's `margin_changes`
+(StateSync, since M3). The snapshot already carries each player's
+`margin_owed` and `margin_call` (D105). A client had the data and showed only
+its own.
+
+**Rules out:** announcing in a dialog that interrupts other players; naming
+what is owed or the interest in public; changing D270's order-flow half.
+
+**Tested:** `test_margin_announcement_text.gd` covers each event's words, a
+wipe-out not also reading as a call, a sale coming before a call, interest
+alone giving nothing, and seat order. `test_margin_screen.gd` covers the
+section above YOUR MARGIN ACCOUNT after a forced sale, the Market tab's
+two-line copy, and no section in a quiet year or an interest-only year.
+`test_margin_announcements_wire.gd` runs over real loopback ENet: the client
+sees the host's call, then its forced sale, then its wipe-out, in its own year
+in review, without a YOUR MARGIN ACCOUNT of its own. **Not tested:** two
+machines over Steam (manual-testing.md BP).
+
+**Also on 2026-12-04, the lobby list row** now reads `Start $X` and
+`Loans` / `No loans`. In a StalkleHeads lobby it reads `Margin` / `No margin`,
+because that switch turns on margin there (D274,
+`MatchSetup.loans_switch_means_margin`), as the host's setup screen already
+said. Tested in `test_lobby_row.gd`.

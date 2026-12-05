@@ -180,8 +180,9 @@ it is open decision 4.
 | Year in review | YOUR MARGIN ACCOUNT | Adds YOUR SHORTS: dividends paid, fee, any short bought back for you |
 
 Recommended **both** places for the total, the split on the Company tab only, and no
-player named. Margin accounts are shown to their owner only (D270), and holdings are
-not shown to other players yet. If holdings become public (a wish recorded for the
+player named. Margin accounts were shown to their owner only (D270; since D338 calls,
+forced sales and wipe-outs are announced to all), and holdings were
+not shown to other players yet (since D103/D105 they are). If holdings become public (a wish recorded for the
 future), naming who is short is the natural next step. The snapshot already carries
 every player's figures to every client (`state_sync.gd`), so this is a screen choice.
 
