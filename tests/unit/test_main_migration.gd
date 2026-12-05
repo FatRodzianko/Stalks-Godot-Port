@@ -496,6 +496,125 @@ func test_a_rematch_that_starts_without_you_leaves_you_on_the_results() -> void:
 	)
 
 
+# ------------------------------------------- the words over the frozen screen
+#
+# The owner's wording, shown while the match moves (D337). The first sentence
+# until Steam names somebody, the second with their name once it has, and
+# nothing once the match resumes or is given up on.
+
+## The names come from the copy of the match this client holds, so each seat
+## needs a Steam id to be found by.
+func _name_the_seats() -> void:
+	var state: GameState = _main._session.state()
+	state.players[0].display_name = "Ada"
+	state.players[0].steam_id = ME
+	state.players[1].display_name = "Bert"
+	state.players[1].steam_id = SOMEBODY
+
+
+func test_the_host_leaving_says_it_is_migrating() -> void:
+	_host_leaves()
+
+	var notice: MigrationNotice = _main.migration_notice()
+	assert_not_null(notice, "the notice should have been built")
+	assert_true(notice.is_showing(), "and be on screen")
+	assert_eq(notice.text(), "Migrating to new host...")
+
+
+func test_while_steam_has_not_decided_it_still_says_migrating() -> void:
+	_steam.owner_steam_id = 0
+	_host_leaves()
+
+	_tick()
+
+	assert_eq(_main.migration_notice().text(), "Migrating to new host...")
+
+
+## Steam still naming the departed host is not an answer, so no name either.
+func test_the_departed_host_is_never_named_as_the_new_one() -> void:
+	_name_the_seats()
+	_steam.owner_steam_id = DEPARTED
+	_host_leaves()
+
+	_tick()
+
+	assert_eq(_main.migration_notice().text(), "Migrating to new host...")
+
+
+## The other clients' screens: somebody else was picked.
+func test_once_somebody_else_is_picked_it_names_them() -> void:
+	_name_the_seats()
+	_steam.owner_steam_id = SOMEBODY
+	_host_leaves()
+
+	_tick()
+
+	assert_true(_main.migration_notice().is_showing())
+	assert_eq(_main.migration_notice().text(), "Bert will now host. Migrating...")
+
+
+## The promoted player's own screen, in the half second before it hosts.
+func test_the_new_host_sees_its_own_name() -> void:
+	_name_the_seats()
+	_steam.owner_steam_id = ME
+	_host_leaves()
+
+	_tick()
+
+	assert_gt(_main._hosting_in, 0.0, "the test needs it between standing down and hosting")
+	assert_true(_main.migration_notice().is_showing())
+	assert_eq(_main.migration_notice().text(), "Ada will now host. Migrating...")
+
+
+## A new owner missing from this client's copy is not announced by half.
+func test_a_new_host_with_no_seat_keeps_the_first_message() -> void:
+	_steam.owner_steam_id = SOMEBODY
+	_host_leaves()
+
+	_tick()
+
+	assert_eq(_main.migration_notice().text(), "Migrating to new host...")
+
+
+func test_the_notice_sits_over_the_frozen_screen() -> void:
+	_main._show_the_screen_for(_main._session.state(), true)
+
+	_host_leaves()
+
+	var notice: MigrationNotice = _main.migration_notice()
+	assert_eq(
+		notice.get_index(),
+		_main.get_child_count() - 1,
+		"the notice should be the last child drawn, over the board",
+	)
+
+
+func test_the_notice_goes_once_this_process_hosts() -> void:
+	_name_the_seats()
+	_take_the_lobby_over()
+
+	assert_true(_main._session is HostSession, "the test needs the handover done")
+	assert_false(_main.migration_notice().is_showing(), "the match has resumed")
+
+
+func test_the_notice_goes_when_the_migration_is_given_up_on() -> void:
+	_steam.owner_steam_id = 0
+	_host_leaves()
+
+	_main._process(LobbyMigration.GIVE_UP_SECONDS + 1.0)
+
+	assert_null(_main._migration, "the test needs the migration over")
+	assert_false(_main.migration_notice().is_showing())
+
+
+func test_the_notice_goes_when_hosting_fails() -> void:
+	_transports.failure = "no socket"
+
+	_take_the_lobby_over()
+
+	assert_false(_main.migration_notice().is_showing())
+
+
 # ------------------------------------------------------ over a real network
 #
 # Everything above stops at a decision, because the stub transport carries
@@ -638,6 +757,7 @@ func test_reconnecting_to_the_new_host_lands_on_the_board_of_the_same_match() ->
 	assert_eq(client.state().year, 3, "the same year")
 	assert_eq(client.state().settings.game_name, "Friday night", "the same match")
 	assert_eq(client.state().hosted_by, &"p2", "behind the new host")
+	assert_false(_main.migration_notice().is_showing(), "and the notice gone")
 
 
 ## Same seat, same match, so the conversation comes along (D197).

@@ -522,6 +522,10 @@ sending everybody back to the title screen. Steam hands lobby ownership to anoth
 member by itself, so the game only has to ask Steam who the owner is now and act on
 it. See [decisions.md D104](decisions.md).
 
+**Migration notice** — the words over the frozen screen while a match moves to a
+new host (`MigrationNotice`): "Migrating to new host..." until Steam names one,
+then "<name> will now host. Migrating...". See [decisions.md D337](decisions.md).
+
 **Taking over** — what the player Steam promotes does: `HostSession.take_over` wraps
 that player's own copy of the match in a `MatchAuthority` and starts hosting it. The
 copy is already complete, so nothing is asked of anybody.
