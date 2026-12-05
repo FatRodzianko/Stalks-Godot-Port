@@ -38,6 +38,11 @@ extends VBoxContainer
 ## with nothing to say, it is not there.
 
 
+## A company named in an outlier line was clicked: open its page (D345). The
+## screen holding the panel decides how; the panel only says which company.
+signal company_requested(stalk_id: StringName)
+
+
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 
 ## Captions for the outlier lines: the design's words (§6.3), which explain
@@ -105,6 +110,10 @@ var _narrow: bool = false
 var _market_second: CellRow
 var _outlier_details: Array[CellRow] = []
 
+## The company each outlier line names this year, in line order; empty for a
+## line with nothing to show. What a click on a name opens (D345).
+var _outlier_ids: Array[StringName] = [&"", &"", &"", &""]
+
 ## The public margin section: one box holding its rule, title and lines, built
 ## on first use and grown as a year needs more lines.
 var _public_box: VBoxContainer
@@ -129,6 +138,7 @@ func _ready() -> void:
 		_outliers.add_child(row)
 		row.configure([COLUMN_CHARS, COLUMN_CHARS, 0])
 		row.set_cell_variation(0, &"Faint")
+		row.cell_pressed.connect(_on_outlier_row_cell_pressed.bind(_outlier_rows.size()))
 		_outlier_rows.append(row)
 
 
@@ -160,6 +170,7 @@ func set_narrow() -> void:
 		_outliers.add_child(detail)
 		_outliers.move_child(detail, caption.get_index() + 1)
 		detail.configure([HALF_INDENT_CHARS, COMPANY_CHARS, 0])
+		detail.cell_pressed.connect(_on_outlier_row_cell_pressed.bind(index))
 		_outlier_details.append(detail)
 
 
@@ -274,25 +285,28 @@ func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: S
 	var stalk: StalkState = state.stalk_by_id(stalk_id)
 	if stalk != null:
 		name = stalk.definition.display_name
+	_outlier_ids[index] = stalk_id
+	# The line holding the company and the figure: the outlier's own line, or
+	# in the narrow layout the one under its caption.
+	var line: CellRow = row
 	if _narrow:
 		# The caption stays even in a year with nothing to show, so the panel
 		# keeps one shape; only the line under it is blank.
 		row.set_texts([captions[index]])
+		line = _outlier_details[index]
 		if stalk_id.is_empty():
-			_outlier_details[index].set_texts(["", "", ""])
-			_outlier_details[index].set_cell_tooltip(2, "")
+			line.set_texts(["", "", ""])
 		else:
-			_outlier_details[index].set_texts(["", name, detail])
-			_outlier_details[index].set_cell_tooltip(2, detail)
-		return
-	if stalk_id.is_empty():
+			line.set_texts(["", name, detail])
+	elif stalk_id.is_empty():
 		row.set_texts(["", "", ""])
-		row.set_cell_tooltip(2, "")
-		return
-	row.set_texts([captions[index], name, detail])
-	# The figure's column is what is left of the line, and a desk pick's
-	# strategies can run past it; the whole of it is the tooltip (D344).
-	row.set_cell_tooltip(2, detail)
+	else:
+		row.set_texts([captions[index], name, detail])
+	# The company's name opens its page (D345), and the figure, which takes
+	# what is left of the line and can run past it (a desk pick's strategies),
+	# shows whole as a tooltip only when it is cut off (D344, D345).
+	line.set_cell_link(1, not stalk_id.is_empty() and stalk != null)
+	line.set_cell_tooltip_when_clipped(2, detail if not stalk_id.is_empty() else "")
 
 
 ## The viewer's own margin lines, or nothing (study §12 E).
@@ -373,6 +387,20 @@ func _desk_detail(digest: YearDigest) -> String:
 	if names.is_empty():
 		return "%d shares net" % digest.desk_pick_shares
 	return Palette.sentence_case("%s buying" % Palette.list_names(names))
+
+
+func _on_outlier_row_cell_pressed(cell: int, outlier: int) -> void:
+	if cell != 1 or _outlier_ids[outlier].is_empty():
+		return
+	company_requested.emit(_outlier_ids[outlier])
+
+
+## The line holding outlier `index`'s company and figure: its own line, or in
+## the narrow layout the one under its caption. For tests.
+func outlier_company_line(index: int) -> CellRow:
+	if _narrow:
+		return _outlier_details[index]
+	return _outlier_rows[index]
 
 
 ## The market line, each industry's cell row and each outlier's line, for tests

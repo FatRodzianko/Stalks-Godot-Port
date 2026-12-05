@@ -957,18 +957,73 @@ func test_the_reviews_columns_line_up() -> void:
 		assert_almost_eq(lefts[2], third, 0.5, "the third column")
 
 
-## D344: an outlier's figure is its tooltip, so a desk pick's strategies cut
-## off at the edge can still be read.
-func test_an_outliers_figure_is_its_tooltip() -> void:
+## D345: an outlier's figure has a tooltip only when it is cut off, and then
+## the whole of it (D187: a tooltip that repeats what shows says nothing).
+func test_an_outliers_figure_has_a_tooltip_only_when_cut_off() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
+	_screen.size = Vector2(640, 360)
+	_screen.news_panel().close()
+	_click_label(_screen.get_node("%EventPanel"))
+	await wait_physics_frames(3)
 	var review: YearDigestPanel = _screen.year_digest()
-	for index: int in 4:
-		var row: CellRow = review.outlier_row(index)
-		if row.cell_text(2).is_empty():
-			assert_eq(row.cell_tooltip(2), "", "a blank line has no tooltip")
-		else:
-			assert_eq(row.cell_tooltip(2).replace("
-", " "), row.cell_text(2))
+	var line: CellRow = review.outlier_company_line(0)
+	assert_false(line.cell_text(2).is_empty(), "set-up: the surprise has a figure")
+	line.refresh_clip_tooltip(2)
+	assert_false(line.cell_overflows(2), "set-up: it fits")
+	assert_eq(line.cell_tooltip(2), "", "a figure that fits has no tooltip")
+
+
+func test_a_cut_off_cell_shows_it_whole_as_its_tooltip() -> void:
+	var row: CellRow = preload("res://src/ui/widgets/cell_row.tscn").instantiate()
+	add_child_autofree(row)
+	row.configure([6, 0])
+	row.custom_minimum_size.x = 6 * 20
+	row.size.x = 6 * 20
+	var long: String = "Contrarian, panic and value buying"
+	row.set_texts(["Desk", long])
+	row.set_cell_tooltip_when_clipped(1, long)
+	await wait_physics_frames(2)
+	row.refresh_clip_tooltip(1)
+	assert_true(row.cell_overflows(1), "set-up: cut off")
+	assert_eq(row.cell_tooltip(1), TermTips.fit(long))
+	row.set_texts(["Desk", "Short"])
+	row.set_cell_tooltip_when_clipped(1, "Short")
+	await wait_physics_frames(2)
+	row.refresh_clip_tooltip(1)
+	assert_eq(row.cell_tooltip(1), "", "fits, so none")
+
+
+## D345: a company named in the news panel's year in review is a link; a click
+## closes the news and opens its page.
+func test_a_company_in_the_review_opens_its_page() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	_screen.news_panel().close()
+	_click_label(_screen.get_node("%EventPanel"))
+	assert_true(_screen.news_panel().is_open(), "set-up")
+	var digest: YearDigest = YearDigest.for_latest_year(_state())
+	var line: CellRow = _screen.year_digest().outlier_company_line(0)
+	assert_true(line.is_cell_link(1), "the surprise's company is a link")
+	assert_false(line.is_cell_link(2), "its figure is not")
+
+	line.cell_pressed.emit(1)
+
+	assert_false(_screen.news_panel().is_open(), "the news closed")
+	assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+	assert_eq(_tabs().company_tab().shown_id(), digest.surprise_id)
+
+
+func test_a_company_in_the_market_tabs_review_opens_its_page() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	_screen.news_panel().close()
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var digest: YearDigest = YearDigest.for_latest_year(_state())
+	var line: CellRow = _tabs().market_tab().review().outlier_company_line(0)
+	assert_true(line.is_cell_link(1))
+
+	line.cell_pressed.emit(1)
+
+	assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+	assert_eq(_tabs().company_tab().shown_id(), digest.surprise_id)
 
 
 ## D344: a headline and the text under it have a dark rule between them; news
@@ -978,8 +1033,7 @@ func test_a_dark_rule_parts_a_headline_from_its_text() -> void:
 	var panel: NewsPanel = _screen.news_panel()
 	panel.show_news("The headline.", "", "The text under it.")
 	assert_true(panel.has_headline_rule())
-	assert_eq(panel.description_text(), "The headline.
-The text under it.")
+	assert_eq(panel.description_text(), "The headline.\nThe text under it.")
 	panel.show_news("Only a headline.", "")
 	assert_false(panel.has_headline_rule(), "a headline alone")
 	panel.show_news("", "", "Text with no headline.")

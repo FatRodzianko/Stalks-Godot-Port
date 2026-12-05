@@ -743,6 +743,11 @@ headline and its text; the year in review's sections on one three-column grid
 (the panel 4 characters wider); "Year N sentiment" now reads "Year N momentum";
 an outlier's figure is its tooltip, so a cut-off desk pick can be read.
 
+**The year in review's companies are links, done 2026-12-05 (D345).** A
+company in the four outlier lines is underlined; a click closes the news and
+opens its page, and the Market tab's copy does the same. A figure's tooltip now
+shows only when it is cut off.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

@@ -1594,6 +1594,10 @@ follow `state.stalks`, the match's own order.
 `src/ui/term_tips.gd`, so a definition is written once. `TermTips.fit` wraps any
 tooltip to `MAX_CHARS`; `CellRow.set_cell_tooltip` calls it, so every table cell's
 tooltip is wrapped without the caller remembering (D184).
+`CellRow.set_cell_tooltip_when_clipped` gives a cell its whole text as a tooltip
+only while the text is cut off, and `CellRow.set_cell_link` makes a cell an
+underlined link that emits `cell_pressed`: the year in review's companies use
+both (D345).
 
 **Dividers** between sections and between the items of a list are two theme type
 variations, `SectionRule` and `MinorRule`; a rule built in code comes from

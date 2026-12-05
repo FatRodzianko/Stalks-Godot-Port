@@ -45,6 +45,13 @@ var key: StringName = &""
 var _clickable: bool = false
 var _labels: Array[Label] = []
 
+## Cells whose tooltip shows only while their text is cut off, by cell: the
+## whole text (`set_cell_tooltip_when_clipped`, D345).
+var _clip_tips: Dictionary[int, String] = {}
+
+## Cells drawn as links, underlined, by cell (`set_cell_link`, D345).
+var _links: Dictionary[int, bool] = {}
+
 @onready var _cells: HBoxContainer = %Cells
 
 
@@ -56,6 +63,8 @@ func configure(widths: Array[int], aligns: Array[int] = []) -> void:
 		_cells.remove_child(label)
 		label.queue_free()
 	_labels.clear()
+	_clip_tips.clear()
+	_links.clear()
 	for index: int in widths.size():
 		var label: Label = Label.new()
 		label.clip_text = true
@@ -126,6 +135,59 @@ func set_cell_tooltip(index: int, text: String) -> void:
 	if index >= 0 and index < _labels.size():
 		_labels[index].tooltip_text = TermTips.fit(text)
 		_labels[index].mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+## A tooltip that shows only while the cell's text is cut off, and then holds
+## the whole of it (D345). A tooltip that repeats what is already on screen
+## says nothing (D187), so a figure that fits has none. Checked as the pointer
+## arrives, since whether it fits depends on the width the row was laid out at.
+func set_cell_tooltip_when_clipped(index: int, text: String) -> void:
+	if index < 0 or index >= _labels.size():
+		return
+	var label: Label = _labels[index]
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	if not _clip_tips.has(index):
+		label.mouse_entered.connect(_on_clip_tip_cell_mouse_entered.bind(index))
+	_clip_tips[index] = text
+	label.tooltip_text = ""
+
+
+## Makes one cell a link to something (a company's page, D345): underlined in
+## its own color, the pointing hand over it, and clicks emit `cell_pressed`.
+## `on` false leaves it plain text that takes no clicks, for a line with
+## nothing to link to this time.
+func set_cell_link(index: int, on: bool) -> void:
+	if index < 0 or index >= _labels.size():
+		return
+	var label: Label = _labels[index]
+	if not _links.has(index):
+		label.gui_input.connect(_on_cell_input.bind(index))
+		label.draw.connect(_on_link_cell_drawn.bind(index))
+	_links[index] = on
+	if on:
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	else:
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.mouse_default_cursor_shape = PLAIN_CURSOR
+	label.queue_redraw()
+
+
+## Gives a `set_cell_tooltip_when_clipped` cell its tooltip if its text is cut
+## off at its present width, and none if it fits. Run as the pointer arrives;
+## public so a test can do what the pointer does.
+func refresh_clip_tooltip(index: int) -> void:
+	if index < 0 or index >= _labels.size() or not _clip_tips.has(index):
+		return
+	var tip: String = ""
+	if cell_overflows(index):
+		tip = _clip_tips[index]
+	_labels[index].tooltip_text = TermTips.fit(tip)
+
+
+## Whether a cell is a live link now. For tests.
+func is_cell_link(index: int) -> bool:
+	return _links.get(index, false)
 
 
 ## Makes one cell take clicks on its own, emitting `cell_pressed` with its
@@ -229,8 +291,44 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_cell_input(event: InputEvent, index: int) -> void:
+	if _links.has(index) and not _links[index]:
+		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
 	cell_pressed.emit(index)
+
+
+func _on_clip_tip_cell_mouse_entered(index: int) -> void:
+	refresh_clip_tooltip(index)
+
+
+## The link's underline, as wide as the text shows, in the cell's font color.
+## A `Label` cannot underline, and the cell stays a `Label` so it lines up with
+## every other cell; the whisper links that are underlined use a
+## `RichTextLabel` instead (D299). Placed where the font says an underline goes,
+## as the `RichTextLabel` places it, so the two look alike: in this font one
+## pixel row below the baseline, leaving a clear row under the letters.
+func _on_link_cell_drawn(index: int) -> void:
+	if index >= _labels.size() or not _links.get(index, false):
+		return
+	var label: Label = _labels[index]
+	if label.text.is_empty():
+		return
+	var font: Font = label.get_theme_font(&"font")
+	var font_size: int = label.get_theme_font_size(&"font_size")
+	var left: float = 0.0
+	var top: float = 0.0
+	var room: float = label.size.x
+	var style: StyleBox = label.get_theme_stylebox(&"normal")
+	if style != null:
+		left = style.get_margin(SIDE_LEFT)
+		top = style.get_margin(SIDE_TOP)
+		room -= left + style.get_margin(SIDE_RIGHT)
+	var width: float = minf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, room)
+	# Drawn at a half pixel so the one-pixel line fills one row rather than
+	# straddling two and smearing up against the letters (the owner, D345).
+	var below: float = roundf(font.get_underline_position(font_size))
+	var y: float = top + font.get_ascent(font_size) + below + 0.5
+	label.draw_line(Vector2(left, y), Vector2(left + width, y), label.get_theme_color(&"font_color"), 1.0)

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv)
 
 ---
 
@@ -5557,7 +5557,36 @@ year's news on.
 19. Scroll the right half down to THE YEAR IN REVIEW.
 20. Check its industries are in two columns with a space between each move and the next name.
 21. Hover the mouse over the line under **The desk piled into**, at its right end.
-22. Check the tooltip shows the whole figure.
+22. Check the tooltip shows the whole figure. (Since D345, a figure that is not cut off has no tooltip.)
+
+<a id="section-bv"></a>
+
+### BV - The year in review's companies open their page (decisions.md D345)
+
+One machine, a locally exported build containing D345. Settings must have the
+year's news on.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **Ready for New Year**.
+7. Check the company names beside **Biggest earnings surprise**, **Biggest disappointment**, **Dividend cut** and **The desk piled into** are underlined.
+8. Hover the mouse over the company beside **Biggest earnings surprise**.
+9. Check the pointer is a hand.
+10. Hover the mouse over the figure at the right of the same line (for example **Profit +53%**).
+11. Check no tooltip appears.
+12. Click the company beside **Biggest earnings surprise**.
+13. Check the news closed and the **COMPANY** tab shows that company.
+14. Click **MARKET**.
+15. Scroll the right half down to THE YEAR IN REVIEW.
+16. Click the underlined company under **Biggest disappointment**.
+17. Check the **COMPANY** tab shows that company.
+18. Click **MARKET**.
+19. Hover the mouse over the figure under **The desk piled into**.
+20. If the figure ends in "...", check the tooltip shows it whole.
+21. If it does not, check no tooltip appears.
 
 ### Known gaps, so they are not surprises
 

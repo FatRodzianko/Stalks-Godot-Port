@@ -12973,7 +12973,7 @@ name `sentiment`.
 **4. An outlier's figure is its tooltip.** The figure is the last column and
 takes what is left of the line, so a desk pick naming several strategies was
 cut off. The whole figure is now its tooltip, in both layouts; a blank line has
-none. A tooltip rather than scrolling text on hover: tooltips are how the rest
+none. *Changed by D345: only when it is cut off.* A tooltip rather than scrolling text on hover: tooltips are how the rest
 of the game shows a clipped or explained value, and the board's scrolling names
 are for names that are always clipped.
 
@@ -12984,4 +12984,58 @@ year; "Year 4 momentum". `test_market_readouts.gd`: `text_under_headline`.
 Rendered with `tools/stalkleheads_shot.tscn` (frames 26 and 61) and looked at.
 **Not tested:** the tooltip on screen, and a real year's headline and text
 (manual-testing.md BU).
+
+### D345 - The year in review's companies are links; a figure's tooltip only when it is cut off
+**2026-12-05 · Asked for by the owner** · extends D222, D299, D344 · amends D344
+
+**1. A company named in an outlier line is a link.** In the four lines
+(biggest earnings surprise, biggest disappointment, dividend cut, the desk
+piled into) the company's name is underlined, the pointer is a hand over it,
+and a click opens its page on the Company tab: the route the Exchange, short
+interest (D222) and a whisper's link (D299) already take. In the news panel the
+click also closes the news. The Market tab's copy of the year in review links
+the same way.
+
+- **How.** `CellRow.set_cell_link` makes a cell a link: clicks emit
+  `cell_pressed`, and the cell draws its own one-pixel underline in its font
+  color, because a `Label` cannot underline. It stays a `Label` so it keeps
+  the grid (D344); the whisper links are a `RichTextLabel` (D299), which a
+  table cell is not. `YearDigestPanel` emits `company_requested`; the playing
+  screen closes the news and calls `MarketTabs.show_company`; `MarketTab`
+  passes its copy's request on with its whispers'.
+- **Why a `Label` and not a `RichTextLabel`.** The owner asked. A `Label`
+  trims a name too long for its 28-character column with "…" ("My Pillow, Your
+  Pillow, We're All Pillows!" is 41); a `RichTextLabel` cannot, and would cut
+  mid-letter or wrap to a second line, breaking the panel's fixed height
+  (D125). It also keeps every cell of the table the same kind, so alignment
+  and the clipped-tooltip check work alike. The cost is drawing the underline,
+  about twenty lines. The owner chose to keep the `Label`.
+- **Where the underline goes.** Where the font says an underline goes
+  (`Font.get_underline_position`, one pixel below the baseline in this font),
+  drawn on a whole pixel row, which is where the whisper links' `RichTextLabel`
+  draws it. The first version straddled two rows and touched the letters; the
+  owner saw it in the pictures.
+- **Underlined because the news panel closes on any click** (D101). Without a
+  mark a player has no reason to think a name does anything different. The
+  owner chose the underline.
+- **Not links:** the MARGIN CALLS lines (they name players) and the tickers in
+  YOUR MARGIN ACCOUNT. A blank line (no dividend cut this year) has nothing to
+  click and no hand.
+
+**2. An outlier's figure has a tooltip only when it is cut off.** D344 gave
+every figure its whole text as a tooltip. The owner asked whether that met the
+project's tooltip standards. It was wrapped (D309) and drawn like every other,
+but a tooltip on "Profit +53%" repeats what is already on screen, which D187
+ruled out for a desk trader's name. `CellRow.set_cell_tooltip_when_clipped`
+checks, as the pointer arrives, whether the text fits the width it was laid out
+at, and gives the tooltip only if it does not. Checked on hover because the
+width is only known after layout, and differs between the news panel and the
+Market tab.
+
+**Tested:** `test_stalkleheads_screen.gd`: the surprise's company a link and
+its figure not; a click closing the news and opening that company, and from the
+Market tab's copy; a figure that fits having no tooltip; a cut-off cell giving
+its whole text and a short one none. Rendered (frames 26 and 61 of
+`tools/stalkleheads_shot.tscn`). **Not tested:** a real mouse click and hover
+(manual-testing.md BV).
 

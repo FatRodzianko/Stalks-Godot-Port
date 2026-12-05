@@ -626,8 +626,5 @@ func test_the_text_under_a_headline_is_the_body_then_the_squeeze() -> void:
 	assert_eq(words.text_under_headline(), "", "a headline alone")
 	words.body = "Body."
 	words.squeeze_text = "Squeeze."
-	assert_eq(words.text_under_headline(), "Body.
-Squeeze.")
-	assert_eq(words.full_text(), "Head.
-Body.
-Squeeze.")
+	assert_eq(words.text_under_headline(), "Body.\nSqueeze.")
+	assert_eq(words.full_text(), "Head.\nBody.\nSqueeze.")

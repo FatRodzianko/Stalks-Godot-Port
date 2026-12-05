@@ -143,8 +143,7 @@ func text_under_headline() -> String:
 	for part: String in [body, squeeze_text]:
 		if not part.is_empty():
 			parts.append(part)
-	return "
-".join(parts)
+	return "\n".join(parts)
 
 
 static func _name_of(state: GameState, stalk_id: StringName) -> String:

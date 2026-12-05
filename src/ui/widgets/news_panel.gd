@@ -189,8 +189,7 @@ func is_open() -> bool:
 ## tests.
 func description_text() -> String:
 	if _body.visible:
-		return "%s
-%s" % [_description.text, _body.text]
+		return "%s\n%s" % [_description.text, _body.text]
 	return _description.text
 
 

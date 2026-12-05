@@ -539,7 +539,16 @@ func _ensure_market_tabs() -> void:
 		_year_digest = YearDigestScene.instantiate()
 		_news_panel.set_digest(_year_digest)
 		_news_panel.set_header(_year_digest.title_row())
+		_year_digest.company_requested.connect(_on_year_digest_company_requested)
 	_tell_market_tabs_the_event()
+
+
+## A company named in the news panel's year in review was clicked (D345):
+## close the news and open that company's page.
+func _on_year_digest_company_requested(stalk_id: StringName) -> void:
+	_news_panel.close()
+	if _market_tabs != null:
+		_market_tabs.show_company(stalk_id)
 
 
 ## A message typed on the Messages tab: sent through the session, which

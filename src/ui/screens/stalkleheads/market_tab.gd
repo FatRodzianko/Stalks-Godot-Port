@@ -101,6 +101,7 @@ func _ready() -> void:
 	_close_history_button.pressed.connect(hide_history)
 	visibility_changed.connect(_on_visibility_changed)
 	_review.set_narrow()
+	_review.company_requested.connect(_on_review_company_requested)
 	var captions: Dictionary[Line, String] = {
 		Line.INDEX: "Index level",
 		Line.PE: "Market P/E",
@@ -243,6 +244,12 @@ func _add_whisper(parent: VBoxContainer, line: WhisperRound.Line, state: GameSta
 
 
 func _on_whisper_row_company_requested(stalk_id: StringName) -> void:
+	company_requested.emit(stalk_id)
+
+
+## A company named in the year in review was clicked (D345): open it, the same
+## route as a whisper's link.
+func _on_review_company_requested(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
 
 
