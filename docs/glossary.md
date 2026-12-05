@@ -215,7 +215,9 @@ member's multiple.
 
 **Sentiment** — last year's whole-market price move, in percent, clamped to +/-20. It
 nudges every multiple this year and leans slightly into every industry's roll. It is
-*last* year's on purpose, so nothing this year depends on itself (§3.1).
+*last* year's on purpose, so nothing this year depends on itself (§3.1). The year in review
+labels it **momentum** ("Year 7 momentum -2%"), since it is carried over, not a
+forecast (decisions.md D344).
 
 **Multiple** — how many years of earnings the market pays for a share:
 `12.5 + sentiment x 0.02 + standing + regime premium`, clamped to 4-30. The

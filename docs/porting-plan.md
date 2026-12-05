@@ -738,6 +738,11 @@ over the stalks' value, which only the MARGIN dialog showed. A STALKS line now
 shows while anything is owed, the lines read CASH, STALKS, MARGIN OWED, NET,
 EQUITY %, BUYING POWER, and EQUITY %'s tooltip starts "NET ÷ STALKS".
 
+**The news panel tidied, done 2026-12-05 (D344).** A dark rule between a
+headline and its text; the year in review's sections on one three-column grid
+(the panel 4 characters wider); "Year N sentiment" now reads "Year N momentum";
+an outlier's figure is its tooltip, so a cut-off desk pick can be read.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

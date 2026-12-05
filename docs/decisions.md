@@ -12929,3 +12929,59 @@ POWER.
 sum adding up, and EQUITY % equal to NET over STALKS. **Not tested:** the
 tooltip on screen (manual-testing.md BT).
 
+### D344 - The news panel: a rule under the headline, one grid for the year in review, "momentum"
+**2026-12-05 · Asked for by the owner, from play** · extends D186, D342
+
+Four changes to the news panel, from one screenshot.
+
+**1. A dark rule between the headline and its text.** StalkleHeads market news
+has a headline and text under it; they were one block. The panel now shows the
+headline, a dark rule (`MinorRule`), then the text and any squeeze. Dark rather
+than bright, because bright rules part sections (D254) and these are two parts
+of one item. Only when both are there: a headline alone, text with no
+headline (a squeeze-only year, the base game's events) and a quiet year have no
+rule. `YearEventText.text_under_headline`; `NewsPanel.show_news` takes the
+text as an optional third argument.
+
+**2. One grid for the year in review.** Its sections each had their own column
+widths, and the industries' grid added the theme's 4 px between columns, so no
+two sections' columns started at the same place. In the wide layout every
+section now starts its columns at 0, 28 and 56 characters
+(`YearDigestPanel.COLUMN_CHARS`): the market line (its first column holds "The
+Market:", the move and the mood), the industries (name, move and gap, with no
+grid separation) and the outliers (caption, company, figure). YOUR MARGIN
+ACCOUNT and MARGIN CALLS use the same first column.
+
+*Why 28, not 27.* At 27 the market's first column could not fit "The
+Market:", a four-character move and "-> bear..." with a space either side of
+the move and after the mood: the mood ran into "Market P/E". 28 fits. The news
+panel widened from 80 to 84 characters (480 to 504 px) to hold three columns;
+it still fits 640 x 360 (`test_stalkleheads_screen.gd`).
+
+The narrow copy on the Market tab is unchanged: it has no three-column grid,
+and keeps its widths and the theme's gap between the industries.
+
+**3. "Year N momentum", not "Year N sentiment".** The owner read it as a
+forecast and asked for "Year 19 forecast: +2%". It is not a forecast: it is this
+year's index move, held to ±20%, carried into next year as a small nudge to
+every P/E (glossary "Sentiment"); +2% adds about 0.04 to a P/E of 12.5.
+"Forecast" would say the market will rise 2%, which nothing predicts. Offered
+"momentum", "Carries into Year N", "forecast" and no change, the owner chose
+"momentum". The tooltip is unchanged and still explains it. The code keeps the
+name `sentiment`.
+
+**4. An outlier's figure is its tooltip.** The figure is the last column and
+takes what is left of the line, so a desk pick naming several strategies was
+cut off. The whole figure is now its tooltip, in both layouts; a blank line has
+none. A tooltip rather than scrolling text on hover: tooltips are how the rest
+of the game shows a clipped or explained value, and the board's scrolling names
+are for names that are always clipped.
+
+**Tested:** `test_stalkleheads_screen.gd`: the three sections' column edges
+equal, measured on screen; every outlier's tooltip equal to its figure; the
+rule shown for a headline with text and not for a headline alone or a quiet
+year; "Year 4 momentum". `test_market_readouts.gd`: `text_under_headline`.
+Rendered with `tools/stalkleheads_shot.tscn` (frames 26 and 61) and looked at.
+**Not tested:** the tooltip on screen, and a real year's headline and text
+(manual-testing.md BU).
+

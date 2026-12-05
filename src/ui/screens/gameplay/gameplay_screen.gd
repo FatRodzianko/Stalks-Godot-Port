@@ -1640,11 +1640,11 @@ func _on_more_requested() -> void:
 	if _news_panel == null:
 		return
 	_refresh_digest()
-	var description: String = _event_flavour.full_text()
 	var latest: EarningsYearResult = _session.state().latest_result() as EarningsYearResult
 	if latest != null:
-		description = YearEventText.of(_session.state(), latest).full_text()
-	_news_panel.show_news(description, _event_effect.text)
+		_show_year_event_news(YearEventText.of(_session.state(), latest))
+		return
+	_news_panel.show_news(_event_flavour.full_text(), _event_effect.text)
 
 
 ## Puts the year's event in front of the player.
@@ -1657,12 +1657,23 @@ func _announce_the_news(result: YearResult) -> void:
 	if not NewsPanel.is_wanted():
 		return
 	_refresh_digest()
-	var description: String = ""
 	if result is EarningsYearResult:
-		description = YearEventText.of(_session.state(), result as EarningsYearResult).full_text()
-	elif result.event != null:
+		_show_year_event_news(YearEventText.of(_session.state(), result as EarningsYearResult))
+		return
+	var description: String = ""
+	if result.event != null:
 		description = result.event.flavour_text
 	_news_panel.show_news(description, _event_effect.text)
+
+
+## A StalkleHeads year's news in the panel: the headline, then the text under
+## it below a dark rule (D344), or all of it as one block without a headline.
+func _show_year_event_news(words: YearEventText) -> void:
+	var under: String = words.text_under_headline()
+	if under.is_empty():
+		_news_panel.show_news(words.full_text(), _event_effect.text)
+		return
+	_news_panel.show_news(words.headline, _event_effect.text, under)
 
 
 ## The year in review, from the state as the year left it (design 6.3).

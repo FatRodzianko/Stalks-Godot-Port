@@ -915,17 +915,75 @@ func test_a_short_year_does_not_scroll() -> void:
 	assert_false(panel.scroll().get_v_scroll_bar().visible, "no scroll bar")
 
 
-## The sentiment line says what it is: next year's sentiment, as a move.
-func test_the_digest_names_next_years_sentiment() -> void:
+## The sentiment line says what it is: this year's move carried into next
+## year, named momentum rather than a forecast, which it is not (D344).
+func test_the_digest_names_next_years_momentum() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	var digest: YearDigest = YearDigest.for_latest_year(_state())
 	_screen.news_panel().close()
 	_click_label(_screen.get_node("%EventPanel"))
 	assert_string_contains(
 		_screen.year_digest().lines_text()[1],
-		"Year 4 sentiment %s" % Palette.format_percent_change(digest.next_sentiment),
+		"Year 4 momentum %s" % Palette.format_percent_change(digest.next_sentiment),
 	)
 	assert_eq(digest.next_sentiment, _state().market.sentiment)
+
+
+## D344: in the news panel the year in review's sections share one grid. The
+## second and third columns of the market line, the industries and the
+## outliers all start at the same place.
+func test_the_reviews_columns_line_up() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	_screen.size = Vector2(640, 360)
+	_screen.news_panel().close()
+	_click_label(_screen.get_node("%EventPanel"))
+	await wait_physics_frames(3)
+	var review: YearDigestPanel = _screen.year_digest()
+	var outlier: CellRow = review.outlier_row(0)
+	var second: float = outlier.cell_left(1)
+	var third: float = outlier.cell_left(2)
+	assert_true(outlier.cell_left(0) < second and second < third, "laid out: %s %s %s" % [outlier.cell_left(0), second, third])
+	assert_almost_eq(review.market_row().cell_left(3), second, 0.5, "the market P/E")
+	assert_almost_eq(review.market_row().cell_left(4), third, 0.5, "the momentum")
+	var lefts: Array[float] = []
+	for row: CellRow in review.industry_rows():
+		if not lefts.has(row.cell_left(0)):
+			lefts.append(row.cell_left(0))
+	lefts.sort()
+	assert_eq(lefts.size(), 3, "three industry columns: %s" % [lefts])
+	if lefts.size() == 3:
+		assert_almost_eq(lefts[0], outlier.cell_left(0), 0.5, "the first column")
+		assert_almost_eq(lefts[1], second, 0.5, "the second column")
+		assert_almost_eq(lefts[2], third, 0.5, "the third column")
+
+
+## D344: an outlier's figure is its tooltip, so a desk pick's strategies cut
+## off at the edge can still be read.
+func test_an_outliers_figure_is_its_tooltip() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	var review: YearDigestPanel = _screen.year_digest()
+	for index: int in 4:
+		var row: CellRow = review.outlier_row(index)
+		if row.cell_text(2).is_empty():
+			assert_eq(row.cell_tooltip(2), "", "a blank line has no tooltip")
+		else:
+			assert_eq(row.cell_tooltip(2).replace("
+", " "), row.cell_text(2))
+
+
+## D344: a headline and the text under it have a dark rule between them; news
+## with only one of them has none.
+func test_a_dark_rule_parts_a_headline_from_its_text() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.show_news("The headline.", "", "The text under it.")
+	assert_true(panel.has_headline_rule())
+	assert_eq(panel.description_text(), "The headline.
+The text under it.")
+	panel.show_news("Only a headline.", "")
+	assert_false(panel.has_headline_rule(), "a headline alone")
+	panel.show_news("", "", "Text with no headline.")
+	assert_false(panel.has_headline_rule(), "a quiet year")
 
 
 func test_the_mood_line_carries_the_index_move() -> void:

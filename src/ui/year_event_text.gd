@@ -133,6 +133,20 @@ func full_text() -> String:
 	return "\n".join(parts)
 
 
+## The text under the headline, for the news panel, which draws a rule between
+## them (decisions.md D344): the news text and the squeeze, each on its own
+## line. Empty in a year with no headline, where `full_text` is all there is.
+func text_under_headline() -> String:
+	if headline.is_empty():
+		return ""
+	var parts: PackedStringArray = []
+	for part: String in [body, squeeze_text]:
+		if not part.is_empty():
+			parts.append(part)
+	return "
+".join(parts)
+
+
 static func _name_of(state: GameState, stalk_id: StringName) -> String:
 	var row: StalkState = state.stalk_by_id(stalk_id)
 	if row == null:

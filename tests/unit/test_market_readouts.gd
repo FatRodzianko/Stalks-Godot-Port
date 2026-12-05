@@ -615,3 +615,19 @@ func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() 
 	]))
 	assert_eq(words.squeeze_change, 25)
 	assert_eq(words.full_text(), "Squeeze words for Hand D.", "the panel shows the words, not the effects")
+	assert_eq(words.text_under_headline(), "", "no headline, so nothing goes under one (D344)")
+
+
+## D344: the news panel puts the text and the squeeze under the headline, below
+## a rule.
+func test_the_text_under_a_headline_is_the_body_then_the_squeeze() -> void:
+	var words: YearEventText = YearEventText.new()
+	words.headline = "Head."
+	assert_eq(words.text_under_headline(), "", "a headline alone")
+	words.body = "Body."
+	words.squeeze_text = "Squeeze."
+	assert_eq(words.text_under_headline(), "Body.
+Squeeze.")
+	assert_eq(words.full_text(), "Head.
+Body.
+Squeeze.")

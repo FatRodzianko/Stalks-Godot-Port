@@ -195,6 +195,21 @@ func cell_count() -> int:
 	return _labels.size()
 
 
+## Where a cell's left edge is on screen, so a test can check that two tables'
+## columns line up (D344).
+func cell_left(index: int) -> float:
+	if index < 0 or index >= _labels.size():
+		return 0.0
+	return _labels[index].global_position.x
+
+
+## A cell's tooltip, as it shows. For tests.
+func cell_tooltip(index: int) -> String:
+	if index < 0 or index >= _labels.size():
+		return ""
+	return _labels[index].tooltip_text
+
+
 ## The whole row as one line, cells joined by a space. For tests.
 func line_text() -> String:
 	var texts: PackedStringArray = []

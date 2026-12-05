@@ -97,6 +97,23 @@ text = ""
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="HeadlineRule" type="HSeparator" parent="Centre/Dialog/Body/Scroll/ScrollBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MinorRule"
+
+[node name="Body" type="Label" parent="Centre/Dialog/Body/Scroll/ScrollBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EventFlavour"
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Effect" type="Label" parent="Centre/Dialog/Body/Scroll/ScrollBody"]
 unique_name_in_owner = true
 layout_mode = 2

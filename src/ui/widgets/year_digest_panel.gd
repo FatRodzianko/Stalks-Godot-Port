@@ -47,13 +47,36 @@ const DISAPPOINTMENT: String = "Biggest disappointment"
 const DIVIDEND_CUT: String = "Dividend cut"
 const DESK_PICK: String = "The desk piled into"
 
+## **One grid for the wide layout (decisions.md D344).** Every section's
+## columns start at the same three places: 0, `COLUMN_CHARS` and twice that.
+## An outlier's caption, company and figure; each industry's name and move;
+## the market's move, its P/E and its momentum. The industries' grid has no
+## space between columns, so its cells sit on the same edges as a row's.
+##
+## 28 rather than 27, the old caption width: the market's first column needs
+## "The Market:", the move and the mood with a space either side of the move
+## and after the mood, which is 28 with a four-character move.
+const COLUMN_CHARS: int = 28
+
+## The wide layout's whole width: three columns. The news panel is this wide.
+const WIDE_CHARS: int = 3 * COLUMN_CHARS
+
+## The narrow layout's caption and company widths, unchanged by the grid.
 const CAPTION_CHARS: int = 27
 const COMPANY_CHARS: int = 26
-const INDUSTRY_NAME_CHARS: int = 19
+const INDUSTRY_NAME_CHARS: int = 20
 const INDUSTRY_MOVE_CHARS: int = 6
 
-## Space after each industry's move, so the next name does not touch it.
-const INDUSTRY_GAP_CHARS: int = 2
+## Space after each industry's move, so the next name does not touch it. The
+## three make one column of the grid.
+const INDUSTRY_GAP_CHARS: int = COLUMN_CHARS - INDUSTRY_NAME_CHARS - INDUSTRY_MOVE_CHARS
+
+## The wide market line's first column: "The Market:", the move and the mood.
+## The move is written with a space before it, and the mood, "-> bear..." at its
+## longest (10), keeps a space before the next column.
+const MARKET_CAPTION_CHARS: int = 11
+const MARKET_MOVE_CHARS: int = 6
+const MARKET_MOOD_CHARS: int = COLUMN_CHARS - MARKET_CAPTION_CHARS - MARKET_MOVE_CHARS
 
 ## The narrow layout's widths: an industry name and gap that put two columns in
 ## half the Market tab, and the indent under an outlier's caption.
@@ -96,13 +119,15 @@ var _margin_rows: Array[CellRow] = []
 func _ready() -> void:
 	_title.configure([0, 8], [CellRow.LEFT, CellRow.RIGHT])
 	_title.set_cell_variation(0, &"SubHeading")
-	_market.configure([12, 6, 14, 17, 0])
+	_market.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS, MARKET_MOOD_CHARS, COLUMN_CHARS, 0])
+	# No space between the industries' columns, so they sit on the grid.
+	_industries.add_theme_constant_override(&"h_separation", 0)
 	_market.set_cell_tooltip(3, TermTips.MARKET_PE)
 	_market.set_cell_tooltip(4, TermTips.SENTIMENT)
 	for caption: String in [SURPRISE, DISAPPOINTMENT, DIVIDEND_CUT, DESK_PICK]:
 		var row: CellRow = CellRowScene.instantiate()
 		_outliers.add_child(row)
-		row.configure([CAPTION_CHARS, COMPANY_CHARS, 0])
+		row.configure([COLUMN_CHARS, COLUMN_CHARS, 0])
 		row.set_cell_variation(0, &"Faint")
 		_outlier_rows.append(row)
 
@@ -125,6 +150,8 @@ func set_narrow() -> void:
 	_market_second.set_cell_tooltip(0, TermTips.MARKET_PE)
 	_market_second.set_cell_tooltip(1, TermTips.SENTIMENT)
 	_industries.columns = 2
+	# The narrow layout has no grid to keep; the theme's gap parts its columns.
+	_industries.remove_theme_constant_override(&"h_separation")
 	for index: int in _outlier_rows.size():
 		var caption: CellRow = _outlier_rows[index]
 		caption.configure([0])
@@ -143,7 +170,7 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 	var move: String = Palette.format_percent_change(digest.index_move_percent)
 	var mood: String = "-> %s" % MarketMood.label(digest.mood)
 	var pe: String = "Market P/E %s" % Palette.format_decimal(digest.market_pe, 1)
-	var sentiment: String = "Year %d sentiment %s" % [digest.year + 1, Palette.format_percent_change(digest.next_sentiment)]
+	var sentiment: String = "Year %d momentum %s" % [digest.year + 1, Palette.format_percent_change(digest.next_sentiment)]
 	_market.set_cell_colour(1, Palette.for_percent(digest.index_move_percent))
 	_market.set_cell_colour(2, Palette.for_mood(digest.mood))
 	if _narrow:
@@ -151,7 +178,7 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 		_market_second.set_texts([pe, sentiment])
 		_market_second.set_cell_colour(1, Palette.for_percent(digest.next_sentiment))
 	else:
-		_market.set_texts(["The Market:", move, mood, pe, sentiment])
+		_market.set_texts(["The Market:", " " + move, mood, pe, sentiment])
 		_market.set_cell_colour(4, Palette.for_percent(digest.next_sentiment))
 
 	_show_industries(digest)
@@ -199,7 +226,7 @@ func _show_public_margin(digest: YearDigest, state: GameState) -> void:
 		var row: CellRow = CellRowScene.instantiate()
 		_public_box.add_child(row)
 		if not _narrow:
-			row.configure([CAPTION_CHARS, EVENT_CHARS, 0])
+			row.configure([COLUMN_CHARS, EVENT_CHARS, 0])
 			row.set_cell_variation(1, &"Danger")
 		elif _public_rows.size() % 2 == 0:
 			row.configure([HALF_NAME_CHARS, 0])
@@ -253,13 +280,19 @@ func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: S
 		row.set_texts([captions[index]])
 		if stalk_id.is_empty():
 			_outlier_details[index].set_texts(["", "", ""])
+			_outlier_details[index].set_cell_tooltip(2, "")
 		else:
 			_outlier_details[index].set_texts(["", name, detail])
+			_outlier_details[index].set_cell_tooltip(2, detail)
 		return
 	if stalk_id.is_empty():
 		row.set_texts(["", "", ""])
+		row.set_cell_tooltip(2, "")
 		return
 	row.set_texts([captions[index], name, detail])
+	# The figure's column is what is left of the line, and a desk pick's
+	# strategies can run past it; the whole of it is the tooltip (D344).
+	row.set_cell_tooltip(2, detail)
 
 
 ## The viewer's own margin lines, or nothing (study §12 E).
@@ -277,7 +310,10 @@ func _show_margin(change: MarginYearChange, state: GameState) -> void:
 		for _line: int in 3:
 			var row: CellRow = CellRowScene.instantiate()
 			add_child(row)
-			row.configure([CAPTION_CHARS, COMPANY_CHARS, 0])
+			if _narrow:
+				row.configure([CAPTION_CHARS, COMPANY_CHARS, 0])
+			else:
+				row.configure([COLUMN_CHARS, COLUMN_CHARS, 0])
 			row.set_cell_variation(0, &"Faint")
 			_margin_rows.append(row)
 	var shown: bool = change != null
@@ -337,6 +373,22 @@ func _desk_detail(digest: YearDigest) -> String:
 	if names.is_empty():
 		return "%d shares net" % digest.desk_pick_shares
 	return Palette.sentence_case("%s buying" % Palette.list_names(names))
+
+
+## The market line, each industry's cell row and each outlier's line, for tests
+## of the shared grid (D344).
+func market_row() -> CellRow:
+	return _market
+
+
+func industry_rows() -> Array[CellRow]:
+	var rows: Array[CellRow] = []
+	rows.assign(_industry_rows.values())
+	return rows
+
+
+func outlier_row(index: int) -> CellRow:
+	return _outlier_rows[index]
 
 
 ## The heading row, THE YEAR IN REVIEW and the year, so the news panel can

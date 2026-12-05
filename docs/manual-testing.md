@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu)
 
 ---
 
@@ -5528,6 +5528,36 @@ One machine, a locally exported build containing D343.
 26. Click **PAY**.
 27. Check **MARGIN OWED** is gone.
 28. Check **STALKS** and **EQUITY %** are gone.
+
+<a id="section-bu"></a>
+
+### BU - The news panel's rule, columns, momentum and tooltip (decisions.md D344)
+
+One machine, a locally exported build containing D344. Settings must have the
+year's news on.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Click **Ready for New Year**.
+7. Check the market line reads **Year 2 momentum** followed by a percent.
+8. Check **Market P/E**, the second industry column and the outliers' company names all start at the same left edge.
+9. Check the momentum, the third industry column and the outliers' figures all start at the same left edge.
+10. Check the mood (BULL!!! or bear...) has a space before **Market P/E**.
+11. If the year's news has a headline in capitals with text under it, check a dark green line sits between them.
+12. If the year's news is one block, check no line sits inside it.
+13. Click **Close**.
+14. Repeat steps 6 to 13 until steps 11 and 12 have each been seen once.
+15. Hover the mouse over the figure at the right of **The desk piled into**.
+16. Check the tooltip shows the whole figure, including any part cut off on the line.
+17. Click **Close**.
+18. Click **MARKET**.
+19. Scroll the right half down to THE YEAR IN REVIEW.
+20. Check its industries are in two columns with a space between each move and the next name.
+21. Hover the mouse over the line under **The desk piled into**, at its right end.
+22. Check the tooltip shows the whole figure.
 
 ### Known gaps, so they are not surprises
 

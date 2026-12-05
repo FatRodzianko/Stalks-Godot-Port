@@ -39,9 +39,9 @@ signal dismissed
 const NOTHING_HAPPENED: String = "No special event this year."
 
 
-## How wide the dialog is while it carries a year digest, in pixels: eighty
-## characters, which is what the digest's widest line needs (design §6.3).
-const DIGEST_WIDTH: int = 80 * 6
+## How wide the dialog is while it carries a year digest, in pixels: the
+## digest's three columns (design §6.3, decisions.md D344).
+const DIGEST_WIDTH: int = YearDigestPanel.WIDE_CHARS * CellRow.CELL_WIDTH
 
 ## Space kept free above and below the dialog when it is as tall as the screen
 ## allows, in pixels, so its border is never at the screen's edge.
@@ -56,6 +56,8 @@ const SCREEN_MARGIN: int = 8
 @onready var _digest_slot: VBoxContainer = %DigestSlot
 @onready var _news_rule: HSeparator = %NewsRule
 @onready var _description: Label = %Description
+@onready var _headline_rule: HSeparator = %HeadlineRule
+@onready var _body: Label = %Body
 @onready var _effect: Label = %Effect
 @onready var _close_button: Button = %CloseButton
 @onready var _dont_show_again: CheckBox = %DontShowAgain
@@ -90,9 +92,18 @@ func _on_dont_show_again_toggled(dont: bool) -> void:
 ##
 ## `description` is the event's own text and `effect` is what it did to which
 ## stalk. Both empty means a quiet year, and the panel says so.
-func show_news(description: String, effect: String) -> void:
+##
+## `body` is for news with a headline: `description` is then the headline and
+## `body` the text under it, with a dark rule between them (decisions.md D344).
+## Without a headline, or without text under it, there is one block and no
+## rule.
+func show_news(description: String, effect: String, body: String = "") -> void:
 	var quiet: bool = description.strip_edges().is_empty()
 	_description.text = NOTHING_HAPPENED if quiet else description
+	var has_body: bool = not quiet and not body.strip_edges().is_empty()
+	_body.text = body if has_body else ""
+	_body.visible = has_body
+	_headline_rule.visible = has_body
 	_effect.text = effect
 	_effect.visible = not effect.strip_edges().is_empty()
 
@@ -174,9 +185,18 @@ func is_open() -> bool:
 	return visible
 
 
-## The text on display. For tests.
+## The text on display, the headline and the text under it a line apart. For
+## tests.
 func description_text() -> String:
+	if _body.visible:
+		return "%s
+%s" % [_description.text, _body.text]
 	return _description.text
+
+
+## Whether the dark rule between the headline and its text shows. For tests.
+func has_headline_rule() -> bool:
+	return _headline_rule.visible
 
 
 ## **Clicking anywhere closes it, not only the button.**
