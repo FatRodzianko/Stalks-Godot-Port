@@ -9,8 +9,9 @@ extends RefCounted
 ## (`MarketNewsRules`).
 ##
 ## **How a line is chosen (§8.2).** For each slot, gather every line whose
-## conditions match this year and whose required lines have all been shown in
-## an earlier year (D210); if any of those is a follow-up - a line that
+## conditions match this year and whose chain allows it (D210, D347: what it
+## requires shown since it last was, its story not left unfinished, not spent
+## if it plays once, `ChainRules`); if any of those is a follow-up - a line that
 ## requires another - draw from the follow-ups; otherwise prefer the lines
 ## written for this exact industry, company or trader, then (company news and
 ## company whispers, D243) those written for any company of its industry, then
@@ -114,7 +115,7 @@ static func news_for(state: GameState, year: int) -> YearNews:
 	if target.news != null:
 		return target.news
 	var counts: Dictionary[StringName, int] = {}
-	var shown: Dictionary[StringName, bool] = {}
+	var shown: Dictionary[StringName, int] = {}
 	for each: int in range(1, year + 1):
 		var result: EarningsYearResult = MarketReadouts.result_for_year(state, each)
 		if result == null:
@@ -123,34 +124,36 @@ static func news_for(state: GameState, year: int) -> YearNews:
 			result.news = select(state, result, counts, shown)
 		for id: StringName in result.news.drawn:
 			counts[id] = counts.get(id, 0) + 1
+			shown[id] = each
 		_add_shown_in(state, each, shown)
 	return target.news
 
 
-## The ids of every news line shown in years 1 to `last_year`: each year's
-## news, its market news and the whispers heard at its end. What a line's
-## `requires` is checked against (D210): a line may follow one shown in an
-## earlier year, never one shown in its own.
-static func shown_through(state: GameState, last_year: int) -> Dictionary[StringName, bool]:
-	var shown: Dictionary[StringName, bool] = {}
+## Every news line shown in years 1 to `last_year`, with the last year it was:
+## each year's news, its market news and the whispers heard at its end. What a
+## line's chain is checked against (D210, D347): a line may follow one shown in
+## an earlier year, never one shown in its own.
+static func shown_through(state: GameState, last_year: int) -> Dictionary[StringName, int]:
+	var shown: Dictionary[StringName, int] = {}
 	for year: int in range(1, last_year + 1):
 		var news: YearNews = news_for(state, year)
 		if news != null:
 			for id: StringName in news.drawn:
-				shown[id] = true
+				shown[id] = year
 		_add_shown_in(state, year, shown)
 	return shown
 
 
-## Adds year `year`'s market news and the whispers heard at its end to `shown`.
-static func _add_shown_in(state: GameState, year: int, shown: Dictionary[StringName, bool]) -> void:
+## Records year `year`'s market news and the whispers heard at its end in
+## `shown` as last shown that year.
+static func _add_shown_in(state: GameState, year: int, shown: Dictionary[StringName, int]) -> void:
 	var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
 	if result != null and result.market_news != null:
-		shown[result.market_news.id] = true
+		shown[result.market_news.id] = year
 	var round: WhisperRound = whispers_for(state, year)
 	if round != null:
 		for id: StringName in round.drawn:
-			shown[id] = true
+			shown[id] = year
 
 
 ## One year's news, given how many times each line was drawn before it and
@@ -160,14 +163,14 @@ static func select(
 	state: GameState,
 	result: EarningsYearResult,
 	counts: Dictionary[StringName, int],
-	shown: Dictionary[StringName, bool] = {},
+	shown: Dictionary[StringName, int] = {},
 ) -> YearNews:
 	var news: YearNews = YearNews.new()
 	news.year = result.year
 	var content: NewsContent = state.market.news
 	if content == null:
 		return news
-	var pick: Pick = Pick.new(counts, shown, rng_for(result))
+	var pick: Pick = Pick.new(counts, ChainRules.new(content, shown), rng_for(result))
 	pick.know_lines(content)
 	pick.moves = NewsMoves.of_played_year(result)
 	if result.market_news != null:
@@ -180,12 +183,13 @@ static func select(
 	return news
 
 
-## What every draw in a year needs: the bag's counts, what was shown before,
-## the year's own generator, and what has been drawn so far this year.
+## What every draw in a year needs: the bag's counts, the chains as the
+## earlier years left them, the year's own generator, and what has been drawn
+## so far this year.
 class Pick:
 	extends RefCounted
 	var counts: Dictionary[StringName, int] = {}
-	var shown: Dictionary[StringName, bool] = {}
+	var chains: ChainRules
 	var rng: RandomNumberGenerator
 	## The ids drawn so far this year, its market news included: what a
 	## same-year follower's leaders are checked against (D244).
@@ -198,11 +202,11 @@ class Pick:
 
 	func _init(
 		bag_counts: Dictionary[StringName, int],
-		shown_before: Dictionary[StringName, bool],
+		chains_before: ChainRules,
 		generator: RandomNumberGenerator,
 	) -> void:
 		counts = bag_counts
-		shown = shown_before
+		chains = chains_before
 		rng = generator
 
 	## Notes every line by id, if any line follows another in the same year.
@@ -235,8 +239,8 @@ class Pick:
 	## One line from the candidates written for this subject (`own`), for any
 	## company of its industry (`in_industry`, D243) and for any (`general`):
 	## same-year followers whose leaders were drawn this year (`leading`,
-	## D244) first, then follow-ups not yet shown, then own, then
-	## in_industry, then general (D210). Each list is in id order, and they
+	## D244) first, then waiting follow-ups (D210, D347), then own, then
+	## in_industry, then general. Each list is in id order, and they
 	## are met in that order, so the draw is the same on every machine. What
 	## is chosen counts as drawn this year.
 	func choose(
@@ -258,22 +262,22 @@ class Pick:
 	) -> Resource:
 		var leading_ready: Array[Resource] = _ready_of(leading)
 		if not leading_ready.is_empty():
-			return NewsSelector._draw(leading_ready, counts, rng)
+			return NewsSelector._draw(leading_ready, counts, rng, chains)
 		var own_ready: Array[Resource] = _ready_of(own)
 		var industry_ready: Array[Resource] = _ready_of(in_industry)
 		var general_ready: Array[Resource] = _ready_of(general)
 		var follow_ups: Array[Resource] = []
 		for line: Resource in own_ready + industry_ready + general_ready:
-			if NewsSelector.is_waiting_follow_up(line, shown):
+			if chains.is_waiting_follow_up(line):
 				follow_ups.append(line)
 		if not follow_ups.is_empty():
-			return NewsSelector._draw(follow_ups, counts, rng)
+			return NewsSelector._draw(follow_ups, counts, rng, chains)
 		var preferred: Array[Resource] = own_ready
 		if preferred.is_empty():
 			preferred = industry_ready
 		if preferred.is_empty():
 			preferred = general_ready
-		return NewsSelector._draw(preferred, counts, rng)
+		return NewsSelector._draw(preferred, counts, rng, chains)
 
 	func _ready_of(lines: Array[Resource]) -> Array[Resource]:
 		var ready: Array[Resource] = []
@@ -282,18 +286,13 @@ class Pick:
 				ready.append(line)
 		return ready
 
+	## A line in a chain, or one that plays once, is drawn at most once a
+	## year, so it is not told twice the year it is told, for two companies
+	## say (D347). Other lines may fill several slots of a year, as before.
 	func _ready(line: Resource) -> bool:
-		var required: Array[StringName] = line.get("requires")
-		return MarketNewsRules.requirements_met(required, shown)
-
-
-## True for a follow-up that has not been shown yet: a line that requires
-## another and has never been shown itself. Such a line comes first once it
-## may be drawn; after it has been shown once it is an ordinary line, or it
-## would be drawn every year from then on (D210).
-static func is_waiting_follow_up(line: Resource, shown: Dictionary[StringName, bool]) -> bool:
-	var required: Array[StringName] = line.get("requires")
-	return not required.is_empty() and not shown.has(line.get("id"))
+		if chains.is_once_a_year(line) and this_year.has(line.get("id")):
+			return false
+		return chains.ready(line)
 
 
 ## The year's own generator: seeded from what the year drew, which every peer
@@ -843,7 +842,7 @@ static func select_whispers(
 	year: int,
 	draws: KeptDraws,
 	counts: Dictionary[StringName, int],
-	shown: Dictionary[StringName, bool] = {},
+	shown: Dictionary[StringName, int] = {},
 	per_year: int = SHARED_WHISPERS_PER_YEAR,
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	squeeze_whispers: bool = true,
@@ -857,7 +856,7 @@ static func select_whispers(
 	if content == null:
 		return round
 	var rng: RandomNumberGenerator = whisper_rng(year, draws)
-	var pick: Pick = Pick.new(counts, shown, rng)
+	var pick: Pick = Pick.new(counts, ChainRules.new(content, shown), rng)
 	pick.moves = NewsMoves.of_played_year(MarketReadouts.result_for_year(state, year))
 	var taken: Dictionary[StringName, bool] = {}
 	if squeeze_whispers:
@@ -892,7 +891,7 @@ static func select_personal_whispers(
 	player_id: StringName,
 	shared: WhisperRound,
 	counts: Dictionary[StringName, int],
-	shown: Dictionary[StringName, bool] = {},
+	shown: Dictionary[StringName, int] = {},
 	per_year: int = PERSONAL_WHISPERS_PER_YEAR,
 	odds: Dictionary[WhisperRules.Source, Vector2i] = WhisperRules.ODDS,
 	source_weights: Array[int] = WhisperRules.SOURCE_WEIGHTS,
@@ -906,7 +905,7 @@ static func select_personal_whispers(
 	if content == null or draws == null:
 		return round
 	var rng: RandomNumberGenerator = personal_whisper_rng(year, draws, player_id)
-	var pick: Pick = Pick.new(counts, shown, rng)
+	var pick: Pick = Pick.new(counts, ChainRules.new(content, shown), rng)
 	pick.moves = NewsMoves.of_played_year(MarketReadouts.result_for_year(state, year))
 	var taken: Dictionary[StringName, bool] = {}
 	var ordinary: int = 0
@@ -1207,24 +1206,19 @@ static func _whisper_seed_parts(kind: String, year: int, draws: KeptDraws) -> Pa
 # ---------------------------------------------------------------- helpers
 
 ## One line from `pool`, from among those drawn least so far: a bag that
-## refills when every line in it has been drawn equally (D200). Null when the
-## pool is empty. `pool` is in id order, so the draw is the same everywhere.
+## refills when every line in it has been drawn equally (D200), where a line
+## other lines require never counts as fewer than the rest (D347,
+## `ChainRules.fewest_drawn`). Null when the pool is empty. `pool` is in id
+## order, so the draw is the same everywhere.
 static func _draw(
 	pool: Array[Resource],
 	counts: Dictionary[StringName, int],
 	rng: RandomNumberGenerator,
+	chains: ChainRules,
 ) -> Resource:
 	if pool.is_empty():
 		return null
-	var fewest: int = -1
-	for line: Resource in pool:
-		var drawn: int = counts.get(line.get("id"), 0)
-		if fewest < 0 or drawn < fewest:
-			fewest = drawn
-	var eligible: Array[Resource] = []
-	for line: Resource in pool:
-		if counts.get(line.get("id"), 0) == fewest:
-			eligible.append(line)
+	var eligible: Array[Resource] = chains.fewest_drawn(pool, counts)
 	return eligible[rng.randi_range(0, eligible.size() - 1)]
 
 

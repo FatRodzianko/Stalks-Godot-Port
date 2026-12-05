@@ -46,9 +46,15 @@ extends Resource
 ## news with no effect.
 @export var amount: int = 0
 
-## Ids of news lines, of any kind, that must have been shown in an earlier
-## year before this one can be (D210).
+## Ids of news lines, of any kind, that must each have been shown in an
+## earlier year, and since this one last was, before this one can be: a
+## follower plays once per showing of what it requires (decisions.md D210,
+## D347).
 @export var requires: Array[StringName] = []
+
+## When ticked, this line is shown at most once a match. On the start of a chain
+## it makes the whole story play once (decisions.md D347).
+@export var plays_once: bool = false
 
 ## Movement conditions (D302): industries or companies that must have moved a
 ## certain way for this line to be drawn. Any one that holds is enough; none

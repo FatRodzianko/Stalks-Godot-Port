@@ -30,7 +30,8 @@ item is chosen); and decisions.md D199-D215.
   headline, company news, whisper or chatter line. The rest of the docs call it a
   "news line"; they mean the same thing.
 - An **arrow** from A to B means "B requires A": B can only appear once A has
-  appeared in an earlier year.
+  appeared in an earlier year, and then once each time A appears again. A is not
+  drawn again until B, and everything after B, has had its turn (D347).
 - A **chain** is a set of news items joined by arrows.
 - A **root** is a news item in a chain that requires nothing. It is where the
   chain starts.
@@ -892,3 +893,10 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   other end of an arrow scrolls the chart to it when any part of it is out of
   view. 4 tests in `test_news_flow_chart_ui.gd`. Hand check:
   [manual-testing.md](manual-testing.md) section BF, passed by hand 2026-12-02.
+- **Plays once — done 2026-12-05 (D347).** Not a planned phase. Every kind of
+  news item has a `plays_once` field; the details panel shows it as a **Plays
+  Once** checkbox (the panel's first yes-or-no field), and the Inspector as
+  Godot's own checkbox. The chart itself is unchanged: the new chain rules are
+  the game's (`ChainRules`, src/sim/), not the tool's. 1 test in
+  `test_news_flow_chart_ui.gd`. Hand check: [manual-testing.md](manual-testing.md)
+  section BW.

@@ -7,12 +7,13 @@ extends RefCounted
 ## year's resolver with the match's own generator, before its coins are added:
 ## one line whose mood and move match **this year's** mood and index move as
 ## they stand without it (`MovesBeforeNews`, D301), whose movement conditions
-## hold on the same moves (`NewsMoves`, D302), whose required
-## lines have all been shown in an earlier year, and whose target is still
-## trading. Among those, a follow-up line whose requirements are met is drawn
-## first; otherwise the lines drawn least so far in this match, the way every
-## other news line is bagged (D200). One draw from the generator when anything
-## can be drawn, none when nothing can.
+## hold on the same moves (`NewsMoves`, D302), whose chain allows it
+## (`ChainRules`, D347: what it requires shown since it last was, its story not
+## left unfinished, not spent if it plays once), and whose target is still
+## trading. Among those, a follow-up line is drawn first (D210); otherwise the
+## lines drawn least so far in this match, the way every other news line is
+## bagged (D200). One draw from the generator when anything can be drawn, none
+## when nothing can.
 ##
 ## **The amount goes to each target.** A company target gets it; an industry
 ## target gives every company of that industry still trading the same amount.
@@ -22,30 +23,39 @@ extends RefCounted
 ## line's id and rebuilds the hits with `hits`.
 
 
-## True when any market news line requires another, so the resolver needs to
-## know what has been shown before.
-static func any_requires(content: NewsContent) -> bool:
+## True when the market news draw needs to know what has been shown before:
+## some market news line requires another, is required by any line, or plays
+## once (D210, D347). Content without any of those costs nothing.
+static func needs_history(content: NewsContent) -> bool:
 	if content == null:
 		return false
+	var market_ids: Dictionary[StringName, bool] = {}
 	for line: MarketNews in content.market_news:
-		if not line.requires.is_empty():
+		if not line.requires.is_empty() or line.plays_once:
 			return true
+		market_ids[line.id] = true
+	for line: Resource in content.all_lines():
+		var required: Array[StringName] = line.get("requires")
+		for id: StringName in required:
+			if market_ids.has(id):
+				return true
 	return false
 
 
 ## The year's market news, drawn for the year `state` has just opened. `shown`
-## holds the ids of every news line shown in an earlier year. Null when no line
-## can be drawn.
+## holds, for every news line shown in an earlier year, the last year it was
+## (`NewsSelector.shown_through`). Null when no line can be drawn.
 ## `this_year` is the year's moves without the news (D301).
 static func draw(
 	state: GameState,
-	shown: Dictionary[StringName, bool],
+	shown: Dictionary[StringName, int],
 	rng: RandomNumberGenerator,
 	this_year: MovesBeforeNews,
 ) -> MarketNews:
 	var content: NewsContent = state.market.news
 	if content == null:
 		return null
+	var chains: ChainRules = ChainRules.new(content, shown)
 	var mood: NewsBands.Mood = NewsSelector.mood_band(this_year.mood)
 	var move: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
 	var moves: NewsMoves = NewsMoves.before_market_news(this_year)
@@ -56,13 +66,13 @@ static func draw(
 			continue
 		if not NewsBands.fits(line.moves, move):
 			continue
-		if not requirements_met(line.requires, shown):
+		if not chains.ready(line):
 			continue
 		if line.has_target() and hits(state, line).is_empty():
 			continue
 		if not moves.allows(line, line.target_company, _industry_of_target(state, line)):
 			continue
-		if NewsSelector.is_waiting_follow_up(line, shown):
+		if chains.is_waiting_follow_up(line):
 			follow_ups.append(line)
 		else:
 			ordinary.append(line)
@@ -72,17 +82,10 @@ static func draw(
 	if pool.is_empty():
 		return null
 
-	var counts: Dictionary[StringName, int] = drawn_before(state)
-	var fewest: int = -1
-	for line: MarketNews in pool:
-		var drawn: int = counts.get(line.id, 0)
-		if fewest < 0 or drawn < fewest:
-			fewest = drawn
-	var eligible: Array[MarketNews] = []
-	for line: MarketNews in pool:
-		if counts.get(line.id, 0) == fewest:
-			eligible.append(line)
-	return eligible[rng.randi_range(0, eligible.size() - 1)]
+	var lines: Array[Resource] = []
+	lines.assign(pool)
+	var eligible: Array[Resource] = chains.fewest_drawn(lines, drawn_before(state))
+	return eligible[rng.randi_range(0, eligible.size() - 1)] as MarketNews
 
 
 ## Every company `news` hits, with the coins it adds to each: its company, or
@@ -110,14 +113,6 @@ static func _industry_of_target(state: GameState, news: MarketNews) -> StringNam
 	if company == null:
 		return &""
 	return company.profile.industry
-
-
-## True when every id in `required` has been shown.
-static func requirements_met(required: Array[StringName], shown: Dictionary[StringName, bool]) -> bool:
-	for id: StringName in required:
-		if not shown.has(id):
-			return false
-	return true
 
 
 ## How many times each market news line was drawn in the years before the one

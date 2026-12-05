@@ -377,6 +377,7 @@ func test_clicking_a_box_shows_every_field_in_the_details_panel() -> void:
 		"Outcomes": "Falls",
 		"Text": "Some words",
 		"Requires": "a",
+		"Plays Once": "No",
 		"Move Conditions": "(empty)",
 	}
 	assert_eq(details.shown_fields(), expected)
@@ -668,6 +669,23 @@ func test_changing_a_field_in_the_panel_changes_that_field_and_nothing_else() ->
 		if name != "Mood" and name != "Headline":
 			assert_eq(after[name], before[name], name)
 	assert_eq(chart.box_for(&"mkt_bear_crash_9").words_text(), "Other words", "the box follows the typing")
+
+
+func test_plays_once_is_a_checkbox_that_sets_the_field() -> void:
+	# D347: a yes-or-no field gets one checkbox.
+	var chart: NewsChart = _chart()
+	var editor: NewsBookEditor = _one_market_item(chart)
+	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
+	var check: CheckBox = details.control_for(&"plays_once")
+	assert_not_null(check, "Plays once has a checkbox")
+	assert_false(check.button_pressed)
+	assert_eq(details.shown_fields()["Plays Once"], "No")
+	check.button_pressed = true
+	assert_true(editor.find(&"mkt_bear_crash_9").get("plays_once"), "ticking it sets the field")
+	assert_eq(NewsItemSummary.value_text(editor.find(&"mkt_bear_crash_9"), &"plays_once"), "Yes")
+	assert_true(chart.undo())
+	assert_false(editor.find(&"mkt_bear_crash_9").get("plays_once"), "undone")
+	assert_false((details.control_for(&"plays_once") as CheckBox).button_pressed, "the panel shows it")
 
 
 # ------------------------------------------------------- Phase 3: names and saving

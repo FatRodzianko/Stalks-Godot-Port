@@ -7871,7 +7871,9 @@ things for one slot); an industry effect split between members (a big industry
 would feel a headline less).
 
 ### D210 - Prerequisites: `requires`
-**2026-11-27 · Accepted**
+**2026-11-27 · Accepted** · partly replaced by D347: a follower now plays once per
+showing of what it requires, never as an ordinary line, and a start waits for its
+story to end
 
 Every kind of news line has a `requires` list of other news line ids. A line may be
 shown only once **every** id it requires has been shown **in an earlier year** - not
@@ -13118,3 +13120,72 @@ conditions, industry news on a company's move, whispers and generic whispers,
 chains, pairs and broken pairs, optional rows, chat counting, the requirements
 file, and the real content against the owner's arithmetic. **Not tested:** the
 page in a browser. Its script was run against real data under Node.
+
+### D347 - A chained story plays once per run; a line can play once a match
+**2026-12-05 · Asked for by the owner** · replaces part of D210 · uses D200, D244
+
+**The problem.** Under D210 a follow-up, once shown, became an ordinary line in
+the bag. So it could be drawn again every time it fitted, whether or not its start
+played again. The owner saw it happen: `mkt_bear_down_2` once, then
+`mkt_bear_crash_2` twice. A probe over 300 twenty-year matches on the shipped
+news found a follower drawn more often than its start in 178 of them, and a start
+drawn again before its follower in 167. Seed 167 is the owner's exact case: years
+3 and 4 tell the story, and year 18 repeats its ending. Chains are stories, and a
+story told out of order makes no sense.
+
+**The rule (`ChainRules`, `src/sim/chain_rules.gd`).** Everything is read from
+the year each line was **last shown** (`NewsSelector.shown_through`, now a map of
+id to year):
+
+1. **A follower plays once per showing of what it requires.** A line with a
+   `requires` list may be drawn only while every line it requires was last shown
+   in a later year than the line itself was. A line never shown needs each shown
+   once, as before.
+2. **A line is held while its story is unfinished.** A line that others require
+   may not be drawn while any line downstream of it - at any depth, on every
+   branch - was last shown before it was. A follower that requires two lines
+   holds both until it plays.
+3. **No time limit.** A story that never ends in a match keeps its start held to
+   the end. The owner's call: "Not ending within a game is perfectly acceptable."
+4. **A freed start does not jump the bag.** While a start is held, the lines it
+   competes with keep being drawn and its count falls behind, so D200's bag would
+   then pick it alone. Instead, a line that others require never counts as fewer
+   than the fewest of the other lines in its pool (`ChainRules.fewest_drawn`):
+   freed, it joins that group at equal odds. A pool of nothing but such lines is
+   the plain bag.
+5. **Follow-ups first, every run.** A follower that may be drawn is always
+   waiting for its turn, so D210's "never shown" condition is gone: it comes first
+   each run, and rule 1 stops it from coming every year.
+6. **Plays once.** Every kind of news line has a `plays_once` checkbox. Shown
+   once, the line is never drawn again that match. On a chain's start it makes the
+   whole story play once. A line that can no longer be shown - spent, or waiting
+   on a spent line - does not hold the lines before it, or a repeatable start
+   whose follower plays once would be held for nothing.
+7. **At most once a year.** A line in a chain, or one that plays once, is drawn
+   at most once a year, so a general company news line in a chain is not told for
+   two companies the same year. Other lines fill several slots as before.
+
+`requires_same_year` (D244) is a different field and is unchanged.
+
+**Why this mechanism.** The owner asked about keeping a held start in the pool,
+rejecting it when drawn and still raising its count. It gives the same result
+for the player but needs a record of draws nobody saw: for market news, which the
+host draws with the match's own generator, that would be a new field sent to
+every client, saved, and restored on a rejoin or a host migration, and each
+rejection would take an extra number from the match's generator. Rule 4 gets the
+same odds from the history every peer already holds. Comparing years rather than
+counting draws also cannot drift when one line fills several slots in a year.
+
+**Fixed on the way.** `NewsSelector.news_for` did not count a year's headlines,
+company news and chatter as shown when working out later years, though
+`shown_through` did. It does now. No shipped line was affected: only market news
+has chains today.
+
+**What it changes.** StalkleHeads only. A seed whose match draws chained market
+news now plays differently, since market news moves prices. The base game's
+golden history and the StalkleHeads golden match (whose scratch news has no
+`requires`) are unchanged. The resolver reads the history only when some market
+news line requires another, is required, or plays once (`MarketNewsRules.needs_history`).
+
+**Rules out:** a time limit on held starts; restarting a start before every
+branch has played; a stored or sent "drawn" count.

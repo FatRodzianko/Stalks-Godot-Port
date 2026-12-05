@@ -1241,7 +1241,8 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `dividend_rules.gd` | Payout ratio, dividend per share, the retention factor |
 | sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the index level, the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
 | sim | `earnings_year_result.gd` | **S3.** `YearResult` plus the ledgers, the index move, the sentiment used, industry figures and every row's dividend per share; since D209 the market news, and since D213 the squeeze's spike and moves, and since D220 its end, drift and cover rolls and drift moves |
-| sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; follow-ups first, the bag), and what it hits |
+| sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; its chain, D347; follow-ups first, the bag), and what it hits |
+| sim | `chain_rules.gd` | **D347.** Chained news: whether a line may be drawn this year (a follower once per showing of what it requires, a line held while its story is unfinished, `plays_once`), whether it is a waiting follow-up, and the bag's fewest-drawn lines with a freed start never behind. Built from the content and `NewsSelector.shown_through` (id to the last year shown); used by the market news draw and by every `NewsSelector.Pick` |
 | sim | `moves_before_news.gd` | **D301.** This year's company moves, index move and mood as they stand without the market news: what the news is chosen by. Worked out on copies by `EarningsYearResolver.moves_before_news`. Since D302 it also carries the industries' moves |
 | sim | `news_moves.gd` | **D302.** The industry and company moves a news line's movement conditions read, and the check (`allows`): this year's for what is shown this year (market news before its coins), the year just played for a whisper |
 | sim | `earnings_year_resolver.gd` | **S3.** The StalkleHeads year, §4 steps 1-10, ending in `YearSettlement` |
@@ -1338,7 +1339,7 @@ settles with the same code.
 ```
 0   if margin_enabled: each player called at the last year end -> MarginRules.apply_forced_sale
     (no draw; the sales go to market.record_trade, so they are this year's flow)
-shown = NewsSelector.shown_through(state, year)   # only when some market news has requires (D210)
+shown = NewsSelector.shown_through(state, year)   # id -> last year shown; only when a market line is in a chain or plays once (D210, D347)
 year += 1; open a StalkYearChange per row; copy() every living company
 market.sentiment_used = market.sentiment       # what this year is valued on
 

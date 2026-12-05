@@ -26,8 +26,9 @@ extends GutTest
 const SEEDS: Array[int] = [11, 4242, 90210]
 const YEARS: int = 60
 ## Extra seeds for the margin hand-over, so at least two reach a forced sale
-## whatever the news draws (D301 moved seed 4242 off one).
-const MORE_MARGIN_SEEDS: Array[int] = [7, 2024, 31337]
+## whatever the news draws (D301 moved seed 4242 off one; D347 moved more,
+## since chained market news now plays differently).
+const MORE_MARGIN_SEEDS: Array[int] = [7, 2024, 31337, 99, 123, 555]
 
 
 # ------------------------------------------------------------------ helpers

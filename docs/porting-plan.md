@@ -748,6 +748,12 @@ company in the four outlier lines is underlined; a click closes the news and
 opens its page, and the Market tab's copy does the same. A figure's tooltip now
 shows only when it is cut off.
 
+**Chained news plays once per run, done 2026-12-05 (D347).** A follower no
+longer repeats on its own: it plays once each time what it requires is shown,
+and a start is held until every link after it has played, with no time limit.
+A freed start does not jump the bag. Every news line has a **Plays Once**
+checkbox. Scope grew once during the work: Plays Once was asked for midway.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

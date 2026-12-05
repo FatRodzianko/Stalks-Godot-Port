@@ -149,8 +149,9 @@ company news, whisper or chatter line. The News Flow Chart's word for what the
 other docs call a "news line".
 
 **Chain** — news items joined by `requires`: an arrow from A to B means B can
-only appear once A has appeared in an earlier year. Worked out from the
-`requires` lists, never stored (decisions.md D223).
+only appear once A has appeared in an earlier year, and once per appearance of A
+(a **run**, D347). Worked out from the `requires` lists, never stored
+(decisions.md D223).
 
 **Draft (News Flow tab)** — a news item being filled in after **+ New news
 item** and before **Create**. It is in no book and has no id yet (decisions.md
@@ -381,7 +382,11 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **Same-year follower** — a news line with a `requires_same_year` list: it is drawn only in a year in which every line on the list (its **leaders**) was drawn, and in such a year it comes first for its slot. Only an earlier kind in the year may lead: market news, then headlines, then company news, then chatter. On the News Flow Chart a same-year arrow runs sideways, from the leader's right dot to the follower's left dot (decisions.md D244).
 
-**Follow-up** — a news line with a `requires` list: it is never shown until every line it names has been shown in an earlier year, and the first year it may be, it comes first (decisions.md D210).
+**Follow-up** — a news line with a `requires` list: it is never shown until every line it names has been shown in an earlier year, and then once each time they are shown again; whenever it may be, it comes first (decisions.md D210, D347).
+
+**Run (of a chain)** — one telling of a chained story, from its start to every line after it. Each link plays once per run, and the start is **held** - not drawn - until the run is finished (decisions.md D347).
+
+**Plays once** — a news line's `plays_once` checkbox: the line is shown at most once a match. On a chain's start it makes the whole story play once (decisions.md D347).
 
 **Industry headline** — one line about an industry's year, chosen by how far it moved, under FROM THE HEADLINES on the Industries tab. Code: `IndustryReport` (its name before D212).
 

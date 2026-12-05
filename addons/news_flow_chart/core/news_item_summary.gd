@@ -132,11 +132,15 @@ static func fields(line: Resource) -> Array[PackedStringArray]:
 
 ## One field's value as text: an enum by its name, a set of bands by the
 ## names ticked (`Crash, Down`, or `Any` for none or all, D242), a list joined,
-## an empty value as "(empty)".
+## a yes-or-no field as Yes or No (Plays once, D347), an empty value as "(empty)".
 static func value_text(line: Resource, field: StringName) -> String:
 	var value: Variant = line.get(field)
 	if field == &"move_conditions":
 		return conditions_text(value)
+	if value is bool:
+		if value:
+			return "Yes"
+		return "No"
 	var flags: PackedStringArray = flag_names(line, field)
 	if not flags.is_empty():
 		var ticked: PackedStringArray = []

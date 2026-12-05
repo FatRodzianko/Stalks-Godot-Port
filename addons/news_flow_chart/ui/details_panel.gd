@@ -8,7 +8,7 @@ extends VBoxContainer
 ## (mood, about, situation...) and for a company, industry or trader; a row
 ## of checkboxes for a set of moves or outcomes (D242), none ticked meaning any;
 ## a number
-## box for the amount; a text box for words. The id is shown but never
+## box for the amount; a checkbox for yes or no (Plays once); a text box for words. The id is shown but never
 ## editable (§3.3). **Requires** lists the items this one waits for, each with
 ## a **Remove** button, and a dropdown to add another. **Move Conditions**
 ## lists the movement conditions (D302): one row each, a dropdown for whose move, a
@@ -155,6 +155,8 @@ func _control_for(
 		return _enum_option(line, field, value)
 	if choices.has(field):
 		return _choice_option(field, NewsFieldChoices.shown_value(line, field), choices[field])
+	if property["type"] == TYPE_BOOL:
+		return _check_box(field, value)
 	if property["type"] == TYPE_INT:
 		return _number_box(field, value)
 	if property["type"] == TYPE_STRING:
@@ -206,6 +208,15 @@ func _choice_option(field: StringName, value: Variant, field_choices: Array) -> 
 		_add_option_item(option, "%s (not found)" % value, value)
 	_select_value(option, value)
 	return option
+
+
+## A yes-or-no field, such as Plays once (D347): one checkbox.
+func _check_box(field: StringName, value: Variant) -> CheckBox:
+	var box: CheckBox = CheckBox.new()
+	box.button_pressed = value == true
+	_field_of[box] = field
+	box.toggled.connect(_on_check_box_toggled.bind(box))
+	return box
 
 
 func _number_box(field: StringName, value: Variant) -> SpinBox:
@@ -410,6 +421,10 @@ func _text_of(node: Node) -> String:
 	if node is OptionButton:
 		var option: OptionButton = node as OptionButton
 		return option.get_item_text(option.selected)
+	if node is CheckBox:
+		if (node as CheckBox).button_pressed:
+			return "Yes"
+		return "No"
 	if node is SpinBox:
 		return str(int((node as SpinBox).value))
 	if node is TextEdit:
@@ -456,6 +471,10 @@ func _on_flag_check_toggled(_on: bool, box: HFlowContainer) -> void:
 		if (checks[index] as CheckBox).button_pressed:
 			bits |= 1 << index
 	field_changed.emit(_field_of[box], bits)
+
+
+func _on_check_box_toggled(pressed: bool, box: CheckBox) -> void:
+	field_changed.emit(_field_of[box], pressed)
 
 
 func _on_number_box_value_changed(value: float, box: SpinBox) -> void:

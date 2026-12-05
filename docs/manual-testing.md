@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw)
 
 ---
 
@@ -5587,6 +5587,35 @@ year's news on.
 19. Hover the mouse over the figure under **The desk piled into**.
 20. If the figure ends in "...", check the tooltip shows it whole.
 21. If it does not, check no tooltip appears.
+
+<a id="section-bw"></a>
+
+### BW - News chains: the Plays Once checkbox (decisions.md D347)
+
+In the Godot editor. No game run. The chain rules themselves (a follower once per
+run, a start held until its story ends, the bag) cannot be seen reliably in a few
+years of play, so they are covered by `test_chain_rules.gd`; this checks the one
+thing a person uses. Part 2 undoes the change, so nothing is left to save.
+
+**Part 1: the checkbox**
+
+1. Open the project in the Godot editor.
+2. Click **News Flow** at the top of the editor, beside **2D**, **3D**, **Script** and **AssetLib**.
+3. In the item list on the left, type `mkt_bear_down_2` in the search box.
+4. Click **mkt_bear_down_2** in the list.
+5. Check the details panel on the right shows a **Plays Once** row with an unticked checkbox.
+6. Tick the **Plays Once** checkbox.
+7. Check the checkbox stays ticked.
+8. Click **mkt_bear_crash_2** on the chart.
+9. Check its **Plays Once** checkbox is unticked.
+10. Click **mkt_bear_down_2** on the chart.
+11. Check its **Plays Once** checkbox is still ticked.
+
+**Part 2: undo**
+
+12. Press **Ctrl+Z**.
+13. Check the **Plays Once** checkbox of **mkt_bear_down_2** is unticked.
+14. Close the editor. If it asks to save, click **Don't Save**.
 
 ### Known gaps, so they are not surprises
 

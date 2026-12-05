@@ -105,8 +105,8 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	# What news has been shown before this year, for market news that requires
 	# some (D210). Read before the year opens, while `next_draws` still holds
 	# this year's draws for the last whisper round.
-	var shown: Dictionary[StringName, bool] = {}
-	if MarketNewsRules.any_requires(market.news):
+	var shown: Dictionary[StringName, int] = {}
+	if MarketNewsRules.needs_history(market.news):
 		shown = NewsSelector.shown_through(state, state.year)
 	if market.next_draws == null:
 		# A market `open_match` never saw: a test, or the balance tool.

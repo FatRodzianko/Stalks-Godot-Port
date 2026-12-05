@@ -560,22 +560,23 @@ static func _by_text(a: StringName, b: StringName) -> bool:
 	return String(a) < String(b)
 
 
-## The lines shown before `year`, as `NewsSelector.shown_through` counts them:
-## the news, the market news and the shared whisper rounds.
-static func _shown_before(market: View, year: int) -> Dictionary[StringName, bool]:
+## The lines shown before `year`, each with the last year it was, as
+## `NewsSelector.shown_through` counts them: the news, the market news and the
+## shared whisper rounds.
+static func _shown_before(market: View, year: int) -> Dictionary[StringName, int]:
 	var state: GameState = market.state
-	var shown: Dictionary[StringName, bool] = {}
+	var shown: Dictionary[StringName, int] = {}
 	for each: int in range(1, year):
 		var news: YearNews = NewsSelector.news_for(state, each)
 		if news != null:
 			for id: StringName in news.drawn:
-				shown[id] = true
+				shown[id] = each
 		var result: EarningsYearResult = MarketReadouts.result_for_year(state, each)
 		if result != null and result.market_news != null:
-			shown[result.market_news.id] = true
+			shown[result.market_news.id] = each
 		if market.whisper_rounds.has(each):
 			for id: StringName in market.whisper_rounds[each].drawn:
-				shown[id] = true
+				shown[id] = each
 	return shown
 
 

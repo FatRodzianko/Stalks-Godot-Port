@@ -171,7 +171,7 @@ func test_market_news_reads_this_years_moves_before_its_coins() -> void:
 	book.market_news.append(own)
 	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
 	var rng: RandomNumberGenerator = StalksFixture.rng(1)
-	var shown: Dictionary[StringName, bool] = {}
+	var shown: Dictionary[StringName, int] = {}
 
 	var quiet: MovesBeforeNews = MovesBeforeNews.of_index_move(0.0)
 	quiet.industry_moves = {&"energy": 0.0}

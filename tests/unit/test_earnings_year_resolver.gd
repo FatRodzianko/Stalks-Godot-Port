@@ -458,7 +458,8 @@ func test_industry_news_gives_every_living_member_the_same_amount() -> void:
 
 func test_a_follow_up_waits_for_an_earlier_year_then_comes_first() -> void:
 	# D210: a line that requires another is not drawn the year that one is
-	# shown, and is drawn ahead of every ordinary line once it may be.
+	# shown, and is drawn ahead of every ordinary line once it may be. D347:
+	# then it waits for its start to be shown again, and the start for it.
 	var follow_up: MarketNews = StalksFixture.make_market_news(&"b_follow_up")
 	follow_up.requires = [&"a_first"] as Array[StringName]
 	var state: GameState = _new_state(10, 1, [StalksFixture.make_market_news(&"a_first"), follow_up] as Array[MarketNews])
@@ -466,9 +467,12 @@ func test_a_follow_up_waits_for_an_earlier_year_then_comes_first() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(5)
 	assert_eq(resolver.advance_year(state, rng).market_news.id, &"a_first", "only a_first may be drawn in year 1")
 	assert_eq(resolver.advance_year(state, rng).market_news.id, &"b_follow_up", "the follow-up comes first")
-	assert_not_null(resolver.advance_year(state, rng).market_news, "then both are ordinary lines")
-	assert_false(NewsSelector.is_waiting_follow_up(follow_up, NewsSelector.shown_through(state, state.year)),
-		"once shown, a follow-up no longer jumps the queue")
+	for year: int in 4:
+		var drawn: StringName = resolver.advance_year(state, rng).market_news.id
+		var expected: StringName = &"a_first"
+		if year % 2 == 1:
+			expected = &"b_follow_up"
+		assert_eq(drawn, expected, "the story takes turns, year %d" % state.year)
 
 
 func test_a_requirement_never_shown_keeps_the_line_out() -> void:

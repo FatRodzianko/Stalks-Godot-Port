@@ -458,9 +458,18 @@ decisions.md D199-D215):
   shown in the Market tab's whisper history once the year it was about is played.
 - **Without replacement.** A line is not repeated while another line that could fill
   the same slot has been shown fewer times.
-- **Follow-ups** (D210). A line may require other lines, of any kind, to have been
-  shown in an earlier year. Until then it is never shown; the first year it may be,
-  it is chosen ahead of every other line that fits.
+- **Follow-ups** (D210, D347). A line may require other lines, of any kind, to have
+  been shown in an earlier year. Until then it is never shown; once it may be, it is
+  chosen ahead of every other line that fits.
+- **A chained story plays once per run** (D347). A follower plays once each time
+  what it requires is shown, so it never runs ahead of its start. A line that
+  others require is held while anything after it in the chain, on every branch,
+  has not played since it last did; there is no time limit, so a story left
+  unfinished holds its start to the end of the match. Once freed, a start is
+  bagged as if it had been drawn as often as the fewest-drawn of its rivals, so
+  it does not jump the queue. A line in a chain is drawn at most once a year.
+- **Plays once** (D347). A line with `plays_once` ticked is shown at most once a
+  match; ticked on a chain's start, the whole story plays once.
 - **Nothing matches, nothing shows.** No stand-in line, and the section's heading
   hides with it.
 - **The same for everybody.** Every machine chooses the same lines. The market news
