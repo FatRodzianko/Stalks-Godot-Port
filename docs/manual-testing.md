@@ -405,11 +405,17 @@ watching one line of text.
 *not* drawn through the effect. It is above it on purpose. A release build has
 no overlay at all.
 
-**If you want to change how strong it is**, every knob is a `uniform` with its
-default in `src/ui/crt_screen.gdshader` — curvature, vignette width, bleed
-amount and falloff, scanline count and strength, noise, glow threshold and
-strength. The scene sets none of them, so that file is the only place the
-look is decided.
+**The scanlines should be stronger in dark areas than across bright text**
+(D340). Look at a dark panel background: faint horizontal lines. Look at a
+bright white or green word: the lines across it should be much fainter. If the
+lines look equally strong everywhere, the beam scanlines are not running.
+
+**If you want to change how strong it is**, every knob is a `uniform` in
+`src/ui/crt_screen.gdshader` — curvature, vignette width, bleed amount and
+falloff, scanline count and strength, beam width, noise, glow threshold and
+strength. **The value that counts is the one in `src/ui/crt_screen.tres`**, the
+material, which lists every knob and overrides the shader's defaults (D340).
+Change both files, so they keep agreeing.
 
 ### A8j. The window, the picture inside it, and where clicks land
 

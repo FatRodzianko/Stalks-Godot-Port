@@ -12752,3 +12752,73 @@ machines over Steam (manual-testing.md BP).
 because that switch turns on margin there (D274,
 `MatchSetup.loans_switch_means_margin`), as the host's setup screen already
 said. Tested in `test_lobby_row.gd`.
+
+### D340 - Scanlines are beams whose width depends on their brightness; no phosphor mask
+
+*2026-12-04. Amends D94 (what the CRT effect draws).*
+
+**The scanlines.** Until now every scanline darkened the picture by the same
+amount, over bright text and black background alike. Now each line is a beam,
+modelled on crt-geom (libretro's slang-shaders, by cgwg): a generalised
+Gaussian whose exponent runs from 2 for a dim channel to 4 for a full one, so a
+bright beam is flatter and wider and fills the gap to the next line. Each
+point takes light from its own line and the nearer neighbor, each sampled in
+full. `beam_profile` in `src/ui/crt_screen.gdshader` is the formula.
+
+**Why.** D94's one real complaint was readability, and the scanline comb cuts
+across every letter. A beam that widens when bright leaves bright text almost
+whole and keeps the line texture where the picture is dim. Measured at 1440p,
+with curvature, bleed, glow and noise switched off so only the scanlines
+differ, the comb's depth across bright text went from 23.7% to 13.4% and
+across mid tones from 13.8% to 23.9%. Light kept with the full effect: 101.9%,
+against 101.5% before. Horizontal stroke detail is unchanged (101.5% at
+1440p, 99.3% at 1080p, of the no-CRT picture).
+
+**Normalized, unlike crt-geom's.** The profile is divided by its own integral,
+`2 s Gamma(1 + 1/wid)`, so a line carries the same light whatever its shape and a
+flat area keeps its brightness. crt-geom's own normalization darkens by about
+a quarter, which it makes up elsewhere.
+
+**Same strength number.** `scanline_strength` now says how far towards the
+beam model the picture goes. It stays at 0.42, the value the game already ran
+at, so the change in look is the beam and not a change in strength. Chosen by
+comparing renders at 720p, 1080p and 1440p.
+
+**The material overrides the shader, which nobody had written down.**
+`src/ui/crt_screen.tres` lists every shader parameter, because Godot's editor
+writes them all when it saves a material, and its values beat the defaults in
+the `.gdshader`. The shader said 0.22 for scanline strength and 0.12 for line
+noise; the game has run at the material's 0.42 and 0.268 since D96. The
+shader's defaults now equal the material's, and its header says to change
+both together. manual-testing.md A8i said "the scene sets none of them";
+corrected.
+
+**The phosphor mask was built and turned down.** D94 left it out because the
+shader ran at 640x360; D96 made it possible. It was built as the Unity
+original has it (three raised cosines across monitor pixel columns, a separate
+tick box under CRT) and compared on the title screen, the Exchange and the
+Company tab's P/E chart:
+
+- At the original's pitch of three monitor pixels per triad, 1440p showed
+  color bands, because a game pixel there is four monitor pixels and the two
+  patterns beat against each other.
+- Tying the pitch to the width of a game pixel, at strength 0.3, fixed that at
+  1080p and 1440p: the color difference between neighboring game pixels went
+  from 0.0162 to 0.0018, with 98% of the light kept.
+- At 720p it cannot be fixed. A triad needs at least three monitor pixels and a
+  game pixel there is two, so the mask repeats every two game pixels, and with
+  the scanlines that reads as a grid over the picture (0.0298 on the same
+  measure).
+
+The owner compared the renders and chose not to add it. **Rules out:** a
+phosphor mask, unless something changes the 720p case. Anyone reopening it
+should start from the measurements above rather than rebuild it to find out.
+
+**Tooling.** `tools/crt_screens_shot.gd` renders the three screens at the
+window's real size, with `--set name=value` to try a shader value without
+editing anything. Movie Maker, which `tools/crt_shot.gd` uses, always writes
+this project's frames at 1280x720 whatever the window is, so it cannot show
+an effect drawn in monitor pixels at 1080p or 1440p.
+
+**Not tested:** the shader itself, as ever (testing.md). Checked by renders
+and the pixel measurements above, and by hand (manual-testing.md A8i).

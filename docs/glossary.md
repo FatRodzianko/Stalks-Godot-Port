@@ -846,6 +846,9 @@ though it were on an old television. Off unless a player asks for it.
 
 **Scanline** — one horizontal sweep of the electron beam. On a real tube the lines
 have gaps between them, which is the faint horizontal banding the effect draws.
+Here each line is a **beam** whose width depends on its brightness (D340): a dim
+line is narrow and leaves a dark gap, a bright one spreads and nearly fills it, so
+the banding shows in dark areas and fades across bright text.
 
 **Barrel warp** — the gentle outward bulge of a tube's glass, which makes straight
 lines near the edges bow. Here it is a distortion applied to where each pixel is
@@ -862,8 +865,8 @@ grows wider as its drive voltage rises. Keyed off a brightness threshold, so dar
 areas stay dark.
 
 **Phosphor mask** — the grid of red, green and blue phosphor dots on the glass
-itself. **This game does not draw one**; it needs monitor-pixel density and the game
-renders at 640x360. D94 explains what it would cost.
+itself. **This game does not draw one.** One was built and compared, and at 720p it
+read as a grid over the picture; D340 has the measurements.
 
 ## Screen
 
