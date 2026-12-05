@@ -5561,7 +5561,7 @@ year's news on.
 
 <a id="section-bv"></a>
 
-### BV - The year in review's companies open their page (decisions.md D345)
+### BV - The year in review's companies open their page (decisions.md D345) — **passed 2026-12-05**
 
 One machine, a locally exported build containing D345. Settings must have the
 year's news on.

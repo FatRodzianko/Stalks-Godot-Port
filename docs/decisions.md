@@ -13037,5 +13037,5 @@ its figure not; a click closing the news and opening that company, and from the
 Market tab's copy; a figure that fits having no tooltip; a cut-off cell giving
 its whole text and a short one none. Rendered (frames 26 and 61 of
 `tools/stalkleheads_shot.tscn`). **Not tested:** a real mouse click and hover
-(manual-testing.md BV).
+(manual-testing.md BV), **passed 2026-12-05**.
 
