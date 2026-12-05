@@ -406,7 +406,7 @@ watching one line of text.
 no overlay at all.
 
 **The scanlines should be stronger in dark areas than across bright text**
-(D340). Look at a dark panel background: faint horizontal lines. Look at a
+(D341). Look at a dark panel background: faint horizontal lines. Look at a
 bright white or green word: the lines across it should be much fainter. If the
 lines look equally strong everywhere, the beam scanlines are not running.
 
@@ -414,7 +414,7 @@ lines look equally strong everywhere, the beam scanlines are not running.
 `src/ui/crt_screen.gdshader` — curvature, vignette width, bleed amount and
 falloff, scanline count and strength, beam width, noise, glow threshold and
 strength. **The value that counts is the one in `src/ui/crt_screen.tres`**, the
-material, which lists every knob and overrides the shader's defaults (D340).
+material, which lists every knob and overrides the shader's defaults (D341).
 Change both files, so they keep agreeing.
 
 ### A8j. The window, the picture inside it, and where clicks land

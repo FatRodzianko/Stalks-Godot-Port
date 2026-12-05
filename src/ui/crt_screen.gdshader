@@ -7,13 +7,13 @@
 //
 //   * **No phosphor mask, by choice.** The original anchors an R/G/B triad
 //     to output pixels. Once D96 put this shader at the monitor's resolution
-//     one could be built, and one was (D340): a triad needs at least three
+//     one could be built, and one was (D341): a triad needs at least three
 //     monitor pixels, a game pixel at 720p is two, and there it read as a
-//     grid over the picture. Built, compared and turned down - read D340
+//     grid over the picture. Built, compared and turned down - read D341
 //     before trying again.
 //   * **The scanlines are not the original's.** It darkens every line by the
 //     same amount; these are beams whose width depends on their brightness,
-//     after crt-geom (see `beam_profile` and D340).
+//     after crt-geom (see `beam_profile` and D341).
 //   * **No two-source composite and no Y flip.** The original takes the world
 //     and the UI as separate textures because that project renders its UI
 //     through a second camera, and it has to know which way up the blit handed
@@ -35,7 +35,7 @@
 // lists a value for every parameter below, because Godot's editor writes them
 // all whenever it saves the material, and a value there overrides the default
 // written here. The defaults below are kept equal to the material's so this
-// file still reads as the truth - **change both together.** Until D340 they
+// file still reads as the truth - **change both together.** Until D341 they
 // had drifted: this file said a scanline strength of 0.22 and the game ran at
 // the material's 0.42.
 shader_type canvas_item;
@@ -165,7 +165,7 @@ group_uniforms scanlines;
 // comb coarsens rather than disappearing.
 uniform float scanline_count = 360.0;
 // How much of the beam model below is applied: none at zero, all of it at
-// // one. **It means something different from what it did** - until D340 this
+// // one. **It means something different from what it did** - until D341 this
 // was the depth of a fixed sine comb, and every line was darkened by the same
 // amount over bright text and black background alike. The beam already makes
 // dim lines deep and bright lines shallow by itself, so this is how far

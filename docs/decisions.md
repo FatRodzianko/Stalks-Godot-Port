@@ -12753,7 +12753,7 @@ because that switch turns on margin there (D274,
 `MatchSetup.loans_switch_means_margin`), as the host's setup screen already
 said. Tested in `test_lobby_row.gd`.
 
-### D340 - Scanlines are beams whose width depends on their brightness; no phosphor mask
+### D341 - Scanlines are beams whose width depends on their brightness; no phosphor mask
 
 *2026-12-04. Amends D94 (what the CRT effect draws).*
 

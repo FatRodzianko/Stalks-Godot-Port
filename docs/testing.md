@@ -1237,7 +1237,7 @@ project's frames at its base window size, so it shows the effect as it looks
 at 720p and never at 1080p or 1440p. `tools/crt_screens_shot.gd` saves what the
 window itself shows instead: the title screen, the StalkleHeads Exchange and
 the Company tab's P/E chart, at any size, with the effect on or off, and with
-`--set name=value` to try one shader value without editing a file (D340):
+`--set name=value` to try one shader value without editing a file (D341):
 
 ```
 <godot> --path . res://tools/crt_screens_shot.tscn --fixed-fps 10 -- --size 1920x1080 --out "$env:TEMP\crt_after"
@@ -1246,7 +1246,7 @@ the Company tab's P/E chart, at any size, with the effect on or off, and with
 `--fullscreen` in place of `--size` takes the monitor's own size; `--crt off`
 gives the baseline. Its header lists every option. Turning curvature, bleed,
 glow, edge softness and noise to zero with `--set` leaves only the scanlines,
-which is how D340's figures were measured.
+which is how D341's figures were measured.
 
 ### The display path is tested as arithmetic and as wiring
 
