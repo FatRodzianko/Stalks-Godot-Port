@@ -5358,9 +5358,9 @@ the same one on both machines.
 
 <a id="section-bp"></a>
 
-### BP - Margin events announced to everyone; the lobby row's labels (decisions.md D338)
+### BP - Margin events announced to everyone; the lobby row's labels (decisions.md D339)
 
-Two machines, **A** and **B**, on locally exported builds containing D338. A hosts.
+Two machines, **A** and **B**, on locally exported builds containing D339. A hosts.
 The year in review must be on (Settings), so the news shows when a year turns.
 
 1. On A, start the game.

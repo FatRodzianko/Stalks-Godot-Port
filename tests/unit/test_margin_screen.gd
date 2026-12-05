@@ -735,7 +735,7 @@ func test_the_sale_report_fits_the_picture() -> void:
 	assert_true(size.y <= 360.0, "the report needs %d px down" % size.y)
 
 
-## D338: the forced sale is announced in MARGIN CALLS, the section every player
+## D339: the forced sale is announced in MARGIN CALLS, the section every player
 ## sees, above the player's own YOUR MARGIN ACCOUNT.
 func test_the_forced_sale_is_announced_above_the_players_own_account() -> void:
 	_start()

@@ -27,7 +27,7 @@ extends VBoxContainer
 ## **MARGIN CALLS** comes next, under a bright rule, for **every** player and
 ## only in a year with something to announce: anybody's margin call, forced
 ## sale or wipe-out, one line each (`MarginAnnouncementText`, decisions.md
-## D338). In the narrow layout each line becomes two, the detail under the name
+## D339). In the narrow layout each line becomes two, the detail under the name
 ## and the event.
 ##
 ## **YOUR MARGIN ACCOUNT** (margin-trading-study.md §12 E) is a section at the
@@ -174,7 +174,7 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 	_show_margin(margin, state)
 
 
-## Everybody's margin events, or nothing (D338).
+## Everybody's margin events, or nothing (D339).
 func _show_public_margin(digest: YearDigest, state: GameState) -> void:
 	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines(digest.margin_changes, state)
 	if _public_box == null:

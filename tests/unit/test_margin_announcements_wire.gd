@@ -1,6 +1,6 @@
 extends GutTest
 ## Over a real loopback connection, a client sees another player's margin call,
-## forced sale and wipe-out in its year in review (decisions.md D338).
+## forced sale and wipe-out in its year in review (decisions.md D339).
 ##
 ## **Nothing new on the wire.** The host sends every player's
 ## `MarginYearChange` to every peer inside the year result (StateSync

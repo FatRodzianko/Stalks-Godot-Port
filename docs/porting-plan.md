@@ -715,7 +715,7 @@ Live during the year, also on the game-over rankings, BERRY BONDS left out. No
 wire change: the data was already on every client. A broader plan (`0b51024`)
 was drafted and reverted the same day (`130e5f8`); this is the only part built.
 
-**Margin events announced to everyone, done 2026-12-04 (D338).** Margin calls,
+**Margin events announced to everyone, done 2026-12-04 (D339).** Margin calls,
 forced sales and wipe-outs now show to every player, in a MARGIN CALLS section of
 the year in review. This reverses D270's privacy. The owner chose the placement
 from rendered mockups of four options. No wire change: every player's records were

@@ -1,7 +1,7 @@
 class_name MarginAnnouncementText
 extends RefCounted
 ## Every player's margin events for the year, in words, as the year in review's
-## MARGIN CALLS section shows them to **every** player (decisions.md D338,
+## MARGIN CALLS section shows them to **every** player (decisions.md D339,
 ## which reverses the privacy half of D270).
 ##
 ## Three events are announced, one line each:
@@ -20,7 +20,7 @@ extends RefCounted
 ## needs nothing new on the wire.
 
 ## The section's heading and the three events' names. Placeholder wording
-## until the owner settles it (decisions.md D338).
+## until the owner settles it (decisions.md D339).
 const HEADING: String = "MARGIN CALLS"
 const CALL: String = "Margin call"
 const SALE: String = "Forced sale"

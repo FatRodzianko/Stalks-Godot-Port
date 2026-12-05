@@ -10112,7 +10112,7 @@ negative holding in the same account with its own maintenance. That would be its
 study and its own balance probe.
 
 ### D270 - Margin: are calls public, and do forced sales move prices?
-**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · **privacy half changed by D338 (2026-12-04): calls, forced sales and wipe-outs are now announced to everyone** · margin-trading-study.md §5 (b), §12 E
+**2026-11-29 · Accepted as recommended; built in M0-M5 (game-rules.md §9.7)** · **privacy half changed by D339 (2026-12-04): calls, forced sales and wipe-outs are now announced to everyone** · margin-trading-study.md §5 (b), §12 E
 
 **Answered.** Asked "Do you accept D267-D270 as recommended?", the owner answered
 "Yes, accept all". What follows is the recommendation as it was put, now the rule.
@@ -12620,7 +12620,7 @@ sentences shown on the promoted player's screen and cleared when the board came
 back. **Not tested:** the JOIN_NEW_HOST branch has still never run in play (it needs a
 third machine, manual-testing.md A9 steps 37-40).
 
-### D338 - Margin calls, forced sales and wipe-outs are announced to every player
+### D339 - Margin calls, forced sales and wipe-outs are announced to every player
 **2026-12-04 · Decided by the owner** · **changes** D270 (its privacy half; forced sales still enter order flow) · game-rules.md §9.7
 
 **What changed.** D270 kept a player's margin events private. The owner decided

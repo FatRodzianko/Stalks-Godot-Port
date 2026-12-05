@@ -875,7 +875,7 @@ for the same way.
 check, but there is no next window, so no forced sale follows. A call cannot be escaped
 by the match ending, since equity is what is ranked either way.
 
-**Who sees what** (D270, changed by D338). Calls, forced sales and wipe-outs are
+**Who sees what** (D270, changed by D339). Calls, forced sales and wipe-outs are
 **announced to every player** in the year in review's **MARGIN CALLS** section, one line
 each: the player, the event, and the equity and what must be sold (a call), each sale
 and the total (a forced sale), or "bankrupt" (a wipe-out). Interest alone is not

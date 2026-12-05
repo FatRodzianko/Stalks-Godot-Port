@@ -1,6 +1,6 @@
 extends GutTest
 ## The words of the MARGIN CALLS section every player sees (decisions.md
-## D338): one line per call, forced sale or wipe-out, players in seat order.
+## D339): one line per call, forced sale or wipe-out, players in seat order.
 
 
 func _state() -> GameState:

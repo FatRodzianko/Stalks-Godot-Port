@@ -1299,7 +1299,7 @@ the player switched it on (D268). The year's records are `YearResult.margin_chan
 and `YearDigest.margin_for(player_id)` gives a player their own (D270). Every player's
 calls, forced sales and wipe-outs are announced to all in the year in review's MARGIN
 CALLS section, worded by `MarginAnnouncementText` (`src/ui/margin_announcement_text.gd`,
-presentation only) from the same records (D338).
+presentation only) from the same records (D339).
 
 Since phase M3 it crosses the wire. `StateSync` sends `margin_owed` and the call flag
 with each player, `margin_enabled` with the settings and `margin_changes` with the
