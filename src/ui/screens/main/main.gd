@@ -993,8 +993,8 @@ func _give_up_on_migration(reason: String) -> void:
 ## will now host. Migrating..." once it has.
 ##
 ## **The new host sees its own name in the second sentence.** No other words
-## for that screen have been given, and the sentence is still true there. See
-## D337 for the question left open.
+## for that screen have been given, the sentence is still true there, and the
+## owner chose to keep it (D337).
 ##
 ## A Control child of this node, raised to the top, like the pause menu: it
 ## has to sit over whichever screen froze, and the board, the lobby and the

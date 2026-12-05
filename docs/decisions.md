@@ -12594,8 +12594,8 @@ Steam who owns the lobby:
 now host. Migrating..." on Ada's screen. No other wording was given for that
 screen, and this sentence is true there. A dedicated line for it ("You will
 now host..." or similar) would be new words, so it is the owner's question
-rather than something written here. **Open: whether the new host should see
-different words.**
+rather than something written here. **Settled by the owner on 2026-12-04:
+keep it as is.**
 
 **How it is taken down.** Every way out of a migration goes through
 `_end_migration`, which hides it. `_swap` hides it too, the same as the other
