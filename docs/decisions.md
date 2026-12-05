@@ -12752,3 +12752,33 @@ machines over Steam (manual-testing.md BP).
 because that switch turns on margin there (D274,
 `MatchSetup.loans_switch_means_margin`), as the host's setup screen already
 said. Tested in `test_lobby_row.gd`.
+
+### D340 - HOLDINGS, RANKINGS and DESK span the side panel edge to edge
+
+**2026-12-04 · Accepted** (the owner, after two mockups)
+
+The three buttons above the StalkleHeads side panel were right-aligned at their
+natural width. Their right edge met the panel's, but on the left there was an 11 px
+gap (640 x 360 pixels) between the panel's edge and HOLDINGS.
+
+Two mockups were rendered from the game:
+
+- **stretched** (chosen): the buttons widen so the row spans the panel from its left
+  edge to its right edge;
+- **pinned left**: the buttons keep their size and start at the panel's left edge,
+  which moves the 11 px gap to the right.
+
+**How.** `MarketTabs._set_side_open` already sizes the board's free column to the
+framed panel's minimum width. The button row (`%SideButtons`) is now given the same
+minimum width. Each button expands to fill it, with a stretch ratio equal to its own
+minimum width, so all three widen by the same proportion and the longer captions
+get more of the extra pixels. The panel itself is unchanged.
+
+**Rules out:** widening the panel to fit the buttons (it is 26 characters wide,
+D183, and the board's column is sized from it).
+
+Presentation only: no game state, and the golden hash does not move.
+
+**Tested:** `test_stalkleheads_screen.gd` - at 640 x 360, the first button's left
+edge and the last button's right edge equal the panel frame's, on EXCHANGE and on
+COMPANY with the panel opened. **Not tested:** the look (manual-testing.md BR).

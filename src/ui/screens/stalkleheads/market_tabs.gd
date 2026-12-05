@@ -150,6 +150,10 @@ func _ready() -> void:
 		button.pressed.connect(_on_side_button_pressed.bind(page))
 		_side_strip.add_child(button)
 		_side_buttons[page] = button
+		# Each widens by the same proportion of its own width, so the row
+		# spans the panel below it edge to edge (decisions.md D340).
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_stretch_ratio = button.get_combined_minimum_size().x
 
 	_exchange.buy_requested.connect(_on_page_buy_requested)
 	_exchange.sell_requested.connect(_on_page_sell_requested)
@@ -340,8 +344,10 @@ func side_button(page: SidePanel.Page) -> Button:
 func _set_side_open(is_open: bool) -> void:
 	_side_open = is_open
 	_side_frame.visible = is_open
-	# The board's free column is exactly as wide as the framed panel.
+	# The board's free column, and the HOLDINGS, RANKINGS and DESK buttons
+	# above the panel, are exactly as wide as the framed panel (D340).
 	_side_space.custom_minimum_size.x = _side_frame.get_combined_minimum_size().x
+	_side_strip.custom_minimum_size.x = _side_space.custom_minimum_size.x
 	_side_space.visible = is_open and _keeps_side_open(_current)
 	for page: SidePanel.Page in _side_buttons:
 		_side_buttons[page].set_pressed_no_signal(is_open and page == _side.current_page())

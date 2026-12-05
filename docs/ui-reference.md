@@ -177,7 +177,9 @@ RANKINGS, DESK. Open on EXCHANGE always, in a column the board leaves free; on t
 other tabs only after one of its buttons is pressed, **over** the tab's right-hand
 side, and closed again by the same button or a change of tab (decisions.md D183,
 D184). On DESK a bright rule sits over SHORT INTEREST and over CHATTER, and a dark
-one between two traders' chatter (D254).
+one between two traders' chatter (D254). Its three buttons, HOLDINGS, RANKINGS and
+DESK, span the panel's width exactly, each widened in proportion to its own width
+(D340).
 
 **MARKET**, in two halves (decisions.md D189). Left: index level and move, market
 P/E, mood and bull years, breadth, risk-free rate (rows 12, 7, 6 characters, then the

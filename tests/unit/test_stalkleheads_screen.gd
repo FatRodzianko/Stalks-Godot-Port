@@ -391,6 +391,24 @@ func test_short_interest_words_say_flagged_and_squeezed() -> void:
 	assert_eq(SidePanel.short_interest_words(_state(), &"stryker"), "0% SQUEEZED", "covered, the lift still in")
 
 
+## D340: HOLDINGS, RANKINGS and DESK span the side panel below them, edge to
+## edge, on the board and on a tab where a button has opened the panel.
+func test_the_side_buttons_span_the_panel() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	_screen.size = Vector2(640, 360)
+	var tabs: MarketTabs = _tabs()
+	for tab: MarketTabs.Tab in [MarketTabs.Tab.EXCHANGE, MarketTabs.Tab.COMPANY]:
+		tabs.select_tab(tab)
+		if not tabs.is_side_open():
+			tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+		await wait_physics_frames(2)
+		var frame: Rect2 = tabs.side_panel().get_parent_control().get_global_rect()
+		var first: Rect2 = tabs.side_button(SidePanel.Page.HOLDINGS).get_global_rect()
+		var last: Rect2 = tabs.side_button(SidePanel.Page.DESK).get_global_rect()
+		assert_eq(first.position.x, frame.position.x, "left edges, %s" % tab)
+		assert_eq(last.end.x, frame.end.x, "right edges, %s" % tab)
+
+
 ## D183: on the board the panel is always open; elsewhere it starts closed, a
 ## button opens it on its page, the same button closes it, a tab change closes it.
 func test_the_side_panel_opens_and_closes_as_asked() -> void:

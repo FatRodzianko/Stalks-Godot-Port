@@ -1582,7 +1582,9 @@ prepared and checked through it (D183).
 
 **The side panel** is open on EXCHANGE always and on the other tabs only when one
 of its buttons is pressed; changing tab closes it (D183). Elsewhere it lies over the
-tab; on EXCHANGE the board leaves it a column (D184). Holdings follow
+tab; on EXCHANGE the board leaves it a column (D184). The board's column and the
+row of its three buttons both take the framed panel's width (`_set_side_open`), so
+the buttons line up with its edges (D340). Holdings follow
 `ExchangeTab.board_order()`. The Company tab's arrows and its list of companies
 follow `state.stalks`, the match's own order.
 

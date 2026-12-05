@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br)
 
 ---
 
@@ -5428,6 +5428,26 @@ tab's BY YEAR chart. The plotted lines, candles and bars are unchanged.
 22. Repeat steps 10 to 14 for the two lines.
 23. Click **MARKET**.
 24. Check the index chart still has solid drawn axes.
+
+<a id="section-br"></a>
+
+### BR - StalkleHeads: side panel buttons span the panel (decisions.md D340)
+
+One machine, no Steam. Run on a locally exported build containing D340. To check a
+checkout before exporting: the file `src/ui/screens/stalkleheads/market_tabs.gd`
+contains `D340`.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Press **Ready for New Year**.
+6. Click **Close** on the news.
+7. Check the left edge of **HOLDINGS** is level with the left edge of the panel below it.
+8. Check the right edge of **DESK** is level with the right edge of the panel.
+9. Click **COMPANY**.
+10. Click **RANKINGS**.
+11. Check steps 7 and 8 again for the panel that opens.
 
 ### Known gaps, so they are not surprises
 
