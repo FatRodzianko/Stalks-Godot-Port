@@ -841,6 +841,15 @@ content files every time, so it is never out of date and nobody keeps it by hand
 <godot> --headless --path . --script res://tools/content_coverage.gd
 ```
 
+If it prints `Identifier "CoveragePage" not declared in the current scope`
+instead, Godot has not yet registered the tool's scripts. That happens the
+first time after the files arrive, for example after pulling. Run the import
+once, then run the command again:
+
+```
+<godot> --headless --import
+```
+
 It prints a line such as `Content coverage: 107 of 739 required slots written,
 632 pending.` and writes **`content_coverage.html`** in the project folder.
 Double-click that file in File Explorer to open it in your web browser. Run the
