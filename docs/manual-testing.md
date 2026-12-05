@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt)
 
 ---
 
@@ -5493,6 +5493,41 @@ year's news on.
 29. Check no scroll bar shows.
 30. Click on the panel's text.
 31. Check the panel closes.
+
+<a id="section-bt"></a>
+
+### BT - HOLDINGS shows STALKS while owing (decisions.md D343)
+
+One machine, a locally exported build containing D343.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Check the **Margin** row's box reads **Enable Margin Accounts** and is ticked.
+5. Click **START**.
+6. Click **Close** on the news, if it is open.
+7. Check **HOLDINGS** shows **CASH**, **NET**, **BUYING POWER**, in that order, and no **STALKS**.
+8. Click **MARGIN** at the bottom left.
+9. Tick **Buy on margin**.
+10. Close the margin dialog.
+11. On **EXCHANGE**, type the largest amount the box allows into one stalk's box.
+12. Click that stalk's **BUY**.
+13. Check **HOLDINGS** shows **CASH**, **STALKS**, **MARGIN OWED**, **NET**, **EQUITY %**, **BUYING POWER**, in that order.
+14. Check CASH plus STALKS minus MARGIN OWED equals NET.
+15. Check NET divided by STALKS, as a percent with the decimals dropped, equals EQUITY %.
+16. Hover the mouse over **EQUITY %**.
+17. Check the tooltip starts "NET ÷ STALKS".
+18. Hover the mouse over **STALKS**.
+19. Check the tooltip reads "Your shares at today's prices."
+20. Click **MARGIN**.
+21. Check the dialog's **Stalks** figure equals the panel's **STALKS**.
+22. Close the margin dialog.
+23. Under **YOUR STALKS**, type the stalk's **HELD** number into its box.
+24. Click its **SELL**.
+25. Type the number **REPAY**'s box offers greyed into that box.
+26. Click **PAY**.
+27. Check **MARGIN OWED** is gone.
+28. Check **STALKS** and **EQUITY %** are gone.
 
 ### Known gaps, so they are not surprises
 

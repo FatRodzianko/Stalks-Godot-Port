@@ -186,12 +186,36 @@ func test_the_side_panel_shows_what_is_owed_and_equity() -> void:
 
 	var lines: PackedStringArray = _screen.market_tabs().side_panel().money_lines()
 
-	assert_eq(lines.size(), 5, "%s" % [lines])
+	assert_eq(lines.size(), 6, "%s" % [lines])
 	assert_string_contains(lines[2], "MARGIN OWED")
 	assert_string_contains(lines[2], "$500")
 	assert_string_contains(lines[4], "EQUITY %")
 	assert_string_contains(lines[4], "%d%%" % MarginRules.equity_percent(_player(), _state()))
 	assert_eq(_screen.market_tabs().side_panel().equity_caption_variation(), &"Faint")
+
+
+## While something is owed the lines read as a sum from the top (D343): CASH
+## plus STALKS less MARGIN OWED is NET, NET over STALKS is EQUITY %, and BUYING
+## POWER comes last.
+func test_the_side_panel_reads_as_a_sum_while_owing() -> void:
+	_start()
+	_session.request_buy(&"p0", _dear_company().id, 1)
+	_session.request_margin_borrow(&"p0", 500)
+	var player: PlayerState = _player()
+	var stalks: int = TradeRules.holdings_value(player, _state())
+
+	var lines: PackedStringArray = _screen.market_tabs().side_panel().money_lines()
+
+	var captions: PackedStringArray = ["CASH", "STALKS", "MARGIN OWED", "NET", "EQUITY %", "BUYING POWER"]
+	assert_eq(lines.size(), captions.size(), "%s" % [lines])
+	for index: int in mini(lines.size(), captions.size()):
+		assert_true(lines[index].begins_with(captions[index]), "line %d is %s: %s" % [index, captions[index], lines])
+	assert_string_contains(lines[0], Palette.format_money(player.cash))
+	assert_string_contains(lines[1], Palette.format_money(stalks))
+	assert_eq(player.cash + stalks - player.margin_owed, player.net_worth, "the sum adds up")
+	assert_string_contains(lines[3], Palette.format_money(player.net_worth))
+	@warning_ignore("integer_division")
+	assert_string_contains(lines[4], "%d%%" % (player.net_worth * 100 / stalks))
 
 
 func test_equity_turns_into_margin_call_in_danger() -> void:

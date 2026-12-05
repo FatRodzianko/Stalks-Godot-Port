@@ -65,6 +65,7 @@ var _context: TradeContext
 @onready var _rankings_page: VBoxContainer = %RankingsPage
 @onready var _desk_page: VBoxContainer = %DeskPage
 @onready var _cash_row: CellRow = %CashRow
+@onready var _stalks_row: CellRow = %StalksRow
 @onready var _net_row: CellRow = %NetRow
 @onready var _loan_row: CellRow = %LoanRow
 @onready var _power_row: CellRow = %BuyingPowerRow
@@ -93,10 +94,12 @@ func _ready() -> void:
 		Page.RANKINGS: _rankings_page,
 		Page.DESK: _desk_page,
 	}
-	for row: CellRow in [_cash_row, _net_row, _loan_row, _power_row, _equity_row]:
+	for row: CellRow in _money_rows():
 		row.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
 		row.set_cell_variation(0, &"Faint")
 	_cash_row.set_cell(0, "CASH")
+	_stalks_row.set_cell(0, "STALKS")
+	_stalks_row.set_cell_tooltip(0, TermTips.STALKS_VALUE)
 	_net_row.set_cell(0, "NET")
 	_net_row.set_cell_tooltip(0, TermTips.NET_WORTH)
 	_loan_row.set_cell(0, "LOAN")
@@ -152,13 +155,19 @@ func refresh(
 
 
 ## The margin lines (margin-trading-study.md §12 A, C): LOAN reads MARGIN
-## OWED, BUYING POWER shows whenever the match has margin, and EQUITY % shows
-## while anything is owed, turning into MARGIN CALL in `Danger` while a call is
-## open. All three hidden in a match without margin.
+## OWED, BUYING POWER shows whenever the match has margin, and STALKS and
+## EQUITY % show while anything is owed, EQUITY % turning into MARGIN CALL in
+## `Danger` while a call is open. All hidden in a match without margin.
+##
+## While something is owed the lines read as a sum from the top (D343): CASH
+## plus STALKS less MARGIN OWED is NET, and NET over STALKS is EQUITY %.
+## BUYING POWER is not part of the sum, so it sits under it, beside REPAY.
 func _refresh_margin(state: GameState, player: PlayerState) -> void:
 	var margin_on: bool = state.settings != null and state.settings.margin_enabled
 	_power_row.visible = margin_on
 	_equity_row.visible = margin_on and player.margin_owed > 0
+	_stalks_row.visible = _equity_row.visible
+	_stalks_row.set_cell(1, Palette.format_money(TradeRules.holdings_value(player, state)))
 	_repay_row.visible = _equity_row.visible
 	_refresh_repay(player)
 	if not margin_on:
@@ -181,7 +190,7 @@ func _refresh_margin(state: GameState, player: PlayerState) -> void:
 		_equity_row.set_cell_tooltip(0, TermTips.EQUITY_PERCENT)
 
 
-## The REPAY line under EQUITY % (owner, manual run of AU): repaying without
+## The REPAY line under BUYING POWER (owner, manual run of AU): repaying without
 ## opening the MARGIN dialog. The box offers, greyed, the most that can be
 ## repaid now; PAY stays greyed until something repayable is typed.
 func _refresh_repay(player: PlayerState) -> void:
@@ -223,14 +232,19 @@ func repay_button() -> Button:
 	return _repay_button
 
 
-## The HOLDINGS page's money lines as text, for tests: cash, net, and whichever
-## of the loan and margin lines are showing.
+## The HOLDINGS page's money lines as text, top to bottom, for tests: cash,
+## net, and whichever of the stalks, loan and margin lines are showing.
 func money_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
-	for row: CellRow in [_cash_row, _net_row, _loan_row, _power_row, _equity_row]:
+	for row: CellRow in _money_rows():
 		if row.visible:
 			lines.append(row.line_text())
 	return lines
+
+
+## The money lines in their order on screen.
+func _money_rows() -> Array[CellRow]:
+	return [_cash_row, _stalks_row, _loan_row, _net_row, _equity_row, _power_row]
 
 
 ## The variation of the EQUITY % line's caption: `Danger` in a margin call.

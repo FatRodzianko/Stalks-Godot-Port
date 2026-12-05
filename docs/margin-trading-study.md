@@ -626,7 +626,7 @@ missed loan payment" line in game-rules.md §4.6 gains its StalkleHeads counterp
 |---|---|
 | `LoanPanel` | A margin mode: title, terms, a two-line status, the cushion or the call on the warning line, BORROW kept, MAKE A PAYMENT becomes REPAY with no minimum, "Pay minimum" becomes "Repay all" or "Repay the call" |
 | Bottom bar | Button **MARGIN**; the line under it shows the year's interest; the reminder shows a call |
-| Side panel, HOLDINGS | LOAN becomes MARGIN OWED; new BUYING POWER and EQUITY % lines, EQUITY % turning into MARGIN CALL in red |
+| Side panel, HOLDINGS | LOAN becomes MARGIN OWED; new BUYING POWER and EQUITY % lines, EQUITY % turning into MARGIN CALL in red; later (D343) a STALKS line while owing, in the order CASH, STALKS, MARGIN OWED, NET, EQUITY %, BUYING POWER |
 | Exchange board | BUY's pre-check uses buying power when Buy on margin is on, cash when off; the first borrowing BUY asks (D268); **Max** stays at cash |
 | READY | The confirmation (D53) asks when a call is open, saying what will be sold |
 | Year in review | A YOUR MARGIN ACCOUNT section when there is anything to say |

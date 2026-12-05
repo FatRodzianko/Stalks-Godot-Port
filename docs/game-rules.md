@@ -790,7 +790,7 @@ carries the switch (`allow_borrow`), and the host checks the buy and the borrowi
 together.
 
 **Repaying** any amount up to cash and up to what is owed, at any time, from the
-dialog or from the REPAY line on HOLDINGS under EQUITY % (`validate_repay`, `repay`;
+dialog or from the REPAY line at the bottom of HOLDINGS' money lines (`validate_repay`, `repay`;
 the empty box offers `most_repayable`, cash or what is owed if less). Selling does not repay by itself.
 
 **The year end** (StalkleHeads step 11, where loans would be; `year_end`):

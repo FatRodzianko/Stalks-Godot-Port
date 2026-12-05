@@ -12900,3 +12900,32 @@ scroll; the review is inside it; both rules show; and the moved heading is still
 filled in. A short year shows no scroll bar. **Not tested:** dragging the bar
 with a mouse (manual-testing.md BS), **passed 2026-12-05**.
 
+### D343 - HOLDINGS shows STALKS while owing, and its lines read as a sum
+**2026-12-05 · Asked for by the owner** · extends D274, margin-trading-study.md §12 A
+
+**The gap.** EQUITY % on the HOLDINGS page is NET over the stalks' value, but
+the stalks' value was only in the MARGIN dialog. A player could not see how the
+percent was worked out without opening it.
+
+**The change:**
+
+- A **STALKS** line, the shares at today's prices (`TradeRules.holdings_value`),
+  shows while something is owed on margin, the same time as EQUITY %.
+- The lines are reordered so they read as a sum from the top: **CASH, STALKS,
+  MARGIN OWED, NET, EQUITY %, BUYING POWER**, then REPAY. CASH plus STALKS less
+  MARGIN OWED is NET, and NET over STALKS is EQUITY %.
+- EQUITY %'s tooltip now starts "NET ÷ STALKS".
+
+**Why BUYING POWER is last.** The owner proposed it first. It is not part of
+the sum: it is cash plus what can still be borrowed, what a player can do next
+rather than where they stand. At the top it split the sum, and with nothing
+owed it only repeated CASH. Last, it sits beside REPAY, the other line about
+what to do. The owner chose this order.
+
+**With nothing owed** the page is unchanged in content: CASH, NET, BUYING
+POWER.
+
+**Tested:** `test_margin_screen.gd`: owing, the six lines in this order, the
+sum adding up, and EQUITY % equal to NET over STALKS. **Not tested:** the
+tooltip on screen (manual-testing.md BT).
+

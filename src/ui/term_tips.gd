@@ -132,7 +132,7 @@ const BUYING_POWER: String = (
 	"Your cash plus what you may still borrow: the most a BUY may cost with Buy on margin switched on."
 )
 const EQUITY_PERCENT: String = (
-	"Your equity (cash plus stalks, less what you owe) as a share of your stalks' value. "
+	"NET ÷ STALKS: your equity (cash plus stalks, less what you owe) as a share of your stalks' value. "
 	+ "Below 30% at a year end is a margin call; back to 40% clears it."
 )
 const MARGIN_CALL: String = (
@@ -156,6 +156,7 @@ const WHISPER_HISTORY: String = "Every whisper heard so far, year by year, and w
 
 # ------------------------------------------------------------- the panel
 
+const STALKS_VALUE: String = "Your shares at today's prices."
 const NET_WORTH: String = "Your cash, plus your shares at today's prices, less what you owe."
 const DESK: String = (
 	"Twenty-four computer traders, three for each of eight strategies.\n"
