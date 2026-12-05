@@ -22,11 +22,11 @@ extends RefCounted
 ## one player's screen to the next; alphabetical is the same for everybody.
 ## There can be dozens of companies, so names one per line would not fit.
 ##
-## The wording ("Owns:", "Owns nothing") is placeholder text awaiting the
-## owner's words.
+## "Holdings:" is the owner's heading (D336). "Owns nothing" is still
+## placeholder text awaiting the owner's words.
 
 
-const HEADING: String = "Owns:"
+const HEADING: String = "Holdings:"
 const NOTHING: String = "Owns nothing"
 
 
