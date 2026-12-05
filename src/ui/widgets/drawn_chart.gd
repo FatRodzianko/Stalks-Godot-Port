@@ -28,6 +28,13 @@ extends Control
 ## zero) stops at the end of the latest year rather than running on across
 ## the empty slots.
 ##
+## **Text axes.** `set_text_axes` writes the axes as characters instead of
+## drawing them - "|" down the side, "+" at the corner, "-" along the bottom
+## or zero line, the values to the left on the same rows - the way the
+## industry chart's text axes look (decisions.md D338). The plot is then made
+## a whole number of text rows tall, so the rows meet its top and bottom. The
+## Company tab's charts use it; the Market tab's index chart does not.
+##
 ## **Lining up with a neighbour.** `set_plot_bottom` puts the bottom of the
 ## plot, where that line is drawn, on a given row of the chart, so it can sit
 ## on the same row as a line beside it (the Company tab's ledger, D264).
@@ -43,6 +50,12 @@ const SERIES_COLOURS: Array[StringName] = [&"series_1", &"series_2"]
 
 ## A point on a line is drawn as a square this many pixels across.
 const POINT_SIZE: int = 3
+
+## Pixels from the middle of the font's "-" down to its baseline: a row is
+## written this far below the pixel row its "-" has to land on. Measured on
+## the game's font (Terminus) at its size; a different font needs it measured
+## again (tools/company_chart_shot.gd shows it).
+const MINUS_RISE: int = 4
 
 
 var _kind: Kind = Kind.NONE
@@ -64,6 +77,9 @@ var _minimum_slots: int = 0
 ## The row of the chart the plot's bottom line is drawn on
 ## (`set_plot_bottom`); -1 for as low as the captions allow.
 var _plot_bottom: int = -1
+
+## Whether the axes are written as characters (`set_text_axes`).
+var _text_axes: bool = false
 
 ## Everything `show_signed_bars` was given, before trimming to what fits.
 var _all_values: PackedFloat32Array = []
@@ -144,6 +160,18 @@ func set_plot_bottom(row: int) -> void:
 	queue_redraw()
 
 
+## Writes the axes as text characters, and makes the plot a whole number of
+## text rows tall (D338). Kept until changed.
+func set_text_axes(on: bool) -> void:
+	_text_axes = on
+	_fit_signed()
+	queue_redraw()
+
+
+func has_text_axes() -> bool:
+	return _text_axes
+
+
 ## How many slots the plot is divided into: one per year shown, or the
 ## minimum when that is more.
 func slot_count() -> int:
@@ -194,9 +222,11 @@ func summary() -> String:
 
 ## The plot's rectangle, where the slots are. For tests.
 func plot_rect() -> Rect2i:
-	var plot: Rect2i = ChartGeometry.plot_rect(size, _has_legend())
+	var plot: Rect2i = ChartGeometry.plot_rect(size, _has_legend(), _text_axes)
 	if _plot_bottom >= 0:
 		plot.size.y = clampi(_plot_bottom - plot.position.y, 1, plot.size.y)
+	if _text_axes:
+		plot = ChartGeometry.snap_to_rows(plot)
 	return plot
 
 
@@ -230,7 +260,10 @@ func _draw() -> void:
 
 	var plot: Rect2i = plot_rect()
 	var scale: Vector2 = ChartGeometry.value_range(_series, _kind == Kind.BARS)
-	_draw_axes(plot, scale, font, font_size)
+	if _text_axes:
+		_draw_text_axes(plot, scale, font, font_size)
+	else:
+		_draw_axes(plot, scale, font, font_size)
 	match _kind:
 		Kind.LINES:
 			_draw_lines(plot, scale)
@@ -312,6 +345,38 @@ func _draw_axes(plot: Rect2i, scale: Vector2, font: Font, font_size: int) -> voi
 		HORIZONTAL_ALIGNMENT_RIGHT, label_width, font_size, label_colour)
 	draw_string(font, Vector2(0, bottom + half), ChartGeometry.label(scale.x),
 		HORIZONTAL_ALIGNMENT_RIGHT, label_width, font_size, label_colour)
+
+
+## The axes as characters (D338): "|" on each row down the side, "+" and a run
+## of "-" on the bottom line (or the zero line, when the scale crosses zero),
+## and the top value, "0" and the bottom value written left of them. The rows
+## are counted from that line, so its "-" lie on the pixel row it marks.
+func _draw_text_axes(plot: Rect2i, scale: Vector2, font: Font, font_size: int) -> void:
+	var axis: Color = get_theme_color(&"axis", THEME_TYPE)
+	var label_colour: Color = get_theme_color(&"label", THEME_TYPE)
+	var axis_x: int = ChartGeometry.text_axis_x()
+	var label_width: int = ChartGeometry.LABEL_CHARS * ChartGeometry.CELL_WIDTH
+	var crosses: bool = scale.x < 0.0 and scale.y > 0.0
+	var line_y: int = plot.end.y
+	if crosses:
+		line_y = ChartGeometry.y_for(0.0, scale, plot)
+	var rows: PackedInt32Array = ChartGeometry.text_axis_rows(line_y, plot.position.y, plot.end.y)
+	var axis_line: String = TextChart.AXIS_CORNER + TextChart.AXIS_H.repeat(ChartGeometry.dash_count(line_end_x()))
+	for row: int in rows:
+		var baseline: float = row + MINUS_RISE
+		var label: String = ""
+		if row == rows[0]:
+			label = ChartGeometry.label(scale.y)
+		elif row == line_y and crosses:
+			label = "0"
+		elif row == rows[rows.size() - 1]:
+			label = ChartGeometry.label(scale.x)
+		var text: String = TextChart.AXIS_V
+		if row == line_y:
+			text = axis_line
+		draw_string(font, Vector2(axis_x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, axis)
+		if not label.is_empty():
+			draw_string(font, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_RIGHT, label_width, font_size, label_colour)
 
 
 func _draw_lines(plot: Rect2i, scale: Vector2) -> void:

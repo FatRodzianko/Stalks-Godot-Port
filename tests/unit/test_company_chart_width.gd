@@ -207,3 +207,17 @@ func test_the_chart_lines_up_with_the_ledger() -> void:
 		var underline_row: int = int(total.global_position.y + total.size.y) - 1
 		assert_eq(line_row, underline_row, str(view))
 
+
+
+
+## The Company tab's charts write their axes as text (D338), and every one is
+## a whole number of text rows tall, so its top label sits on its top value.
+func test_company_charts_have_text_axes() -> void:
+	var tab: CompanyTab = _start(10, 5)
+	_screen.size = Vector2(640, 360)
+	for view: CompanyTab.View in [CompanyTab.View.PRICE, CompanyTab.View.SALES, CompanyTab.View.MARGIN, CompanyTab.View.PER_SHARE, CompanyTab.View.PE]:
+		tab.select_view(view)
+		await wait_physics_frames(2)
+		var chart: DrawnChart = tab.company_chart()
+		assert_true(chart.has_text_axes(), str(view))
+		assert_eq(chart.plot_rect().size.y % ChartGeometry.LINE_HEIGHT, 0, str(view))

@@ -229,6 +229,7 @@ func _ready() -> void:
 	_split_row.set_row_variation(&"GridCellPadded")
 
 	_chart.custom_minimum_size = Vector2(CHART_WIDTH, _earnings.get_combined_minimum_size().y)
+	_chart.set_text_axes(true)
 	var group: ButtonGroup = ButtonGroup.new()
 	for view: View in VIEW_CAPTIONS:
 		var button: Button = Button.new()

@@ -211,7 +211,8 @@ candles without wicks, revenue and profit bars, a margin line, earnings and divi
 per share bars, P/E against the industry's; per-share charts split-adjusted; each
 year as wide as with the whole match drawn (at most 20 years), so the chart grows
 rightward rather than stretching its first years, its bottom line ending at the
-latest year and on the same pixel row as the line under the ledger's Total (D264); the ledger
+latest year and on the same pixel row as the line under the ledger's Total (D264), its
+axes written as text like the industry chart's, `|`, `+` and `-` with the values beside them (D338); the ledger
 "why the price moved", whose first line gives the price move as a percentage; earnings yield against risk-free; investors by name; which
 of the desk's traders traded it last year, as a table (TRADER 30, LAST YEAR 10,
 NOW 10, framed heading); its short interest. Bright rules divide the sections:

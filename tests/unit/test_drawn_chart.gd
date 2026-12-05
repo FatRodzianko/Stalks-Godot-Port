@@ -110,3 +110,48 @@ func test_a_message_replaces_the_chart() -> void:
 	assert_eq(chart.message(), "Nothing yet.")
 	assert_true(chart.series().is_empty())
 
+
+
+# ------------------------------------------------------------ text axes (D338)
+
+func test_text_axes_leave_a_gap_after_the_labels() -> void:
+	var labels_end: int = ChartGeometry.LABEL_CHARS * ChartGeometry.CELL_WIDTH
+	assert_eq(ChartGeometry.text_axis_x(), labels_end + ChartGeometry.TEXT_AXIS_GAP)
+	assert_gt(ChartGeometry.TEXT_AXIS_GAP, 0, "a label never touches the corner's +")
+	var plot: Rect2i = ChartGeometry.plot_rect(Vector2(200, 100), false, true)
+	assert_eq(plot.position.x, ChartGeometry.text_axis_x() + ChartGeometry.CELL_WIDTH, "the plot starts after the axis cell")
+
+
+func test_snapping_keeps_the_bottom_and_makes_whole_rows() -> void:
+	var snapped: Rect2i = ChartGeometry.snap_to_rows(Rect2i(38, 6, 100, 77))
+	assert_eq(snapped.end.y, 83)
+	assert_eq(snapped.size.y, 72)
+	assert_eq(snapped.size.y % ChartGeometry.LINE_HEIGHT, 0)
+	assert_eq(ChartGeometry.snap_to_rows(Rect2i(0, 0, 10, 48)).size.y, 48, "already whole")
+
+
+func test_text_axis_rows_step_from_the_line() -> void:
+	assert_eq(ChartGeometry.text_axis_rows(84, 12, 84), PackedInt32Array([12, 24, 36, 48, 60, 72, 84]))
+	# A zero line inside the plot: rows go both ways, as far as half a row past each end.
+	assert_eq(ChartGeometry.text_axis_rows(50, 12, 84), PackedInt32Array([14, 26, 38, 50, 62, 74, 86]))
+
+
+func test_the_dash_run_reaches_the_line_end() -> void:
+	var from: int = ChartGeometry.text_axis_x() + ChartGeometry.CELL_WIDTH
+	assert_eq(ChartGeometry.dash_count(from + 60), 10)
+	assert_eq(ChartGeometry.dash_count(from + 62), 10, "to the nearest character")
+	assert_eq(ChartGeometry.dash_count(from + 64), 11)
+	assert_eq(ChartGeometry.dash_count(from), 1, "at least one")
+
+
+func test_a_chart_with_text_axes_is_whole_rows_tall() -> void:
+	var chart: DrawnChart = ChartScene.instantiate()
+	add_child_autofree(chart)
+	chart.size = Vector2(300, 101)
+	chart.set_text_axes(true)
+	var series: Array[PackedFloat32Array] = [PackedFloat32Array([1.0, 2.0])]
+	chart.show_lines(series, PackedStringArray(["A"]), PackedStringArray(["0", "1"]), PackedStringArray(["", ""]))
+	assert_true(chart.has_text_axes())
+	assert_eq(chart.plot_rect().size.y % ChartGeometry.LINE_HEIGHT, 0)
+	chart.set_text_axes(false)
+	assert_eq(chart.plot_rect(), ChartGeometry.plot_rect(chart.size, false), "off: as before")

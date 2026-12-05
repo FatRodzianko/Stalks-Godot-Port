@@ -1563,7 +1563,8 @@ characters wide (D181). `CompanyRow` is a board row, an industry header or the c
 headings, in one scene so the three line up. `ChartWidget` shows a `TextChart`
 string (the industry chart, its bars a fixed width, as many of the latest years as
 fit its width, D218); `DrawnChart` draws line, candle and bar charts, placed
-by the pure `ChartGeometry` (D188: the index line and the Company tab's charts);
+by the pure `ChartGeometry` (D188: the index line and the Company tab's charts;
+the Company tab's write their axes as text characters, D338);
 `LedgerWidget` the price ledger, `YearDigestPanel` the year in review. Each
 emits signals with ids and knows nothing of the tab holding it.
 

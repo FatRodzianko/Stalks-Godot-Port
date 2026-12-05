@@ -31,18 +31,69 @@ const CAPTION_GAP: int = 2
 ## Between the labels and the plot's left edge, where the axis is drawn.
 const AXIS_GAP: int = 3
 
+## With text axes (`DrawnChart.set_text_axes`, decisions.md D338): pixels
+## between the label column and the cell the axis characters are written in,
+## so a label does not touch the "+" at the corner. The plot starts after
+## that cell.
+const TEXT_AXIS_GAP: int = 2
+
 
 ## The plot's rectangle inside a chart of `size`, leaving room for the labels
 ## on the left, the captions underneath and, with `has_legend`, a line of
 ## series names along the top.
-static func plot_rect(size: Vector2, has_legend: bool) -> Rect2i:
+##
+## With `text_axes` the plot starts after the axis characters' cell
+## (`text_axis_x`) instead of `AXIS_GAP` after the labels.
+static func plot_rect(size: Vector2, has_legend: bool, text_axes: bool = false) -> Rect2i:
 	var left: int = LABEL_CHARS * CELL_WIDTH + AXIS_GAP
+	if text_axes:
+		left = text_axis_x() + CELL_WIDTH
 	var top: int = TOP_PAD
 	if has_legend:
 		top += LINE_HEIGHT
 	var width: int = maxi(1, int(size.x) - left - 1)
 	var height: int = maxi(1, int(size.y) - top - LINE_HEIGHT - CAPTION_GAP)
 	return Rect2i(left, top, width, height)
+
+
+## Where the cell holding a text axis's "|", "+" and "-" characters starts.
+static func text_axis_x() -> int:
+	return LABEL_CHARS * CELL_WIDTH + TEXT_AXIS_GAP
+
+
+## `plot` made shorter from the top to a whole number of text rows, so a text
+## axis's rows land on both its top and its bottom: the top value's label sits
+## level with the top of the plot. The bottom does not move. At least one row.
+static func snap_to_rows(plot: Rect2i) -> Rect2i:
+	var whole: int = maxi(LINE_HEIGHT, plot.size.y - plot.size.y % LINE_HEIGHT)
+	whole = mini(whole, plot.size.y)
+	return Rect2i(plot.position.x, plot.end.y - whole, plot.size.x, whole)
+
+
+## The pixel rows of a text axis, top first: one every `LINE_HEIGHT` up and
+## down from `line_y` (the bottom line or the zero line), as far as the plot's
+## `top` and `bottom` reach, give or take half a row. `line_y` is always one.
+static func text_axis_rows(line_y: int, top: int, bottom: int) -> PackedInt32Array:
+	@warning_ignore("integer_division")
+	var half: int = LINE_HEIGHT / 2
+	var rows: PackedInt32Array = []
+	var y: int = line_y
+	while y >= top - half:
+		rows.insert(0, y)
+		y -= LINE_HEIGHT
+	y = line_y + LINE_HEIGHT
+	while y <= bottom + half:
+		rows.append(y)
+		y += LINE_HEIGHT
+	return rows
+
+
+## How many "-" follow the "+" of a text axis to reach `end_x`, to the nearest
+## whole character; at least one.
+static func dash_count(end_x: int) -> int:
+	var from: int = text_axis_x() + CELL_WIDTH
+	@warning_ignore("integer_division")
+	return maxi(1, (end_x - from + CELL_WIDTH / 2) / CELL_WIDTH)
 
 
 ## The scale: the smallest and largest of every value given, NAN left out.

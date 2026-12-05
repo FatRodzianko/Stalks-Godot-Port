@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp)
 
 ---
 
@@ -5355,6 +5355,42 @@ the same one on both machines.
 15. On both machines, check it is the same yeehaw.
 16. Repeat steps 12 to 15 seven more times.
 17. Check more than one different yeehaw was heard across the eight.
+
+<a id="section-bp"></a>
+
+### BP - StalkleHeads: Company charts with text axes (decisions.md D338)
+
+One machine, no Steam. Run on a locally exported build containing D338. To check a
+checkout before exporting: the file `src/ui/chart_geometry.gd` contains
+`TEXT_AXIS_GAP`.
+
+The Company tab's charts now write their axes as characters, like the Industries
+tab's BY YEAR chart. The plotted lines, candles and bars are unchanged.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Set **Years** to **10**.
+5. Click **START**.
+6. Press **Ready for New Year**, then click **Close** on the news. Repeat until the top bar reads Year 5.
+7. Click **COMPANY**.
+8. Scroll down until the chart buttons show.
+9. Click **PRICE**.
+10. Check the left side of the chart is a column of `|` characters, not a solid line.
+11. Check the bottom is a `+` followed by a row of `-`, ending just after the last candle.
+12. Check the bottom value sits left of the `+` with a clear gap between them.
+13. Check the top value sits level with the top of the tallest candle.
+14. Check the row of `-` is level with the line under **Total** in WHY THE PRICE MOVED.
+15. Click **SALES**.
+16. Repeat steps 10 to 14 for the bars.
+17. Click **MARGIN**.
+18. Repeat steps 10 to 14 for the line.
+19. Click **PER SHARE**.
+20. Repeat steps 10 to 14 for the bars.
+21. Click **P/E**.
+22. Repeat steps 10 to 14 for the two lines.
+23. Click **MARKET**.
+24. Check the index chart still has solid drawn axes.
 
 ### Known gaps, so they are not surprises
 

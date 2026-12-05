@@ -12617,3 +12617,68 @@ a transport that will not open, and on reconnecting behind a new host over real
 ENet. test_lobby_migration.gd - the name lookup. **Not tested:** anything
 through Steam; the JOIN_NEW_HOST branch has still never run in play (it needs a
 third machine, manual-testing.md A9 steps 37-40).
+
+### D338 - The Company tab's charts write their axes as text
+
+**2026-12-04 · Accepted** (the owner, after before-and-after pictures)
+
+The owner asked to see the Company tab's five charts (PRICE, SALES, MARGIN, PER
+SHARE, P/E) with axes like the Industries tab's BY YEAR chart, a text chart (D181):
+`13|` at the top, `|` down the side, `0+-----` along zero. Pictures were made from
+the real game, a mockup branch that was never merged. Approved, with one change:
+more room between the values and the axis, because the bottom value and the `+`
+nearly touched.
+
+**What changed: the axes only.** `DrawnChart.set_text_axes(true)` writes them with
+`draw_string` instead of drawing lines:
+
+- `|` on each 12 px text row down the side;
+- `+` where the bottom line meets the side, then `-` to the end of the latest year
+  (D264). When the scale crosses zero, that line is the zero line, labelled `0`;
+- the top and bottom values left of the axis, on its top and bottom rows.
+
+The plotted lines, candles, bars, colors, legend and year numbers are unchanged
+(D188). The characters are the ones `TextChart` uses (`AXIS_V`, `AXIS_CORNER`,
+`AXIS_H`).
+
+**The plot is a whole number of text rows tall.** The rows are counted from the
+bottom line, 12 px apart. The plot's height was not a multiple of 12, so the top row,
+which carries the top value, sat up to 11 px off the top of the plot.
+`ChartGeometry.snap_to_rows` makes the plot shorter from the top to whole rows. The
+bottom does not move, so the chart still lines up with the ledger's Total (D264).
+The cost is up to 11 px of plot height (about 5 on the Company tab).
+
+**The `-` lie on the line they stand for.** Each row is written so that the font's
+`-` lands on the pixel row of the bottom (or zero) line: `DrawnChart.MINUS_RISE`,
+4 px from the middle of a `-` to its baseline, measured on Terminus at the game's
+size. A different font needs it measured again.
+
+**The gap.** The axis characters sit in their own cell, `TEXT_AXIS_GAP` (2 px) after
+the five-character value column, and the plot starts after that cell. This pulls the
+`+` about 4 px away from the value instead of about 1 px (the owner's change). The
+plot is 5 px narrower as a result.
+
+**Known limits, seen in the pictures and accepted:**
+
+- The font's `|` and `-` do not fill their cell, so both axes look dashed, as they
+  do on the industry chart.
+- The `-` run ends on a whole character, so it can stop up to 3 px short of the
+  latest year's slot, or run up to 3 px past it.
+- On a scale that crosses zero, the rows are counted from zero, so the top and
+  bottom values can sit up to 6 px off their rows. No Company chart crosses zero
+  in play: every margin target is at least 1% (`RegimeRules.MARGIN_TARGET`), so
+  profit, margin and earnings stay positive.
+
+**The Market tab's index chart keeps its drawn axes.** Only the Company tab was
+asked about. Turning it on there is one call (`set_text_axes(true)`) if wanted.
+
+Presentation only: no game state, and the golden hash does not move.
+
+**Rules out:** snapping the scale itself so zero lands on a row (it would move the
+plotted data); text axes drawn as pixel lines that only look like characters.
+
+**Tested:** `test_drawn_chart.gd` - the gap, snapping, the rows, the length of the
+`-` run, a chart with text axes being whole rows tall and the same as before with
+them off. `test_company_chart_width.gd` - all five Company charts have text axes
+and are whole rows tall, and still line up with the ledger. **Not tested:** how the
+characters look (manual-testing.md BP).
