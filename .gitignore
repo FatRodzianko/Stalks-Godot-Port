@@ -115,3 +115,7 @@ logs/
 
 # Sound variants rendered for auditioning. Local only.
 /audio-auditions/
+
+# The content coverage page tools/content_coverage.gd writes. Generated, so
+# never committed: run the tool to make it. See docs/development.md.
+/content_coverage.html

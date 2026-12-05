@@ -13039,3 +13039,82 @@ its whole text and a short one none. Rendered (frames 26 and 61 of
 `tools/stalkleheads_shot.tscn`). **Not tested:** a real mouse click and hover
 (manual-testing.md BV), **passed 2026-12-05**.
 
+
+### D346 - What is left to write is computed from the content, not tracked by hand
+**2026-12-05 · Asked for by the owner** · follows D60 · uses D210, D242, D244, D302
+
+**The problem.** The code is mostly finished; the owner's writing is now the
+bottleneck. The owner wanted to look up a company or an industry and see which
+of its lines are written and which are pending, and to see overall progress.
+They asked whether Trello or a kanban board was the tool for it.
+
+**The decision: a page generated from the content files.**
+`tools/content_coverage.gd` loads the content through `ContentLibrary`, the
+game's own loader, and decides every slot. It writes `content_coverage.html`
+(gitignored). How to run and read it: development.md, "Checking what is left to
+write".
+
+- **Why not a board, a spreadsheet or GitHub Issues.** Every line already
+  records its company, industry, moves and conditions. A board would copy those
+  facts by hand and drift from them, which is what D60 found for every rule
+  kept by hand. It is also the wrong shape: a grid of 739 slots is not a few
+  tasks moving through stages. A spreadsheet drifts the same way. GitHub
+  Issues would also publish planned jokes in a public repository before they
+  ship.
+- **Why not a tab in the News Flow Chart.** Possible later. The counting
+  (`ContentCoverage`) has no nodes and no file access, so a tab could reuse it.
+  An HTML page was quicker to build and test, and opens without the editor.
+- **What it rules out.** Notes kept by hand per slot ("idea drafted"). The page
+  shows only what the files say.
+
+**What is required** came from the owner's list, settled in conversation on
+2026-12-05, and is written in `tools/content_coverage/requirements.cfg`:
+
+- **Each company, 25:**
+  - 10 market news aimed at it: bear:crash, bear:down, any:flat, bull:up and
+    bull:surge by mood and move, then any:any with a movement condition on the
+    company for each of the five moves;
+  - 5 company news for its own moves;
+  - 5 industry news with a movement condition on it;
+  - 5 whispers, one per outcome.
+- **Each industry, 20:** 10 market news on the same pattern, 5 industry news for
+  its own moves, 5 whispers.
+- **Generic whispers:** 5 squeeze and 5 squeeze-ends.
+- **Chat replies:** every reply of every desk role.
+- **Optional, shown and not counted:** company news paired with each market
+  news line, and company news on its industry's move.
+- **Dropped:** company news on the market's move. A movement condition reads
+  an industry or a company, not the market, and it was a stretch goal anyway.
+- **Not tracked:** the trader chatter lines (`chatter_bought` and the rest),
+  which keep their working defaults.
+- **Only market news uses mood.** For the market-move slots the mood is set by
+  the move: a crash or a fall is a bear year's, a rise a bull year's, a flat
+  year either. A line whose mood is any fits all five.
+
+**Chains count nowhere; a pair does.** The owner asked that a line in a chain
+(`requires` or `requires_same_year`, at either end) not count, since chains are
+stories of their own. A company news line joined only by Requires Same Year to
+one market news line for the same company is that line's **pair**, and both
+count. The market line must have no `requires` of its own, and nothing else may
+link to it. Without this rule, writing the optional paired line would remove its
+market line from the count. The owner raised that worry ("it would create a
+link").
+
+**A line left on any move fills no move slot.** Each slot is about one move. A
+line that fits every move was not written for any one of them, and counting it
+five times would overstate progress.
+
+**What is a placeholder** (`ContentCoverage.is_placeholder`):
+- empty text;
+- text starting `IN THE NEWS:`, `INDUSTRY REPORT:` or `MARKET NEWS:`;
+- `{company}, …` or `{industry}, …` followed only by lower-case words;
+- text ending `: placeholder` (the chat's placeholders).
+
+For market news the headline is what is checked, since its event text may be
+empty.
+
+**Tested:** `test_content_coverage.gd`: each state, the mood rule, own-move
+conditions, industry news on a company's move, whispers and generic whispers,
+chains, pairs and broken pairs, optional rows, chat counting, the requirements
+file, and the real content against the owner's arithmetic. **Not tested:** the
+page in a browser. Its script was run against real data under Node.

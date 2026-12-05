@@ -826,6 +826,89 @@ HOLDS or FAILS at 10 years, because P4 is defined for the default length only.
 **The same seed always gives the same numbers.** If a change moves a figure, the
 change did it.
 
+### Checking what is left to write
+
+StalkleHeads needs several hundred news lines, whispers and desk-trader chat
+replies, one for each company, industry and move. The **content coverage page**
+shows which are written and which are still to write. You can look up one
+company or one industry, and there is an overall total. It is generated from the
+content files every time, so it is never out of date and nobody keeps it by hand
+(decisions.md D346).
+
+**Run it.** From the project root, in PowerShell:
+
+```
+<godot> --headless --path . --script res://tools/content_coverage.gd
+```
+
+It prints a line such as `Content coverage: 107 of 739 required slots written,
+632 pending.` and writes **`content_coverage.html`** in the project folder.
+Double-click that file in File Explorer to open it in your web browser. Run the
+command again after writing lines; the page is replaced. The page is gitignored,
+so it is never committed.
+
+**Read it.**
+
+1. **Overall**, at the top: the total, then a table with one row for each kind
+   of line.
+2. **Look up**: click **Company** or **Industry**, then pick one from the list.
+   The grid has one row for each kind of line it needs and one column for each
+   move: Crash, Down, Flat, Up, Surge. For whispers, the columns are the
+   outcomes, Falls sharply to Rises sharply. Tick **Pending only** to hide rows
+   that are finished.
+3. **Every company**: every company with its count for each kind. Click a row to
+   open it in Look up.
+4. **Not tied to a company or industry**: the generic squeeze whispers and the
+   chat replies of each desk role.
+
+Each cell is one **slot**, which needs one line:
+
+| Cell | Meaning |
+|---|---|
+| **✓ 1** (green) | Written. The number is how many lines fill it. Rest the mouse on it to see their ids. |
+| **generic** (yellow) | Nothing written for this company or industry, but a line for *any* company or industry fits. The game would show that line, but it does not count. |
+| **placeholder** (striped) | A line exists, but it still holds its placeholder text (`IN THE NEWS: {company}, crash`, `GREETING (VALUE): placeholder`). |
+| **missing** (red outline) | No line at all. |
+
+**What each company and industry needs.** These come from the owner's list.
+`tools/content_coverage/requirements.cfg` says which rows count:
+
+| Row | For | What fills it |
+|---|---|---|
+| Market news · market move | each company and industry | Market news aimed at it (`target_company` or `target_industry`), with the market's mood and move ticked: bear:crash, bear:down, any:flat, bull:up, bull:surge. A line whose mood is any fits every one of them. |
+| Market news · its own move | each company and industry | Market news aimed at it, mood and moves left on any, with a movement condition on itself (Its subject, or its own name) for that move |
+| Company news · its own move | each company | Company news for it, with that move ticked |
+| Industry news · its own move | each industry | An industry report for it, with that move ticked |
+| Industry news · a company's move | each company | An industry report for the company's industry, with a movement condition naming the company (Company, its id) for that move |
+| Whisper | each company and industry | A whisper about it (`subject`), with that outcome ticked |
+| Squeeze / squeeze-ends whispers | five of each | Any squeeze (or squeeze-ends) whisper |
+| Chat replies | each desk role | One reply for each topic and case its role uses, 20 a role (19 for the short seller) |
+
+Three rows are shown greyed as **optional** and do not count:
+- company news paired with each market news line (see below);
+- company news paired with each own-move market news line;
+- company news with a movement condition on its industry.
+
+To make one of them required, open `requirements.cfg` in a text editor, change
+its `false` to `true`, save, and run the command again.
+
+**A line that leaves the move on any fills no move slot.** Every slot is about
+one move. A line ticked for any move is not written for any one of them.
+
+**Chains are left out.** Any line joined to another by `requires` or
+`requires_same_year`, at either end, belongs to a story of its own and counts
+nowhere. The page's header says how many lines that is.
+
+**Except a pair.** A company news line joined by Requires Same Year to one market
+news line for the same company is that market line's **pair**. The market news
+line must have no `requires` of its own, and nothing else may link to it. Both
+then count: the market line in its slot, the company line in the optional paired
+row. Anything more joined than that is a chain.
+
+**If the content has a problem**, for example a line naming a company that does
+not exist, the page says so in red at the top. The numbers may then be wrong.
+Fix the problem first; the test suite names it too.
+
 ## 6a. Playing a networked match yourself
 
 Multiplayer needs two copies of the game running. **You do not need to export a

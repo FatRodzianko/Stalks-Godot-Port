@@ -424,6 +424,10 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Token** — a word in braces in a news line, filled in when the line is shown: `{company}`, `{industry}`, `{trader}`, and chatter's `{bought}`, `{sold}`, `{shorted}`, `{covered}`. The chat calls the same thing a slot; text-slots.md lists both.
 
+**Coverage slot** — one line the owner's list needs: one kind of line, for one company or industry, for one move (or whisper outcome). The content coverage page shows each as written, generic, placeholder or missing. Not the same as a text slot (`{company}`, in [text-slots.md](text-slots.md)) or a chat reply's slot (its topic and case). Decisions.md D346.
+
+**Pair (of news lines)** — a company news line joined by Requires Same Year to one market news line for the same company, and to nothing else. Unlike other linked lines, both count on the content coverage page (decisions.md D346).
+
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).
 
 **MUSIC tab** — the StalkleHeads tab after MESSAGES that plays the soundtrack: one player for the whole match, which anybody can control and everybody hears, each at their own volume (docs/music-player-plan.md). Its icon on the tab mutes and unmutes.

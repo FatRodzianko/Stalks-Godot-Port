@@ -980,6 +980,38 @@ weighted (D238): 1,563 tests, all passing, and the golden hash unchanged through
 every S9 change. **Not covered by any test:** how the balance feels to people, which
 is section AD of manual-testing.md.
 
+### The content coverage page (D346)
+
+`tools/content_coverage.gd` writes a page of which StalkleHeads lines are written
+and which are pending. How to run it is in [development.md](development.md),
+"Checking what is left to write".
+
+**What `test_content_coverage.gd` covers.** The counting in `ContentCoverage`,
+on a tiny world built in memory:
+- the four cell states;
+- a line left on any move filling no slot;
+- the mood each market-move slot needs;
+- own-move market news needing any:any and a condition on itself;
+- industry news on a company's move;
+- whispers, and generic whispers limited to their industry;
+- the numbered generic squeeze whispers;
+- both ends of a chain counting nowhere;
+- a same-year pair counting, and a pair that is followed up, or aimed at
+  another company, not counting;
+- optional rows counting toward nothing;
+- chat replies per role.
+
+**Against the real files:**
+- `requirements.cfg` lists every row, with the stretch goals off;
+- the real content requires exactly the owner's arithmetic: 25 a company, 20 an
+  industry, 10 generic whispers and every chat reply;
+- the shipped template has its data marker.
+
+**Not covered.** The page itself in a browser. Its script was run against real
+data under Node when it was written, not in the suite. Whether a placeholder
+pattern catches every placeholder anyone will ever write: a new placeholder
+style needs adding to `is_placeholder`.
+
 ### Scene tests
 
 `test_gameplay_screen.gd` instantiates the real `.tscn`, injects a session with a

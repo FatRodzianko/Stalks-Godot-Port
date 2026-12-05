@@ -1785,3 +1785,18 @@ feed the flow term (`--flow=all`, the default since S4), which is the game's rul
 
 **What it leaves out:** loans, and Mutuals as something a player strategy buys (the
 INDEXER traders do buy it).
+
+### The content coverage page (D346)
+
+Which StalkleHeads lines are written and which are still to write, as a page. It
+is a tool beside the game, like the balance tool: everything is in `tools/`, and
+nothing in `src/` refers to it. It reads the content through
+`ContentLibrary` and only reads it.
+
+| File | What it is |
+|---|---|
+| `tools/content_coverage.gd` | The command-line entry point: loads the content, writes `content_coverage.html`, prints the totals |
+| `tools/content_coverage/content_coverage.gd` | `ContentCoverage`: decides every slot from the lines. Pure: no nodes, no file access |
+| `tools/content_coverage/coverage_page.gd` | `CoveragePage`: reads `requirements.cfg`, turns the result into the page's data, puts it into the template |
+| `tools/content_coverage/page_template.html` | The page: layout, styling and its script. The data goes in at its marker |
+| `tools/content_coverage/requirements.cfg` | Which rows count toward the totals |
