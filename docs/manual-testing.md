@@ -5431,7 +5431,7 @@ tab's BY YEAR chart. The plotted lines, candles and bars are unchanged.
 
 <a id="section-br"></a>
 
-### BR - StalkleHeads: side panel buttons span the panel (decisions.md D340)
+### BR - StalkleHeads: side panel buttons span the panel (decisions.md D340) — **passed 2026-12-04**
 
 One machine, no Steam. Run on a locally exported build containing D340. To check a
 checkout before exporting: the file `src/ui/screens/stalkleheads/market_tabs.gd`

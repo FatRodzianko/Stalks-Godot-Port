@@ -12781,4 +12781,4 @@ Presentation only: no game state, and the golden hash does not move.
 
 **Tested:** `test_stalkleheads_screen.gd` - at 640 x 360, the first button's left
 edge and the last button's right edge equal the panel frame's, on EXCHANGE and on
-COMPANY with the panel opened. **Not tested:** the look (manual-testing.md BR).
+COMPANY with the panel opened. The look: manual-testing.md BR, **passed 2026-12-04**.
