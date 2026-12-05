@@ -899,4 +899,4 @@ updated (CLAUDE.md's per-phase gate), a lettered section in
   Godot's own checkbox. The chart itself is unchanged: the new chain rules are
   the game's (`ChainRules`, src/sim/), not the tool's. 1 test in
   `test_news_flow_chart_ui.gd`. Hand check: [manual-testing.md](manual-testing.md)
-  section BW.
+  section BW, passed by hand 2026-12-05.

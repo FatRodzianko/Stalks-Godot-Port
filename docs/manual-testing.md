@@ -5590,7 +5590,7 @@ year's news on.
 
 <a id="section-bw"></a>
 
-### BW - News chains: the Plays Once checkbox (decisions.md D347)
+### BW - News chains: the Plays Once checkbox (decisions.md D347) — **passed 2026-12-05**
 
 In the Godot editor. No game run. The chain rules themselves (a follower once per
 run, a start held until its story ends, the bag) cannot be seen reliably in a few
