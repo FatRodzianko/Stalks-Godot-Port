@@ -18,6 +18,7 @@ const ConfirmPanelScene: PackedScene = preload("res://src/ui/widgets/confirm_pan
 const PauseMenuScene: PackedScene = preload("res://src/ui/widgets/pause_menu.tscn")
 const DevOverlayScene: PackedScene = preload("res://src/ui/widgets/dev_overlay.tscn")
 const SplashScene: PackedScene = preload("res://src/ui/screens/splash/splash_screen.tscn")
+const MigrationNoticeScene: PackedScene = preload("res://src/ui/widgets/migration_notice.tscn")
 
 ## Well above anything the game draws, so the development overlay is never
 ## underneath a screen. Godot sorts canvas layers by this number.
@@ -87,6 +88,10 @@ var _pending_launch: LaunchArgs = LaunchArgs.new()
 
 ## The layer it sits on, so it can be hidden away from the title screen.
 var _dev_layer: CanvasLayer
+
+## The words over the frozen screen while a match moves to a new host, built
+## the first time a host walks out. Null until then. See docs/decisions.md D337.
+var _migration_notice: MigrationNotice
 
 
 func _ready() -> void:
@@ -390,6 +395,12 @@ func pause_menu() -> PauseMenu:
 ## pressed during a match. For tests.
 func quit_prompt() -> ConfirmPanel:
 	return _quit_prompt
+
+
+## The "migrating to new host" overlay, or null if no host has ever walked out
+## on this process. For tests.
+func migration_notice() -> MigrationNotice:
+	return _migration_notice
 
 
 func show_menu() -> void:
@@ -740,6 +751,7 @@ func _begin_migration(departed_steam_id: int) -> void:
 		local_steam_id(), "match" if _migrating_in_match else "lobby"
 	])
 	_since_last_poll = MIGRATION_POLL_SECONDS
+	_announce_the_migration(0)
 
 
 func _process(delta: float) -> void:
@@ -778,6 +790,8 @@ func _process(delta: float) -> void:
 	var lobby_id: int = _steam.current_lobby() if _steam != null else 0
 	var owner: int = _steam.lobby_owner(lobby_id) if lobby_id != 0 else 0
 	var step: LobbyMigration.Step = _migration.next_step(owner)
+	if LobbyMigration.is_settled(step) and step != LobbyMigration.Step.GAVE_UP:
+		_announce_the_migration(owner)
 	if step == LobbyMigration.Step.BECOME_HOST:
 		_stand_down_to_host(lobby_id)
 	elif step == LobbyMigration.Step.JOIN_NEW_HOST:
@@ -974,7 +988,36 @@ func _give_up_on_migration(reason: String) -> void:
 	_on_connection_ended(reason)
 
 
+## Puts the owner's words over the frozen screen (D337): "Migrating to new
+## host..." while Steam has not named anybody (`owner_steam_id` 0), and "<name>
+## will now host. Migrating..." once it has.
+##
+## **The new host sees its own name in the second sentence.** No other words
+## for that screen have been given, and the sentence is still true there. See
+## D337 for the question left open.
+##
+## A Control child of this node, raised to the top, like the pause menu: it
+## has to sit over whichever screen froze, and the board, the lobby and the
+## results all freeze alike.
+func _announce_the_migration(owner_steam_id: int) -> void:
+	if _migration_notice == null:
+		_migration_notice = MigrationNoticeScene.instantiate()
+		add_child(_migration_notice)
+	move_child(_migration_notice, -1)
+	if owner_steam_id == 0:
+		_migration_notice.show_waiting()
+	else:
+		_migration_notice.show_new_host(
+			LobbyMigration.new_host_name(_migrating_state, owner_steam_id)
+		)
+
+
+## Every way out of a migration comes through `_end_migration` - the match
+## resumed here, resumed behind somebody else, or was given up on - so this is
+## the one place the notice is taken down.
 func _end_migration() -> void:
+	if _migration_notice != null:
+		_migration_notice.hide_notice()
 	_migration = null
 	_hosting_in = -1.0
 	_hosting_lobby = 0
@@ -1833,6 +1876,11 @@ func _swap(next: Control) -> void:
 		_leave_prompt.hide_panel()
 	if _quit_prompt != null:
 		_quit_prompt.hide_panel()
+	# The migration notice belongs to the screen that froze. Every way a
+	# migration ends takes it down before the next screen goes up; this is for
+	# a swap that happens some other way, so it never sits over the title.
+	if _migration_notice != null:
+		_migration_notice.hide_notice()
 	# The development overlay can only start a session, so it belongs on the
 	# screen a session is started from and nowhere else.
 	if _dev_layer != null:

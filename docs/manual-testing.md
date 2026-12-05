@@ -860,8 +860,9 @@ and so is continuing a match from a client's copy
 decisions.md D104 and D105.
 
 Expect each handover to take a few seconds, and up to twenty before it gives
-up. A frozen screen during the wait is expected - there is deliberately no
-message on it yet.
+up. The screen freezes during the wait with a notice over it (D337):
+"Migrating to new host..." at first, then "<name> will now host.
+Migrating..." once Steam has picked. The notice goes when the match resumes.
 
 In a lobby, before the match has started:
 
@@ -887,7 +888,9 @@ In a match already under way:
 15. On each machine, buy a different stalk, so each player has a position.
 16. Note B's cash, B's holdings, the year, and two or three prices.
 17. Quit the game entirely on machine A.
-18. Check machine B stays on the playing screen.
+18. Check machine B stays on the playing screen, with "Migrating to new
+    host..." or "<B's name> will now host. Migrating..." over it, and that the
+    notice goes once B is hosting (D337).
 19. Check the year is unchanged.
 20. Check the prices are unchanged.
 21. Check B's own cash and holdings are unchanged.
@@ -920,6 +923,8 @@ With three machines, if available:
 37. Host on A, join from B and C, start the match.
 38. Quit on A.
 39. Check B and C both end up in the same match, with one of them hosting.
+    The one that did not become host should show "<new host's name> will now
+    host. Migrating..." before the board comes back (D337).
 40. Check the one that did not become host can still buy and sell.
 
 ### B6 - Rejoining a match you dropped out of

@@ -77,3 +77,27 @@ func test_only_waiting_is_unsettled() -> void:
 	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.BECOME_HOST))
 	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.JOIN_NEW_HOST))
 	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.GAVE_UP))
+
+
+# ------------------------------------------------------- naming the new host
+
+func _named_state() -> GameState:
+	var state: GameState = StalksFixture.make_state(10, 2)
+	state.players[0].display_name = "Ada"
+	state.players[0].steam_id = 11
+	state.players[1].display_name = "Bert"
+	state.players[1].steam_id = 22
+	return state
+
+
+func test_the_new_host_is_named_from_the_match() -> void:
+	assert_eq(LobbyMigration.new_host_name(_named_state(), 22), "Bert")
+
+
+func test_an_owner_not_in_the_match_has_no_name() -> void:
+	assert_eq(LobbyMigration.new_host_name(_named_state(), 33), "")
+
+
+func test_no_owner_and_no_state_have_no_name() -> void:
+	assert_eq(LobbyMigration.new_host_name(_named_state(), 0), "")
+	assert_eq(LobbyMigration.new_host_name(null, 22), "")

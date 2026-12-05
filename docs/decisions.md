@@ -3748,7 +3748,7 @@ reconnect - the deadlock D47 is about.
 - **A migrating player sees a frozen screen for up to twenty seconds** with
   nothing on it saying why. Telling them needs a new piece of UI and its words
   are the owner's to write, so an empty wait was chosen over an invented
-  message.
+  message. **Closed by D337** (2026-12-04): the owner supplied the words.
 
 **What it rules out.** Per-recipient redaction, and the `GameSettings`
 open-book toggle Phase 8 recommended - there is no toggle, and the book is
@@ -12556,3 +12556,64 @@ seeing the host's holdings over a real connection). **Manual test passed
 the name and net worth, live after a buy and a sell, BERRY BONDS left out, and
 the game-over rankings. Passed again the same day after the wording changes,
 with no heading and "None".
+
+
+### D337 - A migrating player is told what is happening, in the owner's words
+
+**2026-12-04 · Decided by the owner** (the wording) · **closes D105's deferred item**
+
+**Decision.** While a match or lobby moves to a new host, a notice sits over the
+frozen screen (`MigrationNotice`, src/ui/widgets/migration_notice.tscn):
+
+- **"Migrating to new host..."** from the moment the host is seen to leave
+  until Steam names a new owner.
+- **"<name> will now host. Migrating..."** once it has, with the new host's
+  display name.
+- **Gone** when the match resumes - on the new host, or behind it - or when the
+  migration is given up on.
+
+The words are the owner's, verbatim apart from a typo fixed. Nothing else may be
+written into this notice without asking.
+
+**Where the name comes from: this client's copy of the match, by Steam id**
+(`LobbyMigration.new_host_name`). It is the name the board has shown all game,
+every client already holds it (D105), and it needs no Steam call - so it is
+testable. A new owner missing from that copy keeps the first sentence rather
+than printing half of the second.
+
+**Where each screen learns it.** All in `Main._process`, the poll that asks
+Steam who owns the lobby:
+
+- **The other clients:** the first poll that answers `JOIN_NEW_HOST`. Every
+  later reconnect attempt sets the same words again, harmlessly.
+- **The promoted player:** the poll that answers `BECOME_HOST`. Their own
+  screen then stays frozen for half a second (`NEW_HOST_START_SECONDS`) before
+  hosting.
+
+**What the new host sees: its own name in the second sentence** - "Ada will
+now host. Migrating..." on Ada's screen. No other wording was given for that
+screen, and this sentence is true there. A dedicated line for it ("You will
+now host..." or similar) would be new words, so it is the owner's question
+rather than something written here. **Open: whether the new host should see
+different words.**
+
+**How it is taken down.** Every way out of a migration goes through
+`_end_migration`, which hides it. `_swap` hides it too, the same as the other
+overlays, so a screen change that happens some other way never leaves it over
+the title.
+
+**Built like the other overlays.** A `Control` child of `Main`, raised to the
+top when shown, styled from the shared Theme (a `PanelContainer` card and a
+plain `Label`, the same as `ConfirmPanel`). Its dim layer stops mouse input to
+the frozen board, whose buttons would act on a session that is going away.
+
+**Rules out:** any wording not supplied by the owner; a Steam persona name in
+place of the in-match name.
+
+**Tested:** test_main_migration.gd - both sentences, the departed host never
+named, the new host's own screen, a missing seat keeping the first sentence,
+the notice drawn over the board, and it clearing on hosting, on giving up, on
+a transport that will not open, and on reconnecting behind a new host over real
+ENet. test_lobby_migration.gd - the name lookup. **Not tested:** anything
+through Steam; the JOIN_NEW_HOST branch has still never run in play (it needs a
+third machine, manual-testing.md A9 steps 37-40).

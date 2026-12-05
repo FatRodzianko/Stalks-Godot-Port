@@ -85,3 +85,19 @@ func next_step(owner_steam_id: int) -> Step:
 ## Whether this is a step that ends the waiting, one way or another.
 static func is_settled(step: Step) -> bool:
 	return step != Step.WAITING
+
+
+## The display name of whoever Steam made the owner, read from this client's
+## own copy of the match, or "" when they are not in it.
+##
+## **From the match, not from Steam.** It is the name the other players have
+## been looking at on the board all game, and every client already holds it
+## (D105). A Steam persona name can differ from it and is not available in a
+## test run at all. Shown over the frozen screen while the match moves (D337).
+static func new_host_name(state: GameState, owner_steam_id: int) -> String:
+	if state == null or owner_steam_id == 0:
+		return ""
+	for player: PlayerState in state.players:
+		if player.steam_id == owner_steam_id:
+			return player.display_name
+	return ""

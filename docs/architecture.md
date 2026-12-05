@@ -489,6 +489,10 @@ who owns the lobby now and acts on the answer.
   part that can be tested without two Steam accounts.
 - `Main` polls Steam once a second (`MIGRATION_POLL_SECONDS`), holds on to the match while it waits,
   and ignores the dying session's own `connection_ended` meanwhile.
+- While it waits, `Main` puts `MigrationNotice` (src/ui/widgets/) over the frozen
+  screen: the owner's "Migrating to new host..." until Steam answers, then the new
+  host's name, read from the client's own copy of the match by
+  `LobbyMigration.new_host_name`. `_end_migration` takes it down (D337).
 - The new owner calls `HostSession.take_over`, which wraps its own `GameState`
   in a `MatchAuthority`, adopts the random stream's position and closes the
   lobby. In a lobby that had not started, it re-hosts instead: there is no

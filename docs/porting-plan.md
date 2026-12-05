@@ -852,7 +852,10 @@ a third machine (manual-testing.md A9, steps 37-40).
 
 Two things were deliberately left out and are recorded in D105: a cross-check
 of the new host's first snapshot against what each client already held, and
-anything on screen telling a waiting player what is happening.
+anything on screen telling a waiting player what is happening. **The second is
+done (D337, 2026-12-04):** the owner supplied the words, and a notice now sits
+over the frozen screen until the match resumes or is given up on. The first is
+still not built.
 
 **A fourth fault came back from play on 2026-11-20, and is fixed: a handover
 during the result screen.** A player reading the final standings when the host
