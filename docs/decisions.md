@@ -12549,5 +12549,7 @@ naming BERRY BONDS holders anywhere.
 **Tested:** tests/unit/test_ranking_holdings.gd (the helper and the row), and one
 test each in test_gameplay_screen.gd (live), test_stalkleheads_screen.gd (side
 panel, tickers), test_screens.gd (game over) and test_client_board.gd (a client
-seeing the host's holdings over a real connection). **Not tested:** the tooltip
-appearing on a real mouse hover, which needs a person.
+seeing the host's holdings over a real connection). **Manual test passed
+2026-12-04:** two local exports, base game and StalkleHeads - a real hover on
+the name and net worth, live after a buy and a sell, BERRY BONDS left out, and
+the game-over rankings.
