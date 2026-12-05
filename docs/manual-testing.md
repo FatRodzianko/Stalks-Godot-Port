@@ -5463,21 +5463,36 @@ One machine, a locally exported build containing D342. Settings must have the
 year's news on.
 
 1. Start the game.
-2. Start a StalkleHeads game with **Margin** ticked.
-3. Press **Ready for New Year** until a year's news panel runs taller than the screen (a long event, or a year with margin sections).
-4. Check "Breaking Market News!", "THE YEAR IN REVIEW" and the year number stay at the top.
-5. Check a bright green line is under them.
-6. Check a scroll bar shows on the right of the panel.
-7. Scroll down with the mouse wheel.
-8. Check the heading does not move.
-9. Check **Don't show again** and **Close** stay at the bottom the whole time.
-10. Check a bright green line separates the last year-in-review section from the year's event.
-11. Drag the scroll bar to the top.
-12. Click **Close**.
-13. Press **Ready for New Year** until a year's news fits the screen.
-14. Check no scroll bar shows.
-15. Click anywhere on the panel's text.
-16. Check the panel closes.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Check the **Margin** row's box reads **Enable Margin Accounts** and is ticked.
+5. Click **START**.
+6. Click **Close** on the news, if it is open.
+7. Click **MARGIN** at the bottom left.
+8. Tick **Buy on margin**.
+9. Close the margin dialog.
+10. On **EXCHANGE**, type the largest amount the box allows into one stalk's box.
+11. Click that stalk's **BUY**.
+12. Click **Ready for New Year**.
+13. Check the news panel shows a **YOUR MARGIN ACCOUNT** section.
+14. If the panel has no scroll bar on its right, click **Close**, then repeat steps 12 and 13 until one does.
+15. Check "Breaking Market News!", "THE YEAR IN REVIEW" and the year number are at the top.
+16. Check a bright green line is under them.
+17. Scroll down with the mouse wheel.
+18. Check the heading has not moved.
+19. Check **Don't show again** and **Close** have not moved.
+20. Check a bright green line sits between **YOUR MARGIN ACCOUNT** and the year's news item.
+21. Drag the scroll bar back to the top.
+22. Check the heading still has not moved.
+23. Click **Close**.
+24. Click **MARGIN**.
+25. Repay as much as **REPAY** allows.
+26. Close the margin dialog.
+27. Click **Ready for New Year**.
+28. If the panel has a scroll bar, click **Close**, then repeat step 27 until a panel has none.
+29. Check no scroll bar shows.
+30. Click on the panel's text.
+31. Check the panel closes.
 
 ### Known gaps, so they are not surprises
 
