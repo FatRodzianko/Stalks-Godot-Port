@@ -68,6 +68,41 @@ moves = 16
 text = "\"We love our Code Red, don't we folks?\" President Trundle said at a rally annoucing the deregulation of all food dye additives. \"Well, I don't, but you do.\""
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
+[sub_resource type="Resource" id="Resource_tt38t"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_1"
+industry_id = &"food"
+text = "Advancements in mechanically separated whale meat give industry analysts hope. \"We might be able to last through the winter now.\""
+requires_same_year = Array[StringName]([&"mkt_any_any_2"])
+
+[sub_resource type="Resource" id="Resource_bav1i"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_2"
+industry_id = &"food"
+text = "A fish stick shortage forces ARFID adults to consider other breaded and fried foods to eat."
+requires_same_year = Array[StringName]([&"mkt_any_any_3"])
+
+[sub_resource type="Resource" id="Resource_vuphu"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_3"
+industry_id = &"food"
+text = "\"Justice will be your fate.\" Ominus warning received from the ocean's depths."
+requires_same_year = Array[StringName]([&"mkt_bear_crash_down_flat_1"])
+
+[sub_resource type="Resource" id="Resource_oh1kf"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_4"
+industry_id = &"food"
+text = "Japanese Fishing executives agree to sail out into the ocean and face Admiral One Tooth's justice. \"Don't expect them to come home,\" their families were told."
+requires_same_year = Array[StringName]([&"mkt_bear_crash_down_1"])
+
+[sub_resource type="Resource" id="Resource_mvauw"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_5"
+industry_id = &"food"
+text = "Taiji Trials: Another fishing captain commits suicide during sentencing. \"We don't know how they keep getting the poison in here.\""
+requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_2"])
+
 [resource]
 script = ExtResource("5_oh1kf")
-industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8")])
+industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw")])

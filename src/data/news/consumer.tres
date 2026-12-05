@@ -75,6 +75,13 @@ moves = 16
 text = "Uncontacted tribes spotted with LaBubUhLoos in their homes"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
+[sub_resource type="Resource" id="Resource_x32vk"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_2"
+industry_id = &"consumer"
+text = "Ironically named \"Yacht Club\" dive bars see sudden surge among nouveau yacht owners. \"I'm not sure they get it,\" said one bartender."
+requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_1"])
+
 [resource]
 script = ExtResource("5_j5p02")
-industry_reports = Array[ExtResource("4_x32vk")]([SubResource("Resource_fwv65"), SubResource("Resource_abnlu"), SubResource("Resource_3gy6f"), SubResource("Resource_hy30v"), SubResource("Resource_ipxpo"), SubResource("Resource_u3031"), SubResource("Resource_oxki7"), SubResource("Resource_5uas5"), SubResource("Resource_x3liq")])
+industry_reports = Array[ExtResource("4_x32vk")]([SubResource("Resource_fwv65"), SubResource("Resource_abnlu"), SubResource("Resource_3gy6f"), SubResource("Resource_hy30v"), SubResource("Resource_ipxpo"), SubResource("Resource_u3031"), SubResource("Resource_oxki7"), SubResource("Resource_5uas5"), SubResource("Resource_x3liq"), SubResource("Resource_x32vk")])

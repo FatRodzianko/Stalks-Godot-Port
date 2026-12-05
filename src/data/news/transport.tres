@@ -83,6 +83,13 @@ industry_id = &"transport"
 moves = 16
 text = "To their surprise, scientist discover it is possible to make Thomas the Tank Engine come to life"
 
+[sub_resource type="Resource" id="Resource_2pk8y"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_1"
+industry_id = &"transport"
+text = "The seaways are open, and safer than ever, along the Pacific Orca Turnpike"
+requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_2"])
+
 [resource]
 script = ExtResource("5_8hyv7")
-industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk")])
+industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk"), SubResource("Resource_2pk8y")])
