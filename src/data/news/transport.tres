@@ -81,7 +81,7 @@ script = ExtResource("4_wd3ii")
 id = &"ind_transport_surge_1"
 industry_id = &"transport"
 moves = 16
-text = "Their surprise, scientist discover it is possible to make Thomas the Tank Engine come to life"
+text = "To their surprise, scientist discover it is possible to make Thomas the Tank Engine come to life"
 
 [resource]
 script = ExtResource("5_8hyv7")

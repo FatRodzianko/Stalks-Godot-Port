@@ -79,7 +79,7 @@ metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 script = ExtResource("4_hcxdw")
 id = &"ind_tech_any_1"
 industry_id = &"tech"
-text = "Manufacturers have been unable to keep up with robo-lubricant demans. Is opening trade with North Korea the answer?"
+text = "Manufacturers have been unable to keep up with robo-lubricant demand. Is opening trade with North Korea the answer?"
 requires_same_year = Array[StringName]([&"mkt_bull_surge_1"])
 
 [sub_resource type="Resource" id="Resource_1yehi"]
