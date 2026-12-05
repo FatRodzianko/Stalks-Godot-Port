@@ -25,6 +25,8 @@ extends GutTest
 
 const SEEDS: Array[int] = [11, 4242, 90210]
 const YEARS: int = 60
+## How many seeds `test_a_failed_company_has_no_valuation` tries.
+const FAILURE_SEEDS_TRIED: int = 20
 ## Extra seeds for the margin hand-over, so at least two reach a forced sale
 ## whatever the news draws (D301 moved seed 4242 off one; D347 moved more,
 ## since chained market news now plays differently).
@@ -700,17 +702,25 @@ func test_a_base_snapshot_clears_a_stale_market() -> void:
 # ------------------------------------------------------- a failed company
 
 ## A failed company has no valuation, on the host as on a replica (D176).
+##
+## Which seed bankrupts a company depends on the shipped news, whose market
+## news moves prices, so the test searches from 90210 rather than trusting
+## one seed: a fixed seed stopped bankrupting anything when news was added.
 func test_a_failed_company_has_no_valuation() -> void:
-	var played: WireMatch = WireMatch.start(90210)
+	var played: WireMatch = null
 	var failed: CompanyState = null
-	for _year: int in YEARS:
-		WireMatch.play_year(played.authority)
-		for company: CompanyState in played.state.market.companies:
-			if played.state.stalk_by_id(company.id).is_bankrupt:
-				failed = company
+	for candidate_seed: int in range(90210, 90210 + FAILURE_SEEDS_TRIED):
+		played = WireMatch.start(candidate_seed)
+		for _year: int in YEARS:
+			WireMatch.play_year(played.authority)
+			for company: CompanyState in played.state.market.companies:
+				if played.state.stalk_by_id(company.id).is_bankrupt:
+					failed = company
+			if failed != null:
+				break
 		if failed != null:
 			break
-	assert_not_null(failed, "this seed should bankrupt a company")
+	assert_not_null(failed, "one of %d seeds should bankrupt a company" % FAILURE_SEEDS_TRIED)
 	if failed == null:
 		return
 	assert_eq(failed.price, 0)
