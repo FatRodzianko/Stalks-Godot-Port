@@ -12851,4 +12851,4 @@ this project's frames at 1280x720 whatever the window is, so it cannot show
 an effect drawn in monitor pixels at 1080p or 1440p.
 
 **Not tested:** the shader itself, as ever (testing.md). Checked by renders
-and the pixel measurements above, and by hand (manual-testing.md A8i).
+and the pixel measurements above, and by hand (manual-testing.md A8i), **passed 2026-12-05**.
