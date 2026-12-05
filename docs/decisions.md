@@ -12929,7 +12929,7 @@ POWER.
 
 **Tested:** `test_margin_screen.gd`: owing, the six lines in this order, the
 sum adding up, and EQUITY % equal to NET over STALKS. **Not tested:** the
-tooltip on screen (manual-testing.md BT).
+tooltip on screen (manual-testing.md BT), **passed 2026-12-05**.
 
 ### D344 - The news panel: a rule under the headline, one grid for the year in review, "momentum"
 **2026-12-05 · Asked for by the owner, from play** · extends D186, D342
@@ -12985,7 +12985,7 @@ rule shown for a headline with text and not for a headline alone or a quiet
 year; "Year 4 momentum". `test_market_readouts.gd`: `text_under_headline`.
 Rendered with `tools/stalkleheads_shot.tscn` (frames 26 and 61) and looked at.
 **Not tested:** the tooltip on screen, and a real year's headline and text
-(manual-testing.md BU).
+(manual-testing.md BU), **passed 2026-12-05**.
 
 ### D345 - The year in review's companies are links; a figure's tooltip only when it is cut off
 **2026-12-05 · Asked for by the owner** · extends D222, D299, D344 · amends D344

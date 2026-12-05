@@ -5496,7 +5496,7 @@ year's news on.
 
 <a id="section-bt"></a>
 
-### BT - HOLDINGS shows STALKS while owing (decisions.md D343)
+### BT - HOLDINGS shows STALKS while owing (decisions.md D343) — **passed 2026-12-05**
 
 One machine, a locally exported build containing D343.
 
@@ -5531,7 +5531,7 @@ One machine, a locally exported build containing D343.
 
 <a id="section-bu"></a>
 
-### BU - The news panel's rule, columns, momentum and tooltip (decisions.md D344)
+### BU - The news panel's rule, columns, momentum and tooltip (decisions.md D344) — **passed 2026-12-05**
 
 One machine, a locally exported build containing D344. Settings must have the
 year's news on.
