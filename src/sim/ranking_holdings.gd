@@ -22,11 +22,14 @@ extends RefCounted
 ## one player's screen to the next; alphabetical is the same for everybody.
 ## There can be dozens of companies, so names one per line would not fit.
 ##
-## "Holdings:" is the owner's heading (D336). "Owns nothing" is still
+## **The heading follows each mode's own word** (the owner's choice, D336):
+## "Owned:" in the base game, whose holdings column says OWNED, and "Holdings:"
+## in StalkleHeads, whose side panel tab says HOLDINGS. "Owns nothing" is still
 ## placeholder text awaiting the owner's words.
 
 
-const HEADING: String = "Holdings:"
+const HEADING: String = "Owned:"
+const STALKLEHEADS_HEADING: String = "Holdings:"
 const NOTHING: String = "Owns nothing"
 
 
@@ -56,7 +59,6 @@ static func tooltip_section(state: GameState, player: PlayerState) -> String:
 	var labels: PackedStringArray = owned_labels(state, player)
 	if labels.is_empty():
 		return NOTHING
-	var separator: String = "\n"
 	if state.market != null:
-		separator = ", "
-	return HEADING + "\n" + separator.join(labels)
+		return STALKLEHEADS_HEADING + "\n" + ", ".join(labels)
+	return HEADING + "\n" + "\n".join(labels)

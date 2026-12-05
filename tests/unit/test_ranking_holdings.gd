@@ -141,7 +141,7 @@ func test_stalkleheads_lists_tickers_alphabetically_on_one_line() -> void:
 	)
 	assert_eq(
 		RankingHoldings.tooltip_section(state, player),
-		"%s\nMAFIA, MUTL, STRYK" % RankingHoldings.HEADING,
+		"%s\nMAFIA, MUTL, STRYK" % RankingHoldings.STALKLEHEADS_HEADING,
 	)
 
 
@@ -185,6 +185,16 @@ func test_no_share_count_ever_appears() -> void:
 		var text: String = RankingHoldings.tooltip_section(state, player)
 		assert_false(text.contains(str(TELLTALE)), "got: %s" % text)
 		assert_false(text.contains("4,817"), "nor formatted: %s" % text)
+
+
+## Each mode's own word: OWNED in the base game, HOLDINGS in StalkleHeads (D336).
+func test_each_mode_heads_the_list_with_its_own_word() -> void:
+	var base: GameState = _base_state()
+	base.players[0].set_shares(&"mafia", 1)
+	assert_true(RankingHoldings.tooltip_section(base, base.players[0]).begins_with("Owned:\n"))
+	var heads: GameState = _stalkleheads_state()
+	heads.players[0].set_shares(&"mafia", 1)
+	assert_true(RankingHoldings.tooltip_section(heads, heads.players[0]).begins_with("Holdings:\n"))
 
 
 # ------------------------------------------------------------ the row

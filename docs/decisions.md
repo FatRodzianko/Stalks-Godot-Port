@@ -12536,9 +12536,12 @@ one share is enough, and no share count is ever shown. The text comes from
   the whole row answers except the ready dot, which keeps its own.
 - **Also on the game-over rankings**, which share the row: what each player
   finished owning.
-- **Wording.** The heading is "Holdings:" (`RankingHoldings.HEADING`), the
-  owner's word, chosen 2026-12-04 over the placeholder "Owns:". The empty line,
-  "Owns nothing" (`NOTHING`), is still placeholder awaiting the owner's words.
+- **Wording.** The heading follows each mode's own word, the owner's choice on
+  2026-12-04 over the placeholder "Owns:": **"Owned:"** in the base game
+  (`RankingHoldings.HEADING`), whose holdings column says OWNED, and
+  **"Holdings:"** in StalkleHeads (`STALKLEHEADS_HEADING`), whose side panel tab
+  says HOLDINGS. The empty line, "Owns nothing" (`NOTHING`), is still
+  placeholder awaiting the owner's words.
 
 **History.** A broader public-holdings plan (`0b51024`) was reverted on purpose
 (`130e5f8`). This is the only piece of it built, and nothing else in it is
