@@ -878,6 +878,43 @@ func test_clicking_the_event_opens_the_year_in_review() -> void:
 	assert_true(_screen.news_panel().dont_show_again_box().button_pressed, "shows the setting")
 
 
+## D342: a news item long enough to run off the screen scrolls. The title and
+## the year in review's heading stay at the top, Don't show again and Close at
+## the bottom, and the dialog fits the 640 x 360 picture.
+func test_a_long_year_scrolls_between_a_fixed_heading_and_buttons() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_screen.size = Vector2(640, 360)
+	_session.set_ready(&"p0", true)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.show_news("A long item. ".repeat(80), "Something increased by 10")
+	await wait_physics_frames(3)
+
+	assert_true(panel.is_scrolling(), "too tall for the screen, so it scrolls")
+	var dialog: Control = panel.get_node("%Dialog")
+	assert_true(dialog.get_combined_minimum_size().y <= 360.0,
+		"the dialog needs %d px down" % dialog.get_combined_minimum_size().y)
+	var scroll: ScrollContainer = panel.scroll()
+	assert_true(panel.header_slot().is_ancestor_of(_screen.year_digest().title_row()), "the heading is in the fixed part")
+	assert_false(scroll.is_ancestor_of(panel.header_slot()))
+	assert_false(scroll.is_ancestor_of(panel.dont_show_again_box()), "Don't show again stays put")
+	assert_false(scroll.is_ancestor_of(panel.get_node("%CloseButton")), "and so does Close")
+	assert_true(scroll.is_ancestor_of(_screen.year_digest()), "the rest of the review scrolls")
+	assert_true(panel.get_node("%HeaderRule").visible, "a bright rule under the heading")
+	assert_true(panel.get_node("%NewsRule").visible, "and one between the review and the news")
+	assert_eq(_screen.year_digest().lines_text()[0], "THE YEAR IN REVIEW Year 1", "the moved heading is still filled in")
+
+
+func test_a_short_year_does_not_scroll() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_screen.size = Vector2(640, 360)
+	_session.set_ready(&"p0", true)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.show_news("Short.", "")
+	await wait_physics_frames(3)
+	assert_false(panel.is_scrolling())
+	assert_false(panel.scroll().get_v_scroll_bar().visible, "no scroll bar")
+
+
 ## The sentiment line says what it is: next year's sentiment, as a move.
 func test_the_digest_names_next_years_sentiment() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)

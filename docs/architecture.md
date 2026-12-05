@@ -1548,7 +1548,9 @@ GameplayScreen (base game's, unchanged around the boards)
       PickerLayer    CompanyPicker in an OverlayFrame, over the Company tab
       SideLayer      SidePanel in an OverlayFrame: HOLDINGS (compact
                      HoldingRows), RANKINGS, DESK (with CHATTER) - over the tab
-  NewsPanel        + YearDigestPanel in its %DigestSlot
+  NewsPanel        + YearDigestPanel in its %DigestSlot; its TitleRow moved to
+                     %HeaderSlot, above a ScrollContainer that holds the
+                     digest and the event, fitted to the screen (D342)
 
 src/sim/ MarketReadouts   every derived figure: P/E, shares, averages, breadth...
 src/sim/ YearDigest       the year in review's picks

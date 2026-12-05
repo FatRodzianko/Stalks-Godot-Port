@@ -1207,7 +1207,12 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# its bar (D331). The other three have no header outside the scroll, so
 	# nothing can fall out of line and they stay at auto; they are listed by
 	# name, and any other container left at auto still fails.
+	#
+	# The news panel's scroll (D342) is at auto on purpose: the bar shows only
+	# when the year is too long for the screen, and the dialog widens by the
+	# bar's width when it does (`NewsPanel._fit_scroll`), so nothing is squeezed.
 	var no_header_outside: Array[String] = [
+		"res://src/ui/widgets/news_panel.tscn: Centre/Dialog/Body/Scroll",
 		"res://src/ui/screens/game_over/game_over_screen.tscn: Centre/Card/Body/Pages/RankingScroll",
 		"res://src/ui/screens/stalkleheads/company_picker.tscn: .",
 		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PickerLayer/PickerRow/PickerFrame/CompanyPicker",

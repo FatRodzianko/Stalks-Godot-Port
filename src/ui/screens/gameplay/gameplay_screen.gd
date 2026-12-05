@@ -538,6 +538,7 @@ func _ensure_market_tabs() -> void:
 	if _news_panel != null and _year_digest == null:
 		_year_digest = YearDigestScene.instantiate()
 		_news_panel.set_digest(_year_digest)
+		_news_panel.set_header(_year_digest.title_row())
 	_tell_market_tabs_the_event()
 
 

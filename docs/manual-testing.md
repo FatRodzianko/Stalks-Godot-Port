@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs)
 
 ---
 
@@ -5454,6 +5454,30 @@ contains `D340`.
 9. Click **COMPANY**.
 10. Click **RANKINGS**.
 11. Check steps 7 and 8 again for the panel that opens.
+
+<a id="section-bs"></a>
+
+### BS - The year's news scrolls when it is too long (decisions.md D342)
+
+One machine, a locally exported build containing D342. Settings must have the
+year's news on.
+
+1. Start the game.
+2. Start a StalkleHeads game with **Margin** ticked.
+3. Press **Ready for New Year** until a year's news panel runs taller than the screen (a long event, or a year with margin sections).
+4. Check "Breaking Market News!", "THE YEAR IN REVIEW" and the year number stay at the top.
+5. Check a bright green line is under them.
+6. Check a scroll bar shows on the right of the panel.
+7. Scroll down with the mouse wheel.
+8. Check the heading does not move.
+9. Check **Don't show again** and **Close** stay at the bottom the whole time.
+10. Check a bright green line separates the last year-in-review section from the year's event.
+11. Drag the scroll bar to the top.
+12. Click **Close**.
+13. Press **Ready for New Year** until a year's news fits the screen.
+14. Check no scroll bar shows.
+15. Click anywhere on the panel's text.
+16. Check the panel closes.
 
 ### Known gaps, so they are not surprises
 

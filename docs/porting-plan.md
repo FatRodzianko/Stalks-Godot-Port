@@ -728,6 +728,11 @@ already on every client. The wording is placeholder. The same day, the lobby
 list row now reads "Start $X", "Loans" / "No loans", and "Margin" / "No margin"
 for StalkleHeads.
 
+**The year's news scrolls, done 2026-12-05 (D342).** A long year ran off the
+screen. The title and the year in review's heading now stay at the top, the
+buttons at the bottom, and the rest scrolls, with a bar only when needed. New
+bright rules sit under the heading and between the review and the event.
+
 ### Quitting to desktop mid-match asks first — **done 2026-11-19**
 
 Asked for 2026-11-19, from play. The pause menu's **Exit to Desktop** closes the

@@ -339,6 +339,13 @@ func _desk_detail(digest: YearDigest) -> String:
 	return Palette.sentence_case("%s buying" % Palette.list_names(names))
 
 
+## The heading row, THE YEAR IN REVIEW and the year, so the news panel can
+## keep it in view above what scrolls (decisions.md D342). It stays this
+## panel's row: `show_digest` still fills it, wherever it is.
+func title_row() -> CellRow:
+	return _title
+
+
 ## Every line, for tests.
 func lines_text() -> PackedStringArray:
 	var lines: PackedStringArray = [_title.line_text(), _market.line_text()]

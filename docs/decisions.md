@@ -12852,3 +12852,51 @@ an effect drawn in monitor pixels at 1080p or 1440p.
 
 **Not tested:** the shader itself, as ever (testing.md). Checked by renders
 and the pixel measurements above, and by hand (manual-testing.md A8i), **passed 2026-12-05**.
+
+### D342 - The year's news scrolls between a fixed heading and fixed buttons
+**2026-12-05 · Asked for by the owner, from play** · extends D101, D125
+
+**The fault.** In a StalkleHeads year with a long news item and margin
+sections, the news panel ran off the bottom of the screen, and Close was out of
+reach. The screenshot was year 22: the year in review, MARGIN CALLS, YOUR
+MARGIN ACCOUNT, then a four-line event.
+
+**The layout now:**
+
+- **Fixed at the top:** "Breaking Market News!", then the year in review's
+  heading row ("THE YEAR IN REVIEW" and "Year N"), then a bright rule.
+- **Scrolling:** everything between the heading and the buttons, in a
+  `ScrollContainer`. That is the rest of the year in review, a bright rule,
+  then the year's event and what it did. The bright rule between the review
+  and the event is new; it separates YOUR MARGIN ACCOUNT (or whichever section
+  is last) from the news.
+- **Fixed at the bottom:** Don't show again and Close.
+
+**Only as tall as it needs to be.** A `ScrollContainer` asks for no height of
+its own, so `NewsPanel._fit_scroll` sets its height to what it holds, or to
+what the screen leaves room for (8 px clear above and below) if that is less.
+It runs again after layout, because wrapped text only knows its height once it
+has its width, and again when the screen is resized. The scroll bar is at
+**auto**, so it shows only when the content overflows, as the owner asked. The
+project's rule is that scroll bars reserve their width (D174,
+`test_every_list_reserves_its_scroll_bar_width`); this panel is a named
+exception, because when the bar shows, the dialog widens by the bar's width, so
+the fixed-width rows are never squeezed.
+
+**The heading is moved, not copied.** `YearDigestPanel.title_row()` hands over
+its own row, and `NewsPanel.set_header` reparents it. `show_digest` still fills
+it each year, so the two cannot disagree. The Market tab's narrow copy keeps
+its heading in place.
+
+**Clicking anywhere still closes it** (D101). The scroll passes clicks on to
+the panel. The wheel scrolls when there is something to scroll, and is
+swallowed otherwise, as before. The base game's panel has no digest, so it has
+no heading row and no rules, and it scrolls the same way only if its text is
+too long.
+
+**Tested:** `test_stalkleheads_screen.gd`. At 640 x 360, a long year scrolls
+and the dialog fits; the heading, Don't show again and Close are outside the
+scroll; the review is inside it; both rules show; and the moved heading is still
+filled in. A short year shows no scroll bar. **Not tested:** dragging the bar
+with a mouse (manual-testing.md BS).
+
