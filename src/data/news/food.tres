@@ -103,6 +103,13 @@ industry_id = &"food"
 text = "Taiji Trials: Another fishing captain commits suicide during sentencing. \"We don't know how they keep getting the poison in here.\""
 requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_2"])
 
+[sub_resource type="Resource" id="Resource_2y7jh"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_up_surge_1"
+industry_id = &"food"
+moves = 24
+text = "\"How much pie is too much pie?\" is not a question I asked myself before I finished off the pie."
+
 [resource]
 script = ExtResource("5_oh1kf")
-industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw")])
+industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh")])

@@ -86,7 +86,7 @@ requires_same_year = Array[StringName]([&"mkt_bull_surge_1"])
 script = ExtResource("4_hcxdw")
 id = &"ind_tech_any_2"
 industry_id = &"tech"
-text = "Major advancements in robo-lubricant leave many tech workers reconsidering their Christmas purchases"
+text = "Major advancements in robo-lubricant leave many tech workers reconsidering their severance package purchases"
 requires_same_year = Array[StringName]([&"mkt_any_any_1"])
 
 [resource]
