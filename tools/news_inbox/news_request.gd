@@ -14,6 +14,15 @@ extends RefCounted
 ##     {"action": "edit", "id": "<news id>", "fields": {...}}
 ##
 ## `fields` may hold only `OWNER_FIELDS` for the line's kind.
+##
+## **Every name is checked against `NAME_PATTERN`** (D358). A row key, subject
+## or id ends up in the book's text, in places `var_to_str` does not escape (a
+## block's id is built from the news id, which is built from the subject).
+## A quote or newline there could write a section of its own into the book,
+## such as a script Godot would run when it loads the content. `apply_request`
+## then also requires the subject to be a real company or industry, and
+## `NewsBookTextWriter.unsafe_reason` checks the whole result before it is
+## written.
 
 
 const ADD: String = "add"
@@ -30,6 +39,10 @@ const OWNER_FIELDS: Dictionary[NewsKind.Value, Array] = {
 ## The largest effect, either way, a market news amount may have. Generous:
 ## a check against typing an extra digit, not a game rule.
 const MAX_AMOUNT: int = 999
+
+## What a row key, a subject or a news id may be made of: the characters the
+## content's own ids use (`easy-breezy-air` has dashes).
+const NAME_PATTERN: String = "^[a-z0-9_-]{1,64}$"
 
 
 var action: String = ""
@@ -75,13 +88,22 @@ static func parse(json: String) -> NewsRequest:
 			request.error = "The slot's cell must be a number."
 			return request
 		request.cell = int(cell_value)
+		if not is_name(request.row):
+			request.error = "The slot's row is not a row key."
+		elif not request.subject.is_empty() and not is_name(request.subject):
+			request.error = "The slot's subject is not an id."
 	elif request.action == EDIT:
 		request.id = StringName(str(data.get("id", "")))
-		if request.id.is_empty():
-			request.error = "An edit request needs an id."
+		if not is_name(request.id):
+			request.error = "An edit request needs a news id."
 	else:
 		request.error = "The action must be add or edit."
 	return request
+
+
+## True when `name` is safe to put in a book's text as part of an id.
+static func is_name(name: String) -> bool:
+	return RegEx.create_from_string(NAME_PATTERN).search(name) != null
 
 
 ## `json` parsed, or null when it is not JSON. Unlike `JSON.parse_string`,
@@ -117,7 +139,9 @@ func apply_to(line: Resource) -> String:
 			&"amount":
 				if not (value is float or value is int) or float(value) != floorf(float(value)):
 					return "The amount must be a whole number."
-				if absi(int(value)) > MAX_AMOUNT:
+				# Checked as a float first: int() of a huge float wraps round
+				# to a negative number, which would slip past absi().
+				if absf(float(value)) > MAX_AMOUNT or absi(int(value)) > MAX_AMOUNT:
 					return "The amount must be between -%d and %d." % [MAX_AMOUNT, MAX_AMOUNT]
 				line.set(field, int(value))
 			&"plays_once":

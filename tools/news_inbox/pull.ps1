@@ -45,6 +45,27 @@ if ($incoming.Count -eq 0) {
     exit 0
 }
 
+# The workflow's commits are checked before anything is merged (D358): each
+# may change news books only, and add no section but a news block or a script
+# from src/data/. Godot loads these files when the project opens, and a
+# GDScript section in one would run. Commits of your own are not checked.
+$safeHeader = '^\+\[(sub_resource type="Resource" id="[A-Za-z0-9_-]+"|ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+")\]$'
+$suspect = @()
+foreach ($sha in @(git log --format='%H' --author='github-actions\[bot\]' HEAD..origin/main)) {
+    foreach ($file in @(git diff-tree --no-commit-id --name-only -r $sha)) {
+        if ($file -notmatch '^src/data/news/[a-z_]+\.tres$') { $suspect += "$($sha.Substring(0, 7)) changes $file" }
+    }
+    foreach ($line in @(git show --format= -U0 $sha)) {
+        if ($line -match '^\+\[' -and $line -notmatch $safeHeader) { $suspect += "$($sha.Substring(0, 7)) adds $line" }
+    }
+}
+if ($suspect.Count -gt 0) {
+    Write-Host 'Stopped: a commit from the news workflow holds something that is not news:' -ForegroundColor Red
+    $suspect | ForEach-Object { Write-Host "  $_" }
+    Write-Host 'Nothing was changed. Do not open the project until this is understood (docs/development.md, "Writing news from a phone").'
+    exit 1
+}
+
 $before = (git rev-parse HEAD).Trim()
 git merge --ff-only --quiet origin/main 2>$null
 if ($LASTEXITCODE -ne 0) {

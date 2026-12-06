@@ -34,12 +34,16 @@ extends RefCounted
 ## (decisions.md D356). Marked and unmarked ids are counted separately.
 static func next_id(line: Resource, taken: Array[StringName], marker: String = "") -> StringName:
 	var prefix: String = "%s_%s" % [prefix_for(line), marker]
-	var pattern: RegEx = RegEx.create_from_string("^%s(\\d+)$" % prefix)
+	# A plain prefix match, not a regex: an id may hold characters a regex
+	# would read as syntax (D358).
 	var highest: int = 0
 	for id: StringName in taken:
-		var found: RegExMatch = pattern.search(String(id))
-		if found != null:
-			highest = maxi(highest, found.get_string(1).to_int())
+		var text: String = String(id)
+		if not text.begins_with(prefix):
+			continue
+		var number: String = text.substr(prefix.length())
+		if not number.is_empty() and number.is_valid_int() and not number.begins_with("-") and not number.begins_with("+"):
+			highest = maxi(highest, number.to_int())
 	return StringName("%s%d" % [prefix, highest + 1])
 
 

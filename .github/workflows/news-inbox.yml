@@ -1,4 +1,4 @@
-# The remote news editor's back end (decisions.md D356; how to use it:
+# The remote news editor's back end (decisions.md D356-D358; how to use it:
 # docs/development.md, "Writing news from a phone").
 #
 # - Started by the page's Send all (workflow_dispatch): writes a batch of news
@@ -10,10 +10,21 @@
 # (what the page shows) and, for a batch, `results/<request id>.json` (what
 # happened to each line, and why a line was not saved).
 #
-# Security: only an account with write access to this repository can start a
-# workflow. The request is attacker-controlled data all the same: it reaches
-# the shell only through environment variables, never through `${{ }}` inside
-# a script, and Godot parses it as JSON (tools/news_inbox/news_request.gd).
+# Security (D358). Only an account with write access to this repository can
+# start a workflow, but the request is still treated as hostile:
+# - Three jobs. `check` runs Godot on what the request asked for and may only
+#   read the repository; its checkout keeps no credential. `commit` may push,
+#   and runs no Godot: it checks the patch `check` made, as text, and commits
+#   it. `publish` runs Godot only on main as committed, and gives the push
+#   credential to its last step alone, which runs no Godot.
+# - The request reaches the shell only through environment variables, never
+#   through `${{ }}` inside a script, and Godot parses it as JSON
+#   (tools/news_inbox/news_request.gd).
+# - Only main's copy of this file runs a batch, so an old copy left on another
+#   branch cannot be started.
+# - Every action is pinned to a commit, not a tag, because a tag can be moved
+#   to other code. Godot is checked against its published SHA-512 before it
+#   runs, a cached copy included.
 
 name: News inbox
 
@@ -27,7 +38,7 @@ on:
         required: true
         type: string
       request:
-        description: The lines to write, as JSON (tools/news_inbox/save_batch.sh).
+        description: The lines to write, as JSON (tools/news_inbox/check_batch.sh).
         required: true
         type: string
   push:
@@ -37,8 +48,7 @@ on:
       - 'tools/content_coverage/**'
       - 'tools/news_inbox/*.gd'
 
-permissions:
-  contents: write
+permissions: {}
 
 # One batch at a time, so ids and pushes never race. GitHub keeps only one
 # waiting run per group and cancels an older waiting one, which is why the
@@ -50,22 +60,30 @@ concurrency:
 env:
   GODOT_VERSION: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+  # The zip's hash is the one in the release's own SHA512-SUMS.txt. The
+  # program's was taken from that verified zip. Change both together when the
+  # pinned Godot version changes (CLAUDE.md, "Engine & Commands").
+  GODOT_ZIP_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_BIN_SHA512: ac9f3af3d8b62237694bc03e7422b8f7b1a39095cf4eeaa8361b7465f13bc9dbaad47f60ac0ac217c9f0b2b3712be207039cd83953f4c72087214bd0357cabbc
   DATA_BRANCH: news-data
 
 jobs:
-  news:
+  check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
+    permissions:
+      contents: read
     steps:
       - name: Check out main
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          fetch-depth: 20
+          persist-credentials: false
 
       - name: Restore Godot
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-linux
@@ -76,9 +94,17 @@ jobs:
           mkdir -p ~/godot
           cd ~/godot
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_BIN}.zip"
+          echo "${GODOT_ZIP_SHA512}  godot.zip" | sha512sum --check --strict
           unzip -q godot.zip
           rm godot.zip
           chmod +x "$GODOT_BIN"
+
+      - name: Check Godot
+        # Only the checked program is kept: the cache folder could hold other
+        # files Godot reads, such as the `_sc_` file that moves its settings.
+        run: |
+          echo "${GODOT_BIN_SHA512}  $HOME/godot/${GODOT_BIN}" | sha512sum --check --strict
+          find ~/godot -mindepth 1 -not -name "$GODOT_BIN" -delete
 
       - name: Import the project
         run: |
@@ -88,14 +114,112 @@ jobs:
           fi
 
       - name: Write and check the lines
-        if: github.event_name == 'workflow_dispatch'
         env:
           REQUEST: ${{ inputs.request }}
           REQUEST_ID: ${{ inputs.request_id }}
-        run: bash tools/news_inbox/save_batch.sh
+        run: bash tools/news_inbox/check_batch.sh
+
+      - name: Hand the change to the commit job
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: batch
+          path: /tmp/work/out
+          if-no-files-found: ignore
+          retention-days: 1
+
+  commit:
+    needs: check
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 20
+
+      - name: Take the check job's change
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: batch
+          path: /tmp/batch
+
+      - name: Commit the lines that passed
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          IN: /tmp/batch
+        run: bash tools/news_inbox/commit_batch.sh
+
+      - name: Hand the result to the publish job
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result
+          path: /tmp/work/result
+          if-no-files-found: ignore
+          retention-days: 1
+
+  publish:
+    needs: [check, commit]
+    if: always() && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Restore Godot
+        id: godot-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          cd ~/godot
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_BIN}.zip"
+          echo "${GODOT_ZIP_SHA512}  godot.zip" | sha512sum --check --strict
+          unzip -q godot.zip
+          rm godot.zip
+          chmod +x "$GODOT_BIN"
+
+      - name: Check Godot
+        # Only the checked program is kept: the cache folder could hold other
+        # files Godot reads, such as the `_sc_` file that moves its settings.
+        run: |
+          echo "${GODOT_BIN_SHA512}  $HOME/godot/${GODOT_BIN}" | sha512sum --check --strict
+          find ~/godot -mindepth 1 -not -name "$GODOT_BIN" -delete
+
+      - name: Take the batch's result
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: result
+          path: /tmp/page-data
+
+      - name: Write the page data
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/page-data
+          ~/godot/"$GODOT_BIN" --headless --import > /tmp/import.log 2>&1 || { tail -n 50 /tmp/import.log; exit 1; }
+          ~/godot/"$GODOT_BIN" --headless --path . --script res://tools/news_inbox/export_page_data.gd -- /tmp/page-data/coverage.json
 
       - name: Publish the page data
-        if: always()
         env:
+          GH_TOKEN: ${{ github.token }}
           REQUEST_ID: ${{ inputs.request_id }}
         run: bash tools/news_inbox/publish_data.sh

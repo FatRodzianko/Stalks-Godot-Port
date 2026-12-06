@@ -47,6 +47,8 @@ func _run(work: String) -> Dictionary:
 	var book_path: String = NewsInbox.BOOK_PATH
 	var changed: Dictionary = {}
 	if request.action == NewsRequest.ADD:
+		if not _is_known_subject(request, library):
+			return NewsInboxResult.failed(result, "There is no company or industry %s." % request.subject)
 		line = SlotTemplates.make_line(request.row, request.subject, request.subject_is_industry, request.cell, library.companies)
 		if line == null:
 			return NewsInboxResult.failed(result, "That cell is not written from here. Use the News Flow tab in the editor.")
@@ -82,6 +84,12 @@ func _run(work: String) -> Dictionary:
 		written = NewsBookTextWriter.set_fields(before, request.id, values, line)
 	if not String(written[NewsBookTextWriter.ERROR]).is_empty():
 		return NewsInboxResult.failed(result, written[NewsBookTextWriter.ERROR])
+	# The last check before anything is written: whatever went wrong above, a
+	# book with a section that is not plain news is never put on disk, so no
+	# later step loads it (D358).
+	var unsafe: String = NewsBookTextWriter.unsafe_reason(written[NewsBookTextWriter.TEXT])
+	if not unsafe.is_empty():
+		return NewsInboxResult.failed(result, unsafe)
 
 	var state: Dictionary = {
 		"errors": library.errors,
@@ -109,3 +117,21 @@ func _run(work: String) -> Dictionary:
 	result["ok"] = true
 	result["message"] = "Wrote %s to %s." % [line.get("id"), book_path.get_file()]
 	return result
+
+
+## True when the request's subject is a company or industry of the content, of
+## the kind it says, or empty for the rows that belong to none (the generic
+## squeeze whispers).
+func _is_known_subject(request: NewsRequest, library: ContentLibrary) -> bool:
+	var global: bool = request.row in [ContentCoverage.SQUEEZE_WHISPER, ContentCoverage.SQUEEZE_ENDS_WHISPER]
+	if global:
+		return request.subject.is_empty()
+	if request.subject_is_industry:
+		for industry: IndustryDefinition in library.industries:
+			if industry.id == request.subject:
+				return true
+		return false
+	for company: CompanyProfile in library.companies:
+		if company.id == request.subject:
+			return true
+	return false

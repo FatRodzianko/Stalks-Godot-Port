@@ -40,6 +40,20 @@ const BLOCK_ORDER: Array[StringName] = [
 
 const MOVE_CONDITION_SCRIPT: String = "res://src/data/move_condition.gd"
 
+## The section headers a news book may hold (D358). Anything else, above all a
+## `GDScript` sub-resource, whose code Godot would run on loading the book, is
+## refused by `unsafe_reason`.
+const SAFE_HEADERS: Array[String] = [
+	r'^\[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://[a-z0-9]+"\]$',
+	r'^\[ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+"\]$',
+	r'^\[sub_resource type="Resource" id="[A-Za-z0-9_-]+"\]$',
+	r'^\[resource\]$',
+]
+
+## What a news id may be made of before it goes into a block's id, which
+## `var_to_str` does not escape.
+const ID_PATTERN: String = "^[a-z0-9_-]+$"
+
 
 ## `text` with `line` added as a new item of its kind. `line` has its id. The
 ## result's `TEXT` is the new file, or its `ERROR` says why not.
@@ -48,8 +62,8 @@ static func append_line(text: String, line: Resource) -> Dictionary:
 	if kind < 0:
 		return _failed("That is not a news item.")
 	var news_id: String = String(line.get("id"))
-	if news_id.is_empty():
-		return _failed("The new line has no id.")
+	if RegEx.create_from_string(ID_PATTERN).search(news_id) == null:
+		return _failed("The new line's id is not safe to write.")
 	if not find_item(text, StringName(news_id)).is_empty():
 		return _failed("The book already has a line %s." % news_id)
 	var all: Array[Dictionary] = sections(text)
@@ -140,6 +154,24 @@ static func find_item(text: String, id: StringName) -> Dictionary:
 		if not found.is_empty() and text.substr(found[&"value_start"], found[&"value_end"] - found[&"value_start"]) == wanted:
 			return section
 	return {}
+
+
+## Why `text` is not safe to write as a news book, or "" when it is: every
+## section must be one `SAFE_HEADERS` allows. Run on the whole result before
+## it is written, so a mistake anywhere upstream cannot put a script in a book.
+static func unsafe_reason(text: String) -> String:
+	var allowed: Array[RegEx] = []
+	for pattern: String in SAFE_HEADERS:
+		allowed.append(RegEx.create_from_string(pattern))
+	for section: Dictionary in sections(text):
+		var header: String = section[&"header"]
+		var safe: bool = false
+		for regex: RegEx in allowed:
+			if regex.search(header) != null:
+				safe = true
+		if not safe:
+			return "Refused: the book would hold a section that is not news (%s)." % header.left(60).c_escape()
+	return ""
 
 
 ## Every section of a `.tres`: `header` (its first line), `start` and `end`

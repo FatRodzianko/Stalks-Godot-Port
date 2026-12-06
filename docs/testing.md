@@ -1029,7 +1029,7 @@ own Godot process, writing the page under `user://`. Opening the page in a
 browser is not tested: the tests swap it for a counter, and it is checked by
 hand (manual-testing.md, BX).
 
-### The remote news editor (D356, D357)
+### The remote news editor (D356, D357, D358)
 
 **What `test_news_inbox.gd` covers**, headless, writing only under `user://`:
 - **every cell's line fills that cell**: `SlotTemplates` makes the line for
@@ -1045,7 +1045,13 @@ hand (manual-testing.md, BX).
 - requests refused when malformed, and fields refused when they are not the
   owner's or not sane;
 - the `p` ids counting apart from the editor's;
-- **File away inbox** moving a line to its own book.
+- **File away inbox** moving a line to its own book;
+- the security review's fixes (D358): a row, subject or id that could break
+  out of a `.tres` string is refused; the writer refuses an unsafe id and
+  `unsafe_reason` finds any section that is not news; every shipped book
+  passes that check (so a new kind of section in a book fails here first,
+  not silently on GitHub); an amount too large for an `int` is refused, not
+  wrapped round.
 
 **What was checked by hand, not by the suite** (2026-12-06):
 - **The editor leaves written text alone.** A mixed inbox of eight lines of
@@ -1054,20 +1060,31 @@ hand (manual-testing.md, BX).
   because only the editor (not a headless script) saves books the way they
   are kept. Repeat it if `NewsBookTextWriter` or the book layout changes.
 - **The workflow's scripts** ran on Linux (Ubuntu under WSL, Godot 4.7.2 for
-  Linux) against a local bare repository standing in for GitHub: a batch of
-  four with two good lines, one with a bad token and one malformed (two
-  committed in one commit, two refused with reasons); `main` moving during a
-  batch (retried and committed on the new `main`); a batch where nothing
-  passes (no commit); an unsafe request id and a request that is not JSON.
+  Linux) against a local bare repository standing in for GitHub, each of the
+  three jobs in a fresh clone as GitHub runs them: a batch of seven (three
+  committed in one commit; a bad token, a `.tres` injection in the subject, an
+  unknown company and a line that is not JSON each refused with a reason; a
+  key holding `::error::` printed harmlessly); `main` moving between check
+  and commit (nothing committed, "Send again"); three tampered patches handed
+  to the commit job (a GDScript section, a file that is not a book, a wrong
+  base: all refused); a batch where nothing passes, one that is not JSON, and
+  a check job that left nothing (each still published a result).
+- **`pull.ps1`** against a local bare repository: a clean pull, nothing new,
+  an uncommitted inbox, an uncommitted book the pull would change, a workflow
+  commit adding a GDScript section, one touching `project.godot` (both
+  stopped, nothing changed), and clean workflow commits passing.
 - **The page** in a browser at phone width, with GitHub's API replaced by a
   stand-in: saving to the ready list, changing a ready line, Send all, a batch
   where one line failed (it went back to ready with its reason), a run that
   ended with no result (all its lines went back), Send all refused while a
-  batch is in flight.
+  batch is in flight. Again under its Content Security Policy (D358): no
+  violation in the console, an inline script and an outside image refused,
+  the token in `sessionStorage` unless remembered.
 
 **Not tested at all until it first runs on GitHub:** the workflows themselves
-(GitHub's runner, the Godot download and cache, Pages, the token's
-permissions), and `pull.ps1` against a real remote. manual-testing.md, BY.
+(GitHub's runner, the Godot download and its checksum, the pinned actions,
+the artifact passed between jobs, Pages, the token's permissions), and
+`pull.ps1` against a real remote. manual-testing.md, BY.
 **Against the real files:**
 - `requirements.cfg` lists every row, with the stretch goals off;
 - the real content requires exactly the owner's arithmetic: 25 a company, 20 an

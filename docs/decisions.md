@@ -13486,12 +13486,14 @@ pays a minute or so to start and import the project.
 
 So **Save** keeps a line on the phone, on a ready list in the browser's
 storage, and **Send all** starts one run for the whole batch
-(`tools/news_inbox/save_batch.sh`). Each line is still written and checked on
+(`tools/news_inbox/check_batch.sh`). Each line is still written and checked on
 its own, on top of the lines before it that passed (git's index holds those);
 a line that fails is undone, reported and put back on the phone's ready list,
 and the rest go on. The lines that pass are one commit. If `main` moved while
-the batch ran, the whole batch is written and checked again on the new `main`,
-up to three times, so what is committed is always what was checked.
+the batch ran, nothing is committed and every line goes back to the ready list
+with "main changed… Send again", so what is committed is always what was
+checked. (This first retried up to three times; D358 split checking from
+committing, and a retry would have to run the check job again.)
 
 - **One batch at a time.** The page will not send while a batch is being
   written, so a waiting run is never cancelled. A run that ends with no result
@@ -13504,3 +13506,84 @@ up to three times, so what is committed is always what was checked.
 
 **Rules out:** one workflow run per saved line; queueing a second batch
 behind one still running.
+
+### D358 - The news workflow, reviewed for security
+
+**2026-12-06 · Accepted**
+
+The phone page and its workflow were reviewed as an attacker would see them:
+someone holding the page's token, someone sending the workflow a crafted
+batch, and someone able to change the page or what it loads. One finding was
+serious; the rest were hardening. Everything below is fixed except where it
+says accepted.
+
+**The serious one: a `.tres` file could be made to carry a script.** A
+request's `subject` was written into the inbox book inside a quoted string.
+A subject holding `"]` and a newline closed the string and wrote a section of
+the request's choosing, including `[sub_resource type="GDScript"]`. That
+section would run on GitHub's machine when the check loaded the book, and on
+the PC when the project opened. The probe confirmed the section was written;
+it did not get as far as running code in one try, but nothing in the way was
+designed to stop it, so it is treated as code execution. Fixed in layers, so
+no one check has to be perfect:
+
+1. `NewsRequest` refuses a row, subject or edit id that is not
+   `[a-z0-9_-]`, at most 64 characters.
+2. `apply_request.gd` refuses a subject that is not a real company or
+   industry id (and any subject on a row that takes none).
+3. `NewsBookTextWriter` refuses an unsafe id, and `unsafe_reason` refuses to
+   write a book holding any section outside an allow-list: the book's own
+   header, a script from `res://src/data/`, a `Resource` block and
+   `[resource]`.
+4. `check_batch.sh` checks the same allow-list on each line's diff **before**
+   Godot loads the book again, and that each line changed exactly one book
+   and made no new file.
+5. **The job that runs Godot cannot push.** The workflow is three jobs:
+   `check` (read-only, no token in its checkout) writes a patch; `commit`
+   (may push, runs no Godot) checks the patch again as plain text: news books
+   only, no section outside the allow-list, made on the `main` it is going
+   onto. `publish` runs Godot only on `main` as committed. So even a section
+   that got past 1 to 4 could run only where it can change nothing.
+6. `pull.ps1` checks the workflow's commits the same way before merging, and
+   stops with **Do not open the project until this is understood**.
+
+**The hardening:**
+
+- **The token is kept for the tab only** (`sessionStorage`), unless
+  **Remember on this device** is ticked. Every GitHub Pages site of one
+  account is one origin (`<name>.github.io`), so any other Pages site on the
+  account could read a token kept in `localStorage`. The page says so beside
+  the box.
+- **A Content Security Policy** in the page: scripts and styles only from the
+  page's own files (`app.js`, `app.css`, split out for this), network only to
+  `api.github.com`, no frames, forms or base URL. An injected inline script is
+  refused. The page also refuses to run inside a frame, links only to
+  `https://github.com/`, and `?repo=` (for testing against another
+  repository) works only from `localhost` or a local file.
+- **Godot's download is checked** against its SHA-512, the value in Godot's
+  own `SHA512-SUMS.txt` for 4.7.2, and the program against its own hash after
+  unzipping. The cache is checked the same way before use, and anything else
+  in the cached folder is deleted. Updating Godot means updating both hashes
+  in `news-inbox.yml`.
+- **Every action is pinned by commit**, not by tag, in both workflows, with
+  the version in a comment. A tag can be moved to other code; a commit cannot.
+- **The workflow runs only from `main`**, and starts with no permissions;
+  each job asks for only what it needs.
+- A request key is checked against `^[a-z0-9:_-]{1,160}$` and printed with
+  non-printing characters stripped, behind a fixed prefix, so it cannot write
+  a workflow command (`::error::`) into the log.
+- An amount too large for an `int` is refused rather than wrapped round.
+- Failed `git commit` and `git push` are caught and reported, not assumed.
+- `NewsIdMaker.next_id` no longer builds a regular expression from a prefix.
+
+**Already safe, no change:** news text shown in the game cannot carry
+BBCode. `whisper_row.gd` and `scrolling_label.gd` already escape `[`.
+
+**Accepted:** someone with the token can cancel a waiting run, or start runs
+that fail their checks. They cannot change code or anything but news lines
+that pass every check. Deleting the token (development.md) ends it.
+
+**Rules out:** running Godot in a job that can push; writing any request
+field into a book without checking it against a fixed pattern; keeping the
+token in `localStorage` by default; actions or downloads trusted by name
+alone.

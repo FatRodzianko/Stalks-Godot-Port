@@ -5639,38 +5639,42 @@ checks the one thing the tests cannot: the page opening in your browser.
 
 <a id="section-by"></a>
 
-### BY - The remote news editor, first run on GitHub (decisions.md D356, D357)
+### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358)
 
 After the one-time setup in development.md, "Writing news from a phone". On
 the phone, then on the PC. Checks what no local test could: GitHub's side.
 
-1. On the phone, open the page and sign in with the token.
-2. Check the grid shows, and the companies list matches the game's.
-3. Pick a company and tap a red **missing** cell in **Whisper · next year's outcome**.
-4. Tap **Write this line**.
-5. Type a whisper and tap **Save to send later**.
-6. Check the cell now reads **1 ready**, in blue.
-7. Tap another missing cell, write a line, and save it.
-8. Tap **Sync**.
-9. Check **Ready to send (2)** lists both.
-10. Tap **Send all (2)**.
-11. Check the page shows **Writing and checking in Godot**.
-12. Wait until it shows **Committed to main** (a few minutes).
-13. Check both lines have a tick and an id ending `_p1` or similar.
-14. Tap **Back to sync**, then **Coverage**.
-15. Check both cells now read **✓ 1**.
-16. On the PC, close Godot.
-17. In PowerShell, in the project folder, run `powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1`.
-18. Check it lists one commit, **News (phone): 2 line(s)**.
-19. Open the project in the Godot editor.
-20. Click **News Flow** at the top of the editor.
-21. Check both lines are there.
-22. Click **File away inbox**.
-23. Check the status line says it filed away 2 lines.
-24. Click **Save**.
-25. Run `git status` in PowerShell.
-26. Check only `news_inbox.tres` and the whisper's own book changed.
-27. Close the editor.
+1. On the phone, open the page and paste the token, leaving **Remember on this device** unticked.
+2. Tap **Sign in**.
+3. Close the tab, then open the page again.
+4. Check it asks for the token again.
+5. Sign in again.
+6. Check the grid shows, and the companies list matches the game's.
+7. Pick a company and tap a red **missing** cell in **Whisper · next year's outcome**.
+8. Tap **Write this line**.
+9. Type a whisper and tap **Save to send later**.
+10. Check the cell now reads **1 ready**, in blue.
+11. Tap another missing cell, write a line, and save it.
+12. Tap **Sync**.
+13. Check **Ready to send (2)** lists both.
+14. Tap **Send all (2)**.
+15. Check the page shows **Writing and checking in Godot**.
+16. Wait until it shows **Committed to main** (a few minutes).
+17. Check both lines have a tick and an id ending `_p1` or similar.
+18. Tap **Back to sync**, then **Coverage**.
+19. Check both cells now read **✓ 1**.
+20. On the PC, close Godot.
+21. In PowerShell, in the project folder, run `powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1`.
+22. Check it lists one commit, **News (phone): 2 line(s)**.
+23. Open the project in the Godot editor.
+24. Click **News Flow** at the top of the editor.
+25. Check both lines are there.
+26. Click **File away inbox**.
+27. Check the status line says it filed away 2 lines.
+28. Click **Save**.
+29. Run `git status` in PowerShell.
+30. Check only `news_inbox.tres` and the whisper's own book changed.
+31. Close the editor.
 
 ### Known gaps, so they are not surprises
 

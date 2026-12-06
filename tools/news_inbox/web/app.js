@@ -1,0 +1,648 @@
+// The remote news editor's script. See index.html for what the page is.
+"use strict";
+
+// ------------------------------------------------------------ setup
+
+const API = "https://api.github.com";
+const WORKFLOW = "news-inbox.yml";
+const DATA_BRANCH = "news-data";
+const MOVES = ["Crash", "Down", "Flat", "Up", "Surge"];
+const OUTCOMES = ["Falls sharply", "Falls", "Holds", "Rises", "Rises sharply"];
+const STATE_LABELS = { done: "✓", generic: "generic", placeholder: "place\u00adholder", missing: "missing", not_needed: "—" };
+const FIELD_LABELS = { headline: "Headline", text: "Text", amount: "Effect amount", plays_once: "Plays once a match" };
+const POLL_MS = 5000;
+// A batch is one workflow input, which GitHub caps at 65,535 characters.
+// Lines past this go in the next batch.
+const MAX_BATCH_CHARS = 60000;
+// The same cap as tools/news_inbox/check_batch.sh.
+const MAX_BATCH_LINES = 60;
+
+// The repository: <owner>.github.io/<repo>/ on Pages. ?repo=owner/name
+// overrides it, but only on a copy run on this computer, for trying the page:
+// on the live page a link could otherwise point it at someone else's data
+// (D358).
+function repoFromLocation() {
+  const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  const given = new URLSearchParams(location.search).get("repo");
+  if (local && given && /^[\w.-]+\/[\w.-]+$/.test(given)) return given;
+  const owner = location.hostname.split(".")[0];
+  const name = location.pathname.split("/").filter(Boolean)[0] || "";
+  return owner && name ? `${owner}/${name}` : "";
+}
+const REPO = repoFromLocation();
+
+// The token is kept in sessionStorage: this tab only, gone when it closes.
+// Only if the owner ticks "Remember on this device" does it go in
+// localStorage. Browser storage belongs to the whole origin,
+// <owner>.github.io, which every GitHub Pages site of the same account shares,
+// so any of them could read a remembered token (decisions.md D358).
+//
+// Everything else kept on this device, in localStorage:
+// - draft.<key>: a form being written, saved on every keystroke;
+// - ready: lines saved and waiting for Send all, [{key, label, request, message}];
+// - batches: batches sent, newest first, each with its lines, so a line that
+//   was not committed goes back to ready.
+const store = {
+  get token() { return sessionStorage.getItem("news.token") || localStorage.getItem("news.token") || ""; },
+  saveToken(value, remember) {
+    sessionStorage.setItem("news.token", value);
+    if (remember) localStorage.setItem("news.token", value); else localStorage.removeItem("news.token");
+  },
+  forgetToken() { sessionStorage.removeItem("news.token"); localStorage.removeItem("news.token"); },
+  get ready() { return JSON.parse(localStorage.getItem("news.ready") || "[]"); },
+  set ready(list) { localStorage.setItem("news.ready", JSON.stringify(list)); },
+  get batches() { return JSON.parse(localStorage.getItem("news.batches") || "[]"); },
+  set batches(list) { localStorage.setItem("news.batches", JSON.stringify(list.slice(0, 30))); },
+  draft(key) { return JSON.parse(localStorage.getItem("news.draft." + key) || "null"); },
+  setDraft(key, value) { localStorage.setItem("news.draft." + key, JSON.stringify(value)); },
+  clearDraft(key) { localStorage.removeItem("news.draft." + key); },
+};
+
+let DATA = null;
+let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true };
+
+// Makes an element. Text is always set as text, never parsed as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    // Through the style object, which the Content-Security-Policy allows; a
+    // style attribute it would block.
+    else if (key === "style") node.style.cssText = value;
+    // A link goes only to GitHub, whatever the data says.
+    else if (key === "href" && !String(value).startsWith("https://github.com/")) continue;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+const $ = (id) => document.getElementById(id);
+
+// Replaces a node's children, skipping empty ones and flattening lists, as
+// el() does for a new node.
+function fill(node, ...children) {
+  node.replaceChildren(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false));
+}
+
+// ------------------------------------------------------------ GitHub
+
+async function gh(path, options = {}) {
+  return fetch(API + path, {
+    cache: "no-store",
+    ...options,
+    headers: {
+      "Accept": options.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+      "Authorization": "Bearer " + store.token,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+    },
+  });
+}
+
+async function readDataFile(path) {
+  const response = await gh(`/repos/${REPO}/contents/${path}?ref=${DATA_BRANCH}`, { raw: true });
+  if (response.status === 404) return null;
+  if (response.status === 403) throw new Error("This token cannot read the page data. It needs Contents: Read-only.");
+  if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${path}.`);
+  return response.json();
+}
+
+// Refused unless the token's account can write to this repository and the
+// token may read its workflow runs. A convenience: GitHub itself refuses a
+// batch from anyone without write access.
+async function checkToken() {
+  const user = await gh("/user");
+  if (!user.ok) return "GitHub did not accept this token.";
+  const repo = await gh(`/repos/${REPO}`);
+  if (!repo.ok) return `This token cannot see ${REPO}.`;
+  const info = await repo.json();
+  if (!info.permissions || !info.permissions.push) return "This token cannot save news to this repository.";
+  const runs = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`);
+  if (!runs.ok) return "This token is missing the Actions permission (Read and write).";
+  return "";
+}
+
+async function loadData() {
+  const data = await readDataFile("coverage.json");
+  if (!data) throw new Error("No page data yet. It appears after the News inbox workflow first runs: push to main, or run it once from the Actions tab.");
+  DATA = data;
+  if (!view.subject) view.subject = DATA.companies[0].id;
+}
+
+// ------------------------------------------------------------ sign in
+
+function showSignIn(message = "") {
+  $("navbar").hidden = true;
+  $("refreshBtn").hidden = true;
+  fill($("side"));
+  const input = el("input", { type: "password", id: "tokenInput", autocomplete: "off", placeholder: "github_pat_…" });
+  const remember = el("input", { type: "checkbox", id: "rememberInput" });
+  fill($("main"), 
+    el("div", { class: "card" },
+      el("h2", { text: "Sign in with a GitHub access token" }),
+      el("div", { class: "sub", text: `A fine-grained token for ${REPO || "this repository"} with Actions: Read and write and Contents: Read-only, and nothing else. docs/development.md, "Writing news from a phone", says how to make one.` })),
+    el("div", { class: "field" },
+      el("label", { for: "tokenInput", text: "Access token" }), input,
+      el("div", { class: "tag", text: "Sent only to api.github.com. Kept until this tab is closed." })),
+    el("label", { class: "sub" }, remember, " Remember on this device"),
+    el("div", { class: "tag", text: "Only if you have no other GitHub Pages site on this account: every one of them shares this page's storage and could read a remembered token." }),
+    el("button", { class: "btn primary", text: "Sign in", onclick: signIn }),
+    message ? el("div", { class: "errors", text: message }) : null,
+    REPO ? null : el("div", { class: "errors", text: "Cannot tell which repository this page is for. Open it from GitHub Pages, or add ?repo=owner/name to the address." }),
+  );
+}
+
+async function signIn() {
+  const token = $("tokenInput").value.trim();
+  if (!token) return;
+  store.saveToken(token, $("rememberInput").checked);
+  $("main").append(el("div", { class: "sub", text: "Checking…" }));
+  let problem = "";
+  try { problem = await checkToken(); } catch (error) { problem = "Could not reach GitHub."; }
+  if (problem) { store.forgetToken(); showSignIn(problem); return; }
+  start();
+}
+
+// Signing out forgets the token only. Drafts and ready lines stay.
+function signOut() {
+  store.forgetToken();
+  DATA = null;
+  showSignIn();
+}
+
+// ------------------------------------------------------------ coverage
+
+function entries() {
+  if (view.mode === "company") return DATA.companies;
+  if (view.mode === "industry") return DATA.industries;
+  return [{ id: "", name: "Not tied to a company or industry", rows: DATA.global }];
+}
+
+// How many ready or sending lines are written for each cell, by
+// "row|subject|cell".
+function waitingByCell() {
+  const counts = {};
+  const sending = store.batches.filter((batch) => batch.state === "sent").flatMap((batch) => batch.lines);
+  for (const line of [...store.ready, ...sending]) {
+    const slot = line.request.slot;
+    if (!slot) continue;
+    const key = `${slot.row}|${slot.subject}|${slot.cell}`;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  return counts;
+}
+
+function showCoverage() {
+  view.tab = "coverage";
+  markNav();
+  const list = entries();
+  const entry = list.find((each) => each.id === view.subject) || list[0];
+  view.subject = entry.id;
+  const waiting = waitingByCell();
+  const seg = el("div", { class: "seg" },
+    ["company", "industry", "other"].map((mode) => el("button", {
+      class: view.mode === mode ? "on" : "", text: mode[0].toUpperCase() + mode.slice(1),
+      onclick: () => { view.mode = mode; view.subject = ""; showCoverage(); },
+    })));
+  const picker = view.mode === "other" ? null : el("select", {
+    onchange: (event) => { view.subject = event.target.value; showCoverage(); },
+  }, list.map((each) => el("option", { value: each.id, text: each.name, selected: each.id === entry.id })));
+  const required = entry.rows.filter((row) => row.required);
+  const done = required.reduce((n, row) => n + row.cells.filter((c) => c.state === "done").length, 0);
+  const total = required.reduce((n, row) => n + row.cells.filter((c) => c.state !== "not_needed").length, 0);
+  const pending = el("label", { class: "sub" },
+    el("input", { type: "checkbox", checked: view.pendingOnly, onchange: (event) => { view.pendingOnly = event.target.checked; showCoverage(); } }),
+    " Pending only");
+  const head = el("div", { class: "gridhead" }, MOVES.map((m, i) => el("span", { text: view.mode === "other" ? `#${i + 1}` : m })));
+  const rows = entry.rows.map((row) => rowView(row, waiting)).filter(Boolean);
+  const readyCount = store.ready.length;
+  fill($("main"), 
+    DATA.errors.length ? el("div", { class: "errors", text: "The content has problems, so these numbers may be wrong: " + DATA.errors.join(" | ") }) : null,
+    readyCount ? el("button", { class: "btn", text: `${readyCount} line(s) ready to send`, onclick: showSync }) : null,
+    seg, picker,
+    el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
+    pending, head, rows.length ? rows : el("div", { class: "sub", text: "Everything required here is written." }),
+    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}. A blue cell has a line ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
+  );
+}
+
+function rowView(row, waiting) {
+  const written = row.cells.filter((c) => c.state === "done").length;
+  const slots = row.cells.filter((c) => c.state !== "not_needed").length;
+  if (view.pendingOnly && (!row.required || written === slots)) return null;
+  return el("div", { class: row.required ? "" : "optional" },
+    el("div", { class: "rowlabel" }, el("span", { text: row.label + (row.required ? "" : " (optional)") }), el("span", { class: "tag", text: `${written}/${slots}` })),
+    el("div", { class: "grid" }, row.cells.map((cell, index) => {
+      const queued = waiting[`${row.key}|${row.subject}|${index}`] || 0;
+      let label = STATE_LABELS[cell.state];
+      if (cell.state === "done") label = `✓ ${cell.ids.length}`;
+      if (queued) label = cell.state === "done" ? `${label} +${queued}` : `${queued} ready`;
+      const usable = cell.slot && cell.slot.kind || (cell.state === "placeholder" && cell.ids.length);
+      return el("button", {
+        class: `chip s-${cell.state}` + (queued ? " s-queued" : ""), text: label, disabled: !usable,
+        title: cell.ids.join(", "),
+        onclick: (event) => { event.currentTarget.classList.add("tapped"); openCell(row, index); },
+      });
+    })));
+}
+
+// The sheet for a tapped cell: what the slot is, and what can be done there.
+function openCell(row, index) {
+  const cell = row.cells[index];
+  const scrim = el("div", { class: "sheet-scrim", onclick: closeSheet });
+  const choices = [];
+  if (cell.slot && cell.slot.kind) {
+    choices.push(el("button", { class: "btn primary", text: cell.state === "done" ? "Write another line here" : "Write this line",
+      onclick: () => { closeSheet(); openForm({ action: "add", row, index }); } }));
+  }
+  if (cell.state === "placeholder") {
+    for (const id of cell.ids) {
+      if (!DATA.items[id]) continue;
+      choices.push(el("button", { class: "btn", text: `Replace placeholder ${id}`,
+        onclick: () => { closeSheet(); openForm({ action: "edit", id }); } }));
+    }
+  }
+  const sheet = el("div", { class: "sheet" },
+    el("div", { class: "row" }, el("span", { class: `chip s-${cell.state}`, style: "padding:0 10px;min-height:26px", text: STATE_LABELS[cell.state] }),
+      el("b", { text: `${row.label} · ${columnName(row, index)}` })),
+    cell.slot && cell.slot.fixed ? el("div", { class: "pills" }, cell.slot.fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part }))) : null,
+    el("div", { class: "sub", text: cellHelp(cell) }),
+    ...choices,
+    el("button", { class: "btn", text: "Cancel", onclick: closeSheet }));
+  document.body.append(scrim, sheet);
+}
+
+function closeSheet() {
+  document.querySelectorAll(".sheet, .sheet-scrim").forEach((node) => node.remove());
+  document.querySelectorAll(".chip.tapped").forEach((node) => node.classList.remove("tapped"));
+}
+
+function columnName(row, index) {
+  if (row.subject_kind === "none") return `#${index + 1}`;
+  return row.key === "whisper" ? OUTCOMES[index] : MOVES[index];
+}
+
+function subjectName(row) {
+  const all = [...DATA.companies, ...DATA.industries];
+  const found = all.find((each) => each.id === row.subject);
+  return found ? found.name : "Any";
+}
+
+function cellHelp(cell) {
+  const ids = cell.ids.join(", ");
+  switch (cell.state) {
+    case "done": return `Written: ${ids}.`;
+    case "generic": return `Only a line for any company or industry fits (${ids}). A line of its own counts.`;
+    case "placeholder": return `Placeholder text is still in place (${ids}).`;
+    case "missing": return "No line fits this slot yet.";
+    default: return "Not needed.";
+  }
+}
+
+// ------------------------------------------------------------ the form
+
+// target is one of:
+// - {action: "add", row, index}: a new line for a coverage cell;
+// - {action: "edit", id}: a placeholder, or a line in news_inbox.tres;
+// - {ready: key}: a line already ready to send, opened again to change it.
+function openForm(target) {
+  let request, kind, fixed, tokens, values, draftKey, title;
+  if (target.ready) {
+    const line = store.ready.find((each) => each.key === target.ready);
+    if (!line) return;
+    request = line.request;
+    const shape = request.action === "add" ? slotOf(request.slot) : DATA.items[request.id];
+    if (!shape) return;
+    ({ kind, fixed, tokens } = shape);
+    values = { ...request.fields };
+    draftKey = line.key;
+    title = line.label;
+  } else if (target.action === "add") {
+    const cell = target.row.cells[target.index];
+    request = { action: "add", slot: { row: target.row.key, subject: target.row.subject, subject_kind: target.row.subject_kind, cell: target.index } };
+    ({ kind, fixed, tokens } = cell.slot);
+    values = {};
+    draftKey = `add:${target.row.key}:${target.row.subject}:${target.index}`;
+    title = `${subjectName(target.row)} · ${target.row.label} · ${columnName(target.row, target.index)}`;
+  } else {
+    const item = DATA.items[target.id];
+    request = { action: "edit", id: target.id };
+    ({ kind, fixed, tokens } = item);
+    values = { ...item.fields };
+    if (item.placeholder) {
+      if ("headline" in values) values.headline = "";
+      if ("text" in values) values.text = "";
+    }
+    const already = store.ready.find((each) => each.key === `edit:${target.id}`);
+    if (already) values = { ...already.request.fields };
+    draftKey = `edit:${target.id}`;
+    title = item.placeholder ? `Replace ${target.id}` : `Edit ${target.id}`;
+  }
+  Object.assign(values, store.draft(draftKey) || {});
+  const fields = DATA.owner_fields[kind];
+  const inputs = {};
+  let lastText = null;
+  const saveDraft = () => store.setDraft(draftKey, readFields());
+  function readFields() {
+    const read = {};
+    for (const name of fields) {
+      const input = inputs[name];
+      if (name === "plays_once") read[name] = input.checked;
+      else if (name === "amount") read[name] = input.value === "" ? 0 : Number(input.value);
+      else read[name] = input.value;
+    }
+    return read;
+  }
+  const body = [];
+  for (const name of fields) {
+    if (name === "plays_once") {
+      inputs[name] = el("input", { type: "checkbox", checked: !!values[name], onchange: saveDraft });
+      body.push(el("label", { class: "sub" }, inputs[name], " Plays once a match"));
+    } else if (name === "amount") {
+      inputs[name] = el("input", { type: "number", step: "1", inputmode: "numeric", value: values[name] ?? 0, oninput: saveDraft, style: "text-align:center" });
+      const nudge = (by) => { inputs[name].value = (Number(inputs[name].value) || 0) + by; saveDraft(); };
+      body.push(el("div", { class: "field" },
+        el("label", { text: "Effect amount (coins added to the target's price; negative is a fall)" }),
+        el("div", { class: "row" }, el("button", { class: "btn", style: "width:52px", text: "−", onclick: () => nudge(-1) }), inputs[name], el("button", { class: "btn", style: "width:52px", text: "+", onclick: () => nudge(1) })),
+        el("div", { class: "tag", text: "It fades by half each later year." })));
+    } else {
+      const multiline = name === "text";
+      inputs[name] = el(multiline ? "textarea" : "input", { type: multiline ? null : "text", oninput: saveDraft, onfocus: (event) => { lastText = event.target; } });
+      inputs[name].value = values[name] ?? "";
+      const optional = kind === "market_news" && name === "text";
+      const chips = name === "headline" ? null : el("div", { class: "row", style: "flex-wrap:wrap" }, tokens.map((token) => el("button", {
+        class: "tok", text: token, onmousedown: (event) => event.preventDefault(),
+        onclick: () => insertToken(lastText && lastText === inputs[name] ? lastText : inputs[name], token, saveDraft),
+      })));
+      body.push(el("div", { class: "field" },
+        el("label", { text: FIELD_LABELS[name] + (optional ? " (optional)" : "") }), inputs[name], chips,
+        name === "headline" ? el("div", { class: "tag", text: "No {tokens} in a headline." }) : null));
+    }
+  }
+  const save = el("button", { class: "btn primary", text: target.ready ? "Save changes" : "Save to send later", onclick: () => {
+    keepReady(draftKey, title, { ...request, fields: readFields() }, !!target.ready);
+    closePanel();
+    view.tab === "sync" ? showSync() : showCoverage();
+  } });
+  const remove = target.ready ? el("button", { class: "btn", text: "Remove from ready", onclick: () => {
+    store.ready = store.ready.filter((each) => each.key !== draftKey);
+    store.clearDraft(draftKey);
+    closePanel();
+    showSync();
+  } }) : null;
+  openPanel(title, [
+    el("div", { class: "pills" }, fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part })), el("span", { class: "pill", text: "Book: news_inbox.tres" })),
+    ...body, save, remove,
+    el("div", { class: "tag", text: "Saved lines wait on this device until Send all on the Sync tab. Nothing reaches GitHub before then." }),
+  ]);
+}
+
+// The fixed fields and tokens of a slot named in a ready line.
+function slotOf(slot) {
+  let rows = DATA.global;
+  if (slot.subject_kind === "company") rows = (DATA.companies.find((each) => each.id === slot.subject) || { rows: [] }).rows;
+  if (slot.subject_kind === "industry") rows = (DATA.industries.find((each) => each.id === slot.subject) || { rows: [] }).rows;
+  const row = rows.find((each) => each.key === slot.row && each.subject === slot.subject);
+  return row && row.cells[slot.cell] ? row.cells[slot.cell].slot : null;
+}
+
+// Puts a line on the ready list. A new line for a cell gets a key of its own,
+// so two lines can wait for the same cell; an edit replaces an earlier edit
+// of the same id.
+function keepReady(draftKey, label, request, reopened) {
+  let key = draftKey;
+  if (!reopened && request.action === "add") key = `${draftKey}:${crypto.randomUUID().slice(0, 8)}`;
+  const ready = store.ready;
+  const line = { key, label, request, message: "" };
+  const at = ready.findIndex((each) => each.key === key);
+  if (at >= 0) ready[at] = line; else ready.push(line);
+  store.ready = ready;
+  store.clearDraft(draftKey);
+}
+
+function insertToken(input, token, after) {
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+  input.value = input.value.slice(0, start) + token + input.value.slice(end);
+  input.focus();
+  input.selectionStart = input.selectionEnd = start + token.length;
+  after();
+}
+
+// A full-screen page on a phone; the right-hand column on a desktop.
+function openPanel(title, children) {
+  closePanel();
+  const wide = matchMedia("(min-width: 900px)").matches;
+  const panel = el("div", { class: "overlay" + (wide ? " docked" : ""), id: "panel" },
+    el("div", { class: "appbar" }, el("button", { class: "iconbtn backbtn", text: "←", onclick: closePanel }), el("h1", { text: title })),
+    el("div", { class: "main" }, children));
+  if (wide) fill($("side"), panel); else document.body.append(panel);
+}
+
+function closePanel() {
+  const panel = $("panel");
+  if (panel) panel.remove();
+}
+
+// ------------------------------------------------------------ sending
+
+// The batch still being written on GitHub, if any. Only one is sent at a
+// time: GitHub cancels a second waiting run, which would lose its lines'
+// place in the queue.
+function batchInFlight() {
+  return store.batches.find((batch) => batch.state === "sent") || null;
+}
+
+// Sends as many ready lines as fit in one batch. The rest stay ready.
+async function sendAll() {
+  if (batchInFlight()) return "A batch is still being written. Send again when it finishes.";
+  const ready = store.ready;
+  if (!ready.length) return "Nothing is ready to send.";
+  const id = crypto.randomUUID();
+  const lines = [];
+  for (const line of ready) {
+    if (lines.length >= MAX_BATCH_LINES) break;
+    const next = [...lines, { key: line.key, request: line.request }];
+    if (JSON.stringify({ lines: next }).length > MAX_BATCH_CHARS) break;
+    lines.push({ key: line.key, request: line.request });
+  }
+  let response;
+  try {
+    response = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: "POST",
+      body: JSON.stringify({ ref: "main", inputs: { request_id: id, request: JSON.stringify({ lines }) } }),
+    });
+  } catch (error) { return "Could not reach GitHub. The lines are still ready."; }
+  if (response.status !== 204) return `GitHub refused the batch (${response.status}). The lines are still ready.`;
+  const sentKeys = new Set(lines.map((line) => line.key));
+  const batch = {
+    id, sent: new Date().toISOString(), state: "sent", message: "", commit: "", runUrl: "",
+    lines: ready.filter((line) => sentKeys.has(line.key)), results: [],
+  };
+  store.batches = [batch, ...store.batches];
+  store.ready = ready.filter((line) => !sentKeys.has(line.key));
+  showBatch(id);
+  return "";
+}
+
+// Looks for a batch's result, and its run on GitHub. A line that was not
+// committed goes back on the ready list with the reason.
+async function follow(id) {
+  const batches = store.batches;
+  const batch = batches.find((each) => each.id === id);
+  if (!batch || batch.state !== "sent") return batch;
+  try {
+    const result = await readDataFile(`results/${id}.json`);
+    let run = null;
+    const runs = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=30`);
+    if (runs.ok) run = (await runs.json()).workflow_runs.find((each) => each.display_title === `News batch ${id}`) || null;
+    if (run && String(run.html_url).startsWith("https://github.com/")) batch.runUrl = run.html_url;
+    if (result) {
+      batch.results = result.lines || [];
+      batch.message = result.message;
+      batch.commit = result.commit || "";
+      batch.state = result.commit ? "done" : "failed";
+    } else if (run && run.status === "completed" && Date.now() - Date.parse(run.updated_at) > 60000) {
+      batch.state = "failed";
+      batch.message = `The run ended (${run.conclusion}) without a result.`;
+    }
+    if (batch.state !== "sent") returnUnsaved(batch);
+    if (batch.state === "done") await loadData().catch(() => {});
+  } catch (error) { /* try again next time */ }
+  store.batches = batches;
+  return batch;
+}
+
+function returnUnsaved(batch) {
+  const saved = new Set(batch.results.filter((line) => line.ok && batch.commit).map((line) => line.key));
+  const ready = store.ready;
+  for (const line of batch.lines) {
+    if (saved.has(line.key)) continue;
+    const result = batch.results.find((each) => each.key === line.key);
+    ready.push({ ...line, message: result ? result.message : batch.message });
+  }
+  store.ready = ready;
+}
+
+function showBatch(id) {
+  const box = el("div");
+  openPanel("Sending", [box]);
+  const draw = (batch) => {
+    const state = batch.state;
+    const finished = state !== "sent";
+    const dot = (ok) => ok === null ? el("div", { class: "dot run" }) : ok ? el("div", { class: "dot ok", text: "✓" }) : el("div", { class: "dot bad", text: "!" });
+    fill(box, 
+      el("div", { class: "card" },
+        el("div", { class: "step" }, dot(true), el("div", {}, el("b", { text: "Sent" }), el("div", { class: "sub", text: `${batch.lines.length} line(s) handed to GitHub.` }))),
+        el("div", { class: "step" }, dot(finished ? state === "done" : null), el("div", {},
+          el("b", { text: finished ? (state === "done" ? "Committed to main" : "Not committed") : "Writing and checking in Godot" }),
+          el("div", { class: "sub", text: finished ? batch.message : "Each line is built with the game's own code, then checked: no new content errors, nothing else changed, its cell now counts. Usually a few minutes; you can leave this page." })))),
+      el("div", { class: "card" }, el("h3", { text: "Lines" }), el("div", { class: "list" }, batch.lines.map((line) => {
+        const result = batch.results.find((each) => each.key === line.key);
+        const ok = result ? result.ok && !!batch.commit : (finished ? false : null);
+        return el("div", {}, dot(ok), el("div", { class: "grow" },
+          el("div", { text: line.label }),
+          el("div", { class: "sub", text: line.request.fields.headline || line.request.fields.text || "" }),
+          result ? el("div", { class: "sub mono", text: result.message }) : null));
+      }))),
+      finished && batch.lines.some((line) => !batch.results.find((each) => each.key === line.key && each.ok && batch.commit))
+        ? el("div", { class: "warnbox", text: "Lines not committed are back on the ready list with the reason, to change and send again." }) : null,
+      batch.runUrl ? el("a", { class: "btn", href: batch.runUrl, target: "_blank", rel: "noopener", text: "See the run on GitHub" }) : null,
+      finished ? el("button", { class: "btn primary", text: "Back to sync", onclick: () => { closePanel(); showSync(); } }) : null,
+    );
+  };
+  const tick = async () => {
+    const batch = await follow(id);
+    if (!batch || !$("panel")) return;
+    draw(batch);
+    if (batch.state === "sent") setTimeout(tick, POLL_MS);
+  };
+  draw(store.batches.find((each) => each.id === id));
+  setTimeout(tick, POLL_MS);
+}
+
+// ------------------------------------------------------------ sync
+
+async function showSync() {
+  view.tab = "sync";
+  markNav();
+  const flying = batchInFlight();
+  if (flying) await follow(flying.id);
+  const ready = store.ready;
+  const inFlight = batchInFlight();
+  const inbox = Object.entries(DATA.items).filter(([, item]) => item.book === "news_inbox.tres");
+  const message = el("div");
+  const send = el("button", { class: "btn primary", text: `Send all (${ready.length})`, disabled: !ready.length || !!inFlight, onclick: async () => {
+    send.disabled = true;
+    const problem = await sendAll();
+    if (problem) { fill(message, el("div", { class: "errors", text: problem })); send.disabled = false; }
+  } });
+  const dot = (state) => state === "done" ? el("div", { class: "dot ok", text: "✓" }) : state === "failed" ? el("div", { class: "dot bad", text: "!" }) : el("div", { class: "dot run" });
+  fill($("main"), 
+    el("div", { class: "card" }, el("h2", { text: `Ready to send (${ready.length})` }),
+      ready.length ? el("div", { class: "list" }, ready.map((line) => el("div", {},
+        el("div", { class: "grow" },
+          el("div", { text: line.label }),
+          el("div", { class: "sub", text: line.request.fields.headline || line.request.fields.text || "" }),
+          line.message ? el("div", { class: "errors", text: line.message }) : null),
+        el("button", { class: "btn", text: "Change", onclick: () => openForm({ ready: line.key }) })))) : el("div", { class: "sub", text: "Nothing yet. Save lines from the Coverage tab." }),
+      el("div", { style: "height:10px" }), send, message,
+      inFlight ? el("div", { class: "tag", text: "A batch is still being written; Send all waits for it." }) : null),
+    el("div", { class: "card" }, el("h2", { text: "Sent from this device" }),
+      store.batches.length ? el("div", { class: "list" }, store.batches.map((batch) => el("div", {},
+        dot(batch.state),
+        el("div", { class: "grow" },
+          el("div", { text: `${batch.lines.length} line(s) · ${new Date(batch.sent).toLocaleString()}` }),
+          el("div", { class: "sub", text: batch.state === "sent" ? "Being written." : batch.message })),
+        el("button", { class: "btn", text: "Open", onclick: () => showBatch(batch.id) })))) : el("div", { class: "sub", text: "Nothing yet." })),
+    el("div", { class: "card" }, el("h2", { text: `In news_inbox.tres (${inbox.length})` }),
+      el("div", { class: "sub", text: "Committed lines wait in this book until File away in the editor's News Flow tab." }),
+      el("div", { class: "list" }, inbox.map(([id, item]) => el("div", {},
+        el("div", { class: "grow" }, el("div", { class: "mono", text: id }), el("div", { class: "sub", text: item.fields.headline || item.fields.text || "" })),
+        el("button", { class: "btn", text: "Edit", onclick: () => openForm({ action: "edit", id }) }))))),
+    el("div", { class: "card" }, el("h2", { text: "On your PC" }),
+      el("div", { class: "sub", text: "1. Close Godot. 2. In PowerShell, in the project folder, run:" }),
+      el("code", { class: "cmd", text: "powershell -ExecutionPolicy Bypass -File .\\tools\\news_inbox\\pull.ps1" }),
+      el("div", { class: "sub", text: "3. Open the project again." })),
+    el("button", { class: "btn", text: "Sign out of this device", onclick: signOut }),
+  );
+}
+
+// ------------------------------------------------------------ start
+
+function markNav() {
+  $("navCoverage").classList.toggle("on", view.tab === "coverage");
+  $("navSync").classList.toggle("on", view.tab === "sync");
+}
+
+async function start() {
+  $("navbar").hidden = false;
+  $("refreshBtn").hidden = false;
+  fill($("main"), el("div", { class: "sub", text: "Loading…" }));
+  try { await loadData(); } catch (error) {
+    fill($("main"), el("div", { class: "errors", text: error.message }), el("button", { class: "btn", text: "Sign out", onclick: signOut }));
+    return;
+  }
+  showCoverage();
+}
+
+$("navCoverage").onclick = () => { closePanel(); showCoverage(); };
+$("navSync").onclick = () => { closePanel(); showSync(); };
+$("refreshBtn").onclick = async () => { await loadData().catch(() => {}); view.tab === "sync" ? showSync() : showCoverage(); };
+
+// Never inside another site's frame, where it could be overlaid and tapped
+// through. A frame-ancestors policy would do this, but GitHub Pages cannot send
+// one: it only works as a header.
+if (window.top !== window.self) {
+  document.body.textContent = "This page does not run inside a frame.";
+} else if (store.token && REPO) {
+  start();
+} else {
+  showSignIn();
+}

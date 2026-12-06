@@ -1813,7 +1813,7 @@ nothing in `src/` refers to it. It reads the content through
 | `tools/content_coverage/requirements.cfg` | Which rows count toward the totals |
 | `addons/news_flow_chart/core/news_coverage_report.gd` | `NewsCoverageReport`: the News Flow tab's **Update report** button. Starts `tools/content_coverage.gd` in a headless Godot process of its own, as the Problems check does (D348) |
 
-### The remote news editor (D356, D357)
+### The remote news editor (D356, D357, D358)
 
 A phone page that writes news lines for coverage cells, and the GitHub
 workflow behind it. Like the coverage page it is a tool beside the game:
@@ -1828,12 +1828,18 @@ How a save flows:
    browser.
 2. **Send all** starts `.github/workflows/news-inbox.yml` with the batch as
    JSON.
-3. `save_batch.sh` runs, for each line, `apply_request.gd` (build and write)
-   then `verify_request.gd` (check, in a fresh process), keeps the lines that
-   pass, and commits them to `main`.
-4. `publish_data.sh` puts the batch's result and a fresh `coverage.json` on
-   `news-data`. A push to `main` that touches the content runs this step too.
-5. On the PC, `pull.ps1` brings the commits in with Godot closed.
+3. The **check** job, with no write access and no token in its checkout,
+   runs `check_batch.sh`: for each line, `apply_request.gd` (build and write)
+   then `verify_request.gd` (check, in a fresh process). It keeps the lines
+   that pass and hands on a patch, not a commit (D358).
+4. The **commit** job runs no Godot. `commit_batch.sh` checks the patch again
+   as text (news books only, no section but a news block, made on the `main`
+   it is going onto), then commits and pushes it.
+5. The **publish** job's `publish_data.sh` puts the batch's result and a fresh
+   `coverage.json` on `news-data`. A push to `main` that touches the content
+   runs this job too.
+6. On the PC, `pull.ps1` checks the workflow's commits the same way, then
+   brings them in with Godot closed.
 
 | File | What it is |
 |---|---|
@@ -1845,7 +1851,8 @@ How a save flows:
 | `tools/news_inbox/news_inbox_result.gd` | `NewsInboxResult`: one line's result file |
 | `tools/news_inbox/apply_request.gd`, `verify_request.gd` | The two headless steps for one line |
 | `tools/news_inbox/export_page_data.gd` | Writes `coverage.json`: the grid, each cell's fixed fields and tokens, the placeholders and inbox lines |
-| `tools/news_inbox/save_batch.sh`, `publish_data.sh` | The workflow's two steps (bash, GitHub's Linux machine only) |
-| `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot runs |
+| `tools/news_inbox/check_batch.sh`, `commit_batch.sh`, `publish_data.sh` | The workflow's three jobs (bash, GitHub's Linux machine only) |
+| `tools/news_inbox/web/index.html`, `app.js`, `app.css` | The page. Script and styles are files of their own so its Content Security Policy can refuse any inline script (D358) |
+| `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot runs or when a workflow commit holds anything but news |
 | `.github/workflows/news-inbox.yml`, `news-page.yml` | The save workflow, and the one that publishes the page |
 | `addons/news_flow_chart/core/news_book_editor.gd` | `file_away_inbox`, behind the News Flow tab's **File away inbox** button |

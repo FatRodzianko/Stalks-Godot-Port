@@ -994,9 +994,15 @@ Then make the token the page signs in with:
 9. Click **Generate token**, then copy the token (it starts `github_pat_`). It
    is shown once.
 10. On the phone, open `https://<your GitHub name>.github.io/<repository name>/`.
-11. Paste the token into **Access token** and tap **Sign in**.
+11. Paste the token into **Access token** and tap **Sign in**. Leave
+    **Remember on this device** unticked unless typing the token each time is
+    too much (below).
 
-The token is kept in that phone's browser only. **It cannot push code**: with
+The token is kept in that phone's browser only, and by default only until the
+tab is closed. **Remember on this device** keeps it after that. Tick it only
+if this GitHub account has no other GitHub Pages site: every Pages site of one
+account is the same origin to a browser (`<name>.github.io`), shares this
+page's storage, and could read a remembered token (D358). **It cannot push code**: with
 Actions and Contents read-only it can only start the repository's own
 workflows, and the News inbox workflow writes nothing but news lines it has
 checked. If the phone is lost, delete the token: steps 1 to 3 above, then
@@ -1021,6 +1027,10 @@ again.
 A line that fails its check goes back on the ready list with the reason. Tap
 **Change**, fix it, save, and send again. Nothing that failed is committed.
 
+**If `main` changes during a batch** (a push from the PC while the page is
+waiting), nothing is committed and every line goes back to the ready list with
+"main changed… Send again". Tap **Send all** again.
+
 **One batch at a time.** **Send all** waits while a batch is still being
 written. GitHub keeps only one waiting run of a workflow and cancels an older
 waiting one, so the page never queues a second (D357). Up to 60 lines go in one
@@ -1041,6 +1051,13 @@ The lines are committed to `main` on GitHub. To have them in the editor:
    It refuses, and changes nothing, if Godot is running, if the folder is not on
    `main`, or if `news_inbox.tres` has changes not yet committed. It lists the
    commits it brought in.
+
+   It also stops if a commit from the workflow changes a file that is not a
+   news book, or adds a section to a book that is not a news block. Godot
+   reads those files the moment the project opens, and a script section in one
+   would run (D358). If it says **Do not open the project until this is
+   understood**, don't: look at the commit it names on GitHub, and revert it
+   there if it is not yours.
 3. Open the project again.
 4. Click **News Flow** at the top of the editor. The new lines are there, with
    ids marked `p` (`mkt_bear_crash_p1`), so they never clash with ids made on

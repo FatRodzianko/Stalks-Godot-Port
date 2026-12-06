@@ -208,6 +208,56 @@ func test_only_the_owners_fields_are_set_and_only_with_sane_values() -> void:
 	assert_eq([market.headline, market.amount, market.plays_once], ["Up", -4, true], "trimmed, whole, and set")
 
 
+# ----------------------------------------------------------- security (D358)
+
+## The security review's finding: a subject with a quote and a newline wrote a
+## GDScript section into the book, which Godot would run when it loaded it.
+func test_a_name_that_could_break_out_of_the_book_text_is_refused() -> void:
+	var breakout: String = "x\"]\n[sub_resource type=\"GDScript\" id=\"g\"]\nscript/source = \"\"\n"
+	for slot: Dictionary in [
+		{"row": "industry_news_own_move", "subject": breakout, "subject_kind": "industry", "cell": 0},
+		{"row": breakout, "subject": "tech", "subject_kind": "industry", "cell": 0},
+		{"row": "whisper", "subject": "Tech", "subject_kind": "industry", "cell": 0},
+		{"row": "whisper", "subject": "a]b", "subject_kind": "company", "cell": 0},
+	]:
+		var request: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "add", "slot": slot, "fields": {}}))
+		assert_ne(request.error, "", "refused: %s / %s" % [slot["row"].c_escape(), slot["subject"].c_escape()])
+	var edit: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "whisp_1\"\n[resource]", "fields": {}}))
+	assert_ne(edit.error, "", "an edit id is checked too")
+	var dashed: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "add", "slot": {"row": "whisper", "subject": "easy-breezy-air", "subject_kind": "company", "cell": 0}, "fields": {}}))
+	assert_eq(dashed.error, "", "a real id with dashes is fine")
+
+
+func test_the_writer_refuses_an_unsafe_id_and_any_section_that_is_not_news() -> void:
+	var text: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var whisper: Whisper = Whisper.new()
+	whisper.id = &"whisp_x\"]\n[resource"
+	whisper.text = "Written"
+	assert_ne(NewsBookTextWriter.append_line(text, whisper)[NewsBookTextWriter.ERROR], "", "an id that is not safe")
+	var injected: String = text + "\n[sub_resource type=\"GDScript\" id=\"g\"]\nscript/source = \"\"\n"
+	assert_ne(NewsBookTextWriter.unsafe_reason(injected), "", "a GDScript section")
+	var foreign: String = text.replace("res://src/data/whisper.gd", "res://elsewhere/whisper.gd")
+	assert_ne(NewsBookTextWriter.unsafe_reason(foreign), "", "a script from outside src/data")
+	var in_text: Whisper = Whisper.new()
+	in_text.id = &"whisp_safe_p1"
+	in_text.text = "A line\n[sub_resource type=\"GDScript\" id=\"g\"]"
+	var written: String = NewsBookTextWriter.append_line(text, in_text)[NewsBookTextWriter.TEXT]
+	assert_eq(NewsBookTextWriter.unsafe_reason(written), "", "the same words inside a quoted text are only words")
+
+
+func test_every_shipped_book_passes_the_section_check() -> void:
+	for file_name: String in DirAccess.get_files_at(ContentLibrary.NEWS_DIR):
+		if file_name.ends_with(".tres"):
+			var text: String = FileAccess.get_file_as_string(ContentLibrary.NEWS_DIR.path_join(file_name))
+			assert_eq(NewsBookTextWriter.unsafe_reason(text), "", file_name)
+
+
+func test_a_huge_amount_does_not_wrap_round_past_the_limit() -> void:
+	for amount: float in [1e19, -1e19, 9.3e18, 1e300]:
+		var request: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "x", "fields": {"amount": amount}}))
+		assert_ne(request.apply_to(MarketNews.new()), "", "refused: %s" % amount)
+
+
 # ----------------------------------------------------------- ids
 
 func test_a_page_id_carries_its_marker_and_counts_on_from_its_own_kind() -> void:
