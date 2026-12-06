@@ -54,7 +54,7 @@ id = &"chat_growth_holdings_holds_some_1"
 topic = 4
 case = 6
 strategy = 6
-text = "HOLDINGS (GROWTH, holds some): placeholder"
+text = "{company} isn't bad. It could grow more, of course, but it's doing fine."
 
 [sub_resource type="Resource" id="Resource_amqmr"]
 script = ExtResource("1_4bp70")
@@ -62,7 +62,7 @@ id = &"chat_growth_holdings_holds_none_1"
 topic = 4
 case = 7
 strategy = 6
-text = "HOLDINGS (GROWTH, holds none): placeholder"
+text = "Nothing is growing. What is there to look forward to in this world?"
 
 [sub_resource type="Resource" id="Resource_fdexu"]
 script = ExtResource("1_4bp70")
@@ -70,7 +70,7 @@ id = &"chat_growth_company_likes_1"
 topic = 5
 case = 8
 strategy = 6
-text = "COMPANY (GROWTH, likes): placeholder"
+text = "Oh I love {company}! They are get real big and explode all over the place!"
 
 [sub_resource type="Resource" id="Resource_yh332"]
 script = ExtResource("1_4bp70")
@@ -78,7 +78,7 @@ id = &"chat_growth_company_neutral_1"
 topic = 5
 case = 9
 strategy = 6
-text = "COMPANY (GROWTH, neutral): placeholder"
+text = "{company} is fine, I guess. I just want something I a bit bigger, a bit meatier. Something i can really sink my teeth into, you know?"
 
 [sub_resource type="Resource" id="Resource_78dfu"]
 script = ExtResource("1_4bp70")
@@ -86,7 +86,7 @@ id = &"chat_growth_company_dislikes_1"
 topic = 5
 case = 10
 strategy = 6
-text = "COMPANY (GROWTH, dislikes): placeholder"
+text = "I pity anyone investing in {company}. No one should have to live like that, in shame."
 
 [sub_resource type="Resource" id="Resource_5nxxv"]
 script = ExtResource("1_4bp70")

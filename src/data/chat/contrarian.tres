@@ -62,7 +62,7 @@ id = &"chat_contrarian_holdings_holds_none_1"
 topic = 4
 case = 7
 strategy = 2
-text = "I wouldn't be caught dead holding {company}. That trash is for losers too afraid to feel anything when they make a trade."
+text = "I've got nothing. Zilch. Nothing is exciting these days. It's all been played out and done before."
 
 [sub_resource type="Resource" id="Resource_b05bx"]
 script = ExtResource("1_q50jk")
