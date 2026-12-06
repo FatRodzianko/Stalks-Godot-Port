@@ -258,7 +258,16 @@ function openCell(row, index) {
   const cell = row.cells[index];
   const scrim = el("div", { class: "sheet-scrim", onclick: closeSheet });
   const choices = [];
-  if (cell.slot && cell.slot.kind) {
+  if (cell.pairs) {
+    // A paired cell: one line per market line free to pair, none twice (D361).
+    const pending = pendingPairs();
+    for (const pair of cell.pairs.filter((id) => !pending.has(id))) {
+      const market = DATA.items[pair];
+      const name = market ? (market.fields.headline || market.fields.text || pair) : pair;
+      choices.push(el("button", { class: "btn primary", text: `Write a line paired with "${name}"`,
+        onclick: () => { closeSheet(); openForm({ action: "add", row, index, pair }); } }));
+    }
+  } else if (cell.slot && cell.slot.kind) {
     choices.push(el("button", { class: "btn primary", text: cell.state === "done" ? "Write another line here" : "Write this line",
       onclick: () => { closeSheet(); openForm({ action: "add", row, index }); } }));
   }
@@ -274,7 +283,7 @@ function openCell(row, index) {
       el("b", { text: `${row.label} · ${columnName(row, index)}` })),
     cell.slot && cell.slot.fixed ? el("div", { class: "pills" }, cell.slot.fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part }))) : null,
     el("div", { class: "sub", text: cellHelp(cell) }),
-    cell.slot && cell.slot.kind ? null : el("div", { class: "sub", text: unwritableHelp(row) }),
+    choices.length || (cell.slot && cell.slot.kind && !cell.pairs) ? null : el("div", { class: "sub", text: unwritableHelp(row, cell) }),
     writtenLines(cell),
     ...choices,
     el("button", { class: "btn", text: "Cancel", onclick: closeSheet }));
@@ -282,9 +291,17 @@ function openCell(row, index) {
 }
 
 // Why the page offers no new line for this cell (tools/news_inbox/slot_templates.gd).
-function unwritableHelp(row) {
-  if (row.key.includes("paired")) return "Lines here are written on the PC: each must be linked to a market news line in the same year, in the News Flow Chart.";
+function unwritableHelp(row, cell) {
+  if (cell.pairs && cell.pairs.length) return "Every market line here free to pair already has a paired line ready or sending.";
+  if (cell.pairs) return "A paired line goes with a market news line in the cell above that is aimed at this company and has no paired line yet. There is none, so write that market line first.";
   return "Lines here are written on the PC.";
+}
+
+// The market lines a ready or sending line already pairs with: a second line
+// for the same one would break the pair, so it is not offered (D361).
+function pendingPairs() {
+  const sending = store.batches.filter((batch) => batch.state === "sent").flatMap((batch) => batch.lines);
+  return new Set([...store.ready, ...sending].map((line) => line.request.slot && line.request.slot.pair).filter(Boolean));
 }
 
 // The words of the lines already in a cell, each with Edit (decisions.md
@@ -336,7 +353,8 @@ function cellHelp(cell) {
 // ------------------------------------------------------------ the form
 
 // target is one of:
-// - {action: "add", row, index}: a new line for a coverage cell;
+// - {action: "add", row, index, pair?}: a new line for a coverage cell, with
+//   the market line it goes with for a paired cell (D361);
 // - {action: "edit", id}: any written line (D360);
 // - {ready: key}: a line already ready to send, opened again to change it.
 function openForm(target) {
@@ -354,9 +372,10 @@ function openForm(target) {
   } else if (target.action === "add") {
     const cell = target.row.cells[target.index];
     request = { action: "add", slot: { row: target.row.key, subject: target.row.subject, subject_kind: target.row.subject_kind, cell: target.index } };
+    if (target.pair) request.slot.pair = target.pair;
     ({ kind, fixed, tokens } = cell.slot);
     values = {};
-    draftKey = `add:${target.row.key}:${target.row.subject}:${target.index}`;
+    draftKey = `add:${target.row.key}:${target.row.subject}:${target.index}` + (target.pair ? `:${target.pair}` : "");
     title = `${subjectName(target.row)} · ${target.row.label} · ${columnName(target.row, target.index)}`;
   } else {
     const item = DATA.items[target.id];
@@ -428,11 +447,24 @@ function openForm(target) {
     closePanel();
     showSync();
   } }) : null;
+  const pair = request.slot && request.slot.pair;
   openPanel(title, [
-    el("div", { class: "pills" }, fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part })), el("span", { class: "pill", text: `Book: ${bookOf(request)}` })),
+    el("div", { class: "pills" }, fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part })),
+      pair ? el("span", { class: "pill", text: `Same year as ${pair}` }) : null,
+      el("span", { class: "pill", text: `Book: ${bookOf(request)}` })),
+    pair ? pairedWith(pair) : null,
     ...body, save, remove,
     el("div", { class: "tag", text: "Saved lines wait on this device until Send all on the Sync tab. Nothing reaches GitHub before then." }),
   ]);
+}
+
+// The market line a paired line goes with, shown above the form for context.
+function pairedWith(id) {
+  const market = DATA.items[id];
+  if (!market) return null;
+  return el("div", { class: "card" }, el("div", { class: "tag", text: `Shown in the same year as ${id}:` }),
+    market.fields.headline ? el("b", { class: "linetext", text: market.fields.headline }) : null,
+    el("div", { class: "linetext sub", text: market.fields.text || "" }));
 }
 
 // Where a request's line is written: new lines go to the inbox.

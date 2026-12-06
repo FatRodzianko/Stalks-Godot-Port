@@ -1037,7 +1037,12 @@ hand (manual-testing.md, BX).
   `ContentCoverage` counts each one DONE in its own cell. This ties the two
   together (D60): if the coverage rules change and the templates do not, it
   fails;
-- the cells that get no line: the paired rows and the not-needed flat cell;
+- the cells that get no line: the not-needed flat cells, and a paired row
+  given no market line to pair with. Every paired cell's line, made with the
+  market line beside it, fills its cell (D361);
+- which market lines a paired line may go with: not one aimed elsewhere,
+  already paired, or followed by a chain; and a pair id refused when it is
+  not a plain name (D361);
 - the writer: a line appended loads back with every field, quotes,
   backslashes and newlines included, and every line of the old file is still
   there; a condition comes back; setting a field changes one line of the file
@@ -1093,6 +1098,13 @@ hand (manual-testing.md, BX).
   commit message listed `<id> (<book>)` for both. `pull.ps1` against a local
   bare repository: a clash in `market.tres` named the phone's line under the
   file and changed nothing; a clean pull listed the line under its commit.
+- **D361 on Linux**, the same way: a paired line for BoobTube's Crash cell
+  with `mkt_bear_crash_3` (committed, written with `requires_same_year` as the
+  editor writes it, and the cell read DONE in the published data), a second
+  line paired with the same market line in the same batch (refused) and a
+  market line from another cell (refused). In the browser: a paired cell
+  offers its market line, the form shows it, the saved request carries the
+  pair, and the cell then offers it no more.
 
 **First run on GitHub, 2026-12-06:** one market news line for a company,
 written on the phone, sent, and committed by the workflow: the check, commit

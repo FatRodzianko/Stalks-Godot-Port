@@ -49,7 +49,12 @@ func _run(work: String) -> Dictionary:
 	if request.action == NewsRequest.ADD:
 		if not _is_known_subject(request, library):
 			return NewsInboxResult.failed(result, "There is no company or industry %s." % request.subject)
-		line = SlotTemplates.make_line(request.row, request.subject, request.subject_is_industry, request.cell, library.companies)
+		var market_row: StringName = SlotTemplates.market_row_of(request.row)
+		if not market_row.is_empty():
+			var offered: Array[String] = _pair_candidates(library, request, market_row)
+			if not offered.has(String(request.pair)):
+				return NewsInboxResult.failed(result, "%s cannot take a paired line here: it is not in the market cell beside it, not aimed at %s, or has a paired line already. Tap ⟳ and pick again." % [request.pair, request.subject])
+		line = SlotTemplates.make_line(request.row, request.subject, request.subject_is_industry, request.cell, library.companies, request.pair)
 		if line == null:
 			return NewsInboxResult.failed(result, "That cell is not written from here. Use the News Flow tab in the editor.")
 		var refusal: String = request.apply_to(line)
@@ -117,6 +122,22 @@ func _run(work: String) -> Dictionary:
 	result["ok"] = true
 	result["message"] = "Wrote %s to %s." % [line.get("id"), book_path.get_file()]
 	return result
+
+
+## The market lines the paired cell `request` names may pair with, from the
+## market cell of `market_row` beside it, counted as the coverage page counts.
+func _pair_candidates(library: ContentLibrary, request: NewsRequest, market_row: StringName) -> Array[String]:
+	var coverage: ContentCoverage = ContentCoverage.new(
+		library.companies, library.industries, library.news, library.chat,
+	)
+	for company: CompanyProfile in library.companies:
+		if company.id != request.subject:
+			continue
+		for row: Dictionary in coverage.company_rows(company):
+			if row["key"] == market_row and request.cell >= 0 and request.cell < (row["cells"] as Array).size():
+				var cell: Dictionary = row["cells"][request.cell]
+				return SlotTemplates.pair_candidates(library.news, cell["ids"], request.subject)
+	return []
 
 
 ## True when the request's subject is a company or industry of the content, of

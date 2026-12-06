@@ -83,14 +83,22 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 
 
 static func _rows(rows: Array[Dictionary], subject: StringName, subject_kind: String, library: ContentLibrary) -> Array[Dictionary]:
+	var by_key: Dictionary[StringName, Dictionary] = {}
+	for row: Dictionary in rows:
+		by_key[row["key"]] = row
 	var plain: Array[Dictionary] = []
 	for row: Dictionary in rows:
-		plain.append(_row(row, subject, subject_kind, library))
+		plain.append(_row(row, subject, subject_kind, library, by_key))
 	return plain
 
 
 ## One row with its subject, and each cell's state and slot.
-static func _row(row: Dictionary, subject: StringName, subject_kind: String, library: ContentLibrary) -> Dictionary:
+## `siblings` are the subject's other rows by key, for the market cell beside a
+## paired cell.
+static func _row(
+	row: Dictionary, subject: StringName, subject_kind: String, library: ContentLibrary,
+	siblings: Dictionary[StringName, Dictionary] = {},
+) -> Dictionary:
 	var key: StringName = row["key"]
 	return {
 		"label": row["label"],
@@ -98,22 +106,38 @@ static func _row(row: Dictionary, subject: StringName, subject_kind: String, lib
 		"required": row["required"],
 		"subject": String(subject),
 		"subject_kind": subject_kind,
-		"cells": _cells(row["cells"], key, subject, subject_kind == "industry", library),
+		"cells": _cells(row["cells"], key, subject, subject_kind == "industry", library, siblings),
 	}
 
 
+## A paired cell also lists `pairs`, the market lines a new line there may go
+## with (D361); its slot is described without the link, which the page adds.
 static func _cells(
 	cells: Array, key: StringName, subject: StringName, is_industry: bool, library: ContentLibrary,
+	siblings: Dictionary[StringName, Dictionary] = {},
 ) -> Array[Dictionary]:
 	var plain: Array[Dictionary] = []
+	var market_row: StringName = SlotTemplates.market_row_of(key)
 	for index: int in cells.size():
 		var cell: Dictionary = cells[index]
-		var line: Resource = SlotTemplates.make_line(key, subject, is_industry, index, library.companies)
-		plain.append({
+		var pairs: Array[String] = []
+		if not market_row.is_empty() and siblings.has(market_row) and not is_industry:
+			var market_cell: Dictionary = siblings[market_row]["cells"][index]
+			pairs = SlotTemplates.pair_candidates(library.news, market_cell["ids"], subject)
+		var pair: StringName = &""
+		if not pairs.is_empty():
+			pair = StringName(pairs[0])
+		var line: Resource = SlotTemplates.make_line(key, subject, is_industry, index, library.companies, pair)
+		if line is CompanyNews:
+			(line as CompanyNews).requires_same_year = []
+		var shown: Dictionary = {
 			"state": CoveragePage.STATE_NAMES[cell["state"]],
 			"ids": cell["ids"],
 			"slot": SlotTemplates.describe(line),
-		})
+		}
+		if not market_row.is_empty():
+			shown["pairs"] = pairs
+		plain.append(shown)
 	return plain
 
 

@@ -50,12 +50,16 @@ func test_the_line_made_for_each_cell_fills_that_cell() -> void:
 	for row: Dictionary in empty.global_rows():
 		slots.append_array(_slots(row, &"", false))
 
+	# A paired row's line goes with the market line made for the market cell
+	# beside it (D361); the market rows come first, so that line is made.
 	var news: NewsContent = NewsContent.new()
 	var made: Array[Dictionary] = []
+	var made_ids: Dictionary[String, StringName] = {}
 	for slot: Dictionary in slots:
-		var line: Resource = SlotTemplates.make_line(slot["key"], slot["subject"], slot["industry"], slot["cell"], companies)
-		var paired: bool = slot["key"] in [ContentCoverage.COMPANY_PAIRED_MARKET, ContentCoverage.COMPANY_PAIRED_OWN]
-		if paired or slot["not_needed"]:
+		var market_row: StringName = SlotTemplates.market_row_of(slot["key"])
+		var pair: StringName = made_ids.get("%s|%s|%d" % [slot["subject"], market_row, slot["cell"]], &"")
+		var line: Resource = SlotTemplates.make_line(slot["key"], slot["subject"], slot["industry"], slot["cell"], companies, pair)
+		if slot["not_needed"]:
 			assert_null(line, "%s cell %d is not written from the page" % [slot["key"], slot["cell"]])
 			continue
 		assert_not_null(line, "%s cell %d has a line" % [slot["key"], slot["cell"]])
@@ -68,6 +72,7 @@ func test_the_line_made_for_each_cell_fills_that_cell() -> void:
 				line.set(field, "Written words")
 		_add(news, line)
 		made.append({"slot": slot, "id": id})
+		made_ids["%s|%s|%d" % [slot["subject"], slot["key"], slot["cell"]]] = id
 	assert_gt(made.size(), 50, "most cells are written from the page")
 
 	var counted: ContentCoverage = ContentCoverage.new(companies, industries, news, NpcChatContent.new())
@@ -88,6 +93,37 @@ func test_the_line_made_for_each_cell_fills_that_cell() -> void:
 			if (any_cell or index == slot["cell"]) and cell["state"] == ContentCoverage.State.DONE and (cell["ids"] as Array).has(String(each["id"])):
 				found = true
 		assert_true(found, "%s cell %d is DONE with %s" % [slot["key"], slot["cell"], each["id"]])
+
+
+## A paired line goes only with a market line aimed at the company, linked
+## to nothing and with no pair yet (D361).
+func test_a_paired_line_goes_only_with_a_market_line_free_to_pair() -> void:
+	var news: NewsContent = NewsContent.new()
+	for each: Array in [[&"mkt_free", &"cat"], [&"mkt_taken", &"cat"], [&"mkt_other", &"dog"], [&"mkt_follows", &"cat"]]:
+		var market: MarketNews = MarketNews.new()
+		market.id = each[0]
+		market.target_company = each[1]
+		news.market_news.append(market)
+	news.market_news[3].requires = [&"mkt_elsewhere"]
+	var pair_of_taken: CompanyNews = CompanyNews.new()
+	pair_of_taken.id = &"cnews_cat_any_1"
+	pair_of_taken.company_id = &"cat"
+	pair_of_taken.requires_same_year = [&"mkt_taken"]
+	news.company_news.append(pair_of_taken)
+	var offered: Array[String] = SlotTemplates.pair_candidates(news, ["mkt_free", "mkt_taken", "mkt_other", "mkt_follows"], &"cat")
+	assert_eq(offered, ["mkt_free"] as Array[String], "taken, someone else's and a follower are not offered")
+	assert_eq(SlotTemplates.pair_candidates(news, ["mkt_taken"], &"cat"), [] as Array[String])
+
+	var line: Resource = SlotTemplates.make_line(ContentCoverage.COMPANY_PAIRED_MARKET, &"cat", false, CRASH, [], &"mkt_free")
+	assert_true(line is CompanyNews)
+	assert_eq((line as CompanyNews).requires_same_year, [&"mkt_free"] as Array[StringName])
+	assert_null(SlotTemplates.make_line(ContentCoverage.COMPANY_PAIRED_MARKET, &"cat", false, CRASH, []), "no pair, no line")
+	assert_null(SlotTemplates.make_line(ContentCoverage.COMPANY_PAIRED_OWN, &"cat", false, FLAT, [], &"mkt_free"), "the flat own-move cell is not needed")
+
+	var bad: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "add", "slot": {"row": "company_news_paired_market_move",
+		"subject": "cat", "subject_kind": "company", "cell": 0, "pair": "x\"]
+[sub_resource"}, "fields": {}}))
+	assert_ne(bad.error, "", "a pair is a name like any other (D358)")
 
 
 func test_a_cell_that_is_not_needed_gets_no_line() -> void:

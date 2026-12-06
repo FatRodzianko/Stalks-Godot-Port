@@ -13646,3 +13646,38 @@ is folded into it).
 
 **Rules out:** writing an edit over a line that changed since the page loaded
 it; locking books against the PC.
+
+### D361 - The phone page writes paired company news
+
+**2026-12-06 · Accepted**
+
+The paired rows were left to the News Flow Chart because a pair is a link,
+and links are chain design (D356). But a pair is the simplest link there is:
+a company news line naming one market news line in `requires_same_year`, and
+`ContentCoverage` already decides which market lines can take one. So the
+page writes them too.
+
+- **The page offers, the game's code decides.** For each paired cell,
+  `export_page_data.gd` lists `pairs`: the market lines in the market cell
+  above it (`market move`, or `its own move` for the own-move pair row) that
+  `SlotTemplates.pair_candidates` accepts, which is the pairing rule of
+  `ContentCoverage`: aimed at the company itself, no `requires` of its own,
+  and nothing linked to it yet. A second line linked to the same market line
+  would break the pair, so a taken one is not offered.
+- **The request names the pair** (`slot.pair`), checked against the same
+  pattern as every other name (D358). `apply_request.gd` works out the
+  candidates again from the content as it is on `main`, and refuses a pair
+  not among them, so neither a stale page nor a crafted request can make a
+  pair the coverage page would not count. The check then requires the cell to
+  read DONE, as for every new line.
+- **One pair per market line per batch.** The page offers a market line no
+  more once a ready or sending line pairs with it; the workflow refuses the
+  second if one gets through.
+- The written line is `company_id`, `requires_same_year` and the words,
+  laid out as the editor writes a pair.
+
+Still left to the News Flow Chart: chains (`requires`), and links between
+any other kinds.
+
+**Rules out:** the page deciding which market lines can be paired; more
+than one paired line for one market line.

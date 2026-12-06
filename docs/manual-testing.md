@@ -5639,7 +5639,7 @@ checks the one thing the tests cannot: the page opening in your browser.
 
 <a id="section-by"></a>
 
-### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358, D360)
+### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358, D360, D361)
 
 After the one-time setup in development.md, "Writing news from a phone". On
 the phone, then on the PC. Checks what no local test could: GitHub's side.
@@ -5697,6 +5697,19 @@ Editing a filed line (D360):
 48. Check it is refused with **was changed after this page loaded it**.
 49. Tap ⟳, then **Edit** the line again.
 50. Check the form shows the PC's words.
+
+A paired line (D361):
+
+51. On the phone, pick a company whose **Market news · market move** row has a ✓ cell.
+52. Tap the cell below it in **Company news · paired with market move**.
+53. Check it offers **Write a line paired with "…"** naming that market line.
+54. Tap it.
+55. Check the form shows the market line, and a pill **Same year as** its id.
+56. Write the line, save, and **Send all**.
+57. Wait until it shows **Committed to main**.
+58. Tap ⟳, then check the paired cell now reads **✓ 1**.
+59. Tap that cell again.
+60. Check it no longer offers the same market line.
 
 ### Known gaps, so they are not surprises
 

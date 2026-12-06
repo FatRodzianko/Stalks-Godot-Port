@@ -9,8 +9,10 @@ extends RefCounted
 ## Two shapes:
 ##
 ##     {"action": "add", "slot": {"row": "<row key>", "subject": "<id>",
-##      "subject_kind": "company" | "industry" | "none", "cell": 0-4},
-##      "fields": {...}}
+##      "subject_kind": "company" | "industry" | "none", "cell": 0-4,
+##      "pair": "<market news id>"}, "fields": {...}}
+##
+## `pair` is for the paired company news rows only (D361).
 ##     {"action": "edit", "id": "<news id>", "fields": {...}, "seen": {...}}
 ##
 ## `fields` may hold only `OWNER_FIELDS` for the line's kind. An edit's `seen`
@@ -54,6 +56,8 @@ var row: StringName = &""
 var subject: StringName = &""
 var subject_is_industry: bool = false
 var cell: int = -1
+## For a paired row: the market line the new line goes with.
+var pair: StringName = &""
 var id: StringName = &""
 var fields: Dictionary = {}
 ## An edit's values as the page last saw them. Empty when not sent.
@@ -94,10 +98,13 @@ static func parse(json: String) -> NewsRequest:
 			request.error = "The slot's cell must be a number."
 			return request
 		request.cell = int(cell_value)
+		request.pair = StringName(str(slot_data.get("pair", "")))
 		if not is_name(request.row):
 			request.error = "The slot's row is not a row key."
 		elif not request.subject.is_empty() and not is_name(request.subject):
 			request.error = "The slot's subject is not an id."
+		elif not request.pair.is_empty() and not is_name(request.pair):
+			request.error = "The slot's pair is not a news id."
 	elif request.action == EDIT:
 		request.id = StringName(str(data.get("id", "")))
 		var seen_value: Variant = data.get("seen", {})

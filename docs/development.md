@@ -949,9 +949,9 @@ PC.
 **What it writes.** One line for one coverage cell: market news, industry
 news, company news or a whisper. The cell fixes every field except the words
 (and, for market news, the effect amount and **Plays once**). It can also
-replace a placeholder's words, wherever the placeholder is, and change a line
-still in the inbox. Anything else, such as chains, the paired company news rows
-and chat replies, is done in the editor's News Flow tab.
+change the words of any line already written (D360), and write the paired
+company news rows (D361). Anything else, such as chains and chat replies, is
+done in the editor's News Flow tab.
 
 **Who can save.** Only somebody whose GitHub account can push to this
 repository, with a token made for it. The page is public but holds no data and
@@ -1025,9 +1025,14 @@ again.
    minutes; the page can be closed meanwhile.
 
 Tapping any cell shows the words of the lines already in it (D359), each with
-**Edit** (D360). An edit changes the line where it is, in its own book. The
-paired rows open but offer no **Write**: a paired line must be linked to a
-market news line, which is done in the News Flow Chart.
+**Edit** (D360). An edit changes the line where it is, in its own book.
+
+**Paired rows** (D361): a paired cell offers **Write a line paired with "…"**
+for each market news line in the cell above it that can take one: aimed at
+this company, and with no paired line yet. The form shows that market line.
+The new line is shown only in a year that market line is. A market line takes
+one paired line; once it has one, or one is ready to send, it is not offered
+again. With none to offer, the cell says to write the market line first.
 
 An edit is refused if the line changed after the page loaded it, for example
 an edit made on the PC and pushed since. The page says so; tap ⟳ at the top,

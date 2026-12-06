@@ -12,10 +12,13 @@ extends RefCounted
 ## that cell to read DONE. If the coverage rules change and this does not, that
 ## test fails (D60).
 ##
+## **The paired company news rows** (D361) get a line only for a market line
+## to pair with, `pair`, one of `pair_candidates`: the company news line then
+## names that market line in `requires_same_year`, which is all a pair is
+## (`ContentCoverage`'s pairing rule).
+##
 ## Rows this does not make a line for, and why:
-## - the paired company news rows: their line needs a same-year link to the
-##   market line in the paired cell, which is chain design and belongs in the
-##   News Flow Chart;
+## - a paired row with no market line to pair with;
 ## - a cell that is not needed (D355);
 ## - desk-trader chat replies: they live in the traders' own files.
 ##
@@ -34,13 +37,15 @@ const KIND_NAMES: Dictionary[NewsKind.Value, String] = {
 ## The new line for `cell` (0 to 4) of the row `row_key` of `subject`, or null
 ## when this row or cell is not written this way. `subject_is_industry` says
 ## whether `subject` is an industry id; for the generic squeeze rows it is
-## ignored. `companies` gives a company's industry.
+## ignored. `companies` gives a company's industry. `pair` is the market line
+## a paired row's line goes with, and is needed for those rows only.
 static func make_line(
 	row_key: StringName,
 	subject: StringName,
 	subject_is_industry: bool,
 	cell: int,
 	companies: Array[CompanyProfile],
+	pair: StringName = &"",
 ) -> Resource:
 	if cell < 0 or cell >= ContentCoverage.MOVES.size():
 		return null
@@ -64,6 +69,15 @@ static func make_line(
 			company.company_id = subject
 			company.moves = NewsBands.bit(move)
 			return company
+		ContentCoverage.COMPANY_PAIRED_MARKET, ContentCoverage.COMPANY_PAIRED_OWN:
+			if subject_is_industry or pair.is_empty():
+				return null
+			if row_key == ContentCoverage.COMPANY_PAIRED_OWN and move == ContentCoverage.OWN_MOVE_NOT_NEEDED:
+				return null
+			var paired: CompanyNews = CompanyNews.new()
+			paired.company_id = subject
+			paired.requires_same_year = [pair]
+			return paired
 		ContentCoverage.COMPANY_INDUSTRY_MOVE:
 			if subject_is_industry:
 				return null
@@ -104,6 +118,40 @@ static func make_line(
 			ends.about = NewsBands.Subject.CRASH
 			return ends
 	return null
+
+
+## The market row a paired row pairs with, or empty for any other row.
+static func market_row_of(row_key: StringName) -> StringName:
+	match row_key:
+		ContentCoverage.COMPANY_PAIRED_MARKET:
+			return ContentCoverage.MARKET_MOVE
+		ContentCoverage.COMPANY_PAIRED_OWN:
+			return ContentCoverage.MARKET_OWN_MOVE
+	return &""
+
+
+## The market lines a new paired line for `company` may go with, from
+## `market_ids`, the lines in the market cell beside it: aimed at the company
+## itself, linked to nothing, and with nothing linked to them yet. A second
+## line linked to the same market line would break the pair, so a market line
+## that has one is not offered (`ContentCoverage`'s pairing rule).
+static func pair_candidates(news: NewsContent, market_ids: Array, company: StringName) -> Array[String]:
+	var linked: Dictionary[StringName, bool] = {}
+	for line: Resource in news.all_lines():
+		for field: StringName in [&"requires", &"requires_same_year"]:
+			var links: Variant = line.get(field)
+			if links is Array:
+				for id: Variant in links:
+					linked[StringName(str(id))] = true
+	var candidates: Array[String] = []
+	for line: MarketNews in news.market_news:
+		if not market_ids.has(String(line.id)) or line.target_company != company or linked.has(line.id):
+			continue
+		# Market news has no same-year links of its own, only `requires`.
+		if not line.requires.is_empty():
+			continue
+		candidates.append(String(line.id))
+	return candidates
 
 
 ## What the page shows of a cell's line before the words are written: its
