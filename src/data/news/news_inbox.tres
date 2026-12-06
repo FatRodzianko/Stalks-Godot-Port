@@ -6,36 +6,6 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
-[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p1_c1"]
-script = ExtResource("7_inbox")
-target = 2
-moves = 1
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p1"]
-script = ExtResource("4_c5isr")
-id = &"mkt_any_any_p1"
-headline = "\"E-Girl\" Economy Crashes After BoobTube Viewing History Made Public"
-text = "\"I only clicked on accident, just to see what it was. I wasn't interested in it, or anything,\" no longer working as an excuse when caught looking."
-target_company = &"boobtube"
-amount = -10
-move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p1_c1")])
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p2_c1"]
-script = ExtResource("7_inbox")
-target = 2
-moves = 2
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p2"]
-script = ExtResource("4_c5isr")
-id = &"mkt_any_any_p2"
-headline = "Age Verification to Restrict Children's Content to Children"
-text = "It's time to finally put away childish things, but what is there to do now? Disney adults unsure what to fill their thoughts with."
-target_company = &"boobtube"
-amount = -5
-move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p2_c1")])
 
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2")])
