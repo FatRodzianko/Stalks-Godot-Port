@@ -13254,3 +13254,38 @@ not decided here.
 
 **Rules out:** renumbering lobby players when somebody leaves (an id would
 change under a connected player); rebuilding HOLDINGS on refresh.
+
+### D350 - The Market tab and the chatter are drawn once per year
+
+**2026-12-05 · Accepted**
+
+In StalkleHeads the Market tab and the side panel's trader chatter are now
+redrawn only when what they show can have changed, not on every refresh.
+
+- **Why.** The screen refreshes on every broadcast: anybody's trade, anybody's
+  Ready. Each refresh freed and rebuilt every Label and divider of the chatter
+  and every whisper row of every past round in the whisper history - shown or
+  not. None of it can change within a year: prices move only when a year
+  resolves, and the news, whispers, chatter and review are the year's. The
+  cost grew every year. Measured headless at year 19 (code audit of
+  2026-12-05): a refresh with the MARKET tab open took 50.8 ms and made 482
+  nodes, about three dropped frames per trade; now 5.1 ms and 11. On other
+  tabs, 12.2 ms became 5.1 ms.
+- **How.** `MarketTab.shown_key` names everything that decides what is shown:
+  the state object (so a rejoin or a host migration, which bring a new copy,
+  always redraws), the year and the history's length (a year resolving), the
+  `continued` flag (playing on past the end changes the mood chart without a
+  new year, D308), and the player (their own whispers, D245). A refresh with
+  the key last drawn does nothing. The chatter uses the same key without the
+  player. The same idea as the event strip's `_shown_event_year` (D121).
+- **Building the whisper history only when it is opened was considered and
+  not done.** With the key it is built once a year, in the same frame as the
+  year's other redraws, so laziness would save little and add a state to get
+  wrong.
+- **Left as they are:** the rankings (live on purpose, D336) and the Company
+  and Industries tabs, which rebuild about 5 ms of rows each, and only while
+  shown.
+
+**What it rules out:** changing anything the Market tab or the chatter shows
+without a new year or a new state. A test that does so must change it before
+the tab is first drawn (`test_a_sources_full_name_shows_on_the_market_tab`).

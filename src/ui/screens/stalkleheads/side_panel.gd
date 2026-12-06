@@ -60,6 +60,8 @@ var _pages: Dictionary[Page, Control] = {}
 var _holding_rows: Dictionary[StringName, HoldingRow] = {}
 var _desk_rows: Array[CellRow] = []
 var _context: TradeContext
+## What the chatter was last drawn for, from `MarketTab.shown_key`.
+var _chatter_key: String = ""
 
 @onready var _holdings_page: VBoxContainer = %HoldingsPage
 @onready var _rankings_page: VBoxContainer = %RankingsPage
@@ -355,7 +357,14 @@ func _refresh_short_interest(state: GameState) -> void:
 ## its name, faint, then the line, wrapped to the panel, and a dark rule
 ## before the next trader's name. No chatter, no heading and no rule above it:
 ## an empty slot shows nothing (design §8.2).
+##
+## The chatter is the year's, so it is drawn once per year rather than on every
+## broadcast, like the Market tab (D350).
 func _refresh_chatter(state: GameState) -> void:
+	var key: String = MarketTab.shown_key(state, &"")
+	if key == _chatter_key:
+		return
+	_chatter_key = key
 	for child: Node in _chatter_list.get_children():
 		_chatter_list.remove_child(child)
 		child.queue_free()

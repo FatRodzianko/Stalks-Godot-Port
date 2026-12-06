@@ -75,6 +75,10 @@ const NO_EVENT: String = "No special event this year."
 
 var _lines: Dictionary[Line, CellRow] = {}
 
+## What the tab was last drawn for, from `shown_key`. Empty until the first
+## draw. See `refresh`.
+var _shown_key: String = ""
+
 @onready var _stats: VBoxContainer = %Stats
 @onready var _chart: DrawnChart = %IndexChart
 @onready var _headline: Label = %Headline
@@ -131,13 +135,41 @@ func _ready() -> void:
 
 ## `player_id` is the player at this machine: the whispers shown are the
 ## shared ones and that player's own (design §8.5, D247).
+##
+## **Drawn once per year, not once per trade.** Everything on this tab is fixed
+## when a year resolves: prices move only then, and the news, whispers and
+## review are the year's. But `refresh` runs on every broadcast - anybody's
+## trade, anybody's Ready - and freed and rebuilt every whisper row of every
+## past round each time, about 400 nodes and a visible hitch by year 19 (code
+## audit 2026-12-05, D350). So a refresh with nothing new to show does nothing.
 func refresh(state: GameState, player_id: StringName = &"") -> void:
+	var key: String = shown_key(state, player_id)
+	if key == _shown_key:
+		return
+	_shown_key = key
 	_refresh_stats(state)
 	_refresh_chart(state)
 	_refresh_events(state)
 	_mood_chart.text = mood_chart_text(state)
 	_refresh_news(state, player_id)
 	_refresh_review(state)
+
+
+## Everything that decides what this tab and the side panel's chatter show,
+## as one string: two calls with the same key would draw the same thing.
+##
+## - The state itself, so a rejoin or a host migration, which bring a new copy
+##   of the match, always redraws.
+## - The year and the length of the history, which change together when a year
+##   resolves.
+## - `continued`, because playing on past the end changes the mood chart
+##   without a new year (D308).
+## - The player, whose own whispers are part of what is shown (D245).
+static func shown_key(state: GameState, player_id: StringName) -> String:
+	return "%d|%d|%d|%s|%s" % [
+		state.get_instance_id(), state.year, state.history.size(),
+		state.continued, player_id,
+	]
 
 
 ## THIS YEAR'S NEWS: the market news - headline, event text, what it did - and

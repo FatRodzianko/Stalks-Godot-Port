@@ -1923,15 +1923,49 @@ func test_the_history_says_when_a_sources_word_changed() -> void:
 	assert_eq(MarketTab.reputation_moves(state, 4), PackedStringArray(), "nobody moved")
 
 
+## D350, from the code audit of 2026-12-05: the Market tab and the side
+## panel's chatter are the year's, so a trade must not free and rebuild them -
+## it did, every whisper row of every past round, on every broadcast. A new
+## year must still redraw them.
+func test_a_trade_leaves_the_years_news_and_chatter_alone_and_a_new_year_redraws_them() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 5)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var market: MarketTab = _tabs().market_tab()
+	var chatter: Node = _tabs().side_panel()._chatter_list
+	var whispers: Array[WhisperRow] = market.whisper_rows()
+	var said: Array[Node] = chatter.get_children()
+	assert_gt(whispers.size(), 0, "the seed should have whispers by year 5")
+	assert_gt(said.size(), 0, "and chatter")
+
+	var bought: StringName = _first_living_company().id
+	_session.request_buy(&"p0", bought, 1)
+	assert_eq(_player().shares_of(bought), 1, "the trade went through")
+
+	for row: WhisperRow in whispers:
+		assert_true(is_instance_valid(row) and row.is_inside_tree(), "a trade kept the whisper rows")
+	for node: Node in said:
+		assert_true(is_instance_valid(node) and node.is_inside_tree(), "and the chatter")
+
+	var year_before: int = _state().year
+	var history_before: PackedStringArray = market.history_texts()
+	_session.set_ready(&"p0", true)
+	assert_eq(_state().year, year_before + 1)
+	assert_ne(market.history_texts(), history_before, "a new year adds a round to the history")
+	for row: WhisperRow in whispers:
+		assert_false(is_instance_valid(row) and row.is_inside_tree(), "a new year redrew the whispers")
+
+
 ## D306: resting the mouse on a whisper's source shows the person's full
 ## name; with none written, nothing.
 func test_a_sources_full_name_shows_on_the_market_tab() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 4)
 	var state: GameState = _state()
-	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	# The names are set before the tab is first shown: it draws once per year
+	# (D350), and in a match the names never change within one.
 	state.market.news.source_full_names = PackedStringArray(["Full A", "Full B", "Full C", "Full D", "Full E"])
 	state.market.whisper_rounds.clear()
 	state.market.personal_whisper_rounds.clear()
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
 	_screen.refresh()
 	var expected: PackedStringArray = []
 	for line: WhisperRound.Line in NewsSelector.latest_whispers(state, _session.local_player_id()).lines:
