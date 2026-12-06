@@ -22,6 +22,20 @@ target_company = &"boobtube"
 amount = -10
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p1_c1")])
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p2_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p2"
+headline = "Age Verification to Restrict Children's Content to Children"
+text = "It's time to finally put away childish things, but what is there to do now? Disney adults unsure what to fill their thoughts with."
+target_company = &"boobtube"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p2_c1")])
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p1")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2")])
