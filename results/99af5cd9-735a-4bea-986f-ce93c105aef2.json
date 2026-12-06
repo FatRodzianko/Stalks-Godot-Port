@@ -1,0 +1,43 @@
+{
+  "request_id": "99af5cd9-735a-4bea-986f-ce93c105aef2",
+  "ok": true,
+  "commit": "8f4c5030c0ea47142c7eef8fa6fbb0c0d849de25",
+  "message": "Committed 4 of 5 line(s).",
+  "lines": [
+    {
+      "key": "add:industry_news_company_move:boobtube:0:43f71d35",
+      "ok": true,
+      "id": "ind_tech_any_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:boobtube:1:98098a99",
+      "ok": true,
+      "id": "ind_tech_any_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:boobtube:2:79d1b9c6",
+      "ok": false,
+      "id": "ind_tech_any_p3",
+      "book": "news_inbox.tres",
+      "message": "News ind_tech_any_p3 uses {company}, which this kind of line does not fill in."
+    },
+    {
+      "key": "add:industry_news_company_move:boobtube:3:9897e564",
+      "ok": true,
+      "id": "ind_tech_any_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:boobtube:4:e238676c",
+      "ok": true,
+      "id": "ind_tech_any_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p4 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
