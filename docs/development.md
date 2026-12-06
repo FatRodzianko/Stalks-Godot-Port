@@ -835,6 +835,14 @@ company or one industry, and there is an overall total. It is generated from the
 content files every time, so it is never out of date and nobody keeps it by hand
 (decisions.md D346).
 
+**On the web.** The same page is published beside the phone news page, at
+`https://<owner>.github.io/<repository>/content_coverage.html`, and the news
+page's **Report** link (top right) opens it. The News inbox workflow writes
+it afresh after every phone save and every push to `main` that changes the
+content, and the News page workflow then publishes it; allow a few minutes
+after either (D362). It is the report as of the last such run, not of your
+folder.
+
 **Run it.** From the project root, in PowerShell:
 
 ```
@@ -1053,18 +1061,25 @@ batch; any more stay ready for the next.
 
 #### Bringing the lines to the PC
 
-The lines are committed to `main` on GitHub. To have them in the editor:
+The lines are committed to `main` on GitHub. The easy way to have them in the
+editor is to open the project with the launcher (next section), which does
+steps 1 to 3 below for you. By hand:
 
-1. Close Godot. The pull changes `.tres` files under it, and an open editor
-   would reload them and drop unsaved work.
+1. Close Godot if it has this project open. The pull changes `.tres` files
+   under it, and an open editor would reload them and drop unsaved work. A
+   Godot with a different project open can stay open.
 2. In PowerShell, in the project folder, run:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1
    ```
 
-   It refuses, and changes nothing, if Godot is running, if the folder is not on
-   `main`, or if `news_inbox.tres` has changes not yet committed. It lists the
+   It refuses, and changes nothing, if Godot has this project open, if the
+   folder is not on `main`, or if `news_inbox.tres` has changes not yet
+   committed. It tells which project a Godot has open from the command line
+   Windows keeps for it; a Godot started with no project folder named (from a
+   PowerShell window opened in the project folder, say) cannot be told apart,
+   so it refuses for that one too and shows its command line (D362). It lists the
    commits it brought in.
 
    It also stops if a commit from the workflow changes a file that is not a
@@ -1088,6 +1103,40 @@ lists each line as `<id> (<book>)` under its commit.
 **To keep clashes rare:** run `pull.ps1` before you start editing news on the
 PC, and commit when you finish. A clash then needs the same line changed on
 the phone and on the PC between two pulls.
+
+#### Opening the project with the launcher
+
+`tools\open_project.cmd` opens the project in the Godot editor after
+running `pull.ps1`, so phone news is always in before the editor opens
+(decisions.md D362). It is optional: opening Godot any other way still works,
+and it opens only this project.
+
+Make a desktop shortcut to it, once:
+
+1. Open **File Explorer** and go to the project folder.
+2. Double-click the **tools** folder.
+3. Right-click **open_project.cmd** (its type column says *Windows Command
+   Script*).
+4. Click **Send to**, then **Desktop (create shortcut)**.
+
+Then, each time you want to work on the project:
+
+1. Double-click **open_project.cmd - Shortcut** on the desktop. A black
+   window opens.
+2. The first time only, a window titled **Pick
+   Godot_v4.7.2-stable_win64.exe** opens. Go to the folder you extracted
+   Godot into (section 2), click **Godot_v4.7.2-stable_win64.exe**, and click
+   **Open**. The launcher keeps that path in `tools\godot_path.local.txt`,
+   which git ignores. To pick again (after moving Godot), delete that file.
+3. The black window shows what `pull.ps1` says.
+   - If it brought lines in, it lists them, opens Godot, and waits: read the
+     list, then press **Enter** to close the window.
+   - If there was nothing new, it opens Godot and closes by itself.
+   - If `pull.ps1` stopped, its message stays on screen and the window asks
+     **Open Godot anyway? (y/n)**. Type `n` and press **Enter** to sort the
+     problem out first (the message says how), or `y` to work without the new
+     lines for now.
+   - If Godot already has this project open, it says so and opens nothing.
 
 #### When pull.ps1 stops on a clash
 

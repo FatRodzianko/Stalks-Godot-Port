@@ -3,6 +3,8 @@
 # never by hand. Puts what the remote news editor's page reads (decisions.md
 # D356-D358) on the `news-data` branch, which holds nothing else:
 # - coverage.json, written by the step before from main as committed;
+# - content_coverage.html, the coverage report, which news-page.yml copies
+#   onto the Pages site (D362);
 # - results/<request id>.json, for a batch, what happened to each line.
 #
 # Runs no Godot. It is the only step that is given the push credential
@@ -43,6 +45,12 @@ if [ -f "$PAGE_DATA/coverage.json" ] && jq -e '.companies' "$PAGE_DATA/coverage.
 	cp "$PAGE_DATA/coverage.json" "$DATA/coverage.json"
 else
 	echo "No page data was written; the old coverage.json stays."
+fi
+
+if [ -s "$PAGE_DATA/content_coverage.html" ] && head -c 15 "$PAGE_DATA/content_coverage.html" | grep -qi '^<!DOCTYPE html'; then
+	cp "$PAGE_DATA/content_coverage.html" "$DATA/content_coverage.html"
+else
+	echo "No coverage report was written; the old content_coverage.html stays."
 fi
 
 git -C "$DATA" add -A

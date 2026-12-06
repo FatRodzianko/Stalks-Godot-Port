@@ -5639,7 +5639,7 @@ checks the one thing the tests cannot: the page opening in your browser.
 
 <a id="section-by"></a>
 
-### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358, D360, D361)
+### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358, D360, D361, D362)
 
 After the one-time setup in development.md, "Writing news from a phone". On
 the phone, then on the PC. Checks what no local test could: GitHub's side.
@@ -5710,6 +5710,30 @@ A paired line (D361):
 58. Tap ⟳, then check the paired cell now reads **✓ 1**.
 59. Tap that cell again.
 60. Check it no longer offers the same market line.
+
+The coverage report on the web (D362). After the merge is pushed:
+
+61. On the phone, send one line, and wait until it shows **Committed to main**.
+62. On GitHub, click the **Actions** tab, and check a **News page** run started by itself after that **News inbox** run, and passed.
+63. On the phone, open the page and tap ⟳.
+64. Tap **Report** (top right).
+65. Check the coverage report opens in a new tab, with a date at the top from that run.
+
+The launcher (D362), on the PC:
+
+66. Make the desktop shortcut (development.md, "Opening the project with the launcher").
+67. Close Godot if it has this project open.
+68. Double-click the shortcut.
+69. Check a window titled **Pick Godot_v4.7.2-stable_win64.exe** opens.
+70. Pick **Godot_v4.7.2-stable_win64.exe** in the Godot folder and click **Open**.
+71. Check the black window says it saved the path, then shows what `pull.ps1` said.
+72. Check the Godot editor opens on this project, with no project list first.
+73. Close the editor.
+74. Open Godot on a different project (or open the project list alone).
+75. Double-click the shortcut again.
+76. Check it asks nothing about Godot, pulls, and opens this project beside the other one.
+77. Double-click the shortcut once more, with this project still open.
+78. Check it says **Godot already has this project open** and opens nothing.
 
 ### Known gaps, so they are not surprises
 

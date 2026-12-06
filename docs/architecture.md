@@ -1835,11 +1835,14 @@ How a save flows:
 4. The **commit** job runs no Godot. `commit_batch.sh` checks the patch again
    as text (news books only, no section but a news block, made on the `main`
    it is going onto), then commits and pushes it.
-5. The **publish** job's `publish_data.sh` puts the batch's result and a fresh
-   `coverage.json` on `news-data`. A push to `main` that touches the content
-   runs this job too.
+5. The **publish** job's `publish_data.sh` puts the batch's result, a fresh
+   `coverage.json` and the content coverage report (`content_coverage.html`)
+   on `news-data`. A push to `main` that touches the content runs this job
+   too. When the workflow finishes, the News page workflow publishes the page
+   again with that report beside it (D362).
 6. On the PC, `pull.ps1` checks the workflow's commits the same way, then
-   brings them in with Godot closed.
+   brings them in while no Godot has this project open.
+   `tools/open_project.ps1`, the launcher, runs it and then opens the editor.
 
 | File | What it is |
 |---|---|
@@ -1853,6 +1856,8 @@ How a save flows:
 | `tools/news_inbox/export_page_data.gd` | Writes `coverage.json`: the grid, each cell's fixed fields and tokens, the placeholders and inbox lines |
 | `tools/news_inbox/check_batch.sh`, `commit_batch.sh`, `publish_data.sh` | The workflow's three jobs (bash, GitHub's Linux machine only) |
 | `tools/news_inbox/web/index.html`, `app.js`, `app.css` | The page. Script and styles are files of their own so its Content Security Policy can refuse any inline script (D358) |
-| `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot runs or when a workflow commit holds anything but news |
-| `.github/workflows/news-inbox.yml`, `news-page.yml` | The save workflow, and the one that publishes the page |
+| `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot has this project open or when a workflow commit holds anything but news |
+| `tools/news_inbox/godot_processes.ps1` | Which running Godot has this project open, read from each process's command line (D362) |
+| `tools/open_project.ps1`, `open_project.cmd` | The launcher: `pull.ps1`, then the editor on this folder. Where Godot is lives in the gitignored `tools/godot_path.local.txt` (D362) |
+| `.github/workflows/news-inbox.yml`, `news-page.yml` | The save workflow, and the one that publishes the page with the coverage report beside it |
 | `addons/news_flow_chart/core/news_book_editor.gd` | `file_away_inbox`, behind the News Flow tab's **File away inbox** button |

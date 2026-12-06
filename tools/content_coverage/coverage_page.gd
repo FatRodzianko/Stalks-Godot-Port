@@ -63,10 +63,19 @@ static func data(
 
 ## The page: `template` with `page_data` put in at its marker. Empty when the
 ## template has no marker, so a broken template cannot pass for a page.
+##
+## `<`, `>` and `&` in the data are written as `<` and so on. The data sits
+## inside a `<script>`, and a `</script>` in any name would otherwise end it
+## there. The report is published beside the phone news page, on the same
+## origin as the token that page keeps (decisions.md D362), so it must not be
+## a place where text from the repository can become script. Inside a JSON
+## string the escape reads back as the same character.
 static func render(template: String, page_data: Dictionary) -> String:
 	if not template.contains(DATA_MARKER):
 		return ""
-	return template.replace(DATA_MARKER, JSON.stringify(page_data))
+	var json := JSON.stringify(page_data)
+	json = json.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+	return template.replace(DATA_MARKER, json)
 
 
 ## The `[required]` section of the requirements file: row key -> counts.

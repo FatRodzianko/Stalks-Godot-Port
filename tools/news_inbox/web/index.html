@@ -25,6 +25,12 @@
   (textContent), never as HTML. The policy below lets the page run only its
   own app.js and app.css and talk only to api.github.com; no inline script,
   no other site.
+
+  Report opens content_coverage.html (tools/content_coverage.gd), which the
+  News inbox workflow writes and news-page.yml publishes beside this page
+  (D362). It is on this page's origin, so CoveragePage.render escapes its
+  data and the link opens it with noopener, in a tab that does not share
+  this one's session storage.
 -->
 <link rel="stylesheet" href="app.css">
 </head>
@@ -32,6 +38,7 @@
 <div class="app">
   <div class="appbar">
     <h1 id="title">StalkleHeads news</h1>
+    <a class="reportlink" href="content_coverage.html" target="_blank" rel="noopener noreferrer" title="The content coverage report, as of the last save or push">Report</a>
     <button class="iconbtn" id="refreshBtn" title="Load the latest data" hidden>⟳</button>
   </div>
   <div class="layout">

@@ -13681,3 +13681,47 @@ any other kinds.
 
 **Rules out:** the page deciding which market lines can be paired; more
 than one paired line for one market line.
+
+### D362 - A launcher, a project-only Godot check, and the coverage report on the web
+
+**2026-12-06 · Accepted**
+
+Phone news reaches the PC only through `pull.ps1` (D356), which is one more
+thing to remember before opening the editor. Making it automatic was weighed
+against moving the editor to a local web app; the GitHub page stays, and the
+pull is folded into opening the project.
+
+- **The launcher** (`tools/open_project.ps1`, double-clicked through
+  `tools/open_project.cmd`) runs `pull.ps1`, then opens the editor with
+  `--editor --path <this folder>`. If the pull stops, its message stays on
+  screen and it asks whether to open anyway, because a pull that cannot reach
+  GitHub should not lock the owner out of the project. It is optional:
+  nothing depends on it.
+- **Where Godot is** belongs to one computer (CLAUDE.md), so the launcher asks
+  once, with a file dialog, and keeps the answer in the gitignored
+  `tools/godot_path.local.txt`. It warns when that Godot is not 4.7.2.
+- **`pull.ps1` refuses only for a Godot with this project open**, not for any
+  Godot: one open on another project made it useless while working on
+  anything else. Windows keeps every process's command line, and an editor
+  names its project there (`--path <folder>`, or a `project.godot`), so
+  `godot_processes.ps1` can tell. A command line naming no folder, or a
+  relative one, depends on the folder Godot started in, which Windows does
+  not report; it counts as unknown, and unknown refuses, because a wrong
+  "no" costs unsaved news and a wrong "yes" costs closing a window. A folder
+  inside this one (a worktree) is not this one.
+- **The coverage report is published** beside the phone page. The News inbox
+  workflow's `publish` job runs `tools/content_coverage.gd` on `main` as
+  committed and puts `content_coverage.html` on the `news-data` branch; the
+  News page workflow runs again when the News inbox workflow finishes
+  (`workflow_run`, since a push made by a workflow starts no other workflow),
+  and copies it in. A report that does not start as an HTML page is not
+  published, and the old one stays.
+- **The report shares the page's origin, and so its token.** Its data is
+  written into an inline script, so `CoveragePage.render` writes `<`, `>`
+  and `&` as `<` escapes: no name in the content can end the script.
+  The page opens it with `noopener`, in a tab that does not share its
+  session storage.
+
+**Rules out:** a pull hidden inside Godot itself (the editor would have the
+files open while they change); the launcher opening any project but this
+one; publishing the report from the PC.

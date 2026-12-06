@@ -286,6 +286,21 @@ func test_the_page_carries_the_data_and_refuses_a_template_without_its_marker() 
 	assert_eq(CoveragePage.render("<p>no marker</p>", page_data), "")
 
 
+# The report is published on the same origin as the phone news page and its
+# token (decisions.md D362): no text in the data may end the page's script.
+func test_the_page_data_cannot_close_its_script() -> void:
+	var page_data: Dictionary = {"errors": ["Bad </script><script>alert(1)</script> & more"]}
+	var page: String = CoveragePage.render("<script>const DATA = /*DATA*/null;</script>", page_data)
+	assert_eq(page.count("</script>"), 1, "only the template's own closing tag")
+	assert_false(page.contains("&"))
+	var json: String = page.trim_prefix("<script>const DATA = ").trim_suffix(";</script>")
+	var parsed: Variant = JSON.parse_string(json)
+	assert_true(parsed is Dictionary)
+	if parsed is Dictionary:
+		var errors: Array = (parsed as Dictionary)["errors"]
+		assert_eq(errors[0], page_data["errors"][0], "the escapes read back as the same text")
+
+
 func test_the_shipped_template_has_its_marker() -> void:
 	var template: String = FileAccess.get_file_as_string(CoveragePage.TEMPLATE_PATH)
 	assert_true(template.contains(CoveragePage.DATA_MARKER))

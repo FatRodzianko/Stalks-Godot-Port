@@ -3,12 +3,18 @@
 #     powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1
 #
 # Why a script and not a plain `git pull`:
-# - It refuses while Godot is running. The editor reloads a changed news book
-#   in place and silently drops unsaved edits to it, and the News Flow tab can
-#   save its stale copy over the pulled lines (docs/development.md, "Writing
-#   news from a phone").
+# - It refuses while Godot has this project open. The editor reloads a changed
+#   news book in place and silently drops unsaved edits to it, and the News
+#   Flow tab can save its stale copy over the pulled lines (docs/development.md,
+#   "Writing news from a phone"). A Godot with another project open does not
+#   stop it (godot_processes.ps1, D362).
 # - It stops, changing nothing, when git cannot merge cleanly, and says why.
 # - It lists the lines that arrived.
+#
+# tools/open_project.ps1 runs this before it opens the editor, with -Opening,
+# which only leaves out the closing advice to open Godot again.
+
+param([switch]$Opening)
 
 # Not 'Stop': Windows PowerShell 5.1 then stops the script at the first line
 # git writes to stderr, before this script can say what went wrong. Every git
@@ -17,9 +23,15 @@ $ErrorActionPreference = 'Continue'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location $root
 
-$godot = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like 'Godot*' }
-if ($godot) {
-    Write-Host 'Godot is running. Save your work in the editor, close Godot, then run this again.' -ForegroundColor Yellow
+. (Join-Path $PSScriptRoot 'godot_processes.ps1')
+$open = @(Get-ProjectGodot $root.Path)
+if ($open | Where-Object { $_.Answer -eq 'yes' }) {
+    Write-Host 'Godot has this project open. Save your work in the editor, close it, then run this again.' -ForegroundColor Yellow
+    exit 1
+}
+if ($open.Count -gt 0) {
+    Write-Host 'A Godot is running, and this cannot tell which project it has open. Close it, then run this again:' -ForegroundColor Yellow
+    $open | ForEach-Object { Write-Host "  process $($_.Id): $($_.CommandLine)" }
     exit 1
 }
 
@@ -99,5 +111,6 @@ foreach ($sha in @(git log --format='%H' "$before..HEAD" --no-merges)) {
     Write-Host "  $(git log -1 --format='%s' $sha)"
     git log -1 --format='%b' $sha | Where-Object { $_ } | ForEach-Object { Write-Host "    $_" }
 }
-Write-Host 'Open the project in Godot again. New lines are in src/data/news/news_inbox.tres until you File away; edited lines are changed in their own books.'
+if (-not $Opening) { Write-Host 'Open the project in Godot again.' }
+Write-Host 'New lines are in src/data/news/news_inbox.tres until you File away; edited lines are changed in their own books.'
 exit 0

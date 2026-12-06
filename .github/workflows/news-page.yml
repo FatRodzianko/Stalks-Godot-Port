@@ -4,6 +4,12 @@
 # and no data: it reads coverage.json from the `news-data` branch with the
 # owner's token, and saves by starting the News inbox workflow. Actions are
 # pinned to commits, not tags (D358).
+#
+# Beside it goes content_coverage.html, the coverage report, taken from the
+# `news-data` branch where the News inbox workflow leaves it (D362). That is
+# why this runs again each time the News inbox workflow finishes: a phone
+# batch or a push that changes the content writes a new report. A push made
+# by a workflow starts no other workflow, so `workflow_run` is the way.
 
 name: News page
 
@@ -13,6 +19,9 @@ on:
     paths:
       - 'tools/news_inbox/web/**'
   workflow_dispatch:
+  workflow_run:
+    workflows: [News inbox]
+    types: [completed]
 
 permissions:
   contents: read
@@ -31,9 +40,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Put the site together
+        # The report is optional: before the News inbox workflow has first
+        # written one, the site is the page alone.
+        run: |
+          mkdir -p /tmp/site
+          cp -r tools/news_inbox/web/. /tmp/site/
+          if git fetch --quiet --depth 1 origin news-data 2> /dev/null && git cat-file -e FETCH_HEAD:content_coverage.html 2> /dev/null; then
+            git show FETCH_HEAD:content_coverage.html > /tmp/site/content_coverage.html
+          else
+            echo "No coverage report on news-data yet."
+          fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: tools/news_inbox/web
+          path: /tmp/site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

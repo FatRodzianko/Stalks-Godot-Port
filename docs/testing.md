@@ -1105,6 +1105,31 @@ hand (manual-testing.md, BX).
   market line from another cell (refused). In the browser: a paired cell
   offers its market line, the form shows it, the saved request carries the
   pair, and the cell then offers it no more.
+- **D362, the coverage report on the web, on Linux:** the publish job wrote
+  `content_coverage.html` and put it on `news-data` beside `coverage.json`;
+  the News page workflow's "Put the site together" step, taken from the YAML
+  and run, built the site without it before any report existed and with it
+  after (the same bytes, one `<script>` and one `</script>`); a run that wrote
+  something not starting `<!DOCTYPE html` left the old report in place. Both
+  workflow files parse as YAML. In the browser: the page shows **Report**, and
+  the report opens and fills its tables from the escaped data. The unit test
+  `test_the_page_data_cannot_close_its_script` covers the escaping.
+- **D362, the launcher and the project-only check, on Windows PowerShell
+  5.1:** 17 command lines (quoted and unquoted `--path`, forward slashes, a
+  `project.godot`, a worktree inside the folder, a folder whose name starts
+  the same, the project manager, `--path .`, no command line) answer as they
+  should. `pull.ps1` against a local bare repository, with real Godot
+  processes: it pulled with an editor open on another project, refused with
+  a headless editor open on its folder, refused with a Godot started in its
+  folder naming none (showing the command line), and pulled once that was
+  closed. The launcher, with a stand-in Godot recording its arguments:
+  nothing new (opened), a line arriving (listed, opened), the pull stopping
+  answered `n` (nothing opened) and `y` (opened), the project already open
+  (said so, opened nothing), and through `open_project.cmd`. The real
+  editor started headless the way the launcher starts it, with the quoted
+  folder, and stayed open. **Not run:** the first-run file dialog and the
+  version warning, and the News page workflow's `workflow_run` trigger on
+  GitHub (manual-testing.md, BY).
 
 **First run on GitHub, 2026-12-06:** one market news line for a company,
 written on the phone, sent, and committed by the workflow: the check, commit

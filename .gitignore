@@ -119,3 +119,7 @@ logs/
 # The content coverage page tools/content_coverage.gd writes. Generated, so
 # never committed: run the tool to make it. See docs/development.md.
 /content_coverage.html
+
+# Where Godot is on this computer, kept by tools/open_project.ps1. Belongs to
+# one machine, not the project (decisions.md D362).
+/tools/godot_path.local.txt
