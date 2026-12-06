@@ -5738,7 +5738,7 @@ The launcher (D362), on the PC:
 
 <a id="section-bz"></a>
 
-### BZ - The phone news page is the coverage report (decisions.md D366)
+### BZ - The phone news page is the coverage report (decisions.md D366, D367) — **passed 2026-12-06**
 
 After the merge is pushed to `main`:
 
