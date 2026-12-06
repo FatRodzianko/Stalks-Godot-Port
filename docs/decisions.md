@@ -13788,3 +13788,24 @@ holds. Whispers move no price.
 
 **Rules out:** skipping a whisper that would say holds; redrawing its
 subject; removing holds as a true outcome.
+
+### D365 - The News Flow subject filter reads movement conditions
+
+**2026-12-06 · Accepted** (the owner: "fix filter now") · **amends** D241
+
+The Filter strip's Subject matched only an item's own subject field. A Tech
+industry headline that needs BoobTube Flat (`ind_tech_any_p5`) was not
+listed under BoobTube, though BoobTube's move decides whether it is drawn.
+
+- **Now an item of any kind also matches a subject when one of its
+  movement conditions (D302) names it:** a COMPANY condition with that
+  company's id, or an INDUSTRY condition with that industry's id
+  (`NewsFilter._condition_names_subject`).
+- **ITS_SUBJECT and ITS_INDUSTRY conditions add nothing.** They read the
+  item's own subject, which the subject field already matches.
+- **Not changed:** an industry headline with no condition is still not
+  listed under a company of its industry, with or without Include (any).
+  Whether it should be is open (docs/plans/web-news-editor.md, Q1).
+- Tool only: nothing the game reads changes.
+
+**Rules out:** a subject filter that ignores what an item waits on.

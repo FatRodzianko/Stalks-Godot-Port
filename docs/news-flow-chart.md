@@ -696,6 +696,10 @@ dropdowns and a checkbox:
 - Every control, and the search text, must match at once.
 - **What a filter narrows:** the news item list, and the chain list (a chain is
   listed when any item in it matches). The chart is left as it is.
+- **A movement condition names a subject too** (D365). An item of any kind
+  whose Move Conditions read a company's or an industry's move matches that
+  subject: `ind_tech_any_p5`, which needs BoobTube Flat, is listed under
+  BoobTube. A condition on "its subject" or "its industry" adds nothing.
 - **Show all on chart** puts every item that matches on the chart at once, with
   the arrows between them, and arranges it.
 

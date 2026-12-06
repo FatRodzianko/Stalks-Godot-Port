@@ -193,3 +193,57 @@ func test_lines_for_any_company_of_an_industry_match_it_and_its_companies_with_a
 	assert_true(filter.matches(whisper))
 	filter.company_industry = &"tech"
 	assert_false(filter.matches(news), "never about a Tech company")
+
+
+func _condition(target: MoveCondition.Target, target_id: StringName, move: NewsBands.Move) -> MoveCondition:
+	var condition: MoveCondition = MoveCondition.new()
+	condition.target = target
+	condition.target_id = target_id
+	condition.moves = NewsBands.bit(move)
+	return condition
+
+
+## D365: the filter missed `ind_tech_any_p5`, a Tech headline that needs
+## BoobTube Flat, under the BoobTube subject.
+func test_a_line_with_a_condition_on_a_company_matches_that_company() -> void:
+	var line: IndustryReport = _headline("ind_tech_any_p5", &"tech")
+	line.move_conditions = [_condition(MoveCondition.Target.COMPANY, &"boobtube", NewsBands.Move.FLAT)] as Array[MoveCondition]
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"boobtube"
+	filter.company_industry = &"tech"
+	assert_true(filter.matches(line))
+	filter.kind = NewsKind.Value.INDUSTRY
+	assert_true(filter.matches(line), "the kind still has to match, and does")
+	filter.subject = &"meowly"
+	assert_false(filter.matches(line), "a condition on BoobTube is not about another company")
+
+
+func test_a_line_with_a_condition_on_an_industry_matches_that_industry() -> void:
+	var line: CompanyNews = _company_news("cnews_pillows_up_9", &"pillows", NewsBands.Move.UP)
+	line.move_conditions = [_condition(MoveCondition.Target.INDUSTRY, &"energy", NewsBands.Move.UP)] as Array[MoveCondition]
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"energy"
+	filter.subject_is_industry = true
+	assert_true(filter.matches(line))
+	filter.subject_is_industry = false
+	assert_false(filter.matches(line), "an industry condition does not name a company of the same id")
+
+
+func test_a_condition_on_its_own_subject_or_industry_adds_nothing() -> void:
+	var line: CompanyNews = _company_news("cnews_any_up_9", &"", NewsBands.Move.UP)
+	line.move_conditions = [
+		_condition(MoveCondition.Target.ITS_SUBJECT, &"", NewsBands.Move.UP),
+		_condition(MoveCondition.Target.ITS_INDUSTRY, &"", NewsBands.Move.UP),
+	] as Array[MoveCondition]
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"boobtube"
+	filter.company_industry = &"tech"
+	assert_false(filter.matches(line))
+
+
+func test_chatter_with_a_condition_on_a_company_matches_it() -> void:
+	var line: NpcChatter = _chatter("chat_value_bought_9")
+	line.move_conditions = [_condition(MoveCondition.Target.COMPANY, &"boobtube", NewsBands.Move.SURGE)] as Array[MoveCondition]
+	var filter: NewsFilter = NewsFilter.new()
+	filter.subject = &"boobtube"
+	assert_true(filter.matches(line))
