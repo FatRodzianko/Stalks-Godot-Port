@@ -495,11 +495,39 @@ id = &"whisp_company_falls_sharply_1"
 outcomes = 1
 text = "If you have any {company}, sell it. It's going to be worthless tomorrow."
 
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p1"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_sharply_p1"
+subject = &"boobtube"
+outcomes = 1
+text = "The boobs over at {company} decided not to allow boobs on boobtube boobie shorts. The site will be dead in a week"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p1"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_p1"
+subject = &"boobtube"
+outcomes = 2
+text = "It just leaked that {company}'s average viewer age has pushed over 40. It's run through, as I think the kids would say"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p1"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_p1"
+subject = &"boobtube"
+outcomes = 8
+text = "{company} finally cracked how to get Ads to pause if your eyeballs are looking away"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p1"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_sharply_p1"
+subject = &"boobtube"
+outcomes = 16
+text = "I heard New York is requiring all teachers to stream their class with {company} glasses. They can't even turn them off when they go to the bathroom."
+
 [resource]
 script = ExtResource("5_asjd0")
 market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj"), SubResource("Resource_cqruv"), SubResource("Resource_vjevv"), SubResource("Resource_4pb57"), SubResource("Resource_we72o"), SubResource("Resource_43xbp"), SubResource("Resource_mocb1"), SubResource("Resource_6r24g"), SubResource("Resource_jjeg3"), SubResource("Resource_ykawe"), SubResource("Resource_fg4dq"), SubResource("Resource_ecmgq"), SubResource("Resource_43meh"), SubResource("Resource_hwutl"), SubResource("Resource_cc2ni"), SubResource("Resource_7yahk"), SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
-whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk")])
+whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk"), SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1")])
 source_rock_solid = "S. E. Hotdog"
 source_rock_solid_full_name = "Special Edition Hotdog"
 source_credible = "U.C. Pork"

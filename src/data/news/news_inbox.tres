@@ -7,34 +7,5 @@
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 
-[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p1"]
-script = ExtResource("6_y6yql")
-id = &"whisp_company_falls_sharply_p1"
-subject = &"boobtube"
-outcomes = 1
-text = "The boobs over at {company} decided not to allow boobs on boobtube boobie shorts. The site will be dead in a week"
-
-[sub_resource type="Resource" id="Resource_whisp_company_falls_p1"]
-script = ExtResource("6_y6yql")
-id = &"whisp_company_falls_p1"
-subject = &"boobtube"
-outcomes = 2
-text = "A guy just told me {company}'s average viewer age just pushed over 40. It's run through, as I think the kids would say"
-
-[sub_resource type="Resource" id="Resource_whisp_company_rises_p1"]
-script = ExtResource("6_y6yql")
-id = &"whisp_company_rises_p1"
-subject = &"boobtube"
-outcomes = 8
-text = "{company} finally cracked how to get Ads to pause if your eyeballs are looking away"
-
-[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p1"]
-script = ExtResource("6_y6yql")
-id = &"whisp_company_rises_sharply_p1"
-subject = &"boobtube"
-outcomes = 16
-text = "I heard New York is requiring all teachers to stream their class with {company} glasses. They can't even turn them off when they go to the bathroom."
-
 [resource]
 script = ExtResource("5_ho1wm")
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1")])
