@@ -120,6 +120,11 @@ const KEY_CASH: StringName = &"cash"
 ## rather than as `GameMode.Value.BASE` (docs/stalkleheads-design.md §9.4).
 const KEY_MODE: StringName = &"mode"
 
+## The host build's `NetworkedSession.wire_fingerprint`, so the browser can
+## mark a lobby another build cannot join before anybody tries (D351). A lobby
+## from a build older than the check has none, and cannot be joined either.
+const KEY_WIRE: StringName = &"wire"
+
 ## `KEY_LOANS` is a string like everything else in lobby data.
 const LOANS_ON: String = "1"
 const LOANS_OFF: String = "0"
@@ -320,6 +325,8 @@ func reopen_lobby_to_the_browser(settings: GameSettings = null) -> void:
 	# from scratch, and a key the departing owner cleared would otherwise leave
 	# a row the browser filters out or cannot label.
 	Steam.setLobbyData(_lobby_id, String(KEY_GAME), GAME_TAG)
+	# The new owner's build is the one a joiner now has to match.
+	Steam.setLobbyData(_lobby_id, String(KEY_WIRE), NetworkedSession.wire_fingerprint())
 	Steam.setLobbyData(_lobby_id, String(KEY_STATE), STATE_OPEN)
 	Steam.setLobbyJoinable(_lobby_id, true)
 	_pending_settings = settings
@@ -527,6 +534,7 @@ func _on_lobby_created(connect_result: int, lobby_id: int) -> void:
 	_lobby_id = lobby_id
 	# So the browser can show a name and filter to this game.
 	Steam.setLobbyData(lobby_id, String(KEY_GAME), GAME_TAG)
+	Steam.setLobbyData(lobby_id, String(KEY_WIRE), NetworkedSession.wire_fingerprint())
 	Steam.setLobbyData(lobby_id, String(KEY_STATE), STATE_OPEN)
 	Steam.setLobbyData(lobby_id, String(KEY_NAME), _lobby_name_or_default())
 	_publish_settings(lobby_id)
@@ -646,6 +654,7 @@ func _on_lobby_match_list(lobbies: Array) -> void:
 			"years": Steam.getLobbyData(id, String(KEY_YEARS)).to_int(),
 			"cash": Steam.getLobbyData(id, String(KEY_CASH)).to_int(),
 			"loans": Steam.getLobbyData(id, String(KEY_LOANS)),
+			"wire": Steam.getLobbyData(id, String(KEY_WIRE)),
 		})
 	lobby_list.emit(rows)
 

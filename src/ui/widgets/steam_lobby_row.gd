@@ -9,6 +9,10 @@ extends PanelContainer
 signal join_requested(lobby_id: int)
 
 
+## The row's note for a lobby from another build (D351).
+const DIFFERENT_VERSION: String = "Different version"
+
+
 @onready var _name_label: Label = %Name
 @onready var _detail_label: Label = %Detail
 @onready var _players_label: Label = %Players
@@ -33,8 +37,9 @@ func display(lobby: Dictionary) -> void:
 	_players_label.text = (
 		"%d/%d" % [players, capacity] if capacity > 0 else str(players)
 	)
-	# A lobby reporting itself full should not offer a button that will fail.
-	_join_button.disabled = capacity > 0 and players >= capacity
+	# A lobby reporting itself full should not offer a button that will fail,
+	# and nor should one from another build (D351).
+	_join_button.disabled = (capacity > 0 and players >= capacity) or not is_same_version(lobby)
 
 	_detail_label.text = describe(lobby)
 
@@ -58,6 +63,10 @@ func display(lobby: Dictionary) -> void:
 ## published none (docs/stalkleheads-design.md §9.4).
 static func describe(lobby: Dictionary) -> String:
 	var parts: Array[String] = []
+	# First, because nothing else about the lobby matters if it cannot be
+	# joined (D351).
+	if not is_same_version(lobby):
+		parts.append(DIFFERENT_VERSION)
 
 	var mode_value: String = String(lobby.get("mode", ""))
 	var mode: String = GameMode.label_for_lobby_value(mode_value)
@@ -86,6 +95,13 @@ static func describe(lobby: Dictionary) -> String:
 		parts.append("No margin" if means_margin else "No loans")
 
 	return "  ".join(parts)
+
+
+## Whether the lobby's host runs this build's RPCs (D351). A lobby that
+## published no fingerprint is from a build older than the check, and its RPCs
+## are not this build's either.
+static func is_same_version(lobby: Dictionary) -> bool:
+	return String(lobby.get("wire", "")) == NetworkedSession.wire_fingerprint()
 
 
 func lobby_id() -> int:

@@ -44,6 +44,10 @@ var _player_by_peer: Dictionary[int, StringName] = {}
 ## Reverse lookup, for sending a rejection back to one asker.
 var _peer_by_player: Dictionary[StringName, int] = {}
 
+## Each connected peer's version check (D351): true once its hello matched,
+## false once it was refused. A peer not in here has sent no hello yet.
+var _version_ok_by_peer: Dictionary[int, bool] = {}
+
 ## There is no roster list here, and there used to be two.
 ##
 ## `_roster` held every slot for the whole match and `state.players` held that
@@ -246,6 +250,7 @@ func attach_peer(peer: MultiplayerPeer) -> void:
 	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
 		multiplayer.peer_connected.connect(_on_peer_connected)
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	_listen_for_raw_packets()
 	_seat(HOST_PEER_ID, _host_player_id)
 
 
@@ -1143,6 +1148,14 @@ func _on_peer_connected(_peer_id: int) -> void:
 ## reason before disconnecting: a player turned away in silence has no idea
 ## whether the game is full, already running, or simply broken.
 func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> void:
+	# The version check comes first (D351). A peer that sent no hello is from a
+	# build older than the check, and is refused like one that sent a wrong
+	# one. This introduction may even be another RPC misrouted here.
+	if not _version_ok_by_peer.get(peer_id, false):
+		if not _version_ok_by_peer.has(peer_id):
+			_refuse_version(peer_id)
+		return
+
 	if _player_by_peer.has(peer_id):
 		# A second introduction from the same peer. Ignored rather than treated as
 		# a rename: the lobby is not a place to change your name, and honouring it
@@ -1352,6 +1365,27 @@ func kick_player(player_id: StringName) -> String:
 	return ""
 
 
+## A raw packet from a client: its hello, the only raw packet a host expects.
+## Its fingerprint must be this build's, or the peer is refused before any of
+## its RPCs are believed (D351).
+func _on_raw_packet(peer_id: int, packet: PackedByteArray) -> void:
+	if not multiplayer.is_server() or _version_ok_by_peer.has(peer_id):
+		return
+	if fingerprint_in(packet) == wire_fingerprint():
+		_version_ok_by_peer[peer_id] = true
+	else:
+		_refuse_version(peer_id)
+
+
+## Turns a peer away for running another build. The reason goes as a raw
+## packet, because an RPC from this build could land on the wrong method in
+## theirs; the client puts its own words to it.
+func _refuse_version(peer_id: int) -> void:
+	_version_ok_by_peer[peer_id] = false
+	_send_raw(peer_id, WRONG_VERSION_TAG.to_utf8_buffer())
+	_disconnect_soon(peer_id)
+
+
 func _turn_away(peer_id: int, reason: String) -> void:
 	_rpc_turned_away.rpc_id(peer_id, reason)
 	# Deferred so the reason is actually flushed to the socket before it closes.
@@ -1375,6 +1409,7 @@ func _disconnect_soon(peer_id: int) -> void:
 ## standings (D47). Being away is neither — they are in the economy and out of
 ## the gate. See docs/decisions.md D110.
 func _on_peer_disconnected(peer_id: int) -> void:
+	_version_ok_by_peer.erase(peer_id)
 	var player_id: StringName = _player_by_peer.get(peer_id, &"")
 	if player_id.is_empty():
 		return

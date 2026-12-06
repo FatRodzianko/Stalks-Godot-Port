@@ -54,8 +54,10 @@ static func load_from(path: String = "") -> LastMatch:
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(_chosen(path)) != OK:
 		return remembered
-	remembered.lobby_id = int(file.get_value(SECTION, "lobby_id", 0))
-	remembered.game_name = String(file.get_value(SECTION, "game_name", ""))
+	# Checked reads: a value of the wrong type costs that value, not the
+	# load (D352).
+	remembered.lobby_id = ConfigValues.read_int(file, SECTION, "lobby_id", 0)
+	remembered.game_name = ConfigValues.read_string(file, SECTION, "game_name", "")
 	return remembered
 
 

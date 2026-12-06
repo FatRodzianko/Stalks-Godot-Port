@@ -62,7 +62,10 @@ func test_it_remembers_its_lobby() -> void:
 func test_a_lobby_row_shows_its_name_and_count() -> void:
 	var row: SteamLobbyRow = RowScene.instantiate()
 	add_child_autofree(row)
-	row.display({"id": 7, "name": "A game", "players": 2, "capacity": 10})
+	row.display({
+		"id": 7, "name": "A game", "players": 2, "capacity": 10,
+		"wire": NetworkedSession.wire_fingerprint(),
+	})
 
 	assert_eq(row.get_node("%Name").text, "A game")
 	assert_eq(row.get_node("%Players").text, "2/10")

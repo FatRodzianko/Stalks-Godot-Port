@@ -269,7 +269,10 @@ func _detail(lobby: Dictionary) -> String:
 
 
 func _lobby(mode: String) -> Dictionary:
-	return {"id": 7, "name": "Friday", "players": 1, "capacity": 4, "years": 10, "mode": mode}
+	return {
+		"id": 7, "name": "Friday", "players": 1, "capacity": 4, "years": 10, "mode": mode,
+		"wire": NetworkedSession.wire_fingerprint(),
+	}
 
 
 func test_a_stalkleheads_lobby_says_so() -> void:

@@ -66,6 +66,68 @@ func test_a_corrupt_file_reads_as_a_first_run() -> void:
 	)
 
 
+# ------------------------------------------------- a value of the wrong type
+#
+# D352, from the code audit of 2026-12-05. The file is meant to be corrected by
+# hand, and a value of the wrong type stopped `load_from` with a script error:
+# Godot has no bool made from a String, nor an int from an Array. It returned
+# nothing, and the game failed at every start until the file was deleted.
+
+func test_a_quoted_false_reads_as_false() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(UserSettings.SECTION_DISPLAY, "fullscreen", "false")
+	file.set_value(UserSettings.SECTION_DISPLAY, "crt_effect", "TRUE")
+	file.set_value(UserSettings.SECTION_AUDIO, "volume_percent", "50")
+	file.save(TEST_PATH)
+
+	var read: UserSettings = UserSettings.load_from(TEST_PATH)
+	assert_not_null(read, "the file loads")
+	assert_false(read.fullscreen)
+	assert_true(read.crt_effect)
+	assert_eq(read.volume_percent, 50)
+
+
+func test_a_value_of_the_wrong_type_costs_only_that_setting() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(UserSettings.SECTION_AUDIO, "volume_percent", [1, 2])
+	file.set_value(UserSettings.SECTION_AUDIO, "music_volume_percent", 30)
+	file.set_value(UserSettings.SECTION_DISPLAY, "fullscreen", "maybe")
+	file.set_value(UserSettings.SECTION_DISPLAY, "resolution_width", {})
+	file.set_value(UserSettings.SECTION_DISPLAY, "resolution_height", 1080)
+	file.save(TEST_PATH)
+
+	var read: UserSettings = UserSettings.load_from(TEST_PATH)
+	assert_not_null(read, "the file loads")
+	assert_eq(read.volume_percent, UserSettings.DEFAULT_VOLUME, "an Array is not a volume")
+	assert_eq(read.music_volume_percent, 30, "and the setting beside it is kept")
+	assert_eq(read.fullscreen, UserSettings.DEFAULT_FULLSCREEN, "nor is a word a switch")
+	assert_eq(read.resolution, Vector2i(0, 1080), "nor a Dictionary a width")
+
+
+func test_a_rejoin_record_of_the_wrong_type_is_no_record() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(LastMatch.SECTION, "lobby_id", [1])
+	file.set_value(LastMatch.SECTION, "game_name", 42)
+	file.save(TEST_PATH)
+
+	var read: LastMatch = LastMatch.load_from(TEST_PATH)
+	assert_not_null(read, "the file loads")
+	assert_false(read.exists())
+	assert_eq(read.game_name, "")
+
+
+func test_the_checked_reads_take_what_a_person_would_type() -> void:
+	assert_eq(ConfigValues.as_int(" 12 ", 0), 12)
+	assert_eq(ConfigValues.as_int(7.9, 0), 7, "cut toward zero, as int() does")
+	assert_eq(ConfigValues.as_int("twelve", 3), 3)
+	assert_eq(ConfigValues.as_int(null, 3), 3)
+	assert_true(ConfigValues.as_bool(1, false))
+	assert_false(ConfigValues.as_bool(" False ", true))
+	assert_true(ConfigValues.as_bool([], true), "not a bool: the fallback")
+	assert_eq(ConfigValues.as_string(&"name", ""), "name")
+	assert_eq(ConfigValues.as_string(5, "none"), "none")
+
+
 func test_saving_twice_replaces_rather_than_accumulates() -> void:
 	var first: UserSettings = UserSettings.new()
 	first.volume_percent = 10

@@ -31,6 +31,20 @@ const MAX_CLIENTS: int = 9
 ## The peer id that is always the host in Godot's multiplayer.
 const HOST_PEER_ID: int = 1
 
+## What a player is told when their build and the host's cannot talk (D351).
+const WRONG_VERSION: String = "The host is running a different version of the game. Everybody needs the same build."
+
+## The first bytes of the two raw packets of the version check (D351). Raw
+## packets, not RPCs: see `wire_fingerprint`.
+const HELLO_TAG: String = "SSS-HELLO:"
+const WRONG_VERSION_TAG: String = "SSS-WRONG-VERSION"
+
+## No hello is longer than this. Anything longer is not a hello, and is not
+## read as one.
+const MAX_HELLO_BYTES: int = 128
+
+static var _fingerprint: String = ""
+
 
 # ------------------------------------------------------- client → host (requests)
 #
@@ -542,6 +556,97 @@ static func _short_ids(ids: PackedStringArray) -> Array[StringName]:
 		if id.length() <= MessageRules.MAX_ID_LENGTH:
 			kept.append(StringName(id))
 	return kept
+
+
+# ------------------------------------------------------------ the version check
+#
+# **Why it exists.** Godot does not send an RPC's name over the wire; it sends a
+# number, the method's place in this script's sorted list of RPCs. Two builds
+# with different RPCs number them differently, and Godot only logs a checksum
+# error and delivers the call anyway, to whatever method has that number in the
+# receiver's build. The code audit of 2026-12-05 joined with a client that had
+# one extra RPC: its introduction arrived as `_rpc_invite_to_room`, and the
+# player waited 12 seconds to be told the host could not be reached (D351).
+#
+# **Why raw packets.** The check cannot itself be an RPC, because an RPC is the
+# thing that gets misrouted. `SceneMultiplayer.send_bytes` sends bytes with no
+# method number at all, so a hello reads the same in every build.
+
+## A short name for the set of RPCs this build speaks: every one's name, mode
+## and argument types, hashed. Two builds that differ in any of those differ
+## here, so nobody has to remember to raise a version number by hand. Worked
+## out once per run.
+##
+## It covers the RPCs only. Two builds with the same RPCs but different rules
+## still meet; the content check (`StateSync`) and the host's authority cover
+## the rest as they always have.
+static func wire_fingerprint() -> String:
+	if _fingerprint.is_empty():
+		_fingerprint = fingerprint_of(load("res://src/net/networked_session.gd") as Script)
+	return _fingerprint
+
+
+## `wire_fingerprint` for any script. Public so a test can show that adding an
+## RPC changes it.
+static func fingerprint_of(script: Script) -> String:
+	var config: Dictionary = script.get_rpc_config()
+	var arguments: Dictionary[String, String] = {}
+	for method: Dictionary in script.get_script_method_list():
+		var types: PackedStringArray = []
+		for argument: Dictionary in method["args"]:
+			types.append(str(argument["type"]))
+		arguments[String(method["name"])] = ",".join(types)
+	var names: PackedStringArray = []
+	for name: Variant in config.keys():
+		names.append(String(name))
+	names.sort()
+	var lines: PackedStringArray = []
+	for name: String in names:
+		var mode: Dictionary = config[name]
+		lines.append("%s|%s|%s|%s|%s|%s" % [
+			name, mode.get("rpc_mode", ""), mode.get("call_local", ""),
+			mode.get("transfer_mode", ""), mode.get("channel", 0),
+			arguments.get(name, ""),
+		])
+	return "
+".join(lines).md5_text().substr(0, 16)
+
+
+## The bytes of a hello carrying `fingerprint`.
+static func hello_packet(fingerprint: String) -> PackedByteArray:
+	return (HELLO_TAG + fingerprint).to_utf8_buffer()
+
+
+## The fingerprint a hello carries, or an empty string if `packet` is not a
+## hello at all. A packet from a client is untrusted, so its size is checked
+## before it is read.
+static func fingerprint_in(packet: PackedByteArray) -> String:
+	if packet.size() > MAX_HELLO_BYTES:
+		return ""
+	var text: String = packet.get_string_from_utf8()
+	if not text.begins_with(HELLO_TAG):
+		return ""
+	return text.substr(HELLO_TAG.length())
+
+
+## Starts hearing raw packets. Each side calls it when its peer is attached.
+func _listen_for_raw_packets() -> void:
+	var scene: SceneMultiplayer = multiplayer as SceneMultiplayer
+	if scene != null and not scene.peer_packet.is_connected(_on_raw_packet):
+		scene.peer_packet.connect(_on_raw_packet)
+
+
+## Sends raw bytes to one peer. Nothing happens without a `SceneMultiplayer`,
+## which every real game and every test harness has.
+func _send_raw(peer_id: int, packet: PackedByteArray) -> void:
+	var scene: SceneMultiplayer = multiplayer as SceneMultiplayer
+	if scene != null:
+		scene.send_bytes(packet, peer_id)
+
+
+## A raw packet arrived. The host and the client each say what they expect.
+func _on_raw_packet(_peer_id: int, _packet: PackedByteArray) -> void:
+	pass
 
 
 ## Who sent the RPC currently being handled. Zero outside an RPC.

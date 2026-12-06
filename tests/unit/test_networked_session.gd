@@ -1256,5 +1256,86 @@ func test_somebody_elses_account_cannot_take_the_waiting_seat() -> void:
 		assert_string_contains(reasons[0].to_lower(), "already started")
 
 
+# ------------------------------------------------------------ the version check
+#
+# D351, from the code audit of 2026-12-05. Two builds with different RPCs
+# number them differently, so a call from one lands on the wrong method in the
+# other. A client says hello with its build's fingerprint, as raw bytes, before
+# anything else; the host refuses one that does not match, or never says it.
+
+func test_a_client_from_another_build_is_told_so_and_not_seated() -> void:
+	var reasons: Array[String] = await _join_as_build("0123456789abcdef")
+	assert_eq(_harness.host.state().players.size(), 2, "the other build is not seated")
+	assert_eq(reasons, [NetworkedSession.WRONG_VERSION] as Array[String], "and is told why at once")
+
+
+func test_a_client_from_before_the_check_is_refused() -> void:
+	# A build older than the check sends no hello at all.
+	var reasons: Array[String] = await _join_as_build("")
+	assert_eq(_harness.host.state().players.size(), 2, "an older build is not seated")
+	assert_eq(reasons.size(), 1, "and its connection is closed")
+
+
+func test_a_client_from_this_build_is_seated() -> void:
+	var reasons: Array[String] = await _join_as_build(NetworkedSession.wire_fingerprint())
+	assert_eq(_harness.host.state().players.size(), 3)
+	assert_eq(reasons, [] as Array[String])
+
+
+func test_the_fingerprint_changes_when_an_rpc_is_added() -> void:
+	var base: String = "extends Node
+
+@rpc(\"any_peer\", \"call_remote\", \"reliable\")
+func _rpc_a(x: int) -> void:
+	pass
+"
+	var one: GDScript = GDScript.new()
+	one.source_code = base
+	assert_eq(one.reload(), OK)
+	var same: GDScript = GDScript.new()
+	same.source_code = base
+	assert_eq(same.reload(), OK)
+	var more: GDScript = GDScript.new()
+	more.source_code = base + "
+
+@rpc(\"any_peer\", \"call_remote\", \"reliable\")
+func _rpc_b() -> void:
+	pass
+"
+	assert_eq(more.reload(), OK)
+	var retyped: GDScript = GDScript.new()
+	retyped.source_code = base.replace("x: int", "x: String")
+	assert_eq(retyped.reload(), OK)
+
+	var fingerprint: String = NetworkedSession.fingerprint_of(one)
+	assert_eq(NetworkedSession.fingerprint_of(same), fingerprint, "the same RPCs, the same fingerprint")
+	assert_ne(NetworkedSession.fingerprint_of(more), fingerprint, "an added RPC")
+	assert_ne(NetworkedSession.fingerprint_of(retyped), fingerprint, "a changed argument type")
+
+
+func test_only_a_hello_is_read_as_one() -> void:
+	assert_eq(NetworkedSession.fingerprint_in(NetworkedSession.hello_packet("abc")), "abc")
+	assert_eq(NetworkedSession.fingerprint_in("nonsense".to_utf8_buffer()), "")
+	var huge: PackedByteArray = NetworkedSession.hello_packet("x".repeat(500))
+	assert_eq(NetworkedSession.fingerprint_in(huge), "", "an oversized packet is not read")
+
+
+## A lobby of host and one client, then a third peer that says hello with
+## `fingerprint` (empty: no hello). The reasons it was disconnected with.
+func _join_as_build(fingerprint: String) -> Array[String]:
+	var reasons: Array[String] = []
+	if not await _connect_lobby():
+		return reasons
+	var joining: Dictionary = ClientSession.join(
+		EnetTransport.new(_harness.port()), _library, "Other"
+	)
+	var other: ClientSession = joining["session"]
+	other.wire_version = fingerprint
+	other.connection_lost.connect(_on_refusal_for_testing.bind(reasons))
+	_harness.attach_extra_client(other, joining["peer"])
+	await _harness.settle(self, 30)
+	return reasons
+
+
 func _on_refusal_for_testing(reason: String, seen: Array[String]) -> void:
 	seen.append(reason)

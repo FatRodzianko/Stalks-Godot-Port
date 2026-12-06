@@ -136,42 +136,40 @@ static func load_from(path: String = "") -> UserSettings:
 		return settings
 
 	settings.volume_percent = clampi(
-		int(file.get_value(SECTION_AUDIO, "volume_percent", DEFAULT_VOLUME)), 0, 100
+		ConfigValues.read_int(file, SECTION_AUDIO, "volume_percent", DEFAULT_VOLUME), 0, 100
 	)
 	settings.music_volume_percent = clampi(
-		int(file.get_value(SECTION_AUDIO, "music_volume_percent", DEFAULT_MUSIC_VOLUME)), 0, 100
+		ConfigValues.read_int(file, SECTION_AUDIO, "music_volume_percent", DEFAULT_MUSIC_VOLUME), 0, 100
 	)
-	settings.music_eq_on = bool(file.get_value(SECTION_AUDIO, "music_eq_on", false))
+	settings.music_eq_on = ConfigValues.read_bool(file, SECTION_AUDIO, "music_eq_on", false)
 	var gains: Variant = file.get_value(SECTION_AUDIO, "music_eq_gains", [])
 	if gains is Array:
 		settings.music_eq_gains = EqualizerCurve.clean(gains)
-	settings.music_lofi_on = bool(file.get_value(SECTION_AUDIO, "music_lofi_on", false))
+	settings.music_lofi_on = ConfigValues.read_bool(file, SECTION_AUDIO, "music_lofi_on", false)
 	settings.music_lofi_bits = LoFiRules.clean(
 		LoFiRules.BITS, file.get_value(SECTION_AUDIO, "music_lofi_bits", LoFiRules.CLEAN_BITS)
 	)
 	settings.music_lofi_rate_khz = LoFiRules.clean(
 		LoFiRules.RATES_KHZ, file.get_value(SECTION_AUDIO, "music_lofi_rate_khz", LoFiRules.CLEAN_RATE_KHZ)
 	)
-	settings.fullscreen = bool(
-		file.get_value(SECTION_DISPLAY, "fullscreen", DEFAULT_FULLSCREEN)
+	settings.fullscreen = ConfigValues.read_bool(
+		file, SECTION_DISPLAY, "fullscreen", DEFAULT_FULLSCREEN
 	)
-	settings.crt_effect = bool(
-		file.get_value(SECTION_DISPLAY, "crt_effect", DEFAULT_CRT_EFFECT)
+	settings.crt_effect = ConfigValues.read_bool(
+		file, SECTION_DISPLAY, "crt_effect", DEFAULT_CRT_EFFECT
 	)
-	settings.show_news = bool(
-		file.get_value(SECTION_GAME, "show_news", DEFAULT_SHOW_NEWS)
+	settings.show_news = ConfigValues.read_bool(file, SECTION_GAME, "show_news", DEFAULT_SHOW_NEWS)
+	settings.confirm_margin_buys = ConfigValues.read_bool(
+		file, SECTION_GAME, "confirm_margin_buys", DEFAULT_CONFIRM_MARGIN_BUYS
 	)
-	settings.confirm_margin_buys = bool(
-		file.get_value(SECTION_GAME, "confirm_margin_buys", DEFAULT_CONFIRM_MARGIN_BUYS)
-	)
-	settings.show_margin_sales = bool(
-		file.get_value(SECTION_GAME, "show_margin_sales", DEFAULT_SHOW_MARGIN_SALES)
+	settings.show_margin_sales = ConfigValues.read_bool(
+		file, SECTION_GAME, "show_margin_sales", DEFAULT_SHOW_MARGIN_SALES
 	)
 	# Stored as two integers rather than a Vector2i so the file stays something
 	# a person can read and correct by hand after a bad resolution has locked
 	# them out of the settings screen.
-	var width: int = int(file.get_value(SECTION_DISPLAY, "resolution_width", 0))
-	var height: int = int(file.get_value(SECTION_DISPLAY, "resolution_height", 0))
+	var width: int = ConfigValues.read_int(file, SECTION_DISPLAY, "resolution_width", 0)
+	var height: int = ConfigValues.read_int(file, SECTION_DISPLAY, "resolution_height", 0)
 	settings.resolution = Vector2i(maxi(width, 0), maxi(height, 0))
 	return settings
 

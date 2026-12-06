@@ -13289,3 +13289,67 @@ redrawn only when what they show can have changed, not on every refresh.
 **What it rules out:** changing anything the Market tab or the chatter shows
 without a new year or a new state. A test that does so must change it before
 the tab is first drawn (`test_a_sources_full_name_shows_on_the_market_tab`).
+
+### D351 - A client says which build it is before anything else
+
+**2026-12-05 · Accepted**
+
+A client's first packet to the host is a hello carrying a fingerprint of this
+build's RPCs. The host refuses a peer whose hello does not match, or that sends
+none, with "The host is running a different version of the game. Everybody
+needs the same build." The Steam lobby data carries the same fingerprint, and
+the browser marks a lobby from another build "Different version" and offers no
+JOIN button.
+
+- **Why.** Godot does not send an RPC's name. It sends a number, the method's
+  place in the script's sorted list of RPCs. Two builds with different RPCs
+  number them differently, and Godot only logs a checksum error and delivers
+  the call to whatever method has that number. The code audit of 2026-12-05
+  joined with a client that had one extra RPC: its introduction arrived as
+  `_rpc_invite_to_room`, and after 12 seconds the player was told the host
+  could not be reached. Where the argument types happen to fit, a different
+  action from the one sent would run. Test builds are local exports, so two
+  machines on different builds is the ordinary case at a playtest.
+- **The hello is raw bytes** (`SceneMultiplayer.send_bytes`), not an RPC,
+  because an RPC is the thing that gets misrouted. The refusal is raw too, and
+  the client supplies its own words for it, so even a build with different RPCs
+  reads it right.
+- **The fingerprint is worked out, not written by hand**: an MD5 of every RPC's
+  name, mode, transfer mode, channel and argument types, from
+  `get_rpc_config()` and `get_script_method_list()`. A version number raised
+  by hand is a rule somebody forgets (D60), and forgetting it here is silent.
+- **It covers the RPCs only.** Two builds with the same RPCs but different
+  rules still meet. The content check and the host's authority cover what they
+  always covered. A rules change that should also refuse old builds needs more
+  than this.
+- **A build from before this check cannot be helped when it is the host.** It
+  has no listener for the hello, so a newer client joining it fails the old
+  way. Every host from this build on refuses both older and newer clients
+  correctly.
+- **A peer with no hello is refused**, not let through: it is a build from
+  before the check, and its RPCs are not this build's.
+
+**Rules out:** a hand-raised protocol number; letting a client whose hello is
+missing play on trust.
+
+### D352 - Settings and the rejoin record are read as the type they should be
+
+**2026-12-05 · Accepted**
+
+`UserSettings.load_from` and `LastMatch.load_from` read every value through
+`ConfigValues`, which returns the value if it is the right type, takes the
+obvious hand-typed forms (`"50"` for 50, `"false"` for false), and otherwise
+returns that one setting's default.
+
+- **Why.** Both files are meant to be correctable by hand. They were read with
+  `int(...)` and `bool(...)`, and Godot has neither `bool` from a String nor
+  `int` from an Array or Dictionary: `fullscreen = "false"` stopped `load_from`
+  with a script error, it returned nothing, and the callers used the nothing.
+  The game failed at every start until the file was deleted. Found by the code
+  audit of 2026-12-05.
+- **One bad value costs one setting**, not the file: the rest of what the
+  player chose is kept. A file that does not parse at all still reads as a
+  first run, as before.
+
+**Rules out:** a bare `int()` or `bool()` on anything read from a file a person
+can edit.

@@ -32,6 +32,7 @@ func _full_lobby() -> Dictionary:
 		"years": 25,
 		"cash": 10000,
 		"loans": SteamService.LOANS_ON,
+		"wire": NetworkedSession.wire_fingerprint(),
 	}
 
 
@@ -93,24 +94,42 @@ func test_the_name_and_the_count_are_still_there() -> void:
 
 ## A lobby made by a build that predates this publishes none of it. A row that
 ## claimed ten years because that is the usual answer would be worse than a row
-## that says nothing.
+## that says nothing. It does say it is another build, which it is (D351).
 func test_a_lobby_that_published_nothing_claims_nothing() -> void:
 	var lobby: Dictionary = {
 		"id": 7, "name": "Older build", "players": 1, "capacity": 4,
 	}
 
-	assert_eq(_detail(lobby), "")
+	assert_eq(_detail(lobby), SteamLobbyRow.DIFFERENT_VERSION)
 
 
 func test_a_lobby_that_published_only_some_of_it_shows_only_that() -> void:
 	var lobby: Dictionary = {
 		"id": 7, "name": "Half a lobby", "players": 1, "capacity": 4, "years": 12,
+		"wire": NetworkedSession.wire_fingerprint(),
 	}
 	var detail: String = _detail(lobby)
 
 	assert_string_contains(detail, "12 years")
 	assert_false(detail.containsn("loans"), "nothing was said about loans")
 	assert_false(detail.containsn("start"), "nor about starting cash")
+
+
+## D351: another build's RPCs are numbered differently, so its lobby is marked
+## and cannot be joined from the browser.
+func test_a_lobby_from_another_build_says_so_and_cannot_be_joined() -> void:
+	var lobby: Dictionary = _full_lobby()
+	lobby["wire"] = "0123456789abcdef"
+
+	assert_true(_detail(lobby).begins_with(SteamLobbyRow.DIFFERENT_VERSION), "first")
+	assert_true((_row(lobby).get_node("%JoinButton") as Button).disabled)
+
+
+func test_a_lobby_from_this_build_can_be_joined() -> void:
+	var lobby: Dictionary = _full_lobby()
+
+	assert_false(_detail(lobby).contains(SteamLobbyRow.DIFFERENT_VERSION))
+	assert_false((_row(lobby).get_node("%JoinButton") as Button).disabled)
 
 
 func test_a_full_game_cannot_be_joined() -> void:

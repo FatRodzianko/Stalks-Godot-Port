@@ -340,6 +340,16 @@ the size up front left unclaimed slots that the ready gate waited on forever
 process**, because `Main` uses the tree's single default `MultiplayerAPI` — two
 instances in one process overwrite each other's peer.
 
+**Before it introduces itself, a client says hello as raw bytes** (D351). Godot
+sends an RPC as a number, its place in the sorted list of RPCs, so two builds
+with different RPCs misroute each other's calls. The hello carries
+`NetworkedSession.wire_fingerprint()`, a hash of every RPC's name, mode and
+argument types, and goes by `SceneMultiplayer.send_bytes`, which has no number
+to misroute. The host refuses a peer whose hello is wrong or missing with a raw
+packet the client reads as `WRONG_VERSION`, and believes nothing else it sends.
+The same fingerprint is published in the Steam lobby data, so the browser marks
+another build's lobby "Different version" before anybody tries it.
+
 ### The rules are not in the session
 
 `MatchAuthority` (`src/sim`, a `RefCounted`) is the single place a match may change.

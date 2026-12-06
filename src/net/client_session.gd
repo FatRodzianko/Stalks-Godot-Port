@@ -68,6 +68,11 @@ var _rng_state: int = 0
 
 var _refusal: String = ""
 
+## The fingerprint this client says hello with (D351): this build's. A test
+## changes it to play a client from another build, or empties it to play one
+## from before the check.
+var wire_version: String = NetworkedSession.wire_fingerprint()
+
 ## Whether the host has said the match is under way.
 ##
 ## **The snapshot cannot say it.** Year 0 is a real year, so a lobby and a match
@@ -140,6 +145,7 @@ func attach_peer(peer: MultiplayerPeer) -> void:
 		multiplayer.connection_failed.connect(_on_connection_failed)
 		multiplayer.server_disconnected.connect(_on_server_disconnected)
 		multiplayer.connected_to_server.connect(_on_connected)
+	_listen_for_raw_packets()
 
 
 ## The socket is up. The host does not seat this client until it says who it is,
@@ -157,7 +163,21 @@ func _process(delta: float) -> void:
 
 
 func _on_connected() -> void:
+	# The hello first, so the host knows this build can be understood before
+	# it reads anything else (D351). Both go reliably on the same channel, so
+	# they arrive in this order. Empty only in a test playing an older build.
+	if not wire_version.is_empty():
+		_send_raw(HOST_PEER_ID, hello_packet(wire_version))
 	_rpc_introduce.rpc_id(HOST_PEER_ID, _chosen_name, _steam_id)
+
+
+## The host's raw packet: only ever "you are running another version". The
+## disconnect follows, and reports this, the way a refusal by RPC does.
+func _on_raw_packet(peer_id: int, packet: PackedByteArray) -> void:
+	if peer_id != HOST_PEER_ID or packet.size() > MAX_HELLO_BYTES:
+		return
+	if packet.get_string_from_utf8() == WRONG_VERSION_TAG:
+		_refusal = WRONG_VERSION
 
 
 func state() -> GameState:
