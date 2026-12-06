@@ -60,6 +60,19 @@ industry_id = &"tech"
 text = "\"Small Business Saturday\" asks that you turn your ad blockers off when consuming your favorite locally sourced content"
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p4_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_tech_any_p5_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"boobtube"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p5"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p5"
+industry_id = &"tech"
+text = "BoobTube's Ads+ subscription to still show ads during videos, but with fewer annoying ones."
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p5_c1")])
+
 [resource]
 script = ExtResource("5_ho1wm")
-industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_tech_any_p1"), SubResource("Resource_ind_tech_any_p2"), SubResource("Resource_ind_tech_any_p3"), SubResource("Resource_ind_tech_any_p4")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_tech_any_p1"), SubResource("Resource_ind_tech_any_p2"), SubResource("Resource_ind_tech_any_p3"), SubResource("Resource_ind_tech_any_p4"), SubResource("Resource_ind_tech_any_p5")])
