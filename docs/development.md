@@ -877,6 +877,14 @@ so it is never committed.
    refresh the page in the browser. Only the first click opens the page, so
    each click does not open another browser tab.
 
+**It also updates itself when the editor opens** (D363). If any content file is
+newer than `content_coverage.html` (after running `pull.ps1`, say), the editor
+writes the page again in the background a few seconds after it opens, and a
+notice at the bottom right of the editor says **News Flow: the content changed
+since content_coverage.html was written**. Refresh the page in the
+browser to see it. Edits saved while the editor is open still need **Update
+report**.
+
 **Read it.**
 
 1. **Overall**, at the top: the total, then a table with one row for each kind

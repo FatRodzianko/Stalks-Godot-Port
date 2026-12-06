@@ -807,6 +807,35 @@ func test_the_report_runs_the_real_tool_in_its_own_process() -> void:
 	assert_string_contains(FileAccess.get_file_as_string(page_path), "<html")
 
 
+# The editor rewrites the report when it opens if the content is newer
+# (decisions.md D363), as after news is pulled from the phone. File times are
+# whole seconds, hence the waits.
+func test_the_report_is_stale_when_missing_or_older_than_its_content() -> void:
+	var page_path: String = _scratch_dir.path_join("report.html")
+	var content_dir: String = _scratch_dir.path_join("content")
+	DirAccess.make_dir_recursive_absolute(content_dir.path_join("news"))
+	var book: String = content_dir.path_join("news/market.tres")
+	var dirs: PackedStringArray = [content_dir]
+	var files: PackedStringArray = []
+	_write(book, "v1")
+	assert_true(NewsCoverageReport.is_stale(page_path, dirs, files), "no page yet")
+	OS.delay_msec(1100)
+	_write(page_path, "<html>")
+	assert_false(NewsCoverageReport.is_stale(page_path, dirs, files), "the page is newer than the books")
+	OS.delay_msec(1100)
+	_write(book, "v2, pulled from the phone")
+	assert_true(NewsCoverageReport.is_stale(page_path, dirs, files), "a book in a folder below is newer")
+	DirAccess.remove_absolute(book)
+	DirAccess.remove_absolute(content_dir.path_join("news"))
+	DirAccess.remove_absolute(content_dir)
+
+
+func _write(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
 func test_nothing_is_written_until_save() -> void:
 	var chart: NewsChart = _chart()
 	_show(chart, _example())

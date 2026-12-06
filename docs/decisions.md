@@ -13725,3 +13725,30 @@ pull is folded into opening the project.
 **Rules out:** a pull hidden inside Godot itself (the editor would have the
 files open while they change); the launcher opening any project but this
 one; publishing the report from the PC.
+
+### D363 - The local coverage report rewrites itself when the editor opens
+
+**2026-12-06 · Accepted**
+
+D362 made the published report follow every phone save, but the copy in the
+project folder (`content_coverage.html`) changed only on **Update report**.
+After pulling news from the phone it showed the old numbers, which read as the
+pull not having worked.
+
+- **When the editor opens**, the News Flow plugin compares the page's file
+  time with every file under `src/data/` and the tool's own files
+  (`NewsCoverageReport.is_stale`). If any is newer, it starts the same tool
+  as **Update report**, without waiting for it, and says so in a notice at
+  the bottom right of the editor (the editor's toaster; `print` is kept out
+  of the addon by the conventions test). A pull sets the time of every file it changes, so a pull is always
+  caught, and so is any other change made with the editor closed.
+- **Not in `pull.ps1`.** It does not know where Godot is (D362 keeps that to
+  the optional launcher), and the editor does.
+- **After the editor's first scan**, so the tool's Godot never imports files
+  at the same time as the editor's.
+- **Not after every Save.** Saves already show the validator's problems, and
+  **Update report** is one click; a process started on every Save was not
+  asked for.
+
+**Rules out:** rewriting the report from `pull.ps1`; a report that is newer
+than the content being written again on every editor start.

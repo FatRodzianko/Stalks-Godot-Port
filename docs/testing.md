@@ -1130,6 +1130,13 @@ hand (manual-testing.md, BX).
   folder, and stayed open. **Not run:** the first-run file dialog and the
   version warning, and the News page workflow's `workflow_run` trigger on
   GitHub (manual-testing.md, BY).
+- **D363, the local report rewriting itself:** the unit test
+  `test_the_report_is_stale_when_missing_or_older_than_its_content` (no page,
+  a page newer than the books, a book in a folder below changed after it).
+  The real editor, started headless on the project three times: with no page
+  it wrote one; with the page current it wrote
+  nothing; after a book's time was moved forward, as a pull does, it wrote
+  the page again.
 
 **First run on GitHub, 2026-12-06:** one market news line for a company,
 written on the phone, sent, and committed by the workflow: the check, commit

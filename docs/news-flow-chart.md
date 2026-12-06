@@ -175,7 +175,9 @@ needs the width, and a side panel would be too narrow.
   "Checking what is left to write") and shows its totals in the status line. It
   opens the page in the browser the first time; after that, refresh the page.
   It reads the books as saved, so it says when unsaved changes are not in it
-  (D348).
+  (D348). When the editor opens, the plugin also writes the page again
+  in the background if any content file is newer than it, as after news is
+  pulled from the phone (D363).
 - **File away inbox.** Moves each line in `news_inbox.tres`, where lines
   written from the phone wait, to the book it belongs in. Undo takes it back;
   Save keeps it (D356; development.md, "Writing news from a phone").

@@ -20,6 +20,12 @@ extends EditorPlugin
 ## **Scene > Undo** take it back; and the ordinary Inspector gets the tab's
 ## dropdowns and requires picker (`editor/id_dropdown_inspector.gd`).
 ##
+## When the editor opens, it also rewrites the content coverage report in the
+## project folder if the content changed since it was written, as after a
+## pull of news from the phone (`NewsCoverageReport.start_if_stale`, D363). It
+## waits for the editor's first scan of the files, so the tool never imports
+## alongside the editor.
+##
 ## Started with `-- --news-flow-smoke-check`, it also runs
 ## `editor/editor_smoke_check.gd`, which opens every news item and the tab and
 ## quits: the automated check that the tool does not crash the editor (D300).
@@ -47,6 +53,12 @@ func _enter_tree() -> void:
 		var check: Node = SMOKE_CHECK_SCRIPT.new() as Node
 		check.set(&"tab_name", TAB_NAME)
 		add_child(check)
+		return
+	var file_system: EditorFileSystem = EditorInterface.get_resource_filesystem()
+	if file_system.is_scanning():
+		file_system.filesystem_changed.connect(_update_stale_report, CONNECT_ONE_SHOT)
+	else:
+		_update_stale_report.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -107,6 +119,14 @@ func _record_edit(action: String, before: Dictionary, after: Dictionary, merge_k
 	undo_redo.add_do_method(_chart, &"apply_snapshot", after)
 	undo_redo.add_undo_method(_chart, &"apply_snapshot", before)
 	undo_redo.commit_action(false)
+
+
+## Writes the coverage report again in the background if the content is newer
+## than it, and says so in a notice at the bottom right of the editor.
+func _update_stale_report() -> void:
+	if NewsCoverageReport.start_if_stale():
+		EditorInterface.get_editor_toaster().push_toast(
+			"News Flow: the content changed since content_coverage.html was written; writing it again.")
 
 
 ## Tells the editor's FileSystem panel that these files changed.
