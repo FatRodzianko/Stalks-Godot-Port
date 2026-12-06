@@ -1,0 +1,22 @@
+{
+  "request_id": "0869b3c8-a842-4abe-86c3-bdb98ce66122",
+  "ok": true,
+  "commit": "4dc25c532430e1b8630c4aa8ff1176947e6cd9dd",
+  "message": "Committed all 2 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:boobtube:1:e824751e",
+      "ok": true,
+      "id": "mkt_any_any_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "edit:mkt_bear_crash_3",
+      "ok": true,
+      "id": "mkt_bear_crash_3",
+      "book": "market.tres",
+      "message": "Checked: mkt_bear_crash_3 is in market.tres and fills its slot."
+    }
+  ]
+}
