@@ -1010,7 +1010,8 @@ on a tiny world built in memory:
 - the four cell states;
 - a line left on any move filling no slot;
 - the mood each market-move slot needs;
-- own-move market news needing any:any and a condition on itself;
+- own-move market news needing any:any and a condition on itself, its flat
+  cell not needed and counted nowhere (D355);
 - industry news on a company's move;
 - whispers, and generic whispers limited to their industry;
 - the numbered generic squeeze whispers;

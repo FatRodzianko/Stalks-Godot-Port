@@ -40,6 +40,7 @@
   .s-gen  { background:#3a2e12; color:#f0c060; border:1px solid #6e5520; }
   .s-ph   { background:repeating-linear-gradient(45deg,#2a2f37,#2a2f37 5px,#333943 5px,#333943 10px); color:#b8c0ca; border:1px solid #444b56; }
   .s-miss { background:transparent; color:var(--miss); border:1px dashed #7a3a33; }
+  .s-na   { background:transparent; color:var(--soft); border:1px solid transparent; }
   tr.optional td { opacity:.5; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--soft); margin-top:10px; }
   .legend .chip { min-width:0; }
@@ -84,6 +85,7 @@
       <span><span class="chip s-gen">generic</span> only a line for any company or industry</span>
       <span><span class="chip s-ph">placeholder</span> placeholder text still in place</span>
       <span><span class="chip s-miss">missing</span> nothing at all</span>
+      <span><span class="chip s-na">—</span> not needed, not counted</span>
       <span>Rest the mouse on a cell for the line ids.</span>
     </div>
   </section>
@@ -109,6 +111,7 @@ let mode = "company";
 
 const $ = (id) => document.getElementById(id);
 const done = (cells) => cells.filter(c => c.state === "done").length;
+const slots = (cells) => cells.filter(c => c.state !== "not_needed").length;
 const required = (rows) => rows.filter(r => r.required);
 const industryName = (id) => DATA.industries.find(i => i.id === id).name;
 
@@ -116,6 +119,7 @@ function chip(c) {
   const ids = c.ids.join(", ");
   if (c.state === "done") return `<span class="chip s-done" title="${ids}">✓ ${c.ids.length}</span>`;
   if (c.state === "generic") return `<span class="chip s-gen" title="generic: ${ids}">generic</span>`;
+  if (c.state === "not_needed") return `<span class="chip s-na" title="not needed${ids ? ": " + ids : ""}">—</span>`;
   if (c.state === "placeholder") return `<span class="chip s-ph" title="${ids}">placeholder</span>`;
   return `<span class="chip s-miss">missing</span>`;
 }
@@ -130,7 +134,7 @@ function renderDetail() {
   const entry = list.find(e => e.id === $("pick").value);
   const pendingOnly = $("pendingOnly").checked;
   const d = required(entry.rows).reduce((n, r) => n + done(r.cells), 0);
-  const t = required(entry.rows).reduce((n, r) => n + r.cells.length, 0);
+  const t = required(entry.rows).reduce((n, r) => n + slots(r.cells), 0);
   const head = mode === "company"
     ? `<b>${entry.name}</b> <span class="tag">${industryName(entry.industry)}</span>`
     : `<b>${entry.name}</b> <span class="tag">${entry.companies.length} companies</span>`;
@@ -139,11 +143,11 @@ function renderDetail() {
   h += `<th class="num">Done</th></tr>`;
   for (const r of entry.rows) {
     const n = done(r.cells);
-    if (pendingOnly && (n === r.cells.length || !r.required)) continue;
+    if (pendingOnly && (n === slots(r.cells) || !r.required)) continue;
     const showMarket = r.key === "market_news_market_move" || r.key === "company_news_paired_market_move";
     h += `<tr class="${r.required ? "" : "optional"}"><td class="rowname">${r.label}${r.required ? "" : ' <span class="tag">optional</span>'}</td>`;
     h += r.cells.map((c, i) => `<td class="c">${chip(c)}${showMarket ? `<br><span class="tag">${MARKET[i]}</span>` : ""}</td>`).join("");
-    h += `<td class="num">${n}/${r.cells.length}</td></tr>`;
+    h += `<td class="num">${n}/${slots(r.cells)}</td></tr>`;
   }
   h += `</table>`;
   if (mode === "company") {
@@ -172,14 +176,14 @@ function renderMatrix() {
   for (const ind of DATA.industries) {
     const own = required(ind.rows.filter(r => r.key !== INDUSTRY_COMPANY));
     const ownDone = own.reduce((n, r) => n + done(r.cells), 0);
-    const ownTotal = own.reduce((n, r) => n + r.cells.length, 0);
+    const ownTotal = own.reduce((n, r) => n + slots(r.cells), 0);
     h += `<tr class="ind-head pick" data-ind="${ind.id}"><td colspan="${template.length + 2}">${ind.name} <span class="tag">(the industry's own slots: ${ownDone}/${ownTotal})</span></td></tr>`;
     for (const coId of ind.companies) {
       const co = DATA.companies.find(c => c.id === coId);
       const tot = required(co.rows).reduce((n, r) => n + done(r.cells), 0);
-      const all = required(co.rows).reduce((n, r) => n + r.cells.length, 0);
+      const all = required(co.rows).reduce((n, r) => n + slots(r.cells), 0);
       h += `<tr class="pick" data-co="${co.id}"><td>${co.name}</td>`;
-      h += co.rows.map(r => `<td class="num"${r.required ? "" : ' style="opacity:.4"'}>${mini(done(r.cells), r.cells.length)}</td>`).join("");
+      h += co.rows.map(r => `<td class="num"${r.required ? "" : ' style="opacity:.4"'}>${mini(done(r.cells), slots(r.cells))}</td>`).join("");
       h += `<td class="num">${mini(tot, all)}</td></tr>`;
     }
   }
@@ -199,7 +203,7 @@ function renderOverall() {
     if (!kinds.has(r.key)) kinds.set(r.key, { label: r.kind, required: r.required, done: 0, total: 0 });
     const k = kinds.get(r.key);
     k.done += done(r.cells);
-    k.total += r.cells.length;
+    k.total += slots(r.cells);
   };
   for (const co of DATA.companies) co.rows.forEach(add);
   for (const ind of DATA.industries) ind.rows.filter(r => r.key !== INDUSTRY_COMPANY).forEach(add);
@@ -230,7 +234,7 @@ function renderOverall() {
 function renderGlobal() {
   let h = `<tr><th></th>` + [1, 2, 3, 4, 5].map(n => `<th class="c">#${n}</th>`).join("") + `<th class="num">Done</th></tr>`;
   for (const r of DATA.global) {
-    h += `<tr class="${r.required ? "" : "optional"}"><td class="rowname">${r.label}</td>` + r.cells.map(c => `<td class="c">${chip(c)}</td>`).join("") + `<td class="num">${done(r.cells)}/${r.cells.length}</td></tr>`;
+    h += `<tr class="${r.required ? "" : "optional"}"><td class="rowname">${r.label}</td>` + r.cells.map(c => `<td class="c">${chip(c)}</td>`).join("") + `<td class="num">${done(r.cells)}/${slots(r.cells)}</td></tr>`;
   }
   h += `<tr><th colspan="7" style="padding-top:16px">Desk-trader chat replies</th></tr>`;
   for (const c of DATA.chat) {

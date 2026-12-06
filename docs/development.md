@@ -850,8 +850,8 @@ once, then run the command again:
 <godot> --headless --import
 ```
 
-It prints a line such as `Content coverage: 107 of 739 required slots written,
-632 pending.` and writes **`content_coverage.html`** in the project folder.
+It prints a line such as `Content coverage: 107 of 715 required slots written,
+608 pending.` and writes **`content_coverage.html`** in the project folder.
 Double-click that file in File Explorer to open it in your web browser. Run the
 command again after writing lines; the page is replaced. The page is gitignored,
 so it is never committed.
@@ -891,6 +891,7 @@ Each cell is one **slot**, which needs one line:
 | **generic** (yellow) | Nothing written for this company or industry, but a line for *any* company or industry fits. The game would show that line, but it does not count. |
 | **placeholder** (striped) | A line exists, but it still holds its placeholder text (`IN THE NEWS: {company}, crash`, `GREETING (VALUE): placeholder`). |
 | **missing** (red outline) | No line at all. |
+| **—** (dash) | Not needed, and not counted. Only the Flat cell of **Market news · its own move** (D355). |
 
 **What each company and industry needs.** These come from the owner's list.
 `tools/content_coverage/requirements.cfg` says which rows count:
@@ -898,7 +899,7 @@ Each cell is one **slot**, which needs one line:
 | Row | For | What fills it |
 |---|---|---|
 | Market news · market move | each company and industry | Market news aimed at it (`target_company` or `target_industry`), with the market's mood and move ticked: bear:crash, bear:down, any:flat, bull:up, bull:surge. A line whose mood is any fits every one of them. |
-| Market news · its own move | each company and industry | Market news aimed at it, mood and moves left on any, with a movement condition on itself (Its subject, or its own name) for that move |
+| Market news · its own move | each company and industry | Market news aimed at it, mood and moves left on any, with a movement condition on itself (Its subject, or its own name) for that move. Crash, Down, Up and Surge only: Flat is not needed (D355) |
 | Company news · its own move | each company | Company news for it, with that move ticked |
 | Industry news · its own move | each industry | An industry report for it, with that move ticked |
 | Industry news · a company's move | each company | An industry report for the company's industry, with a movement condition naming the company (Company, its id) for that move |

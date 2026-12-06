@@ -429,7 +429,7 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Token** — a word in braces in a news line, filled in when the line is shown: `{company}`, `{industry}`, `{trader}`, and chatter's `{bought}`, `{sold}`, `{shorted}`, `{covered}`. The chat calls the same thing a slot; text-slots.md lists both.
 
-**Coverage slot** — one line the owner's list needs: one kind of line, for one company or industry, for one move (or whisper outcome). The content coverage page shows each as written, generic, placeholder or missing. Not the same as a text slot (`{company}`, in [text-slots.md](text-slots.md)) or a chat reply's slot (its topic and case). Decisions.md D346.
+**Coverage slot** — one line the owner's list needs: one kind of line, for one company or industry, for one move (or whisper outcome). The content coverage page shows each as written, generic, placeholder or missing, or as a dash where the list needs none (D355). Not the same as a text slot (`{company}`, in [text-slots.md](text-slots.md)) or a chat reply's slot (its topic and case). Decisions.md D346.
 
 **Pair (of news lines)** — a company news line joined by Requires Same Year to one market news line for the same company, and to nothing else. Unlike other linked lines, both count on the content coverage page (decisions.md D346).
 

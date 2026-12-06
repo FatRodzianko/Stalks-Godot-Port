@@ -20,6 +20,9 @@ extends RefCounted
 ##   company of its industry, or any industry) fits. The game would show it,
 ##   but it is not this subject's own, so it does not count.
 ## - MISSING: nothing fits at all.
+## - NOT_NEEDED: the owner's list has no slot here, so it counts nowhere.
+##   The one case: market news on a subject's own **flat** move (D355). Its
+##   `ids` still lists any line written for it.
 ##
 ## **Chains are left out.** A line linked to another by `requires` or
 ## `requires_same_year`, at either end, is part of a story of its own and
@@ -32,7 +35,7 @@ extends RefCounted
 ## Pure logic: no nodes, no file access. The caller loads the content.
 
 
-enum State { DONE, PLACEHOLDER, GENERIC, MISSING }
+enum State { DONE, PLACEHOLDER, GENERIC, MISSING, NOT_NEEDED }
 
 ## Each row's key, as `requirements.cfg` names it.
 const MARKET_MOVE: StringName = &"market_news_market_move"
@@ -72,6 +75,10 @@ const MOVES: Array[NewsBands.Move] = [
 	NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT,
 	NewsBands.Move.UP, NewsBands.Move.SURGE,
 ]
+
+## The move market news on a subject's own move is not needed for: a subject
+## holding flat is not news worth a market headline (decisions.md D355).
+const OWN_MOVE_NOT_NEEDED: NewsBands.Move = NewsBands.Move.FLAT
 
 ## The mood each market-move slot is written for: a crash or a fall is a bear
 ## year's, a rise a bull year's, and a flat year either. A line whose mood is
@@ -257,6 +264,8 @@ func totals() -> Array[int]:
 		if not row["required"]:
 			continue
 		for cell: Dictionary in row["cells"]:
+			if cell["state"] == State.NOT_NEEDED:
+				continue
 			total += 1
 			if cell["state"] == State.DONE:
 				done += 1
@@ -299,7 +308,8 @@ func _market_move_cells(company_id: StringName, industry_id: StringName) -> Arra
 
 
 ## Market news aimed at the subject, with the market's mood and move left on
-## any, and a move condition on the subject itself for this move.
+## any, and a move condition on the subject itself for this move. The flat
+## cell is not needed (`OWN_MOVE_NOT_NEEDED`).
 func _market_own_cells(company_id: StringName, industry_id: StringName) -> Array[Dictionary]:
 	var cells: Array[Dictionary] = []
 	for move: NewsBands.Move in MOVES:
@@ -311,7 +321,10 @@ func _market_own_cells(company_id: StringName, industry_id: StringName) -> Array
 				continue
 			if _condition_on_self(line.move_conditions, move, company_id, industry_id):
 				own.append(line)
-		cells.append(_cell(own, []))
+		if move == OWN_MOVE_NOT_NEEDED:
+			cells.append({"state": State.NOT_NEEDED, "ids": _ids(own, false)})
+		else:
+			cells.append(_cell(own, []))
 	return cells
 
 
@@ -333,10 +346,14 @@ func _company_own_cells(company: CompanyProfile) -> Array[Dictionary]:
 	return cells
 
 
-## The company news paired with whatever fills each of `market_cells`.
+## The company news paired with whatever fills each of `market_cells`. A
+## market slot that is not needed has no paired slot either.
 func _paired_cells(market_cells: Array[Dictionary]) -> Array[Dictionary]:
 	var cells: Array[Dictionary] = []
 	for market_cell: Dictionary in market_cells:
+		if market_cell["state"] == State.NOT_NEEDED:
+			cells.append({"state": State.NOT_NEEDED, "ids": [] as Array[String]})
+			continue
 		var own: Array[Resource] = []
 		if market_cell["state"] == State.DONE:
 			var market_ids: Array = market_cell["ids"]

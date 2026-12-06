@@ -103,9 +103,26 @@ func test_own_move_slots_need_a_condition_on_the_company_and_any_market() -> voi
 	with_mood.move_conditions = [_condition(MoveCondition.Target.ITS_SUBJECT, &"", _bit(UP))]
 	_news.market_news.append_array([on_self, by_name, with_mood])
 	var row: Dictionary = _row(_coverage().company_rows(_cat), ContentCoverage.MARKET_OWN_MOVE)
-	assert_eq(_states(row), [_done(), _missing(), _missing(), _missing(), _done()],
-		"a line with a mood is not an any:any line")
+	assert_eq(_states(row), [_done(), _missing(), _not_needed(), _missing(), _done()],
+		"a line with a mood is not an any:any line; flat is not needed")
 
+
+func test_own_move_flat_is_not_needed_and_counts_nowhere() -> void:
+	# D355: market news on a subject's own flat move is not on the owner's list.
+	var before: Array[int] = _coverage().totals()
+	var flat: MarketNews = _market(&"m_flat", &"cat", NewsBands.Mood.ANY, 0)
+	flat.move_conditions = [_condition(MoveCondition.Target.ITS_SUBJECT, &"", _bit(FLAT))]
+	_news.market_news.append(flat)
+	var coverage: ContentCoverage = _coverage()
+	var rows: Array[Dictionary] = coverage.company_rows(_cat)
+	var own: Dictionary = _row(rows, ContentCoverage.MARKET_OWN_MOVE)["cells"][FLAT]
+	assert_eq(own["state"], ContentCoverage.State.NOT_NEEDED)
+	assert_eq(own["ids"], ["m_flat"], "a line written anyway is still listed")
+	assert_eq(_row(rows, ContentCoverage.COMPANY_PAIRED_OWN)["cells"][FLAT]["state"], ContentCoverage.State.NOT_NEEDED,
+		"no paired slot for a slot that is not needed")
+	assert_eq(_row(coverage.industry_rows(_industry), ContentCoverage.MARKET_OWN_MOVE)["cells"][FLAT]["state"],
+		ContentCoverage.State.NOT_NEEDED)
+	assert_eq(coverage.totals(), before, "neither written nor required")
 
 func test_market_news_aimed_at_an_industry_fills_the_industry_not_its_companies() -> void:
 	var line: MarketNews = _market(&"m_pets", &"", NewsBands.Mood.BEAR, _bit(CRASH))
@@ -249,10 +266,11 @@ func test_the_real_content_requires_the_owners_list() -> void:
 	var chat_slots: int = 0
 	for role: Dictionary in coverage.chat_roles():
 		chat_slots += role["slots"]
-	# 25 a company (10 market news, 5 company news, 5 industry news on its
-	# move, 5 whispers), 20 an industry (10 market news, 5 industry news, 5
-	# whispers), 10 generic squeeze whispers and every chat reply.
-	var expected: int = library.companies.size() * 25 + library.industries.size() * 20 + 10 + chat_slots
+	# 24 a company (9 market news - no own-move flat, D355 - 5 company news,
+	# 5 industry news on its move, 5 whispers), 19 an industry (9 market news,
+	# 5 industry news, 5 whispers), 10 generic squeeze whispers and every chat
+	# reply.
+	var expected: int = library.companies.size() * 24 + library.industries.size() * 19 + 10 + chat_slots
 	var totals: Array[int] = coverage.totals()
 	assert_eq(totals[1], expected)
 	assert_between(totals[0], 1, totals[1])
@@ -375,6 +393,10 @@ func _done() -> ContentCoverage.State:
 
 func _missing() -> ContentCoverage.State:
 	return ContentCoverage.State.MISSING
+
+
+func _not_needed() -> ContentCoverage.State:
+	return ContentCoverage.State.NOT_NEEDED
 
 
 func _generic() -> ContentCoverage.State:

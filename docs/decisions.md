@@ -13072,14 +13072,14 @@ write".
 **What is required** came from the owner's list, settled in conversation on
 2026-12-05, and is written in `tools/content_coverage/requirements.cfg`:
 
-- **Each company, 25:**
+- **Each company, 25** (24 since D355):
   - 10 market news aimed at it: bear:crash, bear:down, any:flat, bull:up and
     bull:surge by mood and move, then any:any with a movement condition on the
     company for each of the five moves;
   - 5 company news for its own moves;
   - 5 industry news with a movement condition on it;
   - 5 whispers, one per outcome.
-- **Each industry, 20:** 10 market news on the same pattern, 5 industry news for
+- **Each industry, 20** (19 since D355): 10 market news on the same pattern, 5 industry news for
   its own moves, 5 whispers.
 - **Generic whispers:** 5 squeeze and 5 squeeze-ends.
 - **Chat replies:** every reply of every desk role.
@@ -13399,3 +13399,23 @@ right.
   same object means the same words.
 
 **Rules out:** rebuilding every line of a chat when one arrives.
+
+### D355 - Market news on a subject's own flat move is not needed
+
+**2026-12-05 · Accepted**
+
+The owner's list asked for market news on each company's and industry's own
+move, one per move (D346). The owner has since dropped the **flat** one: a
+company or industry holding flat is not worth a market headline of its own.
+
+On the content coverage page that cell is now **not needed**, shown as a dash
+and counted nowhere, for every company and industry, and so is the optional
+paired company news cell beside it. The required total falls by one per
+company and one per industry (24 on today's content: 739 to 715). A flat line
+written anyway still shows its id on the dash; it is not refused.
+
+**Why a state, not a smaller row.** Every row on the page has the same five
+move columns, so a row with four cells would put the wrong label over each
+one. A cell that says "not needed" keeps the columns lined up.
+
+**Rules out:** counting a flat own-move line toward the totals.

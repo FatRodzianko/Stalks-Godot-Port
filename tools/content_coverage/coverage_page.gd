@@ -19,6 +19,7 @@ const STATE_NAMES: Dictionary[ContentCoverage.State, String] = {
 	ContentCoverage.State.PLACEHOLDER: "placeholder",
 	ContentCoverage.State.GENERIC: "generic",
 	ContentCoverage.State.MISSING: "missing",
+	ContentCoverage.State.NOT_NEEDED: "not_needed",
 }
 
 
