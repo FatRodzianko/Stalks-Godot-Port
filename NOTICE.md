@@ -80,6 +80,8 @@ redistribution here. What is committed is the list of tracks and their lengths,
 `assets/audio/soundtrack_catalog.tres`. A clone without the files runs with an
 empty MUSIC tab. See `docs/music-player-plan.md` §2.
 
+The soundtrack files can be found for free on bandcamp: https://fatrodzianko.bandcamp.com/album/fatrodziankos-fat-tracks-goblin-rules-football-stalks-stalks-stalks-ost
+
 ## Third-party components
 
 These are included in the repository under their own licenses, which are kept
