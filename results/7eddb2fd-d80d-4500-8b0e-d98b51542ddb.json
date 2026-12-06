@@ -1,0 +1,15 @@
+{
+  "request_id": "7eddb2fd-d80d-4500-8b0e-d98b51542ddb",
+  "ok": true,
+  "commit": "978c0eee56ae23ecd6ed530f8b7764a76abf6995",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:industry_news_company_move:boobtube:2:79d1b9c6",
+      "ok": true,
+      "id": "ind_tech_any_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p5 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
