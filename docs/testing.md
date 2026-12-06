@@ -1112,8 +1112,12 @@ and publish jobs all passed (the Godot checksum, the pinned actions and the
 artifact between jobs with them), the commit touched only
 `news_inbox.tres`, `pull.ps1` merged it with a local commit not yet pushed,
 and the line showed in the News Flow tab. Pages and the token's permissions
-held. Not yet run on GitHub: a batch with a failing line, a batch while
-`main` moves, and an edit of a placeholder (manual-testing.md, BY). manual-testing.md, BY.
+held. **Second run, the same day (D360):** a batch of a new line and an
+edit of a filed line (`mkt_bear_crash_3` in `market.tres`); one commit
+listed both as `<id> (<book>)`, `pull.ps1` merged it, and the editor showed
+the new line and the changed one. Not yet run on GitHub: a batch with a
+failing line, a batch while `main` moves, a stale edit, an edit of a
+placeholder and a paired line (manual-testing.md, BY). manual-testing.md, BY.
 **Against the real files:**
 - `requirements.cfg` lists every row, with the stretch goals off;
 - the real content requires exactly the owner's arithmetic: 25 a company, 20 an
