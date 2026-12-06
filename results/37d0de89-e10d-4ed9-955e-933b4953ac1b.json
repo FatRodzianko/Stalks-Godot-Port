@@ -1,0 +1,15 @@
+{
+  "request_id": "37d0de89-e10d-4ed9-955e-933b4953ac1b",
+  "ok": true,
+  "commit": "5e022182b05fa4499847aa0236b9ad4fea1d4d01",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:boobtube:0:ffaac0b3",
+      "ok": true,
+      "id": "mkt_any_any_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
