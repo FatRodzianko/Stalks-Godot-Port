@@ -495,6 +495,7 @@ further.
 | 2026-11-29 | Whisper odds and source weights retuned after D249 (Option A of an eight-run sweep) | D253 | WHISPER 45.0% to 30.1%; `TREND` 19.2%, `LOWPE` 16.3% |
 | 2026-11-29 | Trading on margin modelled in the tool and measured, phase M0 ("Trading on margin, phase M0" below) | D266 (tool only) | unchanged; TREND borrowing alone 28.8% against 29.1% (after D272) |
 | 2026-12-02 | Whisper sources earn their word (falls fast, climbs slowly; odds and weights follow the word) | D304 | WHISPER 31.4% to 28.6%; P4 holds |
+| 2026-12-06 | A whisper never tells holds ("Whispers never say holds" below) | D364 | WHISPER 29.6% to 24.9%; P4 holds |
 
 ## Whisper retune after D249 (2026-11-29, D253)
 
@@ -517,6 +518,20 @@ WHISPER (odds are the true chance, Rock Solid to Gossip; "as now" is
 **Shipped: s8 with Rock Solid never two bands off** (`--whisper-near=35,35,35,35,30`):
 WHISPER 30.1% (base on the same code 45.0%), `TREND` 19.2%, `LOWPE` 16.3%, 6 of 11
 strategies winning at least 4%, `RANDOM` to the leader 0.59.
+
+## Whispers never say holds (2026-12-06, D364)
+
+4,000 ten-year seeds, the default ten strategies plus WHISPER, main at `bfea136`
+against the same code with D364's change to `WhisperRules.distort`:
+
+| Run | WHISPER | `TREND` | `LOWPE` | Winning 4%+ | RANDOM/leader |
+|---|---|---|---|---|---|
+| Before | 29.6% | 18.7% | 17.9% | 6 of 11 | 0.62 |
+| **After** | **24.9%** | 20.2% | 18.9% | 6 of 11 | 0.72 |
+
+A whisper about a subject that ends the year flat is now always wrong, so
+following whispers wins less often. WHISPER still leads; P4 holds with more
+room. Splits, bankruptcies, squeezes and the bull-year rate did not move.
 
 ## Trading on margin, phase M0 (2026-11-29, D266)
 

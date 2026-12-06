@@ -907,7 +907,7 @@ Each cell is one **slot**, which needs one line:
 | **generic** (yellow) | Nothing written for this company or industry, but a line for *any* company or industry fits. The game would show that line, but it does not count. |
 | **placeholder** (striped) | A line exists, but it still holds its placeholder text (`IN THE NEWS: {company}, crash`, `GREETING (VALUE): placeholder`). |
 | **missing** (red outline) | No line at all. |
-| **—** (dash) | Not needed, and not counted. Only the Flat cell of **Market news · its own move** (D355). |
+| **—** (dash) | Not needed, and not counted. Two cases: the Flat cell of **Market news · its own move** (D355), and the Holds cell of **Whisper · next year's outcome** (D364: a whisper never says holds). |
 
 **What each company and industry needs.** These come from the owner's list.
 `tools/content_coverage/requirements.cfg` says which rows count:
@@ -919,7 +919,7 @@ Each cell is one **slot**, which needs one line:
 | Company news · its own move | each company | Company news for it, with that move ticked |
 | Industry news · its own move | each industry | An industry report for it, with that move ticked |
 | Industry news · a company's move | each company | An industry report for the company's industry, with a movement condition naming the company (Company, its id) for that move |
-| Whisper | each company and industry | A whisper about it (`subject`), with that outcome ticked |
+| Whisper | each company and industry | A whisper about it (`subject`), with that outcome ticked. Falls sharply, Falls, Rises and Rises sharply only: Holds is not needed (D364) |
 | Squeeze / squeeze-ends whispers | five of each | Any squeeze (or squeeze-ends) whisper |
 | Chat replies | each desk role | One reply for each topic and case its role uses, 20 a role (19 for the short seller) |
 

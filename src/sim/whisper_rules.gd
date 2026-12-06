@@ -78,8 +78,8 @@ const ODDS: Dictionary[Source, Vector2i] = {
 ## (decisions.md D253). Before it 15/15/25/25/20 (D238); before that, evenly.
 const SOURCE_WEIGHTS: Array[int] = [5, 10, 25, 30, 30]
 
-## The five outcomes a whisper can tell, worst first. Their order is what "one
-## band away" means.
+## The five bands, worst first: the true outcome is any of them, a whisper
+## tells any but HOLDS (D364). Their order is what "one band away" means.
 const OUTCOMES: Array[NewsBands.Outlook] = [
 	NewsBands.Outlook.FALLS_SHARPLY,
 	NewsBands.Outlook.FALLS,
@@ -183,6 +183,12 @@ static func roll_source(rng: RandomNumberGenerator, weights: Array[int] = SOURCE
 ## evenly, or the only way there is at an end; two or more off picks evenly
 ## among the bands that far away. `odds` is `ODDS` in the game; only the
 ## balance tool passes another table (decisions.md D236).
+##
+## **A whisper never says HOLDS** (decisions.md D364). HOLDS is still a real
+## result (`band_for`), but it is never told: it is left out of the bands one
+## or more away, and when the truth is HOLDS there is no exact band to tell,
+## so the source tells one band off instead. A whisper about a subject that
+## then holds is wrong.
 static func distort(
 	truth: NewsBands.Outlook,
 	source: Source,
@@ -191,12 +197,14 @@ static func distort(
 ) -> NewsBands.Outlook:
 	var odds: Vector2i = odds_table[source]
 	var roll: int = rng.randi_range(1, 100)
-	if roll <= odds.x:
+	if roll <= odds.x and truth != NewsBands.Outlook.HOLDS:
 		return truth
 	var near: bool = roll <= odds.x + odds.y
 	var at: int = OUTCOMES.find(truth)
 	var options: Array[NewsBands.Outlook] = []
 	for index: int in OUTCOMES.size():
+		if OUTCOMES[index] == NewsBands.Outlook.HOLDS:
+			continue
 		var distance: int = absi(index - at)
 		if (near and distance == 1) or (not near and distance >= 2):
 			options.append(OUTCOMES[index])

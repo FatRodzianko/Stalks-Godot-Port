@@ -3920,7 +3920,7 @@ its whispers comes true and down when one does not.
 15. Click **MARKET**.
 16. Click **VIEW HISTORY**.
 17. Check each whisper of the year you wrote down ends with "Came true." or "Wrong.".
-18. Check "Came true." appears only when the outcome went the way the whisper said: rise, hold steady or fall.
+18. Check "Came true." appears only when the outcome went the way the whisper said: rise or fall. No whisper says it will hold steady (D364); one about a year that held steady is "Wrong.".
 19. Click **CLOSE**.
 20. Repeat steps 12 to 19 for eight more years.
 21. Check that a source whose whispers came true twice more than they were wrong now shows "Credible".

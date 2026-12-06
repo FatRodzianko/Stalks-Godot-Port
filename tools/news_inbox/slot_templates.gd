@@ -101,6 +101,8 @@ static func make_line(
 			about_company.move_conditions = [_condition(MoveCondition.Target.COMPANY, subject, move)]
 			return about_company
 		ContentCoverage.WHISPER:
+			if cell + 1 == ContentCoverage.WHISPER_NOT_NEEDED:
+				return null
 			var whisper: Whisper = Whisper.new()
 			if subject_is_industry:
 				whisper.about = NewsBands.Subject.INDUSTRY

@@ -160,7 +160,22 @@ func test_whispers_fill_their_outcomes_and_generic_ones_respect_the_industry() -
 	_news.whispers.append(_whisper(&"w_pets", NewsBands.Subject.COMPANY, &"", &"pets", _bit(UP)))
 	_news.whispers.append(_whisper(&"w_other", NewsBands.Subject.COMPANY, &"", &"cars", _bit(FLAT)))
 	var row: Dictionary = _row(_coverage().company_rows(_cat), ContentCoverage.WHISPER)
-	assert_eq(_states(row), [_done(), _missing(), _missing(), _generic(), _missing()])
+	assert_eq(_states(row), [_done(), _missing(), _not_needed(), _generic(), _missing()])
+
+
+func test_a_whisper_telling_holds_is_not_needed_and_counts_nowhere() -> void:
+	# D364: a whisper never tells holds, for a company or an industry.
+	var before: Array[int] = _coverage().totals()
+	_news.whispers.append(_whisper(&"w_cat_flat", NewsBands.Subject.COMPANY, &"cat", &"", _bit(FLAT)))
+	_news.whispers.append(_whisper(&"w_pets_flat", NewsBands.Subject.INDUSTRY, &"pets", &"", _bit(FLAT)))
+	var coverage: ContentCoverage = _coverage()
+	var company: Dictionary = _row(coverage.company_rows(_cat), ContentCoverage.WHISPER)["cells"][FLAT]
+	var industry: Dictionary = _row(coverage.industry_rows(_industry), ContentCoverage.WHISPER)["cells"][FLAT]
+	assert_eq(company["state"], ContentCoverage.State.NOT_NEEDED)
+	assert_eq(company["ids"], ["w_cat_flat"], "a line written anyway is still listed")
+	assert_eq(industry["state"], ContentCoverage.State.NOT_NEEDED)
+	assert_eq(industry["ids"], ["w_pets_flat"])
+	assert_eq(coverage.totals(), before, "neither written nor required")
 
 
 func test_generic_squeeze_whispers_fill_numbered_slots() -> void:
@@ -266,11 +281,11 @@ func test_the_real_content_requires_the_owners_list() -> void:
 	var chat_slots: int = 0
 	for role: Dictionary in coverage.chat_roles():
 		chat_slots += role["slots"]
-	# 24 a company (9 market news - no own-move flat, D355 - 5 company news,
-	# 5 industry news on its move, 5 whispers), 19 an industry (9 market news,
-	# 5 industry news, 5 whispers), 10 generic squeeze whispers and every chat
-	# reply.
-	var expected: int = library.companies.size() * 24 + library.industries.size() * 19 + 10 + chat_slots
+	# 23 a company (9 market news - no own-move flat, D355 - 5 company news,
+	# 5 industry news on its move, 4 whispers - no holds, D364), 18 an industry
+	# (9 market news, 5 industry news, 4 whispers), 10 generic squeeze whispers
+	# and every chat reply.
+	var expected: int = library.companies.size() * 23 + library.industries.size() * 18 + 10 + chat_slots
 	var totals: Array[int] = coverage.totals()
 	assert_eq(totals[1], expected)
 	assert_between(totals[0], 1, totals[1])

@@ -426,7 +426,13 @@ decisions.md D199-D215):
 
   One band off goes either way evenly (or the only way, at an end); two or more off
   picks evenly among the bands that far away. The line shown is one written for the
-  outcome told. A whisper predicts value, not the price: market news, trading and
+  outcome told.
+- **A whisper never says "holds"** (D364). It tells falls sharply, falls, rises or
+  rises sharply. Holds is still a real outcome: a company or industry can end the
+  year flat, and then every whisper about it was wrong. Holds is left out of the
+  bands one or more off, so one band off from falls is only falls sharply, and from
+  rises only rises sharply. When the truth is holds there is no true band to tell,
+  so a true roll is told one band off instead: falls or rises. A whisper predicts value, not the price: market news, trading and
   squeezes still move it. In a probe of 9,656 company-years, value moved the same
   way as the price 93% of the time. The history shows each settled outcome with its
   figure: "Outcome: rose sharply (+24%)".

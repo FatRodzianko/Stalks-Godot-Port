@@ -13752,3 +13752,39 @@ pull not having worked.
 
 **Rules out:** rewriting the report from `pull.ps1`; a report that is newer
 than the content being written again on every editor start.
+
+### D364 - A whisper never says holds
+
+**2026-12-06 · Accepted** (the owner: "Whispers never say Holds") · **amends** D249, D253
+
+A whisper told one of five outcomes, holds among them. The owner wanted
+whispers to tell only falls sharply, falls, rises or rises sharply.
+
+- **What a whisper says:** never holds. `WhisperRules.distort` leaves holds out
+  of the bands one or more away, and when the truth is holds - where no
+  true band can be told - the source's true roll is told one band off:
+  falls or rises, evenly. Two or more off from holds is still falls sharply
+  or rises sharply. One band off from falls is now only falls sharply (it
+  was falls sharply or holds), and from rises only rises sharply.
+- **What happens is unchanged.** `band_for` still has five bands; a company
+  or industry can still end the year flat, and the history still says "held
+  steady". A whisper about a flat year is wrong, and its source's reputation
+  counts it as a miss (`SourceReputation.credit_for`, unchanged).
+- **Selection is unchanged:** the same subjects, sources and lines, no
+  whisper skipped and none redrawn. A flat truth now takes one more draw
+  from the round's own generator, so later whispers of that round can
+  differ; nothing outside whispers draws from it.
+- **The two holds lines stay** (`whisp_company_as_expected_1`,
+  `whisp_industry_as_expected_1`, the owner's words) but are never shown.
+- **Coverage:** the Holds cell of "Whisper · next year's outcome" is not
+  needed, for companies and industries (`ContentCoverage.
+  WHISPER_NOT_NEEDED`, as D355 did for own-move flat), on the coverage
+  report and the phone news page; the page offers no new line for it. A
+  company needs 23 slots (was 24), an industry 18 (was 19).
+
+**Measured** (4,000 ten-year seeds, the default ten strategies plus WHISPER):
+WHISPER 29.6% to 24.9%, `TREND` 18.7% to 20.2%, `LOWPE` 17.9% to 18.9%; P4
+holds. Whispers move no price.
+
+**Rules out:** skipping a whisper that would say holds; redrawing its
+subject; removing holds as a true outcome.

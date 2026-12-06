@@ -2514,7 +2514,8 @@ moves widely, and "holds" would have been heard 8% of the time.
 - **The tooltip** (D239) says the claim plainly. Placeholders until the owner words them
   (explanation, not voice): "{name} will rise sharply", "will rise", "will hold
   steady", "will fall", "will fall sharply" - of a company's value, or an industry's
-  year.
+  year. *Since D364 a whisper never tells holds, so "will hold steady" is never
+  shown; holds is still a true outcome, and a whisper about a flat year is wrong.*
 - **VIEW HISTORY** gives the outcome with its figure: "Outcome: rose 18%" for a company,
   "Outcome: fell 6%" for an industry. A player then sees how far off a source was, not
   only that it was.

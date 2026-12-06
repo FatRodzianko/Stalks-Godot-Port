@@ -21,8 +21,9 @@ extends RefCounted
 ##   but it is not this subject's own, so it does not count.
 ## - MISSING: nothing fits at all.
 ## - NOT_NEEDED: the owner's list has no slot here, so it counts nowhere.
-##   The one case: market news on a subject's own **flat** move (D355). Its
-##   `ids` still lists any line written for it.
+##   Two cases: market news on a subject's own **flat** move (D355), and a
+##   whisper telling **holds** (D364: a whisper never says it). Its `ids`
+##   still lists any line written for it.
 ##
 ## **Chains are left out.** A line linked to another by `requires` or
 ## `requires_same_year`, at either end, is part of a story of its own and
@@ -79,6 +80,10 @@ const MOVES: Array[NewsBands.Move] = [
 ## The move market news on a subject's own move is not needed for: a subject
 ## holding flat is not news worth a market headline (decisions.md D355).
 const OWN_MOVE_NOT_NEEDED: NewsBands.Move = NewsBands.Move.FLAT
+
+## The whisper outcome no slot is needed for: a whisper never tells it
+## (`WhisperRules.distort`, decisions.md D364), so no line for it is shown.
+const WHISPER_NOT_NEEDED: NewsBands.Outlook = NewsBands.Outlook.HOLDS
 
 ## The mood each market-move slot is written for: a crash or a fall is a bear
 ## year's, a rise a bull year's, and a flat year either. A line whose mood is
@@ -421,7 +426,8 @@ func _industry_own_cells(industry: IndustryDefinition) -> Array[Dictionary]:
 
 
 ## Whisper outcomes run in the same bit order as moves (`NewsBands.Outlook`),
-## so the five cells are Falls sharply to Rises sharply.
+## so the five cells are Falls sharply to Rises sharply. The Holds cell is not
+## needed (`WHISPER_NOT_NEEDED`).
 func _company_whisper_cells(company: CompanyProfile) -> Array[Dictionary]:
 	var cells: Array[Dictionary] = []
 	for index: int in MOVES.size():
@@ -437,7 +443,7 @@ func _company_whisper_cells(company: CompanyProfile) -> Array[Dictionary]:
 				own.append(line)
 			elif line.subject == &"" and line.subject_industry in [&"", company.industry]:
 				generic.append(line)
-		cells.append(_cell(own, generic))
+		cells.append(_whisper_cell(outcome, own, generic))
 	return cells
 
 
@@ -456,8 +462,16 @@ func _industry_whisper_cells(industry: IndustryDefinition) -> Array[Dictionary]:
 				own.append(line)
 			elif line.subject == &"":
 				generic.append(line)
-		cells.append(_cell(own, generic))
+		cells.append(_whisper_cell(outcome, own, generic))
 	return cells
+
+
+## One whisper cell: not needed for `WHISPER_NOT_NEEDED`, listing any line
+## written for it all the same; otherwise filled as any other cell.
+func _whisper_cell(outcome: int, own: Array[Resource], generic: Array[Resource]) -> Dictionary:
+	if outcome == WHISPER_NOT_NEEDED:
+		return {"state": State.NOT_NEEDED, "ids": _ids(own, false)}
+	return _cell(own, generic)
 
 
 ## Five numbered cells for a generic kind: the first written lines fill them

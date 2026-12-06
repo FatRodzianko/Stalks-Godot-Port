@@ -537,13 +537,16 @@ func _whisper(id: String, about: NewsBands.Subject, outcome: NewsBands.Outlook, 
 
 ## Each source tells the true outcome, one band off and further off as often as
 ## design §8.4's table says. 20,000 seeded draws per source, within 2 points.
+## Truths other than HOLDS, which has no exact band to tell (D364).
 func test_each_source_bends_the_truth_as_often_as_its_odds_say() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(77)
+	var truths: Array[NewsBands.Outlook] = WhisperRules.OUTCOMES.duplicate()
+	truths.erase(NewsBands.Outlook.HOLDS)
 	for source: WhisperRules.Source in WhisperRules.ALL_SOURCES:
 		var tally: Array[int] = [0, 0, 0]
 		var draws: int = 20000
 		for index: int in draws:
-			var truth: NewsBands.Outlook = WhisperRules.OUTCOMES[index % WhisperRules.OUTCOMES.size()]
+			var truth: NewsBands.Outlook = truths[index % truths.size()]
 			var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng)
 			tally[mini(WhisperRules.distance(said, truth), 2)] += 1
 		var odds: Vector2i = WhisperRules.ODDS[source]
@@ -555,6 +558,25 @@ func test_each_source_bends_the_truth_as_often_as_its_odds_say() -> void:
 	for index: int in 5000:
 		var said: NewsBands.Outlook = WhisperRules.distort(NewsBands.Outlook.HOLDS, WhisperRules.Source.ROCK_SOLID, rng)
 		assert_true(WhisperRules.distance(said, NewsBands.Outlook.HOLDS) <= 1)
+
+
+## D364: a whisper never says HOLDS, whatever the truth and the source.
+## When the truth is HOLDS it is always wrong: one band off, or two for a
+## source that rolls further off.
+func test_a_whisper_never_says_holds() -> void:
+	var rng: RandomNumberGenerator = StalksFixture.rng(11)
+	var seen: Dictionary[NewsBands.Outlook, bool] = {}
+	for source: WhisperRules.Source in WhisperRules.ALL_SOURCES:
+		for index: int in 2000:
+			var truth: NewsBands.Outlook = WhisperRules.OUTCOMES[index % WhisperRules.OUTCOMES.size()]
+			var said: NewsBands.Outlook = WhisperRules.distort(truth, source, rng)
+			assert_ne(said, NewsBands.Outlook.HOLDS, "%s told holds" % WhisperRules.SOURCE_NAMES[source])
+			if truth == NewsBands.Outlook.HOLDS:
+				seen[said] = true
+	assert_eq(seen.size(), 4, "a flat year is told as each of the other four")
+	for index: int in 2000:
+		var said: NewsBands.Outlook = WhisperRules.distort(NewsBands.Outlook.HOLDS, WhisperRules.Source.ROCK_SOLID, rng)
+		assert_true(said in [NewsBands.Outlook.FALLS, NewsBands.Outlook.RISES], "Rock Solid is one band off")
 
 
 ## One band off from an end can only go one way; two off picks among those far
