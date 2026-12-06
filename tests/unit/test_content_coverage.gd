@@ -316,6 +316,39 @@ func test_the_page_data_cannot_close_its_script() -> void:
 		assert_eq(errors[0], page_data["errors"][0], "the escapes read back as the same text")
 
 
+## The Overall table's sums (D366): the required kinds add up to the totals,
+## chat last, an optional row listed but counted apart, and a company's
+## industry-news row counted once, on the company.
+func test_the_sums_by_kind_add_up_to_the_totals() -> void:
+	var required: Dictionary[StringName, bool] = CoveragePage.read_requirements(CoveragePage.REQUIREMENTS_PATH)
+	var coverage: ContentCoverage = _coverage(required)
+	var industries: Array[IndustryDefinition] = [_industry]
+	var kinds: Array[Dictionary] = CoveragePage.kinds(coverage, industries)
+	var done: int = 0
+	var total: int = 0
+	var optional: int = 0
+	for kind: Dictionary in kinds:
+		if kind["required"]:
+			done += kind["done"]
+			total += kind["total"]
+		else:
+			optional += 1
+	var totals: Array[int] = coverage.totals()
+	assert_eq([done, total], [totals[0], totals[1]])
+	assert_gt(optional, 0, "the optional paired rows are listed")
+	assert_eq(kinds[-1]["label"], "Desk-trader chat replies")
+	assert_true(CoveragePage.data(coverage, industries, [] as Array[String], "now").has("kinds"))
+
+
+func test_the_sums_by_kind_count_a_written_line() -> void:
+	_news.company_news.append(_company_news(&"cnews_cat_crash_1", &"cat", _bit(CRASH), "Cat words"))
+	var kinds_before: Array[Dictionary] = CoveragePage.kinds(_coverage(), [_industry] as Array[IndustryDefinition])
+	var written: int = 0
+	for kind: Dictionary in kinds_before:
+		written += kind["done"]
+	assert_eq(written, 1)
+
+
 func test_the_shipped_template_has_its_marker() -> void:
 	var template: String = FileAccess.get_file_as_string(CoveragePage.TEMPLATE_PATH)
 	assert_true(template.contains(CoveragePage.DATA_MARKER))

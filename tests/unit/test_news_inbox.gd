@@ -420,3 +420,28 @@ func _load(text: String) -> NewsBook:
 	file.store_string(text)
 	file.close()
 	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
+
+
+## The Coverage tab is the coverage report too (D366): the page data carries
+## the report's sums by kind, the chat roles and the chained count, the same
+## as the local report's.
+func test_the_page_data_carries_the_report() -> void:
+	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals()
+	var required: Dictionary[StringName, bool] = CoveragePage.read_requirements(CoveragePage.REQUIREMENTS_PATH)
+	var coverage: ContentCoverage = ContentCoverage.new(
+		library.companies, library.industries, library.news, library.chat, required,
+	)
+	var page: Dictionary = exporter.data(coverage, library, "now")
+	var report: Dictionary = CoveragePage.data(coverage, library.industries, library.errors, "now")
+	assert_eq(page["kinds"], report["kinds"])
+	assert_eq(page["chat"], report["chat"])
+	assert_eq(page["chained"], report["chained"])
+	var done: int = 0
+	var total: int = 0
+	for kind: Dictionary in page["kinds"]:
+		if kind["required"]:
+			done += kind["done"]
+			total += kind["total"]
+	assert_eq([done, total], [page["done"], page["required"]])

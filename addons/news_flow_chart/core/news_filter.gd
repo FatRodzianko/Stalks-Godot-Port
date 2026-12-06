@@ -13,6 +13,9 @@ extends RefCounted
 ## - **Subject, a company:** market news aimed at it, its company news, and
 ##   company, squeeze and crash whispers about it. Lines for any company of its
 ##   industry could be about it, so they come in with (any).
+## - **Subject, either kind:** also any line, of any kind, with a movement
+##   condition naming it (D365): `ind_tech_any_p5` needs BoobTube Flat, so it
+##   is listed under BoobTube.
 ## - **Mood and move** match only the kinds that have the field. Company news
 ##   has no mood, so asking for a mood leaves it out; whispers and chatter have
 ##   neither. Chatter has no subject, so asking for one leaves it out too.
@@ -51,7 +54,7 @@ func matches(line: Resource) -> bool:
 		return false
 	if kind != ALL_KINDS and line_kind != kind:
 		return false
-	if not subject.is_empty() and not _subject_matches(line, line_kind):
+	if not subject.is_empty() and not _subject_matches(line, line_kind) and not _condition_names_subject(line):
 		return false
 	if mood != NewsBands.Mood.ANY and not _band_matches(line, &"mood", mood, _has_mood(line_kind)):
 		return false
@@ -93,6 +96,27 @@ func _subject_matches(line: Resource, line_kind: int) -> bool:
 			if about_industry:
 				return subject_is_industry and _names(line.get("subject"))
 			return _company_subject_matches(line.get("subject"), line.get("subject_industry"))
+	return false
+
+
+## True when one of the line's movement conditions (D302) reads the subject's
+## own move: a COMPANY condition naming the company, or an INDUSTRY condition
+## naming the industry. An industry headline that needs BoobTube Flat is about
+## BoobTube too. ITS_SUBJECT and ITS_INDUSTRY add nothing: they read the
+## line's own subject, which `_subject_matches` already checks.
+func _condition_names_subject(line: Resource) -> bool:
+	var wanted: MoveCondition.Target = MoveCondition.Target.COMPANY
+	if subject_is_industry:
+		wanted = MoveCondition.Target.INDUSTRY
+	var conditions: Variant = line.get("move_conditions")
+	if not conditions is Array:
+		return false
+	for condition: Variant in conditions:
+		if not condition is Resource:
+			continue
+		var held: Resource = condition
+		if held.get("target") == wanted and StringName(str(held.get("target_id"))) == subject:
+			return true
 	return false
 
 

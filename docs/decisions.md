@@ -13788,3 +13788,56 @@ holds. Whispers move no price.
 
 **Rules out:** skipping a whisper that would say holds; redrawing its
 subject; removing holds as a true outcome.
+
+### D365 - The News Flow subject filter reads movement conditions
+
+**2026-12-06 · Accepted** (the owner: "fix filter now") · **amends** D241
+
+The Filter strip's Subject matched only an item's own subject field. A Tech
+industry headline that needs BoobTube Flat (`ind_tech_any_p5`) was not
+listed under BoobTube, though BoobTube's move decides whether it is drawn.
+
+- **Now an item of any kind also matches a subject when one of its
+  movement conditions (D302) names it:** a COMPANY condition with that
+  company's id, or an INDUSTRY condition with that industry's id
+  (`NewsFilter._condition_names_subject`).
+- **ITS_SUBJECT and ITS_INDUSTRY conditions add nothing.** They read the
+  item's own subject, which the subject field already matches.
+- **Not changed:** an industry headline with no condition is still not
+  listed under a company of its industry, with or without Include (any).
+  Whether it should be is open (docs/plans/web-news-editor.md, Q1).
+- Tool only: nothing the game reads changes.
+
+**Rules out:** a subject filter that ignores what an item waits on.
+
+### D366 - The phone news page is the coverage report
+
+**2026-12-06 · Accepted** (the owner: "There's 0 reason for them to be
+separate") · **amends** D362
+
+The coverage report and the phone news page showed the same grid twice: the
+report's **Look up** is the page's Coverage tab. Now the page's Coverage tab
+is the report too, and the report is no longer published as a page of its
+own.
+
+- **One tab, not a new one.** Above the grid: the overall percentage, and
+  (tap to open) written, required and pending for each kind. Below it:
+  **Every company** (tap to open), whose rows open that company or industry
+  in the grid, where Write and Edit are. Under **Other**: the desk-trader
+  chat replies per role. Both open sections start closed, so on a phone the
+  grid stays near the top.
+- **The sums are worked out in Godot** (`CoveragePage.kinds`), published in
+  `coverage.json` as `kinds`, beside `chat` and `chained`. The local report
+  (`page_template.html`) reads the same `kinds`, so the two cannot disagree.
+- **No longer published:** the News inbox workflow writes no
+  `content_coverage.html`, `publish_data.sh` removes the old copy from
+  `news-data`, and the News page workflow no longer runs after every News
+  inbox run (`workflow_run`), since the site is the page's own files only.
+- **Kept:** `content_coverage.html` on the PC, written by **Update report**
+  and when the editor opens (D348, D363). It shows the folder as it is,
+  unpushed work included, which the web page cannot.
+- The page still decides nothing (D356) and still puts every text in as
+  text, never markup.
+
+**Rules out:** a separate report page on the web; the page summing kinds
+itself.

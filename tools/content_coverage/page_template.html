@@ -197,24 +197,14 @@ function renderMatrix() {
   }
 }
 
+// The sums by kind come with the data (CoveragePage.kinds, D366), the same
+// ones the web page's Coverage tab shows.
 function renderOverall() {
-  const kinds = new Map();
-  const add = (r) => {
-    if (!kinds.has(r.key)) kinds.set(r.key, { label: r.kind, required: r.required, done: 0, total: 0 });
-    const k = kinds.get(r.key);
-    k.done += done(r.cells);
-    k.total += slots(r.cells);
-  };
-  for (const co of DATA.companies) co.rows.forEach(add);
-  for (const ind of DATA.industries) ind.rows.filter(r => r.key !== INDUSTRY_COMPANY).forEach(add);
-  DATA.global.forEach(add);
-  const chatDone = DATA.chat.reduce((n, c) => n + c.done, 0);
-  const chatTotal = DATA.chat.reduce((n, c) => n + c.slots, 0);
-  let d = chatDone;
-  let t = chatTotal;
+  let d = 0;
+  let t = 0;
   let h = `<tr><th>Kind</th><th class="num">Written</th><th class="num">Required</th><th class="num">Pending</th></tr>`;
   let optional = "";
-  for (const k of kinds.values()) {
+  for (const k of DATA.kinds) {
     const line = `<td class="num">${k.done}</td><td class="num">${k.total}</td><td class="num">${k.total - k.done}</td></tr>`;
     if (!k.required) {
       optional += `<tr class="optional"><td>${k.label} (optional, not counted)</td>${line}`;
@@ -224,7 +214,6 @@ function renderOverall() {
     t += k.total;
     h += `<tr><td>${k.label}</td>${line}`;
   }
-  h += `<tr><td>Desk-trader chat replies</td><td class="num">${chatDone}</td><td class="num">${chatTotal}</td><td class="num">${chatTotal - chatDone}</td></tr>`;
   $("kindTable").innerHTML = h + optional;
   $("ovPct").textContent = Math.round(100 * d / t) + "%";
   $("ovNum").textContent = `${d} of ${t} required slots written · ${t - d} pending`;

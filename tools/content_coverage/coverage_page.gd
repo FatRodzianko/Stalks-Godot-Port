@@ -58,6 +58,7 @@ static func data(
 		"industries": industry_entries,
 		"global": _plain_rows(coverage.global_rows()),
 		"chat": coverage.chat_roles(),
+		"kinds": kinds(coverage, industries),
 	}
 
 
@@ -88,6 +89,45 @@ static func read_requirements(path: String) -> Dictionary[StringName, bool]:
 	for key: String in config.get_section_keys("required"):
 		required[StringName(key)] = bool(config.get_value("required", key, true))
 	return required
+
+
+## The Overall table: each kind of row, summed over every company, industry
+## and the rows tied to neither, in the order first met. A Dictionary per kind
+## with `label`, `required`, `done` and `total`; desk-trader chat replies last.
+## Each company's industry-news row is counted once, on the company, as in
+## `ContentCoverage.totals`, so the required kinds add up to it. Summed here,
+## not in a page's script, so the local report and the web page's Coverage
+## tab show the same numbers (decisions.md D366).
+static func kinds(coverage: ContentCoverage, industries: Array[IndustryDefinition]) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for company: CompanyProfile in coverage.sorted_companies():
+		rows.append_array(coverage.company_rows(company))
+	for industry: IndustryDefinition in industries:
+		for row: Dictionary in coverage.industry_rows(industry):
+			if row["key"] != ContentCoverage.INDUSTRY_COMPANY_MOVE:
+				rows.append(row)
+	rows.append_array(coverage.global_rows())
+	var by_key: Dictionary[StringName, Dictionary] = {}
+	var found: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		var key: StringName = row["key"]
+		if not by_key.has(key):
+			var entry: Dictionary = {"label": row["kind"], "required": row["required"], "done": 0, "total": 0}
+			by_key[key] = entry
+			found.append(entry)
+		var counts: Dictionary = by_key[key]
+		for cell: Dictionary in row["cells"]:
+			if cell["state"] == ContentCoverage.State.NOT_NEEDED:
+				continue
+			counts["total"] += 1
+			if cell["state"] == ContentCoverage.State.DONE:
+				counts["done"] += 1
+	var chat: Dictionary = {"label": "Desk-trader chat replies", "required": true, "done": 0, "total": 0}
+	for role: Dictionary in coverage.chat_roles():
+		chat["done"] += role["done"]
+		chat["total"] += role["slots"]
+	found.append(chat)
+	return found
 
 
 ## Rows with each cell's state as a word, so the JSON reads plainly.

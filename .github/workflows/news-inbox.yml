@@ -7,10 +7,9 @@
 # - On a push to main that touches the content: refreshes the page's data.
 #
 # Either way it then publishes, on the `news-data` branch, `coverage.json`
-# (what the page shows), `content_coverage.html` (the coverage report, D362)
-# and, for a batch, `results/<request id>.json` (what happened to each line,
-# and why a line was not saved). When it finishes, news-page.yml publishes the
-# page again with the new report.
+# (what the page shows, the coverage report's numbers included: D366) and,
+# for a batch, `results/<request id>.json` (what happened to each line, and
+# why a line was not saved).
 #
 # Security (D358). Only an account with write access to this repository can
 # start a workflow, but the request is still treated as hostile:
@@ -220,12 +219,6 @@ jobs:
           mkdir -p /tmp/page-data
           ~/godot/"$GODOT_BIN" --headless --import > /tmp/import.log 2>&1 || { tail -n 50 /tmp/import.log; exit 1; }
           ~/godot/"$GODOT_BIN" --headless --path . --script res://tools/news_inbox/export_page_data.gd -- /tmp/page-data/coverage.json
-
-      - name: Write the coverage report
-        # The same page as the News Flow tab's Update report, published beside
-        # the news page by news-page.yml (D362).
-        continue-on-error: true
-        run: ~/godot/"$GODOT_BIN" --headless --path . --script res://tools/content_coverage.gd -- /tmp/page-data/content_coverage.html
 
       - name: Publish the page data
         env:

@@ -74,6 +74,10 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 		"errors": library.errors,
 		"done": totals[0],
 		"required": totals[1],
+		# The coverage report's own sections, shown in the Coverage tab (D366).
+		"kinds": CoveragePage.kinds(coverage, library.industries),
+		"chat": coverage.chat_roles(),
+		"chained": coverage.chained_count(),
 		"companies": companies,
 		"industries": industries,
 		"global": _rows(coverage.global_rows(), &"", "none", library),
