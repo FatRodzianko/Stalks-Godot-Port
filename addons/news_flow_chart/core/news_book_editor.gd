@@ -110,6 +110,38 @@ func add(line: Resource, news_dir: String) -> String:
 	return ""
 
 
+## Moves every line in the inbox book (`NewsBookRouter.INBOX_BOOK`, lines
+## written from a phone, decisions.md D356) into the book the router names for
+## it, keeping its id. Returns the ids moved. A line whose book is missing
+## stays. Nothing is saved until `save_changed`.
+func file_away_inbox(news_dir: String) -> Array[StringName]:
+	var moved: Array[StringName] = []
+	var inbox_path: String = "%s/%s" % [news_dir, NewsBookRouter.INBOX_BOOK]
+	if not books.has(inbox_path):
+		return moved
+	var inbox: NewsBook = books[inbox_path]
+	for kind: NewsKind.Value in NewsKind.ALL:
+		var list_name: StringName = NewsKind.list_name(kind)
+		# Copies of the lists, changed and set back (D227); a copy keeps the
+		# list's type.
+		var remaining: Array = inbox.get(list_name).duplicate()
+		remaining.clear()
+		for line: Resource in inbox.get(list_name):
+			var target: String = NewsBookRouter.book_path_for(line, news_dir)
+			if target == inbox_path or not books.has(target):
+				remaining.append(line)
+				continue
+			var list: Array = books[target].get(list_name).duplicate()
+			list.append(line)
+			books[target].set(list_name, list)
+			_changed[target] = true
+			moved.append(line.get("id"))
+		if remaining.size() != (inbox.get(list_name) as Array).size():
+			inbox.set(list_name, remaining)
+			_changed[inbox_path] = true
+	return moved
+
+
 ## Sets one field of an item. Its id never changes (§3.3).
 func set_field(id: StringName, field: StringName, value: Variant) -> String:
 	if field == &"id":

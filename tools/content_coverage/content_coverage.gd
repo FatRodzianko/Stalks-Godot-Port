@@ -501,14 +501,14 @@ func _cell(own: Array, generic: Array) -> Dictionary:
 func _ids(lines: Array, placeholders: bool) -> Array[String]:
 	var ids: Array[String] = []
 	for line: Resource in lines:
-		if is_placeholder(_text_of(line)) == placeholders:
+		if is_placeholder(words_of(line)) == placeholders:
 			ids.append(String(line.get("id")))
 	return ids
 
 
 ## The words that decide whether a line is written. Market news may leave its
 ## event text empty, so its headline is what counts.
-static func _text_of(line: Resource) -> String:
+static func words_of(line: Resource) -> String:
 	if line is MarketNews:
 		return (line as MarketNews).headline
 	return String(line.get("text"))

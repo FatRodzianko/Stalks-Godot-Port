@@ -1,0 +1,282 @@
+extends GutTest
+## The remote news editor's Godot side (tools/news_inbox/, decisions.md D356,
+## D357): the line made for each coverage cell, the text writer, the request
+## checks, the `p` ids, and File away. The GitHub workflow and the page are
+## not tested here; docs/testing.md says how they were checked.
+##
+## Nothing here touches src/data/news/: books are written and loaded only in
+## this run's own scratch folder (D318).
+
+
+const CRASH: int = 0
+const FLAT: int = 2
+const UP: int = 3
+
+## Inside this run's own folder (D318), so two runs side by side cannot
+## empty each other's books.
+var _scratch_dir: String = UserSettings.file_path.get_base_dir().path_join("news_inbox_test")
+
+
+func before_each() -> void:
+	DirAccess.make_dir_recursive_absolute(_scratch_dir)
+
+
+func after_each() -> void:
+	for file_name: String in DirAccess.get_files_at(_scratch_dir):
+		DirAccess.remove_absolute(_scratch_dir.path_join(file_name))
+
+
+# ----------------------------------------------------------- slot templates
+
+## The one test that ties SlotTemplates to ContentCoverage (D60): a line made
+## for every cell, once written, fills that very cell. A world of one
+## industry and two companies; every line is added at once and counted once.
+func test_the_line_made_for_each_cell_fills_that_cell() -> void:
+	var pets: IndustryDefinition = IndustryDefinition.new()
+	pets.id = &"pets"
+	pets.display_name = "Pets"
+	var companies: Array[CompanyProfile] = [_company(&"cat", "Cat Co"), _company(&"dog", "Dog Co")]
+	var industries: Array[IndustryDefinition] = [pets]
+	var empty: ContentCoverage = ContentCoverage.new(companies, industries, NewsContent.new(), NpcChatContent.new())
+
+	# Every cell of the cat's rows, the industry's own rows (its rows about
+	# one company are the cat's industry-news row again) and the global rows.
+	var slots: Array[Dictionary] = []
+	for row: Dictionary in empty.company_rows(companies[0]):
+		slots.append_array(_slots(row, &"cat", false))
+	for row: Dictionary in empty.industry_rows(pets):
+		if row["key"] != ContentCoverage.INDUSTRY_COMPANY_MOVE:
+			slots.append_array(_slots(row, &"pets", true))
+	for row: Dictionary in empty.global_rows():
+		slots.append_array(_slots(row, &"", false))
+
+	var news: NewsContent = NewsContent.new()
+	var made: Array[Dictionary] = []
+	for slot: Dictionary in slots:
+		var line: Resource = SlotTemplates.make_line(slot["key"], slot["subject"], slot["industry"], slot["cell"], companies)
+		var paired: bool = slot["key"] in [ContentCoverage.COMPANY_PAIRED_MARKET, ContentCoverage.COMPANY_PAIRED_OWN]
+		if paired or slot["not_needed"]:
+			assert_null(line, "%s cell %d is not written from the page" % [slot["key"], slot["cell"]])
+			continue
+		assert_not_null(line, "%s cell %d has a line" % [slot["key"], slot["cell"]])
+		if line == null:
+			continue
+		var id: StringName = StringName("t_%d" % made.size())
+		line.set("id", id)
+		for field: StringName in [&"headline", &"text"]:
+			if field in line:
+				line.set(field, "Written words")
+		_add(news, line)
+		made.append({"slot": slot, "id": id})
+	assert_gt(made.size(), 50, "most cells are written from the page")
+
+	var counted: ContentCoverage = ContentCoverage.new(companies, industries, news, NpcChatContent.new())
+	var rows: Dictionary[String, Dictionary] = {}
+	for row: Dictionary in counted.company_rows(companies[0]):
+		rows["cat|%s" % row["key"]] = row
+	for row: Dictionary in counted.industry_rows(pets):
+		rows["pets|%s" % row["key"]] = row
+	for row: Dictionary in counted.global_rows():
+		rows["|%s" % row["key"]] = row
+	for each: Dictionary in made:
+		var slot: Dictionary = each["slot"]
+		var row: Dictionary = rows["%s|%s" % [slot["subject"], slot["key"]]]
+		var any_cell: bool = slot["key"] in [ContentCoverage.SQUEEZE_WHISPER, ContentCoverage.SQUEEZE_ENDS_WHISPER]
+		var found: bool = false
+		for index: int in (row["cells"] as Array).size():
+			var cell: Dictionary = row["cells"][index]
+			if (any_cell or index == slot["cell"]) and cell["state"] == ContentCoverage.State.DONE and (cell["ids"] as Array).has(String(each["id"])):
+				found = true
+		assert_true(found, "%s cell %d is DONE with %s" % [slot["key"], slot["cell"], each["id"]])
+
+
+func test_a_cell_that_is_not_needed_gets_no_line() -> void:
+	var line: Resource = SlotTemplates.make_line(ContentCoverage.MARKET_OWN_MOVE, &"cat", false, FLAT, [_company(&"cat", "Cat Co")])
+	assert_null(line, "a market line on its subject's own flat move is not needed (D355)")
+	assert_null(SlotTemplates.make_line(ContentCoverage.WHISPER, &"cat", false, 5, []), "there is no sixth cell")
+
+
+func test_the_page_is_told_the_kind_and_the_tokens() -> void:
+	var report: Resource = SlotTemplates.make_line(ContentCoverage.INDUSTRY_OWN_MOVE, &"pets", true, UP, [])
+	var described: Dictionary = SlotTemplates.describe(report)
+	assert_eq(described["kind"], "industry_report")
+	assert_eq(described["tokens"], [NewsSelector.INDUSTRY_TOKEN], "industry news names no company")
+
+
+# ----------------------------------------------------------- the text writer
+
+func test_an_appended_line_loads_back_with_its_fields_and_the_rest_unchanged() -> void:
+	var before: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var lines_before: int = _load(before).market_news.size()
+	var market: Resource = SlotTemplates.make_line(ContentCoverage.MARKET_MOVE, &"cat", false, CRASH, [])
+	market.set("id", &"mkt_test_p1")
+	market.set("headline", "He said \"sell\" \\ twice")
+	market.set("text", "Line one\nLine two for {company}")
+	market.set("amount", -3)
+	var written: Dictionary = NewsBookTextWriter.append_line(before, market)
+	assert_eq(written[NewsBookTextWriter.ERROR], "")
+	var book: NewsBook = _load(written[NewsBookTextWriter.TEXT])
+	assert_eq(book.market_news.size(), lines_before + 1)
+	var loaded: MarketNews = book.market_news.back()
+	assert_eq(loaded.id, &"mkt_test_p1")
+	assert_eq(loaded.headline, "He said \"sell\" \\ twice")
+	assert_eq(loaded.text, "Line one\nLine two for {company}")
+	assert_eq(loaded.amount, -3)
+	assert_eq(NewsSnapshot.line_text(loaded), NewsSnapshot.line_text(market), "every field as written")
+	var old_lines: PackedStringArray = before.split("\n", false)
+	var kept: int = 0
+	for old_line: String in old_lines:
+		if String(written[NewsBookTextWriter.TEXT]).contains(old_line):
+			kept += 1
+	assert_eq(kept, old_lines.size(), "every line of the old file is still there")
+
+
+func test_lines_with_conditions_load_back_with_them() -> void:
+	var whisper: Resource = SlotTemplates.make_line(ContentCoverage.COMPANY_INDUSTRY_MOVE, &"cat", false, UP, [_company(&"cat", "Cat Co")])
+	whisper.set("id", &"cnews_test_p1")
+	whisper.set("text", "Written")
+	var written: Dictionary = NewsBookTextWriter.append_line(FileAccess.get_file_as_string(NewsInbox.BOOK_PATH), whisper)
+	var loaded: Resource = _load(written[NewsBookTextWriter.TEXT]).company_news.back()
+	assert_eq(NewsSnapshot.line_text(loaded), NewsSnapshot.line_text(whisper), "the move condition came back too")
+
+
+func test_setting_a_field_changes_only_that_line() -> void:
+	var text: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var lines: Array[Resource] = []
+	for index: int in 2:
+		var line: Resource = SlotTemplates.make_line(ContentCoverage.WHISPER, &"cat", false, index, [])
+		line.set("id", StringName("whisp_test_p%d" % (index + 1)))
+		line.set("text", "First words %d" % index)
+		text = NewsBookTextWriter.append_line(text, line)[NewsBookTextWriter.TEXT]
+		lines.append(line)
+	var edited: Dictionary = NewsBookTextWriter.set_fields(text, &"whisp_test_p1", {&"text": "New words"}, lines[0])
+	assert_eq(edited[NewsBookTextWriter.ERROR], "")
+	var whispers: Array[Whisper] = _load(edited[NewsBookTextWriter.TEXT]).whispers
+	assert_eq(whispers[whispers.size() - 2].text, "New words")
+	assert_eq(whispers[whispers.size() - 1].text, "First words 1", "the other line is untouched")
+	var two_lines: Dictionary = NewsBookTextWriter.set_fields(text, &"whisp_test_p1", {&"text": "Now\n\"two\" lines"}, lines[0])
+	var reloaded: Array[Whisper] = _load(two_lines[NewsBookTextWriter.TEXT]).whispers
+	assert_eq(reloaded[reloaded.size() - 2].text, "Now\n\"two\" lines", "a text over two lines, with quotes")
+	var changed: int = 0
+	var old_lines: PackedStringArray = text.split("\n")
+	var new_lines: PackedStringArray = String(edited[NewsBookTextWriter.TEXT]).split("\n")
+	for index: int in mini(old_lines.size(), new_lines.size()):
+		if old_lines[index] != new_lines[index]:
+			changed += 1
+	assert_eq(changed, 1, "one line of the file changed")
+	assert_ne(NewsBookTextWriter.set_fields(text, &"no_such_id", {&"text": "x"}, lines[0])[NewsBookTextWriter.ERROR], "", "an unknown id is refused")
+
+
+# ----------------------------------------------------------- requests
+
+func test_a_request_is_refused_unless_it_is_well_formed() -> void:
+	for json: String in [
+		"not json",
+		"[1]",
+		"{\"action\": \"delete\"}",
+		"{\"action\": \"add\"}",
+		"{\"action\": \"add\", \"slot\": {\"row\": \"whisper\", \"subject\": \"cat\", \"subject_kind\": \"planet\", \"cell\": 0}}",
+		"{\"action\": \"add\", \"slot\": {\"row\": \"whisper\", \"subject\": \"cat\", \"subject_kind\": \"company\", \"cell\": \"two\"}}",
+		"{\"action\": \"edit\"}",
+		"{\"action\": \"edit\", \"id\": \"x\", \"fields\": [1]}",
+	]:
+		assert_ne(NewsRequest.parse(json).error, "", "refused: %s" % json)
+	var good: NewsRequest = NewsRequest.parse("{\"action\": \"edit\", \"id\": \"whisp_x_1\", \"fields\": {\"text\": \"Hi\"}}")
+	assert_eq(good.error, "")
+	assert_eq(good.id, &"whisp_x_1")
+
+
+func test_only_the_owners_fields_are_set_and_only_with_sane_values() -> void:
+	var refusals: Array[Dictionary] = [
+		{"company_id": "dog"},
+		{"id": "mkt_other_1"},
+		{"text": 5},
+		{"text": "x".repeat(NewsInbox.MAX_TEXT + 1)},
+		{"amount": 1.5},
+		{"amount": NewsRequest.MAX_AMOUNT + 1},
+		{"plays_once": "yes"},
+	]
+	for fields: Dictionary in refusals:
+		var request: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "x", "fields": fields}))
+		var line: MarketNews = MarketNews.new()
+		assert_ne(request.apply_to(line), "", "refused: %s" % fields)
+	var whisper_amount: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "x", "fields": {"amount": 2}}))
+	assert_ne(whisper_amount.apply_to(Whisper.new()), "", "a whisper has no amount")
+	var fine: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "x", "fields": {"headline": "  Up  ", "amount": -4, "plays_once": true}}))
+	var market: MarketNews = MarketNews.new()
+	assert_eq(fine.apply_to(market), "")
+	assert_eq([market.headline, market.amount, market.plays_once], ["Up", -4, true], "trimmed, whole, and set")
+
+
+# ----------------------------------------------------------- ids
+
+func test_a_page_id_carries_its_marker_and_counts_on_from_its_own_kind() -> void:
+	var market: MarketNews = MarketNews.new()
+	market.mood = NewsBands.Mood.BEAR
+	market.moves = NewsBands.bit(NewsBands.Move.CRASH)
+	var taken: Array[StringName] = [&"mkt_bear_crash_1", &"mkt_bear_crash_7", &"mkt_bear_crash_p2"]
+	assert_eq(NewsIdMaker.next_id(market, taken, NewsInbox.ID_MARKER), &"mkt_bear_crash_p3")
+	assert_eq(NewsIdMaker.next_id(market, taken), &"mkt_bear_crash_8", "the editor's ids ignore the page's")
+
+
+# ----------------------------------------------------------- file away
+
+func test_file_away_moves_each_inbox_line_to_its_own_book() -> void:
+	var market: NewsBook = NewsBook.new()
+	var inbox: NewsBook = NewsBook.new()
+	var line: MarketNews = MarketNews.new()
+	line.id = &"mkt_bear_crash_p1"
+	line.mood = NewsBands.Mood.BEAR
+	line.moves = NewsBands.bit(NewsBands.Move.CRASH)
+	inbox.market_news.assign([line])
+	var books: Dictionary[String, NewsBook] = {
+		_scratch_dir.path_join("market.tres"): market,
+		_scratch_dir.path_join(NewsBookRouter.INBOX_BOOK): inbox,
+	}
+	var editor: NewsBookEditor = NewsBookEditor.new(books)
+	assert_eq(editor.file_away_inbox(_scratch_dir), [&"mkt_bear_crash_p1"])
+	assert_eq(inbox.market_news.size(), 0)
+	assert_eq(market.market_news.size(), 1)
+	assert_eq(editor.book_path_of(&"mkt_bear_crash_p1"), _scratch_dir.path_join("market.tres"))
+	assert_eq(editor.file_away_inbox(_scratch_dir), [] as Array[StringName], "nothing left the second time")
+
+
+# ----------------------------------------------------------- helpers
+
+func _company(id: StringName, name: String) -> CompanyProfile:
+	var company := CompanyProfile.new()
+	company.id = id
+	company.display_name = name
+	company.industry = &"pets"
+	return company
+
+
+func _slots(row: Dictionary, subject: StringName, industry: bool) -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	var cells: Array = row["cells"]
+	for index: int in cells.size():
+		slots.append({
+			"key": row["key"], "subject": subject, "industry": industry, "cell": index,
+			"not_needed": (cells[index] as Dictionary)["state"] == ContentCoverage.State.NOT_NEEDED,
+		})
+	return slots
+
+
+func _add(news: NewsContent, line: Resource) -> void:
+	if line is MarketNews:
+		news.market_news.append(line)
+	elif line is IndustryReport:
+		news.industry_reports.append(line)
+	elif line is CompanyNews:
+		news.company_news.append(line)
+	elif line is Whisper:
+		news.whispers.append(line)
+
+
+## Loads book text through a file in the scratch folder, as Godot would.
+func _load(text: String) -> NewsBook:
+	var path: String = _scratch_dir.path_join("book_%d.tres" % Time.get_ticks_usec())
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook

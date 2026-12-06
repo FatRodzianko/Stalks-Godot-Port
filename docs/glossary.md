@@ -431,6 +431,14 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Coverage slot** — one line the owner's list needs: one kind of line, for one company or industry, for one move (or whisper outcome). The content coverage page shows each as written, generic, placeholder or missing, or as a dash where the list needs none (D355). Not the same as a text slot (`{company}`, in [text-slots.md](text-slots.md)) or a chat reply's slot (its topic and case). Decisions.md D346.
 
+**News inbox** — `src/data/news/news_inbox.tres`, the book where lines written from the phone page wait until **File away inbox** in the News Flow tab moves each to its own book (decisions.md D356).
+
+**Remote news editor / news page** — the web page, on GitHub Pages, that writes news lines for coverage cells from a phone. Lines are saved on the phone and sent in batches; GitHub writes and checks them with the game's code (development.md, "Writing news from a phone"; D356, D357).
+
+**Ready line** — a line saved on the phone page and not yet sent. **Send all** sends the ready lines as one batch (D357).
+
+**Slot template** — the new, empty line `SlotTemplates` makes for one coverage slot, with every field but the words set (D356).
+
 **Pair (of news lines)** — a company news line joined by Requires Same Year to one market news line for the same company, and to nothing else. Unlike other linked lines, both count on the content coverage page (decisions.md D346).
 
 **Placeholder line** — a news line nobody has written yet: the category in capitals, a colon, and the conditions it was chosen for (`INDUSTRY REPORT: energy, down`), so it says on screen which line is missing (design §8.3).

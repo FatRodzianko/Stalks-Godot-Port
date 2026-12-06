@@ -1,0 +1,127 @@
+class_name NewsRequest
+extends RefCounted
+## One request from the remote news editor's page (decisions.md D356), read
+## from JSON and checked before anything is built from it. The page is public
+## and anyone holding the owner's token could send anything, so nothing in a
+## request is trusted: it names a slot or an id, never a file, and may set only
+## the fields the owner writes.
+##
+## Two shapes:
+##
+##     {"action": "add", "slot": {"row": "<row key>", "subject": "<id>",
+##      "subject_kind": "company" | "industry" | "none", "cell": 0-4},
+##      "fields": {...}}
+##     {"action": "edit", "id": "<news id>", "fields": {...}}
+##
+## `fields` may hold only `OWNER_FIELDS` for the line's kind.
+
+
+const ADD: String = "add"
+const EDIT: String = "edit"
+
+## The fields the owner writes, per kind. Everything else is fixed by the slot.
+const OWNER_FIELDS: Dictionary[NewsKind.Value, Array] = {
+	NewsKind.Value.MARKET: [&"headline", &"text", &"amount", &"plays_once"],
+	NewsKind.Value.INDUSTRY: [&"text", &"plays_once"],
+	NewsKind.Value.COMPANY: [&"text", &"plays_once"],
+	NewsKind.Value.WHISPER: [&"text", &"plays_once"],
+}
+
+## The largest effect, either way, a market news amount may have. Generous:
+## a check against typing an extra digit, not a game rule.
+const MAX_AMOUNT: int = 999
+
+
+var action: String = ""
+var row: StringName = &""
+var subject: StringName = &""
+var subject_is_industry: bool = false
+var cell: int = -1
+var id: StringName = &""
+var fields: Dictionary = {}
+## Empty when the request is well formed; otherwise why not.
+var error: String = ""
+
+
+## Reads `json`. Check `error` before using the result.
+static func parse(json: String) -> NewsRequest:
+	var request: NewsRequest = NewsRequest.new()
+	var parsed: Variant = quiet_parse(json)
+	if not parsed is Dictionary:
+		request.error = "The request is not a JSON object."
+		return request
+	var data: Dictionary = parsed
+	request.action = str(data.get("action", ""))
+	var given: Variant = data.get("fields", {})
+	if not given is Dictionary:
+		request.error = "The request's fields are not an object."
+		return request
+	request.fields = given
+	if request.action == ADD:
+		var slot: Variant = data.get("slot", null)
+		if not slot is Dictionary:
+			request.error = "An add request needs a slot."
+			return request
+		var slot_data: Dictionary = slot
+		request.row = StringName(str(slot_data.get("row", "")))
+		request.subject = StringName(str(slot_data.get("subject", "")))
+		var subject_kind: String = str(slot_data.get("subject_kind", ""))
+		if not subject_kind in ["company", "industry", "none"]:
+			request.error = "The slot's subject kind must be company, industry or none."
+			return request
+		request.subject_is_industry = subject_kind == "industry"
+		var cell_value: Variant = slot_data.get("cell", -1)
+		if not (cell_value is float or cell_value is int):
+			request.error = "The slot's cell must be a number."
+			return request
+		request.cell = int(cell_value)
+	elif request.action == EDIT:
+		request.id = StringName(str(data.get("id", "")))
+		if request.id.is_empty():
+			request.error = "An edit request needs an id."
+	else:
+		request.error = "The action must be add or edit."
+	return request
+
+
+## `json` parsed, or null when it is not JSON. Unlike `JSON.parse_string`,
+## prints no engine error: a bad request is an answer for the page, not a
+## fault in the tool.
+static func quiet_parse(json: String) -> Variant:
+	var parser: JSON = JSON.new()
+	if parser.parse(json) != OK:
+		return null
+	return parser.data
+
+
+## Sets the owner's fields on `line`. Returns why not, or "" when done. A
+## field outside `OWNER_FIELDS`, a wrong type or too long a text is refused.
+func apply_to(line: Resource) -> String:
+	var kind: int = NewsKind.of(line)
+	if not OWNER_FIELDS.has(kind):
+		return "This tool does not write %s." % NewsKind.display_name(kind).to_lower()
+	var allowed: Array = OWNER_FIELDS[kind]
+	for key: Variant in fields:
+		var field: StringName = StringName(str(key))
+		if not allowed.has(field):
+			return "A %s's %s is not written here." % [NewsKind.display_name(kind).to_lower(), field]
+		var value: Variant = fields[key]
+		match field:
+			&"headline", &"text":
+				if not value is String:
+					return "%s must be text." % String(field).capitalize()
+				var words: String = (value as String).strip_edges()
+				if words.length() > NewsInbox.MAX_TEXT:
+					return "%s is longer than %d characters." % [String(field).capitalize(), NewsInbox.MAX_TEXT]
+				line.set(field, words)
+			&"amount":
+				if not (value is float or value is int) or float(value) != floorf(float(value)):
+					return "The amount must be a whole number."
+				if absi(int(value)) > MAX_AMOUNT:
+					return "The amount must be between -%d and %d." % [MAX_AMOUNT, MAX_AMOUNT]
+				line.set(field, int(value))
+			&"plays_once":
+				if not value is bool:
+					return "Plays once must be true or false."
+				line.set(field, value)
+	return ""

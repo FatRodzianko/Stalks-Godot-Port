@@ -19,6 +19,11 @@ extends RefCounted
 const MARKET_BOOK: String = "market.tres"
 const COMPANIES_BOOK: String = "companies.tres"
 
+## The book lines written from a phone go into (decisions.md D356). The router
+## never sends a line there; **File away** moves its lines out, to the books
+## this file names (`NewsBookEditor.file_away_inbox`).
+const INBOX_BOOK: String = "news_inbox.tres"
+
 
 ## The path of the book `line` belongs in, inside `news_dir`.
 static func book_path_for(line: Resource, news_dir: String = ContentLibrary.NEWS_DIR) -> String:

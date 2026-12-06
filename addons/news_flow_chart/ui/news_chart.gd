@@ -122,6 +122,7 @@ var _report_opened: bool = false
 @onready var _rename_button: Button = %RenameButton
 @onready var _save_button: Button = %SaveButton
 @onready var _report_button: Button = %ReportButton
+@onready var _file_away_button: Button = %FileAwayButton
 @onready var _status_label: Label = %StatusLabel
 @onready var _chain_list: ItemList = %ChainList
 @onready var _search_box: LineEdit = %SearchBox
@@ -153,6 +154,7 @@ func _ready() -> void:
 	_rename_button.pressed.connect(_on_rename_button_pressed)
 	_save_button.pressed.connect(_on_save_button_pressed)
 	_report_button.pressed.connect(update_coverage_report)
+	_file_away_button.pressed.connect(file_away_inbox)
 	_chain_list.item_selected.connect(_on_chain_list_item_selected)
 	_search_box.text_changed.connect(_on_search_box_text_changed)
 	# A click opens an item when the button is let go, not when it is pressed:
@@ -603,6 +605,21 @@ func update_coverage_report() -> void:
 			_report_opened = true
 			open_report.call()
 	_set_message(message)
+
+
+## Moves the lines written from a phone out of the inbox book into the books
+## they belong in (decisions.md D356), as one edit that Undo takes back. Like
+## every edit, nothing is written until Save.
+func file_away_inbox() -> void:
+	var before: NewsGraph = _graph
+	var state_before: Dictionary = _snapshot()
+	var moved: Array[StringName] = _book_editor.file_away_inbox(news_dir)
+	if moved.is_empty():
+		_set_message("Nothing to file away: %s is empty." % NewsBookRouter.INBOX_BOOK)
+		return
+	_after_edit(before)
+	_record("File away %d inbox lines" % moved.size(), state_before)
+	_set_message("Filed away %d line(s) from %s. Save to keep it." % [moved.size(), NewsBookRouter.INBOX_BOOK])
 
 
 func has_unsaved_changes() -> bool:

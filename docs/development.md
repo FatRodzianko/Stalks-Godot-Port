@@ -932,6 +932,127 @@ row. Anything more joined than that is a chain.
 not exist, the page says so in red at the top. The numbers may then be wrong.
 Fix the problem first; the test suite names it too.
 
+### Writing news from a phone
+
+The **remote news editor** is a web page that shows the same grid as the
+content coverage page, on a phone or any browser. Tap a missing cell, write
+the line, save it. Saved lines wait on the phone until **Send all**. GitHub
+then writes them into the game's files with the game's own code, checks each
+one, and commits the ones that pass to `main` (decisions.md D356, D357). No
+Godot and no PC are needed to write a line; the PC only pulls them in later.
+
+New lines go into their own book, `src/data/news/news_inbox.tres`, and stay
+there until **File away inbox** in the editor moves each one to the book it
+belongs in. That keeps phone commits out of the books you are editing on the
+PC.
+
+**What it writes.** One line for one coverage cell: market news, industry
+news, company news or a whisper. The cell fixes every field except the words
+(and, for market news, the effect amount and **Plays once**). It can also
+replace a placeholder's words, wherever the placeholder is, and change a line
+still in the inbox. Anything else, such as chains, the paired company news rows
+and chat replies, is done in the editor's News Flow tab.
+
+**Who can save.** Only somebody whose GitHub account can push to this
+repository, with a token made for it. The page is public but holds no data and
+no secret: without a token it shows only the sign-in form.
+
+#### One-time setup
+
+Done once, on a PC, in a web browser signed in to GitHub. Code cannot do it,
+because it is GitHub's own settings.
+
+1. Push `main` to GitHub. The workflows in `.github/workflows/` only run once
+   they are on GitHub.
+2. On the repository's GitHub page, click **Settings** (top row, right).
+3. In the left column, click **Pages**.
+4. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+5. Click **Actions** (top row).
+6. In the left column, click **News page**, then **Run workflow** (right),
+   then the green **Run workflow** button. This publishes the page.
+7. In the left column, click **News inbox**. Check it has a run named
+   **News page data** with a green tick. The push in step 1 started it; it
+   writes the data the page reads, on a branch of its own called `news-data`.
+   If there is no run, push any change under `src/data/` or wait for the next.
+8. Wait for both to finish (a green tick, a minute or two).
+
+Then make the token the page signs in with:
+
+1. On GitHub, click your picture (top right), then **Settings**.
+2. In the left column, at the bottom, click **Developer settings**.
+3. Click **Personal access tokens**, then **Fine-grained tokens**.
+4. Click **Generate new token**.
+5. **Token name**: anything, for example `news page`.
+6. **Expiration**: 90 days.
+7. **Repository access**: **Only select repositories**, then pick this
+   repository.
+8. Under **Permissions**, **Repository permissions**:
+   - **Actions**: **Read and write** (to start a save and follow it);
+   - **Contents**: **Read-only** (to read the page data).
+   Leave everything else at **No access**. **Metadata: Read-only** is added by
+   itself.
+9. Click **Generate token**, then copy the token (it starts `github_pat_`). It
+   is shown once.
+10. On the phone, open `https://<your GitHub name>.github.io/<repository name>/`.
+11. Paste the token into **Access token** and tap **Sign in**.
+
+The token is kept in that phone's browser only. **It cannot push code**: with
+Actions and Contents read-only it can only start the repository's own
+workflows, and the News inbox workflow writes nothing but news lines it has
+checked. If the phone is lost, delete the token: steps 1 to 3 above, then
+**Delete** beside it. When it expires, make a new one the same way and sign in
+again.
+
+#### Writing lines
+
+1. Open the page and pick **Company**, **Industry** or **Other**, then a
+   company or industry.
+2. Tap a cell marked **missing**, **generic** or **placeholder**.
+3. Tap **Write this line**, or **Replace placeholder** for a placeholder.
+4. The grey pills say what the cell fixes. Type the words. The dashed buttons
+   under the text put a `{company}` or `{industry}` token in at the cursor.
+5. Tap **Save to send later**. The cell turns blue: a line is waiting.
+6. Repeat for as many lines as you like. Each is kept on the phone, also if
+   the page is closed. A half-written form is kept too.
+7. Tap **Sync** (bottom), then **Send all**.
+8. The page follows the run. Each line gets a tick or a reason. Usually a few
+   minutes; the page can be closed meanwhile.
+
+A line that fails its check goes back on the ready list with the reason. Tap
+**Change**, fix it, save, and send again. Nothing that failed is committed.
+
+**One batch at a time.** **Send all** waits while a batch is still being
+written. GitHub keeps only one waiting run of a workflow and cancels an older
+waiting one, so the page never queues a second (D357). Up to 60 lines go in one
+batch; any more stay ready for the next.
+
+#### Bringing the lines to the PC
+
+The lines are committed to `main` on GitHub. To have them in the editor:
+
+1. Close Godot. The pull changes `.tres` files under it, and an open editor
+   would reload them and drop unsaved work.
+2. In PowerShell, in the project folder, run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1
+   ```
+
+   It refuses, and changes nothing, if Godot is running, if the folder is not on
+   `main`, or if `news_inbox.tres` has changes not yet committed. It lists the
+   commits it brought in.
+3. Open the project again.
+4. Click **News Flow** at the top of the editor. The new lines are there, with
+   ids marked `p` (`mkt_bear_crash_p1`), so they never clash with ids made on
+   the PC.
+5. Click **File away inbox** in the tab's toolbar. Each line moves to its own
+   book.
+6. Click **Save**, then commit.
+
+A replaced placeholder is not in the inbox: it was changed where it was, so
+the commit touches that line's own book. Commit your own work on that book
+before pulling; `pull.ps1` says so if git refuses.
+
 ## 6a. Playing a networked match yourself
 
 Multiplayer needs two copies of the game running. **You do not need to export a

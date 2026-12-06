@@ -51,7 +51,7 @@ measurements, and the networked design, all built.
 | [original-game-audit.md](original-game-audit.md) | A functional inventory of the shipped Unity game — screens, controls, settings, lobby flow, feedback, failure modes — each marked ported, changed or missing, with the gap list in §17 | You are planning work, or need to know whether the port still does something the original did |
 | [architecture.md](architecture.md) | The four layers, the simulation's internals, the year pipeline, the network design, and the determinism contract | You are writing or reading code |
 | [decisions.md](decisions.md) | A dated log of every significant decision, with the reasoning and what it rules out | You are about to change something structural, or wondering "why on earth is it like this" |
-| [development.md](development.md) | Toolchain setup on a fresh machine, the verification loop, how to add content, and project conventions | You are setting up, or doing the work |
+| [development.md](development.md) | Toolchain setup on a fresh machine, the verification loop, how to add content (also from a phone: "Writing news from a phone"), and project conventions | You are setting up, or doing the work |
 | [exporting.md](exporting.md) | Export templates, presets, and getting a build onto a second computer | You need a runnable build rather than the editor |
 | [publishing.md](publishing.md) | Uploading a release build to a Steam branch with SteamPipe, and the two tests that needs | You are putting a build on Steam |
 | [steam-integration.md](steam-integration.md) | The Phase 6 plan, which GodotSteam build to use and why, and the owner's setup steps | You are working on Steam, or about to download anything for it |

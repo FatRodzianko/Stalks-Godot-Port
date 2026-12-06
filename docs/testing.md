@@ -1028,6 +1028,46 @@ opening nothing, reading the tool's output, and one real run of the tool in its
 own Godot process, writing the page under `user://`. Opening the page in a
 browser is not tested: the tests swap it for a counter, and it is checked by
 hand (manual-testing.md, BX).
+
+### The remote news editor (D356, D357)
+
+**What `test_news_inbox.gd` covers**, headless, writing only under `user://`:
+- **every cell's line fills that cell**: `SlotTemplates` makes the line for
+  every cell of a company's, an industry's and the global rows, and
+  `ContentCoverage` counts each one DONE in its own cell. This ties the two
+  together (D60): if the coverage rules change and the templates do not, it
+  fails;
+- the cells that get no line: the paired rows and the not-needed flat cell;
+- the writer: a line appended loads back with every field, quotes,
+  backslashes and newlines included, and every line of the old file is still
+  there; a condition comes back; setting a field changes one line of the file
+  and only that line's field;
+- requests refused when malformed, and fields refused when they are not the
+  owner's or not sane;
+- the `p` ids counting apart from the editor's;
+- **File away inbox** moving a line to its own book.
+
+**What was checked by hand, not by the suite** (2026-12-06):
+- **The editor leaves written text alone.** A mixed inbox of eight lines of
+  every kind, and an edited placeholder in `market.tres`, written by the
+  writer, then opened and saved in the editor: byte-identical. Not automated,
+  because only the editor (not a headless script) saves books the way they
+  are kept. Repeat it if `NewsBookTextWriter` or the book layout changes.
+- **The workflow's scripts** ran on Linux (Ubuntu under WSL, Godot 4.7.2 for
+  Linux) against a local bare repository standing in for GitHub: a batch of
+  four with two good lines, one with a bad token and one malformed (two
+  committed in one commit, two refused with reasons); `main` moving during a
+  batch (retried and committed on the new `main`); a batch where nothing
+  passes (no commit); an unsafe request id and a request that is not JSON.
+- **The page** in a browser at phone width, with GitHub's API replaced by a
+  stand-in: saving to the ready list, changing a ready line, Send all, a batch
+  where one line failed (it went back to ready with its reason), a run that
+  ended with no result (all its lines went back), Send all refused while a
+  batch is in flight.
+
+**Not tested at all until it first runs on GitHub:** the workflows themselves
+(GitHub's runner, the Godot download and cache, Pages, the token's
+permissions), and `pull.ps1` against a real remote. manual-testing.md, BY.
 **Against the real files:**
 - `requirements.cfg` lists every row, with the stretch goals off;
 - the real content requires exactly the owner's arithmetic: 25 a company, 20 an

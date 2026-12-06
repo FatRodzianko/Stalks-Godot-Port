@@ -13419,3 +13419,88 @@ move columns, so a row with four cells would put the wrong label over each
 one. A cell that says "not needed" keeps the columns lined up.
 
 **Rules out:** counting a flat own-move line toward the totals.
+
+### D356 - News is written from a phone through GitHub, with the game's own code
+
+**2026-12-06 · Accepted**
+
+The owner writes StalkleHeads news away from the PC. A static page on GitHub
+Pages (`tools/news_inbox/web/index.html`) shows the content coverage grid and a
+form for one cell. It decides nothing: what each cell needs and fixes comes
+from `coverage.json`, which `tools/news_inbox/export_page_data.gd` writes with
+`ContentCoverage` and `SlotTemplates`. Saving starts the **News inbox**
+workflow, which builds the line in headless Godot (`apply_request.gd`), checks
+it in a second Godot process (`verify_request.gd`) and commits it to `main`.
+How to set it up and use it: development.md, "Writing news from a phone".
+
+- **The game's code writes the line, not the page.** The id comes from
+  `NewsIdMaker`, the fields from `SlotTemplates`, the checks from the content
+  validator and `ContentCoverage`. A second copy of those rules in JavaScript
+  would drift from the first (D60).
+- **A line is committed only when all four checks hold:** no content error
+  the validator did not already report; the line reloads with exactly the
+  fields meant; every other news line is unchanged and no other appeared; for
+  a new line, the coverage cell it was written for now reads DONE (for a
+  replaced placeholder, the line no longer reads as one). Exactly one news book
+  may change, or the workflow refuses.
+- **The book is written as text.** `ResourceSaver.save` from a headless script
+  rewrites a whole book: blocks reordered, external ids renamed, `uid` lines
+  dropped (news-flow-chart.md §1.1). `NewsBookTextWriter` instead adds one
+  line's blocks in the place and form the editor itself writes them, so the
+  commit is the line and nothing else, and a later save in the editor leaves
+  the file byte-identical (checked for every kind, and for an edited
+  placeholder in `market.tres`).
+- **New lines go to their own book, `news_inbox.tres`.** A phone commit then
+  never touches a book the owner may be editing on the PC, so pulling cannot
+  conflict. **File away inbox** in the News Flow tab moves the lines to their
+  books (`NewsBookEditor.file_away_inbox`). A replaced placeholder is the
+  exception: it is changed where it is.
+- **Page ids carry a `p`** (`mkt_bear_crash_p1`, `NewsIdMaker.next_id` with a
+  marker). The PC's editor numbers new lines from what is saved, and cannot
+  know what the phone has committed since, so without the marker both could
+  make `mkt_bear_crash_3`. The marked numbers count separately.
+- **Who may save is GitHub's rule.** Starting a workflow needs write access to
+  the repository; anybody else's token is refused by GitHub, and the page only
+  says so sooner. The owner's token is fine-grained, for this repository
+  only, with Actions read/write and Contents read-only: it can start the
+  repository's workflows and read, never push. The request reaches the shell
+  only through environment variables and is parsed as JSON by Godot
+  (`NewsRequest`), which accepts only the owner's fields for that kind of line.
+  Every save is a commit, so a bad one is a `git revert`.
+- **Pull with Godot closed.** The editor reloads a changed book when it gets
+  focus, replaces its items and drops unsaved edits. `pull.ps1` refuses while
+  Godot runs.
+
+**Rules out:** a page that writes `.tres` text itself; saving from a headless
+script with `ResourceSaver`; a server of our own to receive saves; phone lines
+written straight into the books the PC edits.
+
+### D357 - The phone saves lines in batches
+
+**2026-12-06 · Accepted**
+
+At first every Save started one workflow run. GitHub keeps one running and one
+waiting run per concurrency group and **cancels an older waiting run** when a
+newer one arrives, so three quick saves would lose the second. Each run also
+pays a minute or so to start and import the project.
+
+So **Save** keeps a line on the phone, on a ready list in the browser's
+storage, and **Send all** starts one run for the whole batch
+(`tools/news_inbox/save_batch.sh`). Each line is still written and checked on
+its own, on top of the lines before it that passed (git's index holds those);
+a line that fails is undone, reported and put back on the phone's ready list,
+and the rest go on. The lines that pass are one commit. If `main` moved while
+the batch ran, the whole batch is written and checked again on the new `main`,
+up to three times, so what is committed is always what was checked.
+
+- **One batch at a time.** The page will not send while a batch is being
+  written, so a waiting run is never cancelled. A run that ends with no result
+  (cancelled, or the machine failed) puts its lines back on the ready list.
+- **Up to 60 lines a batch**, and the batch must fit GitHub's 65,535-character
+  limit on a workflow input; the page sends what fits and keeps the rest ready.
+- **Drafts never leave the phone until sent.** A half-written form, the ready
+  list and the record of batches sent live in that browser's `localStorage`,
+  so closing the page loses nothing. Clearing the browser's site data does.
+
+**Rules out:** one workflow run per saved line; queueing a second batch
+behind one still running.

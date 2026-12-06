@@ -1,0 +1,101 @@
+# The remote news editor's back end (decisions.md D356; how to use it:
+# docs/development.md, "Writing news from a phone").
+#
+# - Started by the page's Send all (workflow_dispatch): writes a batch of news
+#   lines with the game's own code in headless Godot, checks each one, and
+#   commits those that pass to main in one commit (D357).
+# - On a push to main that touches the content: refreshes the page's data.
+#
+# Either way it then publishes, on the `news-data` branch, `coverage.json`
+# (what the page shows) and, for a batch, `results/<request id>.json` (what
+# happened to each line, and why a line was not saved).
+#
+# Security: only an account with write access to this repository can start a
+# workflow. The request is attacker-controlled data all the same: it reaches
+# the shell only through environment variables, never through `${{ }}` inside
+# a script, and Godot parses it as JSON (tools/news_inbox/news_request.gd).
+
+name: News inbox
+
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('News batch {0}', inputs.request_id) || 'News page data' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Chosen by the page; names the result file.
+        required: true
+        type: string
+      request:
+        description: The lines to write, as JSON (tools/news_inbox/save_batch.sh).
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/**'
+      - 'tools/content_coverage/**'
+      - 'tools/news_inbox/*.gd'
+
+permissions:
+  contents: write
+
+# One batch at a time, so ids and pushes never race. GitHub keeps only one
+# waiting run per group and cancels an older waiting one, which is why the
+# page sends one batch and waits for it rather than one run per line.
+concurrency:
+  group: news-inbox
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+  DATA_BRANCH: news-data
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 20
+
+      - name: Restore Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          cd ~/godot
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_BIN}.zip"
+          unzip -q godot.zip
+          rm godot.zip
+          chmod +x "$GODOT_BIN"
+
+      - name: Import the project
+        run: |
+          if ! ~/godot/"$GODOT_BIN" --headless --import > /tmp/import.log 2>&1; then
+            tail -n 50 /tmp/import.log
+            exit 1
+          fi
+
+      - name: Write and check the lines
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUEST: ${{ inputs.request }}
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: bash tools/news_inbox/save_batch.sh
+
+      - name: Publish the page data
+        if: always()
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: bash tools/news_inbox/publish_data.sh

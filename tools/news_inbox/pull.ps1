@@ -1,0 +1,73 @@
+# Pulls news written from a phone (decisions.md D356) into this folder.
+#
+#     powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1
+#
+# Why a script and not a plain `git pull`:
+# - It refuses while Godot is running. The editor reloads a changed news book
+#   in place and silently drops unsaved edits to it, and the News Flow tab can
+#   save its stale copy over the pulled lines (docs/development.md, "Writing
+#   news from a phone").
+# - It stops, changing nothing, when git cannot merge cleanly, and says why.
+# - It lists the lines that arrived.
+
+# Not 'Stop': Windows PowerShell 5.1 then stops the script at the first line
+# git writes to stderr, before this script can say what went wrong. Every git
+# call below checks $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
+$root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
+Set-Location $root
+
+$godot = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like 'Godot*' }
+if ($godot) {
+    Write-Host 'Godot is running. Save your work in the editor, close Godot, then run this again.' -ForegroundColor Yellow
+    exit 1
+}
+
+$branch = (git rev-parse --abbrev-ref HEAD).Trim()
+if ($branch -ne 'main') {
+    Write-Host "This folder is on branch '$branch', not main. Switch to main first." -ForegroundColor Yellow
+    exit 1
+}
+
+$inboxChanges = git status --porcelain -- src/data/news/news_inbox.tres
+if ($inboxChanges) {
+    Write-Host 'src/data/news/news_inbox.tres has changes here that are not committed (File away, perhaps).' -ForegroundColor Yellow
+    Write-Host 'Commit them first, then run this again.' -ForegroundColor Yellow
+    exit 1
+}
+
+git fetch --quiet origin
+if ($LASTEXITCODE -ne 0) { Write-Host 'Could not reach GitHub.' -ForegroundColor Red; exit 1 }
+
+$incoming = @(git log --format='%s' HEAD..origin/main)
+if ($incoming.Count -eq 0) {
+    Write-Host 'Already up to date. Nothing new from GitHub.'
+    exit 0
+}
+
+$before = (git rev-parse HEAD).Trim()
+git merge --ff-only --quiet origin/main 2>$null
+if ($LASTEXITCODE -ne 0) {
+    # Local commits not on GitHub yet: a normal merge.
+    $output = git merge --no-edit origin/main 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $conflicted = @(git diff --name-only --diff-filter=U)
+        if ($conflicted.Count -gt 0) {
+            git merge --abort
+            Write-Host 'Stopped: these files changed both here and on GitHub, so git cannot merge them by itself:' -ForegroundColor Red
+            $conflicted | ForEach-Object { Write-Host "  $_" }
+            Write-Host 'Nothing was changed. Ask for help merging them.'
+        } else {
+            Write-Host 'Stopped: git would overwrite changes here that are not committed:' -ForegroundColor Red
+            $output | Where-Object { $_ -match '^\s+\S' } | ForEach-Object { Write-Host "  $_" }
+            Write-Host 'Commit your work on those files, then run this again.'
+            Write-Host 'Nothing was changed.'
+        }
+        exit 1
+    }
+}
+
+Write-Host 'Pulled from GitHub:' -ForegroundColor Green
+git log --format='  %s' "$before..HEAD" --no-merges
+Write-Host 'Open the project in Godot again; the news is in src/data/news/news_inbox.tres until you File away.'
+exit 0

@@ -26,15 +26,21 @@ extends RefCounted
 
 
 ## The id for `line`, given every id taken: live items and retired ones.
-static func next_id(line: Resource, taken: Array[StringName]) -> StringName:
-	var prefix: String = prefix_for(line)
-	var pattern: RegEx = RegEx.create_from_string("^%s_(\\d+)$" % prefix)
+##
+## `marker`, when given, goes between the prefix and the number:
+## `mkt_bear_crash_p1`. The remote news editor marks its ids with `p`
+## (`NewsInbox.ID_MARKER`): it cannot see lines added on the PC and not yet
+## committed, so it numbers its own apart and cannot collide with them
+## (decisions.md D356). Marked and unmarked ids are counted separately.
+static func next_id(line: Resource, taken: Array[StringName], marker: String = "") -> StringName:
+	var prefix: String = "%s_%s" % [prefix_for(line), marker]
+	var pattern: RegEx = RegEx.create_from_string("^%s(\\d+)$" % prefix)
 	var highest: int = 0
 	for id: StringName in taken:
 		var found: RegExMatch = pattern.search(String(id))
 		if found != null:
 			highest = maxi(highest, found.get_string(1).to_int())
-	return StringName("%s_%d" % [prefix, highest + 1])
+	return StringName("%s%d" % [prefix, highest + 1])
 
 
 ## The part of the id before the number, from the item's own fields.

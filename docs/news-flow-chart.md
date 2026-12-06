@@ -74,6 +74,12 @@ third-party dependency for a successor to keep working. Building directly on
    (`<godot> --headless -e`), which is how Phase 1 re-saved the books. So the tool
    saves only from the editor. The headless tests save only to throwaway copies
    under `user://`, never to `src/data/news/`.
+
+   Found later (2026-12-06, for the remote news editor): a headless save does
+   more than drop the `uid` line. It rewrites the whole file, reordering blocks
+   and renaming external ids. The remote editor therefore writes book text
+   itself, in the editor's own layout, and never saves a book through Godot
+   from a script (decisions.md D356).
 3. **The loader reads every `.tres` file in `src/data/news/` and refuses any that
    is not a `NewsBook`.** So anything else the tool writes, such as chain names,
    must live outside that folder.
@@ -170,6 +176,9 @@ needs the width, and a side panel would be too narrow.
   opens the page in the browser the first time; after that, refresh the page.
   It reads the books as saved, so it says when unsaved changes are not in it
   (D348).
+- **File away inbox.** Moves each line in `news_inbox.tres`, where lines
+  written from the phone wait, to the book it belongs in. Undo takes it back;
+  Save keeps it (D356; development.md, "Writing news from a phone").
 
 ---
 

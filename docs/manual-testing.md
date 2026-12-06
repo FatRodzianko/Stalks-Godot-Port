@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by)
 
 ---
 
@@ -5636,6 +5636,41 @@ checks the one thing the tests cannot: the page opening in your browser.
 8. Check no second browser tab opens.
 9. Check the status line ends **Refresh the report page to see it.**
 10. Close the editor.
+
+<a id="section-by"></a>
+
+### BY - The remote news editor, first run on GitHub (decisions.md D356, D357)
+
+After the one-time setup in development.md, "Writing news from a phone". On
+the phone, then on the PC. Checks what no local test could: GitHub's side.
+
+1. On the phone, open the page and sign in with the token.
+2. Check the grid shows, and the companies list matches the game's.
+3. Pick a company and tap a red **missing** cell in **Whisper · next year's outcome**.
+4. Tap **Write this line**.
+5. Type a whisper and tap **Save to send later**.
+6. Check the cell now reads **1 ready**, in blue.
+7. Tap another missing cell, write a line, and save it.
+8. Tap **Sync**.
+9. Check **Ready to send (2)** lists both.
+10. Tap **Send all (2)**.
+11. Check the page shows **Writing and checking in Godot**.
+12. Wait until it shows **Committed to main** (a few minutes).
+13. Check both lines have a tick and an id ending `_p1` or similar.
+14. Tap **Back to sync**, then **Coverage**.
+15. Check both cells now read **✓ 1**.
+16. On the PC, close Godot.
+17. In PowerShell, in the project folder, run `powershell -ExecutionPolicy Bypass -File .\tools\news_inbox\pull.ps1`.
+18. Check it lists one commit, **News (phone): 2 line(s)**.
+19. Open the project in the Godot editor.
+20. Click **News Flow** at the top of the editor.
+21. Check both lines are there.
+22. Click **File away inbox**.
+23. Check the status line says it filed away 2 lines.
+24. Click **Save**.
+25. Run `git status` in PowerShell.
+26. Check only `news_inbox.tres` and the whisper's own book changed.
+27. Close the editor.
 
 ### Known gaps, so they are not surprises
 
