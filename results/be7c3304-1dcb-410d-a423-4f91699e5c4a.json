@@ -1,0 +1,36 @@
+{
+  "request_id": "be7c3304-1dcb-410d-a423-4f91699e5c4a",
+  "ok": true,
+  "commit": "6c564a981f8b292cc9a439cec2ed3423f60610fb",
+  "message": "Committed all 4 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:boobtube:0:54f65efc",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:boobtube:1:a0136e0a",
+      "ok": true,
+      "id": "whisp_company_falls_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:boobtube:3:31c4a571",
+      "ok": true,
+      "id": "whisp_company_rises_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:boobtube:4:a93c934d",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
