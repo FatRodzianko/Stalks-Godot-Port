@@ -63,9 +63,9 @@ func _run(work: String) -> Dictionary:
 		if line == null:
 			return NewsInboxResult.failed(result, "There is no news line %s." % request.id)
 		book_path = editor.book_path_of(request.id)
-		var placeholder: bool = ContentCoverage.is_placeholder(ContentCoverage.words_of(line))
-		if not NewsInbox.is_inbox(book_path) and not placeholder:
-			return NewsInboxResult.failed(result, "Only placeholders and lines still in the inbox are edited from here. Edit %s in the editor." % request.id)
+		var stale: String = request.stale_reason(line)
+		if not stale.is_empty():
+			return NewsInboxResult.failed(result, stale)
 		for key: Variant in request.fields:
 			changed[StringName(str(key))] = true
 		var refusal: String = request.apply_to(line)

@@ -2,9 +2,8 @@ extends SceneTree
 ## Writes `coverage.json`, everything the remote news editor's page shows
 ## (decisions.md D356): the content coverage page's numbers (`CoveragePage`,
 ## D346), and for each cell the line `SlotTemplates` would write there; plus
-## the placeholder lines and the lines still in the inbox, which the page may
-## edit; and the words of every news line, which the page shows read-only
-## (D359). Run by the news inbox GitHub workflow after every save and every push
+## every news line the page may show and edit, with its fields and book
+## (D359, D360). Run by the news inbox GitHub workflow after every save and every push
 ## that touches the content:
 ##
 ##     <godot> --headless --path . --script res://tools/news_inbox/export_page_data.gd -- <file>
@@ -78,8 +77,7 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 		"companies": companies,
 		"industries": industries,
 		"global": _rows(coverage.global_rows(), &"", "none", library),
-		"items": _editable_items(library),
-		"lines": _all_lines(library),
+		"items": _items(library),
 		"owner_fields": _owner_fields(),
 	}
 
@@ -119,8 +117,9 @@ static func _cells(
 	return plain
 
 
-## The lines the page may edit: placeholders, and lines still in the inbox.
-static func _editable_items(library: ContentLibrary) -> Dictionary:
+## Every news line of a kind the page writes, by id: what it shows when a cell
+## is tapped, and what an edit starts from (D359, D360).
+static func _items(library: ContentLibrary) -> Dictionary:
 	var books: Dictionary[String, NewsBook] = NewsBookEditor.load_books(ContentLibrary.NEWS_DIR)
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
 	var items: Dictionary = {}
@@ -131,8 +130,6 @@ static func _editable_items(library: ContentLibrary) -> Dictionary:
 		var id: StringName = line.get("id")
 		var book: String = editor.book_path_of(id)
 		var placeholder: bool = ContentCoverage.is_placeholder(ContentCoverage.words_of(line))
-		if not placeholder and not NewsInbox.is_inbox(book):
-			continue
 		var fields: Dictionary = {}
 		for field: StringName in NewsRequest.OWNER_FIELDS[kind]:
 			fields[String(field)] = line.get(field)
@@ -145,26 +142,6 @@ static func _editable_items(library: ContentLibrary) -> Dictionary:
 			"fields": fields,
 		}
 	return items
-
-
-## Every news line's owner fields and book, by id, for the page to show when a
-## cell is tapped (D359). Read-only: the page edits only `items`.
-static func _all_lines(library: ContentLibrary) -> Dictionary:
-	var books: Dictionary[String, NewsBook] = NewsBookEditor.load_books(ContentLibrary.NEWS_DIR)
-	var editor: NewsBookEditor = NewsBookEditor.new(books)
-	var lines: Dictionary = {}
-	for line: Resource in library.news.all_lines():
-		var kind: int = NewsKind.of(line)
-		if not SlotTemplates.KIND_NAMES.has(kind):
-			continue
-		var fields: Dictionary = {}
-		for field: StringName in NewsRequest.OWNER_FIELDS[kind]:
-			fields[String(field)] = line.get(field)
-		lines[String(line.get("id"))] = {
-			"book": editor.book_path_of(line.get("id")).get_file(),
-			"fields": fields,
-		}
-	return lines
 
 
 static func _owner_fields() -> Dictionary:

@@ -287,13 +287,13 @@ function unwritableHelp(row) {
   return "Lines here are written on the PC.";
 }
 
-// The words of the lines already in a cell, read-only (decisions.md D359).
-// Every value goes in as text, never as markup.
+// The words of the lines already in a cell, each with Edit (decisions.md
+// D359, D360). Every value goes in as text, never as markup.
 function writtenLines(cell) {
-  const known = cell.ids.filter((id) => DATA.lines && DATA.lines[id]);
+  const known = cell.ids.filter((id) => DATA.items[id] && !DATA.items[id].placeholder);
   if (!known.length) return null;
   return el("div", { class: "list written" }, known.map((id) => {
-    const line = DATA.lines[id];
+    const line = DATA.items[id];
     const fields = line.fields;
     const extras = [];
     if (fields.amount !== undefined && fields.amount !== 0) extras.push(`amount ${fields.amount}`);
@@ -301,7 +301,8 @@ function writtenLines(cell) {
     return el("div", {}, el("div", { class: "grow" },
       fields.headline ? el("b", { class: "linetext", text: fields.headline }) : null,
       el("div", { class: "linetext", text: fields.text || "" }),
-      el("div", { class: "tag", text: [id, line.book, ...extras].join(" · ") })));
+      el("div", { class: "tag", text: [id, line.book, ...extras].join(" · ") })),
+      el("button", { class: "btn", text: "Edit", onclick: () => { closeSheet(); openForm({ action: "edit", id }); } }));
   }));
 }
 
@@ -336,7 +337,7 @@ function cellHelp(cell) {
 
 // target is one of:
 // - {action: "add", row, index}: a new line for a coverage cell;
-// - {action: "edit", id}: a placeholder, or a line in news_inbox.tres;
+// - {action: "edit", id}: any written line (D360);
 // - {ready: key}: a line already ready to send, opened again to change it.
 function openForm(target) {
   let request, kind, fixed, tokens, values, draftKey, title;
@@ -359,7 +360,8 @@ function openForm(target) {
     title = `${subjectName(target.row)} · ${target.row.label} · ${columnName(target.row, target.index)}`;
   } else {
     const item = DATA.items[target.id];
-    request = { action: "edit", id: target.id };
+    // What the page showed: the line is refused if it changed since (D360).
+    request = { action: "edit", id: target.id, seen: { ...item.fields } };
     ({ kind, fixed, tokens } = item);
     values = { ...item.fields };
     if (item.placeholder) {
@@ -367,7 +369,10 @@ function openForm(target) {
       if ("text" in values) values.text = "";
     }
     const already = store.ready.find((each) => each.key === `edit:${target.id}`);
-    if (already) values = { ...already.request.fields };
+    if (already) {
+      values = { ...already.request.fields };
+      if (already.request.seen) request.seen = already.request.seen;
+    }
     draftKey = `edit:${target.id}`;
     title = item.placeholder ? `Replace ${target.id}` : `Edit ${target.id}`;
   }
@@ -424,10 +429,16 @@ function openForm(target) {
     showSync();
   } }) : null;
   openPanel(title, [
-    el("div", { class: "pills" }, fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part })), el("span", { class: "pill", text: "Book: news_inbox.tres" })),
+    el("div", { class: "pills" }, fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part })), el("span", { class: "pill", text: `Book: ${bookOf(request)}` })),
     ...body, save, remove,
     el("div", { class: "tag", text: "Saved lines wait on this device until Send all on the Sync tab. Nothing reaches GitHub before then." }),
   ]);
+}
+
+// Where a request's line is written: new lines go to the inbox.
+function bookOf(request) {
+  if (request.action === "add") return "news_inbox.tres";
+  return DATA.items[request.id] ? DATA.items[request.id].book : "?";
 }
 
 // The fixed fields and tokens of a slot named in a ready line.

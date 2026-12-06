@@ -5639,7 +5639,7 @@ checks the one thing the tests cannot: the page opening in your browser.
 
 <a id="section-by"></a>
 
-### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358)
+### BY - The remote news editor, first run on GitHub (decisions.md D356, D357, D358, D360)
 
 After the one-time setup in development.md, "Writing news from a phone". On
 the phone, then on the PC. Checks what no local test could: GitHub's side.
@@ -5675,6 +5675,28 @@ the phone, then on the PC. Checks what no local test could: GitHub's side.
 29. Run `git status` in PowerShell.
 30. Check only `news_inbox.tres` and the whisper's own book changed.
 31. Close the editor.
+
+Editing a filed line (D360):
+
+32. On the phone, tap ⟳ at the top.
+33. Pick a company and tap a green **✓** cell.
+34. Check the sheet shows the line's words, id and book.
+35. Tap **Edit** beside the line.
+36. Check the form names the line's own book, not `news_inbox.tres`.
+37. Change a word and tap **Save to send later**.
+38. Tap **Sync**, then **Send all (1)**.
+39. Wait until it shows **Committed to main**.
+40. On the PC, run `pull.ps1` with Godot closed.
+41. Check it lists the line as `<id> (<book>)` under the commit.
+42. Open the project, click **News Flow**, and check the line has the new word.
+43. On the phone, without tapping ⟳, tap the same cell and **Edit** the same line again.
+44. Change another word, save, and **Send all**.
+45. Check it is committed (the page's copy was current, so it is not refused).
+46. On the PC, change the same line's text in the News Flow tab, **Save**, commit, and run `git push`.
+47. On the phone, without tapping ⟳, edit the same line once more and **Send all**.
+48. Check it is refused with **was changed after this page loaded it**.
+49. Tap ⟳, then **Edit** the line again.
+50. Check the form shows the PC's words.
 
 ### Known gaps, so they are not surprises
 

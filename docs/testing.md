@@ -1052,7 +1052,9 @@ hand (manual-testing.md, BX).
   passes that check (so a new kind of section in a book fails here first,
   not silently on GitHub); an amount too large for an `int` is refused, not
   wrapped round;
-- the page data holding every news line's words and book (D359).
+- the page data holding every news line's words and book (D359);
+- an edit refused when the line changed since the page loaded it, and the
+  values compared as they come back from JSON (D360).
 
 **What was checked by hand, not by the suite** (2026-12-06):
 - **The editor leaves written text alone.** A mixed inbox of eight lines of
@@ -1082,7 +1084,15 @@ hand (manual-testing.md, BX).
   violation in the console, an inline script and an outside image refused,
   the token in `sessionStorage` unless remembered. Again for D359: a written
   cell's sheet shows the line's headline, text, id, book and amount; a paired
-  cell opens with the reason and no **Write**.
+  cell opens with the reason and no **Write**. For D360: **Edit** on a
+  filed line opens it with its own book named, and the saved edit carries
+  the values shown.
+- **D360 on Linux**, the three jobs as before: a batch with an edit of a
+  filed line (`mkt_bear_crash_3` in `market.tres`, committed, two lines of
+  the book changed), a stale edit (refused with the reason) and an add; the
+  commit message listed `<id> (<book>)` for both. `pull.ps1` against a local
+  bare repository: a clash in `market.tres` named the phone's line under the
+  file and changed nothing; a clean pull listed the line under its commit.
 
 **First run on GitHub, 2026-12-06:** one market news line for a company,
 written on the phone, sent, and committed by the workflow: the check, commit

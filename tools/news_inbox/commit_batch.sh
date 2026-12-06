@@ -75,7 +75,7 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 count=$(jq '[.lines[] | select(.ok)] | length' "$RESULT")
 {
 	printf 'News (phone): %d line(s)\n\n' "$count"
-	jq -r '.lines[] | select(.ok) | .id' "$RESULT"
+	jq -r '.lines[] | select(.ok) | "\(.id) (\(.book))"' "$RESULT"
 } > /tmp/work/message.txt
 git commit --quiet -F /tmp/work/message.txt || fail "The commit failed; nothing was committed."
 commit=$(git rev-parse HEAD)

@@ -1024,10 +1024,14 @@ again.
 8. The page follows the run. Each line gets a tick or a reason. Usually a few
    minutes; the page can be closed meanwhile.
 
-Tapping any cell shows the words of the lines already in it, read-only
-(D359). Only placeholders and lines still in the inbox can be changed from the
-phone. The paired rows open but offer no **Write**: a paired line must be
-linked to a market news line, which is done in the News Flow Chart.
+Tapping any cell shows the words of the lines already in it (D359), each with
+**Edit** (D360). An edit changes the line where it is, in its own book. The
+paired rows open but offer no **Write**: a paired line must be linked to a
+market news line, which is done in the News Flow Chart.
+
+An edit is refused if the line changed after the page loaded it, for example
+an edit made on the PC and pushed since. The page says so; tap ⟳ at the top,
+check the line, and edit it again. Nothing is written over.
 
 A line that fails its check goes back on the ready list with the reason. Tap
 **Change**, fix it, save, and send again. Nothing that failed is committed.
@@ -1071,9 +1075,50 @@ The lines are committed to `main` on GitHub. To have them in the editor:
    book.
 6. Click **Save**, then commit.
 
-A replaced placeholder is not in the inbox: it was changed where it was, so
-the commit touches that line's own book. Commit your own work on that book
-before pulling; `pull.ps1` says so if git refuses.
+An edited line, or a replaced placeholder, is not in the inbox: it was
+changed where it was, so the commit touches that line's own book. `pull.ps1`
+lists each line as `<id> (<book>)` under its commit.
+
+**To keep clashes rare:** run `pull.ps1` before you start editing news on the
+PC, and commit when you finish. A clash then needs the same line changed on
+the phone and on the PC between two pulls.
+
+#### When pull.ps1 stops on a clash
+
+If a book has changes here that are not committed, `pull.ps1` stops and says
+**Commit your work on those files**. Commit them, run it again.
+
+If the same lines changed here and on GitHub, it stops with **these files
+changed both here and on GitHub**, lists each file, and under it the lines
+the phone changed in it (`from the phone: mkt_bear_crash_3 (market.tres)`).
+Nothing has changed in the folder. Then either:
+
+**Keep one side of that book whole** (no file editing):
+
+1. Decide whose version of the book to keep: the PC's or the phone's.
+2. In PowerShell, in the project folder, run `git merge origin/main`.
+3. To keep the PC's version, run
+   `git checkout --ours src/data/news/<book>.tres`; to keep the phone's, the
+   same with `--theirs`.
+4. Run `git add src/data/news/<book>.tres`.
+5. Run `git commit --no-edit`.
+6. Open the project, click **News Flow**, and check the book shows no errors.
+7. Make the other side's change again by hand, in the editor or on the phone.
+
+This throws away the other side's changes to that whole book, not only the
+clashing line.
+
+**Or keep both, line by line:**
+
+1. Run `git merge origin/main`. Git writes both versions into the book,
+   between `<<<<<<<`, `=======` and `>>>>>>>` marker lines.
+2. Open the book in a text editor. VS Code shows **Accept Current**,
+   **Accept Incoming** and **Accept Both** above each clash.
+3. For each, keep the lines you want and delete the marker lines.
+4. Run `git add src/data/news/<book>.tres`, then `git commit --no-edit`.
+5. Open the project, click **News Flow**, and check the book shows no errors.
+
+Until step 4, `git merge --abort` puts everything back as it was.
 
 ## 6a. Playing a networked match yourself
 

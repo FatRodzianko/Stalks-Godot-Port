@@ -76,8 +76,14 @@ if ($LASTEXITCODE -ne 0) {
         if ($conflicted.Count -gt 0) {
             git merge --abort
             Write-Host 'Stopped: these files changed both here and on GitHub, so git cannot merge them by itself:' -ForegroundColor Red
-            $conflicted | ForEach-Object { Write-Host "  $_" }
-            Write-Host 'Nothing was changed. Ask for help merging them.'
+            foreach ($file in $conflicted) {
+                Write-Host "  $file"
+                # The phone's commits list each line they wrote as "<id> (<book>)" (D360).
+                $book = Split-Path $file -Leaf
+                $lines = @(git log --format='%b' HEAD..origin/main -- $file | Where-Object { $_ -like "* ($book)" })
+                $lines | Sort-Object -Unique | ForEach-Object { Write-Host "    from the phone: $_" }
+            }
+            Write-Host 'Nothing was changed. See docs/development.md, "When pull.ps1 stops on a clash".'
         } else {
             Write-Host 'Stopped: git would overwrite changes here that are not committed:' -ForegroundColor Red
             $output | Where-Object { $_ -match '^\s+\S' } | ForEach-Object { Write-Host "  $_" }
@@ -89,6 +95,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host 'Pulled from GitHub:' -ForegroundColor Green
-git log --format='  %s' "$before..HEAD" --no-merges
-Write-Host 'Open the project in Godot again; the news is in src/data/news/news_inbox.tres until you File away.'
+foreach ($sha in @(git log --format='%H' "$before..HEAD" --no-merges)) {
+    Write-Host "  $(git log -1 --format='%s' $sha)"
+    git log -1 --format='%b' $sha | Where-Object { $_ } | ForEach-Object { Write-Host "    $_" }
+}
+Write-Host 'Open the project in Godot again. New lines are in src/data/news/news_inbox.tres until you File away; edited lines are changed in their own books.'
 exit 0

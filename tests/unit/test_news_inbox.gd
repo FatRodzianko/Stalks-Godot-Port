@@ -1,6 +1,6 @@
 extends GutTest
 ## The remote news editor's Godot side (tools/news_inbox/, decisions.md D356,
-## D357): the line made for each coverage cell, the text writer, the request
+## D357, D360): the line made for each coverage cell, the text writer, the request
 ## checks, the `p` ids, and File away. The GitHub workflow and the page are
 ## not tested here; docs/testing.md says how they were checked.
 ##
@@ -123,12 +123,19 @@ func test_an_appended_line_loads_back_with_its_fields_and_the_rest_unchanged() -
 	assert_eq(loaded.text, "Line one\nLine two for {company}")
 	assert_eq(loaded.amount, -3)
 	assert_eq(NewsSnapshot.line_text(loaded), NewsSnapshot.line_text(market), "every field as written")
+	# The book's own list of market news is the one line that may change: it
+	# gains the new line's entry. It is there only once the inbox already
+	# holds a market line.
 	var old_lines: PackedStringArray = before.split("\n", false)
 	var kept: int = 0
+	var expected: int = 0
 	for old_line: String in old_lines:
+		if old_line.begins_with("market_news = "):
+			continue
+		expected += 1
 		if String(written[NewsBookTextWriter.TEXT]).contains(old_line):
 			kept += 1
-	assert_eq(kept, old_lines.size(), "every line of the old file is still there")
+	assert_eq(kept, expected, "every other line of the old file is still there")
 
 
 func test_lines_with_conditions_load_back_with_them() -> void:
@@ -258,7 +265,30 @@ func test_a_huge_amount_does_not_wrap_round_past_the_limit() -> void:
 		assert_ne(request.apply_to(MarketNews.new()), "", "refused: %s" % amount)
 
 
-## The page shows every line's words read-only (D359): every news line of a
+## An edit is refused when the line changed after the page loaded it, so a
+## phone edit never writes over a newer one from the PC (D360).
+func test_an_edit_of_a_line_that_changed_since_the_page_loaded_it_is_refused() -> void:
+	var line: MarketNews = MarketNews.new()
+	line.id = &"mkt_x_1"
+	line.text = "Newer words from the PC"
+	line.amount = -3
+	line.plays_once = true
+	var stale: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "mkt_x_1",
+		"fields": {"text": "Phone words"}, "seen": {"text": "Old words"}}))
+	assert_eq(stale.error, "")
+	assert_string_contains(stale.stale_reason(line), "changed after this page loaded it")
+	var current: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "mkt_x_1",
+		"fields": {"text": "Phone words", "amount": -4, "plays_once": false},
+		"seen": {"text": "Newer words from the PC", "amount": -3, "plays_once": true}}))
+	assert_eq(current.stale_reason(line), "", "numbers come back from JSON as floats and still match")
+	var unseen: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "mkt_x_1",
+		"fields": {"text": "Phone words"}, "seen": {"headline": "something else"}}))
+	assert_eq(unseen.stale_reason(line), "", "only the fields the edit changes are compared")
+	var bad: NewsRequest = NewsRequest.parse(JSON.stringify({"action": "edit", "id": "mkt_x_1", "fields": {}, "seen": 5}))
+	assert_ne(bad.error, "")
+
+
+## The page shows, and may edit, every line (D359, D360): every news line of a
 ## kind the page knows is in the data, with its book and the owner's fields.
 func test_the_page_data_holds_every_news_line() -> void:
 	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
@@ -267,7 +297,7 @@ func test_the_page_data_holds_every_news_line() -> void:
 	var coverage: ContentCoverage = ContentCoverage.new(
 		library.companies, library.industries, library.news, library.chat,
 	)
-	var lines: Dictionary = exporter.data(coverage, library, "now")["lines"]
+	var lines: Dictionary = exporter.data(coverage, library, "now")["items"]
 	var expected: int = 0
 	for line: Resource in library.news.all_lines():
 		if not SlotTemplates.KIND_NAMES.has(NewsKind.of(line)):

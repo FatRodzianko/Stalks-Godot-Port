@@ -13605,4 +13605,44 @@ Showing is read-only. Editing stays limited to placeholders and inbox lines
 The words go into the page as text, never markup (`el()` sets
 `textContent`), so a line holding `<` or `[` is shown as written.
 
-**Rules out:** editing a filed line from the phone.
+**Rules out:** editing a filed line from the phone. *(Superseded by D360 the same day.)*
+
+### D360 - The phone page edits any written line
+
+**2026-12-06 · Accepted**
+
+The owner wants to change any news line from the phone, not only
+placeholders and inbox lines, and accepts an occasional merge by hand. So
+**Edit** sits beside every line a tapped cell shows, and `apply_request.gd`
+no longer refuses a line outside the inbox. An edit still changes only the
+owner's fields, through `NewsBookTextWriter.set_fields`, which rewrites only
+those fields' lines in the book; every D356 and D358 check holds unchanged.
+
+What this costs: an edit touches a book the PC may also be editing. Git
+merges different lines of one book by itself, so a clash needs the **same
+or neighbouring lines** changed on both sides between two pulls. Made rarer
+or easier by design:
+
+- **No silent overwrite.** An edit carries `seen`, the values the page
+  showed. If the line has changed since (a PC edit pushed after the page
+  loaded), `NewsRequest.stale_reason` refuses it. Without this, git would
+  happily apply the phone's words over the PC's newer ones, since the commit
+  is made on top of the newer `main`: no clash, just a lost edit. This is
+  the case git cannot catch, so it is the one the design must.
+- **The phone's commits name their lines.** The message lists
+  `<id> (<book>)` per line. `pull.ps1` prints them after a pull, and on a
+  clash prints, under each clashing book, the lines the phone changed in it.
+- **The habit**, written into development.md: pull before editing on the PC,
+  commit after.
+- The editor saves books byte-for-byte as the writer writes them (D356), so a
+  save on the PC does not reshuffle a book into a clash.
+
+The one case left is a PC change not yet pushed to the same line the phone
+edits. The page cannot see work on the PC, so it cannot warn; `pull.ps1`
+stops and development.md, "When pull.ps1 stops on a clash", says what to do.
+
+`coverage.json`'s `items` now holds every line (D359's separate `lines` list
+is folded into it).
+
+**Rules out:** writing an edit over a line that changed since the page loaded
+it; locking books against the PC.

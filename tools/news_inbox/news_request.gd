@@ -11,9 +11,13 @@ extends RefCounted
 ##     {"action": "add", "slot": {"row": "<row key>", "subject": "<id>",
 ##      "subject_kind": "company" | "industry" | "none", "cell": 0-4},
 ##      "fields": {...}}
-##     {"action": "edit", "id": "<news id>", "fields": {...}}
+##     {"action": "edit", "id": "<news id>", "fields": {...}, "seen": {...}}
 ##
-## `fields` may hold only `OWNER_FIELDS` for the line's kind.
+## `fields` may hold only `OWNER_FIELDS` for the line's kind. An edit's `seen`
+## holds the values the page showed when the owner opened the line: if the
+## line has changed since (an edit made on the PC and pushed, say), the edit
+## is refused rather than written over it (`stale_reason`, D360). Any news
+## line may be edited (D360); before that only placeholders and inbox lines.
 ##
 ## **Every name is checked against `NAME_PATTERN`** (D358). A row key, subject
 ## or id ends up in the book's text, in places `var_to_str` does not escape (a
@@ -52,6 +56,8 @@ var subject_is_industry: bool = false
 var cell: int = -1
 var id: StringName = &""
 var fields: Dictionary = {}
+## An edit's values as the page last saw them. Empty when not sent.
+var seen: Dictionary = {}
 ## Empty when the request is well formed; otherwise why not.
 var error: String = ""
 
@@ -94,6 +100,11 @@ static func parse(json: String) -> NewsRequest:
 			request.error = "The slot's subject is not an id."
 	elif request.action == EDIT:
 		request.id = StringName(str(data.get("id", "")))
+		var seen_value: Variant = data.get("seen", {})
+		if not seen_value is Dictionary:
+			request.error = "The request's seen values are not an object."
+			return request
+		request.seen = seen_value
 		if not is_name(request.id):
 			request.error = "An edit request needs a news id."
 	else:
@@ -149,3 +160,26 @@ func apply_to(line: Resource) -> String:
 					return "Plays once must be true or false."
 				line.set(field, value)
 	return ""
+
+
+## Why the edit must not be written, or "" when it may: each field it changes
+## must still hold the value the page saw. Otherwise the line changed after
+## the page loaded it, and writing would throw that change away. Call before
+## `apply_to`.
+func stale_reason(line: Resource) -> String:
+	for key: Variant in fields:
+		if not seen.has(key):
+			continue
+		if not same_value(line.get(StringName(str(key))), seen[key]):
+			return "%s was changed after this page loaded it (on the PC, perhaps). Tap ⟳ at the top to load it again, check the line, and edit it again." % line.get("id")
+	return ""
+
+
+## True when `current`, a line's field, equals `shown`, the same value after a
+## trip through JSON (where every number is a float).
+static func same_value(current: Variant, shown: Variant) -> bool:
+	if current is int:
+		return (shown is float or shown is int) and float(shown) == float(current)
+	if current is bool:
+		return shown is bool and shown == current
+	return str(current) == str(shown)
