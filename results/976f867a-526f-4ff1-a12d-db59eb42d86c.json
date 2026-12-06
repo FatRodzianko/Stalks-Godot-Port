@@ -1,0 +1,43 @@
+{
+  "request_id": "976f867a-526f-4ff1-a12d-db59eb42d86c",
+  "ok": true,
+  "commit": "7dce36ee120fcbc678aa02a899146589f0fe7289",
+  "message": "Committed all 5 line(s).",
+  "lines": [
+    {
+      "key": "add:company_news_own_move:boobtube:3:76dfe6c4",
+      "ok": true,
+      "id": "cnews_boobtube_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_boobtube_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:boobtube:4:b3892556",
+      "ok": true,
+      "id": "cnews_boobtube_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_boobtube_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:boobtube:0:c19d5ae4",
+      "ok": true,
+      "id": "cnews_boobtube_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_boobtube_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:boobtube:1:cbac82d0",
+      "ok": true,
+      "id": "cnews_boobtube_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_boobtube_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:boobtube:2:ff8f71ec",
+      "ok": true,
+      "id": "cnews_boobtube_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_boobtube_flat_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
