@@ -13218,3 +13218,39 @@ opens the page in the web browser the first time it is clicked.
 
 **Rules out:** an in-editor coverage count that differs from the command's;
 auto-saving the books before the report.
+
+### D349 - Three fixes from the code audit of 2026-12-05
+
+**2026-12-05 · Accepted**
+
+A code audit found 15 problems. These three were fixed first: one blocked
+lobbies, one hit every multiplayer base match, and one let a single packet
+freeze the host. The rest are listed, ranked, outside the repository and are
+not decided here.
+
+- **A new player's id is the lowest free seat number, not the number of
+  players.** A player who leaves the lobby is removed without renumbering the
+  rest (so nobody's id changes under them), which leaves gaps. Counting the
+  players then gave the next arrival an id already in use: after Bea (p1) left
+  Host, Bea and Cara, Dan became p2 beside Cara. His Ready set hers, so Start
+  waited on him forever, and kicking him deleted her seat. Filling the lowest
+  gap keeps ids in p0-p9 for ten seats. Ids still follow arrival order except
+  where a gap is refilled. The rematch lobby seats players the same way, so it
+  is fixed too. `HostSession._first_free_seat_number`.
+- **HOLDINGS rows are kept between refreshes, keyed by stalk id**, as the BUY
+  board's rows and the StalkleHeads side panel's already were. D54 made a
+  half-typed quantity survive somebody else's trade, but only BUY was tested,
+  and HOLDINGS was still freed and rebuilt on every refresh, so the SELL box
+  emptied and lost focus whenever anybody traded or readied up. Your own trade
+  still clears it, now explicitly in `_on_player_changed`. A kept quantity is
+  checked again on each refresh while trading is open, as BUY's is.
+- **A player's name is cleaned by joining its pieces once.** The name comes
+  from a client with no length limit, and adding to a String a character at a
+  time copies it each time, so 160,000 characters took about 4 seconds of a
+  frozen host. The result is unchanged for every name; only the cost is.
+  Cutting the name to some length first was the other way, and was not taken
+  because it could change the result for a name that starts with control
+  characters.
+
+**Rules out:** renumbering lobby players when somebody leaves (an id would
+change under a connected player); rebuilding HOLDINGS on refresh.

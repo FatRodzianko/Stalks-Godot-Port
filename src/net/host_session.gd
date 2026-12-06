@@ -284,11 +284,17 @@ static func sanitised_name(raw: String, slot_index: int) -> String:
 	var trimmed: String = raw.strip_edges()
 	if trimmed.is_empty():
 		return "Player %d" % (slot_index + 1)
-	# Control characters would corrupt a fixed-width row.
-	var cleaned: String = ""
+	# Control characters would corrupt a fixed-width row. The pieces are
+	# collected and joined once: adding to a String one character at a time
+	# copies it every time, and a client can send a name of any length, so a
+	# long one froze the host for seconds (code audit 2026-12-05, D349).
+	var pieces: PackedStringArray = PackedStringArray()
 	for character: String in trimmed:
-		cleaned += character if character.unicode_at(0) >= 32 else " "
-	cleaned = cleaned.strip_edges()
+		if character.unicode_at(0) >= 32:
+			pieces.append(character)
+		else:
+			pieces.append(" ")
+	var cleaned: String = "".join(pieces).strip_edges()
 	if cleaned.is_empty():
 		return "Player %d" % (slot_index + 1)
 	return cleaned.substr(0, MAX_NAME_LENGTH)
@@ -1289,7 +1295,7 @@ func _seat_new_player(
 	if seats.size() >= seat_count():
 		return &""
 
-	var index: int = seats.size()
+	var index: int = _first_free_seat_number(seats)
 	var player: PlayerState = PlayerState.new(
 		StringName("p%d" % index),
 		sanitised_name(player_name, index),
@@ -1299,6 +1305,23 @@ func _seat_new_player(
 	seats.append(player)
 	_seat(peer_id, player.id)
 	return player.id
+
+
+## The lowest seat number no current player has, for a new player's id.
+##
+## **Not simply the number of players.** Somebody who leaves the lobby is
+## removed without renumbering the rest, so after Bea (p1) leaves a lobby of
+## Host, Bea and Cara, the players are p0 and p2. Counting them would give the
+## next arrival p2, Cara's id: his Ready then set hers and the lobby could never
+## start (code audit 2026-12-05, D349). At most ten seats, so a linear search.
+static func _first_free_seat_number(seats: Array[PlayerState]) -> int:
+	var taken: Dictionary[StringName, bool] = {}
+	for seat: PlayerState in seats:
+		taken[seat.id] = true
+	var number: int = 0
+	while taken.has(StringName("p%d" % number)):
+		number += 1
+	return number
 
 
 ## Removes a player from the lobby, telling them why.
@@ -1367,8 +1390,9 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 	if _lobby_is_open:
 		# Nothing to preserve and nobody waiting on them: somebody who leaves the
-		# lobby was never in the match. Their slot is removed outright so the
-		# remaining players keep consecutive ids and a tidy list.
+		# lobby was never in the match. Their slot is removed outright. The
+		# others keep their ids, so the ids can have gaps; the next arrival
+		# fills the lowest one (see `_first_free_seat_number`, D349).
 		_forget_player(player_id)
 	else:
 		var player: PlayerState = _authority.state.player_by_id(player_id)

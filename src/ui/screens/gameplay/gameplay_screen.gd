@@ -95,6 +95,9 @@ var _host: HostSession
 var _client: ClientSession
 
 var _stalk_rows: Dictionary[StringName, StalkRow] = {}
+## The HOLDINGS rows, by stalk id. Kept between refreshes, like `_stalk_rows`,
+## so a quantity half-typed into SELL survives somebody else's trade (D54, D349).
+var _holding_rows: Dictionary[StringName, HoldingRow] = {}
 var _loan_panel: LoanPanel
 var _confirm_panel: ConfirmPanel
 
@@ -766,22 +769,44 @@ func _refresh_board(game: GameState, player: PlayerState) -> void:
 
 
 func _refresh_holdings(game: GameState, player: PlayerState) -> void:
-	_clear_children(_holding_list)
+	# Rows are reused, not rebuilt. Rebuilding on every refresh emptied a
+	# half-typed SELL quantity whenever anybody traded or readied up - the bug
+	# D54 fixed for BUY, still there for SELL until the code audit of
+	# 2026-12-05 (D349). The same pattern as the StalkleHeads side panel.
+	var held_ids: Array[StringName] = []
+	for stalk: StalkState in game.stalks:
+		if player.shares_of(stalk.id) > 0:
+			held_ids.append(stalk.id)
+	for stalk_id: StringName in _holding_rows.keys():
+		if not held_ids.has(stalk_id):
+			var gone: HoldingRow = _holding_rows[stalk_id]
+			_holding_rows.erase(stalk_id)
+			_holding_list.remove_child(gone)
+			gone.queue_free()
 
 	var trading: bool = game.is_trading_open() and not _is_waiting(player)
-	var held_any: bool = false
-	for stalk: StalkState in game.stalks:
-		var shares: int = player.shares_of(stalk.id)
-		if shares <= 0:
-			continue
-		held_any = true
-		var row: HoldingRow = HoldingRowScene.instantiate()
-		_holding_list.add_child(row)
-		row.display(stalk, shares, MarketReadouts.year_move_percent(game, stalk.id))
+	var held_any: bool = not held_ids.is_empty()
+	for index: int in held_ids.size():
+		var stalk_id: StringName = held_ids[index]
+		var row: HoldingRow = _holding_rows.get(stalk_id)
+		if row == null:
+			row = HoldingRowScene.instantiate()
+			_holding_list.add_child(row)
+			row.sell_requested.connect(_on_sell_requested)
+			row.sell_all_requested.connect(_on_sell_all_requested)
+			row.amount_changed.connect(_on_sell_amount_changed)
+			_holding_rows[stalk_id] = row
+		_holding_list.move_child(row, index)
+		row.display(
+			game.stalk_by_id(stalk_id), player.shares_of(stalk_id),
+			MarketReadouts.year_move_percent(game, stalk_id),
+		)
 		row.set_trading_open(trading)
-		row.sell_requested.connect(_on_sell_requested)
-		row.sell_all_requested.connect(_on_sell_all_requested)
-		row.amount_changed.connect(_on_sell_amount_changed)
+		# A kept quantity is checked again: the holding or the phase may have
+		# changed under it. Only while trading, as the BUY board does, because
+		# clearing a block would re-enable SELL on a closed board.
+		if trading:
+			_on_sell_amount_changed(stalk_id, row.shares_entered())
 
 	_holdings_empty.visible = not held_any
 
@@ -1469,6 +1494,8 @@ func _on_player_changed(player_id: StringName) -> void:
 		_clear_error()
 	if is_me:
 		for row: StalkRow in _stalk_rows.values():
+			row.clear_amount()
+		for row: HoldingRow in _holding_rows.values():
 			row.clear_amount()
 		if _market_tabs != null:
 			_market_tabs.clear_amounts()

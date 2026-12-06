@@ -568,6 +568,62 @@ func test_your_own_trade_does_clear_your_typing() -> void:
 	assert_eq(amount.text, "", "your own purchase should clear the field")
 
 
+func test_another_players_trade_does_not_clear_your_sell_typing() -> void:
+	# Regression, code audit 2026-12-05 (D349). The SELL twin of the test
+	# above: HOLDINGS was rebuilt on every refresh, so a half-typed sell
+	# quantity vanished whenever anybody else traded or readied up.
+	var amount: LineEdit = await _typed_into_a_holding("1")
+	if amount == null:
+		return
+
+	_harness.host.request_buy(&"p0", _harness.host.state().stalks[3].id, 1)
+	await _harness.settle(self)
+
+	assert_true(is_instance_valid(amount), "the row should be kept, not rebuilt")
+	assert_eq(amount.text, "1", "somebody else trading must not clear your field")
+
+
+func test_your_own_trade_does_clear_your_sell_typing() -> void:
+	var amount: LineEdit = await _typed_into_a_holding("1")
+	if amount == null:
+		return
+
+	var other: StringName = _harness.client.state().stalks[3].id
+	_harness.client.request_buy(&"p1", other, 1)
+	await _harness.settle(self)
+
+	assert_eq(amount.text, "", "your own trade should clear the field")
+
+
+## Starts a match where the client holds 2 shares, opens its board, and types
+## `text` into the first holding's SELL box. Null if the match did not start.
+func _typed_into_a_holding(text: String) -> LineEdit:
+	if not await _started_match():
+		return null
+	_harness.client.set_ready(&"p1", true)
+	await _harness.settle(self)
+	_harness.host.set_ready(&"p0", true)
+	await _harness.settle(self)
+
+	var held: StringName = &""
+	for stalk: StalkState in _harness.client.state().stalks:
+		if stalk.has_value():
+			held = stalk.id
+			break
+	_harness.client.request_buy(&"p1", held, 2)
+	await _harness.settle(self)
+
+	var board: GameplayScreen = await _client_board()
+	var row: HoldingRow = board.holding_row_for(held)
+	assert_not_null(row, "the client should hold the stalk it bought")
+	if row == null:
+		return null
+	var amount: LineEdit = row.get_node("%Amount")
+	amount.text = text
+	amount.text_changed.emit(text)
+	return amount
+
+
 # ------------------------------------------- the host going away, mid-match
 #
 # Reported from a two-machine game: when the host left, the client was left on

@@ -811,6 +811,56 @@ func test_leaving_the_lobby_removes_the_player_outright() -> void:
 	assert_false(_harness.host.is_away(&"p1"))
 
 
+func test_a_player_who_joins_after_somebody_left_gets_an_id_of_their_own() -> void:
+	# Regression, code audit 2026-12-05 (D349). Bea (p1) leaves a lobby of Host,
+	# Bea and Cara; the others keep their ids, so the roster is p0 and p2. Ids
+	# were numbered by counting the players, which gave Dan p2 as well: his
+	# Ready set Cara's flag, and the lobby could never start.
+	_harness = NetHarness.new()
+	add_child(_harness)
+	var settings: GameSettings = StalksFixture.make_settings()
+	settings.player_count = 4
+	assert_eq(_harness.start(settings, _library, "Host", "Bea"), "")
+	assert_true(await _harness.await_join(self))
+	var cara: ClientSession = _join_extra("Cara")
+	await _harness.settle(self, 30)
+	assert_true(await _harness.drop_client(self))
+	await _harness.settle(self, 10)
+
+	var dan: ClientSession = _join_extra("Dan")
+	await _harness.settle(self, 30)
+
+	var host_state: GameState = _harness.host.state()
+	assert_eq(cara.local_player_id(), &"p2")
+	assert_eq(dan.local_player_id(), &"p1", "the lowest free number")
+	assert_eq(host_state.player_by_id(&"p1").display_name, "Dan")
+	assert_eq(host_state.player_by_id(&"p2").display_name, "Cara")
+
+	dan.set_ready(&"p1", true)
+	await _harness.settle(self, 10)
+	assert_true(host_state.player_by_id(&"p1").is_ready, "Dan's Ready is his own")
+	assert_false(host_state.player_by_id(&"p2").is_ready, "and not Cara's")
+
+
+func test_a_new_seat_takes_the_lowest_free_number() -> void:
+	var seats: Array[PlayerState] = []
+	assert_eq(HostSession._first_free_seat_number(seats), 0)
+	seats.append(PlayerState.new(&"p0", "Host", 1000))
+	seats.append(PlayerState.new(&"p2", "Cara", 1000))
+	assert_eq(HostSession._first_free_seat_number(seats), 1)
+	seats.append(PlayerState.new(&"p1", "Dan", 1000))
+	assert_eq(HostSession._first_free_seat_number(seats), 3)
+
+
+func _join_extra(player_name: String) -> ClientSession:
+	var joining: Dictionary = ClientSession.join(
+		EnetTransport.new(_harness.port()), _library, player_name
+	)
+	var extra: ClientSession = joining["session"]
+	_harness.attach_extra_client(extra, joining["peer"])
+	return extra
+
+
 func test_the_year_does_not_advance_while_the_lobby_is_open() -> void:
 	# Readiness means "ready to begin" here, not "advance the year". Without the
 	# guard a full lobby of ready players would resolve year 1 unseen.
@@ -987,6 +1037,19 @@ func test_control_characters_are_stripped_from_a_name() -> void:
 	# A newline or a tab would corrupt a fixed-width row.
 	assert_eq(HostSession.sanitised_name("Mur\nph", 0), "Mur ph")
 	assert_eq(HostSession.sanitised_name("\n\t", 0), "Player 1")
+
+
+func test_a_huge_name_is_cleaned_quickly() -> void:
+	# Regression, code audit 2026-12-05 (D349). The name comes from a client
+	# with no length limit, and building the cleaned name one character at a
+	# time took about 4 s for 160,000 characters, freezing the host. Joined
+	# once, it is linear. The bound is loose so a slow machine still passes.
+	var huge: String = "A".repeat(160_000)
+	var started: int = Time.get_ticks_msec()
+	var cleaned: String = HostSession.sanitised_name(huge, 0)
+	var took: int = Time.get_ticks_msec() - started
+	assert_eq(cleaned, "A".repeat(HostSession.MAX_NAME_LENGTH))
+	assert_lt(took, 1000, "cleaning a huge name took %d ms" % took)
 
 
 # ------------------------------------------------- coming back to your own seat
