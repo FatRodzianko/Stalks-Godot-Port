@@ -88,6 +88,15 @@ var errors: Array[String] = []
 ## industry below its target of three members. Does not affect `is_valid()`.
 var warnings: Array[String] = []
 
+## Files that could not be loaded, or were the wrong kind of resource, kept
+## apart from `errors` so that `validate()`, which starts `errors` again,
+## puts them back each time. One list per loader, each replaced when its
+## loader runs again. They were appended to `errors` straight before
+## `validate()` and wiped by it, so a broken stalk file was dropped in silence
+## and the library still said it was valid (code audit 2026-12-05, D353).
+var _stalk_load_errors: Array[String] = []
+var _fundamentals_load_errors: Array[String] = []
+
 
 ## Loads and validates every stalk resource in `dir_path`.
 ##
@@ -98,7 +107,8 @@ static func load_from(dir_path: String = STALKS_DIR) -> ContentLibrary:
 
 	var dir: DirAccess = DirAccess.open(dir_path)
 	if dir == null:
-		library.errors.append("Cannot open content directory: %s" % dir_path)
+		library._stalk_load_errors.append("Cannot open content directory: %s" % dir_path)
+		library.validate()
 		return library
 
 	var file_names: PackedStringArray = dir.get_files()
@@ -115,11 +125,11 @@ static func load_from(dir_path: String = STALKS_DIR) -> ContentLibrary:
 		var path: String = "%s/%s" % [dir_path, usable]
 		var resource: Resource = load(path)
 		if resource == null:
-			library.errors.append("Failed to load %s" % path)
+			library._stalk_load_errors.append("Failed to load %s" % path)
 			continue
 		var definition: StalkDefinition = resource as StalkDefinition
 		if definition == null:
-			library.errors.append(
+			library._stalk_load_errors.append(
 				"%s is not a StalkDefinition (got %s)" % [path, resource.get_class()]
 			)
 			continue
@@ -193,8 +203,8 @@ func load_fundamentals(
 	traders.sort_custom(_trader_by_id)
 	news = NewsContent.build(books, traders)
 	retired_news_ids = read_retired_news_ids(retired_news_ids_path)
+	_fundamentals_load_errors = load_errors
 	validate()
-	errors.append_array(load_errors)
 
 
 func is_valid() -> bool:
@@ -206,7 +216,10 @@ func is_valid() -> bool:
 ## Collects every problem rather than stopping at the first, so one run reports
 ## everything an author needs to fix.
 func validate() -> Array[String]:
+	# What the loaders could not load comes first, and is never lost (D353).
 	errors = []
+	errors.append_array(_stalk_load_errors)
+	errors.append_array(_fundamentals_load_errors)
 	warnings = []
 	_validate_fundamentals()
 

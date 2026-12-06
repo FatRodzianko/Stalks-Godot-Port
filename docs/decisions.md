@@ -13353,3 +13353,49 @@ returns that one setting's default.
 
 **Rules out:** a bare `int()` or `bool()` on anything read from a file a person
 can edit.
+
+### D353 - A file the content could not load stays an error
+
+**2026-12-05 · Accepted**
+
+`ContentLibrary` keeps what its loaders could not load (a file that would not
+load, or was not the kind of resource its folder holds) in lists of their own,
+and `validate()` starts `errors` from them every time it runs.
+
+- **Why.** `load_from` added these problems to `errors` and then called
+  `validate()`, which begins by emptying `errors`. A broken or wrong-type stalk
+  file therefore removed that stalk from the game in silence, and the library,
+  the content tests and the game's own check all said the content was valid.
+  `load_fundamentals` kept its own list and added it back after `validate()`,
+  but a later `validate()` would still have wiped it. Found by the code audit of
+  2026-12-05.
+- **One list per loader, replaced when that loader runs again**, so running a
+  loader twice does not report a problem twice.
+
+**Rules out:** a problem found while loading that a later `validate()` can
+erase.
+
+### D354 - A chat draws only the lines that are new
+
+**2026-12-05 · Accepted**
+
+`ChatPanel` keeps the Label it drew for each line. A new message adds one
+Label; when a full conversation (`MessageBook.MAX_LINES`, 200) drops its oldest
+line, that Label is removed. Anything else - a line gone from the middle,
+different names, another local player - redraws every line, which is always
+right.
+
+- **Why.** Every line was freed and drawn again for each new message. With a
+  full conversation that cost about 57 ms to rebuild and 39 ms to lay out, about
+  100 ms per message, for as long as the MESSAGES tab was open in a busy chat.
+  Measured headless after the change: 0.2 ms and 29 ms. Found by the code audit
+  of 2026-12-05.
+- **What is left is layout.** Adding a Label to the container lays out all 200
+  word-wrapped Labels again, about 29 ms. Removing that would mean a different
+  kind of control for the conversation (one text block, or a virtual list),
+  which was not worth it for a chat that rarely reaches 200 lines.
+- **Lines are compared by identity.** `MessageBook` appends new `Line` objects
+  and drops old ones from the front, and never changes one in place, so the
+  same object means the same words.
+
+**Rules out:** rebuilding every line of a chat when one arrives.

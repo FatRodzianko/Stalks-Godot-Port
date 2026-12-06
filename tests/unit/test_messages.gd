@@ -914,6 +914,76 @@ func _split_panel(heading: ChatHeading, with_block: bool) -> ChatPanel:
 	return panel
 
 
+# ------------------------------------------------ drawing only what is new
+#
+# D354, from the code audit of 2026-12-05. Every line was freed and drawn again
+# for each new message: about 100 ms a message in a full conversation.
+
+func test_a_new_message_adds_one_line_and_keeps_the_rest() -> void:
+	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), false)
+	var book: MessageBook = MessageBook.new()
+	book.record_sent(&"p0", &"p1", "one")
+	book.record_sent(&"p1", &"p1", "two")
+	_show_book(panel, book)
+	var before: Array[Control] = panel.line_controls()
+
+	book.record_sent(&"p0", &"p1", "three")
+	_show_book(panel, book)
+
+	assert_eq(panel.line_texts(), PackedStringArray(["You: one", "Ann: two", "You: three"]))
+	var after: Array[Control] = panel.line_controls()
+	assert_same(after[0], before[0], "the first line is the same Label")
+	assert_same(after[1], before[1], "and so is the second")
+
+
+func test_a_full_conversation_drops_its_oldest_line_and_keeps_the_rest() -> void:
+	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), false)
+	var book: MessageBook = MessageBook.new()
+	for index: int in MessageBook.MAX_LINES:
+		book.record_sent(&"p0", &"p1", "line %d" % index)
+	_show_book(panel, book)
+	var second: Control = panel.line_controls()[1]
+
+	book.record_sent(&"p0", &"p1", "newest")
+	_show_book(panel, book)
+
+	var texts: PackedStringArray = panel.line_texts()
+	assert_eq(texts.size(), MessageBook.MAX_LINES)
+	assert_eq(texts[0], "You: line 1", "the oldest has gone")
+	assert_eq(texts[-1], "You: newest")
+	assert_same(panel.line_controls()[0], second, "and the rest were kept, not redrawn")
+
+
+func test_lines_that_are_not_simply_added_to_are_drawn_again_correctly() -> void:
+	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), false)
+	var book: MessageBook = MessageBook.new()
+	book.record_sent(&"p0", &"p1", "one")
+	book.record_sent(&"p0", &"p1", "two")
+	book.record_sent(&"p0", &"p1", "three")
+	_show_book(panel, book)
+
+	var lines: Array[MessageBook.Line] = book.lines(&"p1")
+	var gapped: Array[MessageBook.Line] = [lines[0], lines[2]]
+	panel.show_chat(&"p1", ChatHeading.new("Ann", "", "A"), false, gapped, _two_names(), &"p0")
+	assert_eq(panel.line_texts(), PackedStringArray(["You: one", "You: three"]))
+
+	var renamed: Dictionary[StringName, String] = {&"p0": "Me", &"p1": "Annie"}
+	book.record_sent(&"p1", &"p1", "four")
+	panel.show_chat(&"p1", ChatHeading.new("Ann", "", "A"), false, book.lines(&"p1"), renamed, &"p0")
+	assert_eq(panel.line_texts()[-1], "Annie: four", "new names, every line drawn again")
+
+	panel.show_chat(&"p1", ChatHeading.new("Ann", "", "A"), false, [] as Array[MessageBook.Line], renamed, &"p0")
+	assert_eq(panel.line_texts(), PackedStringArray(), "an emptied conversation shows no lines")
+
+
+func _show_book(panel: ChatPanel, book: MessageBook) -> void:
+	panel.show_chat(&"p1", ChatHeading.new("Ann", "", "A"), false, book.lines(&"p1"), _two_names(), &"p0")
+
+
+func _two_names() -> Dictionary[StringName, String]:
+	return {&"p0": "Me", &"p1": "Ann"}
+
+
 func test_the_bar_is_as_tall_as_the_framed_square() -> void:
 	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), true)
 	await wait_process_frames(2)

@@ -342,6 +342,28 @@ func test_validator_reports_every_problem_not_just_the_first() -> void:
 		"an author should see all their mistakes in one run")
 
 
+## D353, from the code audit of 2026-12-05. A stalk file that would not load,
+## or was not a stalk, was reported and then wiped by `validate()`, so the
+## stalk vanished and the library still said it was valid.
+func test_a_broken_stalk_file_is_reported_and_stays_reported() -> void:
+	var dir_path: String = "user://test_broken_stalks"
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	ResourceSaver.save(_good_stalk(&"good"), dir_path + "/good.tres")
+	ResourceSaver.save(CompanyProfile.new(), dir_path + "/not_a_stalk.tres")
+
+	var library: ContentLibrary = ContentLibrary.load_from(dir_path)
+	var also_validated: Array[String] = library.validate()
+
+	for file_name: String in DirAccess.get_files_at(dir_path):
+		DirAccess.remove_absolute(dir_path + "/" + file_name)
+	DirAccess.remove_absolute(dir_path)
+
+	assert_eq(library.stalks.size(), 1, "the good stalk loads")
+	assert_false(library.is_valid(), "the wrong kind of file is a problem")
+	assert_true(str(also_validated).contains("is not a StalkDefinition"),
+		"and validating again does not lose it")
+
+
 func test_loading_a_missing_directory_reports_an_error_rather_than_crashing() -> void:
 	var library: ContentLibrary = ContentLibrary.load_from("res://does/not/exist")
 	assert_false(library.is_valid())

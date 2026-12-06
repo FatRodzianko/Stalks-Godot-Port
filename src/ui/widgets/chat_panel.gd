@@ -81,11 +81,13 @@ const EVENT_WORDS: Dictionary[ChatRooms.EventKind, String] = {
 
 
 var _recipient_id: StringName = &""
-## The last line drawn, so a redraw with nothing new does nothing. A count
-## would not do: a full conversation stays the same length as lines arrive
-## (MessageBook.MAX_LINES).
-var _last_line: MessageBook.Line = null
-var _line_count: int = 0
+## The lines drawn, in order, and the Label drawn for each. A new message adds
+## one Label rather than redrawing them all (D354): see `_draw_lines`.
+var _drawn_lines: Array[MessageBook.Line] = []
+var _drawn_labels: Array[Label] = []
+## The names and the local player the lines were drawn with, hashed.
+## Either changing redraws everything: both are in the words.
+var _drawn_for: int = 0
 var _is_blocked: bool = false
 ## Who is typing in this chat, or empty; the dots are added as time passes.
 var _typing_name: String = ""
@@ -156,8 +158,7 @@ func show_chat(
 		_recipient_id = recipient_id
 		_field.clear()
 		_refusal.visible = false
-		_last_line = null
-		_line_count = -1
+		_forget_drawn_lines()
 		close_suggestions()
 	_draw_heading(heading)
 	_block_button.visible = false
@@ -168,35 +169,87 @@ func show_chat(
 	else:
 		_field.placeholder_text = "Type a message"
 
-	var newest: MessageBook.Line = null
-	if not lines.is_empty():
-		newest = lines.back()
-	if newest == _last_line and lines.size() == _line_count:
-		return
-	_last_line = newest
-	_line_count = lines.size()
-
-	for child: Node in _lines.get_children():
-		if child != _empty:
-			_lines.remove_child(child)
-			child.queue_free()
+	_draw_lines(lines, names, local_id)
 	_empty.visible = lines.is_empty()
-	for line: MessageBook.Line in lines:
-		var label: Label = Label.new()
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if line.event != null:
-			label.theme_type_variation = &"Faint"
-			label.text = event_text(line.event, names)
-			_lines.add_child(label)
-			continue
-		var writer: String = YOU
-		if line.from_id != local_id:
-			writer = names.get(line.from_id, "?")
-		else:
-			label.theme_type_variation = &"Muted"
-		label.text = "%s: %s" % [writer, line.text]
+
+
+## Brings the drawn lines up to `lines`, doing as little as it can.
+##
+## **A new message adds one Label.** Every line used to be freed and drawn
+## again for each new one: with a full conversation of 200 lines that was
+## about 100 ms per message, rebuilding and laying out 200 word-wrapped
+## Labels (code audit 2026-12-05, D354). A conversation only changes in two
+## ways between draws: lines are added at the end, and once it is full, the
+## oldest drop off the front (`MessageBook._append`). Both are done in place.
+## Anything else - a line missing from the middle, other names - is drawn
+## again from scratch, which is always right.
+func _draw_lines(
+	lines: Array[MessageBook.Line],
+	names: Dictionary[StringName, String],
+	local_id: StringName,
+) -> void:
+	var drawn_for: int = [names, local_id].hash()
+	if drawn_for != _drawn_for:
+		_forget_drawn_lines()
+		_drawn_for = drawn_for
+	var dropped: int = _drawn_lines.size()
+	if not lines.is_empty():
+		var first: int = _drawn_lines.find(lines[0])
+		if first >= 0:
+			dropped = first
+	var kept: int = _drawn_lines.size() - dropped
+	for index: int in mini(kept, lines.size()):
+		if _drawn_lines[dropped + index] != lines[index]:
+			_forget_drawn_lines()
+			_draw_lines(lines, names, local_id)
+			return
+	if kept > lines.size():
+		_forget_drawn_lines()
+		_draw_lines(lines, names, local_id)
+		return
+
+	for index: int in dropped:
+		_lines.remove_child(_drawn_labels[index])
+		_drawn_labels[index].queue_free()
+	_drawn_lines = _drawn_lines.slice(dropped)
+	_drawn_labels = _drawn_labels.slice(dropped)
+	for index: int in range(kept, lines.size()):
+		var label: Label = _line_label(lines[index], names, local_id)
 		_lines.add_child(label)
+		_drawn_lines.append(lines[index])
+		_drawn_labels.append(label)
+
+
+## Frees every drawn line, so the next draw starts from nothing.
+func _forget_drawn_lines() -> void:
+	for label: Label in _drawn_labels:
+		_lines.remove_child(label)
+		label.queue_free()
+	_drawn_lines.clear()
+	_drawn_labels.clear()
+
+
+## The Label for one line: an event in faint type, the player's own lines
+## muted, and everybody else's after their name.
+func _line_label(
+	line: MessageBook.Line,
+	names: Dictionary[StringName, String],
+	local_id: StringName,
+) -> Label:
+	var label: Label = Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if line.event != null:
+		label.theme_type_variation = &"Faint"
+		label.text = event_text(line.event, names)
+		return label
+	var writer: String = YOU
+	if line.from_id != local_id:
+		writer = names.get(line.from_id, "?")
+	else:
+		label.theme_type_variation = &"Muted"
+	label.text = "%s: %s" % [writer, line.text]
+	return label
 
 
 ## What a chat room's event line says, with names from `names` ("?" for one
