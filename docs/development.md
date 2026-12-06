@@ -1025,7 +1025,8 @@ again.
    minutes; the page can be closed meanwhile.
 
 Tapping any cell shows the words of the lines already in it (D359), each with
-**Edit** (D360). An edit changes the line where it is, in its own book.
+**Edit** (D360). An edit changes the line where it is, in its own book. While
+an edit is ready or sending, its cell is blue and reads **✓ 1 · edit**.
 
 **Paired rows** (D361): a paired cell offers **Write a line paired with "…"**
 for each market news line in the cell above it that can take one: aimed at

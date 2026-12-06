@@ -186,10 +186,13 @@ function entries() {
 
 // How many ready or sending lines are written for each cell, by
 // "row|subject|cell".
+// New lines ready or sending, counted by cell; and the ids of lines with an
+// edit ready or sending, under `edits`, so their cells turn blue too.
 function waitingByCell() {
-  const counts = {};
+  const counts = { edits: new Set() };
   const sending = store.batches.filter((batch) => batch.state === "sent").flatMap((batch) => batch.lines);
   for (const line of [...store.ready, ...sending]) {
+    if (line.request.action === "edit") counts.edits.add(line.request.id);
     const slot = line.request.slot;
     if (!slot) continue;
     const key = `${slot.row}|${slot.subject}|${slot.cell}`;
@@ -228,7 +231,7 @@ function showCoverage() {
     seg, picker,
     el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
     pending, head, rows.length ? rows : el("div", { class: "sub", text: "Everything required here is written." }),
-    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}. A blue cell has a line ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
+    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}. A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
   );
 }
 
@@ -240,13 +243,15 @@ function rowView(row, waiting) {
     el("div", { class: "rowlabel" }, el("span", { text: row.label + (row.required ? "" : " (optional)") }), el("span", { class: "tag", text: `${written}/${slots}` })),
     el("div", { class: "grid" }, row.cells.map((cell, index) => {
       const queued = waiting[`${row.key}|${row.subject}|${index}`] || 0;
+      const edited = cell.ids.some((id) => waiting.edits.has(id));
       let label = STATE_LABELS[cell.state];
       if (cell.state === "done") label = `✓ ${cell.ids.length}`;
       if (queued) label = cell.state === "done" ? `${label} +${queued}` : `${queued} ready`;
+      else if (edited) label = `${label} · edit`;
       // Every cell that is needed opens, even one the page cannot write: the
       // sheet says why, and shows what is already there (D359).
       return el("button", {
-        class: `chip s-${cell.state}` + (queued ? " s-queued" : ""), text: label, disabled: cell.state === "not_needed",
+        class: `chip s-${cell.state}` + (queued || edited ? " s-queued" : ""), text: label, disabled: cell.state === "not_needed",
         title: cell.ids.join(", "),
         onclick: (event) => { event.currentTarget.classList.add("tapped"); openCell(row, index); },
       });
