@@ -258,6 +258,30 @@ func test_a_huge_amount_does_not_wrap_round_past_the_limit() -> void:
 		assert_ne(request.apply_to(MarketNews.new()), "", "refused: %s" % amount)
 
 
+## The page shows every line's words read-only (D359): every news line of a
+## kind the page knows is in the data, with its book and the owner's fields.
+func test_the_page_data_holds_every_news_line() -> void:
+	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals()
+	var coverage: ContentCoverage = ContentCoverage.new(
+		library.companies, library.industries, library.news, library.chat,
+	)
+	var lines: Dictionary = exporter.data(coverage, library, "now")["lines"]
+	var expected: int = 0
+	for line: Resource in library.news.all_lines():
+		if not SlotTemplates.KIND_NAMES.has(NewsKind.of(line)):
+			continue
+		expected += 1
+		var id: String = String(line.get("id"))
+		assert_true(lines.has(id), id)
+		if lines.has(id):
+			assert_eq(lines[id]["fields"]["text"], line.get("text"), id)
+			assert_true(String(lines[id]["book"]).ends_with(".tres"), id)
+	assert_eq(lines.size(), expected)
+	assert_gt(expected, 0)
+
+
 # ----------------------------------------------------------- ids
 
 func test_a_page_id_carries_its_marker_and_counts_on_from_its_own_kind() -> void:

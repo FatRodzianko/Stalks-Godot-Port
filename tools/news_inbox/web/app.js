@@ -243,9 +243,10 @@ function rowView(row, waiting) {
       let label = STATE_LABELS[cell.state];
       if (cell.state === "done") label = `✓ ${cell.ids.length}`;
       if (queued) label = cell.state === "done" ? `${label} +${queued}` : `${queued} ready`;
-      const usable = cell.slot && cell.slot.kind || (cell.state === "placeholder" && cell.ids.length);
+      // Every cell that is needed opens, even one the page cannot write: the
+      // sheet says why, and shows what is already there (D359).
       return el("button", {
-        class: `chip s-${cell.state}` + (queued ? " s-queued" : ""), text: label, disabled: !usable,
+        class: `chip s-${cell.state}` + (queued ? " s-queued" : ""), text: label, disabled: cell.state === "not_needed",
         title: cell.ids.join(", "),
         onclick: (event) => { event.currentTarget.classList.add("tapped"); openCell(row, index); },
       });
@@ -273,9 +274,35 @@ function openCell(row, index) {
       el("b", { text: `${row.label} · ${columnName(row, index)}` })),
     cell.slot && cell.slot.fixed ? el("div", { class: "pills" }, cell.slot.fixed.split("  ·  ").map((part) => el("span", { class: "pill", text: part }))) : null,
     el("div", { class: "sub", text: cellHelp(cell) }),
+    cell.slot && cell.slot.kind ? null : el("div", { class: "sub", text: unwritableHelp(row) }),
+    writtenLines(cell),
     ...choices,
     el("button", { class: "btn", text: "Cancel", onclick: closeSheet }));
   document.body.append(scrim, sheet);
+}
+
+// Why the page offers no new line for this cell (tools/news_inbox/slot_templates.gd).
+function unwritableHelp(row) {
+  if (row.key.includes("paired")) return "Lines here are written on the PC: each must be linked to a market news line in the same year, in the News Flow Chart.";
+  return "Lines here are written on the PC.";
+}
+
+// The words of the lines already in a cell, read-only (decisions.md D359).
+// Every value goes in as text, never as markup.
+function writtenLines(cell) {
+  const known = cell.ids.filter((id) => DATA.lines && DATA.lines[id]);
+  if (!known.length) return null;
+  return el("div", { class: "list written" }, known.map((id) => {
+    const line = DATA.lines[id];
+    const fields = line.fields;
+    const extras = [];
+    if (fields.amount !== undefined && fields.amount !== 0) extras.push(`amount ${fields.amount}`);
+    if (fields.plays_once) extras.push("plays once");
+    return el("div", {}, el("div", { class: "grow" },
+      fields.headline ? el("b", { class: "linetext", text: fields.headline }) : null,
+      el("div", { class: "linetext", text: fields.text || "" }),
+      el("div", { class: "tag", text: [id, line.book, ...extras].join(" · ") })));
+  }));
 }
 
 function closeSheet() {

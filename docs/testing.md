@@ -1051,7 +1051,8 @@ hand (manual-testing.md, BX).
   `unsafe_reason` finds any section that is not news; every shipped book
   passes that check (so a new kind of section in a book fails here first,
   not silently on GitHub); an amount too large for an `int` is refused, not
-  wrapped round.
+  wrapped round;
+- the page data holding every news line's words and book (D359).
 
 **What was checked by hand, not by the suite** (2026-12-06):
 - **The editor leaves written text alone.** A mixed inbox of eight lines of
@@ -1079,7 +1080,9 @@ hand (manual-testing.md, BX).
   ended with no result (all its lines went back), Send all refused while a
   batch is in flight. Again under its Content Security Policy (D358): no
   violation in the console, an inline script and an outside image refused,
-  the token in `sessionStorage` unless remembered.
+  the token in `sessionStorage` unless remembered. Again for D359: a written
+  cell's sheet shows the line's headline, text, id, book and amount; a paired
+  cell opens with the reason and no **Write**.
 
 **Not tested at all until it first runs on GitHub:** the workflows themselves
 (GitHub's runner, the Godot download and its checksum, the pinned actions,

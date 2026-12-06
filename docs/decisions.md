@@ -13587,3 +13587,22 @@ that pass every check. Deleting the token (development.md) ends it.
 field into a book without checking it against a fixed pattern; keeping the
 token in `localStorage` by default; actions or downloads trusted by name
 alone.
+
+### D359 - The phone page shows every written line, read-only
+
+**2026-12-06 · Accepted**
+
+The page showed only how many lines filled a cell (✓ 1), not what they said,
+and a cell it could not write a line for could not be tapped at all, so it
+looked broken. Now `coverage.json` carries every news line's owner fields and
+book (`lines`, written by `export_page_data.gd`), and tapping any needed cell
+opens its sheet with the words of the lines already there. A cell the page
+cannot write for (the paired rows, see `SlotTemplates`) opens too, and says
+why instead of offering **Write**.
+
+Showing is read-only. Editing stays limited to placeholders and inbox lines
+(D356), so a phone commit still never touches a book being edited on the PC.
+The words go into the page as text, never markup (`el()` sets
+`textContent`), so a line holding `<` or `[` is shown as written.
+
+**Rules out:** editing a filed line from the phone.

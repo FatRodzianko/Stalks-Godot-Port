@@ -1024,6 +1024,11 @@ again.
 8. The page follows the run. Each line gets a tick or a reason. Usually a few
    minutes; the page can be closed meanwhile.
 
+Tapping any cell shows the words of the lines already in it, read-only
+(D359). Only placeholders and lines still in the inbox can be changed from the
+phone. The paired rows open but offer no **Write**: a paired line must be
+linked to a market news line, which is done in the News Flow Chart.
+
 A line that fails its check goes back on the ready list with the reason. Tap
 **Change**, fix it, save, and send again. Nothing that failed is committed.
 
