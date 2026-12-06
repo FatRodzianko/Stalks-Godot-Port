@@ -1084,10 +1084,14 @@ hand (manual-testing.md, BX).
   cell's sheet shows the line's headline, text, id, book and amount; a paired
   cell opens with the reason and no **Write**.
 
-**Not tested at all until it first runs on GitHub:** the workflows themselves
-(GitHub's runner, the Godot download and its checksum, the pinned actions,
-the artifact passed between jobs, Pages, the token's permissions), and
-`pull.ps1` against a real remote. manual-testing.md, BY.
+**First run on GitHub, 2026-12-06:** one market news line for a company,
+written on the phone, sent, and committed by the workflow: the check, commit
+and publish jobs all passed (the Godot checksum, the pinned actions and the
+artifact between jobs with them), the commit touched only
+`news_inbox.tres`, `pull.ps1` merged it with a local commit not yet pushed,
+and the line showed in the News Flow tab. Pages and the token's permissions
+held. Not yet run on GitHub: a batch with a failing line, a batch while
+`main` moves, and an edit of a placeholder (manual-testing.md, BY). manual-testing.md, BY.
 **Against the real files:**
 - `requirements.cfg` lists every row, with the stretch goals off;
 - the real content requires exactly the owner's arithmetic: 25 a company, 20 an
