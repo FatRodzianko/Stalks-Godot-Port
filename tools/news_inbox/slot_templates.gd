@@ -19,7 +19,8 @@ extends RefCounted
 ##
 ## Rows this does not make a line for, and why:
 ## - a paired row with no market line to pair with;
-## - a cell that is not needed (D355);
+## - a cell that is not needed: market news on its own flat move (D355), a
+##   whisper telling holds (D364);
 ## - desk-trader chat replies: they live in the traders' own files.
 ##
 ## Pure logic: no nodes, no file access.

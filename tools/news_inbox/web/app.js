@@ -231,7 +231,7 @@ function showCoverage() {
     seg, picker,
     el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
     pending, head, rows.length ? rows : el("div", { class: "sub", text: "Everything required here is written." }),
-    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}. A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
+    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}; Holds is not needed, as a whisper never says it (D364). A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
   );
 }
 
@@ -351,7 +351,7 @@ function cellHelp(cell) {
     case "generic": return `Only a line for any company or industry fits (${ids}). A line of its own counts.`;
     case "placeholder": return `Placeholder text is still in place (${ids}).`;
     case "missing": return "No line fits this slot yet.";
-    default: return "Not needed.";
+    default: return "Not needed, and not counted.";
   }
 }
 

@@ -39,6 +39,8 @@ extends Resource
 ## D242): a line ticked for Falls sharply and Falls can say either. A company or
 ## industry whisper ticks at least one: a rumor that means nothing is not a
 ## rumor. A squeeze or crash whisper has no outcome and leaves them all empty.
+## Holds can be ticked but is never heard: a whisper never says holds
+## (decisions.md D364), so a line ticked for Holds alone is never shown.
 @export_flags("Falls sharply", "Falls", "Holds", "Rises", "Rises sharply") var outcomes: int = 0
 
 ## A company line may contain `{company}` and `{industry}` (its industry); an
