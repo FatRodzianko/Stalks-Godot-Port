@@ -835,13 +835,13 @@ company or one industry, and there is an overall total. It is generated from the
 content files every time, so it is never out of date and nobody keeps it by hand
 (decisions.md D346).
 
-**On the web.** The same page is published beside the phone news page, at
-`https://<owner>.github.io/<repository>/content_coverage.html`, and the news
-page's **Report** link (top right) opens it. The News inbox workflow writes
-it afresh after every phone save and every push to `main` that changes the
-content, and the News page workflow then publishes it; allow a few minutes
-after either (D362). It is the report as of the last such run, not of your
-folder.
+**On the web.** The phone news page's **Coverage** tab is the same report
+(D366): the overall percentage at the top (tap it for each kind), the grid
+for one company, industry or Other in the middle, and **Every company** at
+the bottom (tap it, then tap a row to open that company or industry in the
+grid). Desk-trader chat replies are under **Other**. Its numbers are as of
+the last phone save or push to `main` that changed the content (tap ⟳ to
+load them), not of your folder.
 
 **Run it.** From the project root, in PowerShell:
 

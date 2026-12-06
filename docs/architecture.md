@@ -1835,11 +1835,11 @@ How a save flows:
 4. The **commit** job runs no Godot. `commit_batch.sh` checks the patch again
    as text (news books only, no section but a news block, made on the `main`
    it is going onto), then commits and pushes it.
-5. The **publish** job's `publish_data.sh` puts the batch's result, a fresh
-   `coverage.json` and the content coverage report (`content_coverage.html`)
-   on `news-data`. A push to `main` that touches the content runs this job
-   too. When the workflow finishes, the News page workflow publishes the page
-   again with that report beside it (D362).
+5. The **publish** job's `publish_data.sh` puts the batch's result and a
+   fresh `coverage.json` on `news-data`. A push to `main` that touches the
+   content runs this job too. `coverage.json` carries the coverage report's
+   sums (`kinds`, `chat`, `chained`), which the page's Coverage tab shows
+   (D366); the report is not published as a page of its own.
 6. On the PC, `pull.ps1` checks the workflow's commits the same way, then
    brings them in while no Godot has this project open.
    `tools/open_project.ps1`, the launcher, runs it and then opens the editor.

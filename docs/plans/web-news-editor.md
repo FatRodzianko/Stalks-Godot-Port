@@ -2,7 +2,9 @@
 
 **Status, 2026-12-06: agreed for Phases 0 and 1 only.**
 - Phase 0 (the filter fix) is built, as decisions.md D365.
-- Phase 1 (the report and the phone page become one page) is being built.
+- Phase 1 (the report and the phone page become one page) is built, as
+  decisions.md D366. It folds the report into the existing Coverage tab
+  rather than a tab of its own, and shares the sums, not a renderer.
 - Phases 2-5 (News Flow on the web) are **parked** by the owner's choice.
   They are feasible: the costs are in §8, not a blocker. News Flow stays a
   tab in the Godot editor. The rest of this document is kept so the work can

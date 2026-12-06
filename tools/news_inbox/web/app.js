@@ -59,7 +59,7 @@ const store = {
 };
 
 let DATA = null;
-let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true };
+let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false };
 
 // Makes an element. Text is always set as text, never parsed as HTML.
 function el(tag, props = {}, ...children) {
@@ -228,11 +228,89 @@ function showCoverage() {
   fill($("main"), 
     DATA.errors.length ? el("div", { class: "errors", text: "The content has problems, so these numbers may be wrong: " + DATA.errors.join(" | ") }) : null,
     readyCount ? el("button", { class: "btn", text: `${readyCount} line(s) ready to send`, onclick: showSync }) : null,
-    seg, picker,
+    overallView(),
+    el("div", { id: "lookup" }), seg, picker,
     el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
     pending, head, rows.length ? rows : el("div", { class: "sub", text: "Everything required here is written." }),
-    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}; Holds is not needed, as a whisper never says it (D364). A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}. Overall ${DATA.done} of ${DATA.required} required slots written.` }),
+    view.mode === "other" ? chatView() : null,
+    el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}; Holds is not needed, as a whisper never says it (D364). A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}.` + (DATA.chained ? ` ${DATA.chained} lines in a chain are left out of every count.` : "") }),
+    companiesView(),
   );
+}
+
+// ------------------------------------------------------------ the report
+// What the content coverage report showed beside its look-up (D346, D366):
+// the totals by kind, and every company's counts. The sums come from the
+// data (CoveragePage.kinds); the page only lays them out.
+
+const doneIn = (cells) => cells.filter((c) => c.state === "done").length;
+const slotsIn = (cells) => cells.filter((c) => c.state !== "not_needed").length;
+
+function mini(done, total) {
+  const state = done === total ? "full" : done === 0 ? "none" : "part";
+  return el("span", { class: `mini ${state}`, text: `${done}/${total}` });
+}
+
+function overallView() {
+  const percent = DATA.required ? Math.round(100 * DATA.done / DATA.required) : 0;
+  const summary = el("summary", {},
+    el("div", { class: "row" },
+      el("b", { text: `${percent}%` }),
+      el("div", { class: "grow bar" }, el("i", { style: `width:${percent}%` })),
+      el("span", { class: "sub", text: `${DATA.done} / ${DATA.required} · ${DATA.required - DATA.done} pending` })));
+  const kinds = DATA.kinds || [];
+  const table = el("table", { class: "report" },
+    el("tr", {}, el("th", { text: "Kind" }), ["Written", "Required", "Pending"].map((name) => el("th", { class: "num", text: name }))),
+    [...kinds.filter((k) => k.required), ...kinds.filter((k) => !k.required)].map((k) => el("tr", { class: k.required ? "" : "optional" },
+      el("td", { text: k.required ? k.label : `${k.label} (optional, not counted)` }),
+      el("td", { class: "num", text: k.done }), el("td", { class: "num", text: k.total }), el("td", { class: "num", text: k.total - k.done }))));
+  return el("details", { class: "card", open: view.kindsOpen, ontoggle: (event) => { view.kindsOpen = event.currentTarget.open; } },
+    summary, kinds.length ? table : el("div", { class: "sub", text: "The totals by kind appear after the next save or push." }));
+}
+
+// Every company, under its industry. Tapping a row opens it in the grid.
+function companiesView() {
+  const template = DATA.companies[0].rows;
+  const open = (mode, id) => {
+    view.mode = mode;
+    view.subject = id;
+    showCoverage();
+    $("lookup").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const body = [];
+  for (const industry of DATA.industries) {
+    const own = industry.rows.filter((row) => row.required && row.key !== "industry_news_company_move");
+    body.push(el("tr", { class: "pick ind", onclick: () => open("industry", industry.id) },
+      el("td", { colspan: template.length + 2 }, industry.name, " ",
+        el("span", { class: "tag", text: `(the industry's own slots: ${own.reduce((n, r) => n + doneIn(r.cells), 0)}/${own.reduce((n, r) => n + slotsIn(r.cells), 0)})` }))));
+    for (const id of industry.companies) {
+      const company = DATA.companies.find((each) => each.id === id);
+      if (!company) continue;
+      const required = company.rows.filter((row) => row.required);
+      body.push(el("tr", { class: "pick", onclick: () => open("company", company.id) },
+        el("td", { text: company.name }),
+        company.rows.map((row) => el("td", { class: "num" + (row.required ? "" : " optional") }, mini(doneIn(row.cells), slotsIn(row.cells)))),
+        el("td", { class: "num" }, mini(required.reduce((n, r) => n + doneIn(r.cells), 0), required.reduce((n, r) => n + slotsIn(r.cells), 0)))));
+    }
+  }
+  return el("details", { class: "card", open: view.companiesOpen, ontoggle: (event) => { view.companiesOpen = event.currentTarget.open; } },
+    el("summary", {}, el("b", { text: "Every company" })),
+    el("div", { class: "scrollx" }, el("table", { class: "report" },
+      el("tr", {}, el("th", { text: "Company" }), template.map((row) => el("th", { class: "num" + (row.required ? "" : " optional"), text: row.label })), el("th", { class: "num", text: "Total" })),
+      body)),
+    el("div", { class: "tag", text: "Tap a row to open it above. Greyed columns are optional and not counted." }));
+}
+
+// Desk-trader chat replies, under Other. They are written in the traders'
+// own files on the PC, so the page counts them and writes none.
+function chatView() {
+  if (!DATA.chat) return null;
+  return el("div", { class: "card" }, el("h3", { text: "Desk-trader chat replies" }),
+    DATA.chat.map((role) => el("div", { class: "row" },
+      el("span", { class: "chatrole", text: role.role }),
+      el("div", { class: "grow bar" }, el("i", { style: `width:${role.slots ? 100 * role.done / role.slots : 0}%` })),
+      mini(role.done, role.slots))),
+    el("div", { class: "tag", text: "Written in the traders' files on the PC." }));
 }
 
 function rowView(row, waiting) {

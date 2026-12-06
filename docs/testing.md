@@ -1021,7 +1021,9 @@ on a tiny world built in memory:
 - a same-year pair counting, and a pair that is followed up, or aimed at
   another company, not counting;
 - optional rows counting toward nothing;
-- chat replies per role.
+- chat replies per role;
+- the sums by kind (D366): the required kinds add up to the totals, chat
+  last, the optional rows listed apart; a written line counted.
 
 **The News Flow tab's Update report button (D348)**, in
 `test_news_flow_chart_ui.gd`: the totals in the status line, the page opened
@@ -1061,7 +1063,10 @@ hand (manual-testing.md, BX).
   wrapped round;
 - the page data holding every news line's words and book (D359);
 - an edit refused when the line changed since the page loaded it, and the
-  values compared as they come back from JSON (D360).
+  values compared as they come back from JSON (D360);
+- the page data carrying the report (D366): the same `kinds`, `chat` and
+  `chained` as the local report, the required kinds adding up to the page's
+  own total.
 
 **What was checked by hand, not by the suite** (2026-12-06):
 - **The editor leaves written text alone.** A mixed inbox of eight lines of
@@ -1132,6 +1137,17 @@ hand (manual-testing.md, BX).
   folder, and stayed open. **Not run:** the first-run file dialog and the
   version warning, and the News page workflow's `workflow_run` trigger on
   GitHub (manual-testing.md, BY).
+- **D366, the report in the Coverage tab**, in the in-app browser with
+  GitHub's API replaced by a stand-in and `coverage.json` written from the
+  real content: at desktop width and at phone width (375 px), the overall
+  130 / 691 and each kind's sums as the local report showed them; **Every
+  company** rows matching the old report (GinkgoPals 0/23, My Pillow 5/23);
+  tapping a company row and an industry row opened each in the grid; the
+  chat roles under Other; no console error, so nothing broke the Content
+  Security Policy. The local report, written by `tools/content_coverage.gd`
+  from the changed template, showed the same table. `app.js` parses
+  (`node --check`) and `publish_data.sh` parses (`bash -n`). **Not run:**
+  the workflows on GitHub (manual-testing.md, BZ).
 - **D363, the local report rewriting itself:** the unit test
   `test_the_report_is_stale_when_missing_or_older_than_its_content` (no page,
   a page newer than the books, a book in a folder below changed after it).

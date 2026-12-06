@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz)
 
 ---
 
@@ -5711,7 +5711,8 @@ A paired line (D361):
 59. Tap that cell again.
 60. Check it no longer offers the same market line.
 
-The coverage report on the web (D362). After the merge is pushed:
+The coverage report on the web (D362). *Steps 61-65 are replaced by section
+BZ (D366): there is no Report link any more.* After the merge is pushed:
 
 61. On the phone, send one line, and wait until it shows **Committed to main**.
 62. On GitHub, click the **Actions** tab, and check a **News page** run started by itself after that **News inbox** run, and passed.
@@ -5734,6 +5735,33 @@ The launcher (D362), on the PC:
 76. Check it asks nothing about Godot, pulls, and opens this project beside the other one.
 77. Double-click the shortcut once more, with this project still open.
 78. Check it says **Godot already has this project open** and opens nothing.
+
+<a id="section-bz"></a>
+
+### BZ - The phone news page is the coverage report (decisions.md D366)
+
+After the merge is pushed to `main`:
+
+1. On GitHub, click the **Actions** tab.
+2. Wait for the **News inbox** run started by the push to pass.
+3. Wait for the **News page** run started by the push to pass.
+4. On the phone, open the news page.
+5. Tap ⟳ at the top right.
+6. Check there is no **Report** link at the top.
+7. Check the Coverage tab starts with a percentage, a bar and `<written> / <required> · <pending> pending`.
+8. Tap the percentage.
+9. Check a table opens listing each kind with Written, Required and Pending.
+10. Check its numbers match `content_coverage.html` on the PC after **Update report**, when nothing is waiting to be pulled.
+11. Scroll to the bottom and tap **Every company**.
+12. Check a table of every company opens, under its industry.
+13. Tap the row for **BoobTube**.
+14. Check the page scrolls up and the grid shows BoobTube.
+15. Tap **Every company** again if it closed, then tap the **Technology** industry row.
+16. Check the grid shows the Technology industry.
+17. Tap **Other**.
+18. Check **Desk-trader chat replies** lists each role with a count.
+19. Open `https://<owner>.github.io/<repository>/content_coverage.html`.
+20. Check it is not found.
 
 ### Known gaps, so they are not surprises
 
