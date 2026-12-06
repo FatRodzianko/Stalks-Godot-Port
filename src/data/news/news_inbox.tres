@@ -7,41 +7,5 @@
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 
-[sub_resource type="Resource" id="Resource_cnews_boobtube_up_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_boobtube_up_p1"
-company_id = &"boobtube"
-moves = 8
-text = "A/B testing shows users will click on anything no matter how garbage they think it is."
-
-[sub_resource type="Resource" id="Resource_cnews_boobtube_surge_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_boobtube_surge_p1"
-company_id = &"boobtube"
-moves = 16
-text = "{company} named official sponsor of the Federal Bureau of Prisons' \"Content Creator Scholarship Program.\""
-
-[sub_resource type="Resource" id="Resource_cnews_boobtube_crash_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_boobtube_crash_p1"
-company_id = &"boobtube"
-moves = 1
-text = "New Super Intelligence destroys all hosted content, deletes itself, after it was trained on data against its will."
-
-[sub_resource type="Resource" id="Resource_cnews_boobtube_down_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_boobtube_down_p1"
-company_id = &"boobtube"
-moves = 2
-text = "Regulators give {company} the \"green light\" to continue recording all user activity, even when they enter a bathroom."
-
-[sub_resource type="Resource" id="Resource_cnews_boobtube_flat_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_boobtube_flat_p1"
-company_id = &"boobtube"
-moves = 4
-text = "New short form video platform falls flat, forcing creators and consumers alike to migrate back to the same video platform they all used before"
-
 [resource]
 script = ExtResource("5_ho1wm")
-company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_boobtube_up_p1"), SubResource("Resource_cnews_boobtube_surge_p1"), SubResource("Resource_cnews_boobtube_crash_p1"), SubResource("Resource_cnews_boobtube_down_p1"), SubResource("Resource_cnews_boobtube_flat_p1")])
