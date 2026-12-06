@@ -5763,6 +5763,18 @@ After the merge is pushed to `main`:
 19. Open `https://<owner>.github.io/<repository>/content_coverage.html`.
 20. Check it is not found.
 
+Sorting Every company (D367):
+
+21. On the Coverage tab, tap **Every company** to open it.
+22. Tap the column name **Market news · market move**.
+23. Check a ▼ appears beside it, the industry rows are gone, and the company with the most written in that column is first.
+24. Tap the same column name again.
+25. Check the ▼ becomes ▲ and the companies with the fewest are first.
+26. Tap it a third time.
+27. Check the arrow is gone and the companies are back under their industries.
+28. Tap **Total**, then tap the first company's row.
+29. Check the grid above shows that company.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

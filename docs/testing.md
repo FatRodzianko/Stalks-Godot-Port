@@ -1148,6 +1148,12 @@ hand (manual-testing.md, BX).
   from the changed template, showed the same table. `app.js` parses
   (`node --check`) and `publish_data.sh` parses (`bash -n`). **Not run:**
   the workflows on GitHub (manual-testing.md, BZ).
+- **D367, sorting Every company**, the same way: a column's first tap put
+  BoobTube (5/5 market news on the market move) first and dropped the
+  industry rows, its second put the 0/5 companies first, alphabetically,
+  its third brought the six industry rows back; **Total** put BoobTube
+  (18/23) first; **Company** sorted A to Z; a sorted row still opened its
+  company in the grid; the table stayed open through each sort.
 - **D363, the local report rewriting itself:** the unit test
   `test_the_report_is_stale_when_missing_or_older_than_its_content` (no page,
   a page newer than the books, a book in a folder below changed after it).

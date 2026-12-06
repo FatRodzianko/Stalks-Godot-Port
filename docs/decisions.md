@@ -13841,3 +13841,26 @@ own.
 
 **Rules out:** a separate report page on the web; the page summing kinds
 itself.
+
+### D367 - Every company sorts by any column
+
+**2026-12-06 · Accepted** (the owner asked to sort by who has the most or
+fewest of a kind written)
+
+On the Coverage tab's **Every company** table, tapping a column's name sorts
+every company by it: most written first, then on a second tap fewest first,
+then on a third back under their industries. **Company** sorts A to Z, then
+Z to A. Ties go alphabetically.
+
+- **Sorted, the list is flat.** Ranking within each industry would not
+  answer "who has the fewest"; the industry name goes beside each company
+  instead, and the industry rows (the industry's own slots) are left out
+  until the sort is turned off.
+- **By lines written, not by percentage.** Every company has the same slots
+  in a column, so the two orders are the same, and the count is what the
+  cell shows.
+- The page only orders what the data says (D356): nothing is counted
+  differently.
+
+**Rules out:** sorting the industry rows; a sort that survives reloading
+the page.

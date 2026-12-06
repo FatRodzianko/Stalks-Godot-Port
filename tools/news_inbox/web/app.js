@@ -59,7 +59,7 @@ const store = {
 };
 
 let DATA = null;
-let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false };
+let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false, companySort: null };
 
 // Makes an element. Text is always set as text, never parsed as HTML.
 function el(tag, props = {}, ...children) {
@@ -269,6 +269,9 @@ function overallView() {
 }
 
 // Every company, under its industry. Tapping a row opens it in the grid.
+// Tapping a column's header sorts every company by it, most written first;
+// again, fewest first; a third time, back under their industries. Sorting is
+// only how the table is laid out: the counts are the data's (D367).
 function companiesView() {
   const template = DATA.companies[0].rows;
   const open = (mode, id) => {
@@ -277,28 +280,69 @@ function companiesView() {
     showCoverage();
     $("lookup").scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const totalOf = (company) => {
+    const required = company.rows.filter((row) => row.required);
+    return [required.reduce((n, r) => n + doneIn(r.cells), 0), required.reduce((n, r) => n + slotsIn(r.cells), 0)];
+  };
+  const industryName = (id) => (DATA.industries.find((each) => each.id === id) || { name: "" }).name;
+  const companyRow = (company, showIndustry) => {
+    const [done, total] = totalOf(company);
+    return el("tr", { class: "pick", onclick: () => open("company", company.id) },
+      el("td", {}, company.name, showIndustry ? el("span", { class: "tag", text: ` ${industryName(company.industry)}` }) : null),
+      company.rows.map((row) => el("td", { class: "num" + (row.required ? "" : " optional") }, mini(doneIn(row.cells), slotsIn(row.cells)))),
+      el("td", { class: "num" }, mini(done, total)));
+  };
+  const sort = view.companySort;
   const body = [];
-  for (const industry of DATA.industries) {
-    const own = industry.rows.filter((row) => row.required && row.key !== "industry_news_company_move");
-    body.push(el("tr", { class: "pick ind", onclick: () => open("industry", industry.id) },
-      el("td", { colspan: template.length + 2 }, industry.name, " ",
-        el("span", { class: "tag", text: `(the industry's own slots: ${own.reduce((n, r) => n + doneIn(r.cells), 0)}/${own.reduce((n, r) => n + slotsIn(r.cells), 0)})` }))));
-    for (const id of industry.companies) {
-      const company = DATA.companies.find((each) => each.id === id);
-      if (!company) continue;
-      const required = company.rows.filter((row) => row.required);
-      body.push(el("tr", { class: "pick", onclick: () => open("company", company.id) },
-        el("td", { text: company.name }),
-        company.rows.map((row) => el("td", { class: "num" + (row.required ? "" : " optional") }, mini(doneIn(row.cells), slotsIn(row.cells)))),
-        el("td", { class: "num" }, mini(required.reduce((n, r) => n + doneIn(r.cells), 0), required.reduce((n, r) => n + slotsIn(r.cells), 0)))));
+  if (sort) {
+    const valueOf = (company) => {
+      if (sort.column === "name") return company.name.toLowerCase();
+      if (sort.column === "total") return totalOf(company)[0];
+      return doneIn(company.rows[sort.column].cells);
+    };
+    const sign = sort.descending ? -1 : 1;
+    const sorted = [...DATA.companies].sort((x, y) => {
+      const a = valueOf(x);
+      const b = valueOf(y);
+      if (a !== b) return (a < b ? -1 : 1) * sign;
+      return x.name.localeCompare(y.name);
+    });
+    body.push(...sorted.map((company) => companyRow(company, true)));
+  } else {
+    for (const industry of DATA.industries) {
+      const own = industry.rows.filter((row) => row.required && row.key !== "industry_news_company_move");
+      body.push(el("tr", { class: "pick ind", onclick: () => open("industry", industry.id) },
+        el("td", { colspan: template.length + 2 }, industry.name, " ",
+          el("span", { class: "tag", text: `(the industry's own slots: ${own.reduce((n, r) => n + doneIn(r.cells), 0)}/${own.reduce((n, r) => n + slotsIn(r.cells), 0)})` }))));
+      for (const id of industry.companies) {
+        const company = DATA.companies.find((each) => each.id === id);
+        if (company) body.push(companyRow(company, false));
+      }
     }
   }
+  // A header's taps: most first (A to Z for names), then the other way, then
+  // back under the industries.
+  const header = (label, column, extraClass) => {
+    const on = sort && sort.column === column;
+    const firstDescending = column !== "name";
+    let arrow = "";
+    if (on) arrow = sort.descending ? " ▼" : " ▲";
+    return el("th", { class: `sortable ${extraClass}` + (on ? " sorted" : ""), title: "Sort by this column",
+      onclick: (event) => {
+        if (!on) view.companySort = { column, descending: firstDescending };
+        else if (sort.descending === firstDescending) view.companySort = { column, descending: !firstDescending };
+        else view.companySort = null;
+        event.currentTarget.closest("details").replaceWith(companiesView());
+      } }, label + arrow);
+  };
   return el("details", { class: "card", open: view.companiesOpen, ontoggle: (event) => { view.companiesOpen = event.currentTarget.open; } },
     el("summary", {}, el("b", { text: "Every company" })),
     el("div", { class: "scrollx" }, el("table", { class: "report" },
-      el("tr", {}, el("th", { text: "Company" }), template.map((row) => el("th", { class: "num" + (row.required ? "" : " optional"), text: row.label })), el("th", { class: "num", text: "Total" })),
+      el("tr", {}, header("Company", "name", ""),
+        template.map((row, index) => header(row.label, index, "num" + (row.required ? "" : " optional"))),
+        header("Total", "total", "num")),
       body)),
-    el("div", { class: "tag", text: "Tap a row to open it above. Greyed columns are optional and not counted." }));
+    el("div", { class: "tag", text: "Tap a row to open it above. Tap a column's name to sort by it: most written first, then fewest, then back by industry. Greyed columns are optional and not counted." }));
 }
 
 // Desk-trader chat replies, under Other. They are written in the traders'
