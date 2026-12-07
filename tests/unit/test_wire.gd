@@ -215,14 +215,21 @@ func _first_call(played: WireMatch, years: int) -> int:
 	return -1
 
 
-## Every snapshot and every live year of three margin matches: the client's
+## Every snapshot and every live year of margin matches: the client's
 ## account and call are the host's, and so is every year's margin record.
+##
+## `SEEDS` are always played. `MORE_MARGIN_SEEDS` are played only until a call,
+## a forced sale and a wipe-out have each happened, so the test keeps covering
+## all three when new news lines change how a seed plays (b7d745c left none of
+## `SEEDS` with a forced sale), without playing more matches than it needs.
 func test_on_margin_every_snapshot_and_year_is_the_hosts() -> void:
 	var library: ContentLibrary = _client_library()
 	var calls: int = 0
 	var forced: int = 0
 	var wiped: int = 0
-	for seed_value: int in SEEDS:
+	for seed_value: int in SEEDS + MORE_MARGIN_SEEDS:
+		if not SEEDS.has(seed_value) and calls > 0 and forced > 0 and wiped > 0:
+			break
 		var played: WireMatch = WireMatch.start(seed_value, 3, 99, true)
 		var replica: GameState = _welcomed(played.state, library)
 		assert_true(replica.settings.margin_enabled, "the setting reaches the client")
