@@ -1,0 +1,15 @@
+{
+  "request_id": "226b2cd9-7940-41f3-8e36-3f8f81acb1cd",
+  "ok": true,
+  "commit": "2999345ca816c60aa8186d0231af5aa2682b8ca3",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:electro_moto:0:9dee9220",
+      "ok": true,
+      "id": "mkt_bear_crash_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p3 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
