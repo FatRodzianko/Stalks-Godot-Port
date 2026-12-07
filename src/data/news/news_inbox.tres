@@ -6,6 +6,138 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_cnews_chichen_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_chichen_crash_p1"
+company_id = &"chichen"
+moves = 1
+text = "The freezers were hacked again"
+
+[sub_resource type="Resource" id="Resource_cnews_chichen_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_chichen_down_p1"
+company_id = &"chichen"
+moves = 2
+text = "Novel chicken growth hormone goes awry, four researchers found dead in blood soaked lab"
+
+[sub_resource type="Resource" id="Resource_cnews_chichen_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_chichen_flat_p1"
+company_id = &"chichen"
+moves = 4
+text = "The human trials for the new chicken frozen margaritas have not gone as planned"
+
+[sub_resource type="Resource" id="Resource_cnews_chichen_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_chichen_up_p1"
+company_id = &"chichen"
+moves = 8
+text = "With {company}'s new taco bell partnership, pizza has now conquered all four meals of the day"
+
+[sub_resource type="Resource" id="Resource_cnews_chichen_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_chichen_surge_p1"
+company_id = &"chichen"
+moves = 16
+text = "\"Don't call it a comeback,\" Italian Mafia behind successful lobbying campaign to name frozen pizza critical infrastructure"
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p1_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"chichen"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p1"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p1"
+industry_id = &"food"
+text = "\"Oh yeah, I feel mighty sick!\" Chicken Pizza CEO mockingly said before the crowd of the in house catered banquet. An hour later, paramedics swarmed the scene. \"We had to call in the sewer team \""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p2_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"chichen"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p2"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p2"
+industry_id = &"food"
+text = "Freeze resistant superbug has consumers weighing how much they truly value not having diarrhea"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p3_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"chichen"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p3"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p3"
+industry_id = &"food"
+text = "Consumers are increasingly becoming aware that the \"flatbreads\" served at restaurants are just frozen pizzas."
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p4_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"chichen"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p4"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p4"
+industry_id = &"food"
+text = "FDA approves use of gamma radiation to sterilize frozen food for increased self life"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p5_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"chichen"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p5"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p5"
+industry_id = &"food"
+text = "Pizza reigns supreme atop the new USDA Food Pyramid"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p5_c1")])
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p2"
+subject = &"chichen"
+outcomes = 1
+text = "{company} is cooked. I'm not trying to be clever."
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p2"
+subject = &"chichen"
+outcomes = 2
+text = "{company} is looking at their heritage of human sacrifice in a new light. They'll try anything to stop the decline"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p2"
+subject = &"chichen"
+outcomes = 8
+text = "{company} is the star of the {industry} ball. They're catering the White House Superbowl Party"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p2"
+subject = &"chichen"
+outcomes = 16
+text = "Things are going so well at {company} they're \"100% White Meat\" labels are going to start being true"
 
 [resource]
 script = ExtResource("5_ho1wm")
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_chichen_crash_p1"), SubResource("Resource_cnews_chichen_down_p1"), SubResource("Resource_cnews_chichen_flat_p1"), SubResource("Resource_cnews_chichen_up_p1"), SubResource("Resource_cnews_chichen_surge_p1")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_falls_sharply_p2"), SubResource("Resource_whisp_company_falls_p2"), SubResource("Resource_whisp_company_rises_p2"), SubResource("Resource_whisp_company_rises_sharply_p2")])
