@@ -1,0 +1,43 @@
+{
+  "request_id": "972354f2-4bdd-40e2-892d-51b891271b28",
+  "ok": true,
+  "commit": "f58af06308629029c058d1d4b63cce2d74580cdb",
+  "message": "Committed all 5 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:chichen:0:7bc1b36f",
+      "ok": true,
+      "id": "mkt_bear_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:chichen:1:cfc55f12",
+      "ok": true,
+      "id": "mkt_bear_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:chichen:2:48d03949",
+      "ok": true,
+      "id": "mkt_any_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:chichen:3:068b496f",
+      "ok": true,
+      "id": "mkt_bull_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:chichen:4:9de46531",
+      "ok": true,
+      "id": "mkt_bull_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
