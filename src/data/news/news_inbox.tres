@@ -6,6 +6,113 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p2"
+mood = 2
+moves = 1
+headline = "All Planes Grounded By Super Intelligent Air Traffic Controller"
+text = "\"Who approved these planes for human transport? Do you expect them to survive?\" the Super Intelligence asked. No answer came from any of the Aerospace Industry executives on the call."
+target_company = &"easy-breezy-air"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p2"
+mood = 2
+moves = 2
+headline = "Federal Requirement to Increase Passenger Seat Size Now In Effect"
+text = "\"It's time we stopped turning our backs on reality,\" one Congress member said. \"Who do they expect to fly if no butt can fit in the seat?\""
+target_company = &"easy-breezy-air"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p2"
+moves = 4
+headline = "Planes Take Off as Bridges Crumble"
+text = "Drivers, concerned that the ground may crumble away beneath them at any moment, are finding solace not in a leisurely Sunday drive, but 10,000 feet up in the air. One passenger boarding a flight from Minneapolis to Saint Paul said, \"I don't know how else to get across the river.\""
+target_company = &"easy-breezy-air"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p2"
+mood = 1
+moves = 8
+headline = "Successful Plane Landing Rate Rises Above 80% For Time In a Decade"
+text = "An industry wide push to retrofit planes with landing gear that doesn't fly off as soon as it's deployed has proven crucial in shifting the public opinion on industry safety"
+target_company = &"easy-breezy-air"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p2"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p2"
+mood = 1
+moves = 16
+headline = "Deregulation of Commercial Pilot Licensing Drives Down Labor Costs"
+text = "\"Anyone can fly a plane these days,\" said the Super Intelligent flight instructor. \"By saving time on training and flight hours, we can dedicate even more of ourselves, and our employyes' time, to our customers.\""
+target_company = &"easy-breezy-air"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p7_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p7"
+headline = "Planes Fall From the Sky Like Stones"
+text = "\"None of your pilots know how to fly!\" screamed one regulatory agent. The Super Intelligence muted their microphone."
+target_company = &"easy-breezy-air"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p8_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p8"
+headline = "New \"Steerage Class\" Hit Turbulence After Exgaust Leak Asphyxiates Dozens"
+text = "\"I thought they were all asleep at first,\" one flight attendant said, describing the scene after opening the hatch. \"Then my colleague passed out after taking one step in. I left them and ran. I still don't know what happened to them\""
+target_company = &"easy-breezy-air"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p9_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p9"
+headline = "Customers Appreciate the Savings of Steerage Class, Despite Risks"
+text = "\"It's either this, or I never see Grandma again,\" said one passenger. \"The roads are too dangerous. Even the ones that weren't washed away by the floods are choked close by vendors and bandits and bandit vendors.\""
+target_company = &"easy-breezy-air"
+amount = 5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p10_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p10"
+headline = "Fuel Efficient Paper Airplanes Take Flight"
+text = "Passengers were advised to \"not to think about it\" and repeatedly reminded how important it was to keep their eyes closed for the entire flight."
+target_company = &"easy-breezy-air"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p10_c1")])
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10")])
