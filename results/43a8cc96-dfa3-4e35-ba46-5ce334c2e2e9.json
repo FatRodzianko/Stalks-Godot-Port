@@ -1,0 +1,43 @@
+{
+  "request_id": "43a8cc96-dfa3-4e35-ba46-5ce334c2e2e9",
+  "ok": true,
+  "commit": "9eac20bfb978f5db67a06fbe50f2f4afdc4c4bb9",
+  "message": "Committed all 5 line(s).",
+  "lines": [
+    {
+      "key": "add:company_news_own_move:electro_moto:2:3843b801",
+      "ok": true,
+      "id": "cnews_electro_moto_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_electro_moto_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:electro_moto:3:e82a0d9b",
+      "ok": true,
+      "id": "cnews_electro_moto_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_electro_moto_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:electro_moto:4:591899f8",
+      "ok": true,
+      "id": "cnews_electro_moto_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_electro_moto_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:electro_moto:1:cd98e5ca",
+      "ok": true,
+      "id": "cnews_electro_moto_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_electro_moto_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:electro_moto:0:79f94a51",
+      "ok": true,
+      "id": "cnews_electro_moto_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_electro_moto_crash_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
