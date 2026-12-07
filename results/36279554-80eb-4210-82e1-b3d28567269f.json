@@ -1,0 +1,134 @@
+{
+  "request_id": "36279554-80eb-4210-82e1-b3d28567269f",
+  "ok": true,
+  "commit": "9ab53c7501121ef197ad286875a030326414956b",
+  "message": "Committed 17 of 18 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:electro_moto:0:80e8a9a8",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:electro_moto:0:04979f18",
+      "ok": true,
+      "id": "mkt_any_any_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:electro_moto:1:829381e1",
+      "ok": true,
+      "id": "mkt_any_any_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:electro_moto:3:4db185ec",
+      "ok": true,
+      "id": "mkt_any_any_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:electro_moto:4:158ffadb",
+      "ok": true,
+      "id": "mkt_any_any_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:electro_moto:1:60b43e70",
+      "ok": true,
+      "id": "whisp_company_falls_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:electro_moto:3:4ab3f368",
+      "ok": true,
+      "id": "whisp_company_rises_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:electro_moto:4:1ccbe8ff",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:electro_moto:4:50ba93a0",
+      "ok": true,
+      "id": "mkt_bull_surge_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:electro_moto:3:e0cabd11",
+      "ok": true,
+      "id": "mkt_bull_up_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:electro_moto:2:71f7c273",
+      "ok": true,
+      "id": "mkt_any_flat_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:electro_moto:1:87e90e78",
+      "ok": true,
+      "id": "mkt_bear_down_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:electro_moto:0:9dee9220",
+      "ok": false,
+      "id": "mkt_bear_crash_p3",
+      "book": "news_inbox.tres",
+      "message": "News mkt_bear_crash_p3 uses {company}, which this kind of line does not fill in."
+    },
+    {
+      "key": "add:industry_news_company_move:electro_moto:0:35a07bb4",
+      "ok": true,
+      "id": "ind_transport_any_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:electro_moto:1:830b4b11",
+      "ok": true,
+      "id": "ind_transport_any_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:electro_moto:2:a9c8b7d5",
+      "ok": true,
+      "id": "ind_transport_any_p8",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p8 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:electro_moto:3:601123ac",
+      "ok": true,
+      "id": "ind_transport_any_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:electro_moto:4:aad71d68",
+      "ok": true,
+      "id": "ind_transport_any_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p10 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
