@@ -1,0 +1,71 @@
+{
+  "request_id": "a1c07bdb-48c2-48cc-b378-12ce640f9c7f",
+  "ok": true,
+  "commit": "fba0636d1aba13772f36a33903da89b36b232b82",
+  "message": "Committed all 9 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:easy-breezy-air:0:f4c091a8",
+      "ok": true,
+      "id": "mkt_bear_crash_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:easy-breezy-air:1:2c820c1a",
+      "ok": true,
+      "id": "mkt_bear_down_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:easy-breezy-air:2:acb3e1b8",
+      "ok": true,
+      "id": "mkt_any_flat_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:easy-breezy-air:3:b90725f0",
+      "ok": true,
+      "id": "mkt_bull_up_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:easy-breezy-air:4:80ee2703",
+      "ok": true,
+      "id": "mkt_bull_surge_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:easy-breezy-air:0:a14f26a5",
+      "ok": true,
+      "id": "mkt_any_any_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:easy-breezy-air:1:f321854c",
+      "ok": true,
+      "id": "mkt_any_any_p8",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p8 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:easy-breezy-air:3:f6944cc8",
+      "ok": true,
+      "id": "mkt_any_any_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:easy-breezy-air:4:9473beb2",
+      "ok": true,
+      "id": "mkt_any_any_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p10 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
