@@ -1,0 +1,43 @@
+{
+  "request_id": "d7ce525a-64f8-4008-abef-b627998c431f",
+  "ok": true,
+  "commit": "86bede44d6419f913b9dd237fe0d4f574a87abf9",
+  "message": "Committed 4 of 5 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:chichen:0:34ed7af4",
+      "ok": true,
+      "id": "mkt_any_any_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:chichen:1:9e31d14c",
+      "ok": true,
+      "id": "mkt_any_any_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "edit:mkt_any_flat_p1",
+      "ok": false,
+      "id": "",
+      "book": "",
+      "message": "Writing this line changed something other than one news book."
+    },
+    {
+      "key": "add:market_news_own_move:chichen:3:d39644e6",
+      "ok": true,
+      "id": "mkt_any_any_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:chichen:4:cbc21f2a",
+      "ok": true,
+      "id": "mkt_any_any_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p6 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
