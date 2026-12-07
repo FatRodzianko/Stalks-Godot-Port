@@ -90,6 +90,136 @@ industry_id = &"transport"
 text = "The seaways are open, and safer than ever, along the Pacific Orca Turnpike"
 requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_2"])
 
+[sub_resource type="Resource" id="Resource_ind_transport_any_p1_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p1"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p1"
+industry_id = &"transport"
+text = "\"Fire Sale\" for Easy Breezy Airways continues as their planes are still on fire"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p2_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p2"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p2"
+industry_id = &"transport"
+text = "Another collision between a commercial passenger plane and low earth orbit satellites has some experts asking if we made a mistake when we tried to leave the ground"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p3_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p3"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p3"
+industry_id = &"transport"
+text = "Trundle Trips to subsidize airfare for estranged uncles traveling to Thanksgiving"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p4_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p4"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p4"
+industry_id = &"transport"
+text = "Transportation Secretary named \"sexiest cabinet member\" after mandating planes \"stay up in the air,\" though the secretary later clarified the planes are allowed to descend \"to land.\""
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p5_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p5"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p5"
+industry_id = &"transport"
+text = "The Dream of Space is Finally realized: Passenger seat found in orbit after launch tests"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p5_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p6_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"electro_moto"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p6"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p6"
+industry_id = &"transport"
+text = "Electric car explosions drag down the whole {industry} industry. \"No one wants to be transported anywhere but to their couch\""
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p7_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"electro_moto"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p7"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p7"
+industry_id = &"transport"
+text = "New studies show driving a car even once is more dangerous than smoking 10,000 cigarettes, which turned out to actually be good for you"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p8_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"electro_moto"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p8"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p8"
+industry_id = &"transport"
+text = "Investors unsure what to make of ElectroMotorTronics recalls. \"It's progress compared to the last one\""
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p9_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"electro_moto"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p9"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p9"
+industry_id = &"transport"
+text = "Driving Away From the Competition: How ElectroMitorTronics new Lifetime subscriptions are revolutionizing how we view human rights"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p10_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"electro_moto"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p10"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p10"
+industry_id = &"transport"
+text = "Customs Enforcement agents instructed to shoot Chinese cars on sight"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p10_c1")])
+
 [resource]
 script = ExtResource("5_8hyv7")
-industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk"), SubResource("Resource_2pk8y")])
+industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk"), SubResource("Resource_2pk8y"), SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5"), SubResource("Resource_ind_transport_any_p6"), SubResource("Resource_ind_transport_any_p7"), SubResource("Resource_ind_transport_any_p8"), SubResource("Resource_ind_transport_any_p9"), SubResource("Resource_ind_transport_any_p10")])

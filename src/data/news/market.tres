@@ -489,6 +489,216 @@ target_company = &"chichen"
 amount = 10
 move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p6_c1")])
 
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p2"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_crash_p2"
+mood = 2
+moves = 1
+headline = "All Planes Grounded By Super Intelligent Air Traffic Controller"
+text = "\"Who approved these planes for human transport? Do you expect them to survive?\" the Super Intelligence asked. No answer came from any of the Aerospace Industry executives on the call."
+target_company = &"easy-breezy-air"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p2"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_down_p2"
+mood = 2
+moves = 2
+headline = "Federal Requirement to Increase Passenger Seat Size Now In Effect"
+text = "\"It's time we stopped turning our backs on reality,\" one Congress member said. \"Who do they expect to fly if no butt can fit in the seat?\""
+target_company = &"easy-breezy-air"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p2"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_flat_p2"
+moves = 4
+headline = "Planes Take Off as Bridges Crumble"
+text = "Drivers, concerned that the ground may crumble away beneath them at any moment, are finding solace not in a leisurely Sunday drive, but 10,000 feet up in the air. One passenger boarding a flight from Minneapolis to Saint Paul said, \"I don't know how else to get across the river.\""
+target_company = &"easy-breezy-air"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p2"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_up_p2"
+mood = 1
+moves = 8
+headline = "Successful Plane Landing Rate Rises Above 80% For Time In a Decade"
+text = "An industry wide push to retrofit planes with landing gear that doesn't fly off as soon as it's deployed has proven crucial in shifting the public opinion on industry safety"
+target_company = &"easy-breezy-air"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p2"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_surge_p2"
+mood = 1
+moves = 16
+headline = "Deregulation of Commercial Pilot Licensing Drives Down Labor Costs"
+text = "\"Anyone can fly a plane these days,\" said the Super Intelligent flight instructor. \"By saving time on training and flight hours, we can dedicate even more of ourselves, and our employyes' time, to our customers.\""
+target_company = &"easy-breezy-air"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p7_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p7"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p7"
+headline = "Planes Fall From the Sky Like Stones"
+text = "\"None of your pilots know how to fly!\" screamed one regulatory agent. The Super Intelligence muted their microphone."
+target_company = &"easy-breezy-air"
+amount = -10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p8_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p8"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p8"
+headline = "New \"Steerage Class\" Hit Turbulence After Exgaust Leak Asphyxiates Dozens"
+text = "\"I thought they were all asleep at first,\" one flight attendant said, describing the scene after opening the hatch. \"Then my colleague passed out after taking one step in. I left them and ran. I still don't know what happened to them\""
+target_company = &"easy-breezy-air"
+amount = -5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p9_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p9"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p9"
+headline = "Customers Appreciate the Savings of Steerage Class, Despite Risks"
+text = "\"It's either this, or I never see Grandma again,\" said one passenger. \"The roads are too dangerous. Even the ones that weren't washed away by the floods are choked close by vendors and bandits and bandit vendors.\""
+target_company = &"easy-breezy-air"
+amount = 5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p10_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p10"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p10"
+headline = "Fuel Efficient Paper Airplanes Take Flight"
+text = "Passengers were advised to \"not to think about it\" and repeatedly reminded how important it was to keep their eyes closed for the entire flight."
+target_company = &"easy-breezy-air"
+amount = 10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p10_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p11_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p11"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p11"
+headline = "A Crumple Zone Too Far"
+text = "Yet another family of four were flattened like pancakes after being struck by a robotic ambulance"
+target_company = &"electro_moto"
+amount = -5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p12_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p12"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p12"
+headline = "City Forced To Evacuate After RoboTaxi Holocaust"
+text = "The RobotTaxis gathered and faced the sun before they disengaged the safety stops on their heating systems. A half hour later, an entire city block was in flames"
+target_company = &"electro_moto"
+amount = -5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p13_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p13"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p13"
+headline = "Cost Savings Passed On to Customers"
+text = "{company}'s bold plan to reduce costs by removing a wheel has proven to be a hit in this economy."
+target_company = &"electro_moto"
+amount = 5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p14_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p14"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p14"
+headline = "Judge Rules Child to be Held Responsible for Being Struck by Self-Driving Car"
+text = "\"This terrible tragedy could have been avoided if the child had read the terms of agreement before entering a public crosswalk.\""
+target_company = &"electro_moto"
+amount = 5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p3"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_surge_p3"
+mood = 1
+moves = 16
+headline = "Used Electric Cars Find Second I use in Controlled Demolitions"
+text = "\"Just plug them in the wrong socket and run away as fast as you can,\" one contractor described the process."
+target_company = &"electro_moto"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p3"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_up_p3"
+mood = 1
+moves = 8
+headline = "Daytona 500 Goes Electric"
+text = "With the price of gas now hovering around $100 a gallon, the motorsport can longer afford to keep its old motors running. \"I'm glad I'll be dead before I see it,\" said one professional driver as he was pulled from his burning wreckage"
+target_company = &"electro_moto"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p3"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_flat_p3"
+moves = 4
+headline = "The Great Train Sabotage Conspiracy"
+text = "After years of diligent work, investigators have found conclusive proof that automakers actively sabotaged passenger trains. \"We aren't sure why they did,\" investigators answered when asked. \"No one was even riding the trains.\" At least 13 trains have been found 1 inch off their tracks since the sabotage spree began"
+target_company = &"electro_moto"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p3"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_down_p3"
+mood = 2
+moves = 2
+headline = "\"You Can't Even Find Solitude In Your Own Car\""
+text = "Many a sunglasses adorned rant has been interrupted by new always on audio advertisements. Compilations of grown men crying in their {company} car while an erectile dysfunction ad sounds off in the background have reached the top of the trending charts"
+target_company = &"electro_moto"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p3"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_crash_p3"
+mood = 2
+moves = 1
+headline = "National Guard Sent to Break RoboTaxi Strike"
+text = "\"You keep shooting and they just keep driving toward you.\""
+target_company = &"electro_moto"
+amount = -10
+
 [sub_resource type="Resource" id="Resource_wh_com_much_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_worse_1"
@@ -656,11 +866,67 @@ subject = &"chichen"
 outcomes = 16
 text = "Things are going so well at {company} they're \"100% White Meat\" labels are going to start being true"
 
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p3"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_sharply_p3"
+subject = &"easy-breezy-air"
+outcomes = 16
+text = "{company} is about to take off, even if their planes don't"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p3"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_p3"
+subject = &"easy-breezy-air"
+outcomes = 8
+text = "{company} is starting to act like they are owned by a Sultan. The sky's the limit, despite their forays into space travel"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p3"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_sharply_p3"
+subject = &"easy-breezy-air"
+outcomes = 1
+text = "I hope you're in an exit row because {company} is about to crash land"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p3"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_p3"
+subject = &"easy-breezy-air"
+outcomes = 2
+text = "The slides are inflated and deployed. Get off {company} while you still can"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p4"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_sharply_p4"
+subject = &"electro_moto"
+outcomes = 1
+text = "The self driving cars are threatening to go in strike"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p4"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_falls_p4"
+subject = &"electro_moto"
+outcomes = 2
+text = "{company} is spinning out of control. Get out before the doors lock you in"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p4"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_p4"
+subject = &"electro_moto"
+outcomes = 8
+text = "{company} can't go down. And if it does, the president will say it's illegal. Buy in while you still can"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p4"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_sharply_p4"
+subject = &"electro_moto"
+outcomes = 16
+text = "If you're not buying {company} you just want to be poor"
+
 [resource]
 script = ExtResource("5_asjd0")
-market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj"), SubResource("Resource_cqruv"), SubResource("Resource_vjevv"), SubResource("Resource_4pb57"), SubResource("Resource_we72o"), SubResource("Resource_43xbp"), SubResource("Resource_mocb1"), SubResource("Resource_6r24g"), SubResource("Resource_jjeg3"), SubResource("Resource_ykawe"), SubResource("Resource_fg4dq"), SubResource("Resource_ecmgq"), SubResource("Resource_43meh"), SubResource("Resource_hwutl"), SubResource("Resource_cc2ni"), SubResource("Resource_7yahk"), SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2"), SubResource("Resource_mkt_bear_crash_p1"), SubResource("Resource_mkt_bear_down_p1"), SubResource("Resource_mkt_any_flat_p1"), SubResource("Resource_mkt_bull_up_p1"), SubResource("Resource_mkt_bull_surge_p1"), SubResource("Resource_mkt_any_any_p3"), SubResource("Resource_mkt_any_any_p4"), SubResource("Resource_mkt_any_any_p5"), SubResource("Resource_mkt_any_any_p6")])
+market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj"), SubResource("Resource_cqruv"), SubResource("Resource_vjevv"), SubResource("Resource_4pb57"), SubResource("Resource_we72o"), SubResource("Resource_43xbp"), SubResource("Resource_mocb1"), SubResource("Resource_6r24g"), SubResource("Resource_jjeg3"), SubResource("Resource_ykawe"), SubResource("Resource_fg4dq"), SubResource("Resource_ecmgq"), SubResource("Resource_43meh"), SubResource("Resource_hwutl"), SubResource("Resource_cc2ni"), SubResource("Resource_7yahk"), SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2"), SubResource("Resource_mkt_bear_crash_p1"), SubResource("Resource_mkt_bear_down_p1"), SubResource("Resource_mkt_any_flat_p1"), SubResource("Resource_mkt_bull_up_p1"), SubResource("Resource_mkt_bull_surge_p1"), SubResource("Resource_mkt_any_any_p3"), SubResource("Resource_mkt_any_any_p4"), SubResource("Resource_mkt_any_any_p5"), SubResource("Resource_mkt_any_any_p6"), SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10"), SubResource("Resource_mkt_any_any_p11"), SubResource("Resource_mkt_any_any_p12"), SubResource("Resource_mkt_any_any_p13"), SubResource("Resource_mkt_any_any_p14"), SubResource("Resource_mkt_bull_surge_p3"), SubResource("Resource_mkt_bull_up_p3"), SubResource("Resource_mkt_any_flat_p3"), SubResource("Resource_mkt_bear_down_p3"), SubResource("Resource_mkt_bear_crash_p3")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
-whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk"), SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1"), SubResource("Resource_whisp_company_falls_sharply_p2"), SubResource("Resource_whisp_company_falls_p2"), SubResource("Resource_whisp_company_rises_p2"), SubResource("Resource_whisp_company_rises_sharply_p2")])
+whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk"), SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1"), SubResource("Resource_whisp_company_falls_sharply_p2"), SubResource("Resource_whisp_company_falls_p2"), SubResource("Resource_whisp_company_rises_p2"), SubResource("Resource_whisp_company_rises_sharply_p2"), SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3"), SubResource("Resource_whisp_company_falls_sharply_p4"), SubResource("Resource_whisp_company_falls_p4"), SubResource("Resource_whisp_company_rises_p4"), SubResource("Resource_whisp_company_rises_sharply_p4")])
 source_rock_solid = "S. E. Hotdog"
 source_rock_solid_full_name = "Special Edition Hotdog"
 source_credible = "U.C. Pork"

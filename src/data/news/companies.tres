@@ -645,6 +645,76 @@ company_id = &"chichen"
 moves = 16
 text = "\"Don't call it a comeback,\" Italian Mafia behind successful lobbying campaign to name frozen pizza critical infrastructure"
 
+[sub_resource type="Resource" id="qiucj"]
+script = ExtResource("1_cnews")
+id = &"cnews_easy-breezy-air_surge_p1"
+company_id = &"easy-breezy-air"
+moves = 16
+text = "The new hypersonic commercial jets are shattering windows, and sales records"
+
+[sub_resource type="Resource" id="wmi75"]
+script = ExtResource("1_cnews")
+id = &"cnews_easy-breezy-air_up_p1"
+company_id = &"easy-breezy-air"
+moves = 8
+text = "Passenger complaints plummet after laughing gas is added to air circulation system"
+
+[sub_resource type="Resource" id="oo7og"]
+script = ExtResource("1_cnews")
+id = &"cnews_easy-breezy-air_flat_p1"
+company_id = &"easy-breezy-air"
+moves = 4
+text = "Still no movement on the lobby campaign to ban all ground based parcel transport"
+
+[sub_resource type="Resource" id="gk5s5"]
+script = ExtResource("1_cnews")
+id = &"cnews_easy-breezy-air_down_p1"
+company_id = &"easy-breezy-air"
+moves = 2
+text = "Consumers are finding less need to travel and experience new cultures when they can just look at it in their phone instead"
+
+[sub_resource type="Resource" id="3g0xx"]
+script = ExtResource("1_cnews")
+id = &"cnews_easy-breezy-air_crash_p1"
+company_id = &"easy-breezy-air"
+moves = 1
+text = "Struggles industry wide to re-hire pilots following the Super Intelligence layoffs"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_flat_p1"]
+script = ExtResource("1_cnews")
+id = &"cnews_electro_moto_flat_p1"
+company_id = &"electro_moto"
+moves = 4
+text = "I don't know why we have to keep saying this, but push the damned subscriptions"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_up_p1"]
+script = ExtResource("1_cnews")
+id = &"cnews_electro_moto_up_p1"
+company_id = &"electro_moto"
+moves = 8
+text = "New Terms if Service introduced to harvest even more data from our \"drivers\""
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_surge_p1"]
+script = ExtResource("1_cnews")
+id = &"cnews_electro_moto_surge_p1"
+company_id = &"electro_moto"
+moves = 16
+text = "Judge rules that the individual RobotTaxi is liable for human harm it may cause"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_down_p1"]
+script = ExtResource("1_cnews")
+id = &"cnews_electro_moto_down_p1"
+company_id = &"electro_moto"
+moves = 2
+text = "If the tunnels don't save us, then may they be our graves"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_crash_p1"]
+script = ExtResource("1_cnews")
+id = &"cnews_electro_moto_crash_p1"
+company_id = &"electro_moto"
+moves = 1
+text = "Yes, we aware that the founders DMs have been leaked"
+
 [resource]
 script = ExtResource("2_book")
-company_news = Array[ExtResource("1_cnews")]([SubResource("Resource_mafia_bear_1"), SubResource("Resource_mafia_bear_2"), SubResource("Resource_mafia_bear_3"), SubResource("Resource_mafia_bear_4"), SubResource("Resource_mafia_bear_0"), SubResource("Resource_mafia_bull_4"), SubResource("Resource_mafia_bull_0"), SubResource("Resource_mafia_bull_2"), SubResource("Resource_mafia_bull_1"), SubResource("Resource_mafia_bull_3"), SubResource("Resource_monorail_bear_1"), SubResource("Resource_monorail_bear_0"), SubResource("Resource_monorail_bear_3"), SubResource("Resource_monorail_bear_4"), SubResource("Resource_monorail_bear_2"), SubResource("Resource_monorail_bull_2"), SubResource("Resource_monorail_bull_3"), SubResource("Resource_monorail_bull_1"), SubResource("Resource_monorail_bull_4"), SubResource("Resource_monorail_bull_0"), SubResource("Resource_pgenron_bear_4"), SubResource("Resource_pgenron_bear_1"), SubResource("Resource_pgenron_bear_2"), SubResource("Resource_pgenron_bear_0"), SubResource("Resource_pgenron_bear_3"), SubResource("Resource_pgenron_bull_0"), SubResource("Resource_pgenron_bull_1"), SubResource("Resource_pgenron_bull_2"), SubResource("Resource_pgenron_bull_3"), SubResource("Resource_pgenron_bull_4"), SubResource("Resource_pillows_bear_2"), SubResource("Resource_pillows_bear_3"), SubResource("Resource_pillows_bear_1"), SubResource("Resource_pillows_bear_0"), SubResource("Resource_pillows_bear_4"), SubResource("Resource_pillows_bull_0"), SubResource("Resource_pillows_bull_2"), SubResource("Resource_pillows_bull_3"), SubResource("Resource_pillows_bull_1"), SubResource("Resource_pillows_bull_4"), SubResource("Resource_springfield_bear_2"), SubResource("Resource_springfield_bear_1"), SubResource("Resource_springfield_bear_4"), SubResource("Resource_springfield_bear_0"), SubResource("Resource_springfield_bear_3"), SubResource("Resource_springfield_bull_1"), SubResource("Resource_springfield_bull_0"), SubResource("Resource_springfield_bull_4"), SubResource("Resource_springfield_bull_2"), SubResource("Resource_springfield_bull_3"), SubResource("Resource_stryker_bear_3"), SubResource("Resource_stryker_bear_0"), SubResource("Resource_stryker_bear_2"), SubResource("Resource_stryker_bear_4"), SubResource("Resource_stryker_bear_1"), SubResource("Resource_stryker_bull_4"), SubResource("Resource_stryker_bull_0"), SubResource("Resource_stryker_bull_1"), SubResource("Resource_stryker_bull_3"), SubResource("Resource_stryker_bull_2"), SubResource("Resource_submissives_bear_2"), SubResource("Resource_submissives_bear_1"), SubResource("Resource_submissives_bear_3"), SubResource("Resource_submissives_bear_4"), SubResource("Resource_submissives_bear_0"), SubResource("Resource_submissives_bull_0"), SubResource("Resource_submissives_bull_2"), SubResource("Resource_submissives_bull_1"), SubResource("Resource_submissives_bull_3"), SubResource("Resource_submissives_bull_4"), SubResource("Resource_teamsters_bear_0"), SubResource("Resource_teamsters_bear_1"), SubResource("Resource_teamsters_bear_2"), SubResource("Resource_teamsters_bear_3"), SubResource("Resource_teamsters_bear_4"), SubResource("Resource_teamsters_bull_4"), SubResource("Resource_teamsters_bull_0"), SubResource("Resource_teamsters_bull_2"), SubResource("Resource_teamsters_bull_1"), SubResource("Resource_teamsters_bull_3"), SubResource("Resource_mq2kt"), SubResource("Resource_cnews_boobtube_up_p1"), SubResource("Resource_cnews_boobtube_surge_p1"), SubResource("Resource_cnews_boobtube_crash_p1"), SubResource("Resource_cnews_boobtube_down_p1"), SubResource("Resource_cnews_boobtube_flat_p1"), SubResource("Resource_cnews_chichen_crash_p1"), SubResource("Resource_cnews_chichen_down_p1"), SubResource("Resource_cnews_chichen_flat_p1"), SubResource("Resource_cnews_chichen_up_p1"), SubResource("Resource_cnews_chichen_surge_p1")])
+company_news = Array[ExtResource("1_cnews")]([SubResource("Resource_mafia_bear_1"), SubResource("Resource_mafia_bear_2"), SubResource("Resource_mafia_bear_3"), SubResource("Resource_mafia_bear_4"), SubResource("Resource_mafia_bear_0"), SubResource("Resource_mafia_bull_4"), SubResource("Resource_mafia_bull_0"), SubResource("Resource_mafia_bull_2"), SubResource("Resource_mafia_bull_1"), SubResource("Resource_mafia_bull_3"), SubResource("Resource_monorail_bear_1"), SubResource("Resource_monorail_bear_0"), SubResource("Resource_monorail_bear_3"), SubResource("Resource_monorail_bear_4"), SubResource("Resource_monorail_bear_2"), SubResource("Resource_monorail_bull_2"), SubResource("Resource_monorail_bull_3"), SubResource("Resource_monorail_bull_1"), SubResource("Resource_monorail_bull_4"), SubResource("Resource_monorail_bull_0"), SubResource("Resource_pgenron_bear_4"), SubResource("Resource_pgenron_bear_1"), SubResource("Resource_pgenron_bear_2"), SubResource("Resource_pgenron_bear_0"), SubResource("Resource_pgenron_bear_3"), SubResource("Resource_pgenron_bull_0"), SubResource("Resource_pgenron_bull_1"), SubResource("Resource_pgenron_bull_2"), SubResource("Resource_pgenron_bull_3"), SubResource("Resource_pgenron_bull_4"), SubResource("Resource_pillows_bear_2"), SubResource("Resource_pillows_bear_3"), SubResource("Resource_pillows_bear_1"), SubResource("Resource_pillows_bear_0"), SubResource("Resource_pillows_bear_4"), SubResource("Resource_pillows_bull_0"), SubResource("Resource_pillows_bull_2"), SubResource("Resource_pillows_bull_3"), SubResource("Resource_pillows_bull_1"), SubResource("Resource_pillows_bull_4"), SubResource("Resource_springfield_bear_2"), SubResource("Resource_springfield_bear_1"), SubResource("Resource_springfield_bear_4"), SubResource("Resource_springfield_bear_0"), SubResource("Resource_springfield_bear_3"), SubResource("Resource_springfield_bull_1"), SubResource("Resource_springfield_bull_0"), SubResource("Resource_springfield_bull_4"), SubResource("Resource_springfield_bull_2"), SubResource("Resource_springfield_bull_3"), SubResource("Resource_stryker_bear_3"), SubResource("Resource_stryker_bear_0"), SubResource("Resource_stryker_bear_2"), SubResource("Resource_stryker_bear_4"), SubResource("Resource_stryker_bear_1"), SubResource("Resource_stryker_bull_4"), SubResource("Resource_stryker_bull_0"), SubResource("Resource_stryker_bull_1"), SubResource("Resource_stryker_bull_3"), SubResource("Resource_stryker_bull_2"), SubResource("Resource_submissives_bear_2"), SubResource("Resource_submissives_bear_1"), SubResource("Resource_submissives_bear_3"), SubResource("Resource_submissives_bear_4"), SubResource("Resource_submissives_bear_0"), SubResource("Resource_submissives_bull_0"), SubResource("Resource_submissives_bull_2"), SubResource("Resource_submissives_bull_1"), SubResource("Resource_submissives_bull_3"), SubResource("Resource_submissives_bull_4"), SubResource("Resource_teamsters_bear_0"), SubResource("Resource_teamsters_bear_1"), SubResource("Resource_teamsters_bear_2"), SubResource("Resource_teamsters_bear_3"), SubResource("Resource_teamsters_bear_4"), SubResource("Resource_teamsters_bull_4"), SubResource("Resource_teamsters_bull_0"), SubResource("Resource_teamsters_bull_2"), SubResource("Resource_teamsters_bull_1"), SubResource("Resource_teamsters_bull_3"), SubResource("Resource_mq2kt"), SubResource("Resource_cnews_boobtube_up_p1"), SubResource("Resource_cnews_boobtube_surge_p1"), SubResource("Resource_cnews_boobtube_crash_p1"), SubResource("Resource_cnews_boobtube_down_p1"), SubResource("Resource_cnews_boobtube_flat_p1"), SubResource("Resource_cnews_chichen_crash_p1"), SubResource("Resource_cnews_chichen_down_p1"), SubResource("Resource_cnews_chichen_flat_p1"), SubResource("Resource_cnews_chichen_up_p1"), SubResource("Resource_cnews_chichen_surge_p1"), SubResource("qiucj"), SubResource("wmi75"), SubResource("oo7og"), SubResource("gk5s5"), SubResource("3g0xx"), SubResource("Resource_cnews_electro_moto_flat_p1"), SubResource("Resource_cnews_electro_moto_up_p1"), SubResource("Resource_cnews_electro_moto_surge_p1"), SubResource("Resource_cnews_electro_moto_down_p1"), SubResource("Resource_cnews_electro_moto_crash_p1")])
