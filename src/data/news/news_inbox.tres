@@ -7,5 +7,55 @@
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p1"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p1"
+mood = 2
+moves = 1
+headline = "\"Cluck Cluck, Mother F#$*er!\""
+text = "Frozen Chicken Truck Robberies continue to rise across the country. ParBlue Chicken contracts the Pinkertons for armed shipment escorts as part of their new \"out gun and out run\" strategy"
+target_company = &"chichen"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p1"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p1"
+mood = 2
+moves = 2
+headline = "Heralded \"Food Waste Reuse\" Program Leads to Mad Chicken Disease Outbreak"
+text = "\"Turns out most of the trash was our own product. People'd take one bite and throw it out. It started making up 90% of our chickens' diet.\""
+target_company = &"chichen"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p1"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p1"
+moves = 4
+headline = "Shrinkflation Comes for Chicken Breasts"
+text = "\"The chickens are able to stand up on their own two feet now,\" said one chicken farmer. \"I've never seen anything like it.\""
+target_company = &"chichen"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p1"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p1"
+mood = 1
+moves = 8
+headline = "Repeated Salmonella Outbreaks Have Frozen Food Feeling \"Healthy\""
+text = "\"I can't trust vegetables anymore,\" one anonymous customer said. \"Can't they give [the undocumented workers] a bathroom break? Or at least a diaper?\" Paying a higher price was deemed a bridge too far."
+target_company = &"chichen"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p1"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p1"
+mood = 1
+moves = 16
+headline = "\"Cluck O'Clock\" A Hit Among Elder Care Residents"
+text = "\"It's easily the best thing they'll eat all week,\" said one care worker."
+target_company = &"chichen"
+amount = 10
+
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p1"), SubResource("Resource_mkt_bear_down_p1"), SubResource("Resource_mkt_any_flat_p1"), SubResource("Resource_mkt_bull_up_p1"), SubResource("Resource_mkt_bull_surge_p1")])
