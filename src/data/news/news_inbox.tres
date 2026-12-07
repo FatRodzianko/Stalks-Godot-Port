@@ -8,6 +8,106 @@
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 [ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
 
+[sub_resource type="Resource" id="Resource_cnews_easy-breezy-air_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_easy-breezy-air_surge_p1"
+company_id = &"easy-breezy-air"
+moves = 16
+text = "The new hypersonic commercial jets are shattering windows, and sales records"
+
+[sub_resource type="Resource" id="Resource_cnews_easy-breezy-air_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_easy-breezy-air_up_p1"
+company_id = &"easy-breezy-air"
+moves = 8
+text = "Passenger complaints plummet after laughing gas is added to air circulation system"
+
+[sub_resource type="Resource" id="Resource_cnews_easy-breezy-air_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_easy-breezy-air_flat_p1"
+company_id = &"easy-breezy-air"
+moves = 4
+text = "Still no movement on the lobby campaign to ban all ground based parcel transport"
+
+[sub_resource type="Resource" id="Resource_cnews_easy-breezy-air_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_easy-breezy-air_down_p1"
+company_id = &"easy-breezy-air"
+moves = 2
+text = "Consumers are finding less need to travel and experience new cultures when they can just look at it in their phone instead"
+
+[sub_resource type="Resource" id="Resource_cnews_easy-breezy-air_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_easy-breezy-air_crash_p1"
+company_id = &"easy-breezy-air"
+moves = 1
+text = "Struggles industry wide to re-hire pilots following the Super Intelligence layoffs"
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p1_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p1"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p1"
+industry_id = &"transport"
+text = "\"Fire Sale\" for Easy Breezy Airways continues as their planes are still on fire"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p2_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p2"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p2"
+industry_id = &"transport"
+text = "Another collision between a commercial passenger plane and low earth orbit satellites has some experts asking if we made a mistake when we tried to leave the ground"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p3_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p3"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p3"
+industry_id = &"transport"
+text = "Trundle Trips to subsidize airfare for estranged uncles traveling to Thanksgiving"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p4_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p4"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p4"
+industry_id = &"transport"
+text = "Transportation Secretary named \"sexiest cabinet member\" after mandating planes \"stay up in the air,\" though the secretary later clarified the planes are allowed to descend \"to land.\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p5_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"easy-breezy-air"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p5"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p5"
+industry_id = &"transport"
+text = "The Dream of Space is Finally realized: Passenger seat found in orbit after launch tests"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p5_c1")])
+
 [sub_resource type="Resource" id="Resource_mkt_bear_crash_p2"]
 script = ExtResource("4_c5isr")
 id = &"mkt_bear_crash_p2"
@@ -144,4 +244,6 @@ text = "The slides are inflated and deployed. Get off {company} while you still 
 [resource]
 script = ExtResource("5_ho1wm")
 market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_easy-breezy-air_surge_p1"), SubResource("Resource_cnews_easy-breezy-air_up_p1"), SubResource("Resource_cnews_easy-breezy-air_flat_p1"), SubResource("Resource_cnews_easy-breezy-air_down_p1"), SubResource("Resource_cnews_easy-breezy-air_crash_p1")])
 whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3")])
