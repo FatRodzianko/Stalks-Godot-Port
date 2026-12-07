@@ -6,6 +6,121 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p4"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p4"
+mood = 1
+moves = 16
+headline = "Farm to Table Without the Table"
+text = "How \"haute cuisine\" found its way to your couch"
+target_company = &"farmsplus"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p4"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p4"
+mood = 1
+moves = 8
+headline = "\"Kitchenless\" Real Estate Trend Claims to Return Your Space"
+text = "With {company} meals ready to eat delivered right to your couch, homeowners and renters alike are stretching out by ripping the kitchen out"
+target_company = &"farmsplus"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p4"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p4"
+moves = 4
+headline = "Average American Weight Stays Flat for First Time in Decades"
+text = "Hope for the health of our nation with {company} strategy to replace real food with empty air"
+target_company = &"farmsplus"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p4"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p4"
+mood = 2
+moves = 2
+headline = "New Non-Perishable Fruit Comes Out Looking the Same Going In"
+text = "\"I thought I had eaten my toddler's toys again,\" said one consumer. \"So that was a bit of a relief.\""
+target_company = &"farmsplus"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p4"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p4"
+mood = 2
+moves = 1
+headline = "No One Knows Where Cows Have Gone"
+text = "The mystery continues with no new information. Where did they go? And how? Is it possible the cows were God's chosen people, and not us?"
+target_company = &"farmsplus"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p15_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p15"
+headline = "A Food Stuff That Can't Satiate"
+text = "{company} has achieved the impossible: a snack that not only taste good, but makes you hungier the more you eat, driving you to eat more, only increasing your hunger and you shake and tremble trying to pull your hand from the bag but it is no use, it is already in your mouth"
+target_company = &"farmsplus"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p15_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p16_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p16"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p16"
+headline = "Meat Based Plants: Not As Dumb as You Might Think?"
+text = "Experts gathered in one of the more unusual conferences to date to discuss the benefits of \"animalian\" plants. Over time, the plant mutant hybrids could be formed in our image, and our to work as our slaves with only the sun to feed them"
+target_company = &"farmsplus"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p16_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p17_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p17"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p17"
+headline = "Killer Tomatoes From Outer Space, The Frightening Reality"
+text = "Many assumed a plant based lifeform would come in peace, but never before have we been so wrong"
+target_company = &"farmsplus"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p17_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p18_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p18"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p18"
+headline = "The Potato Blight: Second Time as Farce"
+text = "Irish Americans begin to question how great it is to be Irish after betting everything in The New American Potato special economic district"
+target_company = &"farmsplus"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p18_c1")])
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p5"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p5"
+subject = &"farmsplus"
+outcomes = 16
+text = "{company} is ripe and juicy and ready to burst"
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bull_surge_p4"), SubResource("Resource_mkt_bull_up_p4"), SubResource("Resource_mkt_any_flat_p4"), SubResource("Resource_mkt_bear_down_p4"), SubResource("Resource_mkt_bear_crash_p4"), SubResource("Resource_mkt_any_any_p15"), SubResource("Resource_mkt_any_any_p16"), SubResource("Resource_mkt_any_any_p17"), SubResource("Resource_mkt_any_any_p18")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p5")])
