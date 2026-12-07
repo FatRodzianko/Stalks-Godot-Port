@@ -1,0 +1,36 @@
+{
+  "request_id": "4fe517fc-ce4d-4313-aff1-2b2a66a2ecba",
+  "ok": true,
+  "commit": "b2365c8f835f4693e282680829030653959761d2",
+  "message": "Committed all 4 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:easy-breezy-air:4:b8916c15",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:easy-breezy-air:3:56d8dec3",
+      "ok": true,
+      "id": "whisp_company_rises_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:easy-breezy-air:0:89db8018",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:easy-breezy-air:1:582da107",
+      "ok": true,
+      "id": "whisp_company_falls_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p3 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
