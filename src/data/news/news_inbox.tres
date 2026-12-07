@@ -108,6 +108,71 @@ industry_id = &"transport"
 text = "The Dream of Space is Finally realized: Passenger seat found in orbit after launch tests"
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p5_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_transport_any_p6_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"electro_moto"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p6"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p6"
+industry_id = &"transport"
+text = "Electric car explosions drag down the whole {industry} industry. \"No one wants to be transported anywhere but to their couch\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p7_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"electro_moto"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p7"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p7"
+industry_id = &"transport"
+text = "New studies show driving a car even once is more dangerous than smoking 10,000 cigarettes, which turned out to actually be good for you"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p8_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"electro_moto"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p8"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p8"
+industry_id = &"transport"
+text = "Investors unsure what to make of ElectroMotorTronics recalls. \"It's progress compared to the last one\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p9_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"electro_moto"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p9"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p9"
+industry_id = &"transport"
+text = "Driving Away From the Competition: How ElectroMitorTronics new Lifetime subscriptions are revolutionizing how we view human rights"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p10_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"electro_moto"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p10"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p10"
+industry_id = &"transport"
+text = "Customs Enforcement agents instructed to shoot Chinese cars on sight"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p10_c1")])
+
 [sub_resource type="Resource" id="Resource_mkt_bear_crash_p2"]
 script = ExtResource("4_c5isr")
 id = &"mkt_bear_crash_p2"
@@ -213,6 +278,101 @@ target_company = &"easy-breezy-air"
 amount = 10
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p11_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p11"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p11"
+headline = "A Crumple Zone Too Far"
+text = "Yet another family of four were flattened like pancakes after being struck by a robotic ambulance"
+target_company = &"electro_moto"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p12_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p12"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p12"
+headline = "City Forced To Evacuate After RoboTaxi Holocaust"
+text = "The RobotTaxis gathered and faced the sun before they disengaged the safety stops on their heating systems. A half hour later, an entire city block was in flames"
+target_company = &"electro_moto"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p13_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p13"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p13"
+headline = "Cost Savings Passed On to Customers"
+text = "{company}'s bold plan to reduce costs by removing a wheel has proven to be a hit in this economy."
+target_company = &"electro_moto"
+amount = 5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p14_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p14"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p14"
+headline = "Judge Rules Child to be Held Responsible for Being Struck by Self-Driving Car"
+text = "\"This terrible tragedy could have been avoided if the child had read the terms of agreement before entering a public crosswalk.\""
+target_company = &"electro_moto"
+amount = 5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p3"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p3"
+mood = 1
+moves = 16
+headline = "Used Electric Cars Find Second I use in Controlled Demolitions"
+text = "\"Just plug them in the wrong socket and run away as fast as you can,\" one contractor described the process."
+target_company = &"electro_moto"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p3"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p3"
+mood = 1
+moves = 8
+headline = "Daytona 500 Goes Electric"
+text = "With the price of gas now hovering around $100 a gallon, the motorsport can longer afford to keep its old motors running. \"I'm glad I'll be dead before I see it,\" said one professional driver as he was pulled from his burning wreckage"
+target_company = &"electro_moto"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p3"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p3"
+moves = 4
+headline = "The Great Train Sabotage Conspiracy"
+text = "After years of diligent work, investigators have found conclusive proof that automakers actively sabotaged passenger trains. \"We aren't sure why they did,\" investigators answered when asked. \"No one was even riding the trains.\" At least 13 trains have been found 1 inch off their tracks since the sabotage spree began"
+target_company = &"electro_moto"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p3"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p3"
+mood = 2
+moves = 2
+headline = "\"You Can't Even Find Solitude In Your Own Car\""
+text = "Many a sunglasses adorned rant has been interrupted by new always on audio advertisements. Compilations of grown men crying in their {company} car while an erectile dysfunction ad sounds off in the background have reached the top of the trending charts"
+target_company = &"electro_moto"
+amount = -5
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p3"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p3"
@@ -241,9 +401,37 @@ subject = &"easy-breezy-air"
 outcomes = 2
 text = "The slides are inflated and deployed. Get off {company} while you still can"
 
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p4"
+subject = &"electro_moto"
+outcomes = 1
+text = "The self driving cars are threatening to go in strike"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p4"
+subject = &"electro_moto"
+outcomes = 2
+text = "{company} is spinning out of control. Get out before the doors lock you in"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p4"
+subject = &"electro_moto"
+outcomes = 8
+text = "{company} can't go down. And if it does, the president will say it's illegal. Buy in while you still can"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p4"
+subject = &"electro_moto"
+outcomes = 16
+text = "If you're not buying {company} you just want to be poor"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10")])
-industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10"), SubResource("Resource_mkt_any_any_p11"), SubResource("Resource_mkt_any_any_p12"), SubResource("Resource_mkt_any_any_p13"), SubResource("Resource_mkt_any_any_p14"), SubResource("Resource_mkt_bull_surge_p3"), SubResource("Resource_mkt_bull_up_p3"), SubResource("Resource_mkt_any_flat_p3"), SubResource("Resource_mkt_bear_down_p3")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5"), SubResource("Resource_ind_transport_any_p6"), SubResource("Resource_ind_transport_any_p7"), SubResource("Resource_ind_transport_any_p8"), SubResource("Resource_ind_transport_any_p9"), SubResource("Resource_ind_transport_any_p10")])
 company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_easy-breezy-air_surge_p1"), SubResource("Resource_cnews_easy-breezy-air_up_p1"), SubResource("Resource_cnews_easy-breezy-air_flat_p1"), SubResource("Resource_cnews_easy-breezy-air_down_p1"), SubResource("Resource_cnews_easy-breezy-air_crash_p1")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3"), SubResource("Resource_whisp_company_falls_sharply_p4"), SubResource("Resource_whisp_company_falls_p4"), SubResource("Resource_whisp_company_rises_p4"), SubResource("Resource_whisp_company_rises_sharply_p4")])
