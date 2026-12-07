@@ -1,0 +1,106 @@
+{
+  "request_id": "c44472bf-1a40-4117-8de2-11cadbd7cf78",
+  "ok": true,
+  "commit": "d3840d974e5a712a5c7c03363d3a9a4da9026082",
+  "message": "Committed all 14 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:chichen:0:9c1f1106",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:chichen:1:225d6cec",
+      "ok": true,
+      "id": "whisp_company_falls_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:chichen:3:663cd28c",
+      "ok": true,
+      "id": "whisp_company_rises_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:chichen:4:d5376a2a",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:chichen:0:7a151b2e",
+      "ok": true,
+      "id": "ind_food_any_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:chichen:1:5fdd7d21",
+      "ok": true,
+      "id": "ind_food_any_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:chichen:2:1cab829c",
+      "ok": true,
+      "id": "ind_food_any_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:chichen:3:e6cf0a4f",
+      "ok": true,
+      "id": "ind_food_any_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:chichen:4:dc4ff498",
+      "ok": true,
+      "id": "ind_food_any_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:chichen:0:4a3132e7",
+      "ok": true,
+      "id": "cnews_chichen_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_chichen_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:chichen:1:e58bb1c6",
+      "ok": true,
+      "id": "cnews_chichen_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_chichen_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:chichen:2:88b4aa51",
+      "ok": true,
+      "id": "cnews_chichen_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_chichen_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:chichen:3:621c39d0",
+      "ok": true,
+      "id": "cnews_chichen_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_chichen_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:chichen:4:a73ce3a2",
+      "ok": true,
+      "id": "cnews_chichen_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_chichen_surge_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
