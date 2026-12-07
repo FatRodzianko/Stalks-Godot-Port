@@ -1,0 +1,78 @@
+{
+  "request_id": "c169099f-8733-4def-9705-ed216a3b593e",
+  "ok": true,
+  "commit": "cb7c074b58ddf61c204f8921b2c6ba6760189a74",
+  "message": "Committed all 10 line(s).",
+  "lines": [
+    {
+      "key": "add:industry_news_company_move:easy-breezy-air:0:55590439",
+      "ok": true,
+      "id": "ind_transport_any_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:easy-breezy-air:1:e54d3384",
+      "ok": true,
+      "id": "ind_transport_any_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:easy-breezy-air:2:54f2ec62",
+      "ok": true,
+      "id": "ind_transport_any_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:easy-breezy-air:3:feba8300",
+      "ok": true,
+      "id": "ind_transport_any_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:easy-breezy-air:4:2fa1ab5f",
+      "ok": true,
+      "id": "ind_transport_any_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_transport_any_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:easy-breezy-air:4:d0c52d82",
+      "ok": true,
+      "id": "cnews_easy-breezy-air_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_easy-breezy-air_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:easy-breezy-air:3:6422843e",
+      "ok": true,
+      "id": "cnews_easy-breezy-air_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_easy-breezy-air_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:easy-breezy-air:2:c6d80868",
+      "ok": true,
+      "id": "cnews_easy-breezy-air_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_easy-breezy-air_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:easy-breezy-air:1:33a3c520",
+      "ok": true,
+      "id": "cnews_easy-breezy-air_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_easy-breezy-air_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:easy-breezy-air:0:4a52f2ae",
+      "ok": true,
+      "id": "cnews_easy-breezy-air_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_easy-breezy-air_crash_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
