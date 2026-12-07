@@ -1,24 +1,28 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://dcykm1qa5jdra"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_v2ys7"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_17gxp"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_17gxp"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_v2ys7"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_17gxp"]
 
 [sub_resource type="Resource" id="Resource_q3tsa"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_greeting_1"
 text = "GREETING (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_pdwga"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_who_are_you_1"
 topic = 1
 text = "WHO ARE YOU (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_rvq3p"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_strategy_1"
 topic = 2
 text = "STRATEGY (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_av1cf"]
 script = ExtResource("1_v2ys7")
@@ -26,6 +30,7 @@ id = &"chat_value_last_move_bought_1"
 topic = 3
 case = 1
 text = "LAST MOVE (VALUE, bought): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_stf83"]
 script = ExtResource("1_v2ys7")
@@ -33,6 +38,7 @@ id = &"chat_value_last_move_sold_1"
 topic = 3
 case = 2
 text = "LAST MOVE (VALUE, sold): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fm626"]
 script = ExtResource("1_v2ys7")
@@ -40,6 +46,7 @@ id = &"chat_value_last_move_held_1"
 topic = 3
 case = 5
 text = "LAST MOVE (VALUE, held): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_vc2sr"]
 script = ExtResource("1_v2ys7")
@@ -47,6 +54,7 @@ id = &"chat_value_holdings_holds_some_1"
 topic = 4
 case = 6
 text = "HOLDINGS (VALUE, holds some): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_8qprm"]
 script = ExtResource("1_v2ys7")
@@ -54,6 +62,7 @@ id = &"chat_value_holdings_holds_none_1"
 topic = 4
 case = 7
 text = "HOLDINGS (VALUE, holds none): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_81ukq"]
 script = ExtResource("1_v2ys7")
@@ -61,6 +70,7 @@ id = &"chat_value_company_likes_1"
 topic = 5
 case = 8
 text = "COMPANY (VALUE, likes): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_4fsep"]
 script = ExtResource("1_v2ys7")
@@ -68,6 +78,7 @@ id = &"chat_value_company_neutral_1"
 topic = 5
 case = 9
 text = "COMPANY (VALUE, neutral): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_7g2do"]
 script = ExtResource("1_v2ys7")
@@ -75,6 +86,7 @@ id = &"chat_value_company_dislikes_1"
 topic = 5
 case = 10
 text = "COMPANY (VALUE, dislikes): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_oyu81"]
 script = ExtResource("1_v2ys7")
@@ -82,6 +94,7 @@ id = &"chat_value_market_bull_1"
 topic = 6
 case = 11
 text = "MARKET (VALUE, bull): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_hbevq"]
 script = ExtResource("1_v2ys7")
@@ -89,12 +102,14 @@ id = &"chat_value_market_bear_1"
 topic = 6
 case = 12
 text = "MARKET (VALUE, bear): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_p2u6q"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_tip_1"
 topic = 7
 text = "TIP (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_jvfkw"]
 script = ExtResource("1_v2ys7")
@@ -102,6 +117,7 @@ id = &"chat_value_my_trades_agrees_1"
 topic = 8
 case = 13
 text = "MY TRADES (VALUE, agrees): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_432kr"]
 script = ExtResource("1_v2ys7")
@@ -109,6 +125,7 @@ id = &"chat_value_my_trades_disagrees_1"
 topic = 8
 case = 14
 text = "MY TRADES (VALUE, disagrees): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_0prpl"]
 script = ExtResource("1_v2ys7")
@@ -116,24 +133,28 @@ id = &"chat_value_my_trades_no_trades_1"
 topic = 8
 case = 15
 text = "MY TRADES (VALUE, no trades): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_nhgc8"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_sign_off_1"
 topic = 9
 text = "SIGN OFF (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_e3fnh"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_not_understood_1"
 topic = 10
 text = "NOT UNDERSTOOD (VALUE): placeholder"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_d15dg"]
 script = ExtResource("1_v2ys7")
 id = &"chat_value_off_topic_1"
 topic = 11
 text = "OFF TOPIC (VALUE): placeholder"
+conditions = null
 
 [resource]
 script = ExtResource("2_17gxp")
