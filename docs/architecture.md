@@ -667,7 +667,10 @@ or the first other member's when the creator was the host who left. The screen: 
 trader is recognised by its id being on the desk (`GameSession.is_trader`). The
 session makes an `NpcChatResponder` from its library's chat on the first such
 message, with its own randomly seeded generator, and the reply goes into the
-book as a received line. The host never sees these messages, so they work the
+book as a received line. The responder lives as long as the session, so its
+memory (each line's bag, and which topics each player has asked each trader,
+for the `asked_before` condition of D368) lasts until the game is closed or
+the player rejoins. The host never sees these messages, so they work the
 same offline, hosting or joined, and a client cannot make the host do anything
 with one: `why_not_relay` refuses a trader id like any other non-player. Two
 things the responder needs come from outside the session: the money and

@@ -289,6 +289,8 @@ stock rather than a better one (§3.10a).
 
 **Case (trader chat)** — the fact a reply is written for, within its topic: what the trader did last year (bought, sold...), its stance on a company (likes, neutral, dislikes), the market's mood, whether the player's trades agree with it. A topic with no cases has one line set per strategy.
 
+**Condition (trader chat)** — an optional `fact=value` on a chat line, such as `mood=bear`, making it a special case: said only when every condition holds, and then in preference to the slot's ordinary lines; the line with the most conditions that hold wins. Facts: `stage`, `mood`, `asker_leads`, `asked_before`, `company_move`. None ship (decisions.md D368, npc-chat-feasibility.md §5.6).
+
 **Slot (trader chat)** — one combination of topic, case and strategy that needs at least one written line; 159 in all. Also used for a `{word}` in a line's text that code fills in, such as `{company}`; text-slots.md lists every one, in every kind of text.
 
 **Conviction** — the share of its cash, 0-100, a trader commits to a decision. Authored; 45 for every shipped trader.

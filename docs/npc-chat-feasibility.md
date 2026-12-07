@@ -348,6 +348,55 @@ is for.
 How to rewrite one is in [development.md](development.md) §6, "Desk-trader chat
 replies".
 
+### 5.6 Conditions: optional lines for special cases (built 2026-12-06, D368)
+
+A line may list **conditions**, each `fact=value`
+(`NpcChatLine.conditions`). It is said only when all of them hold. This is
+the "most specific rule wins" approach of Valve's dialogue system for Left 4
+Dead (Elan Ruskin, GDC 2012), here on top of the topic and case.
+
+**How a line is chosen:**
+
+1. Take the lines for the topic, the case and the trader (its own) or its
+   strategy (general), leaving out any whose conditions do not all hold, and
+   before year 1 any with a year slot.
+2. If any of the trader's own lines are left, keep only those; otherwise the
+   general ones.
+3. Keep the lines with the most conditions.
+4. Draw one from the bag of exactly those lines.
+
+**Consequences:**
+
+- **Nothing new has to be written.** A line without conditions always holds,
+  so the 159 ordinary lines are the fallback for everything. The validator
+  counts only lines without conditions towards a slot being covered.
+- **Nothing ships with conditions.** Every line has an empty Conditions list,
+  and replies are chosen exactly as before.
+- **A trader's own line beats a more specific general one.** Being that
+  trader's is the strongest condition there is; the trader's own lines keep
+  the meaning they had (D240).
+
+**The facts** (`NpcChatLine.FACTS`, worked out by `NpcChatResponder.facts`):
+
+| Fact | Values | Known when |
+|---|---|---|
+| `stage` | `opening` / `middle` / `final` / `over` | always: before year 1 / an ordinary year / the last year is being traded / the match has ended or is being played on |
+| `mood` | `bull` / `bear` | always, as MARKET's case reads it (`bull` before year 1) |
+| `asker_leads` | `yes` / `no` | after year 1: whether the asker is first or tied first by `TradeRules.winners`, the standings at the end of the latest year |
+| `asked_before` | `yes` / `no` | always: whether this player has asked this trader this topic before, in this run of the game |
+| `company_move` | `up` / `down` / `flat` | after year 1, on LAST MOVE, HOLDINGS, COMPANY, TIP and MY TRADES, when the reply names a company: that company's move in the latest year (`NewsSelector.company_move_percent`) |
+
+A fact that is not known fails any condition on it, so the reply falls back.
+
+**What `asked_before` remembers** lives in the responder, on the asking
+machine, like the bags. It is lost when the game is closed or the player
+rejoins, which the owner's lines should not depend on. Nothing is sent or
+saved.
+
+**Adding a fact** is a code change: a value in `NpcChatLine.FACTS`, its
+working-out in `NpcChatResponder.facts` (read only from what every machine
+has, D205), and a test in `test_npc_chat_conditions.gd`.
+
 ---
 
 ## 6. How it would be built

@@ -13864,3 +13864,44 @@ Z to A. Ties go alphabetically.
 
 **Rules out:** sorting the industry rows; a sort that survives reloading
 the page.
+
+### D368 - Trader chat lines may have conditions; the most specific line wins
+
+**2026-12-06 · Accepted and built** (the owner chose the recommendation of a
+study of how other games make NPC text) · builds on D240, D256
+
+A trader chat line (`NpcChatLine`) gains an optional **Conditions** list of
+`fact=value` entries over five facts: `stage`, `mood`, `asker_leads`,
+`asked_before`, `company_move`. A line is said only when its conditions all
+hold, and among the lines that could be said, those with the most conditions
+win. A trader's own lines still come before its strategy's. Rule and facts:
+npc-chat-feasibility.md §5.6.
+
+**Why.** The study (how Dwarf Fortress, RimWorld, Crusader Kings, Left 4 Dead,
+the Elder Scrolls, Wildermyth, Façade, Versu and language-model NPCs make NPC
+text) found that shipped games all pick hand-written lines by state and fill
+slots, as this chat does. The one step past it that keeps every sentence
+whole and the owner's is Valve's "most specific rule wins". It adds depth
+with **no required writing**: the owner adds a special case only where wanted.
+
+- **Only lines without conditions cover a slot.** One with conditions is said
+  only some of the time, so it can never be all a slot has. The validator and
+  the coverage report both count this way.
+- **A trader's own line beats a more specific general one.** Reversing that
+  would let a general line override a trader the owner had given its own
+  voice.
+- **A bag per set of lines that could be said**, so a special-case line never
+  empties the bag of the ordinary ones.
+- **`asked_before` is kept by the responder only.** Messages are outside the
+  game (D192); a memory that a rejoin loses costs nothing a line can rely on.
+- **Facts read only what every machine has** (D205): the standings as the
+  resolver left them, the latest year's moves, the year number.
+
+**Multiplayer and determinism.** Unchanged from D240: chosen on the asking
+machine with the chat's own random number generator; no RPC; the match, its
+hash and replays untouched.
+
+**Rules out:** conditions written as expressions (and/or, comparisons), which
+would need a parser and make the fact table harder to read; facts about
+anything the host knows early; required lines per condition. D240's rule-out
+of fragment grammars and language models stands.

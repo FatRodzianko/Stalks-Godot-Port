@@ -72,6 +72,11 @@ static func from_books(books: Array[NpcChatBook]) -> NpcChatContent:
 ## as bull, and a line that names last year's figures is skipped, because
 ## there are none yet (D298). Without one, the question would go unanswered.
 ##
+## And **every condition** is one `NpcChatLine.condition_problem` accepts,
+## with no fact tested twice in one line. **Only a line without conditions
+## counts towards a slot being covered**: one with conditions is said only some
+## of the time, so it is never all a slot has (D368).
+##
 ## And the keywords (`_validate_keywords`).
 func validate(trader_ids: Array[StringName]) -> Array[String]:
 	var problems: Array[String] = load_errors.duplicate()
@@ -104,7 +109,17 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 				problems.append("%s: %s is not a slot of %s" % [
 					label, slot, NpcChatLine.topic_label(line.topic),
 				])
-		if line.npc_id == &"":
+		var tested: Dictionary[String, bool] = {}
+		for condition: String in line.conditions:
+			var problem: String = NpcChatLine.condition_problem(condition, line.topic)
+			if not problem.is_empty():
+				problems.append("%s: condition %s" % [label, problem])
+				continue
+			var fact: String = condition.split("=")[0]
+			if tested.has(fact):
+				problems.append("%s: condition %s is tested twice" % [label, fact])
+			tested[fact] = true
+		if line.npc_id == &"" and line.conditions.is_empty():
 			covered[_slot_key(line.topic, line.strategy, line.case)] = true
 			if not NpcChatLine.uses_year_slots(line.text):
 				covered[_slot_key(line.topic, line.strategy, line.case) + "/before"] = true

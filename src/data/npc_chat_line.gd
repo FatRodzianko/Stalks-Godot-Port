@@ -21,6 +21,14 @@ extends Resource
 ##
 ## **The words are the owner's.** Until written, `text` is a placeholder that
 ## names its slot - `LAST MOVE (VALUE, bought): placeholder`.
+##
+## **Conditions make a line more specific** (decisions.md D368). A line may
+## list `conditions` such as `mood=bear` or `asked_before=yes`; it is said only
+## when every one holds, and among the lines that could be said, the ones with
+## the most conditions win. A line with none is the fallback, so the lines
+## without conditions are the complete set every slot needs, and a line with
+## conditions is always an optional extra. The facts and their values are
+## `FACTS`; the full rule is in docs/npc-chat-feasibility.md §5.6.
 
 
 ## What the player asked. Each is one kind of message the owner writes.
@@ -98,6 +106,40 @@ const YEAR_SLOTS: Array[String] = [
 	"{mood}", "{move}", "{gainer}", "{gainer_move}", "{loser}", "{loser_move}",
 ]
 
+## The facts a condition can test, and the values each can have
+## (`NpcChatResponder.facts` works them out):
+##
+## - `stage`: where the match is. `opening` before year 1 has been played;
+##   `final` while the last year is being traded; `over` once the match has
+##   ended (a match played on past its end included); `middle` otherwise.
+## - `mood`: the latest year's mood, as MARKET's case reads it (`bull` before
+##   year 1).
+## - `asker_leads`: `yes` when the player asking is first in the standings, or
+##   tied first, as they stood at the end of the latest year. Not known before
+##   year 1, so a line testing it is not said then.
+## - `asked_before`: `yes` when this player has asked this trader this topic
+##   before, since this game was opened. Not kept past a restart or a rejoin.
+## - `company_move`: how the company a reply is about moved in the latest
+##   year: `up`, `down` or `flat`. Only for topics with a `{company}`
+##   (`COMPANY_FACT_TOPICS`); not known when the reply has no company, such as
+##   LAST MOVE / held, or before year 1.
+##
+## A fact that is not known makes any condition on it fail, so the reply falls
+## back to a less specific line.
+const FACTS: Dictionary[String, Array] = {
+	"stage": ["opening", "middle", "final", "over"],
+	"mood": ["bull", "bear"],
+	"asker_leads": ["yes", "no"],
+	"asked_before": ["yes", "no"],
+	"company_move": ["up", "down", "flat"],
+}
+
+## The topics whose replies are about one company, the only ones that may test
+## `company_move`.
+const COMPANY_FACT_TOPICS: Array[Topic] = [
+	Topic.LAST_MOVE, Topic.HOLDINGS, Topic.COMPANY, Topic.TIP, Topic.MY_TRADES,
+]
+
 
 ## Unique across every chat line. Never shown.
 @export var id: StringName = &""
@@ -115,6 +157,10 @@ const YEAR_SLOTS: Array[String] = [
 
 ## May contain the slots `slots_for(topic)` lists.
 @export_multiline var text: String = ""
+
+## Optional. Each entry is `fact=value`, one of `FACTS`, such as `mood=bear`.
+## Empty for an ordinary line. See the class notes.
+@export var conditions: PackedStringArray = PackedStringArray()
 
 
 ## The cases a topic's lines must cover for one strategy, in the order the
@@ -169,6 +215,34 @@ static func uses_year_slots(text: String) -> bool:
 		if text.contains(slot):
 			return true
 	return false
+
+
+## True when every one of `conditions` holds in `facts` (fact name to value).
+## A fact missing from `facts` is not known, and fails any condition on it.
+func conditions_hold(facts: Dictionary[String, String]) -> bool:
+	for condition: String in conditions:
+		var parts: PackedStringArray = condition.split("=")
+		if parts.size() != 2 or facts.get(parts[0], "") != parts[1]:
+			return false
+	return true
+
+
+## What is wrong with one entry of a `topic` line's `conditions`, or an empty
+## string when nothing is: it must be `fact=value` with no spaces, the fact one
+## of `FACTS`, the value one of that fact's, and `company_move` only on a topic
+## in `COMPANY_FACT_TOPICS`.
+static func condition_problem(condition: String, topic: Topic) -> String:
+	var parts: PackedStringArray = condition.split("=")
+	if parts.size() != 2:
+		return "\"%s\" is not fact=value" % condition
+	if not FACTS.has(parts[0]):
+		return "\"%s\" is not a fact (%s)" % [parts[0], ", ".join(PackedStringArray(FACTS.keys()))]
+	var values: Array = FACTS[parts[0]]
+	if not values.has(parts[1]):
+		return "\"%s\" is not a value of %s (%s)" % [parts[1], parts[0], ", ".join(PackedStringArray(values))]
+	if parts[0] == "company_move" and not COMPANY_FACT_TOPICS.has(topic):
+		return "company_move cannot be tested on %s, which is about no company" % topic_label(topic)
+	return ""
 
 
 ## The topic's name as a placeholder writes it: `LAST_MOVE` is `LAST MOVE`.

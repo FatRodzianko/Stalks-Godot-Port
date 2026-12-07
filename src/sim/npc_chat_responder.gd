@@ -13,9 +13,11 @@ extends RefCounted
 ## 2. **Case, from the state**: what the trader did last year, what it holds,
 ##    its stance on a company (`stance`), the market's mood, how the asker's
 ##    last trade looks to it.
-## 3. **Line, from the content**: the trader's own lines for that slot if it has
-##    any, else its strategy's, drawn without replacement (the news's bag), so
-##    a slot repeats only after every line of it has been said.
+## 3. **Line, from the content**: the trader's own lines for that slot if any
+##    of them can be said, else its strategy's; among those, the ones with the
+##    most `conditions` that all hold (`facts`, decisions.md D368). They are
+##    drawn without replacement (the news's bag), so a line repeats only after
+##    every other line that could be said has been.
 ## 4. **Slots, filled.** Nothing the player typed is ever put in one. Every
 ##    slot and where its value comes from: docs/text-slots.md.
 ##
@@ -47,8 +49,15 @@ var _rng: RandomNumberGenerator
 var _format_money: Callable
 var _format_percent: Callable
 var _keyword_topics: Dictionary[String, NpcChatLine.Topic] = {}
-## The lines of a slot not yet said, per trader, keyed by `_bag_key`.
+## The lines not yet said, per trader and per set of lines that could be said,
+## keyed as `_draw` writes it.
 var _bags: Dictionary[String, Array] = {}
+## The topics each player has asked each trader, for `asked_before`: a key
+## `asker|trader|topic` for each. Kept only while this responder lives.
+var _asked: Dictionary[String, bool] = {}
+## The company the reply being worked out is about, for `company_move`; set
+## wherever `{company}` is, empty when the reply names none.
+var _subject: StringName = &""
 
 
 ## `rng` is the chat's own, never the match's. `format_money` turns a whole
@@ -93,6 +102,7 @@ func reply(
 		return ""
 	var understood: Understood = understand(text, state)
 	var topic: NpcChatLine.Topic = understood.topic
+	_subject = &""
 	var value: NpcChatLine.Case = NpcChatLine.Case.ANY
 	var slots: Dictionary[String, String] = {
 		"{trader}": trader.definition.display_name,
@@ -117,10 +127,62 @@ func reply(
 				_company_slots(state, pick, slots)
 		NpcChatLine.Topic.MY_TRADES:
 			value = _my_trades(state, trader, last_trade_id, last_trade_shares, slots)
-	var line: NpcChatLine = _draw(trader, topic, value, state.latest_result() != null)
+	var known: Dictionary[String, String] = facts(state, trader_id, asker_id, topic, _subject)
+	var line: NpcChatLine = _draw(trader, topic, value, state.latest_result() != null, known)
 	if line == null:
 		return ""
+	_asked[_asked_key(asker_id, trader_id, topic)] = true
 	return _fill(line.text, slots)
+
+
+## The facts a line's `conditions` are tested against, for a reply on `topic`
+## from `trader_id` to `asker_id` about `company_id` (empty for none). What
+## each fact means is `NpcChatLine.FACTS`; a fact not known is left out.
+## Like everything here, read only from what every machine has.
+func facts(
+	state: GameState,
+	trader_id: StringName,
+	asker_id: StringName,
+	topic: NpcChatLine.Topic,
+	company_id: StringName,
+) -> Dictionary[String, String]:
+	var known: Dictionary[String, String] = {}
+	var latest: YearResult = state.latest_result()
+	known["stage"] = _stage(state)
+	known["mood"] = "bull"
+	if market_case(state) == NpcChatLine.Case.BEAR:
+		known["mood"] = "bear"
+	known["asked_before"] = "no"
+	if _asked.has(_asked_key(asker_id, trader_id, topic)):
+		known["asked_before"] = "yes"
+	if latest != null:
+		known["asker_leads"] = "no"
+		if TradeRules.winners(state.players).has(asker_id):
+			known["asker_leads"] = "yes"
+	var earnings: EarningsYearResult = latest as EarningsYearResult
+	if company_id != &"" and earnings != null and earnings.ledgers.has(company_id):
+		var move: float = NewsSelector.company_move_percent(earnings, company_id)
+		known["company_move"] = "flat"
+		if move > 0.0:
+			known["company_move"] = "up"
+		elif move < 0.0:
+			known["company_move"] = "down"
+	return known
+
+
+## `stage`, as `NpcChatLine.FACTS` says.
+static func _stage(state: GameState) -> String:
+	if state.latest_result() == null:
+		return "opening"
+	if state.is_over or state.continued or state.has_passed_final_year():
+		return "over"
+	if state.settings != null and state.year == state.settings.max_years:
+		return "final"
+	return "middle"
+
+
+static func _asked_key(asker_id: StringName, trader_id: StringName, topic: NpcChatLine.Topic) -> String:
+	return "%s|%s|%d" % [asker_id, trader_id, topic]
 
 
 ## Step 1: what `text` asks, by the rule in the class notes.
@@ -247,6 +309,7 @@ func _last_move(state: GameState, trader: NpcTraderState, slots: Dictionary[Stri
 		var by_stalk: Dictionary = desk.trades[trader.id]
 		slots["{company}"] = _stalk_name(state, traded[0])
 		slots["{shares}"] = str(absi(int(by_stalk[traded[0]])))
+		_subject = traded[0]
 	match action:
 		NpcTraderDefinition.Situation.BOUGHT:
 			return NpcChatLine.Case.BOUGHT
@@ -294,6 +357,7 @@ func _holdings(state: GameState, trader: NpcTraderState, slots: Dictionary[Strin
 		return NpcChatLine.Case.HOLDS_NONE
 	slots["{company}"] = _stalk_name(state, best_id)
 	slots["{shares}"] = str(best_shares)
+	_subject = best_id
 	return NpcChatLine.Case.HOLDS_SOME
 
 
@@ -310,6 +374,7 @@ func _my_trades(
 	if stalk_id == &"" or shares == 0:
 		return NpcChatLine.Case.NO_TRADES
 	slots["{company}"] = _stalk_name(state, stalk_id)
+	_subject = stalk_id
 	var view: NpcChatLine.Case = stance(state, trader, stalk_id)
 	var bought: bool = shares > 0
 	if view == NpcChatLine.Case.LIKES and bought:
@@ -321,40 +386,65 @@ func _my_trades(
 
 # ------------------------------------------------------------- lines, slots
 
-## The next line of the slot for `trader`: its own lines if it has any, else
-## its strategy's, each said once before any is said again. Until a year has
-## been played (`year_played` false), lines using a year slot are left out
-## (`NpcChatLine.uses_year_slots`), in a bag of their own, so the full bag is
-## untouched once the year is in.
+## The next line of the slot for `trader`. Only lines whose `conditions` all
+## hold in `known` can be said; of those, its own lines if any, else its
+## strategy's; and of those, the ones with the most conditions (D368). Each is
+## said once before any of the same set is said again. Until a year has been
+## played (`year_played` false), lines using a year slot are left out
+## (`NpcChatLine.uses_year_slots`).
+##
+## A bag is kept per set of lines that could be said, so a line with
+## conditions, or one left out before year 1, never empties the bag of the
+## lines said the rest of the time.
 func _draw(
 	trader: NpcTraderState,
 	topic: NpcChatLine.Topic,
 	value: NpcChatLine.Case,
 	year_played: bool,
+	known: Dictionary[String, String],
 ) -> NpcChatLine:
-	var key: String = "%s|%d|%d|%s" % [trader.id, topic, value, year_played]
+	var own: Array[NpcChatLine] = []
+	var general: Array[NpcChatLine] = []
+	for line: NpcChatLine in _content.lines:
+		if line.topic != topic or line.case != value:
+			continue
+		if not year_played and NpcChatLine.uses_year_slots(line.text):
+			continue
+		if not line.conditions_hold(known):
+			continue
+		if line.npc_id == trader.id:
+			own.append(line)
+		elif line.npc_id == &"" and line.strategy == trader.strategy:
+			general.append(line)
+	var chosen: Array[NpcChatLine] = _most_specific(general)
+	if not own.is_empty():
+		chosen = _most_specific(own)
+	if chosen.is_empty():
+		return null
+	var ids: PackedStringArray = []
+	for line: NpcChatLine in chosen:
+		ids.append(String(line.id))
+	var key: String = "%s|%s" % [trader.id, ",".join(ids)]
 	var bag: Array = _bags.get(key, [])
 	if bag.is_empty():
-		var own: Array[NpcChatLine] = []
-		var general: Array[NpcChatLine] = []
-		for line: NpcChatLine in _content.lines:
-			if line.topic != topic or line.case != value:
-				continue
-			if not year_played and NpcChatLine.uses_year_slots(line.text):
-				continue
-			if line.npc_id == trader.id:
-				own.append(line)
-			elif line.npc_id == &"" and line.strategy == trader.strategy:
-				general.append(line)
-		if own.is_empty():
-			bag.assign(general)
-		else:
-			bag.assign(own)
+		bag.assign(chosen)
 		_shuffle(bag)
 		_bags[key] = bag
-	if bag.is_empty():
-		return null
 	return bag.pop_back()
+
+
+## The lines of `lines` with the most conditions, in the order given.
+static func _most_specific(lines: Array[NpcChatLine]) -> Array[NpcChatLine]:
+	var best: int = -1
+	var found: Array[NpcChatLine] = []
+	for line: NpcChatLine in lines:
+		var count: int = line.conditions.size()
+		if count > best:
+			best = count
+			found.clear()
+		if count == best:
+			found.append(line)
+	return found
 
 
 ## Fisher-Yates with the chat's own generator, not `Array.shuffle()`, which
@@ -369,6 +459,7 @@ func _shuffle(items: Array) -> void:
 
 func _company_slots(state: GameState, stalk_id: StringName, slots: Dictionary[String, String]) -> void:
 	slots["{company}"] = _stalk_name(state, stalk_id)
+	_subject = stalk_id
 	slots["{industry}"] = ""
 	slots["{price}"] = ""
 	var row: StalkState = state.stalk_by_id(stalk_id)

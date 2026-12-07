@@ -86,6 +86,10 @@ Which slots a reply may use depends on its **topic**, the kind of question
 it answers. The code's list is `NpcChatLine.slots_for` in
 `src/data/npc_chat_line.gd`, and `NpcChatContent.validate` checks it.
 
+A chat line's **conditions** (`mood=bear` and the like, D368) are not slots:
+they decide whether the line is said, and never appear in it. They are in
+npc-chat-feasibility.md §5.6.
+
 | Slot | Becomes | Topics |
 |---|---|---|
 | `{trader}` | The trader's name | every topic |

@@ -569,6 +569,10 @@ static func _condition_on_self(
 func _chat_written(topic: NpcChatLine.Topic, strategy: NpcStrategy.Value, value: NpcChatLine.Case) -> bool:
 	for line: NpcChatLine in _chat.lines:
 		if line.topic == topic and line.strategy == strategy and line.case == value:
+			# A line with conditions is an optional extra, never the slot's
+			# own line (decisions.md D368).
+			if not line.conditions.is_empty():
+				continue
 			if not is_placeholder(line.text):
 				return true
 	return false

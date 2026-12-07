@@ -653,6 +653,40 @@ the same form as the others. In the Godot editor instead: double-click the file 
 list, click **Add Element**, click the new empty slot and choose
 **New NpcChatLine**, and fill in its fields.
 
+**A line for a special case (optional; none ship).** A line can carry
+**Conditions** that say when it applies, such as only in a bear year, or only
+when this player has asked before. When they all hold, it is said instead of
+the ordinary lines for its slot; when they do not, the ordinary lines are
+said as before. Nothing needs one: every slot's ordinary line is the
+fallback, and lines with conditions never count towards a slot being written.
+The rule and every fact are in npc-chat-feasibility.md §5.6 (decisions.md
+D368).
+
+To give a new line conditions in the Godot editor:
+
+1. Add the line as above (a second line for the slot), with its own text.
+2. With that line open in the **Inspector**, click **Conditions**.
+3. Click **Add Element**.
+4. Click the new empty box and type one condition, `fact=value`, with no
+   spaces, for example `mood=bear`. Press **Enter**.
+5. Repeat steps 3 and 4 for each further condition. All of them must hold.
+6. Save with **Ctrl+S**, then run the tests. `test_npc_chat.gd` names a
+   condition that is misspelled or not allowed on that topic.
+
+In a text editor, add a line under the copy's `text` line:
+`conditions = PackedStringArray("mood=bear", "asked_before=yes")`.
+
+| Fact | Values | Means |
+|---|---|---|
+| `stage` | `opening`, `middle`, `final`, `over` | before year 1; an ordinary year; the last year of the match; after the match has ended |
+| `mood` | `bull`, `bear` | the latest year's mood (`bull` before year 1) |
+| `asker_leads` | `yes`, `no` | the player asking is first, or tied first, in the standings (never true or false before year 1) |
+| `asked_before` | `yes`, `no` | this player has asked this trader this kind of question before, since the game was opened |
+| `company_move` | `up`, `down`, `flat` | how the company the reply is about moved in the latest year; only on LAST MOVE, HOLDINGS, COMPANY, TIP and MY TRADES |
+
+If several lines could be said, the one with the most conditions wins. A
+trader's own lines (**Npc ID** filled in) still come before its strategy's.
+
 Never change `topic`, `case` or `strategy` to reuse a line for something else
 without checking the feasibility doc's table: those decide when it is said.
 
