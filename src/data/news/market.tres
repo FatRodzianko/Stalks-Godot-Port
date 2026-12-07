@@ -699,6 +699,111 @@ text = "\"You keep shooting and they just keep driving toward you.\""
 target_company = &"electro_moto"
 amount = -10
 
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p4"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_surge_p4"
+mood = 1
+moves = 16
+headline = "Farm to Table Without the Table"
+text = "How \"haute cuisine\" found its way to your couch"
+target_company = &"farmsplus"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p4"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bull_up_p4"
+mood = 1
+moves = 8
+headline = "\"Kitchenless\" Real Estate Trend Claims to Return Your Space"
+text = "With {company} meals ready to eat delivered right to your couch, homeowners and renters alike are stretching out by ripping the kitchen out"
+target_company = &"farmsplus"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p4"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_flat_p4"
+moves = 4
+headline = "Average American Weight Stays Flat for First Time in Decades"
+text = "Hope for the health of our nation with {company} strategy to replace real food with empty air"
+target_company = &"farmsplus"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p4"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_down_p4"
+mood = 2
+moves = 2
+headline = "New Non-Perishable Fruit Comes Out Looking the Same Going In"
+text = "\"I thought I had eaten my toddler's toys again,\" said one consumer. \"So that was a bit of a relief.\""
+target_company = &"farmsplus"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p4"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_bear_crash_p4"
+mood = 2
+moves = 1
+headline = "No One Knows Where Cows Have Gone"
+text = "The mystery continues with no new information. Where did they go? And how? Is it possible the cows were God's chosen people, and not us?"
+target_company = &"farmsplus"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p15_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p15"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p15"
+headline = "A Food Stuff That Can't Satiate"
+text = "{company} has achieved the impossible: a snack that not only taste good, but makes you hungier the more you eat, driving you to eat more, only increasing your hunger and you shake and tremble trying to pull your hand from the bag but it is no use, it is already in your mouth"
+target_company = &"farmsplus"
+amount = 10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p15_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p16_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p16"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p16"
+headline = "Meat Based Plants: Not As Dumb as You Might Think?"
+text = "Experts gathered in one of the more unusual conferences to date to discuss the benefits of \"animalian\" plants. Over time, the plant mutant hybrids could be formed in our image, and our to work as our slaves with only the sun to feed them"
+target_company = &"farmsplus"
+amount = 10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p16_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p17_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p17"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p17"
+headline = "Killer Tomatoes From Outer Space, The Frightening Reality"
+text = "Many assumed a plant based lifeform would come in peace, but never before have we been so wrong"
+target_company = &"farmsplus"
+amount = -5
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p17_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p18_c1"]
+script = ExtResource("3_clpi7")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p18"]
+script = ExtResource("3_x0qgy")
+id = &"mkt_any_any_p18"
+headline = "The Potato Blight: Second Time as Farce"
+text = "Irish Americans begin to question how great it is to be Irish after betting everything in The New American Potato special economic district"
+target_company = &"farmsplus"
+amount = -10
+move_conditions = Array[ExtResource("3_clpi7")]([SubResource("Resource_mkt_any_any_p18_c1")])
+
 [sub_resource type="Resource" id="Resource_wh_com_much_worse"]
 script = ExtResource("6_1ixhk")
 id = &"whisp_company_much_worse_1"
@@ -922,11 +1027,18 @@ subject = &"electro_moto"
 outcomes = 16
 text = "If you're not buying {company} you just want to be poor"
 
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p5"]
+script = ExtResource("6_1ixhk")
+id = &"whisp_company_rises_sharply_p5"
+subject = &"farmsplus"
+outcomes = 16
+text = "{company} is ripe and juicy and ready to burst"
+
 [resource]
 script = ExtResource("5_asjd0")
-market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj"), SubResource("Resource_cqruv"), SubResource("Resource_vjevv"), SubResource("Resource_4pb57"), SubResource("Resource_we72o"), SubResource("Resource_43xbp"), SubResource("Resource_mocb1"), SubResource("Resource_6r24g"), SubResource("Resource_jjeg3"), SubResource("Resource_ykawe"), SubResource("Resource_fg4dq"), SubResource("Resource_ecmgq"), SubResource("Resource_43meh"), SubResource("Resource_hwutl"), SubResource("Resource_cc2ni"), SubResource("Resource_7yahk"), SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2"), SubResource("Resource_mkt_bear_crash_p1"), SubResource("Resource_mkt_bear_down_p1"), SubResource("Resource_mkt_any_flat_p1"), SubResource("Resource_mkt_bull_up_p1"), SubResource("Resource_mkt_bull_surge_p1"), SubResource("Resource_mkt_any_any_p3"), SubResource("Resource_mkt_any_any_p4"), SubResource("Resource_mkt_any_any_p5"), SubResource("Resource_mkt_any_any_p6"), SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10"), SubResource("Resource_mkt_any_any_p11"), SubResource("Resource_mkt_any_any_p12"), SubResource("Resource_mkt_any_any_p13"), SubResource("Resource_mkt_any_any_p14"), SubResource("Resource_mkt_bull_surge_p3"), SubResource("Resource_mkt_bull_up_p3"), SubResource("Resource_mkt_any_flat_p3"), SubResource("Resource_mkt_bear_down_p3"), SubResource("Resource_mkt_bear_crash_p3")])
+market_news = Array[ExtResource("3_x0qgy")]([SubResource("Resource_bnv30"), SubResource("Resource_k7pkw"), SubResource("Resource_83jh5"), SubResource("Resource_x5kpj"), SubResource("Resource_twyq3"), SubResource("Resource_c3n7b"), SubResource("Resource_vjnyj"), SubResource("Resource_knovx"), SubResource("Resource_uy8my"), SubResource("Resource_5r1o3"), SubResource("Resource_agwpq"), SubResource("Resource_pum6f"), SubResource("Resource_k83mj"), SubResource("Resource_cqruv"), SubResource("Resource_vjevv"), SubResource("Resource_4pb57"), SubResource("Resource_we72o"), SubResource("Resource_43xbp"), SubResource("Resource_mocb1"), SubResource("Resource_6r24g"), SubResource("Resource_jjeg3"), SubResource("Resource_ykawe"), SubResource("Resource_fg4dq"), SubResource("Resource_ecmgq"), SubResource("Resource_43meh"), SubResource("Resource_hwutl"), SubResource("Resource_cc2ni"), SubResource("Resource_7yahk"), SubResource("Resource_mkt_any_any_p1"), SubResource("Resource_mkt_any_any_p2"), SubResource("Resource_mkt_bear_crash_p1"), SubResource("Resource_mkt_bear_down_p1"), SubResource("Resource_mkt_any_flat_p1"), SubResource("Resource_mkt_bull_up_p1"), SubResource("Resource_mkt_bull_surge_p1"), SubResource("Resource_mkt_any_any_p3"), SubResource("Resource_mkt_any_any_p4"), SubResource("Resource_mkt_any_any_p5"), SubResource("Resource_mkt_any_any_p6"), SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10"), SubResource("Resource_mkt_any_any_p11"), SubResource("Resource_mkt_any_any_p12"), SubResource("Resource_mkt_any_any_p13"), SubResource("Resource_mkt_any_any_p14"), SubResource("Resource_mkt_bull_surge_p3"), SubResource("Resource_mkt_bull_up_p3"), SubResource("Resource_mkt_any_flat_p3"), SubResource("Resource_mkt_bear_down_p3"), SubResource("Resource_mkt_bear_crash_p3"), SubResource("Resource_mkt_bull_surge_p4"), SubResource("Resource_mkt_bull_up_p4"), SubResource("Resource_mkt_any_flat_p4"), SubResource("Resource_mkt_bear_down_p4"), SubResource("Resource_mkt_bear_crash_p4"), SubResource("Resource_mkt_any_any_p15"), SubResource("Resource_mkt_any_any_p16"), SubResource("Resource_mkt_any_any_p17"), SubResource("Resource_mkt_any_any_p18")])
 company_news = Array[ExtResource("9_cnews")]([SubResource("Resource_cn_crash"), SubResource("Resource_cn_down"), SubResource("Resource_cn_flat"), SubResource("Resource_cn_up"), SubResource("Resource_cn_surge")])
-whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk"), SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1"), SubResource("Resource_whisp_company_falls_sharply_p2"), SubResource("Resource_whisp_company_falls_p2"), SubResource("Resource_whisp_company_rises_p2"), SubResource("Resource_whisp_company_rises_sharply_p2"), SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3"), SubResource("Resource_whisp_company_falls_sharply_p4"), SubResource("Resource_whisp_company_falls_p4"), SubResource("Resource_whisp_company_rises_p4"), SubResource("Resource_whisp_company_rises_sharply_p4")])
+whispers = Array[ExtResource("6_1ixhk")]([SubResource("Resource_wh_com_much_worse"), SubResource("Resource_wh_com_worse"), SubResource("Resource_wh_com_as_expected"), SubResource("Resource_wh_com_better"), SubResource("Resource_wh_com_much_better"), SubResource("Resource_wh_ind_much_worse"), SubResource("Resource_wh_ind_worse"), SubResource("Resource_wh_ind_as_expected"), SubResource("Resource_wh_ind_better"), SubResource("Resource_wh_ind_much_better"), SubResource("Resource_wh_squeeze"), SubResource("Resource_wh_crash"), SubResource("Resource_b4nbk"), SubResource("Resource_clpi7"), SubResource("Resource_x0qgy"), SubResource("Resource_14ohu"), SubResource("Resource_dp4nk"), SubResource("Resource_whisp_company_falls_sharply_p1"), SubResource("Resource_whisp_company_falls_p1"), SubResource("Resource_whisp_company_rises_p1"), SubResource("Resource_whisp_company_rises_sharply_p1"), SubResource("Resource_whisp_company_falls_sharply_p2"), SubResource("Resource_whisp_company_falls_p2"), SubResource("Resource_whisp_company_rises_p2"), SubResource("Resource_whisp_company_rises_sharply_p2"), SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3"), SubResource("Resource_whisp_company_falls_sharply_p4"), SubResource("Resource_whisp_company_falls_p4"), SubResource("Resource_whisp_company_rises_p4"), SubResource("Resource_whisp_company_rises_sharply_p4"), SubResource("Resource_whisp_company_rises_sharply_p5")])
 source_rock_solid = "S. E. Hotdog"
 source_rock_solid_full_name = "Special Edition Hotdog"
 source_credible = "U.C. Pork"
