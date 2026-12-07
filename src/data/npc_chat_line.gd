@@ -158,8 +158,17 @@ const COMPANY_FACT_TOPICS: Array[Topic] = [
 ## May contain the slots `slots_for(topic)` lists.
 @export_multiline var text: String = ""
 
-## Optional. Each entry is `fact=value`, one of `FACTS`, such as `mood=bear`.
-## Empty for an ordinary line. See the class notes.
+## Optional; leave empty for an ordinary line. Each entry is one condition,
+## typed as fact=value with no spaces, such as mood=bear. The line is said only
+## when every condition holds; the line with the most conditions wins.[br][br]
+## stage=opening / middle / final / over - before year 1 / an ordinary year /
+## the last year / after the match ended[br]
+## mood=bull / bear - the latest year's mood[br]
+## asker_leads=yes / no - the player asking is first, or tied first[br]
+## asked_before=yes / no - this player asked this trader this topic before[br]
+## company_move=up / down / flat - the reply's company last year (LAST MOVE,
+## HOLDINGS, COMPANY, TIP, MY TRADES only)[br][br]
+## Keep this list the same as FACTS. Rule: docs/npc-chat-feasibility.md §5.6.
 @export var conditions: PackedStringArray = PackedStringArray()
 
 

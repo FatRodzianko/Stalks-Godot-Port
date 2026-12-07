@@ -253,3 +253,15 @@ func test_a_line_with_conditions_never_covers_a_slot() -> void:
 			line.conditions = PackedStringArray(["mood=bull"])
 	var problems: Array[String] = content.validate(_ids())
 	assert_eq(problems, ["chat: no line for GREETING (VALUE)"] as Array[String])
+
+
+func test_the_conditions_tooltip_lists_every_fact_and_value() -> void:
+	# The Inspector shows the doc comment above `conditions` as its tooltip,
+	# so it must keep up with FACTS.
+	var source: String = FileAccess.get_file_as_string("res://src/data/npc_chat_line.gd")
+	var end: int = source.find("@export var conditions")
+	var start: int = source.rfind("\n\n", end)
+	var tooltip: String = source.substr(start, end - start)
+	for fact: String in NpcChatLine.FACTS:
+		var values: Array = NpcChatLine.FACTS[fact]
+		assert_string_contains(tooltip, "%s=%s" % [fact, " / ".join(PackedStringArray(values))])

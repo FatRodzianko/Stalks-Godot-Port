@@ -668,7 +668,8 @@ To give a new line conditions in the Godot editor:
 2. With that line open in the **Inspector**, click **Conditions**.
 3. Click **Add Element**.
 4. Click the new empty box and type one condition, `fact=value`, with no
-   spaces, for example `mood=bear`. Press **Enter**.
+   spaces, for example `mood=bear`. Press **Enter**. Hover over
+   **Conditions** to see every fact and value as a tooltip.
 5. Repeat steps 3 and 4 for each further condition. All of them must hold.
 6. Save with **Ctrl+S**, then run the tests. `test_npc_chat.gd` names a
    condition that is misspelled or not allowed on that topic.
