@@ -43,6 +43,41 @@ company_id = &"easy-breezy-air"
 moves = 1
 text = "Struggles industry wide to re-hire pilots following the Super Intelligence layoffs"
 
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_electro_moto_flat_p1"
+company_id = &"electro_moto"
+moves = 4
+text = "I don't know why we have to keep saying this, but push the damned subscriptions"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_electro_moto_up_p1"
+company_id = &"electro_moto"
+moves = 8
+text = "New Terms if Service introduced to harvest even more data from our \"drivers\""
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_electro_moto_surge_p1"
+company_id = &"electro_moto"
+moves = 16
+text = "Judge rules that the individual RobotTaxi is liable for human harm it may cause"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_electro_moto_down_p1"
+company_id = &"electro_moto"
+moves = 2
+text = "If the tunnels don't save us, then may they be our graves"
+
+[sub_resource type="Resource" id="Resource_cnews_electro_moto_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_electro_moto_crash_p1"
+company_id = &"electro_moto"
+moves = 1
+text = "Yes, we aware that the founders DMs have been leaked"
+
 [sub_resource type="Resource" id="Resource_ind_transport_any_p1_c1"]
 script = ExtResource("7_inbox")
 target = 1
@@ -443,5 +478,5 @@ text = "If you're not buying {company} you just want to be poor"
 script = ExtResource("5_ho1wm")
 market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10"), SubResource("Resource_mkt_any_any_p11"), SubResource("Resource_mkt_any_any_p12"), SubResource("Resource_mkt_any_any_p13"), SubResource("Resource_mkt_any_any_p14"), SubResource("Resource_mkt_bull_surge_p3"), SubResource("Resource_mkt_bull_up_p3"), SubResource("Resource_mkt_any_flat_p3"), SubResource("Resource_mkt_bear_down_p3"), SubResource("Resource_mkt_bear_crash_p3")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5"), SubResource("Resource_ind_transport_any_p6"), SubResource("Resource_ind_transport_any_p7"), SubResource("Resource_ind_transport_any_p8"), SubResource("Resource_ind_transport_any_p9"), SubResource("Resource_ind_transport_any_p10")])
-company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_easy-breezy-air_surge_p1"), SubResource("Resource_cnews_easy-breezy-air_up_p1"), SubResource("Resource_cnews_easy-breezy-air_flat_p1"), SubResource("Resource_cnews_easy-breezy-air_down_p1"), SubResource("Resource_cnews_easy-breezy-air_crash_p1")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_easy-breezy-air_surge_p1"), SubResource("Resource_cnews_easy-breezy-air_up_p1"), SubResource("Resource_cnews_easy-breezy-air_flat_p1"), SubResource("Resource_cnews_easy-breezy-air_down_p1"), SubResource("Resource_cnews_easy-breezy-air_crash_p1"), SubResource("Resource_cnews_electro_moto_flat_p1"), SubResource("Resource_cnews_electro_moto_up_p1"), SubResource("Resource_cnews_electro_moto_surge_p1"), SubResource("Resource_cnews_electro_moto_down_p1"), SubResource("Resource_cnews_electro_moto_crash_p1")])
 whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3"), SubResource("Resource_whisp_company_falls_sharply_p4"), SubResource("Resource_whisp_company_falls_p4"), SubResource("Resource_whisp_company_rises_p4"), SubResource("Resource_whisp_company_rises_sharply_p4")])
