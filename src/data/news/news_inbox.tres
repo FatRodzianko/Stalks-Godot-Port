@@ -113,6 +113,35 @@ target_company = &"easy-breezy-air"
 amount = 10
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p3"
+subject = &"easy-breezy-air"
+outcomes = 16
+text = "{company} is about to take off, even if their planes don't"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p3"
+subject = &"easy-breezy-air"
+outcomes = 8
+text = "{company} is starting to act like they are owned by a Sultan. The sky's the limit, despite their forays into space travel"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p3"
+subject = &"easy-breezy-air"
+outcomes = 1
+text = "I hope you're in an exit row because {company} is about to crash land"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p3"
+subject = &"easy-breezy-air"
+outcomes = 2
+text = "The slides are inflated and deployed. Get off {company} while you still can"
+
 [resource]
 script = ExtResource("5_ho1wm")
 market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bear_crash_p2"), SubResource("Resource_mkt_bear_down_p2"), SubResource("Resource_mkt_any_flat_p2"), SubResource("Resource_mkt_bull_up_p2"), SubResource("Resource_mkt_bull_surge_p2"), SubResource("Resource_mkt_any_any_p7"), SubResource("Resource_mkt_any_any_p8"), SubResource("Resource_mkt_any_any_p9"), SubResource("Resource_mkt_any_any_p10")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p3"), SubResource("Resource_whisp_company_rises_p3"), SubResource("Resource_whisp_company_falls_sharply_p3"), SubResource("Resource_whisp_company_falls_p3")])
