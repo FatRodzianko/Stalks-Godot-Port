@@ -5795,6 +5795,12 @@ After the merge is pushed to `main`, on the phone:
 12. Wait until it shows **Committed to main**.
 13. Tap ⟳, open that cell again, and check the line shows amount 13.
 
+For D370, a form started before D369 (such as **GinkgoPals · Market news · its own move · Down**):
+
+14. Open that form.
+15. Check **Effect amount** shows -5, not 0, and the headline you typed is still there.
+16. On the Sync tab, open each line saved before 2026-12-08 and check its amount before **Send all**.
+
 ### Known gaps, so they are not surprises
 
 - **Everything below was found with locally exported builds until

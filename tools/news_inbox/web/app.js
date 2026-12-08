@@ -524,6 +524,13 @@ function openForm(target) {
     title = item.placeholder ? `Replace ${target.id}` : `Edit ${target.id}`;
   }
   Object.assign(values, store.draft(draftKey) || {});
+  // A draft or saved line from before D369 holds amount 0, which would hide
+  // the move's amount. A market line at 0 moves nothing, so 0 means "never
+  // set" here: the move's amount takes its place (D370).
+  if (request.action === "add" && !values.amount) {
+    const defaults = target.ready ? slotOf(request.slot)?.defaults : target.row.cells[target.index].slot.defaults;
+    if (defaults && defaults.amount) values.amount = defaults.amount;
+  }
   const fields = DATA.owner_fields[kind];
   const inputs = {};
   let lastText = null;

@@ -13936,3 +13936,24 @@ is for:
 
 **Rules out:** a default typed into the page's script; changing the
 amounts of lines already written.
+
+### D370 - A saved draft at 0 does not hide a market line's starting amount
+
+**2026-12-08 · Accepted** (a bug in D369 the owner found on the phone)
+
+D369 set the starting amount, but the form then laid any saved draft over
+it. A draft or saved line made before D369 holds an amount of 0, so a form
+the owner had already started still opened at 0.
+
+- **0 now counts as "never set"** for a new market line: when the draft or
+  saved line says 0 and the cell has a starting amount, the form shows the
+  starting amount instead. Any other amount the owner typed is kept.
+- **Why 0 can be read that way:** a market line at 0 moves no price, so it
+  is never what the owner meant to write.
+- **Only when the form opens.** A line saved before D369 and sent without
+  being opened again still goes with 0. Open it once before Send all.
+- In `tools/news_inbox/web/app.js` (`openForm`). The page still decides
+  nothing itself: the amount comes from the slot's `defaults` (D356, D369).
+
+**Rules out:** keeping a deliberate 0 on a new market line (it does
+nothing); changing saved lines that are never opened.
