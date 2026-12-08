@@ -26,11 +26,18 @@ var library: ContentLibrary
 
 
 ## A fresh match at year 0. `players` seats p0, p1 and so on.
+##
+## `news`, when given, replaces the shipped news before the match is built.
+## Market news is drawn with the match's own generator and moves prices
+## (`MarketNewsRules`), so a match played on the shipped books changes every
+## time a line is written. A test that needs particular draws passes its own
+## content here and gets the same match whatever is in `src/data/news/`.
 static func start(
 	seed_value: int,
 	players: int = 3,
 	max_years: int = 99,
 	on_margin: bool = false,
+	news: NewsContent = null,
 ) -> WireMatch:
 	var match_: WireMatch = WireMatch.new()
 	var settings: GameSettings = GameSettings.new()
@@ -40,6 +47,8 @@ static func start(
 	settings.loans_enabled = not on_margin
 	settings.margin_enabled = on_margin
 	match_.library = MatchSetup.load_library(settings.mode)
+	if news != null:
+		match_.library.news = news
 	var names: Array[String] = []
 	for index: int in players:
 		names.append("Player %d" % index)

@@ -116,6 +116,22 @@ the tolerance is deliberately loose while the seed keeps it stable.
 constant, so a split or bankruptcy test can set a price by hand and assert on one
 behaviour instead of fighting the real random model.
 
+**A test that needs particular draws brings its own news.** News is written
+almost daily, straight into `src/data/news/`, and nothing in that path runs the
+suite. Market news is drawn with the match's own generator and moves prices, so
+every new line changes which years draw what, which companies get squeezed and
+which subjects are whispered about, for every seed. A test that plays a match on
+the shipped books and expects a particular draw breaks the next time somebody
+writes news, though the rule it checks never changed. So such a test builds a
+small book in memory and passes it to `WireMatch.start(..., news)`, which puts it
+in place of the shipped news before the match is built, and gets the same match
+whatever is shipped. `test_news.gd` does this with `_own_book()` for the
+whispers' first round, a whisper's truth, a whisper written for one subject and
+the same-year follower tests; `test_stalkleheads_golden.gd` and
+`test_content_coverage.gd` do the same. A test that must read the shipped books
+(that they load and validate clean) asserts only what holds for any valid
+content: no exact counts, no particular line.
+
 **Pin ordering, not just outcomes.** Several rules only make sense as a sequence —
 dividends paid on post-split share counts, a negative event preventing a split, an
 event bankrupting a stalk the base move spared. Those tests exist specifically to
@@ -661,7 +677,7 @@ a bankrupt row's word is not clipped.
 
 ### StalkleHeads news: what S8 covers and what it does not
 
-`test_news.gd` (66 tests) and more in `test_stalkleheads_screen.gd` and
+`test_news.gd` (67 tests) and more in `test_stalkleheads_screen.gd` and
 `test_earnings_year_resolver.gd`, D199-D215.
 
 **Covered.**

@@ -85,6 +85,43 @@ func _rechoose(state: GameState, content: NewsContent) -> void:
 		(result as EarningsYearResult).news = null
 
 
+## A small book of the test's own, for tests that need particular draws from a
+## played match: a company and an industry whisper for every outcome, each
+## naming its subject, a squeeze and a crash whisper, and three market news
+## lines that fit any year and move nothing.
+##
+## Why not the shipped books: market news is drawn with the match's own
+## generator, so every line written for `src/data/news/` changes which years
+## draw what, and which squeezes, whispers and leaders a seed brings. Tests
+## pinned to those draws broke each time news was written (docs/testing.md).
+func _own_book() -> NewsBook:
+	var book: NewsBook = NewsBook.new()
+	for outcome: NewsBands.Outlook in WhisperRules.OUTCOMES:
+		book.whispers.append(_whisper("company_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ANY {company}"))
+		book.whispers.append(_whisper("industry_%d" % outcome, NewsBands.Subject.INDUSTRY, outcome, &"", "IND {industry}"))
+	for kind: NewsBands.Subject in [NewsBands.Subject.SQUEEZE, NewsBands.Subject.CRASH]:
+		var special: Whisper = _whisper("special_%d" % kind, kind, NewsBands.Outlook.HOLDS, &"", "SQUEEZE {company}")
+		special.outcomes = 0
+		book.whispers.append(special)
+	for index: int in 3:
+		var market: MarketNews = MarketNews.new()
+		market.id = StringName("market_%d" % index)
+		market.headline = "MARKET %d" % index
+		book.market_news.append(market)
+	return book
+
+
+func _content(book: NewsBook) -> NewsContent:
+	return NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+
+
+## `_played`, on `news` instead of the shipped books.
+func _played_on(news: NewsContent, seed_value: int = SEED, years: int = YEARS) -> WireMatch:
+	var played: WireMatch = WireMatch.start(seed_value, 3, years, false, news)
+	played.play(years)
+	return played
+
+
 # ---------------------------------------------------------------- content
 
 func test_the_shipped_news_loads_and_validates_clean() -> void:
@@ -615,7 +652,7 @@ func test_next_years_draws_are_kept_and_then_used() -> void:
 ## too, about the year that settles the match (D219).
 ## Nobody can trade in year 0, so there are no whispers then (D207).
 func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
-	var fresh: WireMatch = WireMatch.start(SEED, 3, 5)
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 5, false, _content(_own_book()))
 	assert_null(NewsSelector.latest_whispers(fresh.state), "none in year 0")
 	assert_eq(_rounds(fresh.state).size(), 0)
 	fresh.play(1)
@@ -623,7 +660,11 @@ func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 	assert_not_null(first)
 	assert_eq(first.year, 1)
 	assert_eq(first.about_year(), 2)
-	assert_eq(first.lines.size(), NewsSelector.SHARED_WHISPERS_PER_YEAR, "the shared round alone, with no player named")
+	# A squeeze or crash whisper may come on top (D218), so the ordinary ones
+	# are counted: the shared round's, and no player's own.
+	assert_eq(_ordinary(first).size(), NewsSelector.SHARED_WHISPERS_PER_YEAR, "the shared round alone")
+	for line: WhisperRound.Line in first.lines:
+		assert_eq(line.heard_by, &"", "no player named")
 	assert_false(first.is_settled(fresh.state))
 	fresh.play(4)
 	assert_not_null(NewsSelector.whispers_for(fresh.state, 5), "the final year has whispers: year 6 settles the match (D219)")
@@ -637,7 +678,7 @@ func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 ## times shares - from the end of the year it was heard to the end of the next,
 ## an industry's performance next year; and the band each falls in.
 func test_a_whispers_truth_is_what_next_year_brought() -> void:
-	var played: WireMatch = _played()
+	var played: WireMatch = _played_on(_content(_own_book()))
 	var state: GameState = played.state
 	var companies: int = 0
 	var industries: int = 0
@@ -863,24 +904,28 @@ func test_the_line_heard_is_written_for_what_the_source_told() -> void:
 	assert_gt(bent, 0, "some whispers are wrong")
 
 
-## Which subjects are picked does not depend on the words, so the company
-## whispered about first with the shipped lines is whispered about again here.
+## A round's subject is drawn before any line is, so adding lines written for
+## one company does not change which subjects come up: the company whispered
+## about first with the general lines is whispered about again here. (The
+## same book plays the match and is chosen from again, with those lines added,
+## so the squeeze whisper ahead of the subject draws the same.)
 func test_a_whisper_written_for_one_subject_beats_a_general_one() -> void:
-	var played: WireMatch = _played(SEED, 20)
+	var book: NewsBook = _own_book()
+	var played: WireMatch = _played_on(_content(book), SEED, 20)
 	var chosen: StringName = &""
 	for round: WhisperRound in _rounds(played.state):
 		for line: WhisperRound.Line in round.lines:
 			if chosen.is_empty() and line.about == NewsBands.Subject.COMPANY:
 				chosen = line.subject
-	var book: NewsBook = NewsBook.new()
+	assert_ne(chosen, &"", "a company is whispered about")
 	for outcome: NewsBands.Outlook in WhisperRules.OUTCOMES:
-		book.whispers.append(_whisper("general_%d" % outcome, NewsBands.Subject.COMPANY, outcome, &"", "ANY {company}"))
 		book.whispers.append(_whisper("ss_%d" % outcome, NewsBands.Subject.COMPANY, outcome, chosen, "ONE COMPANY ONLY"))
-		book.whispers.append(_whisper("ind_%d" % outcome, NewsBands.Subject.INDUSTRY, outcome, &"", "IND {industry}"))
 	_rechoose(played.state, _with_news(played.library, book))
 	var own: int = 0
 	for round: WhisperRound in _rounds(played.state):
 		for line: WhisperRound.Line in round.lines:
+			if line.is_about_squeeze():
+				continue
 			if line.subject == chosen:
 				own += 1
 				assert_eq(line.text, "ONE COMPANY ONLY")
@@ -1303,7 +1348,9 @@ func test_a_promoted_host_goes_on_making_the_same_news() -> void:
 # ------------------------------------------------- required same year (D244)
 
 ## The id of the market news drawn in the most years of `state`, and those
-## years: a leader that is drawn in some years and not others.
+## years: a leader that is drawn in some years and not others. The tests below
+## play on `_own_book`, whose three market news lines share the years between
+## them, so the busiest is drawn in several years and not in all.
 func _busiest_market_news(state: GameState) -> Dictionary:
 	var years_of: Dictionary[StringName, Array] = {}
 	for result: YearResult in state.history:
@@ -1322,7 +1369,7 @@ func _busiest_market_news(state: GameState) -> Dictionary:
 
 
 func test_a_same_year_follower_comes_every_year_its_leader_does_and_only_then() -> void:
-	var played: WireMatch = _played(SEED, YEARS)
+	var played: WireMatch = _played_on(_content(_own_book()))
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var leader: StringName = busiest[&"id"]
 	var years: Array = busiest[&"years"]
@@ -1343,7 +1390,7 @@ func test_a_same_year_follower_comes_every_year_its_leader_does_and_only_then() 
 
 
 func test_a_same_year_follower_whose_move_does_not_fit_is_skipped_that_year() -> void:
-	var played: WireMatch = _played(SEED, YEARS)
+	var played: WireMatch = _played_on(_content(_own_book()))
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var year: int = busiest[&"years"][0]
 	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
@@ -1360,7 +1407,7 @@ func test_a_same_year_follower_whose_move_does_not_fit_is_skipped_that_year() ->
 
 
 func test_an_any_company_follower_goes_to_its_market_news_target() -> void:
-	var played: WireMatch = _played(SEED, YEARS)
+	var played: WireMatch = _played_on(_content(_own_book()))
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var year: int = busiest[&"years"][0]
 	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
@@ -1397,7 +1444,7 @@ func test_an_any_company_follower_goes_to_its_market_news_target() -> void:
 
 
 func test_a_same_year_chatter_line_is_drawn_at_most_once_a_year() -> void:
-	var played: WireMatch = _played(SEED, YEARS)
+	var played: WireMatch = _played_on(_content(_own_book()))
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var book: NewsBook = NewsBook.new()
 	for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
