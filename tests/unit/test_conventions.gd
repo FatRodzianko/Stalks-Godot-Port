@@ -34,6 +34,18 @@ const DOCS_DIR: String = "res://docs"
 ## The simulation, which must not depend on a node (CLAUDE.md, "Architecture").
 const SIM_DIR: String = "res://src/sim"
 
+## The interface, and the scenes that are tables: the StalkleHeads tabs and the
+## row scenes of the table kit (decisions.md D371).
+const UI_DIR: String = "res://src/ui"
+const TABLE_SCENE_DIR: String = "res://src/ui/screens/stalkleheads"
+const TABLE_ROW_SCENES: PackedStringArray = [
+	"res://src/ui/widgets/cell_row.tscn",
+	"res://src/ui/widgets/company_row.tscn",
+	"res://src/ui/widgets/music_track_row.tscn",
+	"res://src/ui/widgets/side_holding_row.tscn",
+	"res://src/ui/widgets/side_ranking_row.tscn",
+]
+
 ## Every substitution marker a script has ever left behind, shared by the
 ## source and docs scans so neither can know one the other does not. In docs,
 ## an all-letter marker counts only when no letter touches it, so a longer
@@ -51,6 +63,7 @@ var _rpc_with_modes: RegEx = RegEx.create_from_string(
 )
 var _print_call: RegEx = RegEx.create_from_string("\\bprint(s|t|_rich|err|raw|_debug)?\\(")
 var _doc_placeholder: RegEx = RegEx.create_from_string(_doc_placeholder_pattern())
+var _typed_sort_mark: RegEx = RegEx.create_from_string("\"\\s?[v^]\"")
 
 
 func _gd_files(dir_path: String) -> PackedStringArray:
@@ -91,6 +104,13 @@ func _our_gd_files() -> PackedStringArray:
 	var files: PackedStringArray = _gd_files(SOURCE_DIR)
 	files.append_array(_gd_files(OWN_ADDON_DIR))
 	return files
+
+
+## Every scene that is a table or a line of one.
+func _table_scenes() -> PackedStringArray:
+	var scenes: PackedStringArray = _files_under(TABLE_SCENE_DIR, ".tscn")
+	scenes.append_array(TABLE_ROW_SCENES)
+	return scenes
 
 
 func _offenders_in(paths: PackedStringArray, matcher: Callable) -> PackedStringArray:
@@ -230,6 +250,23 @@ func test_no_code_reaches_a_node_from_the_root() -> void:
 ## Every predicate above flags a line that breaks its rule and passes one that
 ## keeps it. Without this, a predicate that can never match leaves its rule
 ## green whatever the source says (docs/test-audit.md FC2).
+func test_no_table_scene_overrides_the_theme() -> void:
+	# The table kit (decisions.md D371): a table's look is a Theme type
+	# variation, so one change in the Theme reaches every table. An override
+	# written on a node in a scene file is a table that will not follow. This
+	# covers the StalkleHeads tabs and the row scenes the kit is made of.
+	var offenders: PackedStringArray = _offenders_in(_table_scenes(), _is_scene_theme_override)
+	assert_eq(offenders, PackedStringArray(), "theme overrides in a table scene")
+
+
+func test_no_sort_mark_is_typed_as_a_character() -> void:
+	# A sorted heading is marked by `SortMark`, the triangle sprite, the same
+	# on every table (D371). The mark used to be a typed `^` or `v`, which is
+	# how two tables came to mark a sort differently.
+	var offenders: PackedStringArray = _offenders_in(_gd_files(UI_DIR), _is_typed_sort_mark)
+	assert_eq(offenders, PackedStringArray(), "sort marks typed as characters")
+
+
 func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 	var samples: Array[Array] = [
 		# [predicate, a line it must flag, a line it must pass]
@@ -261,6 +298,9 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 		[_is_global_random, "\tvar card: int = deck.pick_random()", "\tvar card: int = deck[rng.randi_range(0, 3)]"],
 		[_is_rpc_without_modes, "@rpc(\"any_peer\")", "@rpc(\"any_peer\", \"call_remote\", \"reliable\")"],
 		[_is_rpc_without_modes, "@rpc", "@rpc(\"authority\", \"call_local\", \"unreliable_ordered\", 2)"],
+		[_is_scene_theme_override, "theme_override_constants/separation = 10", "theme_type_variation = &\"TableRow\""],
+		[_is_typed_sort_mark, "const SORT_UP: String = \"^\"", "	SortMark.show(label, 5, SortMark.Direction.UP)"],
+		[_is_typed_sort_mark, "	caption += \" v\"", "	caption += \" \""],
 		[_is_root_path, "\tvar audio: Node = get_node(\"/root/Audio\")", "\tAudio.play_click()"],
 	]
 	for sample: Array in samples:
@@ -325,6 +365,11 @@ func test_the_scan_actually_reaches_the_source() -> void:
 		"%s/core/news_graph.gd" % OWN_ADDON_DIR in _our_gd_files(),
 		"the News Flow Chart's scripts should be scanned too",
 	)
+
+	var scenes: PackedStringArray = _table_scenes()
+	assert_gt(scenes.size(), 10, "expected to find the table scenes")
+	for scene: String in TABLE_ROW_SCENES:
+		assert_true(FileAccess.file_exists(scene), "%s should exist" % scene)
 
 	var documents: PackedStringArray = _files_under(DOCS_DIR, ".md")
 	assert_gt(documents.size(), 5, "expected to find the project's documentation")
@@ -451,6 +496,14 @@ func _is_rpc_without_modes(line: String) -> bool:
 	if not line.strip_edges().begins_with("@rpc"):
 		return false
 	return _rpc_with_modes.search(line.strip_edges()) == null
+
+
+func _is_scene_theme_override(line: String) -> bool:
+	return line.begins_with("theme_override_")
+
+
+func _is_typed_sort_mark(line: String) -> bool:
+	return not _is_comment(line) and _typed_sort_mark.search(line) != null
 
 
 func _is_root_path(line: String) -> bool:

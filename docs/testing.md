@@ -971,6 +971,54 @@ over ENet:
   theme entries and eight images, checked by screenshot and manual sections BL
   and BM.
 
+### The table kit, the side panel's width and the bars (D371)
+
+- **`tests/unit/test_list_order.gd`** (pure, no scene):
+  - `ListOrder`: numbers and text both ways, a missing value last either way,
+    ties in the order they came
+  - `TableSort`: a click sorts, the same heading reverses, a figure column
+    starts largest first, a third click returns where that is asked for,
+    another heading starts at its own first order
+  - `Palette.short_number` and `short_money`: whole while it fits, cut to
+    three figures with K, M or B when it does not, never rounded up
+- **`tests/unit/test_table_layout.gd`** (the real screen at 640 x 360):
+  - the side panel is 174 px on every page, with nothing held and with every
+    company held at the most shares and more cash than fits
+  - the board ends where the panel begins, and the whole screen still fits
+    with the largest figures
+  - a figure too long for its cell is shortened and its hover gives it whole
+  - each heading line stands over its lines, cell edge for cell edge:
+    holdings, rankings, the desk, short interest, industries, an industry's
+    members, the music list, the company list
+  - a selected line's cells are where a plain line's are
+  - every heading's caption fits its cell with room for the sort mark, the
+    Exchange's included
+  - only an industry line on the Exchange has a marker
+  - holdings start in the order bought, sort by each heading, and return on
+    the third click; that order survives a state snapshot sent as bytes
+  - the move heading's icon while unsorted and sorted; the move mark's sprite,
+    direction and color in each of the news's five bands; no mark before the
+    first year ends
+  - industries and the desk sort by a clicked heading
+  - the top and bottom bars' three boxes are the same widths; the year box is
+    the same width in year 1 and year 20; a base game match's bars are not
+    touched
+- **`tests/unit/test_conventions.gd`**: no `theme_override_` in a StalkleHeads
+  scene or a kit row scene; no sort mark typed as `^` or `v` in `src/ui`.
+
+**Not tested:**
+
+- How the tables look: the stripe colors, the sprite's exact pixels, the
+  dividers. Those are Theme entries and the owner's images, checked by
+  rendering the real screen (`tools/stalkleheads_shot.tscn`) and by manual
+  section CB.
+- A real mouse click on a heading. The tests emit the heading's
+  `cell_pressed`, which is what a click does.
+- RANKINGS with ten players on screen. The row's widths are fixed, so its
+  width cannot change, but nobody has looked at ten.
+- A client's holdings order on screen in a networked match. The snapshot
+  test checks the data arrives in order; the panel draws from that data.
+
 ### StalkleHeads balance: the tool and its smoke test
 
 Phase S2 added `tools/balance_report.gd`, the balance tool. How to run it is in

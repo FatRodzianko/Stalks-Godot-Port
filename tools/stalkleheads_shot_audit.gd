@@ -1,0 +1,134 @@
+extends Node
+## The layout audit pass of tools/stalkleheads_shot.gd: every StalkleHeads view,
+## saved as a 640x360 picture straight from the game's viewport, with every
+## visible control's rectangle written beside it, so widths are read off the
+## running game and not guessed.
+##
+## Started by tools/stalkleheads_shot.gd when the run is given `-- --audit
+## <folder>`. From the project root, in PowerShell:
+##
+##     $g = "<path to>\Godot_v4.7.2-stable_win64_console.exe"
+##     & $g --path . res://tools/stalkleheads_shot.tscn -- --audit "$env:TEMP\stalks_audit"
+##
+## For each view it writes `<view>.png` (the picture), `<view>_x3.png` (the
+## same, three times the size, nearest pixel) and `<view>.tsv` (one line per
+## visible control: depth, class, name, theme variation, x, y, width, height,
+## minimum width, text). A developer tool: `tools/` is not exported.
+
+var stage: Stage
+var out_dir: String = ""
+
+## "normal" or "worst": worst fills the match with the largest values.
+var case: String = "normal"
+
+## Whether to sort the Exchange by PRICE and the company list by SYM first,
+## so the pictures show the sort mark (`-- --audit <folder> --sorted`).
+var sorted: bool = false
+
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var game: Main = stage.game()
+	for _frame: int in 4:
+		await get_tree().process_frame
+	var screen: GameplayScreen = game.current_screen() as GameplayScreen
+	var session: GameSession = game.session()
+	var me: StringName = session.local_player_id()
+	for _year: int in 6:
+		session.set_ready(me, true)
+	var companies: Array[CompanyState] = session.state().market.companies
+	session.request_buy(me, companies[0].id, 5)
+	session.request_buy(me, companies[7].id, 12)
+	session.request_buy(me, companies[3].id, 3)
+	if case == "worst":
+		var player: PlayerState = session.state().player_by_id(me)
+		for company: CompanyState in companies:
+			player.set_shares(company.id, 999999)
+		player.cash = 2000000000
+		session.set_ready(me, true)
+	screen.news_panel().close()
+	await _settle()
+	var tabs: MarketTabs = screen.market_tabs()
+	if sorted:
+		tabs.select_tab(MarketTabs.Tab.EXCHANGE)
+		(tabs.exchange().get_node("%HeaderSlot").get_child(0) as CompanyRow).sort_requested.emit(CompanyRow.SORT_PRICE)
+		tabs.company_picker().press_heading(0)
+		await _settle()
+
+	await _shot(screen, "exchange_holdings")
+	tabs.side_button(SidePanel.Page.RANKINGS).pressed.emit()
+	await _shot(screen, "exchange_rankings")
+	tabs.side_button(SidePanel.Page.DESK).pressed.emit()
+	await _shot(screen, "exchange_desk")
+	tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+
+	tabs.select_tab(MarketTabs.Tab.MARKET)
+	await _shot(screen, "market")
+	tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+	await _shot(screen, "market_holdings")
+
+	tabs.select_tab(MarketTabs.Tab.INDUSTRIES)
+	await _shot(screen, "industries")
+	tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+	await _shot(screen, "industries_holdings")
+
+	tabs.show_company(companies[0].id)
+	await _shot(screen, "company")
+	tabs.company_tab().pick_button().pressed.emit()
+	await _shot(screen, "company_picker")
+	tabs.company_tab().pick_button().pressed.emit()
+	for scroll: Node in tabs.company_tab().find_children("*", "ScrollContainer", true, false):
+		(scroll as ScrollContainer).scroll_vertical = 10000
+	await _shot(screen, "company_scrolled")
+
+	tabs.select_tab(MarketTabs.Tab.MESSAGES)
+	await _shot(screen, "messages")
+	tabs.select_tab(MarketTabs.Tab.MUSIC)
+	await _shot(screen, "music")
+
+	tabs.select_tab(MarketTabs.Tab.EXCHANGE)
+	screen.get_node("%EventFlavour").more_requested.emit()
+	await _shot(screen, "year_digest")
+	get_tree().quit()
+
+
+func _settle() -> void:
+	for _frame: int in 4:
+		await get_tree().process_frame
+
+
+func _shot(screen: Control, view: String) -> void:
+	await _settle()
+	await RenderingServer.frame_post_draw
+	var image: Image = stage.game_viewport().get_texture().get_image()
+	image.save_png(out_dir.path_join(view + ".png"))
+	var big: Image = image.duplicate()
+	big.resize(image.get_width() * 3, image.get_height() * 3, Image.INTERPOLATE_NEAREST)
+	big.save_png(out_dir.path_join(view + "_x3.png"))
+	var lines: PackedStringArray = ["depth\tclass\tname\tvariation\tx\ty\tw\th\tmin_w\ttext"]
+	_dump(screen, 0, lines)
+	var file: FileAccess = FileAccess.open(out_dir.path_join(view + ".tsv"), FileAccess.WRITE)
+	file.store_string("\n".join(lines) + "\n")
+	file.close()
+
+
+func _dump(node: Node, depth: int, lines: PackedStringArray) -> void:
+	var control: Control = node as Control
+	if control != null:
+		if not control.visible:
+			return
+		var rect: Rect2 = control.get_global_rect()
+		var text: String = ""
+		if control is Label:
+			text = (control as Label).text
+		elif control is Button:
+			text = (control as Button).text
+		elif control is LineEdit:
+			text = (control as LineEdit).text + "|" + (control as LineEdit).placeholder_text
+		lines.append("%d\t%s\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%s" % [
+			depth, control.get_class(), control.name, control.theme_type_variation,
+			int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y),
+			int(control.get_combined_minimum_size().x), text.replace("\n", " ").left(40),
+		])
+	for child: Node in node.get_children():
+		_dump(child, depth + 1, lines)

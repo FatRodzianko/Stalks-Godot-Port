@@ -8,12 +8,15 @@ extends PanelContainer
 ## reason the base board's header is its row in header mode (decisions.md
 ## D36). The widths are the design's, in characters:
 ##
-## | Marker | SYM | NAME | PRICE | CHG | EPS | P/E | DIV | HELD | QTY + BUY + SELL |
-## |---|---|---|---|---|---|---|---|---|---|
-## | 2 | 6 | 16 | 7 | 5 | 7 | 6 | 5 | 6 | 16 |
+## | SYM | NAME | PRICE | CHG | EPS | P/E | DIV | HELD | QTY + BUY + SELL |
+## |---|---|---|---|---|---|---|---|---|
+## | 6 | 16 | 7 | 5 | 7 | 6 | 5 | 6 | 16 |
 ##
-## An industry header puts its name across SYM and NAME together (22 wide, the
-## same total), its year's move under CHG and its average P/E under P/E, so a
+## An industry header puts its open-or-closed marker (2 wide) and its name (20)
+## across SYM and NAME together, the same total, so only an industry's line
+## has a marker and a company's symbol starts at the board's edge (decisions.md
+## D371: the marker used to be an empty column on every company's line). Its
+## year's move goes under CHG and its average P/E under P/E, so a
 ## member's P/E is compared with the industry's by moving the eyes two lines
 ## (§7.2). There is deliberately no column saying cheap or expensive (§14 q9).
 ##
@@ -49,11 +52,9 @@ const SORT_HELD: StringName = &"held"
 const MARKER_OPEN: String = "-"
 const MARKER_CLOSED: String = "+"
 
-## The sorted column's heading carries one of these after its caption:
-## ascending, descending. A right-aligned heading always keeps a trailing space
+## The sorted column's heading carries the sort mark after its caption
+## (`SortMark`, D371). A right-aligned heading always keeps a trailing space
 ## where the mark goes, so marking it moves nothing (decisions.md D185).
-const SORT_UP: String = "^"
-const SORT_DOWN: String = "v"
 
 ## Each heading's caption and what it means (`TermTips`).
 const HEADINGS: Dictionary[StringName, String] = {
@@ -62,8 +63,13 @@ const HEADINGS: Dictionary[StringName, String] = {
 	SORT_DIVIDEND: "DIV", SORT_HELD: "HELD",
 }
 
-## The width of SYM and NAME together, which an industry's name takes.
-const GROUP_NAME_CHARS: int = 22
+## An industry's marker, and its name: together the width of SYM and NAME.
+const MARKER_CHARS: int = 2
+const GROUP_NAME_CHARS: int = 20
+
+## HELD's width in characters. A count keeps one clear of DIV beside it, so a
+## longer one is shortened (`Palette.short_number`).
+const HELD_CHARS: int = 6
 
 ## The price and change columns, in characters. A bankrupt row hides the change
 ## column and gives its width to the price, so "BANKRUPT" fits and every column
@@ -117,7 +123,7 @@ func _ready() -> void:
 func configure_as_header() -> void:
 	_kind = Kind.HEADER
 	theme_type_variation = &"HeaderCard"
-	_marker.text = ""
+	_marker.visible = false
 	_hide_trade()
 	var meanings: Dictionary[StringName, String] = {
 		SORT_TICKER: TermTips.SYM, SORT_NAME: "The company's name.",
@@ -137,8 +143,8 @@ Click to sort, within each industry." % meanings[column])
 	show_sort(&"", false)
 
 
-## Marks the sorted column's heading with ^ or v and brightens it; the others
-## read plainly. `column` empty means board order.
+## Marks the sorted column's heading and brightens it; the others read
+## plainly. `column` empty means board order.
 func show_sort(column: StringName, descending: bool) -> void:
 	_sort_column = column
 	_sort_descending = descending
@@ -148,13 +154,12 @@ func show_sort(column: StringName, descending: bool) -> void:
 		var slot: String = ""
 		if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 			slot = " "
-		if each == column:
-			slot = SORT_DOWN if descending else SORT_UP
 		caption += slot
 		if label == _name:
 			_name.set_full_text(caption)
 		else:
 			label.text = caption
+		SortMark.show(label, HEADINGS[each].length(), SortMark.direction(each == column, descending))
 		label.tooltip_text = TermTips.fit(_heading_tips.get(each, ""))
 		_style_heading(each, false)
 
@@ -195,6 +200,8 @@ func configure_as_group(group_id: StringName) -> void:
 	_kind = Kind.GROUP
 	_group_id = group_id
 	theme_type_variation = &"HeaderCard"
+	_marker.visible = true
+	_marker.custom_minimum_size.x = MARKER_CHARS * CellRow.CELL_WIDTH
 	_ticker.visible = false
 	_name.custom_minimum_size.x = GROUP_NAME_CHARS * CellRow.CELL_WIDTH
 	_name.theme_type_variation = &"SubHeading"
@@ -249,10 +256,15 @@ func display_row(
 	_stalk_id = row.id
 	_is_bankrupt = row.is_bankrupt
 	_held = held
-	_marker.text = ""
+	_marker.visible = false
 	_ticker.text = ticker
 	_name.set_full_text(row.definition.display_name)
-	_held_label.text = str(held) if held > 0 else "0"
+	_held_label.text = Palette.short_number(held, HELD_CHARS - 1)
+	_held_label.tooltip_text = ""
+	_held_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _held_label.text != str(held):
+		_held_label.tooltip_text = TermTips.fit("%d shares" % held)
+		_held_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	theme_type_variation = &"BankruptCard" if row.is_bankrupt else &"Card"
 	_change.visible = not row.is_bankrupt
@@ -303,6 +315,20 @@ func _hide_trade() -> void:
 
 func stalk_id() -> StringName:
 	return _stalk_id
+
+
+## The sort mark on a column's heading. For tests.
+func sort_mark(column: StringName) -> SortMark.Direction:
+	return SortMark.shown(_heading_label(column))
+
+
+## The heading or cell of a column, for tests that measure it.
+func column_cell(column: StringName) -> Label:
+	return _heading_label(column)
+
+
+func marker_is_shown() -> bool:
+	return _marker.visible
 
 
 func group_id() -> StringName:

@@ -148,7 +148,8 @@ all three show it. The original had no such tooltip.
 **Not in the original.** StalkleHeads is the port's second mode
 ([stalkleheads-design.md](stalkleheads-design.md) §7). Its playing screen is the base
 one above with the three panels of `MainGameplayPanel` replaced by tabs (four, then MESSAGES, D192, and MUSIC, D291); the top
-and bottom bars are unchanged (decisions.md D180).
+and bottom bars hold what the base game's hold (decisions.md D180), set out so
+the two mirror each other (D371, "The bars" below).
 
 ```
 ┌ top bar, as above ─────────────────────────────────────────────────────────┐
@@ -161,19 +162,34 @@ and bottom bars are unchanged (decisions.md D180).
 ├ bottom bar, as above ──────────────────────────────────────────────────────┤
 ```
 
-**Column widths on the EXCHANGE board**, in characters of the 6 x 12 grid: marker 2,
+**Column widths on the EXCHANGE board**, in characters of the 6 x 12 grid:
 SYM 6, NAME 16 (scrolls on hover), PRICE 7, CHG 5, EPS 7, P/E 6, DIV 5, HELD 6, then
-the trade box: quantity 5, BUY 5, SELL 6. SELL is greyed, not hidden, when nothing is
-held. The sorted column heading carries `^` or `v` after its caption, in a space a
+the trade box: quantity 5, BUY 5, SELL 6. An industry heading starts with a marker,
+2 characters, `-` open or `+` closed; a company line has no marker column (D371).
+SELL is greyed, not hidden, when nothing is held. HELD shortens a count too long
+for it ("12.3K") and its hover gives the whole number. The sorted column heading
+carries the sort mark, a small white triangle, after its caption, in a space a
 right-aligned heading always keeps, so nothing moves. Each heading is drawn as a cell
 with a faint line down its right edge and 2 pixels of margin either side of its
 caption, lit under the mouse (decisions.md D186). A header, a
 group line and a company row are one scene (`CompanyRow`), so the columns line up.
 A bankrupt row hides CHG and writes BANKRUPT across PRICE and CHG.
 
-**The side panel** is 26 characters wide, in a bright one-pixel frame: HOLDINGS (cash,
-net, loan, then the base game's holding row, compact: ticker, HELD, a box and SELL),
-RANKINGS, DESK. Open on EXCHANGE always, in a column the board leaves free; on the
+**The side panel** is 27 characters wide, 174 px with its padding, frame and scroll
+bar, **the same on all three pages** (D371), in a bright one-pixel frame:
+
+- **HOLDINGS**: cash, net, loan, then one line per company held under the headings
+  (move), SYM, HELD: the year's move mark 2, ticker 6, count 6, a box 7 and SELL 6.
+  The mark is a large triangle for a surge or crash, a small one for an ordinary
+  move, a bar for a flat year; green and up, red and pointing down. Listed in the
+  order bought; a click on a heading sorts, a third click returns to that order.
+- **RANKINGS**: PLAYER (what is left), NET WORTH 11, READY 6. PLAYER and NET WORTH
+  sort.
+- **DESK**: THE DESK under STRATEGY 12 and RETURN 15, SHORT INTEREST under SYM 7
+  and SHORT 20, both striped and sortable, then CHATTER.
+
+Money and counts too long for their cell are shortened to K, M or B, cut and never
+rounded up, with the whole figure in the hover. Open on EXCHANGE always, in a column the board leaves free; on the
 other tabs only after one of its buttons is pressed, **over** the tab's right-hand
 side, and closed again by the same button or a change of tab (decisions.md D183,
 D184). On DESK a bright rule sits over SHORT INTEREST and over CHATTER, and a dark
@@ -192,7 +208,9 @@ line spacing (D190). A bright rule also divides the left half's figures from IND
 BY YEAR (D254).
 
 **INDUSTRIES**: one line per industry (this year, three years, standing, average
-P/E, revenue share and a bar, member count); click one for its by-year chart (22
+P/E, revenue share and a bar, member count), striped, under headings that each
+sort the table; MARKET SHARE is one heading over the percentage and the bar
+(D371). Column widths: 19, 9, 7, 10, 9, 7 + 11, 11. Click a line for its by-year chart (22
 wide, signed: bars green above zero and red below, decisions.md D187) and its companies' shares, each with a trade box.
 A bright rule divides the table from the chart and the industry below it. **Only
 the right-hand column scrolls**, from WITHIN THE INDUSTRY down; the table and the
@@ -202,7 +220,7 @@ over INDUSTRY REPORT.
 **COMPANY**: the title line (COMPANIES, `<`, the name, `>`) is pinned; the rest
 scrolls. **COMPANIES** opens the list of every company over the tab's left side,
 below the title line (SYM 6, NAME (* OWNED) with `*` before each company you own,
-NPC 4: how many desk traders hold it; click a heading to sort); `<` and
+NPC 5: how many desk traders hold it; click a heading to sort); `<` and
 `>` walk the companies in the match's order; ticker (6), industry (20) and earnings
 regime ("SLOWING, 1st year"), then "HELD N" and a trade box; the company's description,
 whole, however many lines it takes; buttons TABLE, PRICE, SALES, MARGIN, PER SHARE,
@@ -217,10 +235,39 @@ latest year and on the same pixel row as the line under the ledger's Total (D264
 axes written as text like the industry chart's, `|`, `+` and `-` with the values beside them (D338); the ledger
 "why the price moved", whose first line gives the price move as a percentage; earnings yield against risk-free; investors by name; which
 of the desk's traders traded it last year, as a table (TRADER 30, LAST YEAR 10,
-NOW 10, framed heading); its short interest. Bright rules divide the sections:
+NOW 10, framed heading; TRADER and NOW sort); its short interest. Bright rules divide the sections:
 under the pinned title line, under the name line and description, under the
 earnings, ledger and yield, and under NEWS; a dark rule divides two traders in the
 NPC table (D254).
+
+**Tables** (D371). Every table on these tabs has a heading line, and every line
+of a table is one widget, `CellRow`, given the table's column widths in
+characters. Three things are the same on all of them:
+
+- **Padding.** A heading, a plain line, a selected line and a striped line all
+  have 2 px left and right, so a heading's cells stand exactly over the lines'
+  cells and selecting a line moves nothing.
+- **Headings.** Each caption is a cell with a faint line down its right edge. One
+  that sorts shows the pointing hand, lights under the mouse and says "Click to
+  sort." in its tooltip. The sorted one is bright and carries the sort mark: the
+  small white triangle, pointing up for smallest first and down for largest
+  first. A figure column's first click puts the largest first; a name column's,
+  A to Z.
+- **Lines.** Plain, or (INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST)
+  ruled and striped: a dark line under each and every other one shaded, the
+  Company tab's earnings grid colors. A selected line is a solid band.
+
+To change how tables look, change the Theme's `TableRow`, `TableRowSelected`,
+`TableLine`, `TableLineStripe`, `TableLineSelected`, `HeaderCard` and
+`HeaderCell` variations, or `CellRow`; never one table.
+
+**The bars** (D371). In a StalkleHeads match the top and bottom bars are set out
+to the same three widths, so their dividers line up: the year box over the loan
+box (94 px), the event strip over the messages box (404 px), the YEEHAW box over
+READY (128 px). The year is written at 16 px and its box is sized for "Year:
+99/99", so it never changes width. The heights differ, 47 px above and 60 below,
+because the bottom bar reserves room for the loan box (D63). The base game's
+bars are as they were.
 
 **Dividers** (D254) are two `HSeparator` theme type variations, never a colour on a
 node: `SectionRule`, bright green, 13 px tall, between sections; `MinorRule`, dark

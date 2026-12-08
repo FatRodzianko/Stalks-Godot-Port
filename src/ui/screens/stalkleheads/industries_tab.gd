@@ -44,15 +44,28 @@ const HEADING_TIPS: Array[String] = [
 	TermTips.INDUSTRY_PE, TermTips.INDUSTRY_SHARE, "", TermTips.COMPANIES,
 ]
 
-## The table's columns, in characters, and how each lines up.
-const WIDTHS: Array[int] = [19, 8, 7, 9, 8, 6, 11, 9]
+## The table's columns, in characters, and how each lines up. Each is wide
+## enough for its heading with the sort mark's slot after it (D371).
+const WIDTHS: Array[int] = [19, 9, 7, 10, 9, 7, 11, 11]
 const ALIGNS: Array[int] = [
 	CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT,
 	CellRow.RIGHT, CellRow.RIGHT, CellRow.LEFT, CellRow.RIGHT,
 ]
-const HEADINGS: PackedStringArray = [
-	"INDUSTRY", "THIS YR", "3-YR", "STANDING", "AVG P/E", "SHARE", "", "COMPANIES",
+
+## The share figure and its bar are one column shown two ways, so one heading
+## stands over both (`CellRow.set_cell_span`), left-aligned across them.
+const SHARE_COLUMN: int = 5
+const SHARE_SPAN: int = 2
+const HEADING_ALIGNS: Array[int] = [
+	CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.RIGHT,
+	CellRow.RIGHT, CellRow.LEFT, CellRow.LEFT, CellRow.RIGHT,
 ]
+const HEADINGS: PackedStringArray = [
+	"INDUSTRY", "THIS YR", "3-YR", "STANDING", "AVG P/E", "MARKET SHARE", "", "COMPANIES",
+]
+
+## The columns whose first click puts the largest first: every figure.
+const FIGURE_COLUMNS: Array[int] = [1, 2, 3, 4, 5, 7]
 
 ## How many cells the revenue-share bar may take, at 100%.
 const SHARE_BAR_CELLS: int = 10
@@ -63,13 +76,18 @@ const SHARE_BAR_CELLS: int = 10
 ## tab.
 const CHART_HALF_HEIGHT: int = 3
 
-const MEMBER_WIDTHS: Array[int] = [22, 6, 6]
+const MEMBER_WIDTHS: Array[int] = [22, 7, 5]
+const MEMBER_ALIGNS: Array[int] = [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT]
 
 
 var _selected: StringName = &""
 var _rows: Dictionary[StringName, CellRow] = {}
 var _member_lines: Dictionary[StringName, TradeLine] = {}
 var _context: TradeContext
+
+## What each table is sorted by. Presentation only, like the Exchange's sort.
+var _sort: TableSort = TableSort.new(FIGURE_COLUMNS)
+var _member_sort: TableSort = TableSort.new([1, 2])
 
 @onready var _header: CellRow = %Header
 @onready var _list: VBoxContainer = %IndustryList
@@ -87,18 +105,19 @@ var _context: TradeContext
 
 
 func _ready() -> void:
-	_header.configure(WIDTHS, ALIGNS)
-	_header.set_texts(HEADINGS)
-	_header.set_row_variation(&"Faint")
-	_header.set_framed(&"HeaderCard")
-	for index: int in HEADING_TIPS.size():
-		if not HEADING_TIPS[index].is_empty():
-			_header.set_cell_tooltip(index, HEADING_TIPS[index])
-	_members_header.configure(MEMBER_WIDTHS, [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT])
-	_members_header.set_texts(["COMPANY", "SHARE", "CHG"])
-	_members_header.set_row_variation(&"Faint")
-	_members_header.set_cell_tooltip(1, TermTips.MARKET_SHARE)
-	_members_header.set_cell_tooltip(2, TermTips.MARKET_SHARE_CHANGE)
+	_header.configure(WIDTHS, HEADING_ALIGNS)
+	_header.show_as_header(HEADINGS)
+	_header.set_cell_span(SHARE_COLUMN, SHARE_SPAN)
+	for index: int in HEADINGS.size():
+		if not HEADINGS[index].is_empty():
+			_header.set_cell_sortable(index, HEADING_TIPS[index])
+	_header.cell_pressed.connect(_on_header_cell_pressed)
+	_members_header.configure(MEMBER_WIDTHS, MEMBER_ALIGNS)
+	_members_header.show_as_header(["COMPANY", "SHARE", "CHG"])
+	_members_header.set_cell_sortable(0)
+	_members_header.set_cell_sortable(1, TermTips.MARKET_SHARE)
+	_members_header.set_cell_sortable(2, TermTips.MARKET_SHARE_CHANGE)
+	_members_header.cell_pressed.connect(_on_members_header_cell_pressed)
 
 
 func refresh(context: TradeContext) -> void:
@@ -106,8 +125,16 @@ func refresh(context: TradeContext) -> void:
 	var state: GameState = context.state
 	if _selected.is_empty() and not state.market.industries.is_empty():
 		_selected = state.market.industries[0].id
+	var values: Array[Array] = []
 	for industry: IndustryState in state.market.industries:
-		_refresh_industry(state, industry)
+		values.append(_refresh_industry(state, industry))
+	# The market's own order, unless a heading has been clicked.
+	var order: Array[int] = _sort.order(values)
+	for position: int in order.size():
+		var industry: IndustryState = state.market.industries[order[position]]
+		var row: CellRow = _rows[industry.id]
+		_list.move_child(row, position)
+		row.show_as_line(position, industry.id == _selected)
 	_refresh_selected(state)
 
 
@@ -122,7 +149,8 @@ func clear_amounts() -> void:
 		line.trade_box().clear_amount()
 
 
-func _refresh_industry(state: GameState, industry: IndustryState) -> void:
+## Fills one industry's line and returns what each of its columns sorts by.
+func _refresh_industry(state: GameState, industry: IndustryState) -> Array:
 	var row: CellRow = _rows.get(industry.id)
 	if row == null:
 		row = CellRowScene.instantiate()
@@ -152,7 +180,11 @@ func _refresh_industry(state: GameState, industry: IndustryState) -> void:
 	row.set_cell_colour(1, Palette.for_percent(this_year))
 	row.set_cell_colour(2, Palette.for_percent(three_years))
 	row.set_cell_variation(6, &"Chart")
-	row.set_framed(&"Card" if industry.id == _selected else &"BareRow")
+	var living: int = MarketReadouts.living_members(state, industry.id).size()
+	return [
+		industry.definition.display_name.to_lower(), this_year, three_years, industry.standing(),
+		MarketReadouts.industry_average_pe(state, industry.id), share, share, living,
+	]
 
 
 func _refresh_selected(state: GameState) -> void:
@@ -176,10 +208,20 @@ func _refresh_selected(state: GameState) -> void:
 		_members.remove_child(child)
 		child.queue_free()
 	_member_lines.clear()
-	for company: CompanyState in MarketReadouts.industry_members(state, _selected):
+	var members: Array[CompanyState] = MarketReadouts.industry_members(state, _selected)
+	var member_values: Array[Array] = []
+	for company: CompanyState in members:
+		member_values.append([
+			state.stalk_by_id(company.id).definition.display_name.to_lower(),
+			MarketReadouts.market_share_percent(state, company),
+			MarketReadouts.market_share_change(state, company),
+		])
+	for index: int in _member_sort.order(member_values):
+		var company: CompanyState = members[index]
 		var line: TradeLine = TradeLineScene.instantiate()
 		_members.add_child(line)
-		line.configure(MEMBER_WIDTHS, [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT])
+		line.configure(MEMBER_WIDTHS, MEMBER_ALIGNS)
+		line.cells().show_as_row()
 		line.stalk_id = company.id
 		line.buy_requested.connect(_on_member_buy_requested)
 		line.sell_requested.connect(_on_member_sell_requested)
@@ -215,6 +257,33 @@ func _refresh_selected(state: GameState) -> void:
 
 func selected() -> StringName:
 	return _selected
+
+
+## The two heading lines, and the industries top to bottom as shown. For tests.
+func header() -> CellRow:
+	return _header
+
+
+func members_header() -> CellRow:
+	return _members_header
+
+
+func row_for(industry_id: StringName) -> CellRow:
+	return _rows.get(industry_id)
+
+
+func shown_order() -> Array[StringName]:
+	var order: Array[StringName] = []
+	for child: Node in _list.get_children():
+		order.append((child as CellRow).key)
+	return order
+
+
+func member_order() -> Array[StringName]:
+	var order: Array[StringName] = []
+	for child: Node in _members.get_children():
+		order.append((child as TradeLine).stalk_id)
+	return order
 
 
 func line_for(industry_id: StringName) -> String:
@@ -278,3 +347,17 @@ func _on_member_amount_changed(stalk_id: StringName, _shares: int) -> void:
 
 func _on_member_info_requested(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
+
+
+func _on_header_cell_pressed(index: int) -> void:
+	_sort.press(index)
+	_header.show_sort(_sort.column, _sort.descending)
+	if _context != null:
+		refresh(_context)
+
+
+func _on_members_header_cell_pressed(index: int) -> void:
+	_member_sort.press(index)
+	_members_header.show_sort(_member_sort.column, _member_sort.descending)
+	if _context != null:
+		refresh(_context)

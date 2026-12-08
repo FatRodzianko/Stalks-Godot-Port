@@ -14,6 +14,21 @@ extends PanelContainer
 ##
 ## A row may be clickable: it then emits `pressed` with its `key`, which is an
 ## id, never the row itself (CLAUDE.md: signals carry data, not nodes).
+##
+## **This is the table kit** (decisions.md D371, docs/ui-reference.md "Tables").
+## A table is one list of column widths, and every line of it is one of these:
+##
+## - `show_as_header`: the heading line. Each caption is a `HeaderCell` with a
+##   divider down its right edge; `set_cell_sortable` makes one take clicks and
+##   light under the mouse, and `show_sort` marks the sorted one (`SortMark`).
+##   A heading may stand over several of the lines' cells (`set_cell_span`).
+## - `show_as_row`: a plain line, or the selected one.
+## - `show_as_line`: a line with a rule under it, striped by turns, for a table
+##   drawn as the Company tab's earnings grid is.
+##
+## **Every one of those has the same padding left and right** (`ROW_PADDING`),
+## so choosing a line changes its color and never moves what is in it, and a
+## heading's cells stand exactly over the lines' cells.
 
 
 ## Somebody clicked a clickable row.
@@ -32,6 +47,23 @@ const LEFT: int = HORIZONTAL_ALIGNMENT_LEFT
 const RIGHT: int = HORIZONTAL_ALIGNMENT_RIGHT
 const CENTRE: int = HORIZONTAL_ALIGNMENT_CENTER
 
+## The padding every table line has, left and right, whatever its state: the
+## Theme's `TableRow`, `TableRowSelected`, `TableLine...` and `HeaderCard`.
+const ROW_PADDING: int = 2
+
+## The line styles, in the Theme.
+const ROW: StringName = &"TableRow"
+const ROW_SELECTED: StringName = &"TableRowSelected"
+const LINE: StringName = &"TableLine"
+const LINE_STRIPE: StringName = &"TableLineStripe"
+const LINE_SELECTED: StringName = &"TableLineSelected"
+const HEADER: StringName = &"HeaderCard"
+
+## A heading cell: faint, bright when its column is sorted, lit under the mouse.
+const HEADER_CELL: StringName = &"HeaderCell"
+const HEADER_CELL_LIT: StringName = &"HeaderCellLit"
+const HEADER_CELL_HOVER: StringName = &"HeaderCellHover"
+
 ## The ordinary pointer, Godot's cursor shape 0, for a row that is not
 ## clickable. Written as a number because the conventions check reserves the
 ## shape's name as a placeholder marker (test_conventions.gd).
@@ -44,6 +76,18 @@ var key: StringName = &""
 
 var _clickable: bool = false
 var _labels: Array[Label] = []
+
+## Each cell's width as configured, in characters, so a heading can span.
+var _widths: Array[int] = []
+
+## A heading line's captions, which of its cells sort, and the sorted one.
+var _captions: PackedStringArray = []
+var _sortable: Dictionary[int, bool] = {}
+var _sorted_cell: int = -1
+var _sorted_descending: bool = false
+
+## Cells that show a sprite (`set_cell_icon`) in place of text.
+var _icons: Dictionary[int, TextureRect] = {}
 
 ## Cells whose tooltip shows only while their text is cut off, by cell: the
 ## whole text (`set_cell_tooltip_when_clipped`, D345).
@@ -65,6 +109,9 @@ func configure(widths: Array[int], aligns: Array[int] = []) -> void:
 	_labels.clear()
 	_clip_tips.clear()
 	_links.clear()
+	_sortable.clear()
+	_icons.clear()
+	_widths = widths.duplicate()
 	for index: int in widths.size():
 		var label: Label = Label.new()
 		label.clip_text = true
@@ -210,6 +257,179 @@ func set_row_variation(variation: StringName) -> void:
 ## Shows the row as a framed card (a header, a selected line) or bare.
 func set_framed(variation: StringName) -> void:
 	theme_type_variation = variation
+
+
+# ------------------------------------------------------------ the table kit
+
+## A plain line of a table, or the selected one. Same padding either way.
+func show_as_row(selected: bool = false) -> void:
+	theme_type_variation = ROW
+	if selected:
+		theme_type_variation = ROW_SELECTED
+
+
+## A line with a rule under it, the `position`th in its table from 0: every
+## other one is striped, and the selected one is a solid band.
+func show_as_line(position: int, selected: bool = false) -> void:
+	theme_type_variation = LINE
+	if selected:
+		theme_type_variation = LINE_SELECTED
+	elif position % 2 == 1:
+		theme_type_variation = LINE_STRIPE
+
+
+## Makes this the table's heading line and sets its captions. A right-aligned
+## caption gets the trailing space its sort mark goes in (D185).
+func show_as_header(captions: PackedStringArray) -> void:
+	theme_type_variation = HEADER
+	_captions = captions.duplicate()
+	for index: int in _labels.size():
+		var caption: String = ""
+		if index < captions.size():
+			caption = captions[index]
+		if _labels[index].horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT and not caption.is_empty():
+			caption += " "
+		_labels[index].text = caption
+	_style_headings(-1)
+
+
+## One heading over `count` of the table's cells, starting at `index`: the
+## cells after it are hidden and it takes their width, so its divider stands
+## where the last of them ends. The widths are the table's own, so a heading
+## cannot drift off its columns.
+func set_cell_span(index: int, count: int) -> void:
+	if index < 0 or index + count > _labels.size():
+		return
+	var chars: int = 0
+	for covered: int in range(index, index + count):
+		chars += _widths[covered]
+		_labels[covered].visible = covered == index
+	_labels[index].custom_minimum_size.x = chars * CELL_WIDTH
+
+
+## Makes a heading sort its column: it takes clicks (`cell_pressed`), shows the
+## pointing hand and lights under the mouse. `tip` is what the column means.
+func set_cell_sortable(index: int, tip: String = "") -> void:
+	if index < 0 or index >= _labels.size() or _sortable.has(index):
+		return
+	_sortable[index] = true
+	set_cell_clickable(index)
+	var label: Label = _labels[index]
+	label.mouse_entered.connect(_on_heading_mouse_entered.bind(index))
+	label.mouse_exited.connect(_on_heading_mouse_exited.bind(index))
+	var words: String = "Click to sort."
+	if not tip.is_empty():
+		words = tip + "\n" + words
+	label.tooltip_text = TermTips.fit(words)
+
+
+## Marks the sorted heading, brightens it, and clears the rest. `index` -1 for
+## none.
+func show_sort(index: int, descending: bool) -> void:
+	_sorted_cell = index
+	_sorted_descending = descending
+	_style_headings(-1)
+
+
+## The sorted heading and its direction. For tests.
+func sorted_cell() -> int:
+	return _sorted_cell
+
+
+func sort_mark(index: int) -> SortMark.Direction:
+	if index < 0 or index >= _labels.size():
+		return SortMark.Direction.NONE
+	return SortMark.shown(_labels[index])
+
+
+func is_cell_sortable(index: int) -> bool:
+	return _sortable.has(index)
+
+
+## A cell's width as laid out, and its right edge on screen. For tests.
+func cell_width(index: int) -> float:
+	if index < 0 or index >= _labels.size():
+		return 0.0
+	return _labels[index].size.x
+
+
+func cell_right(index: int) -> float:
+	return cell_left(index) + cell_width(index)
+
+
+## Whether a heading's caption fits its cell: the caption, the cell's padding
+## each side, and for a heading that sorts, the slot its mark goes in (which a
+## right-aligned caption already carries as its trailing space). A caption one
+## character too long is caught here and not by somebody reading the screen.
+func heading_fits(index: int) -> bool:
+	if index < 0 or index >= _labels.size():
+		return false
+	if _icons.has(index):
+		return true
+	var label: Label = _labels[index]
+	var needed: int = label.text.length() * CELL_WIDTH + 2 * SortMark.PADDING
+	if _sortable.has(index) and label.horizontal_alignment != HORIZONTAL_ALIGNMENT_RIGHT:
+		needed += int(SortMark.TEXTURE.get_width())
+	return float(needed) <= label.size.x
+
+
+## A sprite in a cell, in place of text: a mark, drawn as it is, tinted.
+## Placed two pixels in, its top on the capitals' top, like `SortMark`.
+func set_cell_icon(index: int, texture: Texture2D, tint: Color = Color.WHITE, flipped: bool = false) -> void:
+	if index < 0 or index >= _labels.size():
+		return
+	var icon: TextureRect = _icons.get(index)
+	if icon == null:
+		icon = TextureRect.new()
+		icon.stretch_mode = TextureRect.STRETCH_KEEP
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_labels[index].add_child(icon)
+		_icons[index] = icon
+	icon.texture = texture
+	icon.self_modulate = tint
+	icon.flip_v = flipped
+	icon.position = Vector2(ROW_PADDING, 0)
+	if texture != null and texture.get_height() <= 8:
+		icon.position.y = SortMark.CAPITALS_TOP
+	if theme_type_variation == HEADER:
+		_style_headings(-1)
+
+
+## A cell's sprite, or null. For tests.
+func cell_icon(index: int) -> TextureRect:
+	return _icons.get(index)
+
+
+## A heading with nothing in it is not a column and gets no divider; one with a
+## sprite is marked by its sprite, not by the triangle.
+func _style_headings(hovered: int) -> void:
+	for index: int in _labels.size():
+		var label: Label = _labels[index]
+		var caption_chars: int = 0
+		if index < _captions.size():
+			caption_chars = _captions[index].length()
+		var has_icon: bool = _icons.has(index)
+		if caption_chars == 0 and not has_icon:
+			label.theme_type_variation = &""
+			continue
+		if index == hovered:
+			label.theme_type_variation = HEADER_CELL_HOVER
+		elif index == _sorted_cell:
+			label.theme_type_variation = HEADER_CELL_LIT
+		else:
+			label.theme_type_variation = HEADER_CELL
+		var mark: SortMark.Direction = SortMark.Direction.NONE
+		if not has_icon:
+			mark = SortMark.direction(index == _sorted_cell, _sorted_descending)
+		SortMark.show(label, caption_chars, mark)
+
+
+func _on_heading_mouse_entered(index: int) -> void:
+	_style_headings(index)
+
+
+func _on_heading_mouse_exited(_index: int) -> void:
+	_style_headings(-1)
 
 
 func set_clickable(clickable: bool) -> void:

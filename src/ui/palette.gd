@@ -28,6 +28,11 @@ const TEXT_FAINT: Color = Color("6e8176")
 const BULL: Color = Color("6ee7a0")
 const BEAR: Color = Color("e5947a")
 
+# A small move, a few percent either way: the holdings panel's small move marks
+# (decisions.md D371). BULL and BEAR, lightened.
+const BULL_SLIGHT: Color = Color("b1ebc8")
+const BEAR_SLIGHT: Color = Color("e6c6b7")
+
 # Interaction and alarm.
 const ACCENT: Color = Color("6ee7a0")
 const ACCENT_DIM: Color = Color("2f6b4c")
@@ -177,3 +182,39 @@ static func format_money(amount: int) -> String:
 		if count % 3 == 0 and i > 0:
 			grouped = "," + grouped
 	return ("-$" if negative else "$") + grouped
+
+
+## A whole number in at most `room` characters: exact while it fits, else three
+## figures and K, M or B - 999999 in five is "999K", 1234567 is "1.23M"
+## (decisions.md D371). **Cut down, never rounded up**, so a shortened count is
+## never more than the player has. The exact figure belongs in a tooltip.
+static func short_number(value: int, room: int) -> String:
+	var exact: String = str(value)
+	if exact.length() <= room:
+		return exact
+	var sign: String = "-" if value < 0 else ""
+	var size: int = absi(value)
+	var unit: int = 1000
+	var letter: String = "K"
+	if size >= 1000000000:
+		unit = 1000000000
+		letter = "B"
+	elif size >= 1000000:
+		unit = 1000000
+		letter = "M"
+	var whole: int = size / unit
+	if whole >= 100:
+		return "%s%d%s" % [sign, whole, letter]
+	if whole >= 10:
+		return "%s%d.%d%s" % [sign, whole, (size * 10 / unit) % 10, letter]
+	return "%s%d.%02d%s" % [sign, whole, (size * 100 / unit) % 100, letter]
+
+
+## Currency in at most `room` characters: `format_money` while it fits, else
+## the short form with its dollar sign, "$2.02B".
+static func short_money(amount: int, room: int) -> String:
+	var exact: String = format_money(amount)
+	if exact.length() <= room:
+		return exact
+	var sign: String = "-$" if amount < 0 else "$"
+	return sign + short_number(absi(amount), 0)

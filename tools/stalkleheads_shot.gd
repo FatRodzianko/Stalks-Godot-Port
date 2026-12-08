@@ -27,8 +27,14 @@ extends Control
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
+const AuditScript: GDScript = preload("res://tools/stalkleheads_shot_audit.gd")
+
 var _stage: Stage
 var _frames: int = 0
+
+## The layout audit pass (tools/stalkleheads_shot_audit.gd), when the run was
+## given `-- --audit <folder>`; the frames below are then not played.
+var _audit: Node
 
 
 func _ready() -> void:
@@ -42,10 +48,25 @@ func _ready() -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = 777
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var at: int = args.find("--audit")
+	if at >= 0 and at + 1 < args.size():
+		settings.margin_enabled = args.has("--margin")
 	_stage.game().start_match(settings)
+	if at >= 0 and at + 1 < args.size():
+		_audit = AuditScript.new()
+		_audit.set("stage", _stage)
+		_audit.set("out_dir", args[at + 1])
+		if args.has("--worst"):
+			_audit.set("case", "worst")
+		_audit.set("sorted", args.has("--sorted"))
+		add_child(_audit)
+		_audit.call("run")
 
 
 func _process(_delta: float) -> void:
+	if _audit != null:
+		return
 	_frames += 1
 	var screen: GameplayScreen = _stage.game().current_screen() as GameplayScreen
 	if screen == null:

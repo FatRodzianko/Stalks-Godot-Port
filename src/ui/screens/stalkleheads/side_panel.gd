@@ -13,8 +13,22 @@ extends ScrollContainer
 ##
 ## Asked for after the first play test: HELD on the board alone made a player
 ## hunt for what they owned. The base game lists your stalks beside the board,
-## and this does the same **with the base game's own row** (`HoldingRow`, made
-## compact: ticker for name, no ALL), so it looks and sells the same way.
+## and this does the same **with the base game's own row** laid out for the
+## panel (`SideHoldingRow`: the year's move mark, ticker, count, box and SELL),
+## so it sells the same way.
+##
+## **The panel is one width on every page, and nothing in it can change that**
+## (decisions.md D371): `WIDTH_CHARS` characters of content, each line padded
+## the same, plus the scroll bar's reserve. Every table in it adds up to
+## `WIDTH_CHARS` and every cell clips, so a number too long for its column is
+## shortened (`Palette.short_number`, `short_money`) rather than pushing the
+## panel, the board beside it and the bars above it sideways - which is what
+## happened when widths were only minimums.
+##
+## Each list has a heading line (`CellRow.show_as_header`), and a click on a
+## heading sorts by it (`TableSort`). **The holdings start in the order
+## bought** - `PlayerState.holdings` keeps it - and a third click on a heading
+## returns to that.
 
 
 signal sell_requested(stalk_id: StringName, shares: int)
@@ -35,31 +49,64 @@ const CAPTIONS: Dictionary[Page, String] = {
 	Page.DESK: "DESK",
 }
 
-## The panel's width in characters: a compact `HoldingRow` - ticker, count, box
-## and SELL - with room for the scroll bar.
-const WIDTH_CHARS: int = 26
+## The panel's content, in characters: every table in it adds up to this.
+const WIDTH_CHARS: int = 27
 
-## The two-column lines (cash, the desk, short interest), in characters.
+## The content in pixels, and a line of it with its padding.
+const CONTENT_WIDTH: int = WIDTH_CHARS * CellRow.CELL_WIDTH
+const LINE_WIDTH: int = CONTENT_WIDTH + 2 * CellRow.ROW_PADDING
+
+## The two-column lines (cash, the desk), in characters.
 const CAPTION_CHARS: int = 12
-const VALUE_CHARS: int = 12
+const VALUE_CHARS: int = WIDTH_CHARS - CAPTION_CHARS
 
 ## The short interest list's ticker column: narrower than a caption, so the
 ## percent and its FLAGGED or SQUEEZED fit beside it.
 const SHORT_TICKER_CHARS: int = 7
 
-## The width chatter wraps at: the two columns above it.
-const CHATTER_WIDTH: int = (CAPTION_CHARS + VALUE_CHARS) * CellRow.CELL_WIDTH
+## The holdings list: `SideHoldingRow`'s columns, the box and SELL under one
+## empty heading.
+const HOLDING_WIDTHS: Array[int] = [
+	SideHoldingRow.MARK_CHARS, SideHoldingRow.SYM_CHARS, SideHoldingRow.HELD_CHARS,
+	SideHoldingRow.BOX_CHARS + SideHoldingRow.SELL_CHARS,
+]
+const HOLDING_MOVE: int = 0
+const HOLDING_SYM: int = 1
+const HOLDING_HELD: int = 2
+
+## The rankings: `SideRankingRow`'s columns; 0 is "what is left", the name.
+const RANKING_WIDTHS: Array[int] = [0, SideRankingRow.NET_WORTH_CHARS, SideRankingRow.READY_CHARS]
+const RANKING_NAME: int = 0
+const RANKING_NET_WORTH: int = 1
+
+## The REPAY line's button, in characters.
+const REPAY_BUTTON_CHARS: int = 6
+
+## The heading over the move marks while the list is not sorted by them: the
+## owner's sprite, drawn as it is.
+const MOVE_HEADING: Texture2D = preload("res://assets/sprites/holdings-panel/column-header_all.png")
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
-const HoldingRowScene: PackedScene = preload("res://src/ui/widgets/holding_row.tscn")
-const RankingRowScene: PackedScene = preload("res://src/ui/widgets/ranking_row.tscn")
+const HoldingRowScene: PackedScene = preload("res://src/ui/widgets/side_holding_row.tscn")
+const RankingRowScene: PackedScene = preload("res://src/ui/widgets/side_ranking_row.tscn")
 
 
 var _page: Page = Page.HOLDINGS
 var _pages: Dictionary[Page, Control] = {}
-var _holding_rows: Dictionary[StringName, HoldingRow] = {}
+var _holding_rows: Dictionary[StringName, SideHoldingRow] = {}
 var _desk_rows: Array[CellRow] = []
 var _context: TradeContext
+
+## What each list is sorted by. Presentation only, like the Exchange's sort.
+var _holding_sort: TableSort = TableSort.new([HOLDING_MOVE, HOLDING_HELD], true)
+var _ranking_sort: TableSort = TableSort.new([RANKING_NET_WORTH])
+var _desk_sort: TableSort = TableSort.new([1])
+var _short_sort: TableSort = TableSort.new([1])
+
+## What the rankings were last drawn from, so a heading click can redraw them.
+var _ranking_order: Array[StringName] = []
+var _local_id: StringName = &""
+var _host_id: StringName = &""
 ## What the chatter was last drawn for, from `MarketTab.shown_key`.
 var _chatter_key: String = ""
 
@@ -72,14 +119,18 @@ var _chatter_key: String = ""
 @onready var _loan_row: CellRow = %LoanRow
 @onready var _power_row: CellRow = %BuyingPowerRow
 @onready var _equity_row: CellRow = %EquityRow
-@onready var _repay_row: HBoxContainer = %RepayRow
+@onready var _repay_row: PanelContainer = %RepayRow
+@onready var _repay_caption: Label = %RepayCaption
 @onready var _repay_field: LineEdit = %RepayAmount
 @onready var _repay_button: Button = %RepayButton
-@onready var _holdings_header: HoldingRow = %HoldingsHeader
+@onready var _holdings_header: CellRow = %HoldingsHeader
 @onready var _holdings_list: VBoxContainer = %HoldingsList
 @onready var _holdings_none: Label = %HoldingsNone
+@onready var _ranking_header: CellRow = %RankingHeader
 @onready var _ranking_list: VBoxContainer = %RankingList
 @onready var _desk_title: Label = %DeskTitle
+@onready var _desk_header: CellRow = %DeskHeader
+@onready var _short_header: CellRow = %ShortHeader
 @onready var _desk_list: VBoxContainer = %DeskList
 @onready var _short_title: Label = %ShortTitle
 @onready var _short_none: Label = %ShortNone
@@ -90,7 +141,8 @@ var _chatter_key: String = ""
 
 
 func _ready() -> void:
-	custom_minimum_size.x = WIDTH_CHARS * CellRow.CELL_WIDTH
+	# Exactly the content, its padding, and the scroll bar's reserve.
+	custom_minimum_size.x = LINE_WIDTH + int(get_v_scroll_bar().get_combined_minimum_size().x)
 	_pages = {
 		Page.HOLDINGS: _holdings_page,
 		Page.RANKINGS: _rankings_page,
@@ -98,6 +150,7 @@ func _ready() -> void:
 	}
 	for row: CellRow in _money_rows():
 		row.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
+		row.show_as_row()
 		row.set_cell_variation(0, &"Faint")
 	_cash_row.set_cell(0, "CASH")
 	_stalks_row.set_cell(0, "STALKS")
@@ -110,8 +163,9 @@ func _ready() -> void:
 	_power_row.set_cell_tooltip(0, TermTips.BUYING_POWER)
 	_power_row.visible = false
 	_equity_row.visible = false
-	_holdings_header.set_compact()
-	_holdings_header.configure_as_header()
+	_repay_caption.custom_minimum_size.x = CAPTION_CHARS * CellRow.CELL_WIDTH
+	_repay_button.custom_minimum_size.x = REPAY_BUTTON_CHARS * CellRow.CELL_WIDTH
+	_build_headers()
 	_repay_field.text_changed.connect(_on_repay_amount_changed)
 	_repay_field.text_submitted.connect(_on_repay_amount_submitted)
 	_repay_button.pressed.connect(_on_repay_button_pressed)
@@ -119,6 +173,39 @@ func _ready() -> void:
 	_short_title.tooltip_text = TermTips.fit(TermTips.short_interest())
 	_chatter_title.tooltip_text = TermTips.fit(TermTips.NPC_CHATTER)
 	show_page(Page.HOLDINGS)
+
+
+## The four heading lines. Each list's columns are the widths its lines use.
+func _build_headers() -> void:
+	_holdings_header.configure(HOLDING_WIDTHS, [CellRow.LEFT, CellRow.LEFT, CellRow.RIGHT, CellRow.LEFT])
+	_holdings_header.show_as_header(["", "SYM", "HELD", ""])
+	_holdings_header.set_cell_sortable(HOLDING_MOVE, "How each moved this year.")
+	_holdings_header.set_cell_sortable(HOLDING_SYM, TermTips.SYM)
+	_holdings_header.set_cell_sortable(HOLDING_HELD, TermTips.HELD)
+	_holdings_header.cell_pressed.connect(_on_holdings_header_cell_pressed)
+	_show_holding_sort()
+
+	_ranking_header.configure(RANKING_WIDTHS, [CellRow.LEFT, CellRow.RIGHT, CellRow.CENTRE])
+	_ranking_header.show_as_header(["PLAYER", "NET WORTH", "READY"])
+	_ranking_header.set_cell_sortable(RANKING_NAME)
+	_ranking_header.set_cell_sortable(RANKING_NET_WORTH, TermTips.NET_WORTH)
+	_ranking_header.cell_pressed.connect(_on_ranking_header_cell_pressed)
+
+	_desk_header.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
+	_desk_header.show_as_header(["STRATEGY", "RETURN"])
+	_desk_header.set_cell_sortable(0)
+	_desk_header.set_cell_sortable(1)
+	_desk_header.cell_pressed.connect(_on_desk_header_cell_pressed)
+
+	_short_header.configure(_short_widths(), [CellRow.LEFT, CellRow.RIGHT])
+	_short_header.show_as_header(["SYM", "SHORT"])
+	_short_header.set_cell_sortable(0, TermTips.SYM)
+	_short_header.set_cell_sortable(1)
+	_short_header.cell_pressed.connect(_on_short_header_cell_pressed)
+
+
+func _short_widths() -> Array[int]:
+	return [SHORT_TICKER_CHARS, WIDTH_CHARS - SHORT_TICKER_CHARS]
 
 
 func show_page(page: Page) -> void:
@@ -131,11 +218,9 @@ func current_page() -> Page:
 	return _page
 
 
-## Redraws all three pages. `board_order` is the Exchange's row order, which
-## the holdings follow.
+## Redraws all three pages.
 func refresh(
 	context: TradeContext,
-	board_order: Array[StringName],
 	ranking_order: Array[StringName],
 	local_id: StringName,
 	host_id: StringName,
@@ -143,17 +228,31 @@ func refresh(
 	_context = context
 	var state: GameState = context.state
 	var player: PlayerState = context.player
+	_ranking_order = ranking_order
+	_local_id = local_id
+	_host_id = host_id
 	if player != null:
-		_cash_row.set_cell(1, Palette.format_money(player.cash))
-		_net_row.set_cell(1, Palette.format_money(player.net_worth))
+		_show_money(_cash_row, player.cash)
+		_show_money(_net_row, player.net_worth)
 		_loan_row.visible = player.owes() > 0
-		_loan_row.set_cell(1, Palette.format_money(player.owes()))
+		_show_money(_loan_row, player.owes())
 		_refresh_margin(state, player)
-	_refresh_holdings(state, board_order)
-	_refresh_rankings(state, ranking_order, local_id, host_id)
+	_refresh_holdings(state)
+	_refresh_rankings(state)
 	_refresh_desk(state)
 	_refresh_short_interest(state)
 	_refresh_chatter(state)
+
+
+## A money line's figure: whole while it fits its column with a character to
+## spare, else shortened, with the whole figure on its hover.
+func _show_money(row: CellRow, amount: int) -> void:
+	var shown: String = Palette.short_money(amount, VALUE_CHARS - 1)
+	row.set_cell(1, shown)
+	var tip: String = ""
+	if shown != Palette.format_money(amount):
+		tip = Palette.format_money(amount)
+	row.set_cell_tooltip(1, tip)
 
 
 ## The margin lines (margin-trading-study.md §12 A, C): LOAN reads MARGIN
@@ -169,7 +268,7 @@ func _refresh_margin(state: GameState, player: PlayerState) -> void:
 	_power_row.visible = margin_on
 	_equity_row.visible = margin_on and player.margin_owed > 0
 	_stalks_row.visible = _equity_row.visible
-	_stalks_row.set_cell(1, Palette.format_money(TradeRules.holdings_value(player, state)))
+	_show_money(_stalks_row, TradeRules.holdings_value(player, state))
 	_repay_row.visible = _equity_row.visible
 	_refresh_repay(player)
 	if not margin_on:
@@ -178,7 +277,7 @@ func _refresh_margin(state: GameState, player: PlayerState) -> void:
 		return
 	_loan_row.set_cell(0, "MARGIN OWED")
 	_loan_row.set_cell_tooltip(0, TermTips.MARGIN_OWED)
-	_power_row.set_cell(1, Palette.format_money(MarginRules.buying_power(player, state)))
+	_show_money(_power_row, MarginRules.buying_power(player, state))
 	var percent: String = "%d%%" % MarginRules.equity_percent(player, state)
 	if MarginRules.is_in_call(player, state):
 		_equity_row.set_texts(["MARGIN CALL", percent])
@@ -222,7 +321,7 @@ func _validate_repay() -> void:
 
 
 ## The REPAY line, for tests.
-func repay_row() -> HBoxContainer:
+func repay_row() -> PanelContainer:
 	return _repay_row
 
 
@@ -255,30 +354,27 @@ func equity_caption_variation() -> StringName:
 
 
 func clear_amounts() -> void:
-	for row: HoldingRow in _holding_rows.values():
+	for row: SideHoldingRow in _holding_rows.values():
 		row.clear_amount()
 
 
 # ------------------------------------------------------------- holdings
 
-func _refresh_holdings(state: GameState, board_order: Array[StringName]) -> void:
-	var held_ids: Array[StringName] = []
-	for stalk_id: StringName in board_order:
-		if _context.held(stalk_id) > 0:
-			held_ids.append(stalk_id)
+## The holdings, in the order bought unless a heading has been clicked.
+func _refresh_holdings(state: GameState) -> void:
+	var held_ids: Array[StringName] = _holdings_in_order(state)
 	for stalk_id: StringName in _holding_rows.keys():
 		if not held_ids.has(stalk_id):
-			var gone: HoldingRow = _holding_rows[stalk_id]
+			var gone: SideHoldingRow = _holding_rows[stalk_id]
 			_holding_rows.erase(stalk_id)
 			_holdings_list.remove_child(gone)
 			gone.queue_free()
 	for index: int in held_ids.size():
 		var stalk_id: StringName = held_ids[index]
-		var row: HoldingRow = _holding_rows.get(stalk_id)
+		var row: SideHoldingRow = _holding_rows.get(stalk_id)
 		if row == null:
 			row = HoldingRowScene.instantiate()
 			_holdings_list.add_child(row)
-			row.set_compact()
 			row.sell_requested.connect(_on_row_sell_requested)
 			row.amount_changed.connect(_on_row_amount_changed)
 			row.info_requested.connect(_on_row_info_requested)
@@ -292,58 +388,115 @@ func _refresh_holdings(state: GameState, board_order: Array[StringName]) -> void
 	_holdings_none.visible = held_ids.is_empty()
 
 
+## What the player holds: the order bought (`PlayerState.holdings` keeps it),
+## then sorted by the clicked heading, ties and missing moves keeping it.
+func _holdings_in_order(state: GameState) -> Array[StringName]:
+	var bought: Array[StringName] = []
+	var values: Array[Array] = []
+	if _context.player != null:
+		for stalk_id: StringName in _context.player.holdings:
+			if _context.held(stalk_id) <= 0 or state.stalk_by_id(stalk_id) == null:
+				continue
+			bought.append(stalk_id)
+			values.append([
+				MarketReadouts.year_move_percent(state, stalk_id),
+				String(state.stalk_by_id(stalk_id).definition.ticker),
+				_context.held(stalk_id),
+			])
+	var ordered: Array[StringName] = []
+	for index: int in _holding_sort.order(values):
+		ordered.append(bought[index])
+	return ordered
+
+
+## The holdings' headings: SYM and HELD marked as every sorted heading is, and
+## the move column by its own sprite - all three marks while unsorted, the
+## large triangle in green for highest first, flipped and red for lowest.
+func _show_holding_sort() -> void:
+	_holdings_header.show_sort(_holding_sort.column, _holding_sort.descending)
+	if _holding_sort.column != HOLDING_MOVE:
+		_holdings_header.set_cell_icon(HOLDING_MOVE, MOVE_HEADING)
+	elif _holding_sort.descending:
+		_holdings_header.set_cell_icon(HOLDING_MOVE, SideHoldingRow.TRIANGLE, Palette.BULL)
+	else:
+		_holdings_header.set_cell_icon(HOLDING_MOVE, SideHoldingRow.TRIANGLE, Palette.BEAR, true)
+
+
 # ------------------------------------------------------------- rankings
 
-func _refresh_rankings(
-	state: GameState,
-	ranking_order: Array[StringName],
-	local_id: StringName,
-	host_id: StringName,
-) -> void:
+## The players, best first unless a heading has been clicked.
+func _refresh_rankings(state: GameState) -> void:
 	for child: Node in _ranking_list.get_children():
 		_ranking_list.remove_child(child)
 		child.queue_free()
-	for player_id: StringName in ranking_order:
-		var ranked: PlayerState = state.player_by_id(player_id)
-		if ranked == null:
+	var ranked: Array[PlayerState] = []
+	var values: Array[Array] = []
+	for player_id: StringName in _ranking_order:
+		var player: PlayerState = state.player_by_id(player_id)
+		if player == null:
 			continue
-		var row: RankingRow = RankingRowScene.instantiate()
+		ranked.append(player)
+		values.append([player.display_name.to_lower(), player.net_worth])
+	for index: int in _ranking_sort.order(values):
+		var player: PlayerState = ranked[index]
+		var row: SideRankingRow = RankingRowScene.instantiate()
 		_ranking_list.add_child(row)
 		row.display(
-			ranked, ranked.id == local_id, ranked.is_ready, ranked.id == host_id,
-			RankingHoldings.tooltip_section(state, ranked),
+			player, player.id == _local_id, player.is_ready, player.id == _host_id,
+			RankingHoldings.tooltip_section(state, player),
 		)
 
 
 # ----------------------------------------------------------------- desk
 
+## Each strategy's return, best first unless a heading has been clicked.
 func _refresh_desk(state: GameState) -> void:
 	var returns: Dictionary[NpcStrategy.Value, float] = MarketReadouts.desk_returns(state)
-	var order: Array[NpcStrategy.Value] = MarketReadouts.strategies_by_return(state)
+	var best_first: Array[NpcStrategy.Value] = MarketReadouts.strategies_by_return(state)
+	var values: Array[Array] = []
+	for strategy: NpcStrategy.Value in best_first:
+		values.append([_strategy_words(strategy), returns[strategy]])
+	var order: Array[int] = _desk_sort.order(values)
 	while _desk_rows.size() < order.size():
 		var row: CellRow = CellRowScene.instantiate()
 		_desk_list.add_child(row)
 		row.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
 		_desk_rows.append(row)
 	for index: int in order.size():
-		var strategy: NpcStrategy.Value = order[index]
+		var strategy: NpcStrategy.Value = best_first[order[index]]
 		var row: CellRow = _desk_rows[index]
-		row.set_texts([Palette.sentence_case(NpcStrategy.name_of(strategy).to_lower()), Palette.format_percent_change(returns[strategy])])
+		row.show_as_line(index)
+		row.set_texts([_strategy_words(strategy), Palette.format_percent_change(returns[strategy])])
 		row.set_cell_colour(1, Palette.for_percent(returns[strategy]))
 		row.set_cell_tooltip(0, TermTips.strategy(strategy))
 
 
+func _strategy_words(strategy: NpcStrategy.Value) -> String:
+	return Palette.sentence_case(NpcStrategy.name_of(strategy).to_lower())
+
+
+## What the desk is short, most first unless a heading has been clicked.
 func _refresh_short_interest(state: GameState) -> void:
 	for child: Node in _short_list.get_children():
 		_short_list.remove_child(child)
 		child.queue_free()
 	var shorted: Array[Array] = MarketReadouts.short_interest(state)
 	_short_none.visible = shorted.is_empty()
+	_short_header.visible = not shorted.is_empty()
+	var values: Array[Array] = []
 	for entry: Array in shorted:
+		values.append([
+			String(state.stalk_by_id(entry[0]).definition.ticker),
+			MarketReadouts.short_interest_percent(state, entry[0]),
+		])
+	var order: Array[int] = _short_sort.order(values)
+	for index: int in order.size():
+		var entry: Array = shorted[order[index]]
 		var stalk: StalkState = state.stalk_by_id(entry[0])
 		var row: CellRow = CellRowScene.instantiate()
 		_short_list.add_child(row)
-		row.configure([SHORT_TICKER_CHARS, CAPTION_CHARS + VALUE_CHARS - SHORT_TICKER_CHARS], [CellRow.LEFT, CellRow.RIGHT])
+		row.configure(_short_widths(), [CellRow.LEFT, CellRow.RIGHT])
+		row.show_as_line(index)
 		row.set_texts([String(stalk.definition.ticker), short_interest_words(state, entry[0])])
 		row.set_cell_tooltip(0, stalk.definition.display_name)
 		# Clicking the entry opens the company on the Company tab (D222).
@@ -379,14 +532,15 @@ func _refresh_chatter(state: GameState) -> void:
 				_chatter_list.add_child(Dividers.minor())
 			var caption: Label = Label.new()
 			caption.text = trader_caption(trader.definition)
-			caption.theme_type_variation = &"Faint"
+			caption.theme_type_variation = &"TableNote"
 			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			caption.custom_minimum_size.x = CHATTER_WIDTH
+			caption.custom_minimum_size.x = LINE_WIDTH
 			_chatter_list.add_child(caption)
 			var line: Label = Label.new()
 			line.text = news.chatter[trader_id]
+			line.theme_type_variation = &"TableText"
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.custom_minimum_size.x = CHATTER_WIDTH
+			line.custom_minimum_size.x = LINE_WIDTH
 			_chatter_list.add_child(line)
 	var any: bool = _chatter_list.get_child_count() > 0
 	_chatter_rule.visible = any
@@ -417,15 +571,45 @@ func chatter_rule_count() -> int:
 	return count
 
 
-func holding_row(stalk_id: StringName) -> HoldingRow:
+func holding_row(stalk_id: StringName) -> SideHoldingRow:
 	return _holding_rows.get(stalk_id)
 
 
 func holding_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for child: Node in _holdings_list.get_children():
-		ids.append((child as HoldingRow).stalk_id())
+		ids.append((child as SideHoldingRow).stalk_id())
 	return ids
+
+
+## The four heading lines, for tests.
+func holdings_header() -> CellRow:
+	return _holdings_header
+
+
+func ranking_header() -> CellRow:
+	return _ranking_header
+
+
+func desk_header() -> CellRow:
+	return _desk_header
+
+
+func short_header() -> CellRow:
+	return _short_header
+
+
+## The desk's lines as rows, top to bottom. For tests.
+func desk_rows() -> Array[CellRow]:
+	return _desk_rows
+
+
+## A money line by its caption cell's text, for tests: "CASH", "NET".
+func money_row(caption: String) -> CellRow:
+	for row: CellRow in _money_rows():
+		if row.cell_text(0) == caption:
+			return row
+	return null
 
 
 func ranking_row_count() -> int:
@@ -433,7 +617,7 @@ func ranking_row_count() -> int:
 
 
 ## The ranking row at `index`, best first. For tests.
-func ranking_row(index: int) -> RankingRow:
+func ranking_row(index: int) -> SideRankingRow:
 	return _ranking_list.get_child(index)
 
 
@@ -493,7 +677,7 @@ func _on_row_sell_requested(stalk_id: StringName, shares: int) -> void:
 
 
 func _on_row_amount_changed(stalk_id: StringName, _shares: int) -> void:
-	var row: HoldingRow = _holding_rows.get(stalk_id)
+	var row: SideHoldingRow = _holding_rows.get(stalk_id)
 	if row != null and _context != null:
 		_context.check_holding(row, stalk_id)
 
@@ -524,3 +708,31 @@ func _on_repay_button_pressed() -> void:
 
 func _on_short_row_pressed(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
+
+
+func _on_holdings_header_cell_pressed(index: int) -> void:
+	_holding_sort.press(index)
+	_show_holding_sort()
+	if _context != null:
+		_refresh_holdings(_context.state)
+
+
+func _on_ranking_header_cell_pressed(index: int) -> void:
+	_ranking_sort.press(index)
+	_ranking_header.show_sort(_ranking_sort.column, _ranking_sort.descending)
+	if _context != null:
+		_refresh_rankings(_context.state)
+
+
+func _on_desk_header_cell_pressed(index: int) -> void:
+	_desk_sort.press(index)
+	_desk_header.show_sort(_desk_sort.column, _desk_sort.descending)
+	if _context != null:
+		_refresh_desk(_context.state)
+
+
+func _on_short_header_cell_pressed(index: int) -> void:
+	_short_sort.press(index)
+	_short_header.show_sort(_short_sort.column, _short_sort.descending)
+	if _context != null:
+		_refresh_short_interest(_context.state)

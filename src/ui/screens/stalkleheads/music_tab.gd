@@ -52,6 +52,7 @@ var _scroll_pending: bool = false
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _header_slot: MarginContainer = %HeaderSlot
+@onready var _header: CellRow = %Header
 @onready var _row_list: VBoxContainer = %Rows
 @onready var _now_playing: MarqueeLabel = %NowPlaying
 @onready var _position: Label = %Position
@@ -73,6 +74,9 @@ var _scroll_pending: bool = false
 
 
 func _ready() -> void:
+	# The list's heading line: the track row's own columns (D371).
+	_header.configure(MusicTrackRow.WIDTHS, [CellRow.LEFT, CellRow.LEFT, CellRow.RIGHT])
+	_header.show_as_header(["", "TRACK", "LENGTH"])
 	# White, so the theme's MusicButton colors tint them by state.
 	_back.icon = MusicIcon.texture(MusicIcon.Shape.BACK, Color.WHITE)
 	_play.icon = MusicIcon.texture(MusicIcon.Shape.PLAY, Color.WHITE)
@@ -138,6 +142,7 @@ func refresh() -> void:
 			row.dropped_on.connect(_on_row_dropped_on)
 			_rows[track_id] = row
 		_row_list.move_child(row, index)
+		row.set_position_in_list(index)
 		row.show_track(track_id, _deck.catalog().length_msec(track_id), _marker_for(track_id))
 	for track_id: StringName in _rows.keys():
 		if not order.has(track_id):
@@ -183,6 +188,10 @@ func lofi() -> MusicLoFi:
 
 
 # ---------------------------------------------------------------- for tests
+
+func header() -> CellRow:
+	return _header
+
 
 func rows() -> Array[MusicTrackRow]:
 	var out: Array[MusicTrackRow] = []

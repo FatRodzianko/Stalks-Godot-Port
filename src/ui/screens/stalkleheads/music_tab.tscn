@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/music_tab.gd" id="1_music"]
 [ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
 [ext_resource type="Script" path="res://src/ui/widgets/music_meter.gd" id="3_meter"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/music_equalizer.tscn" id="4_equalizer"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/music_lofi.tscn" id="5_lofi"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/cell_row.tscn" id="9_cellrow"]
 
 [node name="MusicTab" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -31,28 +32,9 @@ theme_type_variation = &"TightVBox"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Header" type="HBoxContainer" parent="Top/ListFrame/ListColumn/HeaderSlot"]
+[node name="Header" parent="Top/ListFrame/ListColumn/HeaderSlot" instance=ExtResource("9_cellrow")]
+unique_name_in_owner = true
 layout_mode = 2
-
-[node name="IconSpace" type="Control" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
-custom_minimum_size = Vector2(9, 0)
-layout_mode = 2
-
-[node name="TrackHeading" type="Label" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SubHeading"
-text = "TRACK"
-
-[node name="LengthHeading" type="Label" parent="Top/ListFrame/ListColumn/HeaderSlot/Header"]
-layout_mode = 2
-theme_type_variation = &"SubHeading"
-text = "LENGTH"
-horizontal_alignment = 2
-
-[node name="HeaderRule" type="HSeparator" parent="Top/ListFrame/ListColumn"]
-layout_mode = 2
-theme_type_variation = &"MinorRule"
 
 [node name="Scroll" type="ScrollContainer" parent="Top/ListFrame/ListColumn"]
 unique_name_in_owner = true
@@ -65,7 +47,7 @@ vertical_scroll_mode = 4
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TightVBox"
+theme_type_variation = &"GridVBox"
 
 [node name="DeckRule" type="HSeparator" parent="Top/ListFrame/ListColumn"]
 layout_mode = 2

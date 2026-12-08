@@ -1,0 +1,40 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/widgets/side_ranking_row.gd" id="1_row"]
+
+[node name="SideRankingRow" type="PanelContainer"]
+theme_type_variation = &"Card"
+script = ExtResource("1_row")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"TightHBox"
+
+[node name="Name" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "PLAYER"
+text_overrun_behavior = 3
+clip_text = true
+mouse_filter = 0
+
+[node name="NetWorth" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"Numeric"
+text = "0"
+horizontal_alignment = 2
+clip_text = true
+mouse_filter = 0
+
+[node name="DotHolder" type="CenterContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReadyDot" type="Panel" parent="Row/DotHolder"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ReadyDot"

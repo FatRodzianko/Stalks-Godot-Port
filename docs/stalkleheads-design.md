@@ -1765,6 +1765,12 @@ margin** switch. The year in review gains YOUR MARGIN ACCOUNT, for the viewer on
 READY's question in a call lists the forced sale holding by holding (D311), and after
 a year with a forced sale a SOLD FOR THE MARGIN CALL panel says what was sold (D312).
 
+**The HOLDINGS page lists what you hold in the order you bought it** (D371), each
+line starting with a mark for the year's move; clicking the move heading, SYM or
+HELD sorts the list, and a third click returns to the order bought. Every table on
+the screen has a heading line, and the side panel is one width on all three pages
+(ui-reference.md, "Tables").
+
 **Hovering a holding** on the HOLDINGS page shows the company's full name and its
 year's move, green, red or faint (D310, D314); the base game's holdings do the same.
 

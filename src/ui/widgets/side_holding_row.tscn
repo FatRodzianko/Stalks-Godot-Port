@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/ui/widgets/side_holding_row.gd" id="1_row"]
+[ext_resource type="Script" path="res://src/ui/widgets/marquee_label.gd" id="2_marquee"]
+
+[node name="SideHoldingRow" type="PanelContainer"]
+theme_type_variation = &"Card"
+script = ExtResource("1_row")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"TightHBox"
+
+[node name="MarkSlot" type="Control" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Mark" type="TextureRect" parent="Row/MarkSlot"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+stretch_mode = 2
+
+[node name="Name" type="Label" parent="Row"]
+unique_name_in_owner = true
+script = ExtResource("2_marquee")
+layout_mode = 2
+size_flags_vertical = 1
+text = "SYM"
+clip_text = true
+mouse_filter = 0
+
+[node name="Owned" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"Numeric"
+text = "0"
+horizontal_alignment = 2
+clip_text = true
+mouse_filter = 1
+
+[node name="Amount" type="LineEdit" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+placeholder_text = ""
+alignment = 2
+
+[node name="SellButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "SELL"
+
+[node name="SellAllButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+text = "ALL"

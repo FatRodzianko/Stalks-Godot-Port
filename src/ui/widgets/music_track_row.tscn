@@ -5,29 +5,46 @@
 
 [node name="MusicTrackRow" type="HBoxContainer"]
 mouse_filter = 0
+theme_type_variation = &"TightHBox"
 script = ExtResource("1_row")
+
+[node name="StartPadding" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Icon" type="TextureRect" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(9, 0)
 layout_mode = 2
+size_flags_vertical = 0
 mouse_filter = 2
 stretch_mode = 3
+
+[node name="IconGap" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Name" type="Label" parent="."]
 unique_name_in_owner = true
 script = ExtResource("2_marquee")
-custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 text = "TRACK"
 text_overrun_behavior = 3
 
 [node name="Length" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 0)
 layout_mode = 2
+size_flags_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"Numeric"
 text = "0:00"
 horizontal_alignment = 2
+clip_text = true
+
+[node name="EndPadding" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2

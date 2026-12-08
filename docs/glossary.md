@@ -345,7 +345,19 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **HELD** — the EXCHANGE board's column for how many shares of that row you own. StalkleHeads only; the base board keeps its separate "Your Stalks" list (design §14 q1).
 
-**Side panel (HOLDINGS / RANKINGS / DESK)** — the StalkleHeads panel to the right of the tabs. HOLDINGS lists cash, net worth and every company you hold by ticker, each with a box and SELL (the base game's row); RANKINGS the players; DESK the desk's strategies and short interest. Always open on EXCHANGE, beside the board; opened by its buttons elsewhere, over the tab in a bright frame. Code: `SidePanel` (decisions.md D183, D184).
+**Side panel (HOLDINGS / RANKINGS / DESK)** — the StalkleHeads panel to the right of the tabs. HOLDINGS lists cash, net worth and every company you hold by ticker, in the order bought, each with its move mark, a box and SELL (the base game's row); RANKINGS the players; DESK the desk's strategies and short interest. Always open on EXCHANGE, beside the board; opened by its buttons elsewhere, over the tab in a bright frame. One width, 174 px, on every page. Code: `SidePanel` (decisions.md D183, D184, D371).
+
+**Move mark** — the small sprite at the start of a HOLDINGS line showing how that company's price moved this year: a large triangle for a surge or crash, a small one for an ordinary rise or fall, a bar for a flat year; green and pointing up, or red and pointing down. The five sizes of move are the news's bands (`NewsSelector.move_band`). Code: `SideHoldingRow` (D371).
+
+**Order bought** — the order a player first bought each company they still hold, which is how HOLDINGS lists them until a heading is clicked. Selling out of a company and buying it again puts it last. It is the order of `PlayerState.holdings` (D371).
+
+**Sort mark** — the small white triangle after the caption of the column a table is sorted by: pointing up for smallest first (or A to Z), down for largest first. Code: `SortMark` (D371).
+
+**Table kit** — the one way every StalkleHeads table is built: a list of column widths in characters, with `CellRow` as the heading line and as every line under it, so headings stand exactly over their columns and all tables change together. See [ui-reference.md](ui-reference.md), "Tables" (D371).
+
+**Striped lines** — a table drawn with a dark rule under each line and every other line shaded: INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST and the Company tab's earnings table (D307, D371).
+
+**Short figure** — a number or sum of money too long for its cell, written with K, M or B ("12.3K", "$1.23M"). It is cut, never rounded up, so it cannot overstate, and the cell's hover gives the whole figure. Code: `Palette.short_number`, `Palette.short_money` (D371).
 
 **Company list (COMPANIES)** — the Company tab's list of every company, opened over the tab by its COMPANIES button; click one to show it. Its NPC column counts the desk's traders holding or short that company. Click a heading to sort by it. A `*` before a name means you own shares in it. Code: `CompanyPicker` (D184, D185, D191).
 

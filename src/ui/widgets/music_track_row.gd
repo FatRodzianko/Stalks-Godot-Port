@@ -26,6 +26,16 @@ signal play_requested(track_id: StringName)
 signal dropped_on(dragged_id: StringName, target_id: StringName, below: bool)
 
 
+## The list's columns, in characters, which the tab's heading line shares
+## (decisions.md D371): the current track's symbol, the name taking what is
+## left (0), and the length.
+const ICON_CHARS: int = 2
+const LENGTH_CHARS: int = 8
+const WIDTHS: Array[int] = [ICON_CHARS, 0, LENGTH_CHARS]
+
+## The current track's symbol, in pixels (`MusicIcon`'s textures).
+const ICON_WIDTH: int = 9
+
 ## What a drag from a row carries, so a drop can tell it from anything else
 ## dragged in the game.
 const DRAG_KEY: String = "music_track"
@@ -36,12 +46,32 @@ var _track_id: StringName = &""
 ## Where a drag hovering over this row would land: -1 above, 1 below, 0 none.
 var _drop_edge: int = 0
 
+## Where this row stands in the list, from 0: every other line is striped.
+var _position: int = 0
+
 @onready var _icon: TextureRect = %Icon
 @onready var _name: MarqueeLabel = %Name
 @onready var _length: Label = %Length
+@onready var _start_padding: Control = %StartPadding
+@onready var _icon_gap: Control = %IconGap
+@onready var _end_padding: Control = %EndPadding
 
 
+## The row is drawn as a table line (`CellRow.show_as_line`): the same padding
+## each side, a rule under it, a stripe behind every other one. It is not a
+## `CellRow` because it is dragged and dropped, so it lays out the same
+## columns itself and draws the Theme's line style behind them.
 func _ready() -> void:
+	var line: StyleBox = get_theme_stylebox(&"panel", CellRow.LINE)
+	var text_height: float = _length.get_combined_minimum_size().y
+	_start_padding.custom_minimum_size.x = CellRow.ROW_PADDING
+	# The symbol is drawn as it is, ICON_WIDTH wide; the rest of its column is
+	# the gap before the name.
+	_icon.custom_minimum_size = Vector2(ICON_WIDTH, text_height)
+	_icon_gap.custom_minimum_size.x = ICON_CHARS * CellRow.CELL_WIDTH - ICON_WIDTH
+	_length.custom_minimum_size.x = LENGTH_CHARS * CellRow.CELL_WIDTH
+	_end_padding.custom_minimum_size.x = CellRow.ROW_PADDING
+	custom_minimum_size.y = text_height + line.get_margin(SIDE_BOTTOM)
 	gui_input.connect(_on_gui_input)
 	mouse_exited.connect(_clear_drop_edge)
 
@@ -67,6 +97,17 @@ func show_track(track_id: StringName, length_msec: int, marker: int) -> void:
 
 func track_id() -> StringName:
 	return _track_id
+
+
+## Where the row stands in the list, from 0, so every other one is striped.
+func set_position_in_list(position: int) -> void:
+	if position != _position:
+		_position = position
+		queue_redraw()
+
+
+func is_striped() -> bool:
+	return _position % 2 == 1
 
 
 ## The name's label. For tests.
@@ -116,6 +157,10 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 
 
 func _draw() -> void:
+	var style: StringName = CellRow.LINE
+	if is_striped():
+		style = CellRow.LINE_STRIPE
+	draw_style_box(get_theme_stylebox(&"panel", style), Rect2(Vector2.ZERO, size))
 	if _drop_edge == 0:
 		return
 	var y: float = 0.0

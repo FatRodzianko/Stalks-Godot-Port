@@ -24,9 +24,11 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="YearPanel" type="PanelContainer" parent="Root/TopBar"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="YearBox" type="VBoxContainer" parent="Root/TopBar/YearPanel"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
@@ -71,6 +73,7 @@ text = ""
 text_overrun_behavior = 3
 
 [node name="YeehawPanel" type="PanelContainer" parent="Root/TopBar"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 
@@ -271,12 +274,19 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="BottomBar" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Bar" type="HBoxContainer" parent="Root/BottomBar"]
 layout_mode = 2
 
-[node name="LoanBox" type="VBoxContainer" parent="Root/BottomBar/Bar"]
+[node name="LoanFrame" type="PanelContainer" parent="Root/BottomBar/Bar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Unframed"
+
+[node name="LoanBox" type="VBoxContainer" parent="Root/BottomBar/Bar/LoanFrame"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(84, 0)
@@ -284,17 +294,17 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"TightVBox"
 
-[node name="LoanTopSpacer" type="Label" parent="Root/BottomBar/Bar/LoanBox"]
+[node name="LoanTopSpacer" type="Label" parent="Root/BottomBar/Bar/LoanFrame/LoanBox"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = ""
 
-[node name="LoanButton" type="Button" parent="Root/BottomBar/Bar/LoanBox"]
+[node name="LoanButton" type="Button" parent="Root/BottomBar/Bar/LoanFrame/LoanBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "LOANS"
 
-[node name="LoanMinLabel" type="Label" parent="Root/BottomBar/Bar/LoanBox"]
+[node name="LoanMinLabel" type="Label" parent="Root/BottomBar/Bar/LoanFrame/LoanBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
@@ -303,20 +313,25 @@ text = ""
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Messages" type="VBoxContainer" parent="Root/BottomBar/Bar"]
+[node name="MessagesFrame" type="PanelContainer" parent="Root/BottomBar/Bar"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
+theme_type_variation = &"Unframed"
+
+[node name="Messages" type="VBoxContainer" parent="Root/BottomBar/Bar/MessagesFrame"]
+layout_mode = 2
 theme_type_variation = &"TightVBox"
 
-[node name="LoanNag" type="Label" parent="Root/BottomBar/Bar/Messages"]
+[node name="LoanNag" type="Label" parent="Root/BottomBar/Bar/MessagesFrame/Messages"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Bear"
 text = ""
 text_overrun_behavior = 3
 
-[node name="InfoLabel" type="Label" parent="Root/BottomBar/Bar/Messages"]
+[node name="InfoLabel" type="Label" parent="Root/BottomBar/Bar/MessagesFrame/Messages"]
 unique_name_in_owner = true
 layout_mode = 2
 text = ""
@@ -324,7 +339,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 max_lines_visible = 2
 
-[node name="ErrorLabel" type="Label" parent="Root/BottomBar/Bar/Messages"]
+[node name="ErrorLabel" type="Label" parent="Root/BottomBar/Bar/MessagesFrame/Messages"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Danger"
@@ -332,7 +347,12 @@ text = ""
 autowrap_mode = 3
 max_lines_visible = 1
 
-[node name="ReadyButton" type="Button" parent="Root/BottomBar/Bar"]
+[node name="ReadyFrame" type="PanelContainer" parent="Root/BottomBar/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Unframed"
+
+[node name="ReadyButton" type="Button" parent="Root/BottomBar/Bar/ReadyFrame"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2

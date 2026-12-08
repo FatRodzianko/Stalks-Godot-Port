@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb)
 
 ---
 
@@ -5800,6 +5800,97 @@ For D370, a form started before D369 (such as **GinkgoPals · Market news · its
 14. Open that form.
 15. Check **Effect amount** shows -5, not 0, and the headline you typed is still there.
 16. On the Sync tab, open each line saved before 2026-12-08 and check its amount before **Send all**.
+
+<a id="section-cb"></a>
+
+### CB - StalkleHeads tables, the side panel and the bars (decisions.md D371)
+
+One machine, no Steam, a build containing D371. To check a checkout: the file
+`src/ui/widgets/sort_mark.gd` exists.
+
+The **sort mark** is a small white triangle after a heading's caption. A
+**heading line** is the framed line of captions at the top of a table.
+
+**EXCHANGE**
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Check the year at the top left is in larger text than the rest of the bar.
+7. Check each line in the top bar's dividers stands over a divider in the bottom bar.
+8. Check company lines start at **SYM** with no empty gap before the ticker.
+9. Check each industry heading starts with **-**.
+10. Click **PRICE**.
+11. Check a white triangle shows after **PRICE** and no heading moved.
+12. Click **PRICE** again.
+13. Check the triangle points the other way.
+
+**HOLDINGS**
+
+14. Buy 5 shares of the last company on the board.
+15. Buy 3 shares of the first company on the board.
+16. Buy 9 shares of a company in the middle of the board.
+17. Check the side panel lists them in that order: last, first, middle.
+18. Check the list has a heading line reading **SYM** and **HELD**, with an icon in the first cell.
+19. Check no line has a move mark yet.
+20. Click **Ready for New Year**.
+21. Click **Close** on the news, if it is open.
+22. Check each holding now starts with a mark: a triangle or a bar.
+23. Check a green mark points up and a red mark points down.
+24. Hover one holding and check the move in its tooltip agrees with its mark.
+25. Click **HELD** in the holdings heading.
+26. Check the holdings are listed 9, 5, 3.
+27. Click **HELD** again.
+28. Check the holdings are listed 3, 5, 9.
+29. Click **HELD** a third time.
+30. Check the holdings are back in the order bought.
+31. Click the icon in the first heading cell.
+32. Check the icon becomes a large triangle and the biggest riser is first.
+33. Click **RANKINGS**.
+34. Check the side panel did not change width.
+35. Check the heading line reads **PLAYER**, **NET WORTH**, **READY**.
+36. Click **DESK**.
+37. Check the side panel did not change width.
+38. Check **THE DESK** has a heading line reading **STRATEGY** and **RETURN**.
+39. Check its lines are striped: every other line shaded, a dark line under each.
+40. Click **RETURN**.
+41. Check the largest return is first.
+42. Check **SHORT INTEREST**, when it lists anything, has a heading line reading **SYM** and **SHORT**.
+
+**INDUSTRIES**
+
+43. Click the **INDUSTRIES** tab.
+44. Check the table's lines are striped.
+45. Check **MARKET SHARE** is one heading over both the percentage and the bar, with no line between them.
+46. Click an industry.
+47. Check its line becomes a solid band and its text did not move sideways.
+48. Click **THIS YR**.
+49. Check the industries are listed largest move first, with the triangle after **THIS YR**.
+50. Check the list under **WITHIN THE INDUSTRY** has a heading line.
+
+**COMPANY and MUSIC**
+
+51. Click the **COMPANY** tab.
+52. Click **COMPANIES**.
+53. Check the list's heading line stands exactly over its columns.
+54. Click a company in the list.
+55. Scroll down to **NPC ACTIVITY**.
+56. Click **TRADER**, if the table lists anybody.
+57. Check the traders are listed A to Z.
+58. Click the **MUSIC** tab.
+59. Check the track list has a heading line reading **TRACK** and **LENGTH**.
+60. Check its lines are striped.
+61. Check **LENGTH** ends where the times end.
+
+**The base game is unchanged**
+
+62. Press **Esc**, then click **LEAVE TO TITLE SCREEN**.
+63. Click **SINGLE PLAYER**.
+64. Set **Game** to **Stalks Stalks Stalks**.
+65. Click **START**.
+66. Check the top bar, the three boards and the bottom bar look as they did before.
 
 ### Known gaps, so they are not surprises
 

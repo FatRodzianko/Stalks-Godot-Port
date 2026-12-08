@@ -13957,3 +13957,123 @@ the owner had already started still opened at 0.
 
 **Rules out:** keeping a deliberate 0 on a new market line (it does
 nothing); changing saved lines that are never opened.
+
+### D371 - One table kit for StalkleHeads, a side panel of one width, and mirrored bars
+
+**2026-12-08 · Accepted** (the owner, after an audit of every StalkleHeads
+panel; base game screens are not changed)
+
+**What was wrong.** Each table on the StalkleHeads screen was built by hand:
+some had a heading line and some had none, a sorted column was marked with a
+typed `^` or `v`, and a selected line had different padding from a plain one,
+so selecting it moved its text. Column widths were minimums, so one long
+number widened the side panel, which pushed the Exchange board and the bars
+above and below it. The side panel was 160 or 161 px depending on its page.
+
+**The table kit.** A table is one list of column widths in characters, and
+every line of it is a `CellRow` (`src/ui/widgets/cell_row.gd`):
+
+- `show_as_header(captions)`: the heading line, each caption a cell with a
+  divider down its right edge. `set_cell_sortable` makes a heading take
+  clicks; `show_sort` marks the sorted one. `set_cell_span` puts one heading
+  over several of the lines' cells.
+- `show_as_row(selected)`: a plain line or the selected one.
+- `show_as_line(position, selected)`: a line with a rule under it, every
+  other one striped, as the Company tab's earnings grid is drawn (D307).
+- **Every one of those has the same 2 px padding left and right**
+  (`CellRow.ROW_PADDING`, and the Theme's `TableRow`, `TableRowSelected`,
+  `TableLine`, `TableLineStripe`, `TableLineSelected`, `HeaderCard`), so a
+  heading's cells stand exactly over the lines' cells and choosing a line
+  changes its color and moves nothing.
+- A change to how tables look is a change to those Theme variations or to
+  `CellRow`, in one place. `tests/unit/test_conventions.gd` fails on a
+  `theme_override_` in a StalkleHeads scene or a kit row scene, and on a
+  sort mark typed as a character.
+
+**Every table has a heading line**, and a heading sorts where sorting means
+something:
+
+| Table | Headings | Sorts by |
+|---|---|---|
+| EXCHANGE | as before (D186) | every column, within an industry (D182) |
+| Side panel HOLDINGS | move icon, SYM, HELD | all three; third click returns |
+| Side panel RANKINGS | PLAYER, NET WORTH, READY | PLAYER, NET WORTH |
+| Side panel THE DESK | STRATEGY, RETURN | both |
+| Side panel SHORT INTEREST | SYM, SHORT | both |
+| INDUSTRIES | INDUSTRY ... MARKET SHARE, COMPANIES | every column |
+| INDUSTRIES, WITHIN THE INDUSTRY | COMPANY, SHARE, CHG | all three |
+| COMPANY, the COMPANIES list | SYM, NAME (* OWNED), NPC | as before (D185) |
+| COMPANY, NPC ACTIVITY | TRADER, LAST YEAR, NOW | TRADER, NOW |
+| MUSIC | TRACK, LENGTH | none: the list is the play order |
+
+- **The sort mark is a sprite**, the owner's small white triangle
+  (`assets/sprites/holdings-panel/triangle-smaller_up_white.png`), up for
+  smallest first and flipped for largest first. `SortMark` places it in the
+  slot after the caption, so marking a column moves nothing. It replaces the
+  typed `^` and `v` everywhere, the Exchange included.
+- **Which way a first click sorts** is `TableSort`'s: a figure column starts
+  largest first, a name column A to Z. The same heading again reverses it.
+- **The ordering itself is `ListOrder.indices`** in `src/sim/`: stable, and a
+  missing figure goes last whichever way the column is sorted.
+- A sort is presentation only. It lives in the node that owns the table and
+  is never sent (as D182).
+
+**Striped lines** (the owner chose these four): INDUSTRIES, the MUSIC track
+list, THE DESK and SHORT INTEREST are drawn with a rule under each line and
+every other line shaded, the Company earnings grid's colors. Other tables
+keep plain lines.
+
+**MARKET SHARE** is one heading over two of the INDUSTRIES lines' cells, the
+percentage and its bar, with no divider between them. The lower list, WITHIN
+THE INDUSTRY, keeps SHARE.
+
+**The EXCHANGE's marker column** shows only on an industry heading, where
+the `-` or `+` is. A company line no longer keeps two empty characters for
+it. The board is 455 px wide.
+
+**The side panel is 174 px on every page** and nothing in it can change
+that: 27 characters of content, each line's 2 px padding, the frame and the
+scroll bar's reserve. Every table in it adds up to 27 characters and every
+cell clips.
+
+- **A figure too long for its cell is shortened**, never allowed to widen
+  it: `Palette.short_number` and `Palette.short_money` cut it down to K, M
+  or B (cut, not rounded up, so it never overstates), and the cell's hover
+  gives the whole figure.
+- **HOLDINGS** is `SideHoldingRow`: the base game's `HoldingRow` script on a
+  scene laid out for the panel, so selling, the hover and the refusals are
+  not written twice. Columns: move mark 2, SYM 6, HELD 6, box 7, SELL 6.
+- **The move mark** is how the company moved this year, in the news's five
+  bands (`NewsSelector.move_band`), drawn with the owner's sprites
+  unedited: the large triangle for a surge or crash, the small one for an
+  ordinary move, the bar for a flat year; flipped for down.
+- **Holdings are listed in the order bought.** `PlayerState.holdings` keeps
+  that order and a state snapshot carries it, so a client sees its own. A
+  click on the move heading, SYM or HELD sorts; a third click returns to the
+  order bought. While the list is not sorted by move the heading shows the
+  owner's `column-header_all.png`; sorted, the large triangle.
+- **RANKINGS** is `SideRankingRow`, the base game's `RankingRow` script the
+  same way: name (what is left), NET WORTH 11, READY 6.
+
+**The top and bottom bars mirror each other** in a StalkleHeads match: the
+year box and the loan box are one width (94 px), the event strip and the
+messages box one width (404 px), and the YEEHAW box and READY one width
+(128 px), so the dividers line up above and below the tabs.
+
+- The year text is 16 px (`YearHeading`), and its box is sized once for the
+  widest year the game can write, "Year: 99/99", so it never changes width.
+- The bottom bar's messages box is 18 px narrower than before.
+- **Heights are not mirrored**: 47 px above, 60 below. The bottom bar holds
+  the three-line loan box, and D63 reserves that space so nothing jumps
+  when a loan appears.
+- `GameplayScreen._mirror_bars` does it, once, when the tabs are built. A
+  base game match never runs it, and a test checks its bars are unchanged.
+
+**Why widths in characters.** The game's font is a 6 x 12 grid and every
+table already counted in characters (D181). A column that is exactly its
+width, and clips, cannot push its neighbors; a minimum can.
+
+**Rules out:** a table built from loose labels; a per-table sort mark; a
+column that grows with its content inside the side panel; sorting the
+Exchange across industries (still D182); changing the base game's rows
+(`holding_row.tscn`, `ranking_row.tscn`) to suit the panel.

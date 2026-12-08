@@ -459,7 +459,8 @@ func test_the_side_panel_lies_over_the_tabs_but_beside_the_board() -> void:
 	assert_true(tabs.exchange().get_global_rect().end.x <= frame.global_position.x, "the board is not covered")
 
 
-## Your holdings, in board order, each the base game's row: a box and SELL.
+## Your holdings, in the order bought (D371), each the base game's row: a box
+## and SELL.
 func test_holdings_list_what_you_own_and_sell_from_there() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)
 	var side: SidePanel = _tabs().side_panel()
@@ -468,7 +469,7 @@ func test_holdings_list_what_you_own_and_sell_from_there() -> void:
 	var later: StringName = _exchange().board_order()[4]
 	_session.request_buy(&"p0", later, 2)
 	_session.request_buy(&"p0", first, 3)
-	assert_eq(side.holding_ids(), [first, later] as Array[StringName], "board order")
+	assert_eq(side.holding_ids(), [later, first] as Array[StringName], "the order bought")
 	var row: HoldingRow = side.holding_row(first)
 	assert_eq((row.get_node("%Name") as Label).text, String(_state().stalk_by_id(first).definition.ticker))
 	assert_eq((row.get_node("%Owned") as Label).text, "3")
@@ -504,16 +505,20 @@ func test_the_trade_box_keeps_its_place() -> void:
 	assert_eq(box.size.x, float(TradeBox.WIDTH_CHARS * CellRow.CELL_WIDTH))
 
 
-## Clicking a column heading marks it ^, again v, always after the caption.
+## Clicking a column heading marks it with the triangle pointing up, again
+## pointing down, and the caption itself never changes (D371).
 func test_the_sorted_heading_shows_its_direction() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)
 	var header: CompanyRow = _exchange().get_node("%HeaderSlot").get_child(0)
 	_click_label(header.get_node("%Pe"))
-	assert_eq(header.column_text(CompanyRow.SORT_PE), "P/E^")
+	assert_eq(header.sort_mark(CompanyRow.SORT_PE), SortMark.Direction.UP)
+	assert_eq(header.column_text(CompanyRow.SORT_PE), "P/E ")
 	_click_label(header.get_node("%Pe"))
-	assert_eq(header.column_text(CompanyRow.SORT_PE), "P/Ev")
+	assert_eq(header.sort_mark(CompanyRow.SORT_PE), SortMark.Direction.DOWN)
 	_click_label(header.get_node("%Name"))
-	assert_eq(header.column_text(CompanyRow.SORT_NAME), "NAME^")
+	assert_eq(header.sort_mark(CompanyRow.SORT_NAME), SortMark.Direction.UP)
+	assert_eq(header.column_text(CompanyRow.SORT_NAME), "NAME")
+	assert_eq(header.sort_mark(CompanyRow.SORT_PE), SortMark.Direction.NONE)
 	assert_eq(header.column_text(CompanyRow.SORT_PE), "P/E ")
 
 
@@ -1249,14 +1254,16 @@ func test_the_company_list_sorts_by_its_headings() -> void:
 		tickers.append(String(stalk.definition.ticker))
 	tickers.sort()
 	picker.press_heading(0)
-	assert_eq(picker.header_text(), "SYM^ NAME (* OWNED) NPC")
+	assert_eq(picker.header_text(), "SYM NAME (* OWNED) NPC")
+	assert_eq(picker.header().sort_mark(0), SortMark.Direction.UP)
 	var shown: Array[String] = []
 	for id: StringName in picker.shown_order():
 		shown.append(String(_state().stalk_by_id(id).definition.ticker))
 	assert_eq(shown, tickers)
 	picker.press_heading(2)
 	picker.press_heading(2)
-	assert_eq(picker.header_text(), "SYM NAME (* OWNED) NPCv")
+	assert_eq(picker.header().sort_mark(2), SortMark.Direction.DOWN)
+	assert_eq(picker.header().sort_mark(0), SortMark.Direction.NONE)
 	var counts: Array[int] = []
 	for id: StringName in picker.shown_order():
 		counts.append(MarketReadouts.npc_holder_count(_state(), id))
@@ -1303,7 +1310,7 @@ func test_headings_keep_clear_of_their_lines() -> void:
 		assert_gte(box.get_margin(SIDE_RIGHT), 1.0, node)
 	var price: Label = header.get_node("%Price")
 	_click_label(price)
-	assert_eq(price.size.x, price.custom_minimum_size.x, "PRICE^ fits without widening")
+	assert_eq(price.size.x, price.custom_minimum_size.x, "PRICE and its mark fit without widening")
 
 
 ## The industry chart's bars are green above zero and red below; the scale,

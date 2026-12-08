@@ -1578,7 +1578,17 @@ client's Company tab shows the same five years as the host's without anything ne
 on the wire; `test_stalkleheads_screen.gd` compares all four tabs line by line.
 
 **The widgets.** `CellRow` is one line of a text table, its columns a whole number of
-characters wide (D181). `CompanyRow` is a board row, an industry header or the column
+characters wide (D181), and since D371 it is the **table kit**: the same widget is a
+table's heading line (`show_as_header`, with `set_cell_sortable`, `show_sort` and
+`set_cell_span`), a plain or selected line (`show_as_row`) and a ruled, striped line
+(`show_as_line`), all with the same padding, so a table is one list of widths and a
+change to how tables look is made once. Three small classes go with it:
+`SortMark` (`src/ui/widgets/sort_mark.gd`) places the triangle sprite on a sorted
+heading; `TableSort` (`src/ui/table_sort.gd`) holds which column a table is sorted
+by and what a click on a heading does to that; `ListOrder` (`src/sim/list_order.gd`,
+pure) returns the order to show rows in, stable, with missing values last. A tab
+keeps its rows' values, asks `TableSort.order` for the positions and lays its lines
+out in them; the sort never leaves the node. `CompanyRow` is a board row, an industry header or the column
 headings, in one scene so the three line up. `ChartWidget` shows a `TextChart`
 string (the industry chart, its bars a fixed width, as many of the latest years as
 fit its width, D218); `DrawnChart` draws line, candle and bar charts, placed
@@ -1591,10 +1601,22 @@ emits signals with ids and knows nothing of the tab holding it.
 connected to the same `_on_buy_requested` as a base `StalkRow`. Every company shown
 on its own has a `TradeBox` (quantity, BUY, SELL): a board row, an industry's member
 line (`TradeLine`, a `CellRow` and a box) and the Company tab. A holding is the base
-game's `HoldingRow`, compact and sell only (D184). Each refresh
+game's `HoldingRow` script on the side panel's own scene (`SideHoldingRow`,
+`side_holding_row.tscn`, D371), sell only (D184); the rankings are `RankingRow` the
+same way (`SideRankingRow`). The base game's own scenes are not touched. Each refresh
 `MarketTabs` builds one `TradeContext` from the screen's two checks
 (`set_trade_checks`, the session's `why_not_buy`/`why_not_sell`), and every box is
 prepared and checked through it (D183).
+
+**The side panel's width is fixed** (D371): 27 characters, every table in it adding
+up to that and every cell clipping, with figures shortened by
+`Palette.short_number` and `short_money` when they do not fit. `MarketTabs` holds
+the Exchange's right margin to the panel's frame (`_match_side_width`). **The
+bars** of a StalkleHeads match are set to three shared widths by
+`GameplayScreen._mirror_bars`, run once when the tabs are built; three
+`PanelContainer` wrappers in the bottom bar (`LoanFrame`, `MessagesFrame`,
+`ReadyFrame`, theme variation `Unframed`) take the widths, and a base game match
+never runs it.
 
 **The side panel** is open on EXCHANGE always and on the other tabs only when one
 of its buttons is pressed; changing tab closes it (D183). Elsewhere it lies over the

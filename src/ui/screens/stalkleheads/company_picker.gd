@@ -28,19 +28,19 @@ signal company_chosen(stalk_id: StringName)
 ## The columns, in characters.
 const SYM_CHARS: int = 6
 const NAME_CHARS: int = 32
-const NPC_CHARS: int = 4
+## NPC holds its heading, the sort mark's slot and the heading's padding (D371).
+const NPC_CHARS: int = 5
 const WIDTH_CHARS: int = SYM_CHARS + NAME_CHARS + NPC_CHARS
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 
-## The headings, by column index, and the sort marks (as on the board).
-const CAPTIONS: Array[String] = ["SYM", "NAME (* OWNED)", "NPC"]
+## The headings, by column index. The sorted one is marked as on the board
+## (`CellRow.show_sort`).
+const CAPTIONS: PackedStringArray = ["SYM", "NAME (* OWNED)", "NPC"]
 
 ## Before a company's name: owned, or not.
 const OWNED_MARK: String = "*"
 const NOT_OWNED_MARK: String = " "
-const SORT_UP: String = "^"
-const SORT_DOWN: String = "v"
 const NO_SORT: int = -1
 
 
@@ -56,15 +56,12 @@ var _sort_descending: bool = false
 
 
 func _ready() -> void:
-	custom_minimum_size.x = WIDTH_CHARS * CellRow.CELL_WIDTH
+	custom_minimum_size.x = WIDTH_CHARS * CellRow.CELL_WIDTH + 2 * CellRow.ROW_PADDING
 	_header.configure(_widths(), _aligns())
-	_header.set_row_variation(&"Faint")
-	_header.set_framed(&"HeaderCard")
-	_header.set_cell_tooltip(0, "%s\nClick to sort." % TermTips.SYM)
-	_header.set_cell_tooltip(1, "The company's name; * before it if you own shares in it.\nClick to sort.")
-	_header.set_cell_tooltip(2, "%s\nClick to sort." % TermTips.NPC_HOLDERS)
-	for index: int in CAPTIONS.size():
-		_header.set_cell_clickable(index)
+	_header.show_as_header(CAPTIONS)
+	_header.set_cell_sortable(0, TermTips.SYM)
+	_header.set_cell_sortable(1, "The company's name; * before it if you own shares in it.")
+	_header.set_cell_sortable(2, TermTips.NPC_HOLDERS)
 	_header.cell_pressed.connect(_on_header_cell_pressed)
 	_show_sort_marks()
 
@@ -94,7 +91,7 @@ func refresh(context: TradeContext, shown_id: StringName) -> void:
 		if context.held(stalk.id) > 0:
 			mark = OWNED_MARK
 		row.set_texts([String(stalk.definition.ticker), mark + stalk.definition.display_name, npc])
-		row.set_framed(&"Card" if stalk.id == shown_id else &"BareRow")
+		row.show_as_row(stalk.id == shown_id)
 		_keys[stalk.id] = [String(stalk.definition.ticker), stalk.definition.display_name.to_lower(), holders]
 	_apply_sort()
 
@@ -117,6 +114,14 @@ func lines_text() -> PackedStringArray:
 
 func header_text() -> String:
 	return _header.line_text()
+
+
+func header() -> CellRow:
+	return _header
+
+
+func row_for(stalk_id: StringName) -> CellRow:
+	return _rows.get(stalk_id)
 
 
 ## Clicks a heading as a player would. For tests.
@@ -174,13 +179,7 @@ func _sorts_before(a: StringName, b: StringName) -> bool:
 
 
 func _show_sort_marks() -> void:
-	for index: int in CAPTIONS.size():
-		var slot: String = ""
-		if index == 2:
-			slot = " "
-		if index == _sort_column:
-			slot = SORT_DOWN if _sort_descending else SORT_UP
-		_header.set_cell(index, CAPTIONS[index] + slot)
+	_header.show_sort(_sort_column, _sort_descending)
 
 
 func _on_header_cell_pressed(index: int) -> void:

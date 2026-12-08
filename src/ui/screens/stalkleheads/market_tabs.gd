@@ -161,6 +161,7 @@ func _ready() -> void:
 	_industries.sell_requested.connect(_on_page_sell_requested)
 	_company.buy_requested.connect(_on_page_buy_requested)
 	_company.sell_requested.connect(_on_page_sell_requested)
+	_side_frame.minimum_size_changed.connect(_match_side_width)
 	_side.sell_requested.connect(_on_page_sell_requested)
 	_side.repay_requested.connect(_on_side_repay_requested)
 	_exchange.company_requested.connect(show_company)
@@ -245,7 +246,7 @@ func refresh(
 	_context = TradeContext.new(state, player, trading, _buy_check, _sell_check)
 	_context.on_margin = _buy_on_margin
 	_exchange.refresh(_context)
-	_side.refresh(_context, _exchange.board_order(), ranking_order, local_id, host_id)
+	_side.refresh(_context, ranking_order, local_id, host_id)
 	_refresh_page(_current)
 	if _picker_open:
 		_picker.refresh(_context, _company.shown_id())
@@ -344,13 +345,22 @@ func side_button(page: SidePanel.Page) -> Button:
 func _set_side_open(is_open: bool) -> void:
 	_side_open = is_open
 	_side_frame.visible = is_open
-	# The board's free column, and the HOLDINGS, RANKINGS and DESK buttons
-	# above the panel, are exactly as wide as the framed panel (D340).
-	_side_space.custom_minimum_size.x = _side_frame.get_combined_minimum_size().x
-	_side_strip.custom_minimum_size.x = _side_space.custom_minimum_size.x
+	_match_side_width()
 	_side_space.visible = is_open and _keeps_side_open(_current)
 	for page: SidePanel.Page in _side_buttons:
 		_side_buttons[page].set_pressed_no_signal(is_open and page == _side.current_page())
+
+
+## The board's free column, and the HOLDINGS, RANKINGS and DESK buttons above
+## the panel, are exactly as wide as the framed panel (D340). **Kept so, not
+## copied once** (D371): this also runs whenever the frame's width changes, so
+## the panel can never come to stand over the board's edge.
+func _match_side_width() -> void:
+	var width: float = _side_frame.get_combined_minimum_size().x
+	if _side_space.custom_minimum_size.x != width:
+		_side_space.custom_minimum_size.x = width
+	if _side_strip.custom_minimum_size.x != width:
+		_side_strip.custom_minimum_size.x = width
 
 
 func _refresh_page(tab: Tab) -> void:

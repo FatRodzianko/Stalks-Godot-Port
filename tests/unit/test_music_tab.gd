@@ -205,18 +205,19 @@ func test_the_list_is_every_track_last_first() -> void:
 func test_the_length_heading_ends_where_the_times_end() -> void:
 	_start()
 	_tabs().select_tab(MarketTabs.Tab.MUSIC)
-	var heading: Label = _music().get_node("%HeaderSlot/Header/LengthHeading")
+	var header: CellRow = _music().header()
+	var length_cell: int = header.cell_count() - 1
 	var bar: VScrollBar = (_music().get_node("%Scroll") as ScrollContainer).get_v_scroll_bar()
 
 	_session.use_soundtrack(_numbered_tracks(1))
 	await wait_process_frames(3)
 	assert_false(bar.visible, "one track fits, so no bar")
-	assert_eq(_right_edge(heading), _right_edge(_first_length()), "bar hidden")
+	assert_eq(roundi(header.cell_right(length_cell)), _right_edge(_first_length()), "bar hidden")
 
 	_session.use_soundtrack(_numbered_tracks(40))
 	await wait_process_frames(3)
 	assert_true(bar.visible, "forty do not, so the bar shows")
-	assert_eq(_right_edge(heading), _right_edge(_first_length()), "bar showing")
+	assert_eq(roundi(header.cell_right(length_cell)), _right_edge(_first_length()), "bar showing")
 
 
 func _numbered_tracks(count: int) -> SoundtrackCatalog:

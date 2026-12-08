@@ -138,6 +138,10 @@ const TRADER_CHARS: int = 30
 const ACTION_CHARS: int = 10
 const POSITION_CHARS: int = 10
 
+## NPC ACTIVITY's sortable columns.
+const ACTIVITY_TRADER: int = 0
+const ACTIVITY_NOW: int = 2
+
 ## Puts a trader's chatter under its name rather than level with it.
 const CHATTER_INDENT: String = "  "
 
@@ -167,6 +171,9 @@ var _year_row: CellRow
 var _lines: Dictionary[Line, CellRow] = {}
 var _split_row: CellRow
 var _context: TradeContext
+
+## What NPC ACTIVITY is sorted by. Presentation only.
+var _activity_sort: TableSort = TableSort.new([ACTIVITY_NOW])
 var _view: View = View.TABLE
 var _view_buttons: Dictionary[View, Button] = {}
 
@@ -538,21 +545,31 @@ func _show_activity(state: GameState, company: CompanyState) -> void:
 	var entries: Array[Array] = MarketReadouts.desk_activity(state, company.id)
 	if entries.is_empty():
 		var nobody: CellRow = _add_activity_row()
+		nobody.show_as_row()
 		nobody.set_texts(["None"])
 		return
 	var heading: CellRow = _add_activity_row()
-	heading.set_texts(["TRADER", "LAST YEAR", "NOW"])
-	heading.set_row_variation(&"Faint")
-	heading.set_framed(&"HeaderCard")
+	heading.show_as_header(["TRADER", "LAST YEAR", "NOW"])
+	heading.set_cell_sortable(ACTIVITY_TRADER)
 	heading.set_cell_tooltip(1, TermTips.NPC_LAST_YEAR)
-	heading.set_cell_tooltip(2, TermTips.NPC_NOW)
+	heading.set_cell_sortable(ACTIVITY_NOW, TermTips.NPC_NOW)
+	heading.show_sort(_activity_sort.column, _activity_sort.descending)
+	heading.cell_pressed.connect(_on_activity_heading_cell_pressed)
+	# The order they acted in, unless a heading has been clicked. NOW sorts by
+	# what is held, a short position counting below nothing.
+	var values: Array[Array] = []
+	for entry: Array in entries:
+		var name: String = state.market.desk.trader_by_id(entry[0]).definition.display_name.to_lower()
+		values.append([name, null, entry[2] - entry[3]])
+	var order: Array[int] = _activity_sort.order(values)
 	var news: YearNews = NewsSelector.latest(state)
-	for index: int in entries.size():
-		var entry: Array = entries[index]
+	for index: int in order.size():
+		var entry: Array = entries[order[index]]
 		var trader: NpcTraderState = state.market.desk.trader_by_id(entry[0])
 		if index > 0:
 			_activity.add_child(Dividers.minor())
 		var row: CellRow = _add_activity_row()
+		row.show_as_row()
 		row.set_texts([
 			SidePanel.trader_caption(trader.definition),
 			Palette.sentence_case(MarketReadouts.situation_word(entry[1])),
@@ -571,9 +588,9 @@ func _show_activity(state: GameState, company: CompanyState) -> void:
 func _add_chatter_line(text: String) -> void:
 	var line: Label = Label.new()
 	line.text = CHATTER_INDENT + text
-	line.theme_type_variation = &"Faint"
+	line.theme_type_variation = &"TableNote"
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.custom_minimum_size.x = (TRADER_CHARS + ACTION_CHARS + POSITION_CHARS) * CellRow.CELL_WIDTH
+	line.custom_minimum_size.x = (TRADER_CHARS + ACTION_CHARS + POSITION_CHARS) * CellRow.CELL_WIDTH + 2 * CellRow.ROW_PADDING
 	line.tooltip_text = TermTips.fit(TermTips.NPC_CHATTER)
 	line.mouse_filter = Control.MOUSE_FILTER_PASS
 	_activity.add_child(line)
@@ -773,3 +790,9 @@ func _on_trade_sell_requested(shares: int) -> void:
 func _on_trade_amount_changed(_shares: int) -> void:
 	if _context != null:
 		_context.check(_trade, _stalk_id)
+
+
+func _on_activity_heading_cell_pressed(index: int) -> void:
+	_activity_sort.press(index)
+	if _context != null:
+		refresh(_context)

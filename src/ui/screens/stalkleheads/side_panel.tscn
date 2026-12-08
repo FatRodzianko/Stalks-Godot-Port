@@ -1,11 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/side_panel.gd" id="1_side"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/cell_row.tscn" id="2_row"]
-[ext_resource type="PackedScene" path="res://src/ui/widgets/holding_row.tscn" id="3_holding"]
 
 [node name="SidePanel" type="ScrollContainer"]
-custom_minimum_size = Vector2(156, 0)
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 4
@@ -49,29 +47,31 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="RepayRow" type="HBoxContainer" parent="Pages/HoldingsPage"]
+[node name="RepayRow" type="PanelContainer" parent="Pages/HoldingsPage"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"TableRow"
+
+[node name="Cells" type="HBoxContainer" parent="Pages/HoldingsPage/RepayRow"]
+layout_mode = 2
 theme_type_variation = &"TightHBox"
 
-[node name="RepayCaption" type="Label" parent="Pages/HoldingsPage/RepayRow"]
-custom_minimum_size = Vector2(72, 0)
+[node name="RepayCaption" type="Label" parent="Pages/HoldingsPage/RepayRow/Cells"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "REPAY"
 
-[node name="RepayAmount" type="LineEdit" parent="Pages/HoldingsPage/RepayRow"]
+[node name="RepayAmount" type="LineEdit" parent="Pages/HoldingsPage/RepayRow/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 alignment = 2
 
-[node name="RepayButton" type="Button" parent="Pages/HoldingsPage/RepayRow"]
+[node name="RepayButton" type="Button" parent="Pages/HoldingsPage/RepayRow/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 size_flags_vertical = 4
 disabled = true
@@ -79,17 +79,17 @@ text = "PAY"
 
 [node name="HoldingsTitle" type="Label" parent="Pages/HoldingsPage"]
 layout_mode = 2
-theme_type_variation = &"SubHeading"
+theme_type_variation = &"TableTitle"
 text = "YOUR STALKS"
 
-[node name="HoldingsHeader" parent="Pages/HoldingsPage" instance=ExtResource("3_holding")]
+[node name="HoldingsHeader" parent="Pages/HoldingsPage" instance=ExtResource("2_row")]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HoldingsNone" type="Label" parent="Pages/HoldingsPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Faint"
+theme_type_variation = &"TableNote"
 text = "None"
 
 [node name="HoldingsList" type="VBoxContainer" parent="Pages/HoldingsPage"]
@@ -105,8 +105,12 @@ theme_type_variation = &"TightVBox"
 
 [node name="RankingsTitle" type="Label" parent="Pages/RankingsPage"]
 layout_mode = 2
-theme_type_variation = &"SubHeading"
+theme_type_variation = &"TableTitle"
 text = "RANKINGS"
+
+[node name="RankingHeader" parent="Pages/RankingsPage" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="RankingList" type="VBoxContainer" parent="Pages/RankingsPage"]
 unique_name_in_owner = true
@@ -122,14 +126,18 @@ theme_type_variation = &"TightVBox"
 [node name="DeskTitle" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SubHeading"
+theme_type_variation = &"TableTitle"
 mouse_filter = 0
 text = "THE DESK"
+
+[node name="DeskHeader" parent="Pages/DeskPage" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="DeskList" type="VBoxContainer" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TightVBox"
+theme_type_variation = &"GridVBox"
 
 [node name="ShortRule" type="HSeparator" parent="Pages/DeskPage"]
 layout_mode = 2
@@ -139,20 +147,24 @@ theme_type_variation = &"SectionRule"
 [node name="ShortTitle" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SubHeading"
+theme_type_variation = &"TableTitle"
 mouse_filter = 0
 text = "SHORT INTEREST"
+
+[node name="ShortHeader" parent="Pages/DeskPage" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ShortNone" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Faint"
+theme_type_variation = &"TableNote"
 text = "None"
 
 [node name="ShortList" type="VBoxContainer" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TightVBox"
+theme_type_variation = &"GridVBox"
 
 [node name="ChatterRule" type="HSeparator" parent="Pages/DeskPage"]
 unique_name_in_owner = true
@@ -163,7 +175,7 @@ theme_type_variation = &"SectionRule"
 [node name="ChatterTitle" type="Label" parent="Pages/DeskPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SubHeading"
+theme_type_variation = &"TableTitle"
 mouse_filter = 0
 text = "CHATTER"
 
