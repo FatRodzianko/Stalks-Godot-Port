@@ -23,7 +23,18 @@ func _library() -> ContentLibrary:
 	return MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
 
 
+## A match played on the test's own book (`_own_book`), so what it draws does
+## not change when news is written. Most tests below then choose the news
+## again from lines of their own (`_rechoose`); the match only has to be the
+## same every time.
 func _played(seed_value: int = SEED, years: int = YEARS) -> WireMatch:
+	return _played_on(_content(_own_book()), seed_value, years)
+
+
+## A match played on the shipped books, for the tests that compare two copies
+## of a match (host and client, before and after) and so hold for any news.
+## Never for a test that needs a particular line or a particular year.
+func _played_shipped(seed_value: int = SEED, years: int = YEARS) -> WireMatch:
 	var played: WireMatch = WireMatch.start(seed_value, 3, years)
 	played.play(years)
 	return played
@@ -111,8 +122,10 @@ func _own_book() -> NewsBook:
 	return book
 
 
+## `book` as a match's news, with the shipped traders' own chatter. Traders
+## live in `src/data/traders/`, which the phone does not write to.
 func _content(book: NewsBook) -> NewsContent:
-	return NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	return NewsContent.build([book] as Array[NewsBook], _library().traders)
 
 
 ## `_played`, on `news` instead of the shipped books.
@@ -678,7 +691,7 @@ func test_whispers_start_after_year_one_and_run_to_the_final_year() -> void:
 ## times shares - from the end of the year it was heard to the end of the next,
 ## an industry's performance next year; and the band each falls in.
 func test_a_whispers_truth_is_what_next_year_brought() -> void:
-	var played: WireMatch = _played_on(_content(_own_book()))
+	var played: WireMatch = _played()
 	var state: GameState = played.state
 	var companies: int = 0
 	var industries: int = 0
@@ -742,7 +755,7 @@ func test_a_whispers_band_edges() -> void:
 ## D249: working a whisper's truth out runs a copy, and leaves the company it
 ## copied exactly as it was.
 func test_working_out_a_whispers_truth_changes_nothing() -> void:
-	var played: WireMatch = _played(SEED, 6)
+	var played: WireMatch = _played_shipped(SEED, 6)
 	var state: GameState = played.state
 	var before: PackedStringArray = WireMatch.state_lines(state)
 	var now: CompanyState = MarketReadouts.company_in_year(state, state.market.companies[0].id, 5)
@@ -1278,8 +1291,8 @@ func test_a_lone_player_hears_both_whispers() -> void:
 ## D247: what a news line may require counts only the shared whispers, so
 ## the news every peer draws cannot depend on anyone's personal whisper.
 func test_personal_whispers_never_change_the_news() -> void:
-	var quiet: WireMatch = _played(SEED, 12)
-	var reading: WireMatch = _played(SEED, 12)
+	var quiet: WireMatch = _played_shipped(SEED, 12)
+	var reading: WireMatch = _played_shipped(SEED, 12)
 	for player: PlayerState in reading.state.players:
 		NewsSelector.whisper_history(reading.state, player.id)
 	var a: PackedStringArray = []
@@ -1295,7 +1308,7 @@ func test_personal_whispers_never_change_the_news() -> void:
 # ------------------------------------------------------------ determinism
 
 func test_the_same_match_makes_the_same_news() -> void:
-	assert_eq(_all_news(_played().state), _all_news(_played().state))
+	assert_eq(_all_news(_played_shipped().state), _all_news(_played_shipped().state))
 
 
 func test_choosing_the_news_never_moves_the_match() -> void:
@@ -1313,7 +1326,7 @@ func test_choosing_the_news_never_moves_the_match() -> void:
 ## A welcomed client, and so a rejoiner, works out the host's news year for
 ## year from the history it was sent; nothing about the news travels.
 func test_a_welcomed_client_makes_the_hosts_news() -> void:
-	var played: WireMatch = _played()
+	var played: WireMatch = _played_shipped()
 	var host_news: PackedStringArray = _all_news(played.state)
 	var replica: GameState = GameState.new(GameSettings.new())
 	var library: ContentLibrary = ContentLibrary.load_from()
@@ -1326,7 +1339,7 @@ func test_a_welcomed_client_makes_the_hosts_news() -> void:
 ## A client that took the match over goes on making the news the departed host
 ## would have made.
 func test_a_promoted_host_goes_on_making_the_same_news() -> void:
-	var played: WireMatch = _played(SEED, 10)
+	var played: WireMatch = _played_shipped(SEED, 10)
 	var replica: GameState = GameState.new(GameSettings.new())
 	var library: ContentLibrary = ContentLibrary.load_from()
 	StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), library)
@@ -1369,7 +1382,7 @@ func _busiest_market_news(state: GameState) -> Dictionary:
 
 
 func test_a_same_year_follower_comes_every_year_its_leader_does_and_only_then() -> void:
-	var played: WireMatch = _played_on(_content(_own_book()))
+	var played: WireMatch = _played()
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var leader: StringName = busiest[&"id"]
 	var years: Array = busiest[&"years"]
@@ -1390,7 +1403,7 @@ func test_a_same_year_follower_comes_every_year_its_leader_does_and_only_then() 
 
 
 func test_a_same_year_follower_whose_move_does_not_fit_is_skipped_that_year() -> void:
-	var played: WireMatch = _played_on(_content(_own_book()))
+	var played: WireMatch = _played()
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var year: int = busiest[&"years"][0]
 	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
@@ -1407,7 +1420,7 @@ func test_a_same_year_follower_whose_move_does_not_fit_is_skipped_that_year() ->
 
 
 func test_an_any_company_follower_goes_to_its_market_news_target() -> void:
-	var played: WireMatch = _played_on(_content(_own_book()))
+	var played: WireMatch = _played()
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var year: int = busiest[&"years"][0]
 	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
@@ -1444,7 +1457,7 @@ func test_an_any_company_follower_goes_to_its_market_news_target() -> void:
 
 
 func test_a_same_year_chatter_line_is_drawn_at_most_once_a_year() -> void:
-	var played: WireMatch = _played_on(_content(_own_book()))
+	var played: WireMatch = _played()
 	var busiest: Dictionary = _busiest_market_news(played.state)
 	var book: NewsBook = NewsBook.new()
 	for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():

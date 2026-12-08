@@ -125,12 +125,23 @@ the shipped books and expects a particular draw breaks the next time somebody
 writes news, though the rule it checks never changed. So such a test builds a
 small book in memory and passes it to `WireMatch.start(..., news)`, which puts it
 in place of the shipped news before the match is built, and gets the same match
-whatever is shipped. `test_news.gd` does this with `_own_book()` for the
-whispers' first round, a whisper's truth, a whisper written for one subject and
-the same-year follower tests; `test_stalkleheads_golden.gd` and
-`test_content_coverage.gd` do the same. A test that must read the shipped books
-(that they load and validate clean) asserts only what holds for any valid
-content: no exact counts, no particular line.
+whatever is shipped. In `test_news.gd`, `_played()` plays on `_own_book()` (with
+the shipped traders' chatter, which the phone does not write); only
+`_played_shipped()` plays on the real books, and only for tests that compare two
+copies of one match - host and client, read and unread - which hold for any
+news. `test_news_inbox.gd` writes into a fixed empty inbox (`EMPTY_INBOX`), not
+the phone's inbox file, which fills and empties daily. `test_stalkleheads_golden.gd`
+and `test_content_coverage.gd` build their own content too. A test that must
+read the shipped books (that they load and validate clean) asserts only what
+holds for any valid content: no exact counts, no particular line.
+
+Left on the shipped news, on purpose: `test_wire.gd` and the other host/client
+tests, whose client loads the shipped library, and `test_npc_desk.gd`. Their
+"at least once" checks (a split, a bankruptcy, a margin call, a trade) are
+counted over several long matches. On 2026-12-07 the whole suite was run
+against three earlier versions of `src/data/news/` and with the shipped lines
+shuffled into another order. None of those failed; the failures that turned up
+were in tests moved onto their own content above.
 
 **Pin ordering, not just outcomes.** Several rules only make sense as a sequence —
 dividends paid on post-split share counts, a negative event preventing a split, an

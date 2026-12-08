@@ -12,6 +12,25 @@ const CRASH: int = 0
 const FLAT: int = 2
 const UP: int = 3
 
+## The inbox book as File away leaves it, empty, written out here rather than
+## read from `NewsInbox.BOOK_PATH`. That file is the phone's: it fills up and
+## is emptied again every day, and the writer tests below must not change
+## with it. `test_every_shipped_book_passes_the_section_check` still reads the
+## real one. The header is the real file's, uid and all, because the writer
+## refuses a book whose header is any other shape.
+const EMPTY_INBOX: String = """[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://bob8uy6yni4b7"]
+
+[ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_u5fww"]
+[ext_resource type="Script" uid="uid://bmr5nkcpgvsmo" path="res://src/data/company_news.gd" id="2_lywld"]
+[ext_resource type="Script" uid="uid://bn57xwtijt6bb" path="res://src/data/industry_report.gd" id="3_oyget"]
+[ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
+[ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
+[ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+
+[resource]
+script = ExtResource("5_ho1wm")
+"""
+
 ## Inside this run's own folder (D318), so two runs side by side cannot
 ## empty each other's books.
 var _scratch_dir: String = UserSettings.file_path.get_base_dir().path_join("news_inbox_test")
@@ -166,7 +185,7 @@ func test_the_page_is_told_the_kind_and_the_tokens() -> void:
 # ----------------------------------------------------------- the text writer
 
 func test_an_appended_line_loads_back_with_its_fields_and_the_rest_unchanged() -> void:
-	var before: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var before: String = EMPTY_INBOX
 	var lines_before: int = _load(before).market_news.size()
 	var market: Resource = SlotTemplates.make_line(ContentCoverage.MARKET_MOVE, &"cat", false, CRASH, [])
 	market.set("id", &"mkt_test_p1")
@@ -202,13 +221,13 @@ func test_lines_with_conditions_load_back_with_them() -> void:
 	var whisper: Resource = SlotTemplates.make_line(ContentCoverage.COMPANY_INDUSTRY_MOVE, &"cat", false, UP, [_company(&"cat", "Cat Co")])
 	whisper.set("id", &"cnews_test_p1")
 	whisper.set("text", "Written")
-	var written: Dictionary = NewsBookTextWriter.append_line(FileAccess.get_file_as_string(NewsInbox.BOOK_PATH), whisper)
+	var written: Dictionary = NewsBookTextWriter.append_line(EMPTY_INBOX, whisper)
 	var loaded: Resource = _load(written[NewsBookTextWriter.TEXT]).company_news.back()
 	assert_eq(NewsSnapshot.line_text(loaded), NewsSnapshot.line_text(whisper), "the move condition came back too")
 
 
 func test_setting_a_field_changes_only_that_line() -> void:
-	var text: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var text: String = EMPTY_INBOX
 	var lines: Array[Resource] = []
 	for index: int in 2:
 		var line: Resource = SlotTemplates.make_line(ContentCoverage.WHISPER, &"cat", false, index, [])
@@ -296,7 +315,7 @@ func test_a_name_that_could_break_out_of_the_book_text_is_refused() -> void:
 
 
 func test_the_writer_refuses_an_unsafe_id_and_any_section_that_is_not_news() -> void:
-	var text: String = FileAccess.get_file_as_string(NewsInbox.BOOK_PATH)
+	var text: String = EMPTY_INBOX
 	var whisper: Whisper = Whisper.new()
 	whisper.id = &"whisp_x\"]\n[resource"
 	whisper.text = "Written"
