@@ -175,6 +175,71 @@ industry_id = &"food"
 text = "Pizza reigns supreme atop the new USDA Food Pyramid"
 move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p5_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_food_any_p6_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p6"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p6"
+industry_id = &"food"
+text = "The Best Place to Add Cheese since Stuffed Crust proves to be a bridge too far for consumers"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p7_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p7"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p7"
+industry_id = &"food"
+text = "Consumers move \"beyond food\" in shock to {industry} industry"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p8_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p8"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p8"
+industry_id = &"food"
+text = "{industry} industry concerned they may have hit \"the crunch threshold\" where consumers start to notice the bugs"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p9_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p9"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p9"
+industry_id = &"food"
+text = "\"The Zombie Pumpkin Patch\" is a hit with tourists, despite safety ckncerns"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p10_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p10"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p10"
+industry_id = &"food"
+text = "Frozen pizzas deemed \"a national security concern,\" secures billions in subsidies"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p10_c1")])
+
 [resource]
 script = ExtResource("5_oh1kf")
-industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh"), SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5")])
+industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh"), SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5"), SubResource("Resource_ind_food_any_p6"), SubResource("Resource_ind_food_any_p7"), SubResource("Resource_ind_food_any_p8"), SubResource("Resource_ind_food_any_p9"), SubResource("Resource_ind_food_any_p10")])
