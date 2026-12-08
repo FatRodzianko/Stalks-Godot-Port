@@ -274,6 +274,28 @@ visual here.
   colour overrides in scene files.
 - Format currency and numbers in one shared helper, not ad hoc per label.
 
+### Extend what exists; do not invent
+
+Before building any UI, find where the game already does the same thing and copy
+it. Search `src/ui` for the behavior (`sort`, `header`, `row`, `tooltip`, …) and
+read the matches first. A new table follows the existing tables. A new sortable
+header follows the existing sortable headers (`src/ui/widgets/company_row.gd`,
+`src/ui/screens/stalkleheads/company_picker.gd`). A design brief that does not
+name the pattern does not mean there is none.
+
+- **Every column follows the same rule.** If a fix needs a special case that only
+  one column has, such as its own column for an arrow, stop. Go back to the
+  existing standard instead.
+- **This is a pixel-art game.** Icons and marks are sprites, or rects on whole
+  pixels. Never draw antialiased polygons, and never use fractional coordinates.
+- **Use the owner's art as drawn.** Sprites under `assets/sprites/` are used
+  unedited. Never resize, redraw or "improve" them.
+- **Mockups are rendered in the real game,** with each column outlined. Do not
+  use HTML or SVG imitations. Inspect every render at full zoom before calling
+  it correct.
+- **Change only what was asked.** A request to move something is not a request to
+  restyle it.
+
 ---
 
 ## Testing
