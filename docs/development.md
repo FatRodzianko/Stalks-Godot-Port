@@ -838,6 +838,27 @@ With `--margin` above 1 the report adds a table of the borrowers' calls, forced 
 wipe-outs and what they still owed at the end, and the `summary:` line gains the
 margin numbers and the share of borrowers wiped out.
 
+**The investor crowd options** belong to a study, not to the game: the game has
+no crowd ("the Street", docs/stalkleheads-tuning.md, "The investor crowd"). Each
+defaults to off or to the study's starting value.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--flow-gain=F` | Every recorded net share times F before the year prices it; the same as scaling `PriceIdentity.FLOW_GAIN` | 1 |
+| `--crowd=F` | An investor crowd with F times the desk's starting money | 0 (none) |
+| `--crowd-picks=N` | Companies each crowd cohort holds | 4 |
+| `--crowd-hedge=F` | Share of a cohort's money kept off its strategy | 0.2 |
+| `--crowd-speed=F` | Share of the way to its target a cohort moves each year | 0.5 |
+| `--crowd-switch=F` | Share of the crowd's money handed out again each year by recent results ("fashion") | 0.1 |
+| `--crowd-memory=N` | Years of return fashion ranks the cohorts by | 1 |
+| `--crowd-handout=H` | How fashion's handout is weighted: `rank` (8:7:...:1), `rank2`, `rank3` or `return` | `rank` |
+| `--crowd-shorts` | The crowd's shorts count in short interest | off |
+| `--no-pump-flow` | The optional `PUMP` player's own trades never reach a price | off |
+
+`PUMP` (name it in `--strategies`) plays as `TREND`, then puts everything into one
+company in the last window. Every run also prints a `flow cap:` line: how often
+flow sat on its cap. With a crowd, it prints a `crowd:` and a `fashion:` line.
+
 The output's `levers:` line says what was overridden, and its last line, starting
 `summary:`, has every figure a sweep compares on one line, for searching.
 

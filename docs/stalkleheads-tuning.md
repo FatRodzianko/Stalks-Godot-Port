@@ -599,3 +599,231 @@ Measured on main as of D301, where the game before this change scores WHISPER 31
 players, so the record hears twelve whispers a year; a smaller game moves words
 more slowly. Levers: `--reputation`, `--rep-climb`, `--rep-drop`, `--rep-heard`.
 
+
+## The investor crowd, "the Street" — a study (2026-12-06, not adopted)
+
+**Nothing here is a game number.** The game has no crowd and the flow gain is
+still `PriceIdentity.FLOW_GAIN` = 0.55. These are the balance tool's own levers
+(`tools/balance/lever_crowd.gd`, `--crowd*`, `--flow-gain`), added to measure
+whether a crowd of investors beyond the NPC desk can drive prices without
+breaking P4.
+
+**The crowd.** One cohort per desk strategy, as a pool of money rather than a
+list of agents (the price reads only net shares traded). Each cohort holds its
+strategy's top 4 companies weighted by rank, keeps 20% off-strategy (half in
+the index, half in a neighbor strategy's picks), moves half of the way to its
+target each year, and 10% of the crowd's money is handed out again each year by
+last year's return rank. No random draws. It trades after the desk, and its
+trades are next year's flow. It does not count in short interest.
+
+**`--flow-gain`** multiplies every recorded net share before the year prices
+it, which is the same as scaling `FLOW_GAIN`, which has no seam.
+
+### How often the flow cap is full today
+
+Company-years where flow sits on the ±5% cap. 1,000 seeds, published values.
+
+| Flow from | 10 years | 25 years |
+|---|---|---|
+| The desk only (`--flow=desk`) | 25.0% capped; 44.8% have any trading | 33.8% capped |
+| The desk and the tool's 10 players | 45.0% capped; 90.3% have any trading | 57.8% capped |
+
+When the desk trades a company at all, the cap is full more often than not:
+three traders of one strategy put about 10,800 into one target. The tool's
+players rebalance everything every year, so the second row overstates real
+players.
+
+### The sweep, 10 years
+
+| Run | Seeds | Leader | LOWPE | FOLLOW | Contenders | Capped | Mean fill | Crowd's share of flow |
+|---|---|---|---|---|---|---|---|---|
+| Published | 2,000 | TREND 28.1 | 23.4 | 16.2 | 6 | 45.0% | 63.7% | — |
+| Gain ×0.3, no crowd | 2,000 | TREND 27.4 | 22.4 | 15.3 | 7 | 25.5% | 41.9% | — |
+| Crowd 3× desk, gain ×0.3 | 2,000 | TREND 27.6 | 23.2 | 15.1 | 7 | 35.9% | 53.6% | 47.6% |
+| **Crowd 6× desk, gain ×0.15** | 2,000 | **TREND 26.4** | 23.0 | 15.1 | 7 | 31.1% | 48.5% | 65.3% |
+
+At 400 seeds, also P4-safe (24.5-30.0): crowd 3× at gain ×1 and ×0.5; with no
+hedge; with a full move each year; with no fashion; and desk-like cohorts (one
+pick, no hedge, full move, no fashion).
+
+**Desk and crowd only** (`--flow=desk`, 400 seeds): the crowd spreads flow from
+44.7% of company-years to about 88%. The cap fills in 29-38% instead of 25%,
+now where many investors agree, not where three desk traders piled in.
+
+### 25 years, 400 seeds
+
+| Run | Leader | Capped |
+|---|---|---|
+| Published | LOWPE 49.5 | 57.9% |
+| Gain ×0.5 / ×0.25 | LOWPE 42.3 / 44.0 | 46.6% / 36.2% |
+| Crowd 3× gain ×0.5 / ×0.3 | LOWPE 46.3 / 43.3 | 60.3% / 51.1% |
+| Crowd 6× gain ×0.15 | LOWPE 43.8 | 46.8% |
+
+The crowd does not make long matches worse, and does not fix them: the
+long-match failure is mostly not flow.
+
+### Reading
+
+- **The crowd is balance-neutral at 10 years.** Every setting is within about
+  two points of the published market (about ±1 point of noise at 2,000 seeds).
+- **No feedback runaway.** MOMENTUM wins 4.8-6.0% in every run; nothing climbs.
+- **Fashion is weak at 10%.** Cohort money ends between 8% (SHORT) and 17%
+  (VALUE) of the crowd. A visible fashion needs a larger switch, which was not
+  swept.
+- **Crowd 6× with gain ×0.15 is the gain scaled by money in the market.** The
+  desk is 1/7 of a market with a 6× crowd, and ×0.15 is about 1/7. The whole
+  market agreeing pushes about as hard as the desk alone does today, and one
+  player's coin pushes about a seventh as hard as it does today. It is the
+  setting the study recommends.
+
+Measured in round 2 below: the pump, fashion above 10%, crowd shorts and the
+wire. Not measured: any screen.
+
+### Round 2: a larger cap, a pump, fashion, crowd shorts, wire size
+
+10 years, 1,000 seeds each (about ±1.4 points of noise). "Crowd" is 6× the
+desk at gain ×0.15. Published at 2,000 seeds: TREND 28.1%.
+
+**A larger flow cap fails P4, with or without the crowd.**
+
+| Cap | No crowd: leader | With crowd: leader |
+|---|---|---|
+| 5% (published) | TREND 28.1 | TREND 26.4 |
+| 7% | LOWPE 32.7 | LOWPE 30.3 |
+| 10% | LOWPE 46.1 | LOWPE 38.5 |
+| 15% | LOWPE 61.8 | LOWPE 51.3 |
+| 20% | LOWPE 65.8 | LOWPE 56.8 |
+
+- At 7% with gain ×0.3: LOWPE 30.8.
+- At 10% with gain ×0.08, where the cap fills in only 17% of company-years:
+  LOWPE 34.4. So the size of the push that is allowed matters, not how often
+  the cap fills.
+- This is design §2.4's finding again (18% gave 61.3%). VALUE money, desk and
+  crowd alike, buys what LOWPE holds, and a larger push pays LOWPE. The crowd
+  softens it, because its other cohorts push elsewhere, but not enough.
+- **About 5% is the ceiling** for how far investors can move a price in this
+  market, unless what VALUE money amplifies is weakened first.
+
+**The pump is worth about 4 points today and under 1 with the crowd.** PUMP
+plays as TREND, then puts everything into one company in the last window. It
+is an eleventh player, so these runs are not comparable with the ten-player
+ones.
+
+| Run | PUMP wins | PUMP median |
+|---|---|---|
+| 5% cap, own trades priced | 25.4% | 22,771 |
+| 5% cap, own trades never priced | 21.6% | 21,667 |
+| With crowd, priced | 23.2% | 20,329 |
+| With crowd, never priced | 22.6% | 19,999 |
+| 20% cap, priced / not | 6.0% / 5.1% | 35,321 / 31,161 |
+
+- Most of PUMP's wins are the luck of one concentrated bet (21.6% with no
+  pump at all).
+- Its own buying adds 3.8 points and 5% of median today. With the crowd and
+  the gain at ×0.15, that falls to 0.6 points and 2%. At a 20% cap it adds
+  13% of median.
+
+**Fashion is weak at any switch tried.**
+
+| Switch | Leader | Cohort money at the end |
+|---|---|---|
+| 10% | TREND 26.4 | 8-17% |
+| 25% | TREND 25.4 | 9-16% |
+| 50% | TREND 23.7 | 10-15% |
+
+Money is handed out by last year's rank, and ranks reshuffle every year, so a
+cohort never stays in fashion. A visible fashion needs a longer memory, such as
+a three-year return. That is not built.
+
+**Crowd shorts fail P4.** With the SHORT cohort counted in short interest:
+
+- TREND wins 36.8%.
+- A company is flagged in 87% of years, against 34%.
+- There are 2.8 squeezes a match, against 0.9.
+
+The cohort is short about 40% of a company's shares. It would have to be much
+smaller, or the flag threshold much higher, before it could count.
+
+**Wire size.** The crowd's books are 1,484 bytes in a snapshot: 8 cohorts ×
+(cash, last worth, one share count per board row), in Godot's Variant encoding.
+Today's StalkleHeads snapshot is 2.5-6.6 KB plus about 1.6 KB of rows (D178),
+so this adds about 20%. The year record needs only the crowd's net shares,
+which already travel in `net_shares_priced`, plus 8 money shares if the
+screens show fashion: about 100 bytes a year.
+
+### Round 3: fashion with a longer memory
+
+`--crowd-memory=N`: fashion ranks cohorts by their return over the last N
+years, compounded, measured before fashion moves money, so a transfer never
+counts as a gain. Crowd 6× at gain ×0.15. 10 years at 1,000 seeds; 25 years at
+400.
+
+The report now measures fashion per match, not money averaged across matches:
+the largest and smallest cohort's share of the crowd's money, averaged over
+years 3 onward (an even split is 12.5%), and which cohort held the most for the
+most years.
+
+| Memory | Switch | Largest | Smallest | Most often largest | Leader |
+|---|---|---|---|---|---|
+| 1 year | 10% | 17.5% | 7.9% | VALUE 39% | TREND 25.4 |
+| 1 year | 25% | 18.2% | 7.1% | VALUE 41% | TREND 25.4 |
+| 3 years | 10% | 18.2% | 7.2% | VALUE 36% | TREND 26.1 |
+| 3 years | 25% | 19.5% | 5.9% | VALUE 37% | TREND 25.4 |
+| 3 years | 50% | 20.6% | 4.5% | VALUE 37% | TREND 23.9 |
+| 5 years | 25% | 20.0% | 5.4% | VALUE 33% | TREND 25.3 |
+| 25 yrs: 1 year | 10% | 21.0% | 6.7% | VALUE 82% | LOWPE 43.8 |
+| 25 yrs: 3 years | 25% | 21.4% | 5.3% | VALUE 84% | LOWPE 44.5 |
+
+- **A three-year memory helps a little.** The largest cohort goes from 17.5%
+  to 19.5-20.6%.
+- **Balance is unaffected.** P4 holds at every setting, at 23.9-26.1%.
+- **Fashion is real within a match.** One cohort leads for most of it. VALUE is
+  most often in fashion, and almost always at 25 years.
+- **Why it stays small: the handout itself caps it.** Money is handed out by
+  rank, 8:7:...:1, so the best cohort gets 22% of each handout and the worst
+  2.8%. If one cohort stayed best forever, its share would settle at 22%: that
+  is the ceiling, whatever the memory or switch.
+- **A visible fashion needs a steeper handout,** such as weights by rank
+  squared, or money in proportion to return. Not tried.
+
+### Round 4: a steeper fashion handout
+
+`--crowd-handout`: how each year's pool is shared out by place, best first.
+
+| Handout | Weights | Best group's share of a handout |
+|---|---|---|
+| `rank` (as before) | 8:7:...:1 | 22% |
+| `rank2` | squares | 31% |
+| `rank3` | cubes | 40% |
+| `return` | each group's 3-year growth minus the worst group's | varies |
+
+All runs: crowd 6×, gain ×0.15, a 3-year memory. 10 years at 1,000 seeds;
+25 years at 400.
+
+| Handout | Switch | Largest | Smallest | Leader | MOMENTUM |
+|---|---|---|---|---|---|
+| rank (round 3) | 25% | 19.5% | 5.9% | TREND 25.4 | — |
+| rank (round 3) | 50% | 20.6% | 4.5% | TREND 23.9 | — |
+| rank2 | 25% | 23.6% | 4.3% | TREND 24.5 | 7.1% |
+| rank2 | 50% | 26.6% | 2.3% | TREND 26.1 | 5.7% |
+| rank3 | 25% | 26.9% | 3.6% | TREND 26.8 | 6.3% |
+| **rank3** | **50%** | **31.5%** | **1.6%** | **TREND 25.3** | 5.4% |
+| return | 25% | 21.6% | 4.6% | TREND 25.3 | 6.4% |
+| return | 50% | 23.9% | 2.6% | TREND 25.4 | 6.3% |
+| 25 yrs: rank3 | 50% | 32.4% | 1.4% | LOWPE 49.8 | 1.3% |
+| 25 yrs: return | 50% | 26.0% | 2.5% | LOWPE 49.5 | 0.5% |
+
+- **Rank cubed at 50% is a visible fashion.** On average one group holds a
+  third of the crowd's money, 2.5 times an even share, and the smallest is
+  nearly empty.
+- **The fashionable group varies.** VALUE is in fashion in about 40% of
+  10-year matches; INCOME, GROWTH, SHORT and MOMENTUM share most of the rest.
+- **10-year balance is unaffected.** P4 holds in every run, at 24.5-26.8%.
+  MOMENTUM does not climb.
+- **25 years gives back the crowd's small gain.** LOWPE leads at 49.5-49.8%,
+  against 43.8-44.5% with the round-3 fashion. That is today's game's 49.5%
+  without any crowd. At 25 years VALUE is in fashion in 84-85% of matches, so
+  more of the crowd's money backs what LOWPE holds. This is within reach of
+  400-seed noise (about ±2.5 points), but the direction fits the cause.
+- **`return` is weaker than `rank2`.** The groups' 3-year returns are close
+  together, so shares by return come out nearly even.

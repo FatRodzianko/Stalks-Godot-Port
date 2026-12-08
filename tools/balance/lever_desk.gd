@@ -26,10 +26,20 @@ var short_target: StringName = SHORT_HIGHPE
 ## `ShortInterestRules.FLAG_AT_PERCENT` (decisions.md D232).
 var flag_at: float = -1.0
 
+## The crowd's short positions, by company, added to the desk's short interest
+## when `Levers.crowd_shorts` is set (tools/balance/lever_crowd.gd). Updated
+## after the crowd trades, so a year reads last year's, as it reads the desk's.
+var crowd_short: Dictionary[StringName, int] = {}
+
+
+## As `NpcDesk.short_interest`, plus the crowd's shorts.
+func short_interest(company_id: StringName) -> int:
+	return super(company_id) + crowd_short.get(company_id, 0)
+
 
 ## As `NpcDesk.flagged_companies`, at this desk's threshold.
 func flagged_companies(state: GameState) -> Array[StringName]:
-	if flag_at < 0.0:
+	if flag_at < 0.0 and crowd_short.is_empty():
 		return super(state)
 	var scored: Array[Array] = []
 	for company: CompanyState in state.market.companies:
@@ -38,7 +48,10 @@ func flagged_companies(state: GameState) -> Array[StringName]:
 			continue
 		var interest: int = short_interest(company.id)
 		var percent: float = ShortInterestRules.percent_of(interest, company.shares_outstanding)
-		if interest > 0 and percent >= flag_at:
+		var threshold: float = flag_at
+		if threshold < 0.0:
+			threshold = ShortInterestRules.FLAG_AT_PERCENT
+		if interest > 0 and percent >= threshold:
 			scored.append([-percent, company.id])
 	scored.sort_custom(_score_then_id)
 	var flagged: Array[StringName] = []

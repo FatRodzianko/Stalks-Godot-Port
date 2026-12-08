@@ -35,6 +35,7 @@ extends RefCounted
 ## `margin_clear`, and a player at 0 equity or below wiped out.
 
 
+const LeverCrowd := preload("res://tools/balance/lever_crowd.gd")
 const LeverDesk := preload("res://tools/balance/lever_desk.gd")
 const LeverYear := preload("res://tools/balance/lever_year.gd")
 const Levers := preload("res://tools/balance/levers.gd")
@@ -62,12 +63,13 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   ones and its own personal one (§8.5, D245).
 ## - WHISPER2 plays exactly as WHISPER, as a second player with its own
 ##   personal whispers, so two readers in one match can be measured (D248).
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2"]
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
+	&"PUMP",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -111,6 +113,27 @@ class Result:
 	var forced_sales: Dictionary[StringName, int] = {}
 	var wiped_out: Dictionary[StringName, bool] = {}
 	var margin_owed: Dictionary[StringName, int] = {}
+	## The flow cap, per living company-year: how many were priced, how many
+	## sat on the cap, how many had any net trading, and the sum of
+	## |flow| / cap. Also how many would have passed the cap from this year's
+	## trading alone, before last year's flow is added.
+	var flow_years: int = 0
+	var flow_capped: int = 0
+	var flow_traded: int = 0
+	var flow_fill: float = 0.0
+	var flow_over_alone: int = 0
+	## The crowd's share of all |net| company shares priced, and each cohort's
+	## share of the crowd's money at the end, in NpcStrategy.ALL order.
+	var crowd_gross: int = 0
+	var all_gross: int = 0
+	var crowd_capital: Array[float] = []
+	var crowd_bytes: int = 0
+	## Fashion, per match: the largest and smallest cohort's share of the
+	## crowd's money, averaged over the years from year 3 on, and which
+	## strategy held the most money for the most years.
+	var crowd_top: float = 0.0
+	var crowd_bottom: float = 0.0
+	var crowd_leader: String = ""
 
 
 ## What the strategies read: the published state, plus the two figures a report
@@ -168,7 +191,7 @@ static func play(
 	if levers == null:
 		levers = Levers.new()
 	view.levers = levers
-	if levers.short_target != LeverDesk.SHORT_HIGHPE or levers.flag_at >= 0.0:
+	if levers.short_target != LeverDesk.SHORT_HIGHPE or levers.flag_at >= 0.0 or levers.crowd_shorts:
 		# The same traders at year 0, through the lever desk's two seams.
 		var desk: LeverDesk = LeverDesk.new()
 		desk.traders = view.state.market.desk.traders
@@ -179,6 +202,20 @@ static func play(
 	if not levers.squeeze:
 		squeeze = null
 	var resolver: LeverYear = LeverYear.new(levers, squeeze)
+	var crowd: LeverCrowd = null
+	if levers.crowd > 0.0:
+		var desk_money: int = 0
+		for trader: NpcTraderState in view.state.market.desk.traders:
+			desk_money += trader.cash
+		crowd = LeverCrowd.create(
+			int(float(desk_money) * levers.crowd), levers.crowd_picks, levers.crowd_hedge,
+			levers.crowd_speed, levers.crowd_switch,
+		)
+		crowd.memory = maxi(1, levers.crowd_memory)
+		crowd.handout = levers.crowd_handout
+	var crowd_net: Dictionary[StringName, int] = {}
+	var fashion_years: int = 0
+	var leader_years: Dictionary[int, int] = {}
 	for strategy: StringName in strategies:
 		view.state.players.append(PlayerState.new(strategy, String(strategy), settings.starting_cash))
 
@@ -193,13 +230,21 @@ static func play(
 			result.wiped_out[player.id] = false
 	for year: int in range(1, years + 1):
 		var net_shares: Dictionary[StringName, int] = {}
+		var pump_shares: Dictionary[StringName, int] = {}
 		for player: PlayerState in view.state.players:
 			if result.wiped_out.get(player.id, false):
 				continue
 			if player.id == &"HOLD" and year > 1:
 				continue
 			var targets: Array[StringName] = _targets(player.id, view, player_rng)
+			if player.id == &"PUMP" and year == years and not targets.is_empty():
+				# The last window: everything into one company, so its own buying
+				# lifts the price the match ends on.
+				targets = [targets[0]]
 			if targets.is_empty():
+				continue
+			if player.id == &"PUMP":
+				_rebalance(player, targets, view.state, pump_shares)
 				continue
 			if levers.borrows(player.id):
 				_sell_everything(player, view.state, net_shares)
@@ -222,11 +267,39 @@ static func play(
 		elif flow == FLOW_ALL:
 			for asset_id: StringName in net_shares:
 				view.state.market.record_trade(asset_id, net_shares[asset_id])
+			if levers.pump_self_flow:
+				for asset_id: StringName in pump_shares:
+					view.state.market.record_trade(asset_id, pump_shares[asset_id])
+		if flow != FLOW_NONE and levers.flow_gain != 1.0:
+			var traded: Dictionary[StringName, int] = view.state.market.net_shares_traded
+			for asset_id: StringName in traded:
+				traded[asset_id] = roundi(float(traded[asset_id]) * levers.flow_gain)
 		var alive: Array[CompanyState] = view.living()
+		var flow_before: Dictionary[StringName, float] = {}
+		var shares_before: Dictionary[StringName, int] = {}
 		for company: CompanyState in alive:
 			view.previous_profit[company.id] = company.profit
+			flow_before[company.id] = company.flow
+			shares_before[company.id] = company.shares_outstanding
 		var outcome: EarningsYearResult = resolver.advance_year(view.state, market_rng)
 		view.dividend = outcome.dividend_per_share
+		_count_flow(result, alive, outcome, flow_before, shares_before, crowd_net, levers, years)
+		crowd_net = {}
+		if crowd != null:
+			crowd_net = crowd.act(view.state, outcome.dividend_per_share)
+			if flow != FLOW_NONE:
+				for asset_id: StringName in crowd_net:
+					view.state.market.record_trade(asset_id, crowd_net[asset_id])
+			if year >= 3:
+				var shares_now: Array[float] = crowd.capital_shares(view.state)
+				result.crowd_top += shares_now.max()
+				result.crowd_bottom += shares_now.min()
+				var top: int = shares_now.find(shares_now.max())
+				leader_years[top] = leader_years.get(top, 0) + 1
+				fashion_years += 1
+			if levers.crowd_shorts:
+				var lever_desk: LeverDesk = view.state.market.desk as LeverDesk
+				lever_desk.crowd_short = crowd.shorts()
 
 		for company: CompanyState in alive:
 			var change: StalkYearChange = outcome.change_for(company.id)
@@ -274,7 +347,58 @@ static func play(
 	var best: NpcTraderState = view.state.market.desk.best_trader(view.state)
 	if best != null:
 		result.best_npc_strategy = NpcStrategy.name_of(best.strategy)
+	if crowd != null:
+		result.crowd_capital = crowd.capital_shares(view.state)
+		result.crowd_bytes = crowd.wire_bytes(view.state)
+		if fashion_years > 0:
+			result.crowd_top /= float(fashion_years)
+			result.crowd_bottom /= float(fashion_years)
+			var most: int = -1
+			for index: int in leader_years:
+				if most < 0 or leader_years[index] > leader_years[most]:
+					most = index
+			result.crowd_leader = NpcStrategy.name_of(NpcStrategy.ALL[most])
 	return result
+
+
+## The flow cap's measurements for one year (see `Result`). Reads what the year
+## priced; changes nothing.
+static func _count_flow(
+	result: Result,
+	alive: Array[CompanyState],
+	outcome: EarningsYearResult,
+	flow_before: Dictionary[StringName, float],
+	shares_before: Dictionary[StringName, int],
+	crowd_net: Dictionary[StringName, int],
+	levers: Levers,
+	years: int,
+) -> void:
+	var fraction: float = levers.flow_limit_for(years)
+	for company: CompanyState in alive:
+		if company.fair_value == 0.0 and company.price <= 0:
+			continue
+		# After a split the cap and flow are both halved, so compare before it.
+		var halved: float = 1.0
+		if company.did_split:
+			halved = 2.0
+		var cap: float = PriceIdentity.flow_limit(company.fair_value * halved, fraction)
+		if cap <= 0.0:
+			continue
+		var priced: int = outcome.net_shares_priced.get(company.id, 0)
+		result.flow_years += 1
+		if priced != 0:
+			result.flow_traded += 1
+		var flow_now: float = absf(company.flow * halved)
+		result.flow_fill += minf(1.0, flow_now / cap)
+		if flow_now >= cap - 0.0001:
+			result.flow_capped += 1
+		var shares: int = shares_before[company.id]
+		if shares > 0:
+			var alone: float = absf(float(priced) / float(shares) * 100.0 * PriceIdentity.FLOW_GAIN)
+			if alone > cap:
+				result.flow_over_alone += 1
+		result.all_gross += absi(priced)
+		result.crowd_gross += absi(roundi(float(crowd_net.get(company.id, 0)) * levers.flow_gain))
 
 
 ## Sell everything, then spend the cash equally across `targets`.
@@ -365,8 +489,9 @@ static func _targets(
 			if scored.is_empty() and strategy == &"LOWPE":
 				return first
 			return _lowest(scored)
-		&"TREND":
-			# Last year's earnings growth, split-adjusted: profit does not change
+		&"TREND", &"PUMP":
+			# PUMP reads as TREND; `play` narrows it to one company in the last
+			# window. Last year's earnings growth, split-adjusted: profit does not change
 			# when shares double, so its growth is the growth of EPS a report
 			# would publish once restated for the split (decisions.md D146).
 			var scored: Array[Array] = []

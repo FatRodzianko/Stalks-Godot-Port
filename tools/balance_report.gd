@@ -68,6 +68,26 @@ extends SceneTree
 ##   --margin-clear=F      a forced sale back to this share (default 0.40)
 ##   --margin-who=A,B      which strategies borrow (default every one playing)
 ##
+## The investor crowd, "the Street" (tools/balance/lever_crowd.gd), is also the
+## tool's own: the game has no crowd. A study, not a published number:
+##
+##   --flow-gain=F         every recorded net share times F before pricing; the
+##                         same as scaling PriceIdentity.FLOW_GAIN (1 = published)
+##   --crowd=F             a crowd with F times the desk's starting money (0 = none)
+##   --crowd-picks=N       companies each cohort holds (default 4)
+##   --crowd-hedge=F       share of a cohort's money off-strategy (default 0.2)
+##   --crowd-speed=F       share of the way to its target a cohort moves a year (0.5)
+##   --crowd-switch=F      share of the crowd's money re-handed by rank a year (0.1)
+##   --crowd-memory=N      years of return the crowd's fashion ranks by (1)
+##   --crowd-handout=H     fashion's handout: rank (8:7:...:1), rank2, rank3 or return
+##   --crowd-shorts        the crowd's shorts count in short interest
+##   --no-pump-flow        the PUMP player's own trades never reach a price
+##
+## PUMP, named with --strategies, plays as TREND and in the last window puts
+## everything into TREND's top pick, so its own buying lifts its closing price.
+##
+## Every run also prints how often the flow cap was full ("flow cap:").
+##
 ## The year is the game's own, `EarningsYearResolver`, since S3 (through
 ## tools/balance/lever_year.gd, which only adds the levers), and so is the NPC
 ## desk, since S4. See docs/development.md and docs/testing.md for what the
@@ -120,7 +140,17 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --margin-rate=F       yearly margin interest (default 0.08)
   --margin-call=F       call below this share of holdings (default 0.30)
   --margin-clear=F      forced sale back to this share (default 0.40)
-  --margin-who=A,B      which strategies borrow (default all playing)"""
+  --margin-who=A,B      which strategies borrow (default all playing)
+  --flow-gain=F         multiply every recorded net share by F before pricing (1 = published)
+  --crowd=F             investor crowd with F times the desk's money (0 = none, default)
+  --crowd-picks=N       companies a crowd cohort holds (default 4)
+  --crowd-hedge=F       share of a cohort's money off-strategy (default 0.2)
+  --crowd-speed=F       share of the way a cohort moves to its target each year (default 0.5)
+  --crowd-switch=F      share of the crowd's money re-handed by last year's rank (default 0.1)
+  --crowd-memory=N      years of return the crowd's fashion ranks by (default 1)
+  --crowd-handout=H     fashion's handout: rank (default), rank2, rank3 or return
+  --crowd-shorts        the crowd's shorts count in short interest
+  --no-pump-flow        the PUMP player's own trades never reach a price"""
 
 
 func _init() -> void:
@@ -314,6 +344,29 @@ func _init() -> void:
 				levers.margin_who = []
 				for name: String in value.to_upper().split(",", false):
 					levers.margin_who.append(StringName(name))
+			"--flow-gain":
+				levers.flow_gain = value.to_float()
+			"--crowd":
+				levers.crowd = value.to_float()
+			"--crowd-picks":
+				levers.crowd_picks = value.to_int()
+			"--crowd-hedge":
+				levers.crowd_hedge = value.to_float()
+			"--crowd-speed":
+				levers.crowd_speed = value.to_float()
+			"--crowd-switch":
+				levers.crowd_switch = value.to_float()
+			"--crowd-memory":
+				levers.crowd_memory = value.to_int()
+			"--crowd-handout":
+				if value not in ["rank", "rank2", "rank3", "return"]:
+					_fail("--crowd-handout must be rank, rank2, rank3 or return.")
+					return
+				levers.crowd_handout = StringName(value)
+			"--crowd-shorts":
+				levers.crowd_shorts = true
+			"--no-pump-flow":
+				levers.pump_self_flow = false
 			"--strategies":
 				strategies = []
 				for name: String in value.to_upper().split(",", false):
@@ -412,6 +465,55 @@ func _print_report(
 	for npc_name: String in npc_names:
 		npc_parts.append("%s %.1f%%" % [npc_name, 100.0 * float(best_npc[npc_name]) / count])
 	print("best NPC trader at the end, by strategy: %s" % ", ".join(npc_parts))
+	var flow_years: float = 0.0
+	var flow_capped: float = 0.0
+	var flow_traded: float = 0.0
+	var flow_fill: float = 0.0
+	var flow_over: float = 0.0
+	var crowd_gross: float = 0.0
+	var all_gross: float = 0.0
+	var capital: Array[float] = []
+	var crowd_bytes: int = 0
+	var crowd_top: float = 0.0
+	var crowd_bottom: float = 0.0
+	var crowd_leaders: Dictionary[String, int] = {}
+	for run: BalanceMatch.Result in runs:
+		crowd_bytes = maxi(crowd_bytes, run.crowd_bytes)
+		crowd_top += run.crowd_top / count
+		crowd_bottom += run.crowd_bottom / count
+		if not run.crowd_leader.is_empty():
+			crowd_leaders[run.crowd_leader] = crowd_leaders.get(run.crowd_leader, 0) + 1
+		flow_years += run.flow_years
+		flow_capped += run.flow_capped
+		flow_traded += run.flow_traded
+		flow_fill += run.flow_fill
+		flow_over += run.flow_over_alone
+		crowd_gross += run.crowd_gross
+		all_gross += run.all_gross
+		for index: int in run.crowd_capital.size():
+			if capital.size() <= index:
+				capital.append(0.0)
+			capital[index] += run.crowd_capital[index] / count
+	flow_years = maxf(1.0, flow_years)
+	var capped_share: float = 100.0 * flow_capped / flow_years
+	var fill_mean: float = 100.0 * flow_fill / flow_years
+	print("flow cap: company-years capped %.1f%%, with any trading %.1f%%, over the cap from one year alone %.1f%%, mean fill %.1f%%" % [
+		capped_share, 100.0 * flow_traded / flow_years, 100.0 * flow_over / flow_years, fill_mean,
+	])
+	var crowd_share: float = 100.0 * crowd_gross / maxf(1.0, all_gross)
+	if not capital.is_empty():
+		var parts: PackedStringArray = []
+		for index: int in capital.size():
+			parts.append("%s %.0f%%" % [NpcStrategy.name_of(NpcStrategy.ALL[index]), 100.0 * capital[index]])
+		print("crowd: %.1f%% of all net shares priced; its money at the end: %s; its books %d bytes on the wire" % [crowd_share, ", ".join(parts), crowd_bytes])
+		var leader_parts: PackedStringArray = []
+		var leader_names: Array[String] = crowd_leaders.keys()
+		leader_names.sort()
+		for leader_name: String in leader_names:
+			leader_parts.append("%s %.0f%%" % [leader_name, 100.0 * float(crowd_leaders[leader_name]) / count])
+		print("fashion: largest cohort holds %.1f%% of the crowd's money on average, smallest %.1f%% (even = 12.5%%); most often in fashion: %s" % [
+			100.0 * crowd_top, 100.0 * crowd_bottom, ", ".join(leader_parts),
+		])
 	finals.sort()
 	var zeros: int = finals.count(0)
 	print("final price           p10 %5d  median %5d  p90 %5d  max %5d  zero %d%%" % [
@@ -471,15 +573,15 @@ func _print_report(
 
 	# One line with every figure a sweep compares, for grep.
 	var share: Dictionary[StringName, String] = {}
-	for strategy: StringName in [&"TREND", &"LOWPE", &"HIGHPE", &"FOLLOW", &"INCOME", &"BOND", &"WHISPER"]:
+	for strategy: StringName in [&"TREND", &"LOWPE", &"HIGHPE", &"FOLLOW", &"INCOME", &"BOND", &"WHISPER", &"PUMP"]:
 		share[strategy] = "-"
 		if wins.has(strategy):
 			share[strategy] = "%.1f" % (100.0 * float(wins[strategy]) / count)
-	print("summary: years=%d flow=%s leader=%s %.1f trend=%s lowpe=%s highpe=%s follow=%s income=%s bond=%s whisper=%s contenders=%d bull=%.3f splits=%.2f bankruptcies=%.2f squeezes=%.2f flagged=%.3f random/leader=%s" % [
+	print("summary: years=%d flow=%s leader=%s %.1f trend=%s lowpe=%s highpe=%s follow=%s income=%s bond=%s whisper=%s pump=%s contenders=%d bull=%.3f splits=%.2f bankruptcies=%.2f squeezes=%.2f flagged=%.3f random/leader=%s capped=%.1f fill=%.1f crowdshare=%.1f fashiontop=%.1f fashionbottom=%.1f" % [
 		years, flow, leader, top, share[&"TREND"], share[&"LOWPE"], share[&"HIGHPE"], share[&"FOLLOW"],
-		share[&"INCOME"], share[&"BOND"], share[&"WHISPER"], contenders,
+		share[&"INCOME"], share[&"BOND"], share[&"WHISPER"], share[&"PUMP"], contenders,
 		bull_rate / count, splits / count, bankruptcies / count, squeezes / count, flagged / count,
-		random_vs_leader,
+		random_vs_leader, capped_share, fill_mean, crowd_share, 100.0 * crowd_top, 100.0 * crowd_bottom,
 	] + margin_note)
 
 

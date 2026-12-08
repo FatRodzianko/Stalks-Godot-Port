@@ -129,6 +129,32 @@ var margin_clear: float = 0.40
 ## Which strategies borrow. Empty = every strategy playing.
 var margin_who: Array[StringName] = []
 
+## The investor crowd, "the Street" (tools/balance/lever_crowd.gd). Not a game
+## number: the game has no crowd. `crowd` is its money as a multiple of the
+## desk's starting money; 0 = no crowd.
+var crowd: float = 0.0
+var crowd_picks: int = 4
+var crowd_hedge: float = 0.2
+var crowd_speed: float = 0.5
+var crowd_switch: float = 0.1
+## Years of return the crowd's fashion ranks by (1 = last year only).
+var crowd_memory: int = 1
+## How fashion's handout is weighted: rank, rank2, rank3 or return.
+var crowd_handout: StringName = &"rank"
+
+## Every net share recorded for flow is multiplied by this before the year
+## reads it: the same as multiplying `PriceIdentity.FLOW_GAIN`, which has no
+## seam. 1 = the published gain. Rounded to whole shares.
+var flow_gain: float = 1.0
+
+## The crowd's SHORT cohort counts in short interest, so it can flag a company
+## and fuel a squeeze, as the desk's SHORT traders do (tools/balance/lever_desk.gd).
+var crowd_shorts: bool = false
+
+## False: the optional PUMP player's own trades never reach the flow input, as
+## a control for how much its trading flatters its own net worth.
+var pump_self_flow: bool = true
+
 var _transition: Dictionary[EarningsRegime.Value, Array] = {}
 
 
@@ -255,6 +281,8 @@ func changes_margin() -> bool:
 
 
 func changes_anything() -> bool:
+	if crowd > 0.0 or flow_gain != 1.0 or not pump_self_flow:
+		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
 	if changes_retention() or flow_limit >= 0.0 or flow_limit_at_99 >= 0.0 or flag_at >= 0.0:
@@ -383,6 +411,16 @@ func describe() -> String:
 		parts.append("retention slope %.2f" % retention_slope)
 	if flow_limit >= 0.0:
 		parts.append("flow clamp %.3f" % flow_limit)
+	if flow_gain != 1.0:
+		parts.append("flow gain x%.2f" % flow_gain)
+	if not pump_self_flow:
+		parts.append("PUMP's own trades never priced")
+	if crowd > 0.0 and crowd_shorts:
+		parts.append("crowd shorts count in short interest")
+	if crowd > 0.0:
+		parts.append("crowd %.1fx desk, picks %d, hedge %.2f, speed %.2f, switch %.2f, memory %d, handout %s" % [
+			crowd, crowd_picks, crowd_hedge, crowd_speed, crowd_switch, crowd_memory, crowd_handout,
+		])
 	if flow_limit_at_99 >= 0.0:
 		parts.append("flow clamp %.3f at 99 years" % flow_limit_at_99)
 	if flag_at >= 0.0:
