@@ -34,6 +34,17 @@ const KIND_NAMES: Dictionary[NewsKind.Value, String] = {
 	NewsKind.Value.WHISPER: "whisper",
 }
 
+## A new market line's effect amount, by the move its cell is for (D369):
+## crash -10, down -5, flat 5, up 10, surge 15. Only where it starts: the
+## owner can change it before saving.
+const DEFAULT_AMOUNTS: Dictionary[NewsBands.Move, int] = {
+	NewsBands.Move.CRASH: -10,
+	NewsBands.Move.DOWN: -5,
+	NewsBands.Move.FLAT: 5,
+	NewsBands.Move.UP: 10,
+	NewsBands.Move.SURGE: 15,
+}
+
 
 ## The new line for `cell` (0 to 4) of the row `row_key` of `subject`, or null
 ## when this row or cell is not written this way. `subject_is_industry` says
@@ -56,12 +67,14 @@ static func make_line(
 			var market: MarketNews = _market_at(subject, subject_is_industry)
 			market.mood = ContentCoverage.MARKET_MOODS[cell]
 			market.moves = NewsBands.bit(move)
+			market.amount = DEFAULT_AMOUNTS[move]
 			return market
 		ContentCoverage.MARKET_OWN_MOVE:
 			if move == ContentCoverage.OWN_MOVE_NOT_NEEDED:
 				return null
 			var own: MarketNews = _market_at(subject, subject_is_industry)
 			own.move_conditions = [_condition(MoveCondition.Target.ITS_SUBJECT, &"", move)]
+			own.amount = DEFAULT_AMOUNTS[move]
 			return own
 		ContentCoverage.COMPANY_OWN_MOVE:
 			if subject_is_industry:
@@ -158,17 +171,29 @@ static func pair_candidates(news: NewsContent, market_ids: Array, company: Strin
 
 
 ## What the page shows of a cell's line before the words are written: its
-## kind (`KIND_NAMES`), the fields the slot fixes as one line of text, and the
-## `{tokens}` its text may use. Empty when `line` is null.
+## kind (`KIND_NAMES`), the fields the slot fixes as one line of text, the
+## `{tokens}` its text may use, and for market news `defaults`, the amount the
+## form starts with. Empty when `line` is null.
 static func describe(line: Resource) -> Dictionary:
 	if line == null:
 		return {}
 	var kind: NewsKind.Value = NewsKind.of(line) as NewsKind.Value
-	return {
+	# The amount is only where the form starts (D369), not a field the slot
+	# fixes, so it is left out of `fixed` and sent as `defaults`.
+	var fixed_line: Resource = line
+	var defaults: Dictionary = {}
+	if line is MarketNews:
+		defaults["amount"] = (line as MarketNews).amount
+		fixed_line = line.duplicate()
+		fixed_line.set("amount", 0)
+	var shown: Dictionary = {
 		"kind": KIND_NAMES[kind],
-		"fixed": NewsItemSummary.conditions(line),
+		"fixed": NewsItemSummary.conditions(fixed_line),
 		"tokens": tokens_for(line),
 	}
+	if not defaults.is_empty():
+		shown["defaults"] = defaults
+	return shown
 
 
 ## The `{tokens}` a line's text may use: the ones the content validator

@@ -1001,7 +1001,9 @@ PC.
 
 **What it writes.** One line for one coverage cell: market news, industry
 news, company news or a whisper. The cell fixes every field except the words
-(and, for market news, the effect amount and **Plays once**). It can also
+(and, for market news, the effect amount and **Plays once**). A new market
+line's amount starts at the cell's move: Crash -10, Down -5, Flat 5, Up 10,
+Surge 15; change it before saving if you want another (D369). It can also
 change the words of any line already written (D360), and write the paired
 company news rows (D361). Anything else, such as chains and chat replies, is
 done in the editor's News Flow tab.

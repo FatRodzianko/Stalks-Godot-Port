@@ -126,6 +126,30 @@ func test_a_paired_line_goes_only_with_a_market_line_free_to_pair() -> void:
 	assert_ne(bad.error, "", "a pair is a name like any other (D358)")
 
 
+## D369: a new market line starts with its move's amount, for a company and
+## an industry, on the market-move row and the own-move row, and the page is
+## told it as the form's starting value.
+func test_a_new_market_line_starts_with_its_moves_amount() -> void:
+	var companies: Array[CompanyProfile] = [_company(&"cat", "Cat Co")]
+	var expected: Array[int] = [-10, -5, 5, 10, 15]
+	for cell: int in 5:
+		for is_industry: bool in [false, true]:
+			var subject: StringName = &"pets" if is_industry else &"cat"
+			var market: MarketNews = SlotTemplates.make_line(ContentCoverage.MARKET_MOVE, subject, is_industry, cell, companies)
+			assert_eq(market.amount, expected[cell], "market move, cell %d" % cell)
+			var shown: Dictionary = SlotTemplates.describe(market)
+			assert_eq(shown["defaults"], {"amount": expected[cell]})
+			assert_false(String(shown["fixed"]).contains("Amount"), "the amount is not a fixed field")
+			assert_eq(market.amount, expected[cell], "describing it changes nothing")
+			var own: MarketNews = SlotTemplates.make_line(ContentCoverage.MARKET_OWN_MOVE, subject, is_industry, cell, companies)
+			if cell == FLAT:
+				assert_null(own, "own-move flat is not needed (D355)")
+			else:
+				assert_eq(own.amount, expected[cell], "own move, cell %d" % cell)
+	var whisper: Resource = SlotTemplates.make_line(ContentCoverage.WHISPER, &"cat", false, UP, companies)
+	assert_false(SlotTemplates.describe(whisper).has("defaults"), "only market news has an amount")
+
+
 func test_a_cell_that_is_not_needed_gets_no_line() -> void:
 	var line: Resource = SlotTemplates.make_line(ContentCoverage.MARKET_OWN_MOVE, &"cat", false, FLAT, [_company(&"cat", "Cat Co")])
 	assert_null(line, "a market line on its subject's own flat move is not needed (D355)")

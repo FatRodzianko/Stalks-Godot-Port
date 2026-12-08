@@ -1065,6 +1065,10 @@ hand (manual-testing.md, BX).
 - the page data holding every news line's words and book (D359);
 - an edit refused when the line changed since the page loaded it, and the
   values compared as they come back from JSON (D360);
+- a new market line starting with its move's amount (D369): every cell of
+  both market rows, for a company and an industry, sent to the page as
+  `defaults` and left out of the fixed fields; the not-needed own-move Flat
+  cell getting no line; a whisper getting no default;
 - the page data carrying the report (D366): the same `kinds`, `chat` and
   `chained` as the local report, the required kinds adding up to the page's
   own total.
@@ -1155,6 +1159,12 @@ hand (manual-testing.md, BX).
   its third brought the six industry rows back; **Total** put BoobTube
   (18/23) first; **Company** sorted A to Z; a sorted row still opened its
   company in the grid; the table stayed open through each sort.
+- **D369, the starting amount**, the same way: on the market-move row the
+  five cells' forms opened at -10, -5, 5, 10 and 15, and on the own-move row
+  at -10, -5, 10 and 15 (Flat not needed); an amount changed to -12 was
+  still -12 when the form was opened again; the pills above the form showed
+  no amount. **Not run:** a line sent through the workflow on GitHub
+  (manual-testing.md, CA).
 - **D363, the local report rewriting itself:** the unit test
   `test_the_report_is_stale_when_missing_or_older_than_its_content` (no page,
   a page newer than the books, a book in a folder below changed after it).

@@ -13905,3 +13905,34 @@ hash and replays untouched.
 would need a parser and make the fact table harder to read; facts about
 anything the host knows early; required lines per condition. D240's rule-out
 of fragment grammars and language models stands.
+
+### D369 - A new market line from the phone starts with its move's amount
+
+**2026-12-07 · Accepted** (the owner's values)
+
+On the phone news page, the form for a new market news line used to start
+its effect amount at 0. It now starts at an amount set by the move the cell
+is for:
+
+| Move | Starting amount |
+|---|---|
+| Crash | -10 |
+| Down | -5 |
+| Flat | 5 |
+| Up | 10 |
+| Surge | 15 |
+
+- **Only a starting value.** The field can still be changed before saving,
+  and a changed value is kept in the draft like any other.
+- **Both market rows:** market news on the market's move and on the
+  subject's own move (whose Flat cell is not needed, D355).
+- **Godot decides it, not the page** (D356): `SlotTemplates.DEFAULT_AMOUNTS`
+  sets it on the line made for the cell, and `describe` sends it to the page
+  as the slot's `defaults`. A line sent without an amount gets it too.
+- **Not a fixed field.** The pills that show what the cell fixes leave the
+  amount out, so they never disagree with an amount the owner changed.
+- New lines only. A line already written, and an edit of one, keep the
+  amount they have.
+
+**Rules out:** a default typed into the page's script; changing the
+amounts of lines already written.

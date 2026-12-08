@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca)
 
 ---
 
@@ -5774,6 +5774,26 @@ Sorting Every company (D367):
 27. Check the arrow is gone and the companies are back under their industries.
 28. Tap **Total**, then tap the first company's row.
 29. Check the grid above shows that company.
+
+<a id="section-ca"></a>
+
+### CA - A new market line starts with its move's amount (decisions.md D369)
+
+After the merge is pushed to `main`, on the phone:
+
+1. Open the news page and tap ⟳ at the top right.
+2. On the Coverage tab, pick a company with a missing cell in **Market news · market move**.
+3. Tap a missing **Crash** cell in that row.
+4. Tap **Write this line**.
+5. Check **Effect amount** shows -10.
+6. Check the pills at the top of the form show no amount.
+7. Close the form, then do steps 3-5 for a **Surge** cell and check it shows 15.
+8. In that form, tap **−** twice.
+9. Check the amount shows 13.
+10. Type a headline and tap **Save to send later**.
+11. Tap **Sync**, then **Send all**.
+12. Wait until it shows **Committed to main**.
+13. Tap ⟳, open that cell again, and check the line shows amount 13.
 
 ### Known gaps, so they are not surprises
 

@@ -501,7 +501,8 @@ function openForm(target) {
     request = { action: "add", slot: { row: target.row.key, subject: target.row.subject, subject_kind: target.row.subject_kind, cell: target.index } };
     if (target.pair) request.slot.pair = target.pair;
     ({ kind, fixed, tokens } = cell.slot);
-    values = {};
+    // A new market line starts with its move's amount (D369); still editable.
+    values = { ...(cell.slot.defaults || {}) };
     draftKey = `add:${target.row.key}:${target.row.subject}:${target.index}` + (target.pair ? `:${target.pair}` : "");
     title = `${subjectName(target.row)} · ${target.row.label} · ${columnName(target.row, target.index)}`;
   } else {
