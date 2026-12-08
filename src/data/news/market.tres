@@ -285,7 +285,7 @@ moves = 16
 headline = "Daily Screen Time Set to Pass 24 Hours by 2030"
 text = "\"We don't understand the results either,\" said the lead researcher while scrolling through data on a tablet."
 target_company = &"boobtube"
-amount = 10
+amount = 15
 
 [sub_resource type="Resource" id="Resource_fg4dq"]
 script = ExtResource("3_x0qgy")
@@ -295,7 +295,7 @@ moves = 8
 headline = "New Regulations Make Video Ads Unskippable"
 text = "Skipping ads before a video can now result in a $10,000 fine, 10 years in prison, or a 10 year subscription contract. Failure to pay the monthly subscription fee may result in garnished wages."
 target_company = &"boobtube"
-amount = 5
+amount = 10
 
 [sub_resource type="Resource" id="Resource_ecmgq"]
 script = ExtResource("3_x0qgy")
@@ -304,7 +304,7 @@ moves = 4
 headline = "To Make Ends Meet, Parents Spend More Time with Children"
 text = "\"Now, we only have one phone, each,\" said one father."
 target_company = &"boobtube"
-amount = -5
+amount = 5
 
 [sub_resource type="Resource" id="Resource_43meh"]
 script = ExtResource("3_x0qgy")
@@ -411,7 +411,7 @@ moves = 4
 headline = "Shrinkflation Comes for Chicken Breasts"
 text = "\"The chickens are able to stand up on their own two feet now,\" said one chicken farmer. \"I've never seen anything like it.\""
 target_company = &"chichen"
-amount = -5
+amount = 5
 
 [sub_resource type="Resource" id="Resource_mkt_bull_up_p1"]
 script = ExtResource("3_x0qgy")
@@ -421,7 +421,7 @@ moves = 8
 headline = "Repeated Salmonella Outbreaks Have Frozen Food Feeling \"Healthy\""
 text = "\"I can't trust vegetables anymore,\" one anonymous customer said. \"Can't they give [the undocumented workers] a bathroom break? Or at least a diaper?\" Paying a higher price was deemed a bridge too far."
 target_company = &"chichen"
-amount = 5
+amount = 10
 
 [sub_resource type="Resource" id="Resource_mkt_bull_surge_p1"]
 script = ExtResource("3_x0qgy")
@@ -431,7 +431,7 @@ moves = 16
 headline = "\"Cluck O'Clock\" A Hit Among Elder Care Residents"
 text = "\"It's easily the best thing they'll eat all week,\" said one care worker."
 target_company = &"chichen"
-amount = 10
+amount = 15
 
 [sub_resource type="Resource" id="Resource_mkt_any_any_p3_c1"]
 script = ExtResource("3_clpi7")
@@ -526,7 +526,7 @@ moves = 8
 headline = "Successful Plane Landing Rate Rises Above 80% For Time In a Decade"
 text = "An industry wide push to retrofit planes with landing gear that doesn't fly off as soon as it's deployed has proven crucial in shifting the public opinion on industry safety"
 target_company = &"easy-breezy-air"
-amount = 5
+amount = 10
 
 [sub_resource type="Resource" id="Resource_mkt_bull_surge_p2"]
 script = ExtResource("3_x0qgy")
@@ -536,7 +536,7 @@ moves = 16
 headline = "Deregulation of Commercial Pilot Licensing Drives Down Labor Costs"
 text = "\"Anyone can fly a plane these days,\" said the Super Intelligent flight instructor. \"By saving time on training and flight hours, we can dedicate even more of ourselves, and our employyes' time, to our customers.\""
 target_company = &"easy-breezy-air"
-amount = 10
+amount = 15
 
 [sub_resource type="Resource" id="Resource_mkt_any_any_p7_c1"]
 script = ExtResource("3_clpi7")
@@ -658,7 +658,7 @@ moves = 16
 headline = "Used Electric Cars Find Second I use in Controlled Demolitions"
 text = "\"Just plug them in the wrong socket and run away as fast as you can,\" one contractor described the process."
 target_company = &"electro_moto"
-amount = 10
+amount = 15
 
 [sub_resource type="Resource" id="Resource_mkt_bull_up_p3"]
 script = ExtResource("3_x0qgy")
@@ -668,7 +668,7 @@ moves = 8
 headline = "Daytona 500 Goes Electric"
 text = "With the price of gas now hovering around $100 a gallon, the motorsport can longer afford to keep its old motors running. \"I'm glad I'll be dead before I see it,\" said one professional driver as he was pulled from his burning wreckage"
 target_company = &"electro_moto"
-amount = 5
+amount = 10
 
 [sub_resource type="Resource" id="Resource_mkt_any_flat_p3"]
 script = ExtResource("3_x0qgy")
