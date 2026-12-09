@@ -554,3 +554,36 @@ func test_the_market_news_lever() -> void:
 	for company_id: StringName in spread.news_hits:
 		assert_lte(spread.news_hits[company_id], spread.news_years, "one company a year")
 	assert_true(_library.news.market_news.size() > 0, "the library's own list is left alone")
+
+
+## The market-wide swing levers of the study: a tide and a stronger sentiment
+## each move the market, the tide is the same match after match for a seed,
+## and the two market timers play only when named.
+func test_the_market_swing_levers() -> void:
+	assert_gt(_runs[0].together_years, 0, "every match measures how far the companies move together")
+	assert_between(_runs[0].together / float(_runs[0].together_years), 0.5, 1.0)
+	var tide: Levers = Levers.new()
+	tide.tide_swing = 50
+	tide.tide_limit = 120.0
+	var first: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, tide
+	)
+	var again: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, tide
+	)
+	assert_ne(first.final_prices, _runs[0].final_prices, "a tide moves prices")
+	assert_eq(first.final_prices, again.final_prices, "and is the same for the same seed")
+	var gain: Levers = Levers.new()
+	gain.sentiment_gain = 4.0
+	var louder: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, gain
+	)
+	assert_ne(louder.final_prices, _runs[0].final_prices, "a stronger sentiment moves prices")
+	assert_false(&"DIPPER" in BalanceMatch.ALL_STRATEGIES)
+	assert_false(&"RIDER" in BalanceMatch.ALL_STRATEGIES)
+	assert_false(&"REBOUND" in BalanceMatch.ALL_STRATEGIES)
+	var timers: Array[StringName] = [&"BOND", &"DIPPER", &"RIDER"]
+	var timed: BalanceMatch.Result = BalanceMatch.play(_library, 0, YEARS, timers)
+	assert_gt(timed.net_worth[&"DIPPER"], 0)
+	assert_gt(timed.net_worth[&"RIDER"], 0)
+	assert_ne(timed.net_worth[&"DIPPER"], timed.net_worth[&"RIDER"], "they hold opposite things after year 1")

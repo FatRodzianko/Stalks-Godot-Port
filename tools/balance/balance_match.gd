@@ -64,13 +64,21 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   ones and its own personal one (§8.5, D245).
 ## - WHISPER2 plays exactly as WHISPER, as a second player with its own
 ##   personal whispers, so two readers in one match can be measured (D248).
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP"]
+## - DIPPER and RIDER time the whole market and pick nothing: DIPPER holds the
+##   index after a year the market fell and the bond after one it rose; RIDER
+##   the other way round. Both hold the index in year 1. They measure whether
+##   next year's market can be read from this year's.
+## - REBOUND buys the companies with the most bad news still in their price,
+##   as a share of it. News coins fade by half a year, so half of a bad line
+##   comes back next year whatever else happens; this measures whether that
+##   is worth chasing (docs/stalkleheads-market-audit.md).
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
-	&"PUMP",
+	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -161,6 +169,14 @@ class Result:
 	## many years each company was hit (an industry line hits its members).
 	var news_years: int = 0
 	var news_hits: Dictionary[StringName, int] = {}
+	## How much the companies move together: per year, the larger side's
+	## share of the companies whose price moved (risers or fallers), summed;
+	## the years counted; the years three-quarters or more moved one way; and
+	## the sum of |index move| in percent.
+	var together: float = 0.0
+	var together_years: int = 0
+	var broad_years: int = 0
+	var index_abs: float = 0.0
 
 
 ## What the strategies read: the published state, plus the two figures a report
@@ -357,6 +373,22 @@ static func play(
 			result.bull_years += 1
 		if outcome.squeezed:
 			result.squeezes += 1
+		var risers: int = 0
+		var fallers: int = 0
+		for company_id: StringName in outcome.ledgers:
+			# The ledger is the move before any split.
+			var ledger: PriceLedger = outcome.ledgers[company_id]
+			if ledger.price_after > ledger.price_before:
+				risers += 1
+			elif ledger.price_after < ledger.price_before:
+				fallers += 1
+		if risers + fallers > 0:
+			var larger: float = float(maxi(risers, fallers)) / float(risers + fallers)
+			result.together += larger
+			result.together_years += 1
+			if larger >= 0.75:
+				result.broad_years += 1
+		result.index_abs += absf(outcome.index_move_percent)
 		if outcome.market_news != null:
 			var hit: Dictionary[StringName, int] = MarketNewsRules.hits(view.state, outcome.market_news)
 			var moved: bool = false
@@ -698,6 +730,21 @@ static func _targets(
 			return held
 		&"WHISPER", &"WHISPER2":
 			return _whisper_targets(market, alive, strategy)
+		&"REBOUND":
+			var struck: Array[Array] = []
+			for company: CompanyState in alive:
+				if company.price > 0 and company.event_carry < 0.0:
+					struck.append([company.event_carry / float(company.price), company.id])
+			if struck.is_empty():
+				return [BOND_ID]
+			return _lowest(struck)
+		&"DIPPER", &"RIDER":
+			# `sentiment` is last year's index move; 0 before year 1.
+			var fell: bool = market.state.market.sentiment < 0.0
+			var rose: bool = market.state.market.sentiment > 0.0
+			if (strategy == &"DIPPER" and rose) or (strategy == &"RIDER" and fell):
+				return [BOND_ID]
+			return [EarningsMarket.INDEX_ID]
 		&"INCOME":
 			var scored: Array[Array] = []
 			for company: CompanyState in alive:

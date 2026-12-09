@@ -88,6 +88,10 @@ extends SceneTree
 ##   --net-trades          players trade only the difference (impact's baseline)
 ##   --market-news=M       shipped (default), none, or even: every company
 ##                         with the same five market news lines
+##   --tide=N              a market-wide tide moving +/-N points a year (study)
+##   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
+##   --tide-limit=F        the tide's limit either way, default 60
+##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##
 ## PUMP, named with --strategies, plays as TREND and in the last window puts
 ## everything into TREND's top pick, so its own buying lifts its closing price.
@@ -162,7 +166,11 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --impact-limit=L      the most one share's price moves, default 0.5
   --net-trades          players trade only the difference (impact's baseline)
   --market-news=M       shipped (default), none, or even: every company
-                        with the same five market news lines"""
+                        with the same five market news lines
+  --tide=N              a market-wide tide moving +/-N points a year (study)
+  --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
+  --tide-limit=F        the tide's limit either way, default 60
+  --sentiment-gain=F    sentiment's gain as a multiple of the published one"""
 
 
 func _init() -> void:
@@ -391,6 +399,20 @@ func _init() -> void:
 					return
 			"--net-trades":
 				levers.net_trades = true
+			"--tide":
+				levers.tide_swing = value.to_int()
+				if levers.tide_swing < 0:
+					_fail("--tide must be 0 or more.")
+					return
+			"--tide-keep":
+				levers.tide_keep = value.to_float()
+				if levers.tide_keep < 0.0 or levers.tide_keep > 1.0:
+					_fail("--tide-keep must be 0 to 1.")
+					return
+			"--tide-limit":
+				levers.tide_limit = value.to_float()
+			"--sentiment-gain":
+				levers.sentiment_gain = value.to_float()
 			"--market-news":
 				if value not in ["shipped", "none", "even"]:
 					_fail("--market-news must be shipped, none or even.")
@@ -560,6 +582,22 @@ func _print_report(
 	print("market news: moved a price in %.1f%% of years; companies ever hit %d; the most-hit company in %.1f%% of years, the least-hit in %.1f%%" % [
 		100.0 * news_years / all_years, news_hits.size(), most_hit, least_hit,
 	])
+	var together: float = 0.0
+	var together_years: float = 0.0
+	var broad_years: float = 0.0
+	var index_abs: float = 0.0
+	for run: BalanceMatch.Result in runs:
+		together += run.together
+		together_years += run.together_years
+		broad_years += run.broad_years
+		index_abs += run.index_abs
+	together_years = maxf(1.0, together_years)
+	var together_pct: float = 100.0 * together / together_years
+	var broad_pct: float = 100.0 * broad_years / together_years
+	var index_mean: float = index_abs / maxf(1.0, all_years)
+	print("together: in a typical year %.1f%% of the companies that moved went the same way; three-quarters or more did in %.1f%% of years; mean |index move| %.1f%%" % [
+		together_pct, broad_pct, index_mean,
+	])
 	var impact_note: String = ""
 	if levers.trades_net():
 		impact_note = _print_impact(runs, strategies)
@@ -616,6 +654,10 @@ func _print_report(
 	if medians.has(&"RANDOM") and medians[leader] != 0:
 		random_vs_leader = "%.2f" % (float(medians[&"RANDOM"]) / float(medians[leader]))
 		print("  RANDOM median / leader median (P3): %s" % random_vs_leader)
+	var timer_note: String = ""
+	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND"]:
+		if medians.has(timer):
+			timer_note += " %s=%.1f/%d" % [String(timer).to_lower(), 100.0 * float(wins[timer]) / count, medians[timer]]
 	var margin_note: String = ""
 	if levers.changes_margin():
 		margin_note = _print_margin(runs, strategies, levers)
@@ -631,7 +673,7 @@ func _print_report(
 		share[&"INCOME"], share[&"BOND"], share[&"WHISPER"], share[&"PUMP"], contenders,
 		bull_rate / count, splits / count, bankruptcies / count, squeezes / count, flagged / count,
 		random_vs_leader, capped_share, fill_mean, crowd_share, 100.0 * crowd_top, 100.0 * crowd_bottom,
-	] + impact_note + margin_note)
+	] + timer_note + " together=%.1f broad=%.1f index=%.1f" % [together_pct, broad_pct, index_mean] + impact_note + margin_note)
 
 
 ## What price impact cost, the players' and the desk's, and each strategy's

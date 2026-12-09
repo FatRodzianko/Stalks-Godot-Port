@@ -164,6 +164,25 @@ var pump_self_flow: bool = true
 ## market news lines and are untouched.
 var market_news: StringName = &"shipped"
 
+## Market-wide swings, a study (docs/stalkleheads-tuning.md, "Market-wide
+## swings"). Not game numbers: the game has neither.
+##
+## The tide: one figure for the whole market, added to the industry
+## performance every company is valued on, so it reaches every multiple alike
+## (15 points = 0.9 turns, about 7% of a price at 12.5x). Each year it is
+## `clamp(last * tide_keep + a roll of +/-tide_swing, +/-tide_limit)`, drawn
+## from its own generator so no other draw moves. `tide_keep` 1 is a walk: a
+## year's move stays, and nothing about next year's can be read from this
+## one. Below 1 it fades toward 0, which is a cycle and can be timed.
+## `tide_swing` 0 = no tide.
+var tide_swing: int = 0
+var tide_keep: float = 1.0
+var tide_limit: float = 60.0
+
+## Sentiment's gain (`ValuationRules.SENTIMENT_GAIN`), as a multiple of the
+## published 0.02 turns per point of last year's index move. 1 = published.
+var sentiment_gain: float = 1.0
+
 ## Price impact (tools/balance/lever_impact.gd), a study, not a game rule: a
 ## trader's q-th share of one company in one window moves its price against it
 ## by `2 * impact * q / shares outstanding`, at most `impact_limit`. 0 = none.
@@ -311,6 +330,8 @@ func changes_anything() -> bool:
 		return true
 	if impact > 0.0 or net_trades or market_news != &"shipped":
 		return true
+	if tide_swing > 0 or sentiment_gain != 1.0:
+		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
 	if changes_retention() or flow_limit >= 0.0 or flow_limit_at_99 >= 0.0 or flag_at >= 0.0:
@@ -445,6 +466,10 @@ func describe() -> String:
 		parts.append("PUMP's own trades never priced")
 	if market_news != &"shipped":
 		parts.append("market news %s" % market_news)
+	if tide_swing > 0:
+		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing, tide_keep, tide_limit])
+	if sentiment_gain != 1.0:
+		parts.append("sentiment gain x%.1f" % sentiment_gain)
 	if impact > 0.0:
 		parts.append("price impact %.3f, at most %.2f a share" % [impact, impact_limit])
 	if trades_net():

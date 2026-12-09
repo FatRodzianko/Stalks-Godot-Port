@@ -1018,3 +1018,73 @@ small and it moves with the content.
 - **Assumed:** five base lines a company. The six finished companies have nine
   each (four more that any year can draw, +10, +5, -5 and -10 or close to it).
   Not measured with nine.
+
+## Market-wide swings — a study (2026-12-09, not adopted)
+
+**Why.** Companies move almost independently: in a typical year 62.6% of the
+ones that moved went the same way, where coin flips would give about 59%. The
+game announces a bull or bear year, but the board does not show one. This
+study asks whether a market-wide swing can be added without breaking the
+balance target or handing players a way to time the market. It is a
+balance-tool study only; the game has none of these levers.
+
+**The levers** (`tools/balance/levers.gd`, options in
+[development.md](development.md)):
+
+- **A tide** (`--tide=N`): one figure for the whole market, added to the
+  industry performance every company is valued on. 15 points is 0.9 turns of
+  multiple, about 7% of a price. Each year it moves by a roll of ±N from its
+  own generator.
+  - *Walk* (`--tide-keep=1`): a year's move stays. Next year cannot be read
+    from this one.
+  - *Cycle* (`--tide-keep=0.4`) and *fresh each year* (`--tide-keep=0`): the
+    tide falls back toward 0, so a high market is likelier to fall.
+- **A stronger sentiment** (`--sentiment-gain=F`): last year's market move
+  carried into this year's prices F times as strongly.
+- **Two market timers** to test for an exploit: `DIPPER` holds the index
+  after a down year and the bond after an up year; `RIDER` the opposite.
+
+**Results.** 1,000 matches (seeds 0-999), 10 years, even market news. "Same
+way" is the share of moving companies on the larger side in a typical year;
+"broad years" is the share of years where three-quarters or more moved
+together. The timers' columns come from a second run with both added: win
+share, then median net worth (the bond's is 13,426).
+
+| Variant | Leader | Bond wins | Bull years | Bankruptcies a match | Same way | Broad years | Mean index move | DIPPER | RIDER |
+|---|---|---|---|---|---|---|---|---|---|
+| published | TREND 28.3% | 1.7% | 57.4% | 0.25 | 62.6% | 11.6% | 10.2% | 0.2% / 12,436 | 1.9% / 15,438 |
+| walk ±25 | TREND 26.6% | 3.2% | 56.3% | 0.32 | 64.6% | 18.0% | 12.2% | 0.2% / 12,202 | 3.9% / 15,589 |
+| walk ±50 | LOWPE 24.7% | 4.7% | 54.3% | 0.45 | 69.4% | 34.5% | 17.3% | 0.7% / 12,060 | 2.7% / 15,277 |
+| walk ±80 | LOWPE 24.5% | 7.7% | 53.3% | 0.61 | 74.1% | 48.6% | 24.1% | 2.2% / 12,151 | 6.4% / 15,574 |
+| cycle ±50 | LOWPE 25.0% | 2.7% | 53.9% | 0.36 | 70.3% | 37.5% | 18.0% | 2.9% / 14,226 | 2.1% / 13,050 |
+| cycle ±80 | LOWPE 26.9% | 4.3% | 52.7% | 0.48 | 76.0% | 55.0% | 27.1% | 8.2% / 16,157 | 2.3% / 11,236 |
+| fresh ±50 | LOWPE 27.7% | 2.7% | 54.2% | 0.37 | 71.3% | 41.1% | 19.1% | 6.8% / 15,966 | 1.4% / 11,474 |
+| sentiment ×4 | TREND 26.9% | 2.4% | 57.3% | 0.27 | 65.3% | 20.9% | 13.0% | 0.0% / 10,803 | 4.1% / 17,869 |
+| sentiment ×8 | LOWPE 24.2% | 3.5% | 55.8% | 0.38 | 70.4% | 37.4% | 19.2% | 0.0% / 8,663 | 14.8% / 22,402 |
+
+The walk limits were 60, 120 and 160 for ±25, ±50 and ±80; the cycle and
+fresh runs used the same limits as the walk of their size.
+
+**What it shows.**
+
+- The balance target holds in every variant (leader under 30%).
+- A walk makes the market move together without a way to time it. At ±50,
+  broad years go from 11.6% to 34.5%, and neither timer gains: DIPPER's
+  median stays under the bond's and RIDER's is unchanged.
+- A cycle or a fresh roll can be timed. DIPPER's median passes the bond's
+  and its wins reach 6.8-8.2%. This is the design doc's §2.2 warning,
+  measured.
+- A stronger sentiment can be timed the other way. At ×8 RIDER wins 14.8%
+  with a median of 22,402, above every standard strategy's.
+- Every variant raises bankruptcies, the walk most (0.25 to 0.45 at ±50).
+
+**Not measured.** 25-year matches. Whether a player would feel the
+difference. Any way of showing a tide on screen.
+
+**Caution.** These runs sit on top of the index distortion found by the
+market audit ([stalkleheads-market-audit.md](stalkleheads-market-audit.md),
+finding 1). "Same way" and "broad years" count companies and are not
+affected. The index move, bull years and both timers are.
+
+**Status.** Not adopted, and not proposed until the audit's findings are
+settled.

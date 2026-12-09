@@ -874,6 +874,32 @@ have market news; `even` stands in for the finished set
 `market news:` line: how often a line moved a price, and the most-hit and
 least-hit company.
 
+**The market audit** is a second tool, `tools/market_audit.gd`. It plays
+desk-only matches and prints the figures in docs/stalkleheads-market-audit.md:
+
+```
+<godot> --headless --path . --script res://tools/market_audit.gd -- --seeds=300 --years=10
+```
+
+Its options are `--seeds=N`, `--years=N` and `--market-news=shipped|even|none`
+(default `even`). About 3 minutes at 10 years, 8 at 25.
+
+**The market-swing options** belong to a study, not to the game
+(docs/stalkleheads-tuning.md, "Market-wide swings"). Off by default.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--tide=N` | One market-wide figure, added to the industry performance every company is valued on (15 points = 0.9 turns of multiple), moving by a roll of ±N a year from its own generator | 0 (none) |
+| `--tide-keep=F` | Share of the tide kept each year: 1 is a walk, less fades toward 0 | 1 |
+| `--tide-limit=F` | The tide's limit either way | 60 |
+| `--sentiment-gain=F` | Sentiment's gain, as a multiple of `ValuationRules.SENTIMENT_GAIN` | 1 |
+
+`DIPPER` and `RIDER` (name them in `--strategies`) time the whole market: the
+index or the bond, by whether last year's market fell or rose. `REBOUND` buys
+the companies with the most bad news still in their price
+(stalkleheads-market-audit.md, finding 6). Every run prints
+a `together:` line: how many companies moved the same way in a typical year.
+
 With either set, the report prints an `impact:` line (the extra paid, players
 and desk) and what each strategy paid over a match.
 
