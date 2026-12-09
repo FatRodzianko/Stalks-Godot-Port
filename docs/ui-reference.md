@@ -335,6 +335,13 @@ report's holdings are striped, and its totals start under a bright rule. The
 sale report's lines are centered, as the same lines are under READY's question. The MARGIN dialog's eight figures are striped by
 turns with the table kit's line styles. decisions.md D376.
 
+The wipe-out report is 436 px wide: 430 px of words over a table of a 90 px
+name column, two 60 px money columns and a 66 px change. A figure too long for
+its column is shortened with `Palette.short_money` ("$24.3M"), a share count
+over 99,999 with `Palette.short_number` ("x69.0B"). The name column widens,
+in every row alike, when a holding carries a note ("x96, x192 after split").
+decisions.md D377.
+
 ## Loans
 
 Loans live in `LoanArea`, an overlay, plus a persistent nag in the bottom bar.

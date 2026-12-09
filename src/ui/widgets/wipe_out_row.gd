@@ -3,6 +3,20 @@ extends HBoxContainer
 ## One line of the wipe-out report (`WipeOutPanel`): a name, a figure at the
 ## year's start, one at its end, and the change. Shows what it is given and
 ## computes nothing; the figures come from `MarginYearChange`.
+##
+## The columns are narrow (D377): a figure too long for its column is cut down
+## with the game's one shortener, "$24.3M", as the side panel's figures are.
+## The name column is as wide as `NAME_WIDTH` unless the panel finds a longer
+## name and widens every row to it (`set_name_width`).
+
+
+## The name column's least width: a ticker and a share count, "TEAM x99.9K".
+const NAME_WIDTH: int = 90
+## The characters a year-start or year-end figure has room for, "$9,999,999":
+## the length of the caption over it, "Year start", which sets the column.
+const MONEY_CHARS: int = 10
+## The change has one more, for its sign.
+const CHANGE_CHARS: int = 11
 
 
 @onready var _holding: Label = %Holding
@@ -25,12 +39,25 @@ func show_money(
 	after_variation: StringName = &""
 ) -> void:
 	var change: int = after - before
-	var signed: String = Palette.format_money(change)
+	var signed: String = Palette.short_money(change, CHANGE_CHARS)
 	if change > 0:
-		signed = "+" + signed
-	_show(holding, Palette.format_money(before), Palette.format_money(after), signed)
+		signed = "+" + Palette.short_money(change, CHANGE_CHARS - 1)
+	_show(
+		holding, Palette.short_money(before, MONEY_CHARS),
+		Palette.short_money(after, MONEY_CHARS), signed,
+	)
 	_after.theme_type_variation = after_variation
 	_change.theme_type_variation = change_variation
+
+
+## The width the name needs to show whole.
+func name_width() -> int:
+	return ceili(_holding.get_minimum_size().x)
+
+
+## Every row of one report is given the same name column, so they line up.
+func set_name_width(width: int) -> void:
+	_holding.custom_minimum_size.x = width
 
 
 func holding_text() -> String:

@@ -15,12 +15,16 @@ extends Node
 ##     $g = "<path to>\Godot_v4.7.2-stable_win64_console.exe"
 ##     & $g --path . res://tools/stalkleheads_shot.tscn -- --panels "$env:TEMP\stalks_panels"
 ##     & $g --path . res://tools/stalkleheads_shot.tscn -- --panels "$env:TEMP\stalks_panels_stress" --stress
+##     & $g --path . res://tools/stalkleheads_shot.tscn -- --panels "$env:TEMP\stalks_panels_huge" --huge
 ##
 ## A developer tool: `tools/` is not exported.
 
 ## Shares of each company in the stressed case, and how many in the plain one.
 const STRESS_SHARES: int = 99999
 const PLAIN_SHARES: Array[int] = [5, 12, 3]
+## Shares of each of those companies in the huge case (`--huge`): figures far
+## too long for any column, to see them shortened (D377).
+const HUGE_SHARES: int = 69000000000
 
 ## What the stressed account owes, as a percent of its stalks, when in a call.
 const STRESS_CALLED_PERCENT: int = 96
@@ -31,6 +35,7 @@ const WipeOutPanelScene: PackedScene = preload("res://src/ui/widgets/wipe_out_pa
 var stage: Stage
 var out_dir: String = ""
 var stress: bool = false
+var huge: bool = false
 
 var _screen: GameplayScreen
 var _session: GameSession
@@ -137,6 +142,8 @@ func _hold_stalks() -> void:
 		var shares: int = 0
 		if stress:
 			shares = STRESS_SHARES
+		elif huge and index < PLAIN_SHARES.size():
+			shares = HUGE_SHARES
 		elif index < PLAIN_SHARES.size():
 			shares = PLAIN_SHARES[index]
 		player.set_shares(stalks[index].id, shares)

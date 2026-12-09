@@ -991,6 +991,11 @@ over ENet:
   list does not scroll; a list shows after a question that had none; a plain
   question has no list. The MARGIN dialog's eight figures are striped by
   turns. Not tested: the scroll wheel and dragging the bar.
+  D377: the wipe-out report is under 440 px wide and its table under 320, with
+  each caption ending where its figures end; figures too long for a column are
+  shortened (69 billion shares, ten million owed) and fit; figures that fit
+  are whole; a split holding widens the name column in every row alike.
+  Not tested: a bankrupt holding's note, which takes the same path.
 - **`tests/unit/test_table_layout.gd`** (the real screen at 640 x 360):
   - the side panel is 174 px on every page, with nothing held and with every
     company held at the most shares and more cash than fits

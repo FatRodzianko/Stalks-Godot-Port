@@ -34,7 +34,7 @@ grow_vertical = 2
 
 [node name="Dialog" type="PanelContainer" parent="Centre"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(430, 0)
 layout_mode = 2
 
 [node name="Body" type="VBoxContainer" parent="Centre/Dialog"]
@@ -48,7 +48,7 @@ horizontal_alignment = 1
 
 [node name="Why" type="Label" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(430, 0)
 layout_mode = 2
 text = ""
 autowrap_mode = 3

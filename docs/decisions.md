@@ -14291,3 +14291,53 @@ or summarizing them as "and 12 more": every figure the report had is still
 there. A scroll bar appears only when the list is longer than the screen.
 
 **Tests.** `tests/unit/test_margin_dialogs_fit.gd`.
+
+### D377 - The wipe-out report is narrower, and shortens figures too long for it
+
+**Date:** 2026-12-09. **Asked for by:** the owner, on seeing D376 in play: the
+table had large empty gaps between its columns, and the panel was wide. Three
+layouts were rendered in the real game (narrower table, narrower panel, both)
+for three accounts, and the owner picked both.
+
+**What it was.** The panel was 506 pixels wide and its table 454: a 150-pixel
+name column and three 90-pixel money columns, sized for the longest thing each
+could ever hold. Most reports hold "TEAM x96" and "$1,449".
+
+**What was decided.**
+
+1. **The words above the table are 430 pixels wide, not 500.** The panel is
+   436 wide (14% narrower). The words wrap to about one line more. Narrowing
+   the panel alone could not pass 8%, because the table set the floor.
+2. **The table's columns are narrow.** The name column is 90 pixels; the year
+   start and year end columns are 60 (ten characters, the length of the
+   caption "Year start"); the change is 66 (one more, for its sign). A first
+   build used 54 and 60, and its captions sat 2 pixels out of line with the
+   figures under them, because a caption wider than its column pushes itself
+   out. A column is never narrower than its own caption.
+3. **A figure too long for its column is shortened,** with the game's one
+   shortener (`Palette.short_money`, `Palette.short_number`, D371): "$24.3M",
+   "x69.0B". A figure that fits is printed whole, so money is exact up to
+   $9,999,999 and a share count up to 99,999. Before this, 69 billion shares
+   made the columns run into each other and the table wider than its panel.
+4. **The name column widens when a name needs it.** A holding that split
+   reads "TEAM x96, x192 after split", and one that went bankrupt ends
+   ", bankrupt"; both are longer than 90 pixels. `WipeOutPanel` measures the
+   longest name in the report and gives every row that width, so the note is
+   never cut off and the columns stay in line. The panel does not grow for
+   it: the widest note still fits inside the 430 pixels of words.
+
+**What this rules out.** Cutting a name off with an ellipsis (the note is the
+part that explains the line). A column sized for the worst case. A second
+shortener: the report uses the one the side panel uses.
+
+**Known limits.** The shortener has no unit above B, so trillions read
+"$6555B"; that is D371's behavior everywhere and was left alone. The words
+above the table still print every figure in full. The exact value of a
+shortened figure is not shown anywhere on the panel.
+
+**The render tool** gained `--huge` beside `--stress`: three holdings of 69
+billion shares, the case that shows the shortening.
+
+**Tests.** `tests/unit/test_margin_dialogs_fit.gd`: the widths and the
+captions' alignment, figures shortened when too long, printed whole when they
+fit, and the name column widening for a split holding.

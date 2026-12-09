@@ -990,7 +990,8 @@ than parts of a screen:
   countdown. `ask_with_emphasis` shows one phrase of the question in red.
 - **`WipeOutPanel`** — YOU WERE WIPED OUT, after a margin wipe-out (D274): one
   `WipeOutRow` per holding, then cash, the total, what was owed and the equity, from
-  the year's `MarginYearChange`.
+  the year's `MarginYearChange`. The row shortens a figure too long for its
+  column; the panel sets one name-column width for every row (D377).
 - **`MarginSalePanel`** — SOLD FOR THE MARGIN CALL, after a year whose forced sale
   sold for the local player (D312). Its lines come from `MarginSaleText`
   (`src/ui/margin_sale_text.gd`), which also words READY's preview of the same

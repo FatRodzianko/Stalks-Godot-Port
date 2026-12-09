@@ -8,8 +8,12 @@ extends Control
 ## holding, then the cash, the total, what was owed and the equity: the line
 ## that went to nothing. The holdings are striped by turns and scroll when
 ## there are more than the screen has room for; the captions above them and
-## the four totals below, under the bright `SectionRule`, stay in view (D376). Every figure comes from the year's `MarginYearChange`;
-## this computes nothing but the differences it prints.
+## the four totals below, under the bright `SectionRule`, stay in view (D376).
+## Every figure comes from the year's `MarginYearChange`; this computes nothing
+## but the differences it prints.
+##
+## The table is narrow (D377): long figures and share counts are shortened,
+## and the name column is only as wide as the longest name in this report.
 ##
 ## Like the other overlays it knows nothing about the screen behind it: the
 ## screen hands it the year's record and the state, for the stalks' names.
@@ -20,6 +24,9 @@ signal closed
 
 
 const WipeOutRowScene: PackedScene = preload("res://src/ui/widgets/wipe_out_row.tscn")
+
+## The characters a share count has room for before it is shortened: "99999".
+const SHARES_CHARS: int = 5
 
 
 @onready var _why: Label = %Why
@@ -71,6 +78,7 @@ func show_report(change: MarginYearChange, state: GameState) -> void:
 	_add_row(_totals).show_money("Equity", equity_before, equity_after,
 		_colour_of_change(equity_after - equity_before), &"Danger")
 
+	_fit_the_name_column()
 	visible = true
 	_scroll.fit_soon()
 	_close_button.grab_focus()
@@ -115,6 +123,19 @@ func rows_text() -> PackedStringArray:
 			continue
 		lines.append("%s: %s (%s)" % [row.holding_text(), row.after_text(), row.change_text()])
 	return lines
+
+
+## Every row of the report, captions and totals included.
+func rows() -> Array[WipeOutRow]:
+	var found: Array[WipeOutRow] = []
+	for child: Node in _head.get_children() + _rows.get_children() + _totals.get_children():
+		if child.get_child_count() > 0 and child.get_child(0) is WipeOutRow:
+			found.append(child.get_child(0) as WipeOutRow)
+	return found
+
+
+func dialog() -> PanelContainer:
+	return _dialog
 
 
 ## The scrolling list of holdings.
@@ -173,8 +194,21 @@ func _add_framed(box: VBoxContainer, style: StringName) -> WipeOutRow:
 	return row
 
 
-## The ticker and the shares: "TEAM x100". A stalk that went bankrupt during
-## the year says so, as it ends with nothing to sell.
+## The name column is as wide as its longest name and never narrower than the
+## row's own floor, the same in every row so the figures stay in line. Most
+## reports sit at the floor; a holding that split or went bankrupt carries a
+## note and widens it (D377).
+func _fit_the_name_column() -> void:
+	var width: int = WipeOutRow.NAME_WIDTH
+	for row: WipeOutRow in rows():
+		width = maxi(width, row.name_width())
+	for row: WipeOutRow in rows():
+		row.set_name_width(width)
+
+
+## The ticker and the shares: "TEAM x100", a long count shortened ("x69.0B").
+## A stalk that went bankrupt during the year says so, as it ends with nothing
+## to sell.
 func _holding_name(line: MarginYearChange.WipeOutLine, state: GameState) -> String:
 	var stalk: StalkState = state.stalk_by_id(line.stalk_id)
 	var name: String = String(line.stalk_id)
@@ -182,9 +216,12 @@ func _holding_name(line: MarginYearChange.WipeOutLine, state: GameState) -> Stri
 		name = String(stalk.definition.ticker)
 		if name.is_empty():
 			name = stalk.definition.display_name
-	var shares: String = "x%d" % line.shares_before
+	var shares: String = "x%s" % Palette.short_number(line.shares_before, SHARES_CHARS)
 	if line.shares_after > 0 and line.shares_after != line.shares_before:
-		shares = "x%d, x%d after split" % [line.shares_before, line.shares_after]
+		shares = "x%s, x%s after split" % [
+			Palette.short_number(line.shares_before, SHARES_CHARS),
+			Palette.short_number(line.shares_after, SHARES_CHARS),
+		]
 	if stalk != null and stalk.is_bankrupt:
 		shares += ", bankrupt"
 	return "%s %s" % [name, shares]

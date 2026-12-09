@@ -5976,6 +5976,8 @@ One machine, no Steam, a build containing D376.
 15. Check **Close** on **YOU WERE WIPED OUT** is in the middle of the panel.
 16. Check the holdings in the table have every other line shaded.
 17. Check a bright green line, with space around it, sits between the last holding and **Cash**.
+18. Check the table is narrow, with no wide gaps between its columns (D377).
+19. Check each of **Year start**, **Year end** and **Change** ends exactly above the figures under it.
 
 If a year on the way starts with a **SOLD FOR THE MARGIN CALL** panel, check
 its list of sales and its **Total** are centered, as the list under the
@@ -5989,6 +5991,10 @@ and can be looked at with the render tool; from the project root, with
 ```
 <godot> --path . res://tools/stalkleheads_shot.tscn -- --panels <folder> --stress
 ```
+
+Figures too long for the wipe-out report's columns (D377) cannot be reached by
+hand either. `--huge` in place of `--stress` renders three holdings of 69
+billion shares, where they read "x69.0B" and "$6555B".
 
 ### Known gaps, so they are not surprises
 

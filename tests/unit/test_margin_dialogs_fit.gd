@@ -97,6 +97,94 @@ func test_a_small_wipe_out_does_not_scroll() -> void:
 	assert_false(panel.scroll().is_scrolling(), "no bar when everything fits")
 
 
+## The report was 506 wide with a 454-wide table of mostly empty columns
+## (owner, 2026-12-09). D377: a 430-wide text and a table of narrow columns.
+func test_the_wipe_out_report_is_narrow() -> void:
+	var panel: WipeOutPanel = _wipe_out(3)
+	await wait_physics_frames(3)
+
+	assert_lt(panel.dialog().size.x, 440.0, "the report, 506 before")
+	assert_lt((panel.get_node("%Head") as Control).size.x, 320.0, "the table, 454 before")
+	assert_lt((panel.get_node("%Totals") as Control).size.x, 320.0)
+	# A caption wider than its column pushes itself out of line with the figures.
+	var rows: Array[WipeOutRow] = panel.rows()
+	for column: String in ["%Before", "%After", "%Change"]:
+		var caption: Control = rows[0].get_node(column)
+		for row: WipeOutRow in rows:
+			var figure: Control = row.get_node(column)
+			assert_eq(figure.get_global_rect().end.x, caption.get_global_rect().end.x, "%s lines up" % column)
+
+
+## Figures too long for a column are cut down, never left to run into the
+## next column: 69 billion shares made the table wider than its panel.
+func test_a_wipe_out_shortens_figures_too_long_for_their_columns() -> void:
+	var panel: WipeOutPanel = _in_the_picture(WipeOutScene.instantiate())
+	var stalk: StalkState = _session.state().stalks[0]
+	var change: MarginYearChange = MarginYearChange.new()
+	change.wiped_out = true
+	change.holdings_before = [MarginYearChange.Sale.make(stalk.id, 69000000000, 95)]
+	change.wipe_out_sales = [MarginYearChange.Sale.make(stalk.id, 69000000000, 40)]
+	change.owed_at_start = 9999999
+	change.owed_at_wipe_out = 10000000
+	panel.show_report(change, _session.state())
+	await wait_physics_frames(3)
+
+	var rows: PackedStringArray = panel.rows_text()
+	assert_eq(rows[0], "%s x69.0B: $2760B (-$3795B)" % stalk.definition.ticker)
+	assert_string_starts_with(rows[3], "Owed: $10.0M", "ten million is one character too long")
+	assert_lt(panel.dialog().size.x, 440.0, "the report is no wider for it")
+	for row: WipeOutRow in panel.rows():
+		for label: Label in [row.get_node("%Before"), row.get_node("%After"), row.get_node("%Change")]:
+			assert_true(
+				label.get_minimum_size().x <= label.size.x,
+				"'%s' fits its column" % label.text,
+			)
+
+
+## A figure that fits is printed whole: nothing is shortened for the sake of it.
+func test_a_wipe_out_prints_figures_that_fit_in_full() -> void:
+	var panel: WipeOutPanel = _in_the_picture(WipeOutScene.instantiate())
+	var stalk: StalkState = _session.state().stalks[0]
+	var change: MarginYearChange = MarginYearChange.new()
+	change.wiped_out = true
+	change.holdings_before = [MarginYearChange.Sale.make(stalk.id, 99999, 99)]
+	change.wipe_out_sales = [MarginYearChange.Sale.make(stalk.id, 99999, 1)]
+	change.owed_at_wipe_out = 9999999
+	panel.show_report(change, _session.state())
+	await wait_physics_frames(3)
+
+	var rows: PackedStringArray = panel.rows_text()
+	assert_eq(rows[0], "%s x99999: $99,999 (-$9,799,902)" % stalk.definition.ticker)
+	assert_string_starts_with(rows[3], "Owed: $9,999,999")
+
+
+## A holding that split carries a note longer than the name column. The column
+## widens to it, in every row alike, rather than cutting the note off.
+func test_a_wipe_outs_name_column_widens_for_a_split_holding() -> void:
+	var panel: WipeOutPanel = _in_the_picture(WipeOutScene.instantiate())
+	var stalks: Array[StalkState] = _session.state().stalks
+	var change: MarginYearChange = MarginYearChange.new()
+	change.wiped_out = true
+	change.holdings_before = [
+		MarginYearChange.Sale.make(stalks[0].id, 96, 160), MarginYearChange.Sale.make(stalks[1].id, 5, 50),
+	]
+	change.wipe_out_sales = [
+		MarginYearChange.Sale.make(stalks[0].id, 192, 40), MarginYearChange.Sale.make(stalks[1].id, 5, 20),
+	]
+	panel.show_report(change, _session.state())
+	await wait_physics_frames(3)
+
+	var widths: Array[float] = []
+	for row: WipeOutRow in panel.rows():
+		var name: Label = row.get_node("%Holding")
+		widths.append(name.size.x)
+		assert_true(name.get_minimum_size().x <= name.size.x, "'%s' shows whole" % name.text)
+	assert_string_contains(panel.rows_text()[0], "x96, x192 after split")
+	assert_gt(widths[0], float(WipeOutRow.NAME_WIDTH), "wider than the floor")
+	assert_eq(widths.min(), widths.max(), "every row has the same name column")
+	assert_lt(panel.dialog().size.x, 440.0, "and the report is no wider for it")
+
+
 ## Close sits in the middle, as on the news and the sale report (owner,
 ## 2026-12-08). It was on the right, copied from the MARGIN dialog.
 func test_the_wipe_out_reports_close_is_centered() -> void:

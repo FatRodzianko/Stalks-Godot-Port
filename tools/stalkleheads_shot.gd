@@ -63,6 +63,7 @@ func _ready() -> void:
 		_audit.set("stage", _stage)
 		_audit.set("out_dir", args[panels_at + 1])
 		_audit.set("stress", args.has("--stress"))
+		_audit.set("huge", args.has("--huge"))
 		add_child(_audit)
 		_audit.call("run")
 	elif at >= 0 and at + 1 < args.size():
