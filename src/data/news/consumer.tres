@@ -82,6 +82,71 @@ industry_id = &"consumer"
 text = "Ironically named \"Yacht Club\" dive bars see sudden surge among nouveau yacht owners. \"I'm not sure they get it,\" said one bartender."
 requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_1"])
 
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p1_c1"]
+script = ExtResource("4_oxki7")
+target = 1
+target_id = &"ginkgo_pals"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p1"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_p1"
+industry_id = &"consumer"
+text = "Can consumers continue to be fooled into collecting cheap plastic garbage? Why the toy industry is going all in on continued arrested development"
+move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p2_c1"]
+script = ExtResource("4_oxki7")
+target = 1
+target_id = &"ginkgo_pals"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p2"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_p2"
+industry_id = &"consumer"
+text = "Some educators question the need for Comfort Toys in high schools. Thankfully, the schools listened to the students instead"
+move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p3_c1"]
+script = ExtResource("4_oxki7")
+target = 1
+target_id = &"ginkgo_pals"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p3"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_p3"
+industry_id = &"consumer"
+text = "{industry} insiders expected more from GinkgoPals. \"It's the same exact crap as before,\" one said. \"But at least it sells, I guess\""
+move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p4_c1"]
+script = ExtResource("4_oxki7")
+target = 1
+target_id = &"ginkgo_pals"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p4"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_p4"
+industry_id = &"consumer"
+text = "The Importance of a Flared Base: How biofing caught the toy industry by surprise"
+move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p5_c1"]
+script = ExtResource("4_oxki7")
+target = 1
+target_id = &"ginkgo_pals"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p5"]
+script = ExtResource("4_x32vk")
+id = &"ind_consumer_any_p5"
+industry_id = &"consumer"
+text = "Mass recalls for GinkgoPals after consumers discover exposure to sunlight will set them aflame"
+move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p5_c1")])
+
 [resource]
 script = ExtResource("5_j5p02")
-industry_reports = Array[ExtResource("4_x32vk")]([SubResource("Resource_fwv65"), SubResource("Resource_abnlu"), SubResource("Resource_3gy6f"), SubResource("Resource_hy30v"), SubResource("Resource_ipxpo"), SubResource("Resource_u3031"), SubResource("Resource_oxki7"), SubResource("Resource_5uas5"), SubResource("Resource_x3liq"), SubResource("Resource_x32vk")])
+industry_reports = Array[ExtResource("4_x32vk")]([SubResource("Resource_fwv65"), SubResource("Resource_abnlu"), SubResource("Resource_3gy6f"), SubResource("Resource_hy30v"), SubResource("Resource_ipxpo"), SubResource("Resource_u3031"), SubResource("Resource_oxki7"), SubResource("Resource_5uas5"), SubResource("Resource_x3liq"), SubResource("Resource_x32vk"), SubResource("Resource_ind_consumer_any_p1"), SubResource("Resource_ind_consumer_any_p2"), SubResource("Resource_ind_consumer_any_p3"), SubResource("Resource_ind_consumer_any_p4"), SubResource("Resource_ind_consumer_any_p5")])
