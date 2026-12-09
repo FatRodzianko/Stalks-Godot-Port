@@ -14454,3 +14454,41 @@ the first shot, `year_turn_news`, is the panel as the turn opened it.
 `tools/more_shot.gd` does the same and goes on to the base game's panel
 (frames 18 and 24). Neither writes the machine's settings. The manual
 sections CB to CF are marked as passed.
+
+### D381 - The base game's bars mirror each other too
+
+**Date:** 2026-12-09. **Asked for by:** the owner, from before and after
+renders of the base game with the StalkleHeads bars, loans on and loans off.
+
+D371 set out a StalkleHeads match's top and bottom bars as three boxes each,
+the pairs one width, and left the base game's alone. The two games share
+those bars, so the difference was one function the base game never ran. It
+runs it now.
+
+1. **`GameplayScreen._mirror_bars` runs for both games**, once, from `setup`.
+   It used to run when the StalkleHeads tabs were built.
+2. **What changes in the base game.** The year is written at 16 px
+   (`YearHeading`) in a box sized for "Year: 99/99", so the headline has
+   about 60 px more room and does not move as the years pass. The bottom
+   bar's one frame becomes three framed boxes: the loan button's, the
+   messages', and READY's, as wide as the year box, the event strip and the
+   YEEHAW box above them. Nothing between the bars is touched.
+3. **The bottom-left box stays when it is empty.** The base game used to
+   hide the loan button's box with the button, so a match without loans had
+   nothing there. It now shows an empty framed box, as a StalkleHeads match
+   with no loans and no margin already did. The owner saw this render before
+   asking for the change. Hiding the box when it is empty was not rendered
+   and not built; it would make the bottom bar's dividers stop lining up
+   with the top bar's in those matches.
+4. **Removed:** the `_bars_mirrored` flag and the handler that hid the loan
+   box's frame with the button. With one layout for both games neither has a
+   second case to choose.
+
+**What this rules out:** a bar layout per game. A change to the bars now
+reaches both.
+
+**Tests.** `tests/unit/test_table_layout.gd`: the base game's three pairs are
+one width and start together, its bottom boxes are framed, its year is at
+the smaller size, the loan box's frame stays when the button goes, and its
+boards are still shown. `tests/unit/test_gameplay_screen.gd`: the messages
+still run up to READY, now with the two frames' edges between them.

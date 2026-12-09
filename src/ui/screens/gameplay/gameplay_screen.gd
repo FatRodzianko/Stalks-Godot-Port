@@ -29,8 +29,8 @@ const MarginSalePanelScene: PackedScene = preload("res://src/ui/widgets/margin_s
 
 const MESSAGE_SECONDS: float = 5.0
 
-## The widest the year can read, which a StalkleHeads match's year box is made
-## to hold (`_mirror_bars`).
+## The widest the year can read, which the year box is made to hold
+## (`_mirror_bars`).
 const WIDEST_YEAR: String = "Year: 99/99"
 
 ## The words READY's wipe-out question shows in red (owner, manual run of AU).
@@ -97,8 +97,6 @@ var _viewing_final_board: bool = false
 
 var _session: GameSession
 
-## Whether the bars have been set out as a StalkleHeads match's (`_mirror_bars`).
-var _bars_mirrored: bool = false
 ## Steam portraits for the MESSAGES tab's bars (D277). Null without Steam.
 var _avatars: AvatarCache
 
@@ -179,8 +177,6 @@ var _my_shares: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
-	_loan_box.visibility_changed.connect(_on_loan_box_visibility_changed)
-	_on_loan_box_visibility_changed()
 	_ready_button.pressed.connect(_on_ready_pressed)
 	_loan_button.pressed.connect(_on_loan_button_pressed)
 	_yeehaw_button.pressed.connect(_on_yeehaw_pressed)
@@ -291,6 +287,7 @@ func _attach(session: GameSession) -> void:
 	_build_confirm_panel()
 	_build_news_panel()
 	_build_stalk_panel()
+	_mirror_bars()
 	_ensure_market_tabs()
 	_event_flavour.more_requested.connect(_on_more_requested)
 	_reset_event_panel()
@@ -502,21 +499,22 @@ func wipe_out_panel() -> WipeOutPanel:
 	return _wipe_out_panel
 
 
-## A StalkleHeads match's top and bottom bars mirror each other (decisions.md
-## D371): three framed boxes each, the left ones one width and the right ones
+## The top and bottom bars mirror each other (decisions.md D371, and D381 for
+## the base game): three framed boxes each, the left ones one width and the right ones
 ## one width, so the middle boxes start and end together.
 ##
 ## - **The year box is a set width**, the widest year there can be at its
 ##   size, so the headline beside it never moves as the years pass. Its text
 ##   is smaller here (`YearHeading`), which gives the headline the room.
 ## - **The bottom bar's one frame becomes three**: the bar itself goes
-##   unframed and its three parts, which the base game leaves unframed, take
-##   the ordinary frame. What is in them and the lines they reserve (D63) are
+##   unframed and its three parts, unframed in the scene, take the ordinary
+##   frame. What is in them and the lines they reserve (D63) are
 ##   not touched; the heights of the two bars stay different for that reason.
 ##
-## The base game never calls this, so its bars are as they were.
+## Both games run this, once, from `setup`. The left box holds the loan button
+## and stays when the button is hidden, as it mirrors the year box above it; in
+## a match with no loans and no margin it is an empty box.
 func _mirror_bars() -> void:
-	_bars_mirrored = true
 	_year_label.theme_type_variation = &"YearHeading"
 	_year_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_year_label.clip_text = true
@@ -533,12 +531,6 @@ func _mirror_bars() -> void:
 	_loan_frame.custom_minimum_size.x = left
 	_loan_frame.visible = true
 	_ready_frame.custom_minimum_size.x = _yeehaw_panel.custom_minimum_size.x
-
-
-## The loan button's box hides with it in the base game, so it leaves no gap;
-## a StalkleHeads match keeps the box, which mirrors the year box above it.
-func _on_loan_box_visibility_changed() -> void:
-	_loan_frame.visible = _loan_box.visible or _bars_mirrored
 
 
 ## Puts the StalkleHeads tabs where the boards were, the first time the match
@@ -558,7 +550,6 @@ func _ensure_market_tabs() -> void:
 		return
 	_boards.visible = false
 	_market_slot.visible = true
-	_mirror_bars()
 	_market_tabs = MarketTabsScene.instantiate()
 	_market_slot.add_child(_market_tabs)
 	_market_tabs.build(game)

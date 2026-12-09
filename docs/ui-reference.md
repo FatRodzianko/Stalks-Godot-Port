@@ -264,13 +264,13 @@ To change how tables look, change the Theme's `TableRow`, `TableRowSelected`,
 `TableLine`, `TableLineStripe`, `TableLineSelected`, `HeaderCard` and
 `HeaderCell` variations, or `CellRow`; never one table.
 
-**The bars** (D371). In a StalkleHeads match the top and bottom bars are set out
+**The bars** (D371, and D381 for the base game). In both games the top and bottom bars are set out
 to the same three widths, so their dividers line up: the year box over the loan
 box (94 px), the event strip over the messages box (404 px), the YEEHAW box over
 READY (128 px). The year is written at 16 px and its box is sized for "Year:
 99/99", so it never changes width. The heights differ, 47 px above and 60 below,
-because the bottom bar reserves room for the loan box (D63). The base game's
-bars are as they were.
+because the bottom bar reserves room for the loan box (D63). In a match with
+no loans and no margin the bottom-left box is empty.
 
 **Dividers** (D254) are two `HSeparator` theme type variations, never a colour on a
 node: `SectionRule`, bright green, 13 px tall, between sections; `MinorRule`, dark

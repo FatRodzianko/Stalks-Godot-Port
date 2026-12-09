@@ -1617,11 +1617,11 @@ prepared and checked through it (D183).
 up to that and every cell clipping, with figures shortened by
 `Palette.short_number` and `short_money` when they do not fit. `MarketTabs` holds
 the Exchange's right margin to the panel's frame (`_match_side_width`). **The
-bars** of a StalkleHeads match are set to three shared widths by
-`GameplayScreen._mirror_bars`, run once when the tabs are built; three
+bars** of both games are set to three shared widths by
+`GameplayScreen._mirror_bars`, run once from `setup` (D381); three
 `PanelContainer` wrappers in the bottom bar (`LoanFrame`, `MessagesFrame`,
-`ReadyFrame`, theme variation `Unframed`) take the widths, and a base game match
-never runs it.
+`ReadyFrame`, theme variation `Unframed` in the scene) take the widths and the
+ordinary frame.
 
 **The side panel** is open on EXCHANGE always and on the other tabs only when one
 of its buttons is pressed; changing tab closes it (D183). Elsewhere it lies over the

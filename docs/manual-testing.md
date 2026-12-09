@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg)
 
 ---
 
@@ -6031,6 +6031,31 @@ One machine, no Steam, a build containing D379.
 13. Click **Close**.
 14. Start a new game with **Game** set to the base game.
 15. Check its news panel has no line above **Don't show again** and looks as it did before.
+
+<a id="section-cg"></a>
+
+### CG - The base game's top and bottom bars (decisions.md D381)
+
+One machine, no Steam, a build containing D381.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to the base game.
+4. Tick **Loans**.
+5. Click **START**.
+6. Check the year, top left, is in a box of its own and reads **Year: 0/10** in smaller text than before.
+7. Check the bottom bar is three framed boxes: one on the left, a wide one in the middle, one on the right.
+8. Check the left box is as wide as the year box above it.
+9. Check the right box, with **Ready for New Year**, is as wide as the **Can I Get a Yeehaw?** box above it.
+10. Click **Ready for New Year**.
+11. Check the year box did not change width.
+12. Click **LOANS** in the bottom-left box.
+13. Borrow any amount.
+14. Check the loan button and its line under it stay inside the bottom-left box.
+15. Start a new game with **Loans** not ticked.
+16. Check the bottom-left box is there and empty.
+17. Start a new game with **Game** set to **StalkleHeads**.
+18. Check its top and bottom bars look as they did before.
 
 ### Known gaps, so they are not surprises
 

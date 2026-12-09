@@ -1323,5 +1323,13 @@ func test_the_messages_run_up_to_the_ready_button() -> void:
 	var info: Control = screen.get_node("%InfoLabel")
 	var ready_button: Control = screen.get_node("%ReadyButton")
 	var gap: float = ready_button.global_position.x - (info.global_position.x + info.size.x)
-	assert_almost_eq(gap, float(bar.get_theme_constant("separation")), 1.0,
+	# Each stands in its own framed box since D381, so the two frames' edges
+	# are between them as well as the bar's own gap. Nothing else is.
+	var messages_frame: PanelContainer = screen.get_node("%MessagesFrame")
+	var ready_frame: PanelContainer = screen.get_node("%ReadyFrame")
+	var frames: float = (
+		messages_frame.get_theme_stylebox(&"panel").get_margin(SIDE_RIGHT)
+		+ ready_frame.get_theme_stylebox(&"panel").get_margin(SIDE_LEFT)
+	)
+	assert_almost_eq(gap, float(bar.get_theme_constant("separation")) + frames, 1.0,
 		"nothing sits between the messages and the ready button")

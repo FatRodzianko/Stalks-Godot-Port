@@ -705,22 +705,26 @@ func test_the_year_box_does_not_change_width_with_the_year() -> void:
 	assert_true(width <= label.size.x, "and the widest year fits it")
 
 
-## None of that reaches the base game: one frame round its bottom bar, the
-## year at its own size, the loan button's box gone when the button is.
-func test_the_base_games_bars_are_as_they_were() -> void:
+## The base game's bars are set out the same way (D381): three framed boxes
+## below, the pairs one width, the year at the smaller size in its set-width
+## box. The loan button's box stays when the button is hidden.
+func test_the_base_games_bars_mirror_each_other_too() -> void:
 	_start(GameMode.Value.BASE, 1)
 	await wait_physics_frames(2)
 	assert_null(_screen.market_tabs())
-	assert_eq((_screen.get_node("%BottomBar") as Control).theme_type_variation, &"")
-	for name: String in ["%LoanFrame", "%MessagesFrame", "%ReadyFrame"]:
-		var frame: PanelContainer = _screen.get_node(name)
-		assert_eq(frame.theme_type_variation, &"Unframed", name)
-		var style: StyleBox = frame.get_theme_stylebox(&"panel")
-		assert_eq(style.get_minimum_size(), Vector2.ZERO, "%s adds nothing" % name)
-	assert_eq((_screen.get_node("%YearLabel") as Label).theme_type_variation, &"Heading")
-	assert_eq((_screen.get_node("%YearPanel") as Control).custom_minimum_size.x, 0.0)
+	assert_eq((_screen.get_node("%BottomBar") as Control).theme_type_variation, &"Unframed")
+	assert_eq((_screen.get_node("%YearLabel") as Label).theme_type_variation, &"YearHeading")
+	var pairs: Array[Array] = [
+		["%YearPanel", "%LoanFrame"], ["%EventPanel", "%MessagesFrame"], ["%YeehawPanel", "%ReadyFrame"],
+	]
+	for pair: Array in pairs:
+		var top: Control = _screen.get_node(pair[0])
+		var bottom: PanelContainer = _screen.get_node(pair[1])
+		assert_eq(bottom.theme_type_variation, &"", "%s is framed" % pair[1])
+		assert_eq(top.global_position.x, bottom.global_position.x, "%s and %s start together" % pair)
+		assert_eq(top.size.x, bottom.size.x, "%s and %s are one width" % pair)
 	var loan_box: Control = _screen.get_node("%LoanBox")
 	var loan_frame: Control = _screen.get_node("%LoanFrame")
-	assert_eq(loan_frame.visible, loan_box.visible)
-	loan_box.visible = not loan_box.visible
-	assert_eq(loan_frame.visible, loan_box.visible, "the box goes when the button goes")
+	loan_box.visible = false
+	assert_true(loan_frame.visible, "the box stays when the button goes")
+	assert_true((_screen.get_node("%Boards") as Control).visible, "the boards are the base game's own")
