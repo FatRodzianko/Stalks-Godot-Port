@@ -6,44 +6,6 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
-[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
-
-[sub_resource type="Resource" id="Resource_cnews_ginkgo_pals_surge_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_ginkgo_pals_surge_p1"
-company_id = &"ginkgo_pals"
-moves = 16
-text = "The new WonderComics {company} have the squarest heads we've made yet"
-
-[sub_resource type="Resource" id="Resource_cnews_ginkgo_pals_up_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_ginkgo_pals_up_p1"
-company_id = &"ginkgo_pals"
-moves = 8
-text = "New cheap source of recyclable plastic found in whale mass grave sites"
-
-[sub_resource type="Resource" id="Resource_cnews_ginkgo_pals_flat_p1"]
-script = ExtResource("2_lywld")
-id = &"cnews_ginkgo_pals_flat_p1"
-company_id = &"ginkgo_pals"
-moves = 4
-text = "Even with the new \"tactical wings,\" the new PonyPals aren't exactly flying off the shelves"
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p19_c1"]
-script = ExtResource("7_inbox")
-target = 2
-moves = 2
-
-[sub_resource type="Resource" id="Resource_mkt_any_any_p19"]
-script = ExtResource("4_c5isr")
-id = &"mkt_any_any_p19"
-headline = "New EPA Regulations on Plastic Waste Take Effect"
-text = "{company} claims that the government has made it illegal to \"throw away your own toys.\" Claims consumers will be \"forced to stuff their homes with garbage they don't want\" if the new regulations are enforced."
-target_company = &"ginkgo_pals"
-amount = -5
-move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p19_c1")])
 
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p19")])
-company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_ginkgo_pals_surge_p1"), SubResource("Resource_cnews_ginkgo_pals_up_p1"), SubResource("Resource_cnews_ginkgo_pals_flat_p1")])
