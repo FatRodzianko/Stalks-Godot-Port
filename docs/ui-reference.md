@@ -256,7 +256,7 @@ characters. Three things are the same on all of them:
   first. A figure column's first click puts the largest first; a name column's,
   A to Z.
 - **Lines.** Plain, or (INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST,
-  the ledger "why the price moved" with its Total, and the news panel's year
+  the COMPANIES list (D373), the ledger "why the price moved" with its Total, and the news panel's year
   in review, D372) ruled and striped: a dark line under each and every other one shaded, the
   Company tab's earnings grid colors. A selected line is a solid band.
 

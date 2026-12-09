@@ -45,6 +45,9 @@ const NO_SORT: int = -1
 
 
 var _rows: Dictionary[StringName, CellRow] = {}
+
+## The company on the tab, whose line is the solid band.
+var _shown_id: StringName = &""
 ## The match's order, and each company's sort keys, from the last refresh.
 var _order: Array[StringName] = []
 var _keys: Dictionary[StringName, Array] = {}
@@ -71,6 +74,7 @@ func _ready() -> void:
 func refresh(context: TradeContext, shown_id: StringName) -> void:
 	var state: GameState = context.state
 	_order.clear()
+	_shown_id = shown_id
 	for stalk: StalkState in state.stalks:
 		_order.append(stalk.id)
 		var row: CellRow = _rows.get(stalk.id)
@@ -91,7 +95,6 @@ func refresh(context: TradeContext, shown_id: StringName) -> void:
 		if context.held(stalk.id) > 0:
 			mark = OWNED_MARK
 		row.set_texts([String(stalk.definition.ticker), mark + stalk.definition.display_name, npc])
-		row.show_as_row(stalk.id == shown_id)
 		_keys[stalk.id] = [String(stalk.definition.ticker), stalk.definition.display_name.to_lower(), holders]
 	_apply_sort()
 
@@ -165,6 +168,9 @@ func _apply_sort() -> void:
 		var row: CellRow = _rows.get(ids[index])
 		if row != null:
 			_list.move_child(row, index)
+			# Striped by where the line shows, so a sort keeps every other
+			# line shaded (D373).
+			row.show_as_line(index, ids[index] == _shown_id)
 
 
 ## By the sorted column, ties in the match's order, so the list is stable.

@@ -1006,7 +1006,7 @@ over ENet:
   - D372: the move heading's sprite is clear of the rule and gives way to
     the sort mark when sorted; the ledger's Total stands under its lines; a
     outlier in the year in review reads as a sentence under STALKS IN FOCUS;
-    the board's rows end at SELL; an announcement's detail is its tooltip only
+    the board's rows end at SELL; the COMPANIES list is striped in the order shown (D373); an announcement's detail is its tooltip only
     when cut off (`test_margin_screen.gd`); the
     MESSAGES list stands over the READY box
 - **`tests/unit/test_conventions.gd`**: no `theme_override_` in a StalkleHeads

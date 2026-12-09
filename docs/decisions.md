@@ -14159,3 +14159,15 @@ Exchange across industries (still D182); changing the base game's rows
 **Rules out:** a heading sprite taller than the line it is in; a colored
 mark on one sorted heading only; putting a sentence on a table's columns so
 that it lines up with a table above it.
+
+### D373 - The COMPANIES list is striped
+
+**2026-12-08 · Accepted** (the owner, from play)
+
+The list that drops from the COMPANIES button on the COMPANY tab was the one
+long list left plain by D371. Its lines are now ruled and striped like the
+other lists (`CellRow.show_as_line`), by where each line shows, so every
+other line stays shaded after a sort; the company on the tab is the solid
+band. The list's container changed from `TightVBox` to `GridVBox` so that a
+line's rule touches the next line, which keeps each line 13 px apart as
+before, so the list is no taller.

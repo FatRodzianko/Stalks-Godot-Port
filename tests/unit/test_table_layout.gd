@@ -559,6 +559,33 @@ func test_the_reviews_outliers_read_as_sentences() -> void:
 	assert_eq(review.industry_lefts().size(), 6, "six industries")
 
 
+## The COMPANIES list is striped by where each line shows, so every other
+## line is shaded before and after a sort, and the company on the tab is the
+## solid band (D373).
+func test_the_companies_list_is_striped_in_the_order_shown() -> void:
+	_start()
+	var company: StringName = _session.state().market.companies[0].id
+	_tabs().show_company(company)
+	_tabs().company_tab().pick_button().pressed.emit()
+	await wait_physics_frames(2)
+	var picker: CompanyPicker = _tabs().company_picker()
+	for _press: int in 2:
+		var order: Array[StringName] = picker.shown_order()
+		for index: int in order.size():
+			var expected: StringName = CellRow.LINE
+			if order[index] == company:
+				expected = CellRow.LINE_SELECTED
+			elif index % 2 == 1:
+				expected = CellRow.LINE_STRIPE
+			assert_eq(picker.row_for(order[index]).theme_type_variation, expected, "line %d" % index)
+		picker.press_heading(1)
+	# The sort moved the lines; they are placed on the next layout.
+	await wait_physics_frames(2)
+	var first: CellRow = picker.row_for(picker.shown_order()[0])
+	var second: CellRow = picker.row_for(picker.shown_order()[1])
+	assert_eq(second.global_position.y - first.global_position.y, first.size.y, "no gap between a rule and the next line")
+
+
 ## The board's rows fill the board: the NAME column takes whatever the whole
 ## characters of the other columns leave over, so SELL ends at the row's
 ## padding and not short of it (D372).
