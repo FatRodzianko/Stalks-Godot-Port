@@ -830,6 +830,11 @@ All runs: crowd 6×, gain ×0.15, a 3-year memory. 10 years at 1,000 seeds;
 
 ## Price impact — a study (2026-12-09, not adopted)
 
+**Dropped by the owner on 2026-12-09.** It taxes every player, the richest
+most, without changing how prices move or what a pump can do, which were the
+reasons to look at it. The lever stays in the tool so the result can be
+re-measured.
+
 **Nothing here is a game rule.** The game trades every order at the posted
 price, whatever its size. These are the balance tool's own levers
 (`tools/balance/lever_impact.gd`, `--impact`, `--impact-limit`,
