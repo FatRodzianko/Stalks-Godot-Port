@@ -14171,3 +14171,27 @@ other line stays shaded after a sort; the company on the tab is the solid
 band. The list's container changed from `TightVBox` to `GridVBox` so that a
 line's rule touches the next line, which keeps each line 13 px apart as
 before, so the list is no taller.
+
+### D374 - The earnings table keeps its grid
+
+**2026-12-08 · Accepted** (the owner, from mockups rendered in the game)
+
+D371 put every StalkleHeads table on one kit except the Company tab's
+earnings table, which keeps D307's boxed grid and its own theme styles
+(`GridHead`, `GridRow`, `GridRowStripe`, `GridCell` and its variants). Moving
+it onto the kit was mocked up in the game two ways: the kit's heading line
+and ruled, striped lines at the same column widths (16 and 9 characters),
+and the same with each column fitted to its text, which made the table
+54 px narrower than the charts that take its place. The owner looked at
+both beside the grid and kept the grid.
+
+So the earnings table is the one deliberate exception to "one table kit".
+Its styles are not leftovers to be cleaned up.
+
+The render tool gained options while this was looked at, which stay:
+`--years N`, `--company TICKER`, `--long-names` (with `--players`), and two
+pictures of the Market tab's narrow year in review (`market_review`,
+`market_review_end`).
+
+**Rules out:** moving the earnings table onto the table kit, or removing the
+`Grid*` theme styles as unused, without asking again.

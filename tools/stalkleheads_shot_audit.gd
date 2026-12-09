@@ -40,6 +40,16 @@ var extra_players: int = 0
 ## so the review shows forced sales, and the last player is wiped out.
 var forced: bool = false
 
+## `--long-names`: the extra players get names of the longest length the
+## game allows (16), and the first of them the largest net worth.
+var long_names: bool = false
+
+## `--years N`: how many years to play before the pictures (6 if not given).
+var years: String = "6"
+
+## `--company TICKER`: the company the COMPANY tab pictures show.
+var company: String = ""
+
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -50,12 +60,17 @@ func run() -> void:
 	var session: GameSession = game.session()
 	var me: StringName = session.local_player_id()
 	for index: int in extra_players:
+		var player_name: String = "Player %d" % (index + 2)
+		if long_names:
+			player_name = "LongPlayerName%02d" % (index + 2)
 		session.state().players.append(PlayerState.new(
 			StringName("extra%d" % index),
-			"Player %d" % (index + 2),
+			player_name,
 			session.state().settings.starting_cash,
 		))
-	for _year: int in 6:
+		if long_names and index == 0:
+			session.state().players[-1].cash = 2000000000
+	for _year: int in int(years):
 		_ready_all(session)
 	var companies: Array[CompanyState] = session.state().market.companies
 	session.request_buy(me, companies[0].id, 5)
@@ -116,7 +131,21 @@ func run() -> void:
 	tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
 	await _shot(screen, "industries_holdings")
 
-	tabs.show_company(companies[0].id)
+	tabs.side_button(SidePanel.Page.HOLDINGS).pressed.emit()
+	tabs.select_tab(MarketTabs.Tab.MARKET)
+	await _settle()
+	var market_tab: MarketTab = tabs.market_tab()
+	var right_scroll: ScrollContainer = market_tab.review().get_parent().get_parent() as ScrollContainer
+	right_scroll.scroll_vertical = int(market_tab.review().position.y)
+	await _shot(screen, "market_review")
+	right_scroll.scroll_vertical = 10000
+	await _shot(screen, "market_review_end")
+
+	var shown_company: StringName = companies[0].id
+	for stalk: StalkState in session.state().stalks:
+		if String(stalk.definition.ticker) == company:
+			shown_company = stalk.id
+	tabs.show_company(shown_company)
 	await _shot(screen, "company")
 	tabs.company_tab().pick_button().pressed.emit()
 	await _shot(screen, "company_picker")
