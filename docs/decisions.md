@@ -14195,3 +14195,30 @@ pictures of the Market tab's narrow year in review (`market_review`,
 
 **Rules out:** moving the earnings table onto the table kit, or removing the
 `Grid*` theme styles as unused, without asking again.
+
+### D375 - The Market tab's year in review: the figure follows the name
+
+**2026-12-08 · Accepted** (the owner, from before-and-after renders)
+
+Rendering the Market tab's narrow copy of the year in review for the first
+time showed three faults, all older than D372:
+
+- **A long name ran into its figure.** The name had a fixed 26-character
+  cell and no gap, so "My Pillow, Your Pillow, We" touched "Profit +54%",
+  and a short name left a hole before its figure. The line is now a
+  sentence, as in the news panel (D372): the figure two spaces after the
+  name. The figure is what the line is for, so when both do not fit in the
+  line (`HALF_LINE_CHARS`, 50) the name is shortened with "…" and is whole
+  in its tooltip; it never drops below `HALF_NAME_AT_LEAST_CHARS` (8), and
+  past that the figure is cut and has its own tooltip (D345). This also
+  stops the desk line's strategies being cut off beside a short name.
+- **Two lines over MARGIN CALLS.** The dark rule that closes the outliers
+  sat directly over the margin section's bright one. The dark rule now
+  shows only when no margin section follows.
+- **A long forced sale was cut with no tooltip.** It has one now, shown only
+  while it is cut off, the same as the news panel's (D372). Wrapping it onto
+  a second line was rendered and turned down: nothing else in these tables
+  wraps.
+
+**Rules out:** a fixed width for the company's name on these lines; wrapping
+a margin announcement.

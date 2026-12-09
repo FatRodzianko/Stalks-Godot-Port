@@ -313,7 +313,7 @@ buttons stay so; the mood words keep the original's `BULL!!!` and `bear...`
 **The news panel** gains the year in review above the event, with a line between its
 sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). The outliers, under
 their own title STALKS IN FOCUS and a bright rule, and YOUR MARGIN ACCOUNT are striped
-sentences off that grid: caption, colon, then each part right after the last (D372). Clicking the year's event in the top strip opens it.
+sentences off that grid: caption, colon, then each part right after the last (D372). On the Market tab's narrow copy each outlier is two lines, the caption and then the name with its figure two spaces after it; a name too long for the line is shortened with "…" (D375). Clicking the year's event in the top strip opens it.
 
 **Tooltips** on every financial term (column headings, the Market figures, the
 Company lines, the ledger) give a short definition (`src/ui/term_tips.gd`), wrapped

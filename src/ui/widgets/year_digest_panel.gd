@@ -121,6 +121,11 @@ const HALF_INDUSTRY_NAME_CHARS: int = 18
 const HALF_INDUSTRY_GAP_CHARS: int = 1
 const HALF_INDENT_CHARS: int = 2
 
+## The narrow layout's line, in characters (half the Market tab), and the
+## least of a company's name it shows however long the figure after it.
+const HALF_LINE_CHARS: int = 50
+const HALF_NAME_AT_LEAST_CHARS: int = 8
+
 ## The narrow layout's width for a public line's player name.
 const HALF_NAME_CHARS: int = 18
 
@@ -278,6 +283,10 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 		margin = digest.margin_for(viewer_id)
 	_show_public_margin(digest, state)
 	_show_margin(margin, state)
+	# A margin section opens with a bright rule of its own; the dark one over
+	# it would make two lines.
+	var margin_follows: bool = (_public_box != null and _public_box.visible) or (_margin_rule != null and _margin_rule.visible)
+	_outliers_end.visible = _narrow and not margin_follows
 
 
 ## Everybody's margin events, or nothing (D339).
@@ -326,6 +335,9 @@ func _show_public_margin(digest: YearDigest, state: GameState) -> void:
 			_public_rows[index * 2].set_texts([line[0], line[1]])
 			_public_rows[index * 2].visible = true
 			_public_rows[index * 2 + 1].set_texts(["", line[2]])
+			# A forced sale of several companies can run past the line; it
+			# is cut, and whole in its tooltip, as in the wide layout (D375).
+			_public_rows[index * 2 + 1].set_cell_tooltip_when_clipped(1, line[2])
 			_public_rows[index * 2 + 1].visible = true
 		else:
 			# The name column is as wide as the longest name shown.
@@ -435,9 +447,18 @@ func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: S
 		row.set_texts([captions[index]])
 		line = _outlier_details[index]
 		if stalk_id.is_empty():
+			line.configure([HALF_INDENT_CHARS, 0, 0])
 			line.set_texts(["", "", ""])
 		else:
-			line.set_texts(["", name, detail])
+			# A sentence, as in the wide layout: the figure right after the
+			# name. The figure is what the line is for, so a name too long
+			# for the line gives way to it, and is whole in its tooltip.
+			var room: int = HALF_LINE_CHARS - HALF_INDENT_CHARS - TEXT_GAP_CHARS - detail.length()
+			var shown: String = _shortened(name, maxi(room, HALF_NAME_AT_LEAST_CHARS))
+			line.configure([HALF_INDENT_CHARS, _fitted(shown), 0])
+			line.set_texts(["", shown, detail])
+			if shown != name:
+				line.set_cell_tooltip(1, name)
 	else:
 		# A sentence: each cell as wide as its own text, the figure the rest.
 		var caption: String = "%s:" % captions[index]
@@ -530,6 +551,13 @@ func _show_margin(change: MarginYearChange, state: GameState) -> void:
 		_margin_rows[index].set_cell_variation(2, &"")
 		if change.in_call and index == lines.size() - 1:
 			_margin_rows[index].set_cell_variation(2, &"Danger")
+
+
+## `text`, or its start and "…" when it is longer than `chars`.
+static func _shortened(text: String, chars: int) -> String:
+	if text.length() <= chars:
+		return text
+	return text.substr(0, chars - 1) + "…"
 
 
 ## A cell just wide enough for `text` and the gap after it, in characters.

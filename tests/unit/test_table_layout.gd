@@ -559,6 +559,62 @@ func test_the_reviews_outliers_read_as_sentences() -> void:
 	assert_eq(review.industry_lefts().size(), 6, "six industries")
 
 
+## D375: on the Market tab's narrow copy the figure follows the name, and a
+## name too long for the line is shortened so the figure shows whole; the
+## whole name is then its tooltip. With no margin section under them the
+## outliers keep their closing rule.
+func test_the_market_tabs_review_shortens_a_name_for_its_figure() -> void:
+	_start()
+	var state: GameState = _session.state()
+	var long_name: String = "My Pillow, Your Pillow, We're All Pillows!"
+	for stalk: StalkState in state.stalks:
+		stalk.definition.display_name = long_name
+	var review: YearDigestPanel = _tabs().market_tab().review()
+	review.show_digest(YearDigest.for_latest_year(state), state)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	await wait_physics_frames(3)
+	var shown: int = 0
+	for index: int in 4:
+		var line: CellRow = review.outlier_company_line(index)
+		var name: String = line.cell_text(1)
+		if name.is_empty():
+			continue
+		shown += 1
+		var figure: String = line.cell_text(2)
+		assert_true(name.ends_with("…"), "shortened: %s" % name)
+		assert_true(long_name.begins_with(name.trim_suffix("…")), name)
+		assert_eq(line.cell_tooltip(1), TermTips.fit(long_name), "the whole name on its hover")
+		assert_eq(line.cell_left(2) - line.cell_left(1), float((name.length() + 2) * CellRow.CELL_WIDTH), "the figure follows %s" % name)
+		var room: int = YearDigestPanel.HALF_LINE_CHARS - YearDigestPanel.HALF_INDENT_CHARS - 2 - figure.length()
+		if room >= YearDigestPanel.HALF_NAME_AT_LEAST_CHARS:
+			assert_eq(name.length(), room, "the name takes what the figure leaves")
+			assert_false(line.cell_overflows(2), "the figure shows whole: %s" % figure)
+	assert_gt(shown, 0, "a year with something to show")
+	assert_true((review.get_node("%DividerC") as Control).visible, "the outliers' closing rule, with nothing under them")
+
+
+## A name that fits is shown whole, with no tooltip repeating it (D187).
+func test_the_market_tabs_review_leaves_a_short_name_alone() -> void:
+	_start()
+	var state: GameState = _session.state()
+	for stalk: StalkState in state.stalks:
+		stalk.definition.display_name = "Farms+"
+	var review: YearDigestPanel = _tabs().market_tab().review()
+	review.show_digest(YearDigest.for_latest_year(state), state)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	await wait_physics_frames(3)
+	var shown: int = 0
+	for index: int in 4:
+		var line: CellRow = review.outlier_company_line(index)
+		if line.cell_text(1).is_empty():
+			continue
+		shown += 1
+		assert_eq(line.cell_text(1), "Farms+")
+		assert_eq(line.cell_tooltip(1), "", "nothing to add")
+		assert_eq(line.cell_left(2) - line.cell_left(1), float(8 * CellRow.CELL_WIDTH), "the figure two spaces after the name")
+	assert_gt(shown, 0, "a year with something to show")
+
+
 ## The COMPANIES list is striped by where each line shows, so every other
 ## line is shaded before and after a sort, and the company on the tab is the
 ## solid band (D373).

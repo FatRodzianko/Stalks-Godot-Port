@@ -820,6 +820,22 @@ func test_the_market_tabs_copy_announces_it_in_two_lines() -> void:
 	assert_string_contains(lines[heading + 1], MarginAnnouncementText.SALE)
 	assert_false(lines[heading + 1].contains(row.definition.board_symbol()), "the detail is not on the first line")
 	assert_string_contains(lines[heading + 2], row.definition.board_symbol())
+	# D375: the section's bright rule is the only line over it, and a detail
+	# too long for the line is whole in its tooltip, as in the news panel.
+	var review: YearDigestPanel = _screen.market_tabs().market_tab().review()
+	assert_false((review.get_node("%DividerC") as Control).visible, "no dark rule over the bright one")
+	await wait_physics_frames(3)
+	var detail_line: CellRow = review.public_row(1)
+	var detail: String = detail_line.cell_text(1)
+	detail_line.refresh_clip_tooltip(1)
+	assert_eq(detail_line.cell_tooltip(1), "", "a detail that fits has no tooltip")
+	var long: String = "%s, %s, %s, %s, %s" % [detail, detail, detail, detail, detail]
+	detail_line.set_texts(["", long])
+	detail_line.set_cell_tooltip_when_clipped(1, long)
+	await wait_physics_frames(2)
+	detail_line.refresh_clip_tooltip(1)
+	assert_true(detail_line.cell_overflows(1), "set-up: five times as long is cut off")
+	assert_eq(detail_line.cell_tooltip(1), TermTips.fit(long))
 
 
 func test_a_year_with_only_interest_announces_nothing() -> void:

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd)
 
 ---
 
@@ -5921,6 +5921,37 @@ One machine, no Steam, a build containing D372.
 21. Check **Total** starts under **Flow**, with a line between them.
 22. Click the **MESSAGES** tab.
 23. Check the left edge of the list of names is directly above the left edge of the **Ready for New Year** box.
+
+<a id="section-cd"></a>
+
+### CD - The COMPANIES list and the Market tab's year in review (decisions.md D373, D375)
+
+One machine, no Steam, a build containing D375.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Tick **Enable Margin Accounts** in the **Margin** row, if it is not ticked.
+5. Click **START**.
+6. Click **Close** on the news, if it is open.
+7. Click the **COMPANY** tab.
+8. Click **COMPANIES**.
+9. Check every other line of the list is shaded, and the company shown on the tab is a solid band.
+10. Click the **NAME** heading of the list.
+11. Check every other line is still shaded.
+12. Click **Ready for New Year**.
+13. Click **Close** on the news.
+14. Click the **MARKET** tab.
+15. Scroll the right half down to **THE YEAR IN REVIEW**.
+16. Check each company's figure starts two spaces after its name, with no wide gap.
+17. Find a line whose company name ends in "…", if there is one.
+18. Hold the pointer over that name.
+19. Check a tooltip shows the whole name.
+20. Check there is one dark line under the last of those lines.
+21. Borrow on margin until a year ends with a margin call or a forced sale.
+22. Click the **MARKET** tab.
+23. Scroll the right half down to **MARGIN CALLS**.
+24. Check there is one line above **MARGIN CALLS**, the bright one, and no dark line over it.
 
 ### Known gaps, so they are not surprises
 
