@@ -91,6 +91,16 @@ const PICKS: int = 3
 
 const BOND_ID: StringName = EarningsMarket.BOND_ID
 
+## `Levers.market_news` = `even`: the five lines every company gets, as
+## [name, mood, the index-move bits it fits, coins].
+const EVEN_NEWS: Array[Array] = [
+	["bear_crash", NewsBands.Mood.BEAR, 1, -10],
+	["bear_down", NewsBands.Mood.BEAR, 2, -5],
+	["any_flat", NewsBands.Mood.ANY, 4, 5],
+	["bull_up", NewsBands.Mood.BULL, 8, 10],
+	["bull_surge", NewsBands.Mood.BULL, 16, 15],
+]
+
 
 ## What one match produced.
 class Result:
@@ -147,6 +157,10 @@ class Result:
 	var impact_desk_orders: int = 0
 	var impact_desk_over: int = 0
 	var impact_extra_by: Dictionary[StringName, int] = {}
+	## Market news: the years a line was drawn that moved a price, and how
+	## many years each company was hit (an industry line hits its members).
+	var news_years: int = 0
+	var news_hits: Dictionary[StringName, int] = {}
 
 
 ## What the strategies read: the published state, plus the two figures a report
@@ -204,6 +218,8 @@ static func play(
 	if levers == null:
 		levers = Levers.new()
 	view.levers = levers
+	if levers.market_news != &"shipped":
+		view.state.market.news = _news_with(library, levers.market_news)
 	var impact: LeverImpact = null
 	if levers.trades_net():
 		impact = LeverImpact.new(levers.impact, levers.impact_limit)
@@ -341,6 +357,15 @@ static func play(
 			result.bull_years += 1
 		if outcome.squeezed:
 			result.squeezes += 1
+		if outcome.market_news != null:
+			var hit: Dictionary[StringName, int] = MarketNewsRules.hits(view.state, outcome.market_news)
+			var moved: bool = false
+			for company_id: StringName in hit:
+				if hit[company_id] != 0:
+					result.news_hits[company_id] = result.news_hits.get(company_id, 0) + 1
+					moved = true
+			if moved:
+				result.news_years += 1
 		if not outcome.short_interest_flagged.is_empty():
 			result.flagged_years += 1
 
@@ -430,6 +455,43 @@ static func _count_flow(
 				result.flow_over_alone += 1
 		result.all_gross += absi(priced)
 		result.crowd_gross += absi(roundi(float(crowd_net.get(company.id, 0)) * levers.flow_gain))
+
+
+## The library's news with its market news replaced (`Levers.market_news`):
+## none of it, or `EVEN_NEWS` for every company. Every other category is the
+## library's own lists. Sorted by id, as `NewsContent.build` leaves them.
+static func _news_with(library: ContentLibrary, mode: StringName) -> NewsContent:
+	var content: NewsContent = NewsContent.new()
+	content.industry_reports = library.news.industry_reports
+	content.company_news = library.news.company_news
+	content.whispers = library.news.whispers
+	content.chatter = library.news.chatter
+	content.source_names = library.news.source_names
+	content.source_full_names = library.news.source_full_names
+	if mode != &"even":
+		return content
+	var ids: Array[String] = []
+	for profile: CompanyProfile in library.companies:
+		ids.append(String(profile.id))
+	ids.sort()
+	for company_id: String in ids:
+		var lines: Array[MarketNews] = []
+		for entry: Array in EVEN_NEWS:
+			var line: MarketNews = MarketNews.new()
+			line.id = StringName("even_%s_%s" % [company_id, entry[0]])
+			line.mood = entry[1]
+			line.moves = entry[2]
+			line.target_company = StringName(company_id)
+			line.amount = entry[3]
+			lines.append(line)
+		lines.sort_custom(_news_by_id)
+		content.market_news.append_array(lines)
+	content.market_news.sort_custom(_news_by_id)
+	return content
+
+
+static func _news_by_id(a: MarketNews, b: MarketNews) -> bool:
+	return String(a.id) < String(b.id)
 
 
 ## The price impact paid, players apart from the desk (see `Result`).

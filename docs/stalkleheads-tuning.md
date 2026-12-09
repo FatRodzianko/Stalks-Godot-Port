@@ -957,3 +957,63 @@ the pump is small with or without impact.
 the same window (it does not here), and how splitting an order would be
 stopped in the game (here, size is counted for the whole window). Both are
 design questions, and both would show on the trade screen.
+
+## Market news coverage — does part-written content skew the balance runs? (2026-12-09)
+
+**The question.** Market news (D209) is the written news that adds or takes
+coins from a company's or an industry's price; one line is drawn a year. The
+content is being written company by company, so on this day six companies had
+a full set and most had none. Every balance run plays the shipped content. Does
+that skew the results, and should the tool ignore market news or assume it
+even?
+
+**The skew is real.** 78 market news lines. Over 300 ten-year matches, desk
+only:
+
+| Companies | Lines each | Hit in | Net coins per match |
+|---|---|---|---|
+| ginkgo_pals, farmsplus, chichen, boobtube, electro_moto, easy-breezy-air | 9 | 13-18% of years | +2.7 to +8.7 |
+| submissives, pillows, seed_genes, meowly, videochrome | 0-1, plus industry lines | 2-7% | -0.8 to +4.8 |
+| pgenron, springfield, stryker, landlords, mafia, teamsters, monorail | none, plus industry lines | 0-1.2% | -0.8 to +0.6 |
+
+**The lever.** `--market-news=shipped|none|even` (`Levers.market_news`,
+`BalanceMatch._news_with`). `even` gives every company the same five lines and
+nothing else: bear crash -10, bear down -5, flat +5, bull up +10, bull surge
++15, the base amounts the finished content is planned to have. No stories, no
+industry lines. Squeezes are not market news lines and are untouched. With
+`even`, a line moves a price in 98.9% of years and each company is hit in
+5.1-6.0% of them.
+
+### Results, 1,000 seeds (about ±1.4 points of noise)
+
+| Market news | 10 years: leader | LOWPE | FOLLOW | INCOME | Bankruptcies | Squeezes | 25 years: leader | TREND | LOWPE |
+|---|---|---|---|---|---|---|---|---|---|
+| Shipped | TREND 27.5 | 22.3 | 16.2 | 9.9 | 0.26 | 0.86 | LOWPE 46.9 | 28.1 | 46.9 |
+| Even | TREND 28.3 | 23.2 | 15.1 | 9.9 | 0.25 | 0.99 | LOWPE 48.6 | 25.8 | 48.6 |
+| None | **TREND 32.7** | 19.9 | 14.9 | 9.5 | 0.15 | 0.60 | TREND 36.4 | 36.4 | 34.8 |
+
+The pump with even news (PUMP as an eleventh player): 25.8% with its own
+trades priced, 23.2% never priced, so +2.6 points. That figure has been +3.8
+(the content of 2026-12-06), +0.2 (2026-12-09 shipped) and +2.6 (even): it is
+small and it moves with the content.
+
+### Reading
+
+- **The skew does not matter.** Shipped and even agree within noise at 10 and
+  25 years, strategy by strategy. Results measured on the part-written content
+  stand.
+- **Ignoring market news would be wrong.** With none, TREND wins 32.7% and P4
+  fails; at 25 years the leader changes. Market news is part of what keeps the
+  market balanced: a line arrives whatever the company's earnings did, which
+  blunts the strategy that reads earnings growth. `none` also changes the
+  random draws, so it plays different matches, but 5 points is well past
+  noise.
+- **News causes bankruptcies and feeds squeezes.** 0.26 bankruptcies a match
+  with it, 0.15 without.
+- **For future studies, use `--market-news=even`** until the content is
+  finished: it is the nearest thing to the finished game, and it does not move
+  when a batch of news is written. Fine measurements (the pump) should be
+  compared only on the same news.
+- **Assumed:** five base lines a company. The six finished companies have nine
+  each (four more that any year can draw, +10, +5, -5 and -10 or close to it).
+  Not measured with nine.

@@ -525,3 +525,32 @@ func test_trading_the_difference_alone_changes_nothing() -> void:
 	)
 	assert_gt(moved.impact_player_extra, 0, "the players pay for size")
 	assert_gt(moved.impact_desk_extra, 0, "so does the desk")
+
+
+## The market-news lever: `none` draws no market news; `even` gives every
+## company the same five lines and nothing else, so the news that moves a
+## price is never an industry's and never a story's.
+func test_the_market_news_lever() -> void:
+	var none: Levers = Levers.new()
+	none.market_news = &"none"
+	var quiet: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, none
+	)
+	assert_eq(quiet.news_years, 0, "no market news moves a price")
+	var even_news: NewsContent = BalanceMatch._news_with(_library, &"even")
+	assert_eq(even_news.market_news.size(), 5 * _library.companies.size())
+	var total: int = 0
+	for line: MarketNews in even_news.market_news:
+		assert_ne(line.target_company, &"", "every even line names a company")
+		total += line.amount
+	assert_eq(total, 15 * _library.companies.size(), "-10 -5 +5 +10 +15 for each")
+	assert_eq(even_news.company_news, _library.news.company_news, "the other news is the library's")
+	var even: Levers = Levers.new()
+	even.market_news = &"even"
+	var spread: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, even
+	)
+	assert_gt(spread.news_years, 0)
+	for company_id: StringName in spread.news_hits:
+		assert_lte(spread.news_hits[company_id], spread.news_years, "one company a year")
+	assert_true(_library.news.market_news.size() > 0, "the library's own list is left alone")

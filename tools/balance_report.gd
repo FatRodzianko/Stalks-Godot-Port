@@ -86,6 +86,8 @@ extends SceneTree
 ##                         of a company in one window costs about S*f extra
 ##   --impact-limit=L      the most one share's price moves, default 0.5
 ##   --net-trades          players trade only the difference (impact's baseline)
+##   --market-news=M       shipped (default), none, or even: every company
+##                         with the same five market news lines
 ##
 ## PUMP, named with --strategies, plays as TREND and in the last window puts
 ## everything into TREND's top pick, so its own buying lifts its closing price.
@@ -158,7 +160,9 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --impact=S            price impact strength (study): trading a fraction f
                         of a company in one window costs about S*f extra
   --impact-limit=L      the most one share's price moves, default 0.5
-  --net-trades          players trade only the difference (impact's baseline)"""
+  --net-trades          players trade only the difference (impact's baseline)
+  --market-news=M       shipped (default), none, or even: every company
+                        with the same five market news lines"""
 
 
 func _init() -> void:
@@ -387,6 +391,11 @@ func _init() -> void:
 					return
 			"--net-trades":
 				levers.net_trades = true
+			"--market-news":
+				if value not in ["shipped", "none", "even"]:
+					_fail("--market-news must be shipped, none or even.")
+					return
+				levers.market_news = StringName(value)
 			"--strategies":
 				strategies = []
 				for name: String in value.to_upper().split(",", false):
@@ -534,6 +543,23 @@ func _print_report(
 		print("fashion: largest cohort holds %.1f%% of the crowd's money on average, smallest %.1f%% (even = 12.5%%); most often in fashion: %s" % [
 			100.0 * crowd_top, 100.0 * crowd_bottom, ", ".join(leader_parts),
 		])
+	var news_years: float = 0.0
+	var all_years: float = 0.0
+	var news_hits: Dictionary[StringName, int] = {}
+	for run: BalanceMatch.Result in runs:
+		news_years += run.news_years
+		all_years += run.years
+		for company_id: StringName in run.news_hits:
+			news_hits[company_id] = news_hits.get(company_id, 0) + run.news_hits[company_id]
+	var most_hit: float = 0.0
+	var least_hit: float = 0.0
+	if not news_hits.is_empty():
+		most_hit = 100.0 * float(news_hits.values().max()) / all_years
+		if news_hits.size() >= 18:
+			least_hit = 100.0 * float(news_hits.values().min()) / all_years
+	print("market news: moved a price in %.1f%% of years; companies ever hit %d; the most-hit company in %.1f%% of years, the least-hit in %.1f%%" % [
+		100.0 * news_years / all_years, news_hits.size(), most_hit, least_hit,
+	])
 	var impact_note: String = ""
 	if levers.trades_net():
 		impact_note = _print_impact(runs, strategies)

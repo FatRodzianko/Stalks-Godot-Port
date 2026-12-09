@@ -155,6 +155,15 @@ var crowd_shorts: bool = false
 ## a control for how much its trading flatters its own net worth.
 var pump_self_flow: bool = true
 
+## Which market news the match draws from (D209): `shipped`, the content as it
+## is; `none`, no market news at all; or `even`, every company with the same
+## five lines and nothing else - bear crash -10, bear down -5, flat +5, bull up
+## +10, bull surge +15 (`EVEN_NEWS`). While the content is part-written only
+## some companies have market news, and `even` stands in for the finished set
+## (docs/stalkleheads-tuning.md, "Market news coverage"). Squeezes are not
+## market news lines and are untouched.
+var market_news: StringName = &"shipped"
+
 ## Price impact (tools/balance/lever_impact.gd), a study, not a game rule: a
 ## trader's q-th share of one company in one window moves its price against it
 ## by `2 * impact * q / shares outstanding`, at most `impact_limit`. 0 = none.
@@ -300,7 +309,7 @@ func changes_margin() -> bool:
 func changes_anything() -> bool:
 	if crowd > 0.0 or flow_gain != 1.0 or not pump_self_flow:
 		return true
-	if impact > 0.0 or net_trades:
+	if impact > 0.0 or net_trades or market_news != &"shipped":
 		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
@@ -434,6 +443,8 @@ func describe() -> String:
 		parts.append("flow gain x%.2f" % flow_gain)
 	if not pump_self_flow:
 		parts.append("PUMP's own trades never priced")
+	if market_news != &"shipped":
+		parts.append("market news %s" % market_news)
 	if impact > 0.0:
 		parts.append("price impact %.3f, at most %.2f a share" % [impact, impact_limit])
 	if trades_net():

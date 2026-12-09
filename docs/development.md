@@ -865,6 +865,15 @@ every order at the posted price whatever its size (docs/stalkleheads-tuning.md,
 | `--impact-limit=L` | The most one share's price can move for size | 0.5 |
 | `--net-trades` | The players trade only the difference between what they hold and what they want; always on with `--impact` | off |
 
+**`--market-news=M`** chooses the market news a match draws from: `shipped`
+(the default, the content as it is), `none`, or `even`, where every company has
+the same five lines and nothing else (bear crash -10, bear down -5, flat +5, bull
+up +10, bull surge +15). While the content is part-written only some companies
+have market news; `even` stands in for the finished set
+(docs/stalkleheads-tuning.md, "Market news coverage"). Every run prints a
+`market news:` line: how often a line moved a price, and the most-hit and
+least-hit company.
+
 With either set, the report prints an `impact:` line (the extra paid, players
 and desk) and what each strategy paid over a match.
 
