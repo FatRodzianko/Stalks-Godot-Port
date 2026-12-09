@@ -5,7 +5,8 @@ extends HBoxContainer
 ## computes nothing; the figures come from `MarginYearChange`.
 ##
 ## The columns are narrow (D377): a figure too long for its column is cut down
-## with the game's one shortener, "$24.3M", as the side panel's figures are.
+## with the game's one shortener, "$24.3M", as the side panel's figures are,
+## and its hover gives the whole figure (D378).
 ## The name column is as wide as `NAME_WIDTH` unless the panel finds a longer
 ## name and widens every row to it (`set_name_width`).
 
@@ -34,9 +35,11 @@ func show_captions(holding: String, before: String, after: String, change: Strin
 
 ## Money in each column. `change_variation` colours the change (Bull, Bear or
 ## Danger); `after_variation` the year-end figure, for the equity line.
+## `whole_holding` is the name with nothing shortened, for its hover; leave it
+## empty when the name is already whole.
 func show_money(
 	holding: String, before: int, after: int, change_variation: StringName,
-	after_variation: StringName = &""
+	after_variation: StringName = &"", whole_holding: String = ""
 ) -> void:
 	var change: int = after - before
 	var signed: String = Palette.short_money(change, CHANGE_CHARS)
@@ -46,6 +49,13 @@ func show_money(
 		holding, Palette.short_money(before, MONEY_CHARS),
 		Palette.short_money(after, MONEY_CHARS), signed,
 	)
+	var whole_change: String = Palette.format_money(change)
+	if change > 0:
+		whole_change = "+" + whole_change
+	_set_hover(_holding, whole_holding)
+	_set_hover(_before, Palette.format_money(before))
+	_set_hover(_after, Palette.format_money(after))
+	_set_hover(_change, whole_change)
 	_after.theme_type_variation = after_variation
 	_change.theme_type_variation = change_variation
 
@@ -58,6 +68,11 @@ func name_width() -> int:
 ## Every row of one report is given the same name column, so they line up.
 func set_name_width(width: int) -> void:
 	_holding.custom_minimum_size.x = width
+
+
+## The hover of one of the row's cells, by its node name ("Before").
+func hover_of(cell: String) -> String:
+	return (get_node("%" + cell) as Label).tooltip_text
 
 
 func holding_text() -> String:
@@ -77,3 +92,11 @@ func _show(holding: String, before: String, after: String, change: String) -> vo
 	_before.text = before
 	_after.text = after
 	_change.text = change
+
+
+## A cell's hover is its whole text, and only when the cell shows it shortened.
+func _set_hover(label: Label, whole: String) -> void:
+	if whole.is_empty() or whole == label.text:
+		label.tooltip_text = ""
+	else:
+		label.tooltip_text = TermTips.fit(whole)

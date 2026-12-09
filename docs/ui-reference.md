@@ -190,7 +190,7 @@ bar, **the same on all three pages** (D371), in a bright one-pixel frame:
 - **DESK**: THE DESK under STRATEGY 12 and RETURN 15, SHORT INTEREST under SYM 7
   and SHORT 20, both striped and sortable, then CHATTER.
 
-Money and counts too long for their cell are shortened to K, M or B, cut and never
+Money and counts too long for their cell are shortened to K, M, B, T or Q, cut and never
 rounded up, with the whole figure in the hover. Open on EXCHANGE always, in a column the board leaves free; on the
 other tabs only after one of its buttons is pressed, **over** the tab's right-hand
 side, and closed again by the same button or a change of tab (decisions.md D183,
@@ -340,7 +340,9 @@ name column, two 60 px money columns and a 66 px change. A figure too long for
 its column is shortened with `Palette.short_money` ("$24.3M"), a share count
 over 99,999 with `Palette.short_number` ("x69.0B"). The name column widens,
 in every row alike, when a holding carries a note ("x96, x192 after split").
-decisions.md D377.
+decisions.md D377. The words above the table shorten their figures by the same
+rule, and anything shortened, in the words or the table, gives the whole
+figure on its hover (D378).
 
 ## Loans
 

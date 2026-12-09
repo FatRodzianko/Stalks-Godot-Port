@@ -130,7 +130,16 @@ func test_a_wipe_out_shortens_figures_too_long_for_their_columns() -> void:
 	await wait_physics_frames(3)
 
 	var rows: PackedStringArray = panel.rows_text()
-	assert_eq(rows[0], "%s x69.0B: $2760B (-$3795B)" % stalk.definition.ticker)
+	assert_eq(rows[0], "%s x69.0B: $2.76T (-$3.79T)" % stalk.definition.ticker)
+	var first: WipeOutRow = panel.rows()[1]
+	assert_eq(first.hover_of("Holding"), "%s x69000000000" % stalk.definition.ticker)
+	assert_eq(first.hover_of("Before"), "$6,555,000,000,000")
+	assert_eq(first.hover_of("After"), "$2,760,000,000,000")
+	assert_eq(first.hover_of("Change"), "-$3,795,000,000,000")
+	assert_string_contains(panel.why_text(), "worth a combined $2.76T.")
+	assert_string_contains(panel.why_text(), "you owed $10.0M on")
+	assert_string_contains(panel.why_hover().replace("\n", " "), "worth a combined $2,760,000,000,000.")
+	assert_string_contains(panel.why_hover().replace("\n", " "), "you owed $10,000,000 on")
 	assert_string_starts_with(rows[3], "Owed: $10.0M", "ten million is one character too long")
 	assert_lt(panel.dialog().size.x, 440.0, "the report is no wider for it")
 	for row: WipeOutRow in panel.rows():
@@ -156,6 +165,8 @@ func test_a_wipe_out_prints_figures_that_fit_in_full() -> void:
 	var rows: PackedStringArray = panel.rows_text()
 	assert_eq(rows[0], "%s x99999: $99,999 (-$9,799,902)" % stalk.definition.ticker)
 	assert_string_starts_with(rows[3], "Owed: $9,999,999")
+	for cell: String in ["Holding", "Before", "After", "Change"]:
+		assert_eq(panel.rows()[1].hover_of(cell), "", "nothing shortened, so no hover")
 
 
 ## A holding that split carries a note longer than the name column. The column

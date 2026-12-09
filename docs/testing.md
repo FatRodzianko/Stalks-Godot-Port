@@ -980,7 +980,8 @@ over ENet:
     starts largest first, a third click returns where that is asked for,
     another heading starts at its own first order
   - `Palette.short_number` and `short_money`: whole while it fits, cut to
-    three figures with K, M or B when it does not, never rounded up
+    three figures with K, M, B, T or Q when it does not, never rounded up;
+    the largest integer shortens without overflowing (D378)
 - **`tests/unit/test_margin_dialogs_fit.gd`** (D376): each margin dialog in a
   640 x 360 holder with every company in it. The wipe-out report scrolls its
   holdings and keeps its totals and Close in the picture; a small one does not
@@ -996,6 +997,9 @@ over ENet:
   shortened (69 billion shares, ten million owed) and fit; figures that fit
   are whole; a split holding widens the name column in every row alike.
   Not tested: a bankrupt holding's note, which takes the same path.
+  D378: a shortened cell's hover is the whole figure and a whole cell has
+  none; the words shorten their figures and their hover has them whole.
+  Not tested: that the hover appears under a real mouse.
 - **`tests/unit/test_table_layout.gd`** (the real screen at 640 x 360):
   - the side panel is 174 px on every page, with nothing held and with every
     company held at the most shares and more cash than fits

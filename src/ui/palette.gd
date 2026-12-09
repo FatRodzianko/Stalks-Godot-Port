@@ -185,8 +185,8 @@ static func format_money(amount: int) -> String:
 
 
 ## A whole number in at most `room` characters: exact while it fits, else three
-## figures and K, M or B - 999999 in five is "999K", 1234567 is "1.23M"
-## (decisions.md D371). **Cut down, never rounded up**, so a shortened count is
+## figures and K, M, B, T or Q - 999999 in five is "999K", 1234567 is "1.23M",
+## a trillion "1.00T", a quadrillion "1.00Q" (decisions.md D371, D378). **Cut down, never rounded up**, so a shortened count is
 ## never more than the player has. The exact figure belongs in a tooltip.
 static func short_number(value: int, room: int) -> String:
 	var exact: String = str(value)
@@ -196,7 +196,13 @@ static func short_number(value: int, room: int) -> String:
 	var size: int = absi(value)
 	var unit: int = 1000
 	var letter: String = "K"
-	if size >= 1000000000:
+	if size >= 1000000000000000:
+		unit = 1000000000000000
+		letter = "Q"
+	elif size >= 1000000000000:
+		unit = 1000000000000
+		letter = "T"
+	elif size >= 1000000000:
 		unit = 1000000000
 		letter = "B"
 	elif size >= 1000000:
@@ -205,9 +211,11 @@ static func short_number(value: int, room: int) -> String:
 	var whole: int = size / unit
 	if whole >= 100:
 		return "%s%d%s" % [sign, whole, letter]
+	# Divided by a tenth or a hundredth of the unit, not multiplied first: a
+	# count in the quadrillions times a hundred is past what an int holds.
 	if whole >= 10:
-		return "%s%d.%d%s" % [sign, whole, (size * 10 / unit) % 10, letter]
-	return "%s%d.%02d%s" % [sign, whole, (size * 100 / unit) % 100, letter]
+		return "%s%d.%d%s" % [sign, whole, (size / (unit / 10)) % 10, letter]
+	return "%s%d.%02d%s" % [sign, whole, (size / (unit / 100)) % 100, letter]
 
 
 ## Currency in at most `room` characters: `format_money` while it fits, else

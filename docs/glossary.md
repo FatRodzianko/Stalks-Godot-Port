@@ -357,7 +357,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Striped lines** — a table drawn with a dark rule under each line and every other line shaded: INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST and the Company tab's earnings table (D307, D371).
 
-**Short figure** — a number or sum of money too long for its cell, written with K, M or B ("12.3K", "$1.23M"). It is cut, never rounded up, so it cannot overstate, and the cell's hover gives the whole figure. Code: `Palette.short_number`, `Palette.short_money` (D371).
+**Short figure** — a number or sum of money too long for its cell, written with K, M, B, T or Q ("12.3K", "$1.23M"; T is a trillion and Q a quadrillion, D378). It is cut, never rounded up, so it cannot overstate, and the cell's hover gives the whole figure. Code: `Palette.short_number`, `Palette.short_money` (D371).
 
 **Company list (COMPANIES)** — the Company tab's list of every company, opened over the tab by its COMPANIES button; click one to show it. Its NPC column counts the desk's traders holding or short that company. Click a heading to sort by it. A `*` before a name means you own shares in it. Code: `CompanyPicker` (D184, D185, D191).
 

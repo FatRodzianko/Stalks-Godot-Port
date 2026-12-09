@@ -14341,3 +14341,30 @@ billion shares, the case that shows the shortening.
 **Tests.** `tests/unit/test_margin_dialogs_fit.gd`: the widths and the
 captions' alignment, figures shortened when too long, printed whole when they
 fit, and the name column widening for a split holding.
+
+### D378 - Short figures go up to T and Q; the wipe-out report shortens its words and has hovers
+
+**Date:** 2026-12-09. **Asked for by:** the owner, from D377's known limits.
+
+1. **The shortener has two more units: T for a trillion and Q for a
+   quadrillion** (`Palette.short_number`, so `short_money` too, and so every
+   table that shortens). It stopped at B, so 6.5 trillion read "$6555B", four
+   figures where the rule is three. Now "$6.55T". Q reaches the largest
+   whole number the engine holds (about 9,223 Q), so there is no unit after
+   it. The letters are capitals because K, M and B are.
+   The decimal is now worked out by dividing by a tenth or a hundredth of the
+   unit. It used to multiply the figure by ten or a hundred first, which is
+   past what an integer holds once the figure is in the quadrillions.
+2. **A shortened figure in the wipe-out report's table gives the whole figure
+   on its hover**, as the side panel's do (D371): the three money columns,
+   and the name when its share count was shortened. A figure printed whole
+   has no hover.
+3. **The words above the table shorten their figures too**, by the same rule
+   as the table's money columns (ten characters, so whole up to $9,999,999).
+   The words' hover is the same sentence with every figure whole; it has no
+   hover when nothing was shortened. One hover for the whole text and not one
+   per figure: the text is a plain wrapped label, and a hover per figure would
+   mean rebuilding it as rich text for no more information.
+
+**Tests.** `tests/unit/test_list_order.gd` (the units, the largest integer);
+`tests/unit/test_margin_dialogs_fit.gd` (the hovers and the words).

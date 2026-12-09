@@ -14,6 +14,8 @@ extends Control
 ##
 ## The table is narrow (D377): long figures and share counts are shortened,
 ## and the name column is only as wide as the longest name in this report.
+## The words above the table shorten the same figures the table does, and
+## anything shortened gives the whole figure on its hover (D378).
 ##
 ## Like the other overlays it knows nothing about the screen behind it: the
 ## screen hands it the year's record and the state, for the stalks' names.
@@ -27,6 +29,8 @@ const WipeOutRowScene: PackedScene = preload("res://src/ui/widgets/wipe_out_row.
 
 ## The characters a share count has room for before it is shortened: "99999".
 const SHARES_CHARS: int = 5
+## Room enough that nothing is shortened: the whole figures, for a hover.
+const WHOLE: int = 99
 
 
 @onready var _why: Label = %Why
@@ -46,7 +50,12 @@ func _ready() -> void:
 
 ## Shows the report for one wiped-out year.
 func show_report(change: MarginYearChange, state: GameState) -> void:
-	_why.text = _why_text(change)
+	_why.text = _why_text(change, WipeOutRow.MONEY_CHARS)
+	var whole_why: String = _why_text(change, WHOLE)
+	if whole_why == _why.text:
+		_why.tooltip_text = ""
+	else:
+		_why.tooltip_text = TermTips.fit(whole_why)
 	for box: VBoxContainer in [_head, _rows, _totals]:
 		for row: Node in box.get_children():
 			box.remove_child(row)
@@ -55,8 +64,8 @@ func show_report(change: MarginYearChange, state: GameState) -> void:
 	_add_row(_head).show_captions("", "Year start", "Year end", "Change")
 	for line: MarginYearChange.WipeOutLine in change.wipe_out_lines():
 		_add_line().show_money(
-			_holding_name(line, state), line.value_before(), line.value_after(),
-			_colour_of_change(line.change()),
+			_holding_name(line, state, SHARES_CHARS), line.value_before(), line.value_after(),
+			_colour_of_change(line.change()), &"", _holding_name(line, state, WHOLE),
 		)
 	# The bright rule that parts the news panel's sections, so the totals read
 	# as a section apart from the holdings above them (owner, 2026-12-08).
@@ -112,6 +121,11 @@ func why_text() -> String:
 	return _why.text
 
 
+## The hover of the words: the same words with every figure whole.
+func why_hover() -> String:
+	return _why.tooltip_text
+
+
 ## Every row after the captions, as "holding: start -> end (change)".
 func rows_text() -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
@@ -149,22 +163,23 @@ func close_button() -> Button:
 
 # -------------------------------------------------------------------- private
 
-## The owner's wording (manual run of AU), figures from the year's record.
-func _why_text(change: MarginYearChange) -> String:
+## The owner's wording (manual run of AU), figures from the year's record,
+## each in at most `room` characters.
+func _why_text(change: MarginYearChange, room: int) -> String:
 	var worth: int = change.worth_at_wipe_out()
 	var text: String = (
-		"At the end of the year, your stalks and cash were worth a combined %s. " % Palette.format_money(worth)
+		"At the end of the year, your stalks and cash were worth a combined %s. " % Palette.short_money(worth, room)
 		+ "Including this year's interest of %s, you owed %s on your margin account. " % [
-			Palette.format_money(change.interest_added), Palette.format_money(change.owed_at_wipe_out),
+			Palette.short_money(change.interest_added, room), Palette.short_money(change.owed_at_wipe_out, room),
 		]
 		+ "Your equity was %s, meaning you owe more than you own. " % (
-			Palette.format_money(worth - change.owed_at_wipe_out)
+			Palette.short_money(worth - change.owed_at_wipe_out, room)
 		)
 		+ "All your stalks were sold and your cash was seized. You are bankrupt. You are worthless."
 	)
 	if change.written_off > 0:
 		text += " The %s you could not repay has been written off, thanks to the generosity of your broker." % (
-			Palette.format_money(change.written_off)
+			Palette.short_money(change.written_off, room)
 		)
 	return text
 
@@ -209,18 +224,18 @@ func _fit_the_name_column() -> void:
 ## The ticker and the shares: "TEAM x100", a long count shortened ("x69.0B").
 ## A stalk that went bankrupt during the year says so, as it ends with nothing
 ## to sell.
-func _holding_name(line: MarginYearChange.WipeOutLine, state: GameState) -> String:
+func _holding_name(line: MarginYearChange.WipeOutLine, state: GameState, room: int) -> String:
 	var stalk: StalkState = state.stalk_by_id(line.stalk_id)
 	var name: String = String(line.stalk_id)
 	if stalk != null:
 		name = String(stalk.definition.ticker)
 		if name.is_empty():
 			name = stalk.definition.display_name
-	var shares: String = "x%s" % Palette.short_number(line.shares_before, SHARES_CHARS)
+	var shares: String = "x%s" % Palette.short_number(line.shares_before, room)
 	if line.shares_after > 0 and line.shares_after != line.shares_before:
 		shares = "x%s, x%s after split" % [
-			Palette.short_number(line.shares_before, SHARES_CHARS),
-			Palette.short_number(line.shares_after, SHARES_CHARS),
+			Palette.short_number(line.shares_before, room),
+			Palette.short_number(line.shares_after, room),
 		]
 	if stalk != null and stalk.is_bankrupt:
 		shares += ", bankrupt"

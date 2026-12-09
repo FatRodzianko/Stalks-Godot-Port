@@ -104,6 +104,13 @@ func test_a_number_too_long_is_cut_to_three_figures() -> void:
 	assert_eq(Palette.short_number(1999999999, 5), "1.99B")
 	assert_eq(Palette.short_number(1005000, 5), "1.00M")
 	assert_eq(Palette.short_number(-1234567, 5), "-1.23M")
+	assert_eq(Palette.short_number(999999999999, 5), "999B")
+	assert_eq(Palette.short_number(1000000000000, 5), "1.00T", "a trillion (D378)")
+	assert_eq(Palette.short_number(6555000000000, 5), "6.55T", "this read 6555B")
+	assert_eq(Palette.short_number(123456789012345, 5), "123T")
+	assert_eq(Palette.short_number(1234567890123456, 5), "1.23Q", "a quadrillion")
+	assert_eq(Palette.short_number(9223372036854775807, 5), "9223Q", "the largest int there is")
+	assert_eq(Palette.short_number(92233720368547758, 5), "92.2Q", "no overflow working out the decimal")
 
 
 func test_money_is_whole_while_it_fits_and_short_when_it_does_not() -> void:
