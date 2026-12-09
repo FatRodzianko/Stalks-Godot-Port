@@ -22,9 +22,6 @@ const READY_CHARS: int = 6
 ## The ready dot's side, in pixels: one character wide.
 const DOT_SIZE: int = 6
 
-@onready var _dot_holder: CenterContainer = %DotHolder
-
-
 func _ready() -> void:
 	_net_worth_label.custom_minimum_size.x = NET_WORTH_CHARS * CellRow.CELL_WIDTH
 	_dot_holder.custom_minimum_size.x = READY_CHARS * CellRow.CELL_WIDTH

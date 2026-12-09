@@ -1023,6 +1023,8 @@ over ENet:
   - the top and bottom bars' three boxes are the same widths; the year box is
     the same width in year 1 and year 20; a base game match's bars are set
     out the same way (D381), and its boards are still its own
+  - `test_gameplay_screen.gd`, D382: the base game's rankings heading has
+    PLAYER clear of NETWORTH, and READY and NETWORTH over their columns
   - D372: the move heading's sprite is clear of the rule and gives way to
     the sort mark when sorted; the ledger's Total stands under its lines; a
     outlier in the year in review reads as a sentence under STALKS IN FOCUS;

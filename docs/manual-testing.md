@@ -6034,9 +6034,9 @@ One machine, no Steam, a build containing D379.
 
 <a id="section-cg"></a>
 
-### CG - The base game's top and bottom bars (decisions.md D381)
+### CG - The base game's top and bottom bars and its rankings heading (decisions.md D381, D382)
 
-One machine, no Steam, a build containing D381.
+One machine, no Steam, a build containing D382.
 
 1. Start the game.
 2. Click **SINGLE PLAYER**.
@@ -6054,8 +6054,10 @@ One machine, no Steam, a build containing D381.
 14. Check the loan button and its line under it stay inside the bottom-left box.
 15. Start a new game with **Loans** not ticked.
 16. Check the bottom-left box is there and empty.
-17. Start a new game with **Game** set to **StalkleHeads**.
-18. Check its top and bottom bars look as they did before.
+17. Check the heading under **Player Rankings** reads **PLAYER**, then a gap, then **NETWORTH**, then **READY**.
+18. Check **READY** stands over the red square on your line.
+19. Start a new game with **Game** set to **StalkleHeads**.
+20. Check its top and bottom bars look as they did before.
 
 ### Known gaps, so they are not surprises
 

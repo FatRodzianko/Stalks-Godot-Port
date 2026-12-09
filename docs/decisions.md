@@ -14492,3 +14492,38 @@ one width and start together, its bottom boxes are framed, its year is at
 the smaller size, the loan box's frame stays when the button goes, and its
 boards are still shown. `tests/unit/test_gameplay_screen.gd`: the messages
 still run up to READY, now with the two frames' edges between them.
+
+### D382 - The base game's rankings heading loses its extra column
+
+**Date:** 2026-12-09. **Asked for by:** the owner, who saw the heading read
+"PLAYERNETWORTH READY".
+
+**The fault.** The heading is a `RankingRow` in header mode (D36). Header
+mode showed the READY caption and hid the dot, but left the dot's 30-pixel
+slot in the line. The heading was therefore one column wider than a row, its
+name column was squeezed to its 30-pixel minimum, and "PLAYER" (36 pixels)
+ran into NETWORTH. READY also stood one column to the left of the dots.
+
+**The fix.**
+
+1. Header mode hides the dot's slot (`%DotHolder`), so READY stands in its
+   place, over the dots.
+2. The name's minimum width goes from 30 to 63 pixels. The Rankings board got
+   its width from the too-wide heading; without this the board would have
+   narrowed by 33 pixels and every player's name been cut shorter. 63 is the
+   30 it had plus the slot and gap removed, so the board, its rows and the
+   two boards beside it are exactly where they were. A render before and
+   after differs only in the heading line.
+
+`SideRankingRow` (StalkleHeads) extends this row and already named the slot;
+the name now lives in `RankingRow`. StalkleHeads' rankings render the same
+pixel for pixel.
+
+**Considered and not built:** moving the base game's three tables onto the
+table kit (D371). Two trials were rendered. A kit heading needs wider
+columns than the base game's, which costs each name column one or two
+characters at 640 pixels. The owner kept the base game's tables as they are
+and took this fix and the bars (D381) only.
+
+**Tests.** `tests/unit/test_gameplay_screen.gd`:
+`test_the_rankings_heading_stands_over_its_columns`.

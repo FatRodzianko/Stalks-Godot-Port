@@ -1311,6 +1311,28 @@ func test_the_strip_shows_every_word_with_the_marker_held_still() -> void:
 		"every word is shown, in order, none cut")
 
 
+## Owner, 2026-12-09: the rankings heading read "PLAYERNETWORTH". The heading
+## kept the dot's slot beside its READY caption, so it was a column wider than
+## its rows and the name column had no room for PLAYER. D382.
+func test_the_rankings_heading_stands_over_its_columns() -> void:
+	var screen: Control = _board_at_design_size()
+	await wait_process_frames(3)
+	var heading: RankingRow = screen.get_node("%RankingHeaderSlot").get_child(0)
+	var row: RankingRow = screen.get_node("%RankingList").get_child(0)
+	var player: Label = heading.get_node("%Name")
+	var net_worth: Label = heading.get_node("%NetWorth")
+	var font: Font = player.get_theme_font(&"font")
+	var caption: float = font.get_string_size(player.text, HORIZONTAL_ALIGNMENT_LEFT, -1, player.get_theme_font_size(&"font_size")).x
+	assert_true(caption <= player.size.x, "PLAYER fits its column (%d in %d)" % [caption, player.size.x])
+	assert_true(player.global_position.x + caption < net_worth.global_position.x, "and stands clear of NETWORTH")
+	assert_false((heading.get_node("%DotHolder") as Control).visible, "the heading has no dot slot")
+	var ready_caption: Control = heading.get_node("%ReadyHeading")
+	var dot_slot: Control = row.get_node("%DotHolder")
+	assert_eq(ready_caption.global_position.x, dot_slot.global_position.x, "READY starts over the dots")
+	assert_eq(ready_caption.size.x, dot_slot.size.x, "and is as wide as their column")
+	assert_eq(net_worth.global_position.x, (row.get_node("%NetWorth") as Control).global_position.x, "NETWORTH is over the figures")
+
+
 ## Reported from play on 2026-11-22: "Dividends $40 · Bankrupt: strYker!!! ·
 ## Loan interest $140" wrapped with a quarter of the bar empty to its right.
 ## That space was an empty spacer left from when the buttons had no minimum

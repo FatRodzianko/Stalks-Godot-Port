@@ -12,6 +12,7 @@ extends PanelContainer
 @onready var _name_label: Label = %Name
 @onready var _net_worth_label: Label = %NetWorth
 @onready var _ready_dot: Panel = %ReadyDot
+@onready var _dot_holder: CenterContainer = %DotHolder
 
 var _is_header: bool = false
 
@@ -24,7 +25,10 @@ func configure_as_header() -> void:
 	for label: Label in [_name_label, _net_worth_label]:
 		label.theme_type_variation = &"Faint"
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_ready_dot.visible = false
+	# READY stands in the dot's place, so the dot's own slot goes with it. Left
+	# in, the heading was one column wider than its rows, which squeezed the
+	# name column until PLAYER ran into NETWORTH (D382).
+	_dot_holder.visible = false
 	%ReadyHeading.visible = true
 
 
