@@ -1004,8 +1004,9 @@ small and it moves with the content.
   stand.
 - **Ignoring market news would be wrong.** With none, TREND wins 32.7% and P4
   fails; at 25 years the leader changes. Market news is part of what keeps the
-  market balanced: a line arrives whatever the company's earnings did, which
-  blunts the strategy that reads earnings growth. `none` also changes the
+  market balanced. A likely reason, not tested: a line arrives whatever the
+  company's earnings did, which blunts the strategy that reads earnings
+  growth. `none` also changes the
   random draws, so it plays different matches, but 5 points is well past
   noise.
 - **News causes bankruptcies and feeds squeezes.** 0.26 bankruptcies a match
