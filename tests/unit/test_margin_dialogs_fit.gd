@@ -196,6 +196,36 @@ func test_a_wipe_outs_name_column_widens_for_a_split_holding() -> void:
 	assert_lt(panel.dialog().size.x, 440.0, "and the report is no wider for it")
 
 
+## A holding whose company went bankrupt in the year says so after its shares.
+## It had nothing left to sell, so it is among the holdings and not among the
+## sales. The note widens the name column as a split's does (D377).
+func test_a_wipe_out_notes_a_holding_that_went_bankrupt() -> void:
+	var panel: WipeOutPanel = _in_the_picture(WipeOutScene.instantiate())
+	var stalks: Array[StalkState] = _session.state().stalks
+	stalks[0].is_bankrupt = true
+	var change: MarginYearChange = MarginYearChange.new()
+	change.wiped_out = true
+	change.holdings_before = [
+		MarginYearChange.Sale.make(stalks[0].id, 96, 160), MarginYearChange.Sale.make(stalks[1].id, 5, 50),
+	]
+	change.wipe_out_sales = [MarginYearChange.Sale.make(stalks[1].id, 5, 20)]
+	panel.show_report(change, _session.state())
+	await wait_physics_frames(3)
+
+	var texts: PackedStringArray = panel.rows_text()
+	assert_string_contains(texts[0], "x96, bankrupt")
+	assert_false(texts[1].contains("bankrupt"), "only the bankrupt holding carries the note")
+	var widths: Array[float] = []
+	for row: WipeOutRow in panel.rows():
+		var name: Label = row.get_node("%Holding")
+		widths.append(name.size.x)
+		assert_true(name.get_minimum_size().x <= name.size.x, "'%s' shows whole" % name.text)
+	assert_gt(widths[0], float(WipeOutRow.NAME_WIDTH), "wider than the floor")
+	assert_eq(widths.min(), widths.max(), "every row has the same name column")
+	assert_lt(panel.dialog().size.x, 440.0, "and the report is no wider for it")
+	_assert_inside_the_picture(panel.dialog(), "the report")
+
+
 ## Close sits in the middle, as on the news and the sale report (owner,
 ## 2026-12-08). It was on the right, copied from the MARGIN dialog.
 func test_the_wipe_out_reports_close_is_centered() -> void:

@@ -996,7 +996,8 @@ over ENet:
   each caption ending where its figures end; figures too long for a column are
   shortened (69 billion shares, ten million owed) and fit; figures that fit
   are whole; a split holding widens the name column in every row alike.
-  Not tested: a bankrupt holding's note, which takes the same path.
+  A holding whose company went bankrupt carries ", bankrupt" after its
+  shares, widens the name column the same way, and the report still fits.
   D378: a shortened cell's hover is the whole figure and a whole cell has
   none; the words shorten their figures and their hover has them whole.
   Not tested: that the hover appears under a real mouse.
