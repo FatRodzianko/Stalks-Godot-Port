@@ -1,0 +1,141 @@
+{
+  "request_id": "93b365e7-cfa9-4797-9d20-162ddd94476b",
+  "ok": true,
+  "commit": "e7df6f1f269a90c413a7f0106cd6b9230b93a290",
+  "message": "Committed all 19 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:ginkgo_pals:0:64b214d4",
+      "ok": true,
+      "id": "mkt_any_any_p20",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p20 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:ginkgo_pals:3:f12f3215",
+      "ok": true,
+      "id": "mkt_any_any_p21",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p21 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:ginkgo_pals:4:62f0eef0",
+      "ok": true,
+      "id": "mkt_any_any_p22",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p22 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:ginkgo_pals:0:1fae90ba",
+      "ok": true,
+      "id": "cnews_ginkgo_pals_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_ginkgo_pals_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:ginkgo_pals:1:13c82d29",
+      "ok": true,
+      "id": "cnews_ginkgo_pals_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_ginkgo_pals_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:ginkgo_pals:4:2fcf11fc",
+      "ok": true,
+      "id": "mkt_bull_surge_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:ginkgo_pals:3:3b2e9989",
+      "ok": true,
+      "id": "mkt_bull_up_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:ginkgo_pals:2:e822039f",
+      "ok": true,
+      "id": "mkt_any_flat_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:ginkgo_pals:1:7d5389be",
+      "ok": true,
+      "id": "mkt_bear_down_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:ginkgo_pals:0:5b1eed33",
+      "ok": true,
+      "id": "mkt_bear_crash_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:ginkgo_pals:4:fdd5c886",
+      "ok": true,
+      "id": "ind_consumer_any_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:ginkgo_pals:3:d46d5881",
+      "ok": true,
+      "id": "ind_consumer_any_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:ginkgo_pals:2:15db7296",
+      "ok": true,
+      "id": "ind_consumer_any_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:ginkgo_pals:1:7a4a3dec",
+      "ok": true,
+      "id": "ind_consumer_any_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:ginkgo_pals:0:bb29f079",
+      "ok": true,
+      "id": "ind_consumer_any_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:ginkgo_pals:4:09642a5c",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:ginkgo_pals:3:45f00d50",
+      "ok": true,
+      "id": "whisp_company_rises_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:ginkgo_pals:1:3b0250ae",
+      "ok": true,
+      "id": "whisp_company_falls_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:ginkgo_pals:0:9233bab9",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p6 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
