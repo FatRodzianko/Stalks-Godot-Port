@@ -14400,3 +14400,57 @@ on hover. That is `ScrollingLabel`, a different widget.
 **Tests.** `tests/unit/test_stalkleheads_screen.gd`: a short year leaves no
 empty band; the dark rule is under the news and above the box; the base
 game's panel has no rule.
+
+### D380 - Three more table rules are checked by machine
+
+**Date:** 2026-12-09. **Asked for by:** the owner. The three were proposed
+with the table kit (D371) and not built then.
+
+`tests/unit/test_conventions.gd` gains three checks. Each fails with the file
+and line, and each has a line it must flag and a line it must pass in
+`test_every_rule_flags_its_bad_sample_and_passes_its_good_one` (D322).
+
+1. **No StalkleHeads script overrides the Theme.** The scene half of this
+   rule exists since D371 (`theme_override_` in a table scene). A script can
+   do the same thing with `add_theme_stylebox_override`,
+   `add_theme_font_override`, `add_theme_font_size_override` or
+   `add_theme_icon_override`, so those are not allowed; nor is
+   `add_theme_constant_override` with a number written in. Two things stay
+   allowed, because the Theme cannot hold them: a color picked by a rule
+   (green for a gain, `add_theme_color_override`), and a spacing worked out
+   while the game runs (a heading inset by the width of its list's scroll
+   bar). The scripts covered are those under `src/ui/screens/stalkleheads`,
+   the scripts of the kit's row scenes, and the widgets only StalkleHeads
+   uses, listed in `STALKLEHEADS_WIDGET_SCRIPTS`. The base game's scripts
+   keep the overrides they have: out of scope by folder, not excused line by
+   line. A new StalkleHeads-only widget must be added to that list by hand.
+2. **No minimum size is a bare pixel count**, in any script under `src/ui`.
+   A width set from code is a count of characters times `CellRow.CELL_WIDTH`,
+   a named constant, or a measurement. The check flags a
+   `custom_minimum_size` given a number that multiplies nothing. Zero is
+   allowed (it clears a size), and so is the `-1` handed to a measuring call.
+   **Scene files are not checked.** A `.tscn` cannot name a constant, so a
+   width written there is a number whatever the rule says; the table scenes
+   hold 32 such widths today.
+3. **No row is built by hand**, in any script under `src/ui`: no
+   `HBoxContainer.new()`. A line of a table is a `CellRow` or a row scene.
+
+**What the checks found.** One line: the year in review set the gap between
+its industry columns to 0 from code (`year_digest_panel.gd`). It is now a
+Theme variation, `FlushGrid` (a `GridContainer` with no gap between columns),
+and the narrow layout clears the variation where it used to remove the
+override. A render before and after is the same pixel for pixel. Nothing
+else broke either of the other two rules.
+
+**These checks are crude on purpose,** as the file's header says: they read
+lines of text. A row built from some other container, or a pixel count
+hidden in a variable, passes. They stop the drift that happened, not every
+drift possible.
+
+**Also in this change.** `tools/stalkleheads_shot.gd` takes `--news-on` with
+`--audit`: the run reads a settings file that does not exist, so the NEWS
+panel opens at a year's turn whatever the machine's own settings say, and
+the first shot, `year_turn_news`, is the panel as the turn opened it.
+`tools/more_shot.gd` does the same and goes on to the base game's panel
+(frames 18 and 24). Neither writes the machine's settings. The manual
+sections CB to CF are marked as passed.

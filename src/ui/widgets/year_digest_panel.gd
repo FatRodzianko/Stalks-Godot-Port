@@ -52,6 +52,10 @@ const PLAIN_ROW: StringName = &"BareRow"
 ## directly on the next line (the Theme's `GridVBox`, as the side panel's).
 const LINE_LIST: StringName = &"GridVBox"
 
+## A grid with no space between its columns (the Theme's `FlushGrid`), so the
+## wide layout's industries sit on the character grid.
+const FLUSH_GRID: StringName = &"FlushGrid"
+
 ## Captions for the outlier lines. Each says what the line measures
 ## (decisions.md D372): the first is the year's largest growth in profit and
 ## the second its largest fall in margin, and neither is measured against
@@ -198,7 +202,7 @@ func _ready() -> void:
 	_focus_title.show_as_row()
 	_market.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS, MARKET_MOOD_CHARS, COLUMN_CHARS, 0])
 	# No space between the industries' columns, so they sit on the grid.
-	_industries.add_theme_constant_override(&"h_separation", 0)
+	_industries.theme_type_variation = FLUSH_GRID
 	_market.set_cell_tooltip(3, TermTips.MARKET_PE)
 	_market.set_cell_tooltip(4, TermTips.SENTIMENT)
 	for caption: String in [SURPRISE, DISAPPOINTMENT, DIVIDEND_CUT, DESK_PICK]:
@@ -233,7 +237,7 @@ func set_narrow() -> void:
 	_market_second.set_cell_tooltip(1, TermTips.SENTIMENT)
 	_industries.columns = 2
 	# The narrow layout has no grid to keep; the theme's gap parts its columns.
-	_industries.remove_theme_constant_override(&"h_separation")
+	_industries.theme_type_variation = &""
 	for index: int in _outlier_rows.size():
 		var caption: CellRow = _outlier_rows[index]
 		caption.configure([0])

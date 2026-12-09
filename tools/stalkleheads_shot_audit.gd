@@ -51,8 +51,20 @@ var years: String = "6"
 var company: String = ""
 
 
+## `--news-on`: the run reads its settings from a file that does not exist, so
+## every setting is at its default and the NEWS panel opens at a year's turn
+## whatever this machine's own settings say. The first shot, `year_turn_news`,
+## is then the panel as the turn opened it. The machine's file is not touched.
+var news_on: bool = false
+
+## A settings file nobody writes: reading it gives the defaults.
+const NO_SETTINGS: String = "user://shot_tool_no_settings.cfg"
+
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	if news_on:
+		UserSettings.file_path = NO_SETTINGS
 	var game: Main = stage.game()
 	for _frame: int in 4:
 		await get_tree().process_frame
@@ -105,6 +117,9 @@ func run() -> void:
 			var last: PlayerState = session.state().players[session.state().players.size() - 1]
 			last.margin_owed *= 2
 			_ready_all(session)
+	# The NEWS panel as the year's turn opened it, before anything closes it.
+	if news_on:
+		await _shot(screen, "year_turn_news")
 	screen.news_panel().close()
 	await _settle()
 	var tabs: MarketTabs = screen.market_tabs()

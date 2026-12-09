@@ -5808,6 +5808,8 @@ For D370, a form started before D369 (such as **GinkgoPals · Market news · its
 One machine, no Steam, a build containing D371. To check a checkout: the file
 `src/ui/widgets/sort_mark.gd` exists.
 
+**Every step passed on 2026-12-09**, as the owner reported.
+
 The **sort mark** is a small white triangle after a heading's caption. A
 **heading line** is the framed line of captions at the top of a table.
 
@@ -5898,6 +5900,8 @@ The **sort mark** is a small white triangle after a heading's caption. A
 
 One machine, no Steam, a build containing D372.
 
+**Every step passed on 2026-12-09**, as the owner reported.
+
 1. Start the game.
 2. Click **SINGLE PLAYER**.
 3. Set **Game** to **StalkleHeads**.
@@ -5927,6 +5931,8 @@ One machine, no Steam, a build containing D372.
 ### CD - The COMPANIES list and the Market tab's year in review (decisions.md D373, D375)
 
 One machine, no Steam, a build containing D375.
+
+**Every step passed on 2026-12-09**, as the owner reported.
 
 1. Start the game.
 2. Click **SINGLE PLAYER**.
@@ -5958,6 +5964,8 @@ One machine, no Steam, a build containing D375.
 ### CE - The margin dialogs (decisions.md D376)
 
 One machine, no Steam, a build containing D376.
+
+**Every step passed on 2026-12-09**, as the owner reported.
 
 1. Start the game.
 2. Click **SINGLE PLAYER**.
@@ -6005,6 +6013,8 @@ billion shares, where they read "x69.0B" and "$5.93T" (D378).
 ### CF - The news panel's foot (decisions.md D379)
 
 One machine, no Steam, a build containing D379.
+
+**Every step passed on 2026-12-09**, as the owner reported.
 
 1. Start the game.
 2. Click **SINGLE PLAYER**.

@@ -46,6 +46,22 @@ const TABLE_ROW_SCENES: PackedStringArray = [
 	"res://src/ui/widgets/side_ranking_row.tscn",
 ]
 
+## The widgets only StalkleHeads uses, besides the row scenes above. With the
+## scripts in `TABLE_SCENE_DIR` and the row scenes' own scripts, these are the
+## files the script half of the Theme rule covers (decisions.md D380). The
+## base game's scripts keep the overrides they have: they are out of scope by
+## folder, not excused line by line.
+const STALKLEHEADS_WIDGET_SCRIPTS: PackedStringArray = [
+	"res://src/ui/widgets/chart_widget.gd",
+	"res://src/ui/widgets/margin_sale_panel.gd",
+	"res://src/ui/widgets/trade_box.gd",
+	"res://src/ui/widgets/trade_line.gd",
+	"res://src/ui/widgets/whisper_row.gd",
+	"res://src/ui/widgets/wipe_out_panel.gd",
+	"res://src/ui/widgets/wipe_out_row.gd",
+	"res://src/ui/widgets/year_digest_panel.gd",
+]
+
 ## Every substitution marker a script has ever left behind, shared by the
 ## source and docs scans so neither can know one the other does not. In docs,
 ## an all-letter marker counts only when no letter touches it, so a longer
@@ -64,6 +80,11 @@ var _rpc_with_modes: RegEx = RegEx.create_from_string(
 var _print_call: RegEx = RegEx.create_from_string("\\bprint(s|t|_rich|err|raw|_debug)?\\(")
 var _doc_placeholder: RegEx = RegEx.create_from_string(_doc_placeholder_pattern())
 var _typed_sort_mark: RegEx = RegEx.create_from_string("\"\\s?[v^]\"")
+var _script_theme_override: RegEx = RegEx.create_from_string(
+	"add_theme_(stylebox|font|font_size|icon)_override\\(|add_theme_constant_override\\([^,]+,\\s*-?\\d+(\\.\\d+)?\\s*\\)"
+)
+var _minimum_size_set: RegEx = RegEx.create_from_string("custom_minimum_size(\\.[xy])?\\s*=(?!=)\\s*([^#]*)")
+var _nonzero_number: RegEx = RegEx.create_from_string("(?<![\\w.]|, -)\\d*[1-9]\\d*(\\.\\d+)?")
 
 
 func _gd_files(dir_path: String) -> PackedStringArray:
@@ -111,6 +132,15 @@ func _table_scenes() -> PackedStringArray:
 	var scenes: PackedStringArray = _files_under(TABLE_SCENE_DIR, ".tscn")
 	scenes.append_array(TABLE_ROW_SCENES)
 	return scenes
+
+
+## Every script that draws a StalkleHeads table or a part of one.
+func _stalkleheads_scripts() -> PackedStringArray:
+	var scripts: PackedStringArray = _gd_files(TABLE_SCENE_DIR)
+	for scene: String in TABLE_ROW_SCENES:
+		scripts.append(scene.trim_suffix(".tscn") + ".gd")
+	scripts.append_array(STALKLEHEADS_WIDGET_SCRIPTS)
+	return scripts
 
 
 func _offenders_in(paths: PackedStringArray, matcher: Callable) -> PackedStringArray:
@@ -259,6 +289,33 @@ func test_no_table_scene_overrides_the_theme() -> void:
 	assert_eq(offenders, PackedStringArray(), "theme overrides in a table scene")
 
 
+func test_no_stalkleheads_script_overrides_the_theme() -> void:
+	# The script half of the rule above (decisions.md D380). A stylebox, font,
+	# font size or icon set on a node from code is a look the Theme does not
+	# hold; so is a spacing written as a number. Two things stay allowed: a
+	# color picked by a rule (green for a gain), and a spacing worked out while
+	# the game runs, such as a heading inset by its list's scroll bar.
+	var offenders: PackedStringArray = _offenders_in(_stalkleheads_scripts(), _is_script_theme_override)
+	assert_eq(offenders, PackedStringArray(), "theme overrides in a StalkleHeads script")
+
+
+func test_no_minimum_size_is_a_bare_pixel_count() -> void:
+	# A width set from code is a count of characters times the cell width, or
+	# a named constant, or a measurement (D380). A bare number is a width
+	# nobody can find again when the table changes. Zero, which only clears a
+	# size, is allowed.
+	var offenders: PackedStringArray = _offenders_in(_gd_files(UI_DIR), _is_pixel_minimum_size)
+	assert_eq(offenders, PackedStringArray(), "minimum sizes written as bare pixel counts")
+
+
+func test_no_row_is_built_by_hand() -> void:
+	# A line of a table is a `CellRow`, or one of the row scenes (D371, D380).
+	# An `HBoxContainer` made in code and filled with labels is a row that
+	# shares nothing with the others, which is how the tables drifted apart.
+	var offenders: PackedStringArray = _offenders_in(_gd_files(UI_DIR), _is_hand_built_row)
+	assert_eq(offenders, PackedStringArray(), "rows built in code outside the table kit")
+
+
 func test_no_sort_mark_is_typed_as_a_character() -> void:
 	# A sorted heading is marked by `SortMark`, the triangle sprite, the same
 	# on every table (D371). The mark used to be a typed `^` or `v`, which is
@@ -299,6 +356,15 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 		[_is_rpc_without_modes, "@rpc(\"any_peer\")", "@rpc(\"any_peer\", \"call_remote\", \"reliable\")"],
 		[_is_rpc_without_modes, "@rpc", "@rpc(\"authority\", \"call_local\", \"unreliable_ordered\", 2)"],
 		[_is_scene_theme_override, "theme_override_constants/separation = 10", "theme_type_variation = &\"TableRow\""],
+		[_is_script_theme_override, "\tline.add_theme_stylebox_override(\"normal\", box)", "\tline.theme_type_variation = &\"TableRow\""],
+		[_is_script_theme_override, "\tlabel.add_theme_font_size_override(\"font_size\", 24)", "\tlabel.add_theme_color_override(\"font_color\", Palette.for_change(change))"],
+		[_is_script_theme_override, "\tgrid.add_theme_constant_override(&\"h_separation\", 0)", "\tslot.add_theme_constant_override(\"margin_right\", int(bar.get_combined_minimum_size().x))"],
+		[_is_pixel_minimum_size, "\tlabel.custom_minimum_size.x = 54", "\tlabel.custom_minimum_size.x = PRICE_CHARS * CellRow.CELL_WIDTH"],
+		[_is_pixel_minimum_size, "\ticon.custom_minimum_size = Vector2(18, 13)", "\ticon.custom_minimum_size = Vector2(ICON_WIDTH, text_height)"],
+		[_is_pixel_minimum_size, "\tline.custom_minimum_size.x = width + 4", "\tbutton.custom_minimum_size.x = 0.0"],
+		[_is_pixel_minimum_size, "\tline.custom_minimum_size.y = 12  # one line", "\tif _strip.custom_minimum_size.x != width:"],
+		[_is_pixel_minimum_size, "\tline.custom_minimum_size.x = 120.0", "\tsource.custom_minimum_size.x = font.get_string_size(WIDEST, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x"],
+		[_is_hand_built_row, "\tvar row: HBoxContainer = HBoxContainer.new()", "\tvar row: CellRow = CellRowScene.instantiate()"],
 		[_is_typed_sort_mark, "const SORT_UP: String = \"^\"", "	SortMark.show(label, 5, SortMark.Direction.UP)"],
 		[_is_typed_sort_mark, "	caption += \" v\"", "	caption += \" \""],
 		[_is_root_path, "\tvar audio: Node = get_node(\"/root/Audio\")", "\tAudio.play_click()"],
@@ -368,6 +434,10 @@ func test_the_scan_actually_reaches_the_source() -> void:
 
 	var scenes: PackedStringArray = _table_scenes()
 	assert_gt(scenes.size(), 10, "expected to find the table scenes")
+	var scripts: PackedStringArray = _stalkleheads_scripts()
+	assert_gt(scripts.size(), 20, "expected to find the StalkleHeads scripts")
+	for script: String in scripts:
+		assert_true(FileAccess.file_exists(script), "%s should exist" % script)
 	for scene: String in TABLE_ROW_SCENES:
 		assert_true(FileAccess.file_exists(scene), "%s should exist" % scene)
 
@@ -500,6 +570,27 @@ func _is_rpc_without_modes(line: String) -> bool:
 
 func _is_scene_theme_override(line: String) -> bool:
 	return line.begins_with("theme_override_")
+
+
+func _is_script_theme_override(line: String) -> bool:
+	return not _is_comment(line) and _script_theme_override.search(line) != null
+
+
+## A minimum size given as a number of pixels. A value that multiplies is a
+## count times a unit (`PRICE_CHARS * CellRow.CELL_WIDTH`) and passes; so does
+## a `-1` handed to a measuring call, which is Godot's "no limit".
+func _is_pixel_minimum_size(line: String) -> bool:
+	if _is_comment(line):
+		return false
+	var found: RegExMatch = _minimum_size_set.search(line)
+	if found == null:
+		return false
+	var value: String = found.get_string(2)
+	return not value.contains("*") and _nonzero_number.search(value) != null
+
+
+func _is_hand_built_row(line: String) -> bool:
+	return not _is_comment(line) and line.contains("HBoxContainer.new()")
 
 
 func _is_typed_sort_mark(line: String) -> bool:

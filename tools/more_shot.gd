@@ -14,7 +14,10 @@ extends Control
 ##     $dir = "$env:TEMP\stalks_frames"
 ##     New-Item -ItemType Directory -Force $dir | Out-Null
 ##     & $g --path . res://tools/more_shot.tscn --write-movie "$dir\f.png" `
-##          --quit-after 12 --fixed-fps 10
+##          --quit-after 26 --fixed-fps 10
+##
+## Frame 8 is the strip. Then the base game's NEWS panel: frame 18 as the
+## year's turn opens it, and frame 24 as a click on the strip opens it.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -35,6 +38,10 @@ func _ready() -> void:
 	_stage = StageScene.instantiate()
 	add_child(_stage)
 
+	# Settings at their defaults, so the NEWS panel opens at a year's turn
+	# whatever this machine's own settings say. Nothing writes this file.
+	UserSettings.file_path = "user://shot_tool_no_settings.cfg"
+
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 10
 	settings.player_count = 1
@@ -44,6 +51,13 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
+	if _frames == 13:
+		var session: GameSession = _stage.game().session()
+		session.set_ready(session.local_player_id(), true)
+	if _frames == 19:
+		var playing: GameplayScreen = _stage.game().current_screen()
+		playing.news_panel().close()
+		playing.get_node("%EventFlavour").more_requested.emit()
 	if _frames != 3:
 		return
 

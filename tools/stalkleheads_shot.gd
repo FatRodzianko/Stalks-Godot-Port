@@ -81,6 +81,7 @@ func _ready() -> void:
 		if players_at >= 0 and players_at + 1 < args.size():
 			_audit.set("extra_players", int(args[players_at + 1]) - 1)
 		_audit.set("long_names", args.has("--long-names"))
+		_audit.set("news_on", args.has("--news-on"))
 		for option: String in ["--years", "--company"]:
 			var option_at: int = args.find(option)
 			if option_at >= 0 and option_at + 1 < args.size():
