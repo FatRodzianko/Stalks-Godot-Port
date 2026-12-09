@@ -21,9 +21,16 @@ extends Control
 ## **It scrolls when it must** (decisions.md D342). A long news item under a
 ## StalkleHeads year in review ran off the bottom of the screen. So the title
 ## and the year in review's heading stay at the top, Don't show again and Close
-## stay at the bottom, and everything between them is in a `ScrollContainer`
+## stay at the bottom, and everything between them is in a `FittedScroll`
 ## that is only as tall as it needs to be, up to what the screen has room for.
-## The scroll bar shows only when the content is taller than that.
+## The scroll bar shows only when the content is taller than that. Until D379
+## this had its own copy of that sum, which fitted twice and then stopped: a
+## year in review whose text was laid out later kept a scroll taller than its
+## content, an empty band above Don't show again.
+##
+## **With a year in review, a dark rule parts the news from Don't show again**
+## (D379), the rule that is under the headline. A base-game panel has none and
+## is drawn as before.
 ##
 ## Built as a widget rather than Godot's `AcceptDialog` for the same reason
 ## `ConfirmPanel` is: that opens a real operating-system window, which escapes
@@ -51,10 +58,11 @@ const SCREEN_MARGIN: int = 8
 @onready var _dialog: PanelContainer = %Dialog
 @onready var _header_slot: VBoxContainer = %HeaderSlot
 @onready var _header_rule: HSeparator = %HeaderRule
-@onready var _scroll: ScrollContainer = %Scroll
+@onready var _scroll: FittedScroll = %Scroll
 @onready var _scroll_body: VBoxContainer = %ScrollBody
 @onready var _digest_slot: VBoxContainer = %DigestSlot
 @onready var _news_rule: HSeparator = %NewsRule
+@onready var _foot_rule: HSeparator = %FootRule
 @onready var _description: Label = %Description
 @onready var _headline_rule: HSeparator = %HeadlineRule
 @onready var _body: Label = %Body
@@ -66,7 +74,7 @@ const SCREEN_MARGIN: int = 8
 func _ready() -> void:
 	_close_button.pressed.connect(close)
 	_dont_show_again.toggled.connect(_on_dont_show_again_toggled)
-	resized.connect(_fit_scroll)
+	_scroll.setup(_dialog, self)
 	hide()
 
 
@@ -114,11 +122,9 @@ func show_news(description: String, effect: String, body: String = "") -> void:
 	_dont_show_again.set_pressed_no_signal(not is_wanted())
 
 	show()
-	_scroll.scroll_vertical = 0
-	_fit_scroll()
+	_scroll.fit_soon()
 	# Wrapped text only knows its height once it has been laid out at its
 	# width, so the fit is made again after the next layout pass.
-	_fit_scroll.call_deferred()
 	# The close button takes focus, so Enter or Space gets rid of it without
 	# the player having to find the mouse. Not the tick box, which Space would
 	# then toggle by accident.
@@ -130,7 +136,8 @@ func show_news(description: String, effect: String, body: String = "") -> void:
 ## owning when it opens and the Don't-show-again choice; the digest is only
 ## more to read once it does. A base-game match never calls this, and its
 ## panel is unchanged.
-## A bright rule separates the digest from the year's event below it (D342).
+## A bright rule separates the digest from the year's event below it (D342),
+## and a dark one the event from Don't show again (D379).
 func set_digest(digest: Control) -> void:
 	for child: Node in _digest_slot.get_children():
 		_digest_slot.remove_child(child)
@@ -138,6 +145,7 @@ func set_digest(digest: Control) -> void:
 	_digest_slot.add_child(digest)
 	_digest_slot.visible = true
 	_news_rule.visible = true
+	_foot_rule.visible = true
 	_dialog.custom_minimum_size.x = DIGEST_WIDTH
 
 
@@ -151,27 +159,9 @@ func set_header(header: Control) -> void:
 	_header_rule.visible = true
 
 
-## Makes the scrolling part as tall as what it holds, or as tall as the screen
-## leaves room for if that is less. A `ScrollContainer` asks for no height of
-## its own, so without this it would show nothing at all.
-func _fit_scroll() -> void:
-	if not is_node_ready() or not visible:
-		return
-	var content: Vector2 = _scroll_body.get_combined_minimum_size()
-	var others: float = _dialog.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
-	var room: float = maxf(size.y - others - SCREEN_MARGIN * 2, 0.0)
-	var height: float = minf(content.y, room)
-	var width: float = 0.0
-	if content.y > room:
-		# The bar takes width from what it scrolls; the dialog grows by that
-		# much rather than squeezing fixed-width rows.
-		width = _scroll.get_v_scroll_bar().get_combined_minimum_size().x
-	_scroll.custom_minimum_size = Vector2(width, height)
-
-
 ## Whether the content is taller than the room it has. For tests.
 func is_scrolling() -> bool:
-	return _scroll_body.get_combined_minimum_size().y > _scroll.custom_minimum_size.y
+	return _scroll.is_scrolling()
 
 
 func close() -> void:

@@ -14368,3 +14368,35 @@ fit, and the name column widening for a split holding.
 
 **Tests.** `tests/unit/test_list_order.gd` (the units, the largest integer);
 `tests/unit/test_margin_dialogs_fit.gd` (the hovers and the words).
+
+### D379 - The news panel uses FittedScroll, and a dark rule parts the news from Don't show again
+
+**Date:** 2026-12-09. **Asked for by:** the owner, from before and after
+renders of the news panel on `FittedScroll`, and of three ways to part the
+news from the check box (8 pixels of space, a dark rule, a bright rule).
+
+1. **The news panel's scrolling part is a `FittedScroll`** (D376), not its own
+   copy of the same sum (D342). The copy fitted when the news was shown and
+   once more a frame later, and never again. A StalkleHeads year in review
+   whose text settled after that kept a scroll 50 pixels taller than its
+   content: an empty band above Don't show again, seen when the panel was
+   opened from the top strip. `FittedScroll` fits again whenever its content
+   or its dialog changes size, so the scroll is exactly as tall as what it
+   holds. A long year scrolls as before; the renders were identical pixel for
+   pixel.
+2. **With a year in review, a dark rule sits between the news and Don't show
+   again** (`%FootRule`, the Theme's `MinorRule`, the rule already under the
+   headline). Without the empty band the check box sat directly under the
+   last line of news and read as part of it. The owner chose the dark rule
+   over plain space and over the bright `SectionRule`, which parts sections
+   of the review and would have made the check box look like one.
+3. **The base game's news panel is unchanged.** It has no year in review, so
+   no rule (the rule is shown by `set_digest`), and its sizes were measured
+   the same before and after the change of scroll, short, medium and long.
+
+**Not touched:** the top strip's headline, its "... MORE" and its scrolling
+on hover. That is `ScrollingLabel`, a different widget.
+
+**Tests.** `tests/unit/test_stalkleheads_screen.gd`: a short year leaves no
+empty band; the dark rule is under the news and above the box; the base
+game's panel has no rule.

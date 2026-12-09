@@ -8,9 +8,9 @@ extends ScrollContainer
 ## content, and again one layout later (`fit_soon`), because wrapped text only
 ## knows its height once it has been laid out at its width.
 ##
-## The news panel did this first and still has its own copy (D342); this is
-## the same sum, for the margin dialogs that needed it next: the wipe-out
-## report, what a margin call sold, and the ARE YOU SURE? question.
+## The news panel did this first (D342), with its own copy of the sum until
+## D379; the margin dialogs needed it next: the wipe-out report, what a margin
+## call sold, and the ARE YOU SURE? question. All four use this now.
 ##
 ## It holds one child, as every `ScrollContainer` does.
 

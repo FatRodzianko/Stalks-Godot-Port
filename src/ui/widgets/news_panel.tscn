@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/widgets/news_panel.gd" id="1_news"]
 [ext_resource type="Theme" path="res://assets/themes/stalks_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/widgets/fitted_scroll.gd" id="9_fit"]
 
 [node name="NewsPanel" type="Control"]
 layout_mode = 3
@@ -68,6 +69,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 horizontal_scroll_mode = 0
+script = ExtResource("9_fit")
 
 [node name="ScrollBody" type="VBoxContainer" parent="Centre/Dialog/Body/Scroll"]
 unique_name_in_owner = true
@@ -121,6 +123,13 @@ mouse_filter = 2
 text = ""
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="FootRule" type="HSeparator" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"MinorRule"
 
 [node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true

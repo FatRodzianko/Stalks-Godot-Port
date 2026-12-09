@@ -1209,8 +1209,8 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# name, and any other container left at auto still fails.
 	#
 	# The news panel's scroll (D342) is at auto on purpose: the bar shows only
-	# when the year is too long for the screen, and the dialog widens by the
-	# bar's width when it does (`NewsPanel._fit_scroll`), so nothing is squeezed.
+	# when the year is too long for the screen. It has no header of columns
+	# outside it for the bar to push out of line.
 	#
 	# The sale report's list and the list under a question (D376) are at auto
 	# for the same reason, and neither has a header. The wipe-out report's

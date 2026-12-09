@@ -920,6 +920,43 @@ func test_a_short_year_does_not_scroll() -> void:
 	assert_false(panel.scroll().get_v_scroll_bar().visible, "no scroll bar")
 
 
+## D379: the scrolling part is exactly as tall as what it holds when that fits,
+## so no empty band is left above Don't show again. The panel's own fit, made
+## twice and then never again, left 50 px there under a short year in review.
+func test_a_short_year_leaves_no_empty_band_under_the_news() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 2)
+	_screen.size = Vector2(640, 360)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.close()
+	_click_label(_screen.get_node("%EventPanel"))
+	await wait_physics_frames(4)
+
+	assert_true(panel.is_open())
+	assert_false(panel.is_scrolling())
+	var content: Control = panel.get_node("%ScrollBody")
+	assert_eq(panel.scroll().size.y, content.get_combined_minimum_size().y, "as tall as what it holds")
+
+
+## D379: under a year in review, a dark rule parts the news from Don't show
+## again. The base game's panel has no rule there and is as it was.
+func test_a_dark_rule_parts_the_news_from_dont_show_again() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	_screen.size = Vector2(640, 360)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.show_news("Short.", "Something increased by 10")
+	await wait_physics_frames(3)
+	var rule: HSeparator = panel.get_node("%FootRule")
+	assert_true(rule.visible)
+	assert_eq(rule.theme_type_variation, &"MinorRule", "the dark rule under the headline")
+	assert_true(rule.get_global_rect().position.y >= panel.scroll().get_global_rect().end.y, "under the news")
+	assert_true(rule.get_global_rect().end.y <= panel.dont_show_again_box().get_global_rect().position.y, "above the box")
+
+
+func test_the_base_games_news_has_no_rule_above_dont_show_again() -> void:
+	_start(GameMode.Value.BASE, 1)
+	assert_false((_screen.news_panel().get_node("%FootRule") as Control).visible)
+
+
 ## The sentiment line says what it is: this year's move carried into next
 ## year, named momentum rather than a forecast, which it is not (D344).
 func test_the_digest_names_next_years_momentum() -> void:

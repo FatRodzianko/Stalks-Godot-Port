@@ -313,7 +313,7 @@ buttons stay so; the mood words keep the original's `BULL!!!` and `bear...`
 **The news panel** gains the year in review above the event, with a line between its
 sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). The outliers, under
 their own title STALKS IN FOCUS and a bright rule, and YOUR MARGIN ACCOUNT are striped
-sentences off that grid: caption, colon, then each part right after the last (D372). On the Market tab's narrow copy each outlier is two lines, the caption and then the name with its figure two spaces after it; a name too long for the line is shortened with "…" (D375). Clicking the year's event in the top strip opens it.
+sentences off that grid: caption, colon, then each part right after the last (D372). On the Market tab's narrow copy each outlier is two lines, the caption and then the name with its figure two spaces after it; a name too long for the line is shortened with "…" (D375). Clicking the year's event in the top strip opens it. A dark rule parts the news from Don't show again (D379).
 
 **Tooltips** on every financial term (column headings, the Market figures, the
 Company lines, the ledger) give a short definition (`src/ui/term_tips.gd`), wrapped
@@ -326,8 +326,8 @@ company's full name and its move over the last year, in both games (D310, D314).
 
 ### The margin dialogs scroll when they must
 
-The wipe-out report, the report of what a margin call sold, and the ARE YOU
-SURE? question each hold a `FittedScroll` (`src/ui/widgets/fitted_scroll.gd`):
+The news panel (D379), the wipe-out report, the report of what a margin call
+sold, and the ARE YOU SURE? question each hold a `FittedScroll` (`src/ui/widgets/fitted_scroll.gd`):
 the list of holdings, the list of sales, or the list under the question is as
 tall as its content until the picture has no more room, then scrolls, with the
 words above it, the totals and the buttons still in view. The wipe-out
