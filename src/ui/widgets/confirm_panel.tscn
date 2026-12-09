@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/widgets/confirm_panel.gd" id="1_confirm"]
 [ext_resource type="Theme" path="res://assets/themes/stalks_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/widgets/fitted_scroll.gd" id="9_fit"]
 
 [node name="ConfirmPanel" type="Control"]
 layout_mode = 3
@@ -32,6 +33,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dialog" type="PanelContainer" parent="Centre"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 
@@ -60,6 +62,26 @@ bbcode_enabled = true
 fit_content = true
 scroll_active = false
 autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="DetailsGap" type="Control" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Centre/Dialog/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("9_fit")
+
+[node name="Details" type="Label" parent="Centre/Dialog/Body/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
 horizontal_alignment = 1
 
 [node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]

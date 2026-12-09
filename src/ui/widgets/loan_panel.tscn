@@ -61,103 +61,158 @@ layout_mode = 2
 text = ""
 autowrap_mode = 3
 
-[node name="Figures" type="GridContainer" parent="Centre/Dialog/Body/Lower/Left"]
+[node name="Figures" type="VBoxContainer" parent="Centre/Dialog/Body/Lower/Left"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/h_separation = 12
-columns = 2
+theme_type_variation = &"GridVBox"
 
-[node name="OwedCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="OwedLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLine"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/OwedLine"]
+layout_mode = 2
+
+[node name="OwedCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/OwedLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Owed"
 
-[node name="OwedValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="OwedValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/OwedLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="EquityCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="EquityLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLineStripe"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityLine"]
+layout_mode = 2
+
+[node name="EquityCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Equity"
 
-[node name="EquityValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="EquityValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="StalksCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="StalksLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLine"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/StalksLine"]
+layout_mode = 2
+
+[node name="StalksCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/StalksLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Stalks"
 
-[node name="StalksValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="StalksValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/StalksLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="EquityPercentCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="EquityPercentLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLineStripe"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityPercentLine"]
+layout_mode = 2
+
+[node name="EquityPercentCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityPercentLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Equity %"
 
-[node name="EquityPercentValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="EquityPercentValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/EquityPercentLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="BuyingPowerCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="BuyingPowerLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLine"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/BuyingPowerLine"]
+layout_mode = 2
+
+[node name="BuyingPowerCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/BuyingPowerLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Buying power"
 
-[node name="BuyingPowerValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="BuyingPowerValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/BuyingPowerLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="BorrowingMaxCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="BorrowingMaxLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLineStripe"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/BorrowingMaxLine"]
+layout_mode = 2
+
+[node name="BorrowingMaxCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/BorrowingMaxLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Borrowing max"
 
-[node name="BorrowingMaxValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="BorrowingMaxValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/BorrowingMaxLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="CallFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="CallFallLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLine"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/CallFallLine"]
+layout_mode = 2
+
+[node name="CallFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/CallFallLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Fall to before margin call"
 
-[node name="CallFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="CallFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/CallFallLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = ""
 horizontal_alignment = 2
 
-[node name="WipeOutFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="WipeOutFallLine" type="PanelContainer" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+layout_mode = 2
+theme_type_variation = &"TableLineStripe"
+
+[node name="Cells" type="HBoxContainer" parent="Centre/Dialog/Body/Lower/Left/Figures/WipeOutFallLine"]
+layout_mode = 2
+
+[node name="WipeOutFallCaption" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/WipeOutFallLine/Cells"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "Fall to before wipe-out"
 
-[node name="WipeOutFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures"]
+[node name="WipeOutFallValue" type="Label" parent="Centre/Dialog/Body/Lower/Left/Figures/WipeOutFallLine/Cells"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

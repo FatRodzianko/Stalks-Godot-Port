@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/widgets/margin_sale_panel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://assets/themes/stalks_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/widgets/fitted_scroll.gd" id="9_fit"]
 
 [node name="MarginSalePanel" type="Control"]
 layout_mode = 3
@@ -32,6 +33,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dialog" type="PanelContainer" parent="Centre"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 
@@ -54,16 +56,25 @@ autowrap_mode = 3
 [node name="Divider" type="HSeparator" parent="Centre/Dialog/Body"]
 layout_mode = 2
 
-[node name="Sales" type="Label" parent="Centre/Dialog/Body"]
+[node name="Scroll" type="ScrollContainer" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("9_fit")
+
+[node name="Sales" type="Label" parent="Centre/Dialog/Body/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = ""
+horizontal_alignment = 1
 
 [node name="Total" type="Label" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = ""
+horizontal_alignment = 1
 
 [node name="DontShowAgain" type="CheckBox" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true

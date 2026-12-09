@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce)
 
 ---
 
@@ -5952,6 +5952,43 @@ One machine, no Steam, a build containing D375.
 22. Click the **MARKET** tab.
 23. Scroll the right half down to **MARGIN CALLS**.
 24. Check there is one line above **MARGIN CALLS**, the bright one, and no dark line over it.
+
+<a id="section-ce"></a>
+
+### CE - The margin dialogs (decisions.md D376)
+
+One machine, no Steam, a build containing D376.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Tick **Enable Margin Accounts** in the **Margin** row, if it is not ticked.
+5. Click **START**.
+6. Click **Close** on the news, if it is open.
+7. Click **MARGIN**, bottom left.
+8. Check the eight figures on the left (**Owed** to **Fall to before wipe-out**) have every other line shaded, with a thin line under each.
+9. Click **Close**.
+10. Tick **Buy on margin**.
+11. Buy more of one company than your cash covers.
+12. Check the question is as tall as its words, with **Go back** and **Buy on margin** right under it.
+13. Click **Buy on margin**.
+14. Keep borrowing and clicking **Ready for New Year** until a year ends in a wipe-out.
+15. Check **Close** on **YOU WERE WIPED OUT** is in the middle of the panel.
+16. Check the holdings in the table have every other line shaded.
+17. Check a bright green line, with space around it, sits between the last holding and **Cash**.
+
+If a year on the way starts with a **SOLD FOR THE MARGIN CALL** panel, check
+its list of sales and its **Total** are centered, as the list under the
+**Ready for New Year** question was.
+
+The full states (twenty holdings wiped out, twenty sold for a call) are hard
+to reach by hand. They are checked by `tests/unit/test_margin_dialogs_fit.gd`
+and can be looked at with the render tool; from the project root, with
+`<godot>` as the console executable (docs/development.md):
+
+```
+<godot> --path . res://tools/stalkleheads_shot.tscn -- --panels <folder> --stress
+```
 
 ### Known gaps, so they are not surprises
 

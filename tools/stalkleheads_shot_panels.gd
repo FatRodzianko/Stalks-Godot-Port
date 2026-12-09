@@ -22,6 +22,9 @@ extends Node
 const STRESS_SHARES: int = 99999
 const PLAIN_SHARES: Array[int] = [5, 12, 3]
 
+## What the stressed account owes, as a percent of its stalks, when in a call.
+const STRESS_CALLED_PERCENT: int = 96
+
 const MarginSalePanelScene: PackedScene = preload("res://src/ui/widgets/margin_sale_panel.tscn")
 const WipeOutPanelScene: PackedScene = preload("res://src/ui/widgets/wipe_out_panel.tscn")
 
@@ -73,7 +76,12 @@ func run() -> void:
 	_screen.confirm_panel().hide_panel()
 
 	# In a margin call: the dialog, then READY's question.
-	_owe_percent(player, 100 - MarginRules.CALL_BELOW_PERCENT + 10)
+	var called_percent: int = 100 - MarginRules.CALL_BELOW_PERCENT + 10
+	if stress:
+		# Deep in the call, so the sale takes most of the holdings and its
+		# list is as long as a list gets.
+		called_percent = STRESS_CALLED_PERCENT
+	_owe_percent(player, called_percent)
 	_screen.loan_panel().show_panel()
 	await _shot("5_margin_dialog_in_a_call")
 	_screen.loan_panel().hide_panel()

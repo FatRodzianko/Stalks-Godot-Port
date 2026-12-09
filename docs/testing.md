@@ -981,6 +981,16 @@ over ENet:
     another heading starts at its own first order
   - `Palette.short_number` and `short_money`: whole while it fits, cut to
     three figures with K, M or B when it does not, never rounded up
+- **`tests/unit/test_margin_dialogs_fit.gd`** (D376): each margin dialog in a
+  640 x 360 holder with every company in it. The wipe-out report scrolls its
+  holdings and keeps its totals and Close in the picture; a small one does not
+  scroll; its Close is centered; its holdings are striped and its totals start
+  under the bright rule. The sale report scrolls its list, and centers it as
+  the question centers its own. A long list under a
+  question scrolls while the question and both buttons stay in view; a short
+  list does not scroll; a list shows after a question that had none; a plain
+  question has no list. The MARGIN dialog's eight figures are striped by
+  turns. Not tested: the scroll wheel and dragging the bar.
 - **`tests/unit/test_table_layout.gd`** (the real screen at 640 x 360):
   - the side panel is 174 px on every page, with nothing held and with every
     company held at the most shares and more cash than fits

@@ -324,6 +324,17 @@ company's full name and its move over the last year, in both games (D310, D314).
 
 ---
 
+### The margin dialogs scroll when they must
+
+The wipe-out report, the report of what a margin call sold, and the ARE YOU
+SURE? question each hold a `FittedScroll` (`src/ui/widgets/fitted_scroll.gd`):
+the list of holdings, the list of sales, or the list under the question is as
+tall as its content until the picture has no more room, then scrolls, with the
+words above it, the totals and the buttons still in view. The wipe-out
+report's holdings are striped, and its totals start under a bright rule. The
+sale report's lines are centered, as the same lines are under READY's question. The MARGIN dialog's eight figures are striped by
+turns with the table kit's line styles. decisions.md D376.
+
 ## Loans
 
 Loans live in `LoanArea`, an overlay, plus a persistent nag in the bottom bar.

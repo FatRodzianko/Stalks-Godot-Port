@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/widgets/wipe_out_panel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://assets/themes/stalks_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://src/ui/widgets/fitted_scroll.gd" id="9_fit"]
 
 [node name="WipeOutPanel" type="Control"]
 layout_mode = 3
@@ -32,6 +33,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dialog" type="PanelContainer" parent="Centre"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 
@@ -54,22 +56,39 @@ autowrap_mode = 3
 [node name="Divider" type="HSeparator" parent="Centre/Dialog/Body"]
 layout_mode = 2
 
-[node name="Rows" type="VBoxContainer" parent="Centre/Dialog/Body"]
-unique_name_in_owner = true
+[node name="Table" type="VBoxContainer" parent="Centre/Dialog/Body"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 0
+theme_type_variation = &"GridVBox"
 
-[node name="CloseRow" type="HBoxContainer" parent="Centre/Dialog/Body"]
+[node name="Head" type="VBoxContainer" parent="Centre/Dialog/Body/Table"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GridVBox"
 
-[node name="Spacer" type="Control" parent="Centre/Dialog/Body/CloseRow"]
+[node name="Scroll" type="ScrollContainer" parent="Centre/Dialog/Body/Table"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+script = ExtResource("9_fit")
 
-[node name="CloseButton" type="Button" parent="Centre/Dialog/Body/CloseRow"]
+[node name="Rows" type="VBoxContainer" parent="Centre/Dialog/Body/Table/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GridVBox"
+
+[node name="Totals" type="VBoxContainer" parent="Centre/Dialog/Body/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GridVBox"
+
+[node name="CloseButton" type="Button" parent="Centre/Dialog/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"PrimaryButton"
 text = "Close"

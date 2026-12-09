@@ -619,6 +619,7 @@ func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
 	var year: int = _state().year
 	var sold: int = MarginRules.forced_sale_value(_player(), _state())
 	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(_player(), _state())
+	_screen.size = Vector2(640, 360)
 
 	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
@@ -631,8 +632,13 @@ func test_ready_in_a_call_asks_and_says_what_will_be_sold() -> void:
 		+ "If you ready now and don't cover, %s of stalks will be sold at this year's prices, " % Palette.format_money(sold)
 		+ "starting with your largest holdings. "
 		+ "Your stalks will be sold until your equity is back up to 40%."
-		+ "\n\n" + "\n".join(MarginSaleText.lines(plan, _state()))
 	))
+	# The sale is a list under the question, which alone scrolls (D376).
+	assert_eq(confirm.details_lines(), MarginSaleText.lines(plan, _state()))
+	await wait_physics_frames(3)
+	var list: Label = confirm.get_node("%Details")
+	assert_true(confirm.scroll().visible)
+	assert_eq(confirm.scroll().size.y, list.get_combined_minimum_size().y, "the list shows, whole")
 	assert_eq((confirm.get_node("%ConfirmButton") as Button).text, "Ready anyway")
 
 	_press(confirm, "%ConfirmButton")
@@ -680,8 +686,7 @@ func test_the_question_lists_the_sale_and_the_report_after_the_year_matches_it()
 	])
 
 	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
-	var question: String = _message(_screen.confirm_panel())
-	assert_string_ends_with(question, "\n".join(preview))
+	assert_eq(_screen.confirm_panel().details_lines(), preview, "the question lists the sale")
 	_press(_screen.confirm_panel(), "%ConfirmButton")
 
 	var panel: MarginSalePanel = _screen.margin_sale_panel()

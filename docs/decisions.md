@@ -14222,3 +14222,72 @@ time showed three faults, all older than D372:
 
 **Rules out:** a fixed width for the company's name on these lines; wrapping
 a margin announcement.
+
+### D376 - The margin dialogs scroll when they must; the MARGIN figures are striped
+
+**Date:** 2026-12-08. **Found by:** rendering every margin dialog with a normal
+account and a stressed one (99,999 shares of all twenty companies), with the
+new `--panels` pass of the render tool (`tools/stalkleheads_shot_panels.gd`).
+These dialogs are hard to reach by playing and harder to fill, so nobody had
+seen them full.
+
+**What was wrong.** The YOU WERE WIPED OUT report lists every holding. With
+twenty it was taller than the 360-pixel picture: its title and its Close
+button were off the screen. Escape still closed it, but nothing said so.
+
+**What was decided (the owner's review of the renders).**
+
+1. **The wipe-out report's holdings scroll.** The captions above them and the
+   four totals below (Cash, Stalks and cash, Owed, Equity) stay in view, since
+   the totals are the lines that explain the wipe-out. The holdings are striped
+   by turns with the table kit's line styles, and the totals start under the
+   bright `SectionRule` that parts the news panel's sections: with only a faint rule there, the owner did not see
+   that the totals were a separate part until the scroll bar stopped short of
+   them. Close is centered, as on the news and the sale report; it was on the
+   right only because the row was copied from the MARGIN dialog.
+2. **What a margin call sold: the list of sales scrolls, and is centered.**
+   The total and Close stay in view. It needs to scroll at about sixteen sales
+   or more. The lines and the total are centered because READY's question
+   shows the same sales centered, and the two are meant to be held side by
+   side (D311, D312); the list had been against the left edge only because a
+   plain label starts there. Laying it out as the wipe-out report's table was
+   tried and dropped the same day: that table shows a year's start, end and
+   change, which is a different thing, and the owner's call was that the sale
+   report should match the question.
+3. **ARE YOU SURE?: a question may have a list under it, and only the list
+   scrolls** (`ConfirmPanel.ask_with_details`). READY with a margin call open
+   lists every holding the call would sell, so that list's length follows the
+   player's holdings; the question above it and the buttons below stay in
+   view. The first build put the whole question in the scroll, and the owner
+   asked why the words scrolled when only the list is long. Every other
+   question, in both game modes, has no list and no scroll, and is drawn as
+   before.
+4. **The MARGIN dialog's figures are striped by turns**, each line with the
+   table kit's own line styles (`TableLine`, `TableLineStripe`, D371). They
+   stay eight fixed lines in the scene, not `CellRow`s: the captions and values
+   keep their own colors and the dialog is built as text.
+
+**How.** `src/ui/widgets/fitted_scroll.gd` (`FittedScroll`) is a
+`ScrollContainer` that is as tall as what it holds until the screen has no
+more room. A `ScrollContainer` asks for no height of its own, so something has
+to give it one. The news panel has done this sum since D342 and keeps its own
+copy; it was not touched, because this change was not about the news panel.
+`FittedScroll` fits again whenever its content's minimum size changes, or the
+dialog's does, which matters for wrapped text: a label only knows its height
+once it has its width. Two traps met on the way: a hidden label does not
+report a new height, so the list is shown before it is filled; and the
+dialog's size, not only the list's, has to be watched, because the question
+above the list is wrapped too.
+
+**The scroll bars.** The wipe-out report's scroll reserves its bar's width
+(`vertical_scroll_mode = 4`), as every list with a heading outside its scroll
+must (D174), so the table sits in the same place whether or not it scrolls.
+The sale report's list and the list under a question have no heading and stay
+at auto, as the news panel's does; `test_every_list_reserves_its_scroll_bar_width`
+names them.
+
+**What this rules out.** Shrinking the font, dropping holdings from the list,
+or summarizing them as "and 12 more": every figure the report had is still
+there. A scroll bar appears only when the list is longer than the screen.
+
+**Tests.** `tests/unit/test_margin_dialogs_fit.gd`.

@@ -7,7 +7,9 @@ extends Control
 ## switched off, and one line is easy to miss.
 ##
 ## The lines are `MarginSaleText`'s, the same wording READY's question used to
-## say what would be sold, so the player can hold the two side by side.
+## say what would be sold, so the player can hold the two side by side. They
+## are centered, as that question shows them, and scroll when there are more
+## than the screen has room for (D376).
 ##
 ## Every figure comes from the year's `MarginYearChange`, which reached this
 ## machine in the year's record from the host (`StateSync`); nothing here
@@ -37,6 +39,8 @@ const WHY_TEXT: String = (
 @onready var _why: Label = %Why
 @onready var _sales: Label = %Sales
 @onready var _total: Label = %Total
+@onready var _dialog: PanelContainer = %Dialog
+@onready var _scroll: FittedScroll = %Scroll
 @onready var _dont_show_again: CheckBox = %DontShowAgain
 @onready var _close_button: Button = %CloseButton
 
@@ -44,6 +48,7 @@ const WHY_TEXT: String = (
 func _ready() -> void:
 	_close_button.pressed.connect(hide_panel)
 	_dont_show_again.toggled.connect(_on_dont_show_again_toggled)
+	_scroll.setup(_dialog, self)
 	visible = false
 
 
@@ -60,6 +65,9 @@ func show_report(change: MarginYearChange, state: GameState) -> void:
 	_total.text = "Total: %s" % Palette.format_money(MarginSaleText.total(change.forced_sales))
 	_dont_show_again.set_pressed_no_signal(not is_wanted())
 	visible = true
+	# The list scrolls when it is longer than the screen has room for; the
+	# total and Close stay in view (D376).
+	_scroll.fit_soon()
 	_close_button.grab_focus()
 
 
@@ -109,3 +117,12 @@ func total_text() -> String:
 
 func dont_show_again_box() -> CheckBox:
 	return _dont_show_again
+
+
+## The scrolling list of sales.
+func scroll() -> FittedScroll:
+	return _scroll
+
+
+func close_button() -> Button:
+	return _close_button

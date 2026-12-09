@@ -1565,6 +1565,10 @@ GameplayScreen (base game's, unchanged around the boards)
   NewsPanel        + YearDigestPanel in its %DigestSlot; its TitleRow moved to
                      %HeaderSlot, above a ScrollContainer that holds the
                      digest and the event, fitted to the screen (D342)
+  WipeOutPanel, MarginSalePanel, ConfirmPanel
+                     each holds a FittedScroll (fitted_scroll.gd): the list
+                     (never the question above it) scrolls when taller than the
+                     screen, and the buttons stay in view (D376)
 
 src/sim/ MarketReadouts   every derived figure: P/E, shares, averages, breadth...
 src/sim/ YearDigest       the year in review's picks

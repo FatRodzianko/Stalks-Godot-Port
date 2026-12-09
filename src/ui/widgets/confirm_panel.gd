@@ -36,6 +36,10 @@ var _question: String = ""
 
 var _countdown: Timer
 
+@onready var _dialog: PanelContainer = %Dialog
+@onready var _scroll: FittedScroll = %Scroll
+@onready var _details: Label = %Details
+@onready var _details_gap: Control = %DetailsGap
 @onready var _message: Label = %Message
 @onready var _rich_message: RichTextLabel = %RichMessage
 @onready var _dont_show_again: CheckBox = %DontShowAgain
@@ -46,6 +50,7 @@ var _countdown: Timer
 func _ready() -> void:
 	_confirm_button.pressed.connect(_on_confirm)
 	_cancel_button.pressed.connect(_on_cancel)
+	_scroll.setup(_dialog, self)
 
 	# Built here rather than in the scene because it is machinery, not layout,
 	# and a reader looking for why this panel can answer itself should find it
@@ -67,6 +72,9 @@ func ask(question: String, confirm_text: String, cancel_text: String) -> void:
 	_message.text = question
 	_message.visible = true
 	_rich_message.visible = false
+	_details.text = ""
+	_scroll.visible = false
+	_details_gap.visible = false
 	_dont_show_again.visible = false
 	_dont_show_again.button_pressed = false
 	_confirm_button.text = confirm_text
@@ -127,6 +135,32 @@ func ask_with_emphasis(
 	_rich_message.text = rich + _escaped(question.substr(from))
 	_message.visible = false
 	_rich_message.visible = true
+
+
+## Asks, with a list under the question: one entry of `details` to a line.
+## The question stays where it is and only the list scrolls, when it is longer
+## than the screen has room for, so the buttons are always in view (D376).
+## READY with a margin call open lists every holding the call would sell.
+func ask_with_details(
+	question: String, details: PackedStringArray, confirm_text: String, cancel_text: String
+) -> void:
+	ask(question, confirm_text, cancel_text)
+	# Shown before it is filled: a hidden label does not report its new height.
+	_scroll.visible = not details.is_empty()
+	# The blank line the list had above it when it was part of the question.
+	_details_gap.visible = _scroll.visible
+	_details.text = "\n".join(details)
+	_scroll.fit_soon()
+
+
+## The list under the question, a line to an entry. Empty when there is none.
+func details_lines() -> PackedStringArray:
+	return _details.text.split("\n", false)
+
+
+## The scrolling list under the question, for tests.
+func scroll() -> FittedScroll:
+	return _scroll
 
 
 ## Whether the question's emphasis is showing in red, for tests.

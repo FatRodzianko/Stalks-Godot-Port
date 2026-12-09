@@ -59,7 +59,7 @@ const SALES_SWITCH_TIP: String = (
 @onready var _repay_max_button: Button = %RepayMaxButton
 @onready var _close_button: Button = %CloseButton
 @onready var _warning_label: Label = %Warning
-@onready var _figures: GridContainer = %Figures
+@onready var _figures: VBoxContainer = %Figures
 @onready var _owed_value: Label = %OwedValue
 @onready var _equity_value: Label = %EquityValue
 @onready var _stalks_value: Label = %StalksValue
@@ -558,16 +558,16 @@ func figures_text() -> String:
 	if not _figures.visible:
 		return ""
 	var lines: PackedStringArray = PackedStringArray()
-	var cells: Array[Node] = _figures.get_children()
-	for i: int in range(0, cells.size() - 1, 2):
-		lines.append("%s: %s" % [(cells[i] as Label).text, (cells[i + 1] as Label).text])
+	for line: Node in _figures.get_children():
+		var cells: Array[Node] = line.get_child(0).get_children()
+		lines.append("%s: %s" % [(cells[0] as Label).text, (cells[1] as Label).text])
 	return "\n".join(lines)
 
 
 ## One margin figure's value label, by the row's name in the scene
 ## ("EquityPercent", "CallFall", ...), so tests can read its text and colour.
 func figure_label(row: String) -> Label:
-	return _figures.get_node(row + "Value") as Label
+	return get_node("%" + row + "Value") as Label
 
 
 func title_text() -> String:

@@ -1312,17 +1312,17 @@ func _ask_about_the_margin_call(player: PlayerState) -> void:
 	# What would go, holding by holding (D311): the plan the year carries out at
 	# step 0, at these same prices, so this is the sale and not an estimate.
 	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(player, game)
-	var sale_lines: String = "\n".join(MarginSaleText.lines(plan, game))
+	var sale_lines: PackedStringArray = MarginSaleText.lines(plan, game)
 	# The owner's wording (third manual run of AU), figures from the rules.
-	_confirm_panel.ask(
+	_confirm_panel.ask_with_details(
 		"You have a margin call: Your equity is %d%% of your stalks. " % MarginRules.equity_percent(player, game)
 		+ "A call comes whenever your equity drops below %d%%. " % MarginRules.CALL_BELOW_PERCENT
 		+ "If you ready now and don't cover, %s of stalks will be sold at this year's prices, " % (
 			Palette.format_money(MarginRules.forced_sale_value(player, game))
 		)
 		+ "starting with your largest holdings. "
-		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT
-		+ "\n\n" + sale_lines,
+		+ "Your stalks will be sold until your equity is back up to %d%%." % MarginRules.CLEAR_AT_PERCENT,
+		sale_lines,
 		"Ready anyway",
 		"Go back",
 	)

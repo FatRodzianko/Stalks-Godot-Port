@@ -1211,8 +1211,14 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# The news panel's scroll (D342) is at auto on purpose: the bar shows only
 	# when the year is too long for the screen, and the dialog widens by the
 	# bar's width when it does (`NewsPanel._fit_scroll`), so nothing is squeezed.
+	#
+	# The sale report's list and the list under a question (D376) are at auto
+	# for the same reason, and neither has a header. The wipe-out report's
+	# holdings do have captions outside their scroll, so that one reserves.
 	var no_header_outside: Array[String] = [
 		"res://src/ui/widgets/news_panel.tscn: Centre/Dialog/Body/Scroll",
+		"res://src/ui/widgets/margin_sale_panel.tscn: Centre/Dialog/Body/Scroll",
+		"res://src/ui/widgets/confirm_panel.tscn: Centre/Dialog/Body/Scroll",
 		"res://src/ui/screens/game_over/game_over_screen.tscn: Centre/Card/Body/Pages/RankingScroll",
 		"res://src/ui/screens/stalkleheads/company_picker.tscn: .",
 		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PickerLayer/PickerRow/PickerFrame/CompanyPicker",
