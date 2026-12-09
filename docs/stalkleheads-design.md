@@ -1604,10 +1604,11 @@ switch to bring it back ([D102](decisions.md)). In StalkleHeads it carries more:
   energy     -4%  |  tech      +14%  |  transport  +11%
   financial  +2%  |  consumer   -1%  |  food        +5%
 
-  biggest earnings surprise    [company]   profit +31%
-  biggest disappointment       [company]   margin 12% -> 8%
-  dividend cut                 [company]   3 -> 0, now in distress
-  the desk piled into          [company]   value and growth both buying
+  STALKS IN FOCUS
+  biggest profit growth: [company]  profit +31%
+  biggest margin decline: [company]  margin 12% -> 8%
+  biggest dividend cut: [company]  3 -> 0, now in distress
+  the desk piled into: [company]  value and growth both buying
 
   [this year's event headline placeholder]
   [whisper placeholder]

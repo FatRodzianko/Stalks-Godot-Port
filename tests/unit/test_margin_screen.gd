@@ -778,6 +778,32 @@ func test_the_forced_sale_is_announced_above_the_players_own_account() -> void:
 	assert_true(heading < lines.find("YOUR MARGIN ACCOUNT"), "and above the private one")
 
 
+## An announcement's detail can run past the line (a forced sale of several
+## companies), so it is its own tooltip, but only while it is cut off (D345,
+## D372), and wrapped as every tooltip is.
+func test_an_announcements_detail_is_its_tooltip_only_when_cut_off() -> void:
+	_start()
+	var row: StalkState = _dear_company()
+	_put_in_call(row)
+	(_screen.get_node("%ReadyButton") as Button).pressed.emit()
+	_press(_screen.confirm_panel(), "%ConfirmButton")
+	await wait_physics_frames(3)
+
+	var line: CellRow = _screen.year_digest().public_row(0)
+	var detail: String = line.cell_text(2)
+	assert_string_contains(detail, row.definition.board_symbol(), "set-up: the sale's detail")
+	line.refresh_clip_tooltip(2)
+	assert_false(line.cell_overflows(2), "set-up: one company's sale fits")
+	assert_eq(line.cell_tooltip(2), "", "a detail that fits has no tooltip")
+	var long: String = "%s, %s, %s, %s" % [detail, detail, detail, detail]
+	line.set_texts([line.cell_text(0), line.cell_text(1), long])
+	line.set_cell_tooltip_when_clipped(2, long)
+	await wait_physics_frames(2)
+	line.refresh_clip_tooltip(2)
+	assert_true(line.cell_overflows(2), "set-up: four times as long is cut off")
+	assert_eq(line.cell_tooltip(2), TermTips.fit(long))
+
+
 ## The Market tab's narrow copy says the same, each line in two: the name and
 ## the event, then the detail under them.
 func test_the_market_tabs_copy_announces_it_in_two_lines() -> void:

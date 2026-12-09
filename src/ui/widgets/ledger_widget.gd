@@ -14,6 +14,11 @@ extends VBoxContainer
 ##
 ## Every line is always present, zero or not, so the widget is the same height
 ## every year and nothing below it moves (decisions.md D125).
+##
+## **Drawn as the other striped tables are** (the table kit, D371, D372): each
+## line has a rule under it and every other one is shaded. Total is a line of
+## the same table, so its caption and figure stand under the others', with the
+## rule under Flow above it and its own below.
 
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
@@ -42,13 +47,15 @@ var _rows: Array[CellRow] = []
 
 func _ready() -> void:
 	_move.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
+	_move.show_as_row()
 	_total.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
-	_total.set_framed(&"HeaderCard")
+	_total.show_as_line(CAPTIONS.size())
 	_move.set_cell_tooltip(1, TermTips.YEAR_ON_YEAR)
 	for index: int in CAPTIONS.size():
 		var row: CellRow = CellRowScene.instantiate()
 		_lines.add_child(row)
 		row.configure([CAPTION_CHARS, VALUE_CHARS], [CellRow.LEFT, CellRow.RIGHT])
+		row.show_as_line(index)
 		row.set_cell(0, "  " + CAPTIONS[index])
 		row.set_cell_variation(0, &"Faint")
 		row.set_cell_tooltip(0, TIPS[index])
@@ -97,3 +104,12 @@ func lines_text() -> PackedStringArray:
 		lines.append(row.line_text())
 	lines.append(_total.line_text())
 	return lines
+
+
+## The lines and Total, for tests.
+func line_rows() -> Array[CellRow]:
+	return _rows
+
+
+func total_row() -> CellRow:
+	return _total

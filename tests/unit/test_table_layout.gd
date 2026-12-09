@@ -392,29 +392,34 @@ func test_the_holdings_start_in_the_order_bought_and_sort_by_heading() -> void:
 
 
 ## The move column's heading is the owner's three-mark sprite until the list
-## is sorted by it, then the large triangle: green up for highest first, red
-## and flipped for lowest.
+## is sorted by it; then the sprite is gone and the cell carries the sort mark
+## every other sorted heading does.
 func test_the_move_heading_shows_how_the_list_is_sorted() -> void:
 	_start()
 	_buy_three()
 	await wait_physics_frames(2)
 	var header: CellRow = _side().holdings_header()
-	assert_eq(header.cell_icon(SidePanel.HOLDING_MOVE).texture, SidePanel.MOVE_HEADING)
-	header.cell_pressed.emit(SidePanel.HOLDING_MOVE)
 	var icon: TextureRect = header.cell_icon(SidePanel.HOLDING_MOVE)
-	assert_eq(icon.texture, SideHoldingRow.TRIANGLE)
-	assert_false(icon.flip_v)
-	assert_eq(icon.self_modulate, Palette.BULL)
+	assert_eq(icon.texture, SidePanel.MOVE_HEADING)
+	assert_true(icon.visible)
+	assert_gt(icon.position.y, 0.0, "clear of the line's top")
+	assert_lt(icon.position.y + icon.texture.get_height(), header.size.y - 1.0, "clear of the rule under the heading")
+	assert_eq(header.sort_mark(SidePanel.HOLDING_MOVE), SortMark.Direction.NONE)
+
+	header.cell_pressed.emit(SidePanel.HOLDING_MOVE)
+	assert_false(header.cell_icon(SidePanel.HOLDING_MOVE).visible, "the sprite gives way")
+	assert_eq(header.sort_mark(SidePanel.HOLDING_MOVE), SortMark.Direction.DOWN, "largest first")
 	var moves: Array[float] = []
 	for stalk_id: StringName in _side().holding_ids():
 		moves.append(MarketReadouts.year_move_percent(_session.state(), stalk_id))
 	for index: int in range(1, moves.size()):
 		assert_true(moves[index - 1] >= moves[index], "highest move first")
 	header.cell_pressed.emit(SidePanel.HOLDING_MOVE)
-	assert_true(header.cell_icon(SidePanel.HOLDING_MOVE).flip_v)
-	assert_eq(header.cell_icon(SidePanel.HOLDING_MOVE).self_modulate, Palette.BEAR)
+	assert_eq(header.sort_mark(SidePanel.HOLDING_MOVE), SortMark.Direction.UP)
+	assert_false(header.cell_icon(SidePanel.HOLDING_MOVE).visible)
 	header.cell_pressed.emit(SidePanel.HOLDING_MOVE)
-	assert_eq(header.cell_icon(SidePanel.HOLDING_MOVE).texture, SidePanel.MOVE_HEADING)
+	assert_true(header.cell_icon(SidePanel.HOLDING_MOVE).visible, "back in the order bought")
+	assert_eq(header.sort_mark(SidePanel.HOLDING_MOVE), SortMark.Direction.NONE)
 
 
 ## The mark for each of the news's five bands, at their edges.
@@ -504,6 +509,82 @@ func test_the_desk_sorts_by_a_clicked_heading() -> void:
 	var sorted: PackedStringArray = names.duplicate()
 	sorted.sort()
 	assert_eq(names, sorted, "STRATEGY, A to Z")
+
+
+## The ledger is a striped table, and Total is a line of it: its caption and
+## figure stand exactly under the lines', with a rule above it and below.
+func test_the_ledgers_total_stands_under_its_lines() -> void:
+	_start()
+	_tabs().show_company(_session.state().market.companies[0].id)
+	await wait_physics_frames(2)
+	var ledger: LedgerWidget = _tabs().company_tab().ledger()
+	var rows: Array[CellRow] = ledger.line_rows()
+	var total: CellRow = ledger.total_row()
+	var last: CellRow = rows[rows.size() - 1]
+	for cell: int in 2:
+		assert_eq(total.cell_left(cell), last.cell_left(cell), "cell %d starts where the lines' does" % cell)
+		assert_eq(total.cell_right(cell), last.cell_right(cell), "cell %d ends where the lines' does" % cell)
+	assert_eq(rows[0].theme_type_variation, CellRow.LINE)
+	assert_eq(rows[1].theme_type_variation, CellRow.LINE_STRIPE)
+	assert_eq(last.theme_type_variation, CellRow.LINE_STRIPE, "Flow's rule is the line above Total")
+	assert_eq(total.theme_type_variation, CellRow.LINE, "and Total has its own below")
+
+
+## In the news panel's year in review the outliers stand under their own
+## title and a bright rule, each a sentence: the caption, the company right
+## after it and the figure right after that, with no column to wait for.
+func test_the_reviews_outliers_read_as_sentences() -> void:
+	_start()
+	_screen.news_panel().close()
+	_screen.get_node("%EventFlavour").more_requested.emit()
+	await wait_physics_frames(3)
+	var review: YearDigestPanel = _screen.year_digest()
+	assert_eq(review.focus_title().line_text(), YearDigestPanel.FOCUS_TITLE)
+	assert_eq((review.get_node("%DividerB") as HSeparator).theme_type_variation, Dividers.MAJOR, "a bright rule over the title")
+	var shown: int = 0
+	for index: int in 4:
+		var line: CellRow = review.outlier_row(index)
+		var caption: String = line.cell_text(0)
+		if caption.is_empty():
+			continue
+		shown += 1
+		assert_true(caption.ends_with(":"), caption)
+		var name: String = line.cell_text(1)
+		assert_eq(line.cell_left(1) - line.cell_left(0), float((caption.length() + 1) * CellRow.CELL_WIDTH), "the name follows %s" % caption)
+		assert_eq(line.cell_left(2) - line.cell_left(1), float((name.length() + 2) * CellRow.CELL_WIDTH), "the figure follows %s" % name)
+	assert_gt(shown, 0, "a year with something to show")
+	assert_false((review.get_node("%DividerC") as Control).visible, "no second rule under the last striped line")
+	assert_eq(review.outlier_row(0).theme_type_variation, CellRow.LINE)
+	assert_eq(review.outlier_row(1).theme_type_variation, CellRow.LINE_STRIPE)
+	assert_eq(review.industry_lefts().size(), 6, "six industries")
+
+
+## The board's rows fill the board: the NAME column takes whatever the whole
+## characters of the other columns leave over, so SELL ends at the row's
+## padding and not short of it (D372).
+func test_the_boards_rows_end_at_sell() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.EXCHANGE)
+	await wait_physics_frames(2)
+	var exchange: ExchangeTab = _tabs().exchange()
+	var header: CompanyRow = exchange.get_node("%HeaderSlot").get_child(0)
+	var held_id: StringName = _session.state().market.companies[0].id
+	for row: CompanyRow in [header, exchange.row_for(held_id)]:
+		var cells: Control = row.get_node("Row")
+		var trade: Control = row.trade_box()
+		assert_eq(trade.global_position.x + trade.size.x, cells.global_position.x + cells.size.x, "the trade box ends the row")
+		assert_eq(cells.size.x, row.size.x - 2.0 * CellRow.ROW_PADDING, "and the row is filled")
+
+
+## The MESSAGES tab's list of names starts on the line the READY box does.
+func test_the_messages_list_stands_over_the_ready_box() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	await wait_physics_frames(2)
+	var column: Control = _tabs().messages_tab().get_node("%PlayerColumn")
+	var ready: Control = _screen.get_node("%ReadyFrame")
+	assert_eq(column.global_position.x, ready.global_position.x, "left edges")
+	assert_eq(column.size.x, ready.size.x, "widths")
 
 
 # ------------------------------------------------------------------ the bars

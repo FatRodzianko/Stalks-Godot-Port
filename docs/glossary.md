@@ -372,7 +372,7 @@ spreadsheet: ruled cells with padding inside, every second figure line striped,
 and one column per year played, up to five (decisions.md D307). The theme
 variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
-**The year in review** — the extra block at the top of the news panel in a StalkleHeads match: the market's move and mood, each industry's year, and the year's outliers (biggest earnings surprise, biggest disappointment, dividend cut, what the desk piled into). Code: `YearDigest`, `YearDigestPanel` (design §6.3).
+**The year in review** — the extra block at the top of the news panel in a StalkleHeads match: the market's move and mood, each industry's year, and the year's outliers under STALKS IN FOCUS (biggest profit growth, biggest margin decline, biggest dividend cut, what the desk piled into; renamed by D372). Code: `YearDigest`, `YearDigestPanel` (design §6.3).
 
 **Breadth** — how many companies rose this year, out of those still trading ("11/17"). On the Market tab.
 

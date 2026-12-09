@@ -60,6 +60,13 @@ func _ready() -> void:
 		if args.has("--worst"):
 			_audit.set("case", "worst")
 		_audit.set("sorted", args.has("--sorted"))
+		var owed_at: int = args.find("--owed")
+		if owed_at >= 0 and owed_at + 1 < args.size():
+			_audit.set("owed_percent", int(args[owed_at + 1]))
+		_audit.set("forced", args.has("--forced"))
+		var players_at: int = args.find("--players")
+		if players_at >= 0 and players_at + 1 < args.size():
+			_audit.set("extra_players", int(args[players_at + 1]) - 1)
 		add_child(_audit)
 		_audit.call("run")
 

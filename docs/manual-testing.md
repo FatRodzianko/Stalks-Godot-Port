@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc)
 
 ---
 
@@ -1785,7 +1785,7 @@ E1-E5 need one machine and no Steam. E6 needs two Steam accounts on two machines
 
 51. Press **Ready for New Year**.
 52. Check the news panel opens with **THE YEAR IN REVIEW** above the event.
-53. Check it shows the market's move and mood, every industry's move, and four lines below: biggest earnings surprise, biggest disappointment, dividend cut, the desk piled into. A line may be blank in a year with nothing to report.
+53. Check it shows the market's move and mood, every industry's move, and four lines below: biggest profit growth, biggest margin decline, biggest dividend cut, the desk piled into. A line may be blank in a year with nothing to report.
 54. Check nothing in the panel is cut off or overlapping.
 55. Click **Close**.
 56. Play on until the match ends.
@@ -2065,7 +2065,7 @@ file `src/ui/palette.gd` contains the word `sentence_case`.
 4. Click **START**.
 5. Press **Ready for New Year** twice.
 6. Check the news panel's year in review reads **Year 2** at the right, and its market line starts **The market** and has **Market P/E** and **Year 3 sentiment**.
-7. Check the four lines below start **Biggest earnings surprise**, **Biggest disappointment**, **Dividend cut** and **The desk piled into**, and their right-hand words start with a capital.
+7. Check the four lines below start **Biggest profit growth**, **Biggest margin decline**, **Biggest dividend cut** and **The desk piled into**, and their right-hand words start with a capital.
 8. Click **Close**.
 9. Click **MARKET**.
 10. Check the captions read **Index level**, **Market P/E**, **Mood**, **Breadth**, **Risk-free**.
@@ -2271,7 +2271,7 @@ exporting: the file `src/ui/widgets/year_digest_panel.gd` contains `set_narrow`.
 11. Scroll down with the mouse over the right half.
 12. Check only the right half moves, and the left half stays put.
 13. Check the industries are in two columns.
-14. Check each line such as **Biggest earnings surprise** has the company and its figure on the line below it.
+14. Check each line such as **Biggest profit growth** has the company and its figure on the line below it.
 15. Check the lines match the ones the news panel showed.
 16. Click **... MORE** in the top strip.
 17. Check the news panel's year in review looks as it did before.
@@ -5572,16 +5572,16 @@ year's news on.
 4. Click **START**.
 5. Click **Close** on the news, if it is open.
 6. Click **Ready for New Year**.
-7. Check the company names beside **Biggest earnings surprise**, **Biggest disappointment**, **Dividend cut** and **The desk piled into** are underlined.
-8. Hover the mouse over the company beside **Biggest earnings surprise**.
+7. Check the company names beside **Biggest profit growth**, **Biggest margin decline**, **Biggest dividend cut** and **The desk piled into** are underlined.
+8. Hover the mouse over the company beside **Biggest profit growth**.
 9. Check the pointer is a hand.
 10. Hover the mouse over the figure at the right of the same line (for example **Profit +53%**).
 11. Check no tooltip appears.
-12. Click the company beside **Biggest earnings surprise**.
+12. Click the company beside **Biggest profit growth**.
 13. Check the news closed and the **COMPANY** tab shows that company.
 14. Click **MARKET**.
 15. Scroll the right half down to THE YEAR IN REVIEW.
-16. Click the underlined company under **Biggest disappointment**.
+16. Click the underlined company under **Biggest margin decline**.
 17. Check the **COMPANY** tab shows that company.
 18. Click **MARKET**.
 19. Hover the mouse over the figure under **The desk piled into**.
@@ -5847,7 +5847,7 @@ The **sort mark** is a small white triangle after a heading's caption. A
 29. Click **HELD** a third time.
 30. Check the holdings are back in the order bought.
 31. Click the icon in the first heading cell.
-32. Check the icon becomes a large triangle and the biggest riser is first.
+32. Check the icon is replaced by the small white triangle and the biggest riser is first.
 33. Click **RANKINGS**.
 34. Check the side panel did not change width.
 35. Check the heading line reads **PLAYER**, **NET WORTH**, **READY**.
@@ -5891,6 +5891,36 @@ The **sort mark** is a small white triangle after a heading's caption. A
 64. Set **Game** to **Stalks Stalks Stalks**.
 65. Click **START**.
 66. Check the top bar, the three boards and the bottom bar look as they did before.
+
+<a id="section-cc"></a>
+
+### CC - Fixes from the first run of CB (decisions.md D372)
+
+One machine, no Steam, a build containing D372.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Check the icon at the left of the **YOUR STALKS** heading line does not touch the line under it.
+7. Check the **SELL** button of each row on the left ends just short of the scroll bar, with no wider gap than above or below the button.
+8. Buy shares in three companies.
+9. Click **Ready for New Year**.
+10. Check the news panel has a bright green line under the industries, then the title **STALKS IN FOCUS**.
+11. Check the lines under that title are striped, and the industry lines are not.
+12. Check each of those lines reads straight through: a caption ending in a colon, a company name, then a figure.
+13. Click **Close**.
+14. Click the icon at the left of the **YOUR STALKS** heading line.
+15. Check the icon is gone and a small white triangle is in its place.
+16. Click the same cell twice more.
+17. Check the icon is back.
+18. Click the **COMPANY** tab.
+19. Scroll down until **WHY THE PRICE MOVED** shows whole.
+20. Check its lines are striped.
+21. Check **Total** starts under **Flow**, with a line between them.
+22. Click the **MESSAGES** tab.
+23. Check the left edge of the list of names is directly above the left edge of the **Ready for New Year** box.
 
 ### Known gaps, so they are not surprises
 

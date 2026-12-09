@@ -25,6 +25,21 @@ var case: String = "normal"
 ## so the pictures show the sort mark (`-- --audit <folder> --sorted`).
 var sorted: bool = false
 
+## Margin debt to give the player before one more year, as a percentage of
+## what they hold, so the year in review shows its margin sections
+## (`-- --audit <folder> --margin --owed 40`). With `--players 4` every
+## player gets the debt, each a little less than the one before, so MARGIN
+## CALLS has several lines.
+var owed_percent: int = 0
+
+## Players to seat beside the local one. A single-player match has one seat,
+## so they are added to the state here, in the tool, with test names.
+var extra_players: int = 0
+
+## With `--owed`: play one more year without anybody answering their call,
+## so the review shows forced sales, and the last player is wiped out.
+var forced: bool = false
+
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -34,8 +49,14 @@ func run() -> void:
 	var screen: GameplayScreen = game.current_screen() as GameplayScreen
 	var session: GameSession = game.session()
 	var me: StringName = session.local_player_id()
+	for index: int in extra_players:
+		session.state().players.append(PlayerState.new(
+			StringName("extra%d" % index),
+			"Player %d" % (index + 2),
+			session.state().settings.starting_cash,
+		))
 	for _year: int in 6:
-		session.set_ready(me, true)
+		_ready_all(session)
 	var companies: Array[CompanyState] = session.state().market.companies
 	session.request_buy(me, companies[0].id, 5)
 	session.request_buy(me, companies[7].id, 12)
@@ -46,6 +67,29 @@ func run() -> void:
 			player.set_shares(company.id, 999999)
 		player.cash = 2000000000
 		session.set_ready(me, true)
+	if owed_percent > 0:
+		var percent: int = owed_percent
+		if forced:
+			# The local player the least in debt, so the forced sale is
+			# enough and no wipe-out dialog covers the review.
+			percent = owed_percent - 12
+		for debtor: PlayerState in session.state().players:
+			if debtor.id != me:
+				session.request_buy(debtor.id, companies[0].id, 5)
+				session.request_buy(debtor.id, companies[7].id, 12)
+				session.request_buy(debtor.id, companies[3].id, 3)
+			var held_value: int = 0
+			for stalk_id: StringName in debtor.held_stalk_ids():
+				held_value += debtor.shares_of(stalk_id) * session.state().stalk_by_id(stalk_id).price
+			debtor.margin_owed = held_value * percent / 100
+			percent -= 3
+			if forced and debtor.id == me:
+				percent = owed_percent
+		_ready_all(session)
+		if forced:
+			var last: PlayerState = session.state().players[session.state().players.size() - 1]
+			last.margin_owed *= 2
+			_ready_all(session)
 	screen.news_panel().close()
 	await _settle()
 	var tabs: MarketTabs = screen.market_tabs()
@@ -90,6 +134,11 @@ func run() -> void:
 	screen.get_node("%EventFlavour").more_requested.emit()
 	await _shot(screen, "year_digest")
 	get_tree().quit()
+
+
+func _ready_all(session: GameSession) -> void:
+	for player: PlayerState in session.state().players:
+		session.set_ready(player.id, true)
 
 
 func _settle() -> void:

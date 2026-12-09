@@ -183,6 +183,8 @@ bar, **the same on all three pages** (D371), in a bright one-pixel frame:
   The mark is a large triangle for a surge or crash, a small one for an ordinary
   move, a bar for a flat year; green and up, red and pointing down. Listed in the
   order bought; a click on a heading sorts, a third click returns to that order.
+  The first heading is a three-part sprite (up, flat, down) until the list is
+  sorted by move, and then the ordinary sort mark alone (D372).
 - **RANKINGS**: PLAYER (what is left), NET WORTH 11, READY 6. PLAYER and NET WORTH
   sort.
 - **DESK**: THE DESK under STRATEGY 12 and RETURN 15, SHORT INTEREST under SYM 7
@@ -253,8 +255,9 @@ characters. Three things are the same on all of them:
   small white triangle, pointing up for smallest first and down for largest
   first. A figure column's first click puts the largest first; a name column's,
   A to Z.
-- **Lines.** Plain, or (INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST)
-  ruled and striped: a dark line under each and every other one shaded, the
+- **Lines.** Plain, or (INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST,
+  the ledger "why the price moved" with its Total, and the news panel's year
+  in review, D372) ruled and striped: a dark line under each and every other one shaded, the
   Company tab's earnings grid colors. A selected line is a solid band.
 
 To change how tables look, change the Theme's `TableRow`, `TableRowSelected`,
@@ -276,8 +279,8 @@ green, 2 px, between the items of one list. A rule built in code comes from
 
 **MESSAGES** (decisions.md D192): private messages between the players. The tab's
 button ends in a 6 x 6 square, the rankings' ready-dot shape: grey with nothing
-unread, yellow while any conversation has an unread line. On the right, 22
-characters wide, PLAYERS: every player including you ("(you)" after your name,
+unread, yellow while any conversation has an unread line. On the right, 128 px
+wide so it stands over the READY box (D372), PLAYERS: every player including you ("(you)" after your name,
 "(away)" after a player who has dropped), each a button ending in the same square
 for messages from that player. Under the players come **CHAT ROOMS** (D279-D286)
 and the **DESK** traders (D261). Clicking a name opens its chat on the left: a bar
@@ -303,12 +306,14 @@ LEAVE instead. **Chat rooms** are made and managed from a right-click menu on th
 list (Create Chat Room, Members..., Leave Room); offline there are none.
 
 **Capitals.** Captions and phrases on the StalkleHeads screens start with a capital
-("Index level", "Year 2", "Biggest earnings surprise"); all-capital headings and
+("Index level", "Year 2", "Biggest profit growth"); all-capital headings and
 buttons stay so; the mood words keep the original's `BULL!!!` and `bear...`
 (decisions.md D185).
 
 **The news panel** gains the year in review above the event, with a line between its
-sections, and widens to 480 px. Clicking the year's event in the top strip opens it.
+sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). The outliers, under
+their own title STALKS IN FOCUS and a bright rule, and YOUR MARGIN ACCOUNT are striped
+sentences off that grid: caption, colon, then each part right after the last (D372). Clicking the year's event in the top strip opens it.
 
 **Tooltips** on every financial term (column headings, the Market figures, the
 Company lines, the ledger) give a short definition (`src/ui/term_tips.gd`), wrapped

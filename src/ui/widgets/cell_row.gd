@@ -364,7 +364,7 @@ func cell_right(index: int) -> float:
 func heading_fits(index: int) -> bool:
 	if index < 0 or index >= _labels.size():
 		return false
-	if _icons.has(index):
+	if _icons.has(index) and _icons[index].visible:
 		return true
 	var label: Label = _labels[index]
 	var needed: int = label.text.length() * CELL_WIDTH + 2 * SortMark.PADDING
@@ -374,8 +374,13 @@ func heading_fits(index: int) -> bool:
 
 
 ## A sprite in a cell, in place of text: a mark, drawn as it is, tinted.
-## Placed two pixels in, its top on the capitals' top, like `SortMark`.
-func set_cell_icon(index: int, texture: Texture2D, tint: Color = Color.WHITE, flipped: bool = false) -> void:
+## `at` is where its top left corner goes in the cell, in whole pixels, past
+## the cell's padding. A null `texture` hides the sprite, and the cell is then
+## an ordinary heading with no caption: sorted, it carries the sort mark.
+func set_cell_icon(
+	index: int, texture: Texture2D, tint: Color = Color.WHITE, flipped: bool = false,
+	at: Vector2i = Vector2i.ZERO,
+) -> void:
 	if index < 0 or index >= _labels.size():
 		return
 	var icon: TextureRect = _icons.get(index)
@@ -386,11 +391,11 @@ func set_cell_icon(index: int, texture: Texture2D, tint: Color = Color.WHITE, fl
 		_labels[index].add_child(icon)
 		_icons[index] = icon
 	icon.texture = texture
+	icon.visible = texture != null
 	icon.self_modulate = tint
 	icon.flip_v = flipped
-	icon.position = Vector2(ROW_PADDING, 0)
-	if texture != null and texture.get_height() <= 8:
-		icon.position.y = SortMark.CAPITALS_TOP
+	icon.position = Vector2(ROW_PADDING + at.x, at.y)
+	icon.size = Vector2.ZERO
 	if theme_type_variation == HEADER:
 		_style_headings(-1)
 
@@ -400,16 +405,16 @@ func cell_icon(index: int) -> TextureRect:
 	return _icons.get(index)
 
 
-## A heading with nothing in it is not a column and gets no divider; one with a
-## sprite is marked by its sprite, not by the triangle.
+## A heading with nothing in it is not a column and gets no divider; one
+## showing a sprite is marked by its sprite, not by the triangle.
 func _style_headings(hovered: int) -> void:
 	for index: int in _labels.size():
 		var label: Label = _labels[index]
 		var caption_chars: int = 0
 		if index < _captions.size():
 			caption_chars = _captions[index].length()
-		var has_icon: bool = _icons.has(index)
-		if caption_chars == 0 and not has_icon:
+		var has_icon: bool = _icons.has(index) and _icons[index].visible
+		if caption_chars == 0 and not _icons.has(index):
 			label.theme_type_variation = &""
 			continue
 		if index == hovered:

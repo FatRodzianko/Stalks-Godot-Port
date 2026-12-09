@@ -1003,6 +1003,12 @@ over ENet:
   - the top and bottom bars' three boxes are the same widths; the year box is
     the same width in year 1 and year 20; a base game match's bars are not
     touched
+  - D372: the move heading's sprite is clear of the rule and gives way to
+    the sort mark when sorted; the ledger's Total stands under its lines; a
+    outlier in the year in review reads as a sentence under STALKS IN FOCUS;
+    the board's rows end at SELL; an announcement's detail is its tooltip only
+    when cut off (`test_margin_screen.gd`); the
+    MESSAGES list stands over the READY box
 - **`tests/unit/test_conventions.gd`**: no `theme_override_` in a StalkleHeads
   scene or a kit row scene; no sort mark typed as `^` or `v` in `src/ui`.
 

@@ -45,23 +45,55 @@ signal company_requested(stalk_id: StringName)
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 
-## Captions for the outlier lines: the design's words (§6.3), which explain
-## what each line is rather than give it a voice.
-const SURPRISE: String = "Biggest earnings surprise"
-const DISAPPOINTMENT: String = "Biggest disappointment"
-const DIVIDEND_CUT: String = "Dividend cut"
+## A `CellRow` as its scene makes it, with no padding: the narrow layout's.
+const PLAIN_ROW: StringName = &"BareRow"
+
+## A list of striped lines: no space between them, so each line's rule lies
+## directly on the next line (the Theme's `GridVBox`, as the side panel's).
+const LINE_LIST: StringName = &"GridVBox"
+
+## Captions for the outlier lines. Each says what the line measures
+## (decisions.md D372): the first is the year's largest growth in profit and
+## the second its largest fall in margin, and neither is measured against
+## anybody's expectations, which is what "earnings surprise" and
+## "disappointment" mean on a real market.
+const SURPRISE: String = "Biggest profit growth"
+const DISAPPOINTMENT: String = "Biggest margin decline"
+const DIVIDEND_CUT: String = "Biggest dividend cut"
 const DESK_PICK: String = "The desk piled into"
 
-## **One grid for the wide layout (decisions.md D344).** Every section's
-## columns start at the same three places: 0, `COLUMN_CHARS` and twice that.
-## An outlier's caption, company and figure; each industry's name and move;
-## the market's move, its P/E and its momentum. The industries' grid has no
-## space between columns, so its cells sit on the same edges as a row's.
+## The wide layout's title over the outlier lines. The owner's words (D372).
+const FOCUS_TITLE: String = "STALKS IN FOCUS"
+
+## **One grid for the market line and the industries of the wide layout
+## (decisions.md D344, narrowed by D372).** Their columns start at the same
+## three places: 0, `COLUMN_CHARS` and twice that. Each industry's name and
+## move; the market's move, its P/E and its momentum.
 ##
 ## 28 rather than 27, the old caption width: the market's first column needs
 ## "The Market:", the move and the mood with a space either side of the move
 ## and after the mood, which is 28 with a four-character move.
 const COLUMN_CHARS: int = 28
+
+## **The rest of the wide layout is plain lines, off the grid (D372).** An
+## outlier or a line of YOUR MARGIN ACCOUNT is a sentence, not a row of a
+## table: nobody compares "Profit +46%" with "2 -> 0" down a column. On the
+## grid each was cut into three and spread over 28-character columns, which
+## left long gaps and cut off a long figure with a third of the line empty.
+## Now each cell is as wide as its own text plus `TEXT_GAP_CHARS`, and the
+## last takes the rest of the line. MARGIN ANNOUNCEMENTS keeps columns, since
+## its names and events are compared down the list, but its name column is
+## only as wide as the longest name shown.
+##
+## The outliers (under their own title, STALKS IN FOCUS, and a bright rule)
+## and YOUR MARGIN ACCOUNT are ruled and striped (`CellRow.show_as_line`);
+## the market line, the industries and MARGIN ANNOUNCEMENTS are plain. The
+## industries are three to a line, one `CellRow` per line.
+## The narrow layout, in half the Market tab, is not changed.
+const TEXT_GAP_CHARS: int = 2
+
+## The gap after a caption, which ends in a colon: one space, as in a sentence.
+const CAPTION_GAP_CHARS: int = 1
 
 ## The wide layout's whole width: three columns. The news panel is this wide.
 const WIDE_CHARS: int = 3 * COLUMN_CHARS
@@ -100,6 +132,15 @@ const EVENT_CHARS: int = 14
 @onready var _market: CellRow = %MarketRow
 @onready var _industries: GridContainer = %Industries
 @onready var _outliers: VBoxContainer = %Outliers
+@onready var _focus_rule: HSeparator = %DividerB
+
+## The dark rule under the outliers. Only the narrow layout shows it: in the
+## wide one the last striped line has a rule of its own, and a second one
+## 4 px under it parted nothing (D372).
+@onready var _outliers_end: HSeparator = %DividerC
+
+## The wide layout's title over the outliers; gone in the narrow layout.
+var _focus_title: CellRow
 
 var _industry_rows: Dictionary[StringName, CellRow] = {}
 var _outlier_rows: Array[CellRow] = []
@@ -113,6 +154,16 @@ var _outlier_details: Array[CellRow] = []
 ## The company each outlier line names this year, in line order; empty for a
 ## line with nothing to show. What a click on a name opens (D345).
 var _outlier_ids: Array[StringName] = [&"", &"", &"", &""]
+
+## The wide layout's industry lines, three industries to a line, and where
+## each industry's first cell is: its line and the cell in it.
+var _industry_lines: Array[CellRow] = []
+var _industry_table: VBoxContainer
+
+## The wide layout's lists of margin lines, everybody's and the viewer's.
+var _public_lines: VBoxContainer
+var _margin_lines: VBoxContainer
+var _industry_places: Dictionary[StringName, Vector2i] = {}
 
 ## The public margin section: one box holding its rule, title and lines, built
 ## on first use and grown as a year needs more lines.
@@ -128,6 +179,18 @@ var _margin_rows: Array[CellRow] = []
 func _ready() -> void:
 	_title.configure([0, 8], [CellRow.LEFT, CellRow.RIGHT])
 	_title.set_cell_variation(0, &"SubHeading")
+	_title.show_as_row()
+	_market.show_as_row()
+	_outliers.theme_type_variation = LINE_LIST
+	_focus_rule.theme_type_variation = Dividers.MAJOR
+	_outliers_end.visible = false
+	_focus_title = CellRowScene.instantiate()
+	add_child(_focus_title)
+	move_child(_focus_title, _outliers.get_index())
+	_focus_title.configure([0])
+	_focus_title.set_cell_variation(0, &"SubHeading")
+	_focus_title.set_texts([FOCUS_TITLE])
+	_focus_title.show_as_row()
 	_market.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS, MARKET_MOOD_CHARS, COLUMN_CHARS, 0])
 	# No space between the industries' columns, so they sit on the grid.
 	_industries.add_theme_constant_override(&"h_separation", 0)
@@ -136,8 +199,6 @@ func _ready() -> void:
 	for caption: String in [SURPRISE, DISAPPOINTMENT, DIVIDEND_CUT, DESK_PICK]:
 		var row: CellRow = CellRowScene.instantiate()
 		_outliers.add_child(row)
-		row.configure([COLUMN_CHARS, COLUMN_CHARS, 0])
-		row.set_cell_variation(0, &"Faint")
 		row.cell_pressed.connect(_on_outlier_row_cell_pressed.bind(_outlier_rows.size()))
 		_outlier_rows.append(row)
 
@@ -152,6 +213,12 @@ func set_narrow() -> void:
 	# is long, and tight lines run together (manual-testing.md L).
 	theme_type_variation = &""
 	_outliers.theme_type_variation = &""
+	_focus_rule.theme_type_variation = &""
+	_outliers_end.visible = true
+	_focus_title.queue_free()
+	_focus_title = null
+	_title.set_framed(PLAIN_ROW)
+	_market.set_framed(PLAIN_ROW)
 	_market.configure([12, 6, 0])
 	_market_second = CellRowScene.instantiate()
 	add_child(_market_second)
@@ -165,6 +232,7 @@ func set_narrow() -> void:
 	for index: int in _outlier_rows.size():
 		var caption: CellRow = _outlier_rows[index]
 		caption.configure([0])
+		caption.set_framed(PLAIN_ROW)
 		caption.set_cell_variation(0, &"Faint")
 		var detail: CellRow = CellRowScene.instantiate()
 		_outliers.add_child(detail)
@@ -230,19 +298,24 @@ func _show_public_margin(digest: YearDigest, state: GameState) -> void:
 		title.configure([0])
 		title.set_cell_variation(0, &"SubHeading")
 		title.set_texts([MarginAnnouncementText.HEADING])
+		if not _narrow:
+			title.show_as_row()
+			_public_lines = _line_list()
+			_public_box.add_child(_public_lines)
 	_public_box.visible = not lines.is_empty()
 
 	var per_line: int = 2 if _narrow else 1
 	while _public_rows.size() < lines.size() * per_line:
 		var row: CellRow = CellRowScene.instantiate()
-		_public_box.add_child(row)
-		if not _narrow:
-			row.configure([COLUMN_CHARS, EVENT_CHARS, 0])
-			row.set_cell_variation(1, &"Danger")
-		elif _public_rows.size() % 2 == 0:
+		if _narrow:
+			_public_box.add_child(row)
+		else:
+			_public_lines.add_child(row)
+		# The wide layout sizes its cells when it shows a line.
+		if _narrow and _public_rows.size() % 2 == 0:
 			row.configure([HALF_NAME_CHARS, 0])
 			row.set_cell_variation(1, &"Danger")
-		else:
+		elif _narrow:
 			row.configure([HALF_INDENT_CHARS, 0])
 		_public_rows.append(row)
 	for row: CellRow in _public_rows:
@@ -255,27 +328,94 @@ func _show_public_margin(digest: YearDigest, state: GameState) -> void:
 			_public_rows[index * 2 + 1].set_texts(["", line[2]])
 			_public_rows[index * 2 + 1].visible = true
 		else:
+			# The name column is as wide as the longest name shown.
+			var longest: String = ""
+			for other: PackedStringArray in lines:
+				if other[0].length() > longest.length():
+					longest = other[0]
+			_public_rows[index].configure([_fitted(longest), EVENT_CHARS, 0])
+			_public_rows[index].set_cell_variation(1, &"Danger")
 			_public_rows[index].set_texts(line)
+			# A forced sale of several companies can run past the line.
+			_public_rows[index].set_cell_tooltip_when_clipped(2, line[2])
+			# Plain, as before D372: a rule under a single announcement read
+			# as a second section divider (the owner, D372).
+			_public_rows[index].show_as_row()
 			_public_rows[index].visible = true
 
 
 func _show_industries(digest: YearDigest) -> void:
-	for entry: Array in digest.industries:
+	for index: int in digest.industries.size():
+		var entry: Array = digest.industries[index]
 		var industry_id: StringName = entry[0]
-		var row: CellRow = _industry_rows.get(industry_id)
-		if row == null:
-			row = CellRowScene.instantiate()
-			_industries.add_child(row)
-			var name_chars: int = INDUSTRY_NAME_CHARS
-			var gap_chars: int = INDUSTRY_GAP_CHARS
-			if _narrow:
-				name_chars = HALF_INDUSTRY_NAME_CHARS
-				gap_chars = HALF_INDUSTRY_GAP_CHARS
-			row.configure([name_chars, INDUSTRY_MOVE_CHARS, gap_chars], [CellRow.LEFT, CellRow.RIGHT])
-			_industry_rows[industry_id] = row
 		var move: float = entry[2]
-		row.set_texts([entry[1], Palette.format_percent_change(move)])
-		row.set_cell_colour(1, Palette.for_percent(move))
+		var row: CellRow
+		var first_cell: int = 0
+		if _narrow:
+			row = _narrow_industry_row(industry_id)
+		else:
+			if not _industry_places.has(industry_id):
+				@warning_ignore("integer_division")
+				_industry_places[industry_id] = Vector2i(index / 3, (index % 3) * 3)
+			var place: Vector2i = _industry_places[industry_id]
+			row = _industry_line(place.x)
+			first_cell = place.y
+		row.set_cell(first_cell, entry[1])
+		row.set_cell(first_cell + 1, Palette.format_percent_change(move))
+		row.set_cell_colour(first_cell + 1, Palette.for_percent(move))
+
+
+func _line_list() -> VBoxContainer:
+	var list: VBoxContainer = VBoxContainer.new()
+	list.theme_type_variation = LINE_LIST
+	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return list
+
+
+## The narrow layout's row for one industry: a cell of the grid.
+func _narrow_industry_row(industry_id: StringName) -> CellRow:
+	var row: CellRow = _industry_rows.get(industry_id)
+	if row == null:
+		row = CellRowScene.instantiate()
+		_industries.add_child(row)
+		row.configure(
+			[HALF_INDUSTRY_NAME_CHARS, INDUSTRY_MOVE_CHARS, HALF_INDUSTRY_GAP_CHARS],
+			[CellRow.LEFT, CellRow.RIGHT],
+		)
+		_industry_rows[industry_id] = row
+	return row
+
+
+## The wide layout's `number`th industry line: three industries, each a name,
+## a move and a gap, which together are one column of the grid. The last gap
+## takes what is left, so the line is never wider than the panel.
+func _industry_line(number: int) -> CellRow:
+	if _industry_table == null:
+		_industry_table = _line_list()
+		_industry_table.theme_type_variation = &"TightVBox"
+		add_child(_industry_table)
+		move_child(_industry_table, _industries.get_index() + 1)
+		_industries.visible = false
+	while _industry_lines.size() <= number:
+		var line: CellRow = CellRowScene.instantiate()
+		_industry_table.add_child(line)
+		line.configure(
+			[
+				INDUSTRY_NAME_CHARS, INDUSTRY_MOVE_CHARS, INDUSTRY_GAP_CHARS,
+				INDUSTRY_NAME_CHARS, INDUSTRY_MOVE_CHARS, INDUSTRY_GAP_CHARS,
+				INDUSTRY_NAME_CHARS, INDUSTRY_MOVE_CHARS, 0,
+			],
+			[
+				CellRow.LEFT, CellRow.RIGHT, CellRow.LEFT,
+				CellRow.LEFT, CellRow.RIGHT, CellRow.LEFT,
+				CellRow.LEFT, CellRow.RIGHT, CellRow.LEFT,
+			],
+		)
+		# Plain lines: striped, the industries ran into the outliers under
+		# them and the sections could not be told apart (the owner, D372).
+		line.show_as_row()
+		_industry_lines.append(line)
+	return _industry_lines[number]
 
 
 func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: String) -> void:
@@ -298,15 +438,22 @@ func _show_outlier(index: int, stalk_id: StringName, state: GameState, detail: S
 			line.set_texts(["", "", ""])
 		else:
 			line.set_texts(["", name, detail])
-	elif stalk_id.is_empty():
-		row.set_texts(["", "", ""])
 	else:
-		row.set_texts([captions[index], name, detail])
+		# A sentence: each cell as wide as its own text, the figure the rest.
+		var caption: String = "%s:" % captions[index]
+		if stalk_id.is_empty():
+			caption = ""
+			name = ""
+			detail = ""
+		row.configure([_fitted(caption, CAPTION_GAP_CHARS), _fitted(name), 0])
+		row.set_cell_variation(0, &"Faint")
+		row.show_as_line(index)
+		row.set_texts([caption, name, detail])
 	# The company's name opens its page (D345), and the figure, which takes
 	# what is left of the line and can run past it (a desk pick's strategies),
 	# shows whole as a tooltip only when it is cut off (D344, D345).
 	line.set_cell_link(1, not stalk_id.is_empty() and stalk != null)
-	line.set_cell_tooltip_when_clipped(2, detail if not stalk_id.is_empty() else "")
+	line.set_cell_tooltip_when_clipped(figure_cell(), detail if not stalk_id.is_empty() else "")
 
 
 ## The viewer's own margin lines, or nothing (study §12 E).
@@ -321,18 +468,25 @@ func _show_margin(change: MarginYearChange, state: GameState) -> void:
 		_margin_title.configure([0])
 		_margin_title.set_cell_variation(0, &"SubHeading")
 		_margin_title.set_texts(["YOUR MARGIN ACCOUNT"])
+		if not _narrow:
+			_margin_title.show_as_row()
+			_margin_lines = _line_list()
+			add_child(_margin_lines)
 		for _line: int in 3:
 			var row: CellRow = CellRowScene.instantiate()
-			add_child(row)
+			if _narrow:
+				add_child(row)
+			else:
+				_margin_lines.add_child(row)
 			if _narrow:
 				row.configure([CAPTION_CHARS, COMPANY_CHARS, 0])
-			else:
-				row.configure([COLUMN_CHARS, COLUMN_CHARS, 0])
-			row.set_cell_variation(0, &"Faint")
+				row.set_cell_variation(0, &"Faint")
 			_margin_rows.append(row)
 	var shown: bool = change != null
 	_margin_rule.visible = shown
 	_margin_title.visible = shown
+	if _margin_lines != null:
+		_margin_lines.visible = shown
 	for row: CellRow in _margin_rows:
 		row.visible = false
 	if not shown:
@@ -366,10 +520,24 @@ func _show_margin(change: MarginYearChange, state: GameState) -> void:
 		]))
 	for index: int in mini(lines.size(), _margin_rows.size()):
 		_margin_rows[index].visible = true
+		if not _narrow:
+			# A sentence, as an outlier is: see `TEXT_GAP_CHARS`.
+			lines[index][0] += ":"
+			_margin_rows[index].configure([_fitted(lines[index][0], CAPTION_GAP_CHARS), _fitted(lines[index][1]), 0])
+			_margin_rows[index].set_cell_variation(0, &"Faint")
+			_margin_rows[index].show_as_line(index)
 		_margin_rows[index].set_texts(lines[index])
 		_margin_rows[index].set_cell_variation(2, &"")
 		if change.in_call and index == lines.size() - 1:
 			_margin_rows[index].set_cell_variation(2, &"Danger")
+
+
+## A cell just wide enough for `text` and the gap after it, in characters.
+## An empty cell takes no width, so a blank line has no stray gap.
+static func _fitted(text: String, gap: int = TEXT_GAP_CHARS) -> int:
+	if text.is_empty():
+		return 0
+	return text.length() + gap
 
 
 ## The board's short code for a row (`board_symbol`), or its id if it is gone.
@@ -409,10 +577,31 @@ func market_row() -> CellRow:
 	return _market
 
 
-func industry_rows() -> Array[CellRow]:
-	var rows: Array[CellRow] = []
-	rows.assign(_industry_rows.values())
-	return rows
+## Where each industry's name starts on screen. For tests of the grid.
+func industry_lefts() -> Array[float]:
+	var lefts: Array[float] = []
+	for row: CellRow in _industry_rows.values():
+		lefts.append(row.cell_left(0))
+	for place: Vector2i in _industry_places.values():
+		lefts.append(_industry_lines[place.x].cell_left(place.y))
+	return lefts
+
+
+## The cell of an outlier's line that holds its figure: after the name's gap
+## in the wide layout.
+func figure_cell() -> int:
+	return 2
+
+
+## The wide layout's title over the outliers, or null in the narrow one. For
+## tests.
+func focus_title() -> CellRow:
+	return _focus_title
+
+
+## Line `index` of MARGIN ANNOUNCEMENTS as it shows. For tests.
+func public_row(index: int) -> CellRow:
+	return _public_rows[index]
 
 
 func outlier_row(index: int) -> CellRow:
@@ -433,6 +622,10 @@ func lines_text() -> PackedStringArray:
 		lines.append(_market_second.line_text())
 	for row: Node in _industries.get_children():
 		lines.append((row as CellRow).line_text())
+	for row: CellRow in _industry_lines:
+		lines.append(row.line_text())
+	if _focus_title != null:
+		lines.append(_focus_title.line_text())
 	for row: Node in _outliers.get_children():
 		lines.append((row as CellRow).line_text())
 	if _public_box != null and _public_box.visible:

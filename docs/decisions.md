@@ -14051,7 +14051,7 @@ cell clips.
   that order and a state snapshot carries it, so a client sees its own. A
   click on the move heading, SYM or HELD sorts; a third click returns to the
   order bought. While the list is not sorted by move the heading shows the
-  owner's `column-header_all.png`; sorted, the large triangle.
+  owner's `column-header_all.png`; sorted, the ordinary sort mark (D372).
 - **RANKINGS** is `SideRankingRow`, the base game's `RankingRow` script the
   same way: name (what is left), NET WORTH 11, READY 6.
 
@@ -14077,3 +14077,85 @@ width, and clips, cannot push its neighbors; a minimum can.
 column that grows with its content inside the side panel; sorting the
 Exchange across industries (still D182); changing the base game's rows
 (`holding_row.tscn`, `ranking_row.tscn`) to suit the panel.
+
+### D372 - After the first play of D371: the move heading, the ledger, the year in review, the MESSAGES list
+
+**2026-12-08 · Accepted** (the owner, from manual section CB)
+
+- **The move heading's sprite no longer touches the rule under it.** The
+  owner cut `column-header_all.png` from 14 px tall to 10 (the four rows
+  removed were empty). It is placed one pixel down in the 12 px heading
+  line, which leaves one clear pixel above it and one between it and the
+  rule.
+- **Sorted by move, the heading shows the ordinary sort mark.** D371 swapped
+  the sprite for a large colored triangle, a different size from every other
+  mark. Now the sprite is hidden while the list is sorted by move and the
+  cell carries the same white triangle every sorted heading does
+  (`CellRow.set_cell_icon` with a null texture). A third click brings the
+  sprite back.
+- **WHY THE PRICE MOVED is a striped table**, and Total is a line of it. Total
+  used to be drawn with the heading line's style, whose padding put it 2 px
+  right of the lines above. Now every line has the kit's padding, the rule
+  under Flow is the line above Total, and Total keeps a rule under it, which
+  the charts' bottom line is aligned to (D264). The widget is the same height
+  as before.
+- **The news panel's year in review: only the market line and the industries
+  keep D344's grid** (wide layout only). D344 put every section on three
+  columns 28 characters wide, sized for the market line. But an outlier, or a
+  line of YOUR MARGIN ACCOUNT, is a sentence and not a row of a table: nobody
+  compares "Profit +46%" with "2 -> 0" down a column. Cut into three and
+  spread over those columns, each left long gaps, a company's name ran into
+  its figure, and a long figure was cut off with a third of the line empty.
+  The owner asked why any of it was a table.
+  - **The outliers and YOUR MARGIN ACCOUNT are sentences.** A caption, a
+    colon, and each part right after the one before it, with the last taking
+    the rest of the line (`YearDigestPanel._fitted`). A company's whole name
+    now shows, and a forced sale of three companies fits. Both sections are
+    ruled and striped.
+  - **The outliers are their own section, STALKS IN FOCUS** (the owner's
+    title, from the press heading "stocks in focus"), under a bright rule,
+    so they are parted from the industries above.
+  - The dark divider under the outliers is hidden in the wide layout: the
+    last striped line has a rule of its own, and a second one 4 px below it
+    parted nothing.
+  - **MARGIN ANNOUNCEMENTS keeps columns**, since names and events are
+    compared down the list, but its name column is only as wide as the
+    longest name shown. Its lines are plain: it is often a single line, and
+    a rule under one read as a second section divider. Its detail has a
+    tooltip when it is cut off, as an outlier's figure has (D345).
+  - **The industries are plain lines**, three to a line: striped, they ran
+    into the section under them.
+  - The narrow layout, in half the Market tab, is not changed, apart from
+    the captions below.
+- **Three outlier captions now say what they measure.** Checked against how a
+  real market uses the words:
+  - "Biggest earnings surprise" is now **"Biggest profit growth"**. An
+    earnings surprise is the gap between reported earnings and what analysts
+    expected; the game has no expectations, and the line is the largest
+    growth in profit.
+  - "Biggest disappointment" is now **"Biggest margin decline"**. A
+    disappointment is likewise a miss against expectations; the line is the
+    largest fall in profit margin.
+  - "Dividend cut" is now **"Biggest dividend cut"**. "Cut" is the standard
+    word for a reduced dividend; the line is the largest, in dollars per
+    share.
+  - "The desk piled into" is unchanged: real market slang for heavy buying,
+    and it matches the DESK tab.
+  The code keeps the names `surprise` and `disappointment`.
+- **The board's rows fill the board.** Every column of the EXCHANGE is a
+  whole number of characters, which left the row 3 px narrower than the
+  board, so SELL ended 5 px short of the scroll bar. The NAME column now
+  takes whatever is left over (`size_flags_horizontal` on `Name` in
+  `company_row.tscn`): 99 px for 96, and the industry lines' 123 for 120.
+  PRICE to SELL sit 3 px further right, in the heading and every row alike.
+  Moving the scroll bar 3 px left was the first proposal; the owner asked
+  why the row was not simply made wider.
+- **The MESSAGES tab's list of names is 128 px wide**, down from 132, so its
+  left edge is on the same line as the READY box below it and the YEEHAW box
+  above.
+- **The news text stays centered.** Left-aligned and justified were both
+  considered; the owner chose to leave it.
+
+**Rules out:** a heading sprite taller than the line it is in; a colored
+mark on one sorted heading only; putting a sentence on a table's columns so
+that it lines up with a table above it.

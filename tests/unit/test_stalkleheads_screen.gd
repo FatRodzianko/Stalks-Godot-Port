@@ -944,20 +944,22 @@ func test_the_reviews_columns_line_up() -> void:
 	_click_label(_screen.get_node("%EventPanel"))
 	await wait_physics_frames(3)
 	var review: YearDigestPanel = _screen.year_digest()
-	var outlier: CellRow = review.outlier_row(0)
-	var second: float = outlier.cell_left(1)
-	var third: float = outlier.cell_left(2)
-	assert_true(outlier.cell_left(0) < second and second < third, "laid out: %s %s %s" % [outlier.cell_left(0), second, third])
-	assert_almost_eq(review.market_row().cell_left(3), second, 0.5, "the market P/E")
-	assert_almost_eq(review.market_row().cell_left(4), third, 0.5, "the momentum")
+	# The outliers are sentences, off the grid (D372); the market line and
+	# the industries keep it.
+	var first: float = review.market_row().cell_left(0)
+	var second: float = review.market_row().cell_left(3)
+	var third: float = review.market_row().cell_left(4)
+	assert_true(first < second and second < third, "laid out: %s %s %s" % [first, second, third])
+	assert_almost_eq(second - first, float(YearDigestPanel.COLUMN_CHARS * CellRow.CELL_WIDTH), 0.5, "the market P/E")
+	assert_almost_eq(third - second, float(YearDigestPanel.COLUMN_CHARS * CellRow.CELL_WIDTH), 0.5, "the momentum")
 	var lefts: Array[float] = []
-	for row: CellRow in review.industry_rows():
-		if not lefts.has(row.cell_left(0)):
-			lefts.append(row.cell_left(0))
+	for left: float in review.industry_lefts():
+		if not lefts.has(left):
+			lefts.append(left)
 	lefts.sort()
 	assert_eq(lefts.size(), 3, "three industry columns: %s" % [lefts])
 	if lefts.size() == 3:
-		assert_almost_eq(lefts[0], outlier.cell_left(0), 0.5, "the first column")
+		assert_almost_eq(lefts[0], first, 0.5, "the first column")
 		assert_almost_eq(lefts[1], second, 0.5, "the second column")
 		assert_almost_eq(lefts[2], third, 0.5, "the third column")
 
@@ -972,10 +974,11 @@ func test_an_outliers_figure_has_a_tooltip_only_when_cut_off() -> void:
 	await wait_physics_frames(3)
 	var review: YearDigestPanel = _screen.year_digest()
 	var line: CellRow = review.outlier_company_line(0)
-	assert_false(line.cell_text(2).is_empty(), "set-up: the surprise has a figure")
-	line.refresh_clip_tooltip(2)
-	assert_false(line.cell_overflows(2), "set-up: it fits")
-	assert_eq(line.cell_tooltip(2), "", "a figure that fits has no tooltip")
+	var figure: int = review.figure_cell()
+	assert_false(line.cell_text(figure).is_empty(), "set-up: the surprise has a figure")
+	line.refresh_clip_tooltip(figure)
+	assert_false(line.cell_overflows(figure), "set-up: it fits")
+	assert_eq(line.cell_tooltip(figure), "", "a figure that fits has no tooltip")
 
 
 func test_a_cut_off_cell_shows_it_whole_as_its_tooltip() -> void:
@@ -1008,7 +1011,7 @@ func test_a_company_in_the_review_opens_its_page() -> void:
 	var digest: YearDigest = YearDigest.for_latest_year(_state())
 	var line: CellRow = _screen.year_digest().outlier_company_line(0)
 	assert_true(line.is_cell_link(1), "the surprise's company is a link")
-	assert_false(line.is_cell_link(2), "its figure is not")
+	assert_false(line.is_cell_link(_screen.year_digest().figure_cell()), "its figure is not")
 
 	line.cell_pressed.emit(1)
 

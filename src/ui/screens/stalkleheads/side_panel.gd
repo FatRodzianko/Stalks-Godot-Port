@@ -83,8 +83,14 @@ const RANKING_NET_WORTH: int = 1
 const REPAY_BUTTON_CHARS: int = 6
 
 ## The heading over the move marks while the list is not sorted by them: the
-## owner's sprite, drawn as it is.
+## owner's sprite, drawn as it is. Sorted by them, it is hidden and the cell
+## shows the sort mark alone.
 const MOVE_HEADING: Texture2D = preload("res://assets/sprites/holdings-panel/column-header_all.png")
+
+## Where it goes in the heading's cell: it is 10 pixels tall in a 12-pixel
+## line, so one pixel down leaves a clear pixel above it and a clear pixel
+## between it and the rule under the heading.
+const MOVE_HEADING_AT: Vector2i = Vector2i(0, 1)
 
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 const HoldingRowScene: PackedScene = preload("res://src/ui/widgets/side_holding_row.tscn")
@@ -414,12 +420,12 @@ func _holdings_in_order(state: GameState) -> Array[StringName]:
 ## large triangle in green for highest first, flipped and red for lowest.
 func _show_holding_sort() -> void:
 	_holdings_header.show_sort(_holding_sort.column, _holding_sort.descending)
-	if _holding_sort.column != HOLDING_MOVE:
-		_holdings_header.set_cell_icon(HOLDING_MOVE, MOVE_HEADING)
-	elif _holding_sort.descending:
-		_holdings_header.set_cell_icon(HOLDING_MOVE, SideHoldingRow.TRIANGLE, Palette.BULL)
+	# Sorted by move, the sprite gives way to the sort mark every other
+	# sorted heading carries (the owner, 2026-12-08).
+	if _holding_sort.column == HOLDING_MOVE:
+		_holdings_header.set_cell_icon(HOLDING_MOVE, null)
 	else:
-		_holdings_header.set_cell_icon(HOLDING_MOVE, SideHoldingRow.TRIANGLE, Palette.BEAR, true)
+		_holdings_header.set_cell_icon(HOLDING_MOVE, MOVE_HEADING, Color.WHITE, false, MOVE_HEADING_AT)
 
 
 # ------------------------------------------------------------- rankings
