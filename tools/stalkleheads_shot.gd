@@ -28,6 +28,7 @@ extends Control
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
 const AuditScript: GDScript = preload("res://tools/stalkleheads_shot_audit.gd")
+const PanelsScript: GDScript = preload("res://tools/stalkleheads_shot_panels.gd")
 
 var _stage: Stage
 var _frames: int = 0
@@ -52,8 +53,19 @@ func _ready() -> void:
 	var at: int = args.find("--audit")
 	if at >= 0 and at + 1 < args.size():
 		settings.margin_enabled = args.has("--margin")
+	# The margin panels pass (tools/stalkleheads_shot_panels.gd).
+	var panels_at: int = args.find("--panels")
+	if panels_at >= 0 and panels_at + 1 < args.size():
+		settings.margin_enabled = true
 	_stage.game().start_match(settings)
-	if at >= 0 and at + 1 < args.size():
+	if panels_at >= 0 and panels_at + 1 < args.size():
+		_audit = PanelsScript.new()
+		_audit.set("stage", _stage)
+		_audit.set("out_dir", args[panels_at + 1])
+		_audit.set("stress", args.has("--stress"))
+		add_child(_audit)
+		_audit.call("run")
+	elif at >= 0 and at + 1 < args.size():
 		_audit = AuditScript.new()
 		_audit.set("stage", _stage)
 		_audit.set("out_dir", args[at + 1])
