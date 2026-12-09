@@ -827,3 +827,128 @@ All runs: crowd 6×, gain ×0.15, a 3-year memory. 10 years at 1,000 seeds;
   400-seed noise (about ±2.5 points), but the direction fits the cause.
 - **`return` is weaker than `rank2`.** The groups' 3-year returns are close
   together, so shares by return come out nearly even.
+
+## Price impact — a study (2026-12-09, not adopted)
+
+**Nothing here is a game rule.** The game trades every order at the posted
+price, whatever its size. These are the balance tool's own levers
+(`tools/balance/lever_impact.gd`, `--impact`, `--impact-limit`,
+`--net-trades`), on the current game: the NPC desk, the 5% flow cap, no
+crowd.
+
+**Why it was studied.** A purchase moves next year's price through flow, which
+is capped at 5% of fair value. In a real match (seed 0, pgenron at 100 at the
+end of year 5, 1,000 shares, no desk trading), 10,000 shares took the next
+price from 123 to 129, and about 112 shares would have done the same.
+Anything past the cap moves nothing, and big orders cost nothing extra per
+share. Price impact makes size cost money instead.
+
+**The rule studied.** The q-th share one trader trades of one company in one
+window moves its price against that trader by `2 × S × q / shares
+outstanding`, at most `L` (0.5). Over a whole order the average is
+`S × fraction traded`: at S = 0.10, trading 10% of a company costs about 1%
+above the posted price. Buys pay more, sells get less, and the difference goes
+to nobody. Counted per trader, so one trader's size never changes another's
+price. The bond and the index trade at the posted price. The players and the
+desk both pay it.
+
+With impact, the tool's players trade only the difference between what they
+hold and what they want. Without it, the tool sells everything and buys it back
+every year, which would pay for size nobody needed. Trading the difference
+alone changes no result: `--net-trades` gives exactly the published match
+(`test_balance_smoke.gd`).
+
+**What it costs, real numbers.** pgenron at 100, 1,000 shares:
+
+| Strength | 112 shares (fills the cap) | 10,000 shares |
+|---|---|---|
+| 0.05 | +63 (0.6%) | +375,000 (38%) |
+| 0.10 | +126 (1.1%) | +437,500 (44%) |
+| 0.20 | +251 (2.2%) | +468,750 (47%) |
+
+Most of the 10,000-share cost is the 0.5 limit: past 2,500 shares at 0.10,
+every share costs 150.
+
+### The sweep, 10 years, 1,000 seeds
+
+Seeds 0-999, about ±1.4 points of noise. The baseline is the published game
+on today's content; news added since round 2 moved it from TREND 28.1 at 2,000
+seeds.
+
+| Strength | Leader | LOWPE | FOLLOW | INCOME | BOND | Contenders | Players' extra on value traded | Orders over 1% extra | Desk's extra | Capped |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 (published) | TREND 27.5 | 22.3 | 16.2 | 9.9 | 1.9 | 6 | — | — | — | 45.0% |
+| 0.02 | TREND 26.5 | 21.3 | 15.1 | 10.9 | 2.8 | 7 | 0.48% | 2.7% | 0.54% | 44.9% |
+| 0.05 | TREND 27.0 | 19.7 | 13.4 | 12.2 | 3.4 | 7 | 0.87% | 7.3% | 1.03% | 44.7% |
+| 0.10 | TREND 28.9 | 16.5 | 12.6 | 13.0 | 4.0 | 8 | 1.32% | 15.0% | 1.60% | 44.4% |
+| 0.20 | TREND 29.1 | 12.4 | 9.4 | 16.7 | 6.2 | 8 | 1.97% | 32.2% | 2.43% | 43.8% |
+| 0.50 | TREND 24.0 | 5.5 | 7.0 | 21.0 | 16.2 | 8 | 3.35% | 68.3% | 4.12% | 42.3% |
+
+Median net worth at the end, three strategies:
+
+| Strength | TREND | LOWPE | INCOME |
+|---|---|---|---|
+| 0 | 21,479 | 16,941 | 15,697 |
+| 0.05 | 19,966 | 14,841 | 15,201 |
+| 0.10 | 18,862 | 12,941 | 15,004 |
+| 0.20 | 16,891 | 10,461 | 14,385 |
+| 0.50 | 13,752 | 6,997 | 12,893 |
+
+What each strategy paid over a match, against its own mean net worth, at
+0.10: FOLLOW 42%, LOWPE 27%, CONTRARIAN 15%, RANDOM 15%, TREND 9%, HIGHPE 5%,
+MOMENTUM 4%, INCOME 4%, HOLD 0.2%.
+
+### 25 years, 1,000 seeds
+
+| Strength | Leader | TREND | LOWPE | INCOME | Players' extra |
+|---|---|---|---|---|---|
+| 0 (published) | LOWPE 46.9 | 28.1 | 46.9 | 1.4 | — |
+| 0.05 | TREND 44.8 | 44.8 | 29.5 | 9.3 | 3.41% |
+| 0.10 | TREND 46.3 | 46.3 | 18.0 | 15.1 | 3.66% |
+| 0.20 | TREND 37.1 | 37.1 | 10.2 | 23.8 | 4.03% |
+
+### The pump with impact
+
+PUMP is an eleventh player (plays as TREND, everything into one company in the
+last window), so these are not comparable with the ten-player runs. "Own flow"
+is the difference between its own trades priced and never priced, on the same
+seeds.
+
+| Strength | PUMP wins, priced | Never priced | Own flow worth |
+|---|---|---|---|
+| 0 | 22.5% | 22.3% | +0.2 points |
+| 0.10 | 23.4% | 20.8% | +2.6 points |
+| 0.20 | 22.4% | 20.1% | +2.3 points |
+
+Round 2 measured +3.8 points at 0 on the content of that day. On today's
+content it is +0.2. Every figure here is within about 1-3 points of noise:
+the pump is small with or without impact.
+
+### Reading
+
+- **P4 holds at every strength at 10 years**, 24.0-29.1%. Impact moves wins
+  from concentrated, high-turnover strategies (LOWPE, FOLLOW, CONTRARIAN) to
+  ones that trade little (INCOME, BOND). More strategies reach 5% of wins: 8 at
+  0.10 against 6 today.
+- **It costs everybody, and the biggest players most.** At 0.10 the median
+  TREND player ends 12% poorer and the median LOWPE player 24% poorer. The
+  cost grows with wealth: a player worth 100,000 trading a 1,000-share
+  company at 30 is trading three times its shares.
+- **The cost is overstated for real players.** The tool's players rebalance to
+  equal weights every year. A real player who buys and holds pays it once.
+- **0.50 is too strong.** BOND, which holds the bond and never trades, wins
+  16.2%; two-thirds of all orders pay more than 1%.
+- **It does not change how prices move.** The desk pays 1.6% at 0.10 and still
+  fills the cap almost as often (44.4% against 45.0%): impact taxes trading,
+  it does not shrink it much.
+- **It does not change pumping.** A cap-filling pump costs 1% extra at 0.10,
+  and it was already worth little. What impact removes is the free
+  over-spending: 10,000 shares of pgenron cost 437,500 more instead of
+  nothing.
+- **25 years:** LOWPE's lead goes, and TREND takes it at 44.8-46.3%, or 37.1%
+  at 0.20. Impact does not fix the long match.
+
+**Not studied:** whether one player's size raises the price another pays in
+the same window (it does not here), and how splitting an order would be
+stopped in the game (here, size is counted for the whole window). Both are
+design questions, and both would show on the trade screen.

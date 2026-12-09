@@ -855,6 +855,19 @@ defaults to off or to the study's starting value.
 | `--crowd-shorts` | The crowd's shorts count in short interest | off |
 | `--no-pump-flow` | The optional `PUMP` player's own trades never reach a price | off |
 
+**The price-impact options** belong to a study, not to the game: the game trades
+every order at the posted price whatever its size (docs/stalkleheads-tuning.md,
+"Price impact"). Off by default.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--impact=S` | Trading a fraction f of a company's shares in one window costs about S × f above the posted price (sells get that much less), for the players and the desk | 0 (none) |
+| `--impact-limit=L` | The most one share's price can move for size | 0.5 |
+| `--net-trades` | The players trade only the difference between what they hold and what they want; always on with `--impact` | off |
+
+With either set, the report prints an `impact:` line (the extra paid, players
+and desk) and what each strategy paid over a match.
+
 `PUMP` (name it in `--strategies`) plays as `TREND`, then puts everything into one
 company in the last window. Every run also prints a `flow cap:` line: how often
 flow sat on its cap. With a crowd, it prints a `crowd:` and a `fashion:` line.

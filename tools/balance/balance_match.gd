@@ -37,6 +37,7 @@ extends RefCounted
 
 const LeverCrowd := preload("res://tools/balance/lever_crowd.gd")
 const LeverDesk := preload("res://tools/balance/lever_desk.gd")
+const LeverImpact := preload("res://tools/balance/lever_impact.gd")
 const LeverYear := preload("res://tools/balance/lever_year.gd")
 const Levers := preload("res://tools/balance/levers.gd")
 
@@ -134,6 +135,18 @@ class Result:
 	var crowd_top: float = 0.0
 	var crowd_bottom: float = 0.0
 	var crowd_leader: String = ""
+	## Price impact (lever_impact.gd), for the players and for the desk: the
+	## value traded at posted prices, the extra paid for size, how many
+	## orders, and how many paid more than 1% extra. Per player too.
+	var impact_player_value: int = 0
+	var impact_player_extra: int = 0
+	var impact_player_orders: int = 0
+	var impact_player_over: int = 0
+	var impact_desk_value: int = 0
+	var impact_desk_extra: int = 0
+	var impact_desk_orders: int = 0
+	var impact_desk_over: int = 0
+	var impact_extra_by: Dictionary[StringName, int] = {}
 
 
 ## What the strategies read: the published state, plus the two figures a report
@@ -191,12 +204,20 @@ static func play(
 	if levers == null:
 		levers = Levers.new()
 	view.levers = levers
-	if levers.short_target != LeverDesk.SHORT_HIGHPE or levers.flag_at >= 0.0 or levers.crowd_shorts:
+	var impact: LeverImpact = null
+	if levers.trades_net():
+		impact = LeverImpact.new(levers.impact, levers.impact_limit)
+	if (
+		levers.short_target != LeverDesk.SHORT_HIGHPE or levers.flag_at >= 0.0 or levers.crowd_shorts
+		or levers.impact > 0.0
+	):
 		# The same traders at year 0, through the lever desk's two seams.
 		var desk: LeverDesk = LeverDesk.new()
 		desk.traders = view.state.market.desk.traders
 		desk.short_target = levers.short_target
 		desk.flag_at = levers.flag_at
+		if levers.impact > 0.0:
+			desk.impact = impact
 		view.state.market.desk = desk
 	var squeeze: SpecialEventDefinition = library.short_squeeze
 	if not levers.squeeze:
@@ -231,6 +252,9 @@ static func play(
 	for year: int in range(1, years + 1):
 		var net_shares: Dictionary[StringName, int] = {}
 		var pump_shares: Dictionary[StringName, int] = {}
+		if impact != null:
+			# One window: the players now, the desk at the end of this year's advance.
+			impact.new_window()
 		for player: PlayerState in view.state.players:
 			if result.wiped_out.get(player.id, false):
 				continue
@@ -244,9 +268,14 @@ static func play(
 			if targets.is_empty():
 				continue
 			if player.id == &"PUMP":
-				_rebalance(player, targets, view.state, pump_shares)
+				if impact != null:
+					_rebalance_net(player, targets, view.state, pump_shares, impact)
+				else:
+					_rebalance(player, targets, view.state, pump_shares)
 				continue
-			if levers.borrows(player.id):
+			if impact != null and not levers.borrows(player.id):
+				_rebalance_net(player, targets, view.state, net_shares, impact)
+			elif levers.borrows(player.id):
 				_sell_everything(player, view.state, net_shares)
 				_borrow_to(player, levers.margin, result.margin_owed)
 				_buy_equally(player, targets, view.state, net_shares)
@@ -344,6 +373,8 @@ static func play(
 		)
 	for company: CompanyState in view.state.market.companies:
 		result.final_prices.append(company.price)
+	if impact != null:
+		_count_impact(result, impact, view.state)
 	var best: NpcTraderState = view.state.market.desk.best_trader(view.state)
 	if best != null:
 		result.best_npc_strategy = NpcStrategy.name_of(best.strategy)
@@ -399,6 +430,82 @@ static func _count_flow(
 				result.flow_over_alone += 1
 		result.all_gross += absi(priced)
 		result.crowd_gross += absi(roundi(float(crowd_net.get(company.id, 0)) * levers.flow_gain))
+
+
+## The price impact paid, players apart from the desk (see `Result`).
+static func _count_impact(result: Result, impact: LeverImpact, state: GameState) -> void:
+	var players: Dictionary[StringName, bool] = {}
+	for player: PlayerState in state.players:
+		players[player.id] = true
+	for trader_id: StringName in impact.value_by:
+		var value: int = impact.value_by[trader_id]
+		var extra: int = impact.extra_by.get(trader_id, 0)
+		var orders: int = impact.orders_by.get(trader_id, 0)
+		var over: int = impact.orders_over_by.get(trader_id, 0)
+		if players.has(trader_id):
+			result.impact_player_value += value
+			result.impact_player_extra += extra
+			result.impact_player_orders += orders
+			result.impact_player_over += over
+			result.impact_extra_by[trader_id] = extra
+		else:
+			result.impact_desk_value += value
+			result.impact_desk_extra += extra
+			result.impact_desk_orders += orders
+			result.impact_desk_over += over
+
+
+## Hold `targets` equally, trading only the difference, every trade paying
+## `impact`: sell what is no longer a target, sell down what is over its
+## share, then buy up what is under it, each buy limited to its share of the
+## money and to the cash left. Worth is counted at posted prices.
+static func _rebalance_net(
+	player: PlayerState,
+	targets: Array[StringName],
+	state: GameState,
+	net_shares: Dictionary[StringName, int],
+	impact: LeverImpact,
+) -> void:
+	for asset_id: StringName in player.held_stalk_ids():
+		if asset_id in targets:
+			continue
+		var amount: int = player.shares_of(asset_id)
+		var price: int = state.stalk_by_id(asset_id).price
+		if price > 0:
+			player.cash += amount * price - impact.trade(player.id, asset_id, price, amount, state)
+			net_shares[asset_id] = net_shares.get(asset_id, 0) - amount
+		player.set_shares(asset_id, 0)
+	var worth: int = player.cash
+	for asset_id: StringName in targets:
+		worth += player.shares_of(asset_id) * maxi(0, state.stalk_by_id(asset_id).price)
+	@warning_ignore("integer_division")
+	var each: int = worth / targets.size()
+	for asset_id: StringName in targets:
+		var price: int = state.stalk_by_id(asset_id).price
+		if price <= 0:
+			continue
+		@warning_ignore("integer_division")
+		var over: int = player.shares_of(asset_id) - each / price
+		if over > 0:
+			player.cash += over * price - impact.trade(player.id, asset_id, price, over, state)
+			player.add_shares(asset_id, -over)
+			net_shares[asset_id] = net_shares.get(asset_id, 0) - over
+	for asset_id: StringName in targets:
+		var price: int = state.stalk_by_id(asset_id).price
+		if price <= 0:
+			continue
+		var held: int = player.shares_of(asset_id)
+		@warning_ignore("integer_division")
+		var short_by: int = each / price - held
+		var budget: int = mini(player.cash, each - held * price)
+		if short_by <= 0 or budget <= 0:
+			continue
+		var shares: int = mini(short_by, impact.affordable(player.id, asset_id, price, budget, state))
+		if shares <= 0:
+			continue
+		player.cash -= shares * price + impact.trade(player.id, asset_id, price, shares, state)
+		player.add_shares(asset_id, shares)
+		net_shares[asset_id] = net_shares.get(asset_id, 0) + shares
 
 
 ## Sell everything, then spend the cash equally across `targets`.

@@ -16,6 +16,7 @@ extends GutTest
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
 const LeverDesk := preload("res://tools/balance/lever_desk.gd")
+const LeverImpact := preload("res://tools/balance/lever_impact.gd")
 const LeverYear := preload("res://tools/balance/lever_year.gd")
 
 const SEEDS: int = 30
@@ -481,3 +482,46 @@ func test_the_reputation_levers() -> void:
 	assert_false(levers.reputation_heard_by_word())
 	assert_string_contains(levers.describe(), "reputation on")
 
+
+
+## The price-impact study (lever_impact.gd): the extra a trade pays for its
+## size. One company of 1,000 shares at 100, strength 0.10, at most 0.50.
+func test_price_impact_charges_for_size() -> void:
+	var state: GameState = EarningsMarket.new_game_state(_library, GameSettings.new())
+	var company: CompanyState = state.market.companies[0]
+	assert_eq(company.shares_outstanding, 1000, "the shipped companies have 1,000 shares")
+	var impact: LeverImpact = LeverImpact.new(0.10, 0.50)
+	# 112 shares: 0.10 * 112^2 / 1000 = 1.2544 of a price, 126 coins rounded up.
+	assert_eq(impact.extra_for(&"P", company.id, 100, 112, state), 126)
+	# 10,000 shares: the move reaches 0.50 at 2,500 shares, so
+	# 0.10 * 2500^2 / 1000 + 0.50 * 7500 = 4,375 prices.
+	assert_eq(impact.extra_for(&"P", company.id, 100, 10000, state), 437500)
+	assert_eq(impact.affordable(&"P", company.id, 100, 11326, state), 112, "the budget buys exactly 112")
+	assert_eq(impact.affordable(&"P", company.id, 100, 11325, state), 111)
+	# Size is counted through the window: a second order pays where the first stopped.
+	assert_eq(impact.trade(&"P", company.id, 100, 112, state), 126)
+	assert_gt(impact.extra_for(&"P", company.id, 100, 112, state), 126)
+	assert_eq(impact.extra_for(&"Q", company.id, 100, 112, state), 126, "another trader's size is its own")
+	impact.new_window()
+	assert_eq(impact.extra_for(&"P", company.id, 100, 112, state), 126, "a new window starts at 0")
+	assert_eq(impact.extra_for(&"P", EarningsMarket.BOND_ID, 100, 112, state), 0, "the bond has no size")
+	assert_eq(LeverImpact.new(0.0).extra_for(&"P", company.id, 100, 112, state), 0, "strength 0 is free")
+
+
+## Trading only the difference, with no impact, is the published match: the
+## same holdings at the same prices reach the same net worth.
+func test_trading_the_difference_alone_changes_nothing() -> void:
+	var levers: Levers = Levers.new()
+	levers.net_trades = true
+	for match_seed: int in [0, 7]:
+		var netted: BalanceMatch.Result = BalanceMatch.play(
+			_library, match_seed, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+		)
+		assert_eq(netted.final_prices, _runs[match_seed].final_prices, "seed %d" % match_seed)
+	var priced: Levers = Levers.new()
+	priced.impact = 0.10
+	var moved: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, priced
+	)
+	assert_gt(moved.impact_player_extra, 0, "the players pay for size")
+	assert_gt(moved.impact_desk_extra, 0, "so does the desk")

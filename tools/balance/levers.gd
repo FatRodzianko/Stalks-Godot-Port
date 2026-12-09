@@ -155,6 +155,18 @@ var crowd_shorts: bool = false
 ## a control for how much its trading flatters its own net worth.
 var pump_self_flow: bool = true
 
+## Price impact (tools/balance/lever_impact.gd), a study, not a game rule: a
+## trader's q-th share of one company in one window moves its price against it
+## by `2 * impact * q / shares outstanding`, at most `impact_limit`. 0 = none.
+var impact: float = 0.0
+var impact_limit: float = 0.5
+
+## The players trade only the difference between what they hold and what they
+## want, instead of selling everything and buying it back. Always on with
+## `impact`, since a full sell-and-rebuy would pay for size it never needed;
+## on its own it is the baseline impact is measured against.
+var net_trades: bool = false
+
 var _transition: Dictionary[EarningsRegime.Value, Array] = {}
 
 
@@ -274,6 +286,11 @@ func borrows(strategy: StringName) -> bool:
 	return margin > 1.0 and (margin_who.is_empty() or strategy in margin_who)
 
 
+## Whether the players trade only the difference (see `net_trades`).
+func trades_net() -> bool:
+	return net_trades or impact > 0.0
+
+
 ## Kept apart from the market's levers: borrowing changes the players, not the
 ## year, so `changes_anything` (which the year's stand-in reads) leaves it out.
 func changes_margin() -> bool:
@@ -282,6 +299,8 @@ func changes_margin() -> bool:
 
 func changes_anything() -> bool:
 	if crowd > 0.0 or flow_gain != 1.0 or not pump_self_flow:
+		return true
+	if impact > 0.0 or net_trades:
 		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
@@ -415,6 +434,10 @@ func describe() -> String:
 		parts.append("flow gain x%.2f" % flow_gain)
 	if not pump_self_flow:
 		parts.append("PUMP's own trades never priced")
+	if impact > 0.0:
+		parts.append("price impact %.3f, at most %.2f a share" % [impact, impact_limit])
+	if trades_net():
+		parts.append("players trade only the difference")
 	if crowd > 0.0 and crowd_shorts:
 		parts.append("crowd shorts count in short interest")
 	if crowd > 0.0:

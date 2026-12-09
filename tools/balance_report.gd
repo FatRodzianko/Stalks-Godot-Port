@@ -82,6 +82,10 @@ extends SceneTree
 ##   --crowd-handout=H     fashion's handout: rank (8:7:...:1), rank2, rank3 or return
 ##   --crowd-shorts        the crowd's shorts count in short interest
 ##   --no-pump-flow        the PUMP player's own trades never reach a price
+##   --impact=S            price impact strength (study): trading a fraction f
+##                         of a company in one window costs about S*f extra
+##   --impact-limit=L      the most one share's price moves, default 0.5
+##   --net-trades          players trade only the difference (impact's baseline)
 ##
 ## PUMP, named with --strategies, plays as TREND and in the last window puts
 ## everything into TREND's top pick, so its own buying lifts its closing price.
@@ -150,7 +154,11 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --crowd-memory=N      years of return the crowd's fashion ranks by (default 1)
   --crowd-handout=H     fashion's handout: rank (default), rank2, rank3 or return
   --crowd-shorts        the crowd's shorts count in short interest
-  --no-pump-flow        the PUMP player's own trades never reach a price"""
+  --no-pump-flow        the PUMP player's own trades never reach a price
+  --impact=S            price impact strength (study): trading a fraction f
+                        of a company in one window costs about S*f extra
+  --impact-limit=L      the most one share's price moves, default 0.5
+  --net-trades          players trade only the difference (impact's baseline)"""
 
 
 func _init() -> void:
@@ -367,6 +375,18 @@ func _init() -> void:
 				levers.crowd_shorts = true
 			"--no-pump-flow":
 				levers.pump_self_flow = false
+			"--impact":
+				levers.impact = value.to_float()
+				if levers.impact < 0.0:
+					_fail("--impact must be 0 or more.")
+					return
+			"--impact-limit":
+				levers.impact_limit = value.to_float()
+				if levers.impact_limit <= 0.0 or levers.impact_limit >= 1.0:
+					_fail("--impact-limit must be between 0 and 1.")
+					return
+			"--net-trades":
+				levers.net_trades = true
 			"--strategies":
 				strategies = []
 				for name: String in value.to_upper().split(",", false):
@@ -514,6 +534,9 @@ func _print_report(
 		print("fashion: largest cohort holds %.1f%% of the crowd's money on average, smallest %.1f%% (even = 12.5%%); most often in fashion: %s" % [
 			100.0 * crowd_top, 100.0 * crowd_bottom, ", ".join(leader_parts),
 		])
+	var impact_note: String = ""
+	if levers.trades_net():
+		impact_note = _print_impact(runs, strategies)
 	finals.sort()
 	var zeros: int = finals.count(0)
 	print("final price           p10 %5d  median %5d  p90 %5d  max %5d  zero %d%%" % [
@@ -582,7 +605,48 @@ func _print_report(
 		share[&"INCOME"], share[&"BOND"], share[&"WHISPER"], share[&"PUMP"], contenders,
 		bull_rate / count, splits / count, bankruptcies / count, squeezes / count, flagged / count,
 		random_vs_leader, capped_share, fill_mean, crowd_share, 100.0 * crowd_top, 100.0 * crowd_bottom,
-	] + margin_note)
+	] + impact_note + margin_note)
+
+
+## What price impact cost, the players' and the desk's, and each strategy's
+## extra against its own mean net worth. Returns the summary line's part.
+func _print_impact(runs: Array[BalanceMatch.Result], strategies: Array[StringName]) -> String:
+	var player_value: float = 0.0
+	var player_extra: float = 0.0
+	var player_orders: float = 0.0
+	var player_over: float = 0.0
+	var desk_value: float = 0.0
+	var desk_extra: float = 0.0
+	var desk_orders: float = 0.0
+	var desk_over: float = 0.0
+	for run: BalanceMatch.Result in runs:
+		player_value += run.impact_player_value
+		player_extra += run.impact_player_extra
+		player_orders += run.impact_player_orders
+		player_over += run.impact_player_over
+		desk_value += run.impact_desk_value
+		desk_extra += run.impact_desk_extra
+		desk_orders += run.impact_desk_orders
+		desk_over += run.impact_desk_over
+	var player_pct: float = 100.0 * player_extra / maxf(1.0, player_value)
+	var player_over_pct: float = 100.0 * player_over / maxf(1.0, player_orders)
+	var desk_pct: float = 100.0 * desk_extra / maxf(1.0, desk_value)
+	var desk_over_pct: float = 100.0 * desk_over / maxf(1.0, desk_orders)
+	print("impact: players paid %.2f%% extra on what they traded, %.1f%% of their orders over 1%% extra; the desk %.2f%%, %.1f%% of its orders" % [
+		player_pct, player_over_pct, desk_pct, desk_over_pct,
+	])
+	var parts: PackedStringArray = []
+	for strategy: StringName in strategies:
+		var extra: float = 0.0
+		var worth: float = 0.0
+		for run: BalanceMatch.Result in runs:
+			extra += run.impact_extra_by.get(strategy, 0)
+			worth += run.net_worth[strategy]
+		parts.append("%s %.1f%%" % [strategy, 100.0 * extra / maxf(1.0, absf(worth))])
+	print("impact paid over a match, against the strategy's mean net worth: %s" % ", ".join(parts))
+	return " impact=%.2f orders_over=%.1f desk_impact=%.2f desk_over=%.1f" % [
+		player_pct, player_over_pct, desk_pct, desk_over_pct,
+	]
 
 
 ## The borrowing strategies' calls, forced sales and wipe-outs, per match.
