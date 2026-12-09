@@ -293,6 +293,13 @@ name the pattern does not mean there is none.
 - **Mockups are rendered in the real game,** with each column outlined. Do not
   use HTML or SVG imitations. Inspect every render at full zoom before calling
   it correct.
+- **Render with the existing shot tools.** `tools/*_shot.tscn` already render
+  each screen of the real game from a seeded match. For example,
+  `tools/stalkleheads_shot.tscn` covers every StalkleHeads tab, holdings
+  included. Each script's header gives the exact PowerShell command and which
+  frame shows what. For a mockup, use the matching tool, or add a frame to it.
+  Never build a throwaway render scene. Add a new `*_shot` tool only for a
+  screen none of them reaches.
 - **Change only what was asked.** A request to move something is not a request to
   restyle it.
 
