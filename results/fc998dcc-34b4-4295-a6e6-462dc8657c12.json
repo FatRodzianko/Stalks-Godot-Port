@@ -1,0 +1,36 @@
+{
+  "request_id": "fc998dcc-34b4-4295-a6e6-462dc8657c12",
+  "ok": true,
+  "commit": "a4ca2be80f4a4ea14fbe777bd36289ccd3eae002",
+  "message": "Committed all 4 line(s).",
+  "lines": [
+    {
+      "key": "add:company_news_own_move:ginkgo_pals:4:061b7b71",
+      "ok": true,
+      "id": "cnews_ginkgo_pals_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_ginkgo_pals_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:ginkgo_pals:3:8a1e1a22",
+      "ok": true,
+      "id": "cnews_ginkgo_pals_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_ginkgo_pals_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:ginkgo_pals:2:8a6b15c3",
+      "ok": true,
+      "id": "cnews_ginkgo_pals_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_ginkgo_pals_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:ginkgo_pals:1:4c882153",
+      "ok": true,
+      "id": "mkt_any_any_p19",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p19 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
