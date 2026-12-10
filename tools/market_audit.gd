@@ -99,6 +99,10 @@ func _init() -> void:
 	var failed_by_old_news: int = 0
 	var failed_otherwise: int = 0
 	var failed_price_before: Array[int] = []
+	# What a company priced 1-5, or 6-10, did the next year: failed, fell,
+	# held, rose, doubled or more. And its moves, for the average.
+	var next_year: Array[Array] = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+	var next_moves: Array[Array] = [[], []]
 	var failed_regime: Dictionary[int, int] = {}
 	# Dividends.
 	var owed: float = 0.0
@@ -201,7 +205,9 @@ func _init() -> void:
 			var cheap_count: int = 0
 			var dear_sum: float = 0.0
 			var dear_count: int = 0
+			var ended_at: Dictionary[StringName, int] = {}
 			for change: StalkYearChange in result.stalk_changes:
+				ended_at[change.stalk_id] = change.price_after
 				if change.stalk_id == EarningsMarket.INDEX_ID and change.did_split:
 					index_splits += 1
 					index_units *= 2.0
@@ -227,6 +233,23 @@ func _init() -> void:
 					dear_sum += move
 					dear_count += 1
 				abs_move_by_band[band] += absf(move)
+				if was <= 10:
+					# The price the year ended on, which a study lever may
+					# have moved after the ledger was written.
+					var cheap_move: float = -100.0
+					if not failed:
+						cheap_move = 100.0 * float(ended_at.get(company_id, ledger.price_after) - was) / float(was)
+					var outcome: int = 2
+					if failed or cheap_move <= -100.0:
+						outcome = 0
+					elif cheap_move < 0.0:
+						outcome = 1
+					elif cheap_move >= 100.0:
+						outcome = 4
+					elif cheap_move > 0.0:
+						outcome = 3
+					next_year[band][outcome] += 1
+					next_moves[band].append(cheap_move)
 				if move >= 100.0:
 					doubled += 1
 				if move <= -50.0:
@@ -405,6 +428,23 @@ func _init() -> void:
 	print("")
 	print("BANKRUPTCIES: %d (%.2f a match)" % [failures, float(failures) / seeds])
 	print("  alive without this year's news: %d; alive without older news still in the price: %d; neither: %d" % [failed_by_news, failed_by_old_news, failed_otherwise])
+	print("  the next year for a cheap company:   failed    fell    held    rose  doubled+   mean move  median  rows")
+	for cheap_band: int in 2:
+		var seen: int = next_moves[cheap_band].size()
+		if seen == 0:
+			continue
+		var sorted_moves: Array[float] = []
+		var move_sum: float = 0.0
+		for value: float in next_moves[cheap_band]:
+			sorted_moves.append(value)
+			move_sum += value
+		sorted_moves.sort()
+		print("    priced %-5s                     %6.1f%% %6.1f%% %6.1f%% %6.1f%%   %6.1f%%    %+7.0f%% %+6.0f%%  %d" % [
+			BAND_NAMES[cheap_band],
+			100.0 * next_year[cheap_band][0] / seen, 100.0 * next_year[cheap_band][1] / seen,
+			100.0 * next_year[cheap_band][2] / seen, 100.0 * next_year[cheap_band][3] / seen,
+			100.0 * next_year[cheap_band][4] / seen, move_sum / seen, sorted_moves[seen / 2], seen,
+		])
 	failed_price_before.sort()
 	if not failed_price_before.is_empty():
 		print("  price the year before: median %d, p90 %d, highest %d" % [_at(failed_price_before, 0.5), _at(failed_price_before, 0.9), failed_price_before[-1]])

@@ -393,7 +393,14 @@ target is no strategy over 30% of wins at 10 years.
 - No screen was looked at. A percent on a news line, a "failed below 5"
   message and a dividend shown per holding would each need one.
 
-## Build plan (2026-12-09, awaiting the owner's go-ahead)
+## Build plan (2026-12-09, on hold)
+
+**On hold.** The owner approved step 1 and then stopped it before any code
+changed: a company failing at a visible price of 4 "seems strange on its
+face" and would have to be explained to the player. The section "Other ways
+out of the cheap-stock zone" below is what was measured instead. Steps 2 and
+3 are not affected by that objection, but the penny-stock results there bear
+on step 2. Read that section before building anything from this plan.
 
 A plan for putting three of the measured rules into the game: fail below 5,
 percent news, and dividends on the holding. **Nothing here is built.** The
@@ -529,6 +536,172 @@ then step 4. About 15-19 h in all.
   a running match is not affected: host and clients run the same build.
 - Whispers and NPC chat lines were searched for dividend and news amounts
   and none quote one, but their tests were not run against the new rules.
+
+## Market growth (2026-12-09, measured, not adopted)
+
+The owner asked whether the index should grow more: with the three planned
+rules it rises 9% in price over ten years. Counting dividends, its total
+return is about +29% (the middle match +23%), against the bond's fixed +30%.
+The owner's aim was for the index to match or beat the bond without becoming
+the easy win, and on seeing the two were level judged it not a real issue.
+The sweep was finished and is recorded here so the option is known.
+
+Two tool options: `--growth-shift=N` adds N points to every revenue growth
+roll, `--distress-shift=N` to rolls drawn in DISTRESS only. An `INDEX`
+player holds only the index. 1,000 matches for the players and 300 for the
+market, all on percent news, holding dividends and fail below 5.
+
+| Setting | INDEX median, 10 y | BOND median, 10 y | INDEX wins | Leader, 10 y / 25 y | Bankruptcies, 10 y / 25 y |
+|---|---|---|---|---|---|
+| No change | 12,564 | 13,426 | 0.1% | 30.2% / 40.1% | 1.60 / 4.03 |
+| Growth +1 | 14,275 | 13,426 | 0.0% | 29.6% / 39.0% | 1.35 / 3.30 |
+| Growth +2 | 16,093 | 13,426 | 0.2% | 27.3% / 37.5% | 1.18 / 2.75 |
+| Growth +3 | 18,164 | 13,426 | 0.4% | 27.3% / 36.9% | 1.01 / 2.27 |
+| DISTRESS +10 | 14,432 | 13,426 | 0.2% | 26.9% / 34.1% | 0.87 / 2.50 |
+
+- The index holder ends slightly behind the bond holder with no change, and
+  ahead from +1.
+- The index holder wins under 0.5% of matches at every setting, so holding
+  the index is never the easy win.
+- Growth does not hurt the balance between strategies.
+
+## Other ways out of the cheap-stock zone (2026-12-09, measured, nothing chosen)
+
+### Why a company cannot reach 0
+
+Every part of a price that comes from earnings shrinks by a proportion.
+Revenue changes by a percent a year (at worst about -45% in DISTRESS).
+Margin moves a third of the way to its regime's target, and the lowest
+target is 1%. The multiple is held between 4 and 30. Three positive numbers
+multiplied never reach 0. A company at 50 needs about six years in a row in
+DISTRESS to round down to 0, and DISTRESS rarely lasts that long, so the
+company usually leaves DISTRESS priced 1 to 5.
+
+The design document (section on bankruptcy) assumed "earnings go to
+nothing". They do not. Today a company fails only by rounding at the very
+bottom or by a whole-coin news line landing on a price smaller than itself.
+Market news is the only part of a price that moves in whole coins.
+
+### What was tried
+
+All in the tools only. Every run below has percent news and holding
+dividends on unless it says "whole-coin news".
+
+- **Reverse split** (`--reverse-split-below`): the mirror of the split above
+  300.
+- **Fail after N years in a row in DISTRESS** (`--distress-years-fail`).
+- **A chance of collapse in DISTRESS** (`--collapse-chance`).
+- **A coin drain given back on leaving DISTRESS** (`--distress-drain`):
+  rejected at a 60-match check. The company's price jumped several hundred
+  percent the year it left DISTRESS, which inflated the index more than
+  today.
+- **A permanent loss in DISTRESS** (`--distress-loss`): N coins off the
+  price each DISTRESS year, and the company's revenue and profit cut in the
+  same proportion so the loss stays.
+
+### Results
+
+300 matches for the market columns, 1,000 for the leader. "Over 10" is
+bankruptcies of a company priced above 10 the year before. "Clean index" is
+the index from only the companies priced over 10.
+
+Ten years:
+
+| Rule | Bankruptcies | Over 10 | Company-years at 1-5 | Index / clean index | Leader |
+|---|---|---|---|---|---|
+| None | 0.18 | 0.00 | 1.9% | +22% / +10% | TREND 28.6% |
+| Reverse split below 5 | 0.00 | 0.00 | 0.3% | +24% / +19% | TREND 26.9% |
+| Reverse split below 10 | 0.00 | 0.00 | 0.0% | +24% / +24% | TREND 26.7% |
+| Fail in DISTRESS year 3 | 1.97 | 1.28 | 1.2% | 0% / -1% | TREND 30.8% |
+| Fail in DISTRESS year 4 | 0.57 | 0.13 | 1.7% | +17% / +10% | TREND 29.0% |
+| Collapse chance 10% | 2.77 | 2.38 | 1.3% | +1% / -4% | not run |
+| Loss 1 | 0.77 | 0.00 | 2.3% | +12% / +8% | TREND 30.9% |
+| Loss 2 | 1.37 | 0.02 | 2.4% | +3% / +5% | TREND 30.3% |
+| Loss 3 | 1.88 | 0.09 | 2.5% | -4% / +3% | TREND 30.7% |
+| Loss 2 + reverse split below 5 | 0.38 | 0.01 | 0.4% | +13% / +17% | TREND 29.4% |
+
+Twenty-five years:
+
+| Rule | Bankruptcies | Alive of 18 | Company-years at 1-5 | Index / clean index | Leader |
+|---|---|---|---|---|---|
+| None | 0.73 | 17.3 | 4.2% | +149% / +66% | LOWPE 37.4% |
+| Reverse split below 5 | 0.00 | 18.0 | 0.5% | +163% / +125% | LOWPE 36.9% |
+| Reverse split below 10 | 0.00 | 18.0 | 0.0% | +157% / +153% | LOWPE 33.7% |
+| Fail in DISTRESS year 3 | 5.42 | 12.6 | 2.7% | +22% / +13% | TREND 44.9% |
+| Fail in DISTRESS year 4 | 1.86 | 16.1 | 3.6% | +110% / +60% | TREND 36.7% |
+| Collapse chance 10% | 6.84 | 11.2 | 2.7% | +32% / +8% | not run |
+| Loss 1 | 2.70 | 15.3 | 4.4% | +72% / +51% | TREND 44.9% |
+| Loss 2 | 4.37 | 13.6 | 4.4% | +31% / +36% | TREND 47.6% |
+| Loss 3 | 5.52 | 12.5 | 4.4% | +8% / +29% | TREND 45.7% |
+| Loss 2 + reverse split below 5 | 0.77 | 17.2 | 0.6% | +96% / +105% | TREND 43.0% |
+
+- The reverse split clears the cheap zone and the index distortion, and
+  ends bankruptcy altogether.
+- The DISTRESS-years rule and the chance of collapse fail companies that
+  still have a real price (up to 294 for the chance), which reads as unfair.
+- The permanent loss makes companies fail from low prices only. It does not
+  clear the cheap zone, and it lowers the index because the coins never come
+  back.
+- With the reverse split added, the loss causes few bankruptcies: the split
+  lifts the price out of reach of a small loss.
+
+### Are cheap stocks bad for play? The penny-stock player
+
+The owner's view: a cheap stock being a way to win is not bad in itself, as
+long as it feels risky, "a big payday or losing everything". The base game
+balanced this by moving every price in whole coins.
+
+What a company priced 1 to 5 did the next year (300 matches, ten years):
+
+| Setup | Failed | Fell | Held | Rose | Doubled or more | Mean move |
+|---|---|---|---|---|---|---|
+| Today | 6% | 29% | 15% | 20% | 30% | +60% |
+| Percent news | 5% | 33% | 15% | 21% | 26% | +41% |
+| Percent news, loss 2 | 27% | 14% | 20% | 20% | 19% | +6% |
+| Whole-coin news, loss 1 | 18% | 21% | 16% | 18% | 27% | +41% |
+| Whole-coin news, loss 2 | 26% | 13% | 18% | 20% | 23% | +28% |
+| Whole-coin news, loss 3 | 29% | 12% | 21% | 17% | 21% | +16% |
+
+The `PENNY` player (companies priced 1 to 5, else the bond) and `PENNY10`
+(up to 10), against the ten standard strategies, 1,000 matches. Median end
+worth, win share, and the end worth in a bad and a good match (one in ten).
+The bond player always ends on 13,426 at ten years.
+
+| Setup, 10 y | PENNY | PENNY10 | Leader |
+|---|---|---|---|
+| Today | 14,321, 19.4%, 998 to 87,006 | 20,992, 21.7%, 2,769 to 84,315 | PENNY10 21.7% |
+| Percent news | 13,426, 16.0%, 2,485 to 56,278 | 17,292, 17.7%, 3,912 to 66,287 | TREND 19.4% |
+| Percent news, loss 2 | 4,891, 12.4%, 0 to 42,324 | 5,238, 10.3%, 0 to 44,526 | TREND 22.8% |
+| Whole-coin news, loss 2 | 6,766, 12.7%, 0 to 54,369 | 7,163, 13.0%, 0 to 59,858 | TREND 21.1% |
+
+At 25 years the leader is LOWPE 26.8% today (PENNY10 25.6%), LOWPE 22.6%
+with percent news, TREND 44.3% with percent news and loss 2, and TREND 31.8%
+with whole-coin news and loss 2.
+
+- **Today, buying cheap stocks is the leading strategy at ten years** and a
+  one-way bet: five times as likely to double as to fail.
+- **Percent news alone leaves it a one-way bet.**
+- **A permanent loss of 2 makes it two-way.** The typical match loses money,
+  a bad one loses everything, a good one wins big, and it wins about one
+  match in eight.
+- **Whole-coin news with the loss is nearest the base game's balance.**
+  Percent news with the loss leaves a cheap stock almost no edge (+6%).
+- **Whole-coin news keeps the index distortion** (finding 1). Under
+  whole-coin news with loss 2 the index is +12% at ten years against +8%
+  clean, and +72% against +45% at 25. The index-by-value rule would remove
+  that without touching cheap stocks; that pairing is not measured.
+- **Bankruptcies under loss 2** are 1.38 a match at ten years and 4.36 at
+  25 (13.6 of 18 alive). Loss 1 gives 0.79 and 2.79.
+
+### Not measured
+
+- Whole-coin news with the loss and the index by value together.
+- The loss with the growth options, which would offset the lower index.
+- How a player would be told a company is losing coins in DISTRESS, and
+  whether any of this needs a screen. None was designed.
+- The tool applies the loss after the year's price ledger is written, so the
+  ledger of a tool run does not show it. A game build would need it as its
+  own ledger line.
 
 ## What was not checked
 

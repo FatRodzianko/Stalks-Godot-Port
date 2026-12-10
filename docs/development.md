@@ -895,6 +895,23 @@ take them. Off by default; the game has none of them.
 | `--fail-below=N` | A company fails when its price ends a year below N, not only at 0 | 0 |
 | `--index-by-value` | The index moves with its companies' total value, not the plain average of their percentage moves | off |
 | `--distress-margin=F` | The profit margin DISTRESS pulls toward (`RegimeRules.MARGIN_TARGET`) | 1 |
+| `--reverse-split-below=N` | A company whose price ends a year above 0 and below N swaps ten shares for one at ten times the price | 0 (never) |
+| `--distress-years-fail=N` | A company fails in its Nth year in a row in DISTRESS | 0 (never) |
+| `--distress-loss=N` | N coins off the price in every DISTRESS year, for good: revenue and profit are cut in the same proportion | 0 |
+| `--distress-drain=N` | N coins off the price for each year in a row in DISTRESS, given back when the company leaves it. Kept only to reproduce a rejected result | 0 |
+| `--collapse-chance=N` | A percent chance of failing outright, N for each year in a row in DISTRESS | 0 |
+| `--growth-shift=N` | Points added to every company's revenue growth roll | 0 |
+| `--distress-shift=N` | Points added to a growth roll drawn in DISTRESS only | 0 |
+
+All of these are also options of `tools/market_audit.gd`, which prints a
+"the next year for a cheap company" table: what a company priced 1-5, or
+6-10, did the year after (failed, fell, held, rose, doubled or more).
+
+`INDEX` holds only the index all match. `PENNY` buys every company priced 1
+to 5 and holds the bond when there is none; `PENNY10` the same up to 10. Name
+them in `--strategies` (stalkleheads-market-audit.md, "Other ways out").
+The strategy table's `p10` and `p90` columns are the end worth in a bad and a
+good match, one in ten each way.
 
 **The market-swing options** belong to a study, not to the game
 (docs/stalkleheads-tuning.md, "Market-wide swings"). Off by default.
