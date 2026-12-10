@@ -928,7 +928,10 @@ func test_a_short_year_leaves_no_empty_band_under_the_news() -> void:
 	_screen.size = Vector2(640, 360)
 	var panel: NewsPanel = _screen.news_panel()
 	panel.close()
-	_click_label(_screen.get_node("%EventPanel"))
+	# The news is given here, not taken from the year the match drew: the
+	# shipped news grows, and a longer line in this year once made the panel
+	# scroll, which is right for the panel and wrong for this test (2026-12-10).
+	panel.show_news("Short.", "")
 	await wait_physics_frames(4)
 
 	assert_true(panel.is_open())
