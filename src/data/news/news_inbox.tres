@@ -82,7 +82,7 @@ moves = 1
 script = ExtResource("4_c5isr")
 id = &"mkt_any_any_p23"
 headline = "The Worst Pillow In Town"
-text = "New steel wool pillows prove to be both uncomfortable and a fire hazard"
+text = "\"It's like it's made of steel,\" said one reviewer"
 target_company = &"pillows"
 amount = -10
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p23_c1")])
@@ -178,6 +178,26 @@ text = "After Gloria was diagnosed with a brain tumor, her husband bought a new 
 target_company = &"pillows"
 amount = 15
 
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p7"
+mood = 1
+moves = 16
+headline = "Labor Day to be Replaced by Landlords Day"
+text = "\"We owe our landlords so much,\" said a spokesperson for {company}. \"Shelter, warmth, a place to lay your head at night. And rent, of course\""
+target_company = &"landlords"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p7"
+mood = 1
+moves = 8
+headline = "Tenant's Rights Declared Unconstitutional"
+text = "\"No one should be allowed to tell you that you're not allowed to tell them how to live their lives.\""
+target_company = &"landlords"
+amount = 10
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p7"
@@ -208,6 +228,6 @@ text = "{company} CEO is back in rehab..."
 
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10")])
 whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7")])
