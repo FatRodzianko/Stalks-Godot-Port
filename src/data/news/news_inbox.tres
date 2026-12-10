@@ -6,6 +6,228 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p6_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pillows"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p6"]
+script = ExtResource("3_oyget")
+id = &"ind_consumer_any_p6"
+industry_id = &"consumer"
+text = "Can Pillows Carry A Nations Economy? More and more economists are hoping the answer is \"yes"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p7_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pillows"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p7"]
+script = ExtResource("3_oyget")
+id = &"ind_consumer_any_p7"
+industry_id = &"consumer"
+text = "Sailors survived on raft of pillows after their cargo boat capsized"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p8_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pillows"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p8"]
+script = ExtResource("3_oyget")
+id = &"ind_consumer_any_p8"
+industry_id = &"consumer"
+text = "\"All Natural\" pillows turn out to be made from human hair"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p9_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pillows"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p9"]
+script = ExtResource("3_oyget")
+id = &"ind_consumer_any_p9"
+industry_id = &"consumer"
+text = "New Worker Enhancement drugs only require sleep every two to three days, depending on comfortable the employeer is with psychotic breaks in the workplace"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p10_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pillows"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_consumer_any_p10"]
+script = ExtResource("3_oyget")
+id = &"ind_consumer_any_p10"
+industry_id = &"consumer"
+text = "Can a better pillow lead to a better life? The answer, it seems, is a resounding \"no\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p10_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p23_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p23"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p23"
+headline = "The Worst Pillow In Town"
+text = "\"It's like it's made of steel,\" said one reviewer"
+target_company = &"pillows"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p23_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p24_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p24"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p24"
+headline = "Down With Down Campaign Gains Steam"
+text = "{company} finds itself in hot water after activists reveal their new New Down For a New Dawn pillows are made with down harvested from birds genetically modified for rapid feather regrowth. The shaky video shows various ducks and geese chained to walls as they are plucked again, and again, and again. An animal psychic present with the activists was told, \"You're day will come,\" by one mechanically defeathered bird"
+target_company = &"pillows"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p24_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p25_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p25"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p25"
+headline = "Government Issued Pillows Out For Delivery"
+text = "A {company} pillow for me, and a {company} pillow thee!"
+target_company = &"pillows"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p25_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p26_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p26"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p26"
+headline = "Pillow CEO Named Drug Czar"
+text = "The {company} CEO he was excited to see what the government was cooking with. He recommended Arm and Hammer."
+target_company = &"pillows"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p26_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p6"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p6"
+mood = 2
+moves = 1
+headline = "National Pillow Fight Day Turns Into National Nightmare"
+text = "\"There are some memories I wish stayed repressed,\" said one participant as he was carried into an ambulance"
+target_company = &"pillows"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p6"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p6"
+mood = 2
+moves = 2
+headline = "Pillow Brand Banned By Universities Over Gang Affiliations"
+text = "\"I don't have anything to do with the Grovesport Kings,\" said one student. \"I don't even know who they are. What are they doing with {company} pillows that has everyone so concerned. This sounds like a prank"
+target_company = &"pillows"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p6"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p6"
+moves = 4
+headline = "Lay Your Weary Head To Rest One Last Time"
+text = "{company} says their \"forever retirement\" euthanasia program will see you shuffle off this mortal coil in comfort"
+target_company = &"pillows"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p6"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p6"
+mood = 1
+moves = 8
+headline = "Afternoon Nap Time Is Here To Stay"
+text = "Productivity studies show that a short afternoon Nap helps workers stay productive over long 16 hour shifts. Employers are listening, and eager to provide the blankets"
+target_company = &"pillows"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p6"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p6"
+mood = 1
+moves = 16
+headline = "Can a Pillow Save Your Life?"
+text = "After Gloria was diagnosed with a brain tumor, her husband bought a new {company} pillow to let her die in comfort. Then a funny thing happened, the chemical fumes from the pillow ate her cancer. \"She'll be so happy if she ever wakes up from this coma\""
+target_company = &"pillows"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p7"
+mood = 1
+moves = 16
+headline = "Labor Day to be Replaced by Landlords Day"
+text = "\"We owe our landlords so much,\" said a spokesperson for {company}. \"Shelter, warmth, a place to lay your head at night. And rent, of course\""
+target_company = &"landlords"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p7"
+mood = 1
+moves = 8
+headline = "Tenant's Rights Declared Unconstitutional"
+text = "\"No one should be allowed to tell you that you're not allowed to tell them how to live their lives.\""
+target_company = &"landlords"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p7"
+subject = &"pillows"
+outcomes = 16
+text = "{company} CEO is on crack again!"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p7"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p7"
+subject = &"pillows"
+outcomes = 1
+text = "{company} CEO is on crack again..."
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p7"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p7"
+subject = &"pillows"
+outcomes = 8
+text = "{company} CEO is back from rehab!"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p7"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p7"
+subject = &"pillows"
+outcomes = 2
+text = "{company} CEO is back in rehab..."
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7")])
