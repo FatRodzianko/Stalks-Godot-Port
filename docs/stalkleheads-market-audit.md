@@ -1092,6 +1092,117 @@ then measured again; see "The baseline after growth +1" in
 what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
 news set. Adopting it would also move every baseline again.
 
+## Build plan 3 (2026-12-10, not started)
+
+**What the owner chose.** A market-wide walk of ±50 a year, one more point
+of growth to pay back the bull years the walk costs, and the bond's coupon
+moving with the walk so the walk has a face. All three were measured in the
+balance tool first: [stalkleheads-tuning.md](stalkleheads-tuning.md),
+"Market-wide swings, measured again", "The walk at 25 years, and with more
+growth" and "The bond's rate as the walk's face". The game has none of it
+yet.
+
+**Not decided:** the coupon's range (1 to 5 a share is the one suggested),
+and everything on screen.
+
+### What the walk is, in the game's terms
+
+One number for the whole market, called the tide in the tool. Each year it
+moves by a roll of -50 to +50 and the move stays, held between -120 and
++120. It is added to the industry performance a company is **valued** on
+(`EarningsYearResolver.valuation_performance`), so it reaches every multiple
+alike: 15 points is 0.9 turns, about 7% of a price. It is not added to the
+performance a company's **revenue** moves on, so it changes what the market
+pays for earnings and not the earnings.
+
+### Step 1: the walk and the growth point (no screen)
+
+Together, because growth alone measures 57.5% bull years at ten years, over
+the owner's range, and the walk alone 50.8%, under it.
+
+- `EarningsMarket`: the tide, a float, 0 at match start. Constants for the
+  swing (50) and the limit (120) beside the other valuation numbers.
+- `KeptDraws`: next year's tide roll, drawn with the other earnings draws a
+  year early (D205), so a host and its clients use the same one and a
+  promoted host goes on with it. `EarningsYearResult` carries the roll for
+  `replay_year`.
+- `EarningsYearResolver`: move the tide before step 3 prices anything;
+  `valuation_performance` returns the industry's performance plus the tide.
+- `MarketSync`: the tide in the snapshot (`MARKET_REALS` 3 to 4) and the roll
+  with the kept draws.
+- `RegimeRules.GROWTH_BAND`: every band one more point up (GROWTH 17 to 37
+  and so on).
+- Tool: `--tide`, `--tide-keep` and `--tide-limit` become overrides of the
+  game's numbers, as `--distress-loss` did; `--growth-shift` stays a shift.
+- Tests: the tide moves every valuation alike and no revenue; the same seed
+  gives the same tide; a client replaying a year ends on the host's prices;
+  the snapshot round-trips it. The golden record is re-pinned.
+- Docs: decisions, game-rules, design §3.4, glossary ("the tide" or whatever
+  it is named), architecture, testing.
+
+**Estimate.** 5-7 h.
+
+### Step 2: the bond's coupon follows the walk (mockups first)
+
+- The coupon for the coming year is set from the tide as it stands while
+  that year's trading is open: 3 at rest, down to the bottom of the range
+  with the tide at +120, up to the top at -120, in tenths.
+- `EarningsYearResolver._pay_dividends` pays it, and the NPC desk's bond
+  holding is paid the same (the study left the desk at 3).
+- `MarketReadouts`: the bond's DIV is the coupon it **will** pay this year,
+  not the one it last paid, and the risk-free rate on the Market and
+  Company tabs is the current one.
+
+**On screen, each needing a real-game mockup and the owner's approval before
+it is built** (`tools/stalkleheads_shot.tscn`):
+
+- the bond's row on the Exchange tab (DIV column);
+- the bond's page on the Company tab, which today is a fixed coupon
+  statement (design §3.8);
+- the Market tab's risk-free line;
+- whether the year in review says the rate moved.
+
+**Words the owner must supply or approve:** what the rate is called, the
+tooltip on it (`TermTips.RISK_FREE` says the bond "pays a year for its
+price: the safe return"), and whether any news or chat line speaks of it.
+None is drafted here.
+
+**Estimate.** 6-9 h, mockups included.
+
+### Step 3: measure the result
+
+The balance sweep and the audit at 10 and 25 years on both news sets, and
+the baselines in `docs/stalkleheads-tuning.md` recorded again. 1.5-2 h.
+
+### What the measurements say to expect
+
+Shipped news, against the game as built today.
+
+| Measure | 10 y today | 10 y after | 25 y today | 25 y after |
+|---|---|---|---|---|
+| Years where three-quarters of companies move together | 11% | 34% | 13% | 34% |
+| Bull years | 53.3% | 53.1% | 51.2% | 51.7% |
+| Leading strategy (`TREND`) | 29.2% | 25.4% | 39.1% | 31.7% |
+| Bankruptcies a match | 0.93 | 1.11 | 3.60 | 3.91 |
+| Splits a match | 2.03 | 2.98 | 4.45 | 6.16 |
+| Bond wins | 1.9% | 5.0% | 0.3% | 0.6% |
+| Bond's end result, worst to best tenth (coupon 1 to 5) | 13,426 | 12,164 to 14,801 | 20,893 | 15,759 to 27,496 |
+
+### Not yet checked for this plan
+
+- The study drew the tide from its own generator. In the game the roll
+  comes from the match's, with the kept draws, so every match changes; the
+  averages should not, and step 3 is where that is confirmed.
+- Whether whispers should ever speak of next year's tide, which the kept
+  draws would make possible. The plan does not add any.
+- The market news selector sorts a year by the index move, and index moves
+  nearly double in size under the walk (8.6% to 15.3%), so crash and surge
+  headlines will come up more often. How much more is not measured.
+- The short squeeze, margin calls and wipe-outs under the walk: squeezes a
+  match were measured (0.79 to 0.80); margin wipe-outs were not.
+- Whether a match can be saved and resumed across the change.
+- The even news set for the bond's rate.
+
 ## What was not checked
 
 - Matches with players in them, except the two balance-tool runs named above.
