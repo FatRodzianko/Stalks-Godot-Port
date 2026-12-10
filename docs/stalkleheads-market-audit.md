@@ -693,10 +693,39 @@ with whole-coin news and loss 2.
 - **Bankruptcies under loss 2** are 1.38 a match at ten years and 4.36 at
   25 (13.6 of 18 alive). Loss 1 gives 0.79 and 2.79.
 
+### Whole-coin news, the loss and the index by value together
+
+The combination the results above point to: news stays in whole coins (the
+cheap-stock payday), the loss adds the risk, holding dividends, and the
+index moves with its companies' total value so cheap stocks cannot inflate
+it. 300 matches for the market, 1,000 for the players (the ten standard
+strategies with `INDEX`, `PENNY` and `PENNY10`).
+
+| Loss | Years | Bankruptcies | Alive of 18 | A 1-5 company next year: failed / doubled | Index price / total return | INDEX median | BOND median | PENNY median, win share | Leader |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 10 | 0.24 | 17.8 | 6% / 31% | +1% / +20% | 11,599 | 13,426 | 13,426, 19.1% | PENNY10 21.2% |
+| 1 | 10 | 0.78 | 17.2 | 17% / 25% | -1% / +19% | 11,337 | 13,426 | 13,426, 15.3% | TREND 17.2% |
+| 2 | 10 | 1.31 | 16.7 | 25% / 22% | -2% / +17% | 11,089 | 13,426 | 6,057, 13.1% | TREND 19.4% |
+| 0 | 25 | 1.18 | 16.8 | 5% / 25% | +1% / +42% | 13,506 | 20,893 | 71,462, 14.5% | LOWPE 28.9% |
+| 1 | 25 | 3.01 | 15.0 | 15% / 22% | -5% / +36% | 12,389 | 20,893 | 1, 7.0% | TREND 26.4% |
+| 2 | 25 | 4.58 | 13.4 | 23% / 20% | -12% / +31% | 11,997 | 20,893 | 1, 5.1% | TREND 30.3% |
+
+- **The cheap-stock bet is two-way** at a loss of 2, and nearly so at 1.
+- **The balance between strategies is the best measured**: the leader wins
+  17% to 19% of ten-year matches, and 26% to 30% at 25 years, where every
+  earlier variant had a leader at 37% or more.
+- **The index is flat or falling in price and loses to the bond.** With the
+  distortion gone the index shows what the companies really do, which is
+  roughly nothing, and the loss takes a little more. The index-only player
+  ends on about 11,300 against the bond's 13,426 at ten years, and about
+  12,400 against 20,893 at 25. Bull years are just under half.
+- So this combination needs the market to grow for the index to be worth
+  holding. The growth options ("Market growth" above) were measured on a
+  different base; they are not measured with this one.
+
 ### Not measured
 
-- Whole-coin news with the loss and the index by value together.
-- The loss with the growth options, which would offset the lower index.
+- This combination with the growth options.
 - How a player would be told a company is losing coins in DISTRESS, and
   whether any of this needs a screen. None was designed.
 - The tool applies the loss after the year's price ledger is written, so the
