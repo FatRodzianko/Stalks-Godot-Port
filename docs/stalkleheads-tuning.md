@@ -1086,8 +1086,9 @@ market audit ([stalkleheads-market-audit.md](stalkleheads-market-audit.md),
 finding 1). "Same way" and "broad years" count companies and are not
 affected. The index move, bull years and both timers are.
 
-**Status.** Not adopted, and not proposed until the audit's findings are
-settled.
+**Status.** Not adopted. Measured again on the game as built after D383 to
+D386: see "Market-wide swings, measured again" at the end of this document,
+which replaces the table above.
 
 ## The DISTRESS loss (2026-12-10, adopted at 3)
 
@@ -1288,3 +1289,54 @@ Shipped news, thirteen strategies.
   before on the shipped news, which is inside the noise of 1,000 seeds.
 - **The index holder is still behind the bond** at both lengths.
 - **Long matches:** `TREND` wins 37 to 39% of 25-year matches, as before.
+
+## Market-wide swings, measured again (2026-12-10, not adopted)
+
+The study above, run again on the game as built after the index by value
+(D383), the DISTRESS loss (D384), dividends in tenths (D385) and growth +1
+(D386). Same nine variants, same levers and limits. 1,000 matches (seeds
+0-999), 10 years, **shipped** market news (the first study used the even
+set). The timers' columns come from a second run with `DIPPER` and `RIDER`
+added: win share, then median net worth (the bond's is 13,426).
+
+| Variant | Leader | Bond wins | Bull years | Bankruptcies a match | Squeezes a match | Splits a match | Same way | Broad years | Mean index move | DIPPER | RIDER |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| as built | TREND 29.2% | 1.9% | 53.3% | 0.93 | 0.79 | 2.03 | 62.2% | 11.1% | 8.6% | 0.3% / 12,098 | 1.4% / 14,432 |
+| walk ±25 | TREND 26.4% | 2.9% | 51.9% | 1.04 | 0.85 | 2.16 | 64.4% | 18.0% | 10.5% | 0.2% / 11,971 | 1.3% / 14,405 |
+| walk ±50 | TREND 25.2% | 5.0% | 50.8% | 1.22 | 0.85 | 2.54 | 69.2% | 33.6% | 15.3% | 0.1% / 11,376 | 3.0% / 14,869 |
+| walk ±80 | TREND 22.6% | 6.9% | 50.3% | 1.42 | 0.91 | 3.05 | 74.0% | 48.6% | 22.0% | 0.9% / 11,381 | 5.0% / 14,798 |
+| cycle ±50 | TREND 25.0% | 2.2% | 50.5% | 1.04 | 0.79 | 2.23 | 70.0% | 36.1% | 16.0% | 1.7% / 13,615 | 1.4% / 12,608 |
+| cycle ±80 | TREND 24.8% | 3.7% | 50.6% | 1.23 | 0.81 | 2.51 | 75.7% | 54.1% | 24.5% | 5.6% / 15,719 | 1.6% / 10,886 |
+| fresh ±50 | TREND 26.7% | 2.2% | 51.3% | 1.05 | 0.80 | 2.24 | 70.9% | 39.9% | 17.2% | 5.1% / 15,555 | 0.8% / 11,027 |
+| sentiment ×4 | TREND 27.0% | 2.3% | 53.4% | 1.00 | 0.81 | 2.20 | 64.9% | 19.4% | 11.0% | 0.0% / 10,596 | 3.6% / 16,421 |
+| sentiment ×8 | TREND 26.8% | 3.4% | 54.2% | 1.08 | 0.79 | 2.67 | 69.8% | 35.9% | 16.7% | 0.0% / 8,619 | 11.0% / 20,610 |
+
+**What it shows.** The conclusions of the first study stand on the built
+game.
+
+- **The balance target holds in every variant,** and every variant lowers
+  the leader.
+- **A walk makes the market move together and cannot be timed.** At ±50,
+  broad years go from 11.1% to 33.6%; `DIPPER` stays under the bond and
+  `RIDER` is level with where it was (14,869 against 14,432).
+- **A cycle or a fresh roll can be timed** by buying after a down year:
+  `DIPPER`'s median passes the bond's (15,555 to 15,719 at the larger
+  sizes).
+- **A stronger sentiment can be timed the other way:** at ×8 `RIDER` wins
+  11.0% with a median of 20,610.
+- **A walk costs bull years and adds bankruptcies.** At ±50, bull years
+  fall from 53.3% to 50.8% and bankruptcies rise from 0.93 to 1.22 a match;
+  at ±80, to 50.3% and 1.42. Splits rise with it. Squeezes hardly move.
+- **The bond wins more under a walk** (1.9% to 5.0% at ±50), because some
+  matches are now bad for every stock at once.
+
+**The "as built" row is not the baseline section's.** It reads 29.2% for
+the leader where "The baseline after growth +1" reads 27.3%. The shipped
+news gained 21 lines between the two runs, and 1,000 seeds is about 1.4
+points of noise either way.
+
+**Not measured.** 25-year matches. The even news set. Whether a player would
+feel the difference. Any way of showing a tide on screen.
+
+**Status.** Not adopted. A study in the balance tool only; the game has none
+of these levers.
