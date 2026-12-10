@@ -393,6 +393,143 @@ target is no strategy over 30% of wins at 10 years.
 - No screen was looked at. A percent on a news line, a "failed below 5"
   message and a dividend shown per holding would each need one.
 
+## Build plan (2026-12-09, awaiting the owner's go-ahead)
+
+A plan for putting three of the measured rules into the game: fail below 5,
+percent news, and dividends on the holding. **Nothing here is built.** The
+index formula and the DISTRESS margin are left alone. Each rule is its own
+step, so each can be approved, built, tested and merged by itself.
+
+All three are StalkleHeads rules. The base game shares none of this code and
+does not change.
+
+### Step 1: a company fails below 5
+
+**The rule.** A company whose price ends a year at 4 or less fails, exactly
+as one at 0 fails today.
+
+**Code.**
+
+- `src/sim/price_identity.gd`: a new constant for the floor, and one function
+  that answers "has this price failed?".
+- `src/sim/earnings_year_resolver.gd`: three places compare a company's price
+  with `TradeRules.BANKRUPT_AT_OR_BELOW` (the news's moves-without-it, the
+  index move, the bankruptcy pass). Each uses the new function instead. The
+  index's own check (it fails only at 0) stays.
+- `src/sim/news_selector.gd`: two places use the same comparison to decide
+  whether a company failed in a year. Both use the new function.
+- `TradeRules.BANKRUPT_AT_OR_BELOW` itself stays at 0: the base game uses it.
+- `src/data/content_library.gd`: a check that no company starts under the
+  floor (the lowest today starts at 30).
+
+**Screens.** None. Every display of a bankruptcy already exists and reads
+the same flag. A failed company's last price in its price breakdown will be
+1 to 4 where it is always 0 or less today.
+
+**Estimate.** 3-4 h with tests and docs.
+
+### Step 2: market news in percent
+
+**The rule.** A market news line's amount is a percent of each target
+company's price at the start of the year, turned into whole coins once. A
+line aimed at an industry is worked out per company.
+
+**Code.**
+
+- `src/sim/market_news_rules.gd`, `hits`: takes the prices before the year
+  and returns coins per company. Its one caller in the game
+  (`EarningsYearResolver._settle_prices`) already holds those prices, and
+  host and client both run it, so nothing new crosses the network.
+- `src/data/market_news.gd`: the field's description. The field stays a
+  whole number, so **no news item needs rewriting**: 78 market news lines,
+  with amounts of -20 to +15, read as percent.
+- From the coins on, everything is as today: the coins join the price, half
+  fade next year, and the price breakdown shows them in coins.
+
+**Screens and tools.**
+
+- `src/ui/year_event_text.gd`: the Market tab's effect line, today
+  "Chichen fell by 10", is built from the line's amount. It must say
+  something true under the new rule.
+- The news editors label the field as an amount: the flow-chart editor
+  (`addons/news_flow_chart/ui/details_panel.gd`) and the web news creator
+  (`tools/news_inbox/web/app.js`, `tools/news_inbox/news_request.gd`). The
+  labels would say percent. The default amounts for new lines
+  (`tools/news_inbox/slot_templates.gd`, D369) keep their numbers.
+
+**Decisions for the owner.**
+
+1. The effect line's wording: the percent ("fell by 10%") or the coins
+   actually moved ("fell by 7").
+2. Small prices: 5% of a 9-coin stock is under half a coin and rounds to
+   nothing. Either accept that, or make every line move its company by at
+   least 1 coin.
+
+**Estimate.** 4-5 h with tests and docs.
+
+### Step 3: dividends on the holding
+
+**The rule.** A dividend is kept per share in hundredths of a coin, and a
+holder is paid `shares x hundredths / 100`, dropping the fraction once.
+Hundredths, not fractions, so every amount is still a whole number and every
+player's game computes the same figure.
+
+**Code.**
+
+- `src/sim/dividend_rules.gd`, `src/sim/company_state.gd`: the dividend per
+  share in hundredths.
+- `src/sim/earnings_year_resolver.gd`, `_pay_dividends`: pays players on
+  the holding; the index's dividend is the average in hundredths; the bond's
+  coupon is unchanged (300 hundredths).
+- `src/sim/earnings_year_result.gd`: the per-share record changes meaning
+  (coins to hundredths) and should change name with it.
+- `src/sim/npc_desk.gd`: the desk is paid, and its short sellers pay, the
+  same way; its INCOME traders rank on the new figure.
+- `src/sim/market_readouts.gd`, `src/sim/year_digest.gd`: the readouts the
+  screens use, and the year digest's "biggest dividend cut".
+- Not sent over the network: each client works it out from the year. Only
+  each player's total is sent, and that stays whole coins.
+
+**Screens.** Three places show a dividend per share as a whole number:
+
+- the DIV column of the Exchange tab (`src/ui/widgets/company_row.gd`), a
+  column 30 pixels wide;
+- the Company tab's per-share chart and its tooltip
+  (`src/ui/screens/stalkleheads/company_tab.gd`);
+- the year digest's dividend-cut line, "2 -> 1"
+  (`src/ui/widgets/year_digest_panel.gd`).
+
+The tooltip text for the column (`src/ui/term_tips.gd`) stays true. The
+"Dividends" total in the year summary is whole coins and does not change.
+
+**Decision for the owner.** How a dividend like 0.70 is shown, from mockups
+rendered in the real game with `tools/company_table_shot.tscn` before any of
+it is built (CLAUDE.md, "Extend what exists").
+
+**Estimate.** 6-8 h with mockups, tests and docs.
+
+### Step 4: measure the result
+
+Run the balance tool and the audit tool on the game as built, and record the
+new baseline in [stalkleheads-tuning.md](stalkleheads-tuning.md). The tool
+measured the three rules together at a leader of 30.2% at 10 years, against
+a 30% target, so this run decides whether a balance number needs a nudge.
+The tool's own copies of the three rules are then removed.
+
+**Estimate.** 1.5-2 h, most of it waiting.
+
+### Order
+
+Step 1 first: it needs no decision and no screen. Then step 2, then step 3,
+then step 4. About 15-19 h in all.
+
+### Not yet checked for this plan
+
+- Whether a match can be saved and resumed across a rule change. Rejoining
+  a running match is not affected: host and clients run the same build.
+- Whispers and NPC chat lines were searched for dividend and news amounts
+  and none quote one, but their tests were not run against the new rules.
+
 ## What was not checked
 
 - Matches with players in them, except the two balance-tool runs named above.
