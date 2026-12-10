@@ -393,7 +393,10 @@ target is no strategy over 30% of wins at 10 years.
 - No screen was looked at. A percent on a news line, a "failed below 5"
   message and a dividend shown per holding would each need one.
 
-## Build plan (2026-12-09, on hold)
+## Build plan (2026-12-09, superseded)
+
+**Superseded by "Build plan 2" below.** Of this plan only step 3,
+dividends on the holding, is carried over. Kept for the reasoning.
 
 **On hold.** The owner approved step 1 and then stopped it before any code
 changed: a company failing at a visible price of 4 "seems strange on its
@@ -773,6 +776,169 @@ Twenty-five years:
 - The tool applies the loss after the year's price ledger is written, so the
   ledger of a tool run does not show it. A game build would need it as its
   own ledger line.
+
+## Build plan 2 (2026-12-10, awaiting the owner's go-ahead)
+
+**Nothing here is built.** The owner asked for a plan for three rules that
+came out of the measurements above, and judged the growth change a tangent.
+
+| Rule | What a player gets from it |
+|---|---|
+| A loss in DISTRESS | Companies really do fail, from a cause on the Company tab, and a very cheap stock is a gamble that can go either way |
+| The index by value | The index shows what the companies are worth, and a 2-coin stock cannot swing it |
+| Dividends on the holding | A small dividend is paid, not rounded away |
+
+Deliberately not in the plan:
+
+- **Percent news.** Market news stays in whole coins. That is what gives a
+  very cheap stock its big payday, as in the base game.
+- **Failing below a price, the reverse split, the DISTRESS-years rule, the
+  chance of collapse.** Measured above and not chosen.
+- **Growth.** If the index later feels pointless to hold, moving the growth
+  bands by 1 or 2 points is measured above ("The same combination with
+  growth").
+
+All three are StalkleHeads rules. The base game shares none of this code.
+
+### Step 1: the index by value
+
+**The rule.** The index move is the percentage change in the total value
+(price times shares) of the companies alive when the year began, measured
+before splits; a company that failed is worth 0. Today it is the plain
+average of their percentage moves.
+
+**Code.** One function: `EarningsYearResolver.index_move_percent` in
+`src/sim/earnings_year_resolver.gd`. Everything that needs the index move
+calls it (the year itself, the moves-before-news used to pick a headline,
+and the news selector), so they stay in step. The tool's
+`LeverYear.value_move_percent` is the arithmetic to copy, after which the
+tool's `--index-by-value` option goes.
+
+**What it changes besides the index's price.**
+
+- The mood is the sign of the index move and next year's sentiment is the
+  index move, so both follow. Measured: bull years go from about 57% to
+  about 50%, and the typical size of an index move from 10.2% to 8.6%.
+- The index's dividend is left as it is (the average of the companies'
+  dividends); that is how it was measured.
+- The index's price is flat over a match where today it rises. That is the
+  point of the rule, and it is why the index-only player ends behind the
+  bond-only player (about 11,600 against 13,426 at ten years).
+
+**Screens.** No layout change. One explanatory sentence becomes untrue and
+needs new words from the owner or their approval of a draft: the index
+tooltip in `src/ui/term_tips.gd` (`INDEX_LEVEL`), which says the index
+"moves by the average price move of the companies".
+
+**Tests.** `tests/unit/test_earnings_year_resolver.gd` asserts the present
+formula in three places and those tests are rewritten for the new one. The
+golden histories (`test_stalkleheads_golden.gd`) are recorded again.
+
+**Docs.** `docs/game-rules.md`, `docs/stalkleheads-design.md` (the index's
+definition), `docs/glossary.md` ("Index move"), `docs/decisions.md`.
+
+**Estimate.** 2-3 h.
+
+### Step 2: a loss in DISTRESS
+
+**The rule, as proposed for the game.** In earnings season, a company that
+is in DISTRESS this year has its revenue cut in the proportion that a fixed
+number of coins bears to its price: `revenue x (price - LOSS) / price`,
+using the price it ended last year on, and never below 0. A company whose
+price is at or under the loss has no revenue left and fails that year.
+
+**Why a cut to revenue and not a number taken off the price.** A price in
+this mode is worked out fresh each year from the company's accounts, so
+coins taken off the price alone come straight back the next year (the
+rejected `--distress-drain` above). Cutting revenue makes the loss stay.
+It also means:
+
+- the price breakdown on the Company tab already shows it, in its existing
+  "earnings" line, with no new line;
+- nothing new is sent over the network: revenue is already part of what a
+  client receives and replays;
+- whispers stay truthful, because they work out next year with the same
+  function.
+
+**Code.**
+
+- `src/sim/company_state.gd`, `replay_earnings`: the cut, after
+  `move_accounts`. `advance_earnings` (the host), a client's replay of a
+  year and `WhisperRules` all go through this one function.
+- `src/sim/regime_rules.gd`: the size of the loss, as a named constant
+  beside the other regime figures.
+- `src/sim/earnings_year_resolver.gd`: a company left with no revenue fails
+  in the year's bankruptcy pass. Today a company with no revenue but good
+  news left in its price would sit at a few coins; that case needs its own
+  line of code and its own test.
+- `tools/balance/`: `--distress-loss` is replaced by an override of the
+  constant, so the tool measures the game's own code.
+
+**This is not the arithmetic the tool measured.** The tool took the coins
+off this year's price and scaled revenue to match; the plan cuts revenue by
+last year's price, before pricing, because that is the form that fits the
+game's order of work. The effect is the same kind but not the same size. So
+the step includes measuring the built rule at several sizes and choosing the
+size from that. What to aim for, from the measurements above: a company
+priced 1 to 5 fails about as often as it doubles (about a quarter of the
+time each), about one bankruptcy in a ten-year match, and well over half
+the board alive at 25 years. The owner chooses the size from the table.
+
+**Screens.** None changes. The cause is already on the Company tab: the
+regime caption ("DISTRESS, 2nd year") and the earnings line of the price
+breakdown. Whether the DISTRESS entry in `docs/glossary.md` and any tooltip
+that explains the regimes should say that a company in DISTRESS loses
+value every year is the owner's call; a draft sentence would be offered,
+not written in.
+
+**Tests.** The cut itself, by arithmetic, in `test_company_fundamentals.gd`;
+a company at or under the loss fails; a company outside DISTRESS is
+untouched; a client's replay matches the host; a whisper about a company
+heading into DISTRESS matches what then happens; golden histories recorded
+again.
+
+**Docs.** `docs/game-rules.md`, `docs/stalkleheads-design.md` (the
+bankruptcy section, whose claim that earnings "go to nothing" becomes true),
+`docs/stalkleheads-tuning.md` (the size and how it was chosen),
+`docs/decisions.md`, `docs/glossary.md`.
+
+**Estimate.** 5-6 h, of which about 1.5 h is measuring runs.
+
+### Step 3: dividends on the holding
+
+Unchanged from "Step 3" of the superseded plan above: the dividend per
+share is kept in hundredths of a coin and paid on the whole holding. It is
+the only step with a screen change (how a dividend such as 0.70 is shown in
+the Exchange tab's DIV column, the Company tab's chart and the year
+digest), so mockups rendered in the game come first, for the owner's
+approval. 6-8 h.
+
+### Step 4: measure the result
+
+The balance sweep and the audit at 10 and 25 years, on the game as built,
+under both the even and the shipped news sets. The baselines in
+`docs/stalkleheads-tuning.md` are recorded again, and the cheap-stock study
+options left in the tools that the game now does for itself are removed.
+1.5-2 h.
+
+### Order
+
+Step 1, then 2, then 3, each merged on its own. Step 2 is measured on top
+of step 1, because the loss lowers the index and the two were measured
+together. Step 3 is independent and can wait on its mockups without holding
+the others. About 15-19 h in all.
+
+### Not yet checked for this plan
+
+- The news selector sorts a year into crash, down, flat, up or surge by the
+  index move. Index moves become smaller under step 1 (8.6% against
+  10.2%), so the mix of those headlines will shift. How far is not
+  measured.
+- Every measurement of this combination used the even news set.
+- The NPC desk under the loss: its traders hold DISTRESS companies too, and
+  whether any of its strategies is hurt enough to matter was not looked at
+  apart from the "best trader" line of the balance report.
+- Whether any chat line or news line speaks of the index as an average.
 
 ## What was not checked
 
