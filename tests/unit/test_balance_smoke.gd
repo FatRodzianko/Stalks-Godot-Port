@@ -594,8 +594,11 @@ func test_the_market_swing_levers() -> void:
 ## each one changes a match, and the floor leaves no company under it.
 func test_the_cheap_stock_levers() -> void:
 	var changed: Array[Levers] = []
-	for index: int in 7:
+	for index: int in 9:
 		changed.append(Levers.new())
+	changed[7].distress_years_fail = 1
+	# High enough to catch a company in a match this short.
+	changed[8].reverse_split_below = 60
 	changed[5].growth_shift = 3
 	changed[6].distress_shift = 15
 	changed[0].news_percent = true

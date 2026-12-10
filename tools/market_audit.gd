@@ -13,7 +13,8 @@ extends SceneTree
 ## --market-news=shipped|even|none (default even), and the cheap-stock rules
 ## of the study, as the balance tool takes them (tools/balance/levers.gd):
 ## --news-percent, --distress-margin=F, --dividends-on-holding, --fail-below=N,
-## --index-by-value, --growth-shift=N, --distress-shift=N.
+## --index-by-value, --growth-shift=N, --distress-shift=N,
+## --distress-years-fail=N, --reverse-split-below=N.
 
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
@@ -45,6 +46,10 @@ func _init() -> void:
 				levers.news_percent = true
 			"--index-by-value":
 				levers.index_by_value = true
+			"--distress-years-fail":
+				levers.distress_years_fail = parts[1].to_int()
+			"--reverse-split-below":
+				levers.reverse_split_below = parts[1].to_int()
 			"--growth-shift":
 				levers.growth_shift = parts[1].to_int()
 			"--distress-shift":
@@ -100,6 +105,8 @@ func _init() -> void:
 		index_yield_by_year.append(0.0)
 		company_yield_by_year.append(0.0)
 	var index_splits: int = 0
+	var reverse_splits: int = 0
+	var failed_above_ten: int = 0
 	# Limits.
 	var clamped: int = 0
 	# Sizes of moves.
@@ -259,6 +266,8 @@ func _init() -> void:
 				if failed:
 					failures += 1
 					failed_price_before.append(was)
+					if was > 10:
+						failed_above_ten += 1
 					failed_regime[regime_now] = failed_regime.get(regime_now, 0) + 1
 					# The identity's price, at or below 0. Would it have been
 					# above 0 without this year's news? Without any news left
@@ -363,6 +372,7 @@ func _init() -> void:
 		index_posted.append(float(index_row.price) * index_units - 100.0)
 		index_growth.append(level_all - 100.0)
 		index_growth_dear.append(level_dear - 100.0)
+		reverse_splits += resolver.reverse_splits
 		mean_company_finals.append(total / float(market.companies.size()))
 		index_finals.append(100.0 * (float(index_row.price) * index_units + index_income - 100.0) / 100.0)
 
@@ -420,7 +430,8 @@ func _init() -> void:
 	print("")
 	print("LIMITS AND SPLITS")
 	print("  valuation at a limit (multiple 4 or 30, fair value -40 or 1200): %d company-years" % clamped)
-	print("  company splits %.2f a match; index splits %.2f a match" % [float(splits) / seeds, float(index_splits) / seeds])
+	print("  company splits %.2f a match; index splits %.2f a match; reverse splits %.2f a match" % [float(splits) / seeds, float(index_splits) / seeds, float(reverse_splits) / seeds])
+	print("  bankruptcies from a price over 10 the year before: %d (%.2f a match)" % [failed_above_ten, float(failed_above_ten) / seeds])
 	print("")
 	print("DIVIDENDS")
 	print("  paid %.1f%% of what the policies owe; the rest is lost to whole coins" % [100.0 * paid_total / maxf(1.0, owed)])

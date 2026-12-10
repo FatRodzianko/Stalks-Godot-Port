@@ -199,6 +199,18 @@ var sentiment_gain: float = 1.0
 ##   fails. 0 = the published rule, fail at 0.
 var news_percent: bool = false
 
+## Two other ways out of the cheap-stock zone, a study
+## (docs/stalkleheads-market-audit.md, "Other ways out").
+##
+## - `distress_years_fail`: a company fails in its Nth year in a row in
+##   DISTRESS. 0 = never, the published rule.
+## - `reverse_split_below`: a company whose price ends a year above 0 and
+##   below this swaps ten shares for one at ten times the price: the mirror
+##   of the split above 300. Shares left over are paid for at the old price.
+##   0 = never.
+var distress_years_fail: int = 0
+var reverse_split_below: int = 0
+
 ## Market growth, a study (docs/stalkleheads-market-audit.md, "Market
 ## growth"). Points added to a company's growth roll: `growth_shift` to every
 ## roll, whatever the regime; `distress_shift` only to a roll drawn in
@@ -366,6 +378,8 @@ func changes_anything() -> bool:
 		return true
 	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0 or index_by_value:
 		return true
+	if distress_years_fail > 0 or reverse_split_below > 0:
+		return true
 	if growth_shift != 0 or distress_shift != 0:
 		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
@@ -516,6 +530,10 @@ func describe() -> String:
 		parts.append("fails below %d" % fail_below)
 	if index_by_value:
 		parts.append("index by value")
+	if distress_years_fail > 0:
+		parts.append("fails in DISTRESS year %d" % distress_years_fail)
+	if reverse_split_below > 0:
+		parts.append("reverse split below %d" % reverse_split_below)
 	if growth_shift != 0:
 		parts.append("growth rolls %+d" % growth_shift)
 	if distress_shift != 0:

@@ -97,6 +97,8 @@ extends SceneTree
 ##   --dividends-on-holding  round a dividend once per holding (study)
 ##   --fail-below=N        a company fails below this price, not at 0 (study)
 ##   --index-by-value      the index moves with its companies' total value (study)
+##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
+##   --reverse-split-below=N  ten shares become one under this price (study)
 ##   --growth-shift=N      points added to every growth roll (study)
 ##   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)
 ##
@@ -183,6 +185,8 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --dividends-on-holding  round a dividend once per holding (study)
   --fail-below=N        a company fails below this price, not at 0 (study)
   --index-by-value      the index moves with its companies' total value (study)
+  --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
+  --reverse-split-below=N  ten shares become one under this price (study)
   --growth-shift=N      points added to every growth roll (study)
   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)"""
 
@@ -417,6 +421,10 @@ func _init() -> void:
 				levers.news_percent = true
 			"--index-by-value":
 				levers.index_by_value = true
+			"--distress-years-fail":
+				levers.distress_years_fail = value.to_int()
+			"--reverse-split-below":
+				levers.reverse_split_below = value.to_int()
 			"--growth-shift":
 				levers.growth_shift = value.to_int()
 			"--distress-shift":

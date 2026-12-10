@@ -55,6 +55,12 @@ var _tide_rng: RandomNumberGenerator = null
 var owed_per_share: Dictionary[StringName, float] = {}
 
 ## The year being resolved, kept from `_end_or_hold_squeezes` for the floor.
+## Reverse splits made so far (`Levers.reverse_split_below`), for the audit.
+var reverse_splits: int = 0
+
+## Shares swapped for one in a reverse split.
+const REVERSE_FACTOR: int = 10
+
 var _year: YearInProgress = null
 var _result: EarningsYearResult = null
 
@@ -81,6 +87,8 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	var result: EarningsYearResult = super(state, rng)
 	if levers.dividends_on_holding:
 		_top_up_dividends(state, result)
+	if levers.reverse_split_below > 0:
+		_reverse_split(state)
 	return result
 
 
@@ -124,6 +132,16 @@ func _move_index(state: GameState, move: float, changes: Dictionary[StringName, 
 			if company.price > 0 and company.price < levers.fail_below:
 				company.price = 0
 				floored = true
+	if levers.distress_years_fail > 0 and _year != null:
+		# `years_in_regime` is 0 in a regime's first year.
+		for company: CompanyState in _year.alive:
+			var stuck: bool = (
+				company.regime == EarningsRegime.Value.DISTRESS
+				and company.years_in_regime >= levers.distress_years_fail - 1
+			)
+			if stuck and company.price > 0:
+				company.price = 0
+				floored = true
 	if floored:
 		move = index_move_percent(_year.before, _year.alive)
 		_result.index_move_percent = move
@@ -151,6 +169,54 @@ static func value_move_percent(
 	if was <= 0.0:
 		return 0.0
 	return (now - was) * 100.0 / was
+
+
+## `Levers.reverse_split_below`, after the year: the mirror of
+## `CompanyState.split_if_above` and the resolver's `_apply_splits`. Ten
+## shares become one at ten times the price, for the company, every holder
+## and every short seller; shares that do not make a whole new one are bought
+## (or, for a short seller, bought back) at the old price. The desk's trades
+## this year, already recorded as next year's flow, are in old shares and are
+## divided too.
+func _reverse_split(state: GameState) -> void:
+	var market: EarningsMarket = state.market
+	for company: CompanyState in market.companies:
+		var row: StalkState = state.stalk_by_id(company.id)
+		if row.is_bankrupt or company.price <= 0 or company.price >= levers.reverse_split_below:
+			continue
+		if company.shares_outstanding < REVERSE_FACTOR:
+			continue
+		var old_price: int = company.price
+		company.price = old_price * REVERSE_FACTOR
+		@warning_ignore("integer_division")
+		company.shares_outstanding = company.shares_outstanding / REVERSE_FACTOR
+		company.fair_value *= float(REVERSE_FACTOR)
+		company.event_carry *= float(REVERSE_FACTOR)
+		company.flow *= float(REVERSE_FACTOR)
+		company.squeeze_premium *= REVERSE_FACTOR
+		row.price = company.price
+		row.last_yearly_change *= REVERSE_FACTOR
+		for player: PlayerState in state.players:
+			var held: int = player.shares_of(company.id)
+			if held > 0:
+				@warning_ignore("integer_division")
+				player.set_shares(company.id, held / REVERSE_FACTOR)
+				player.cash = MoneyRules.plus(player.cash, (held % REVERSE_FACTOR) * old_price)
+		for trader: NpcTraderState in market.desk.traders:
+			var owned: int = trader.shares_of(company.id)
+			if owned > 0:
+				@warning_ignore("integer_division")
+				trader.set_shares(company.id, owned / REVERSE_FACTOR)
+				trader.cash += (owned % REVERSE_FACTOR) * old_price
+			var owed: int = trader.short_of(company.id)
+			if owed > 0:
+				@warning_ignore("integer_division")
+				trader.set_short(company.id, owed / REVERSE_FACTOR)
+				trader.cash -= (owed % REVERSE_FACTOR) * old_price
+		if market.net_shares_traded.has(company.id):
+			@warning_ignore("integer_division")
+			market.net_shares_traded[company.id] = market.net_shares_traded[company.id] / REVERSE_FACTOR
+		reverse_splits += 1
 
 
 ## Pays every holder the difference between `int(shares * owed per share)`
