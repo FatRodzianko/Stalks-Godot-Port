@@ -344,6 +344,13 @@ static func play(
 			shares_before[company.id] = company.shares_outstanding
 		var outcome: EarningsYearResult = resolver.advance_year(view.state, market_rng)
 		view.dividend = outcome.dividend_per_share
+		if levers.dividends_on_holding:
+			# What INCOME ranks by: the dividend owed, in thousandths of a
+			# coin, since whole coins per share no longer say what is paid.
+			var owed: Dictionary[StringName, int] = {}
+			for row_id: StringName in resolver.owed_per_share:
+				owed[row_id] = int(resolver.owed_per_share[row_id] * 1000.0)
+			view.dividend = owed
 		_count_flow(result, alive, outcome, flow_before, shares_before, crowd_net, levers, years)
 		crowd_net = {}
 		if crowd != null:

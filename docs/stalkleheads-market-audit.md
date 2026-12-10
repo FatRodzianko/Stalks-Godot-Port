@@ -251,7 +251,9 @@ news). Known and unsolved; recorded in
 
 ## What the audit suggests
 
-Not decided, and not built. In the order the findings point to:
+Not decided, and not built. This is the order the findings pointed to before
+anything was measured; "The fixes, measured" below is what the measurements
+then said.
 
 1. **Deal with cheap stocks first.** Findings 1, 2 and 3 and most of the
    unnoticed ones are one problem. Ways to do it, each a rule change for the
@@ -263,6 +265,133 @@ Not decided, and not built. In the order the findings point to:
 2. **Then the dividend rounding** (findings 3 and 4).
 3. **Then anything new,** such as the market-wide swings study. Measuring it
    on top of a distorted index would measure the distortion.
+
+## The fixes, measured (2026-12-09)
+
+The owner asked for candidate rules to be measured before anything is built.
+**None of them is in the game.** They exist only as options of the two tools
+(`tools/balance/levers.gd`; the options are listed in
+[development.md](development.md)).
+
+### The rules tried
+
+| Rule | What it does | Tool option |
+|---|---|---|
+| Percent news | A market news line's amount is a percent of its company's price before the year, rounded to whole coins. -10 means -10% | `--news-percent` |
+| Dividends on the holding | A holder is paid `int(shares x dividend owed per share)`: the fraction of a coin is dropped once per holding, not once per share | `--dividends-on-holding` |
+| Fail below N | A company whose price ends a year above 0 but below N fails, as it does at 0 today | `--fail-below=N` |
+| Index by value | The index moves by the change in its companies' total value (price x shares), not by the plain average of their percentage moves | `--index-by-value` |
+| Losses in DISTRESS | DISTRESS pulls profit margin toward a negative figure, so a company stuck there comes to lose money | `--distress-margin=F` |
+
+### Losses in DISTRESS: rejected
+
+It was expected to turn lingering cheap stocks into bankruptcies. It does not.
+100 matches of 10 years each, the rule alone:
+
+| DISTRESS margin target | Bankruptcies a match | Company-years priced 1-5 | Index over the match |
+|---|---|---|---|
+| 1% (the game) | 0.23 | 1.7% | +30% |
+| 0% | 0.28 | 2.0% | +42% |
+| -2% | 0.71 | 2.1% | +56% |
+| -5% | 2.13 | 2.2% | +69% |
+
+A company's price still passes through 1-5 coins on its way down, and a
+recovery from a profit near zero is an enormous percentage jump, which makes
+the index distortion worse. More failures, no fewer cheap stocks.
+
+### The others, alone and together
+
+The audit tool, 300 matches, no players. "Index" is the index's price move
+over the match as the game would post it; "without cheap" is the same from
+only the companies priced over 10 each year. The closer the two, the less the
+index is distorted.
+
+**10 years**
+
+| Rules | Bankruptcies a match | Alive at the end (of 18) | Company-years priced 1-5 | News hits a quarter of the price or more | Dividends paid, of those owed | Index | Without cheap | Bull years |
+|---|---|---|---|---|---|---|---|---|
+| The game today | 0.23 | 17.8 | 1.7% | 18.5% | 81% | +30% | +13% | 57% |
+| Percent news | 0.18 | 17.8 | 1.9% | 0.1% | 81% | +22% | +10% | 56% |
+| Dividends on the holding | 0.23 | 17.8 | 1.7% | 18.5% | 100% | +29% | +13% | 57% |
+| Fail below 5 | 1.58 | 16.4 | 0.3% | 16.5% | 81% | +15% | +10% | 53% |
+| Index by value | 0.24 | 17.8 | 1.7% | 18.4% | 81% | +1% | n/a | 50% |
+| **Percent news + dividends + fail below 5** | 1.60 | 16.4 | 0.3% | 0.0% | 100% | +9% | +8% | 52% |
+| The same + index by value | 1.56 | 16.4 | 0.3% | 0.0% | 100% | +2% | n/a | 50% |
+| Percent news + dividends + fail below 3 + index by value | 0.83 | 17.2 | 1.3% | 0.1% | 100% | +1% | n/a | 50% |
+| Percent news + dividends + index by value | 0.19 | 17.8 | 1.9% | 0.1% | 100% | 0% | n/a | 50% |
+
+**25 years**
+
+| Rules | Bankruptcies a match | Alive at the end (of 18) | Company-years priced 1-5 | Index | Without cheap | Bull years |
+|---|---|---|---|---|---|---|
+| The game today | 0.95 | 17.1 | 3.4% | +210% | +72% | 62% |
+| Percent news | 0.73 | 17.3 | 4.2% | +148% | +66% | 61% |
+| Fail below 5 | 3.96 | 14.0 | 0.5% | +87% | +67% | 58% |
+| Index by value | 1.17 | 16.8 | 3.8% | 0% | n/a | 50% |
+| **Percent news + dividends + fail below 5** | 4.03 | 14.0 | 0.5% | +71% | +61% | 57% |
+| The same + index by value | 4.12 | 13.9 | 0.6% | +2% | n/a | 50% |
+| Percent news + dividends + fail below 3 + index by value | 2.59 | 15.4 | 2.1% | -2% | n/a | 49% |
+| Percent news + dividends + index by value | 0.82 | 17.2 | 4.6% | -1% | n/a | 49% |
+
+**Balance** (the balance tool, 1,000 matches, ten strategies, even news). The
+target is no strategy over 30% of wins at 10 years.
+
+| Rules | Leader, 10 years | Leader, 25 years | Bankruptcies a match, 10 / 25 years |
+|---|---|---|---|
+| The game today | TREND 28.3% | LOWPE 48.6% | 0.25 / 0.95 |
+| Percent news | TREND 31.0% | LOWPE 37.4% | 0.17 / 0.71 |
+| Dividends on the holding | TREND 25.3% | LOWPE 49.0% | 0.25 / 0.95 |
+| Fail below 5 | TREND 28.5% | TREND 37.6% | 1.54 / 3.86 |
+| Index by value | TREND 26.5% | LOWPE 49.9% | 0.26 / 1.05 |
+| **Percent news + dividends + fail below 5** | TREND 30.2% | TREND 40.1% | 1.49 / 3.84 |
+| The same + index by value | TREND 28.2% | TREND 43.5% | 1.51 / 4.05 |
+| Percent news + dividends + fail below 3 + index by value | TREND 28.4% | TREND 40.4% | 0.77 / 2.57 |
+| Percent news + dividends + index by value | TREND 28.4% | LOWPE 35.6% | 0.17 / 0.80 |
+
+### What the measurements show
+
+- **Percent news does what it was meant to.** No hit is out of scale with its
+  price (0.1% are a quarter of the price or more, from 18.5%), and no company
+  fails because of a news line. The largest one-year rise falls from +1,700%
+  to +700%. Alone it lifts the leading strategy to 31.0%, just over the
+  target.
+- **Dividends on the holding does what it was meant to.** Everything owed is
+  paid. A paying company's typical yield goes from 1.7% to 2.4%, and the
+  index's yield in year 10 from 0.7% to 1.4%. It lowers the leader to 25.3%.
+- **Fail below 5 removes the cheap zone and most of the index distortion.**
+  With it the index and the index-without-cheap-stocks nearly agree (+9%
+  against +8% at 10 years, +71% against +61% at 25). The cost is failures:
+  about 1.6 companies a 10-year match and 4 a 25-year one, with 14 of 18
+  alive at the end of 25 years.
+- **Fail below 3 is a half measure.** About half the failures, and about a
+  third of the cheap zone left.
+- **Index by value fixes the index completely, and shows something else.**
+  Measured by total value, the market does not grow: the index ends a match
+  about where it started, at 10 years and at 25, and half of all years are
+  bull years. Today's index has been reporting growth that is not there.
+  Whether the market *should* grow is a separate question for the owner
+  (finding 5); this rule would make the flat market visible.
+- **The three-rule set leads at 30.2% at 10 years**, against a 30% target
+  and 28.3% today. The difference from the target is inside the run's
+  noise (about 1.4 points either way at 1,000 matches), but it is not a
+  clear pass.
+- **Long matches improve but are not fixed.** The 25-year leader falls from
+  48.6% to 35-44% depending on the set, and changes from LOWPE to TREND
+  under the floor.
+
+### What the tool only approximates
+
+- Percent news is applied to lines aimed at one company, which is every
+  line of the even news used here. A line aimed at a whole industry would
+  need a percent per company; the tool leaves such a line in coins.
+- A percent is rounded to whole coins. On a stock under 5 a 10% line rounds
+  to nothing; between 5 and 14 it is one coin.
+- The dividend top-up reaches the NPC desk after it has traded for the
+  year, not before.
+- The line of market news is chosen before the floor is applied, so in a
+  year a company falls under the floor the news is chosen as if it had not.
+- No screen was looked at. A percent on a news line, a "failed below 5"
+  message and a dividend shown per holding would each need one.
 
 ## What was not checked
 

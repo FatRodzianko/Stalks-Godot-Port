@@ -884,6 +884,18 @@ desk-only matches and prints the figures in docs/stalkleheads-market-audit.md:
 Its options are `--seeds=N`, `--years=N` and `--market-news=shipped|even|none`
 (default `even`). About 3 minutes at 10 years, 8 at 25.
 
+**The cheap-stock options** belong to the audit's study of fixes
+(docs/stalkleheads-market-audit.md, "The fixes, measured"), and both tools
+take them. Off by default; the game has none of them.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--news-percent` | A market news line's amount is a percent of its company's price, not coins | off |
+| `--dividends-on-holding` | A dividend's fraction of a coin is dropped once per holding, not once per share | off |
+| `--fail-below=N` | A company fails when its price ends a year below N, not only at 0 | 0 |
+| `--index-by-value` | The index moves with its companies' total value, not the plain average of their percentage moves | off |
+| `--distress-margin=F` | The profit margin DISTRESS pulls toward (`RegimeRules.MARGIN_TARGET`) | 1 |
+
 **The market-swing options** belong to a study, not to the game
 (docs/stalkleheads-tuning.md, "Market-wide swings"). Off by default.
 

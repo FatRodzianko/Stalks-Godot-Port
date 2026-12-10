@@ -587,3 +587,35 @@ func test_the_market_swing_levers() -> void:
 	assert_gt(timed.net_worth[&"DIPPER"], 0)
 	assert_gt(timed.net_worth[&"RIDER"], 0)
 	assert_ne(timed.net_worth[&"DIPPER"], timed.net_worth[&"RIDER"], "they hold opposite things after year 1")
+
+
+## The cheap-stock rules of the study (docs/stalkleheads-market-audit.md):
+## each one changes a match, and the floor leaves no company under it.
+func test_the_cheap_stock_levers() -> void:
+	var changed: Array[Levers] = []
+	for index: int in 5:
+		changed.append(Levers.new())
+	changed[0].news_percent = true
+	changed[0].market_news = &"even"
+	changed[1].distress_margin = -5.0
+	changed[2].dividends_on_holding = true
+	# A floor high enough to catch a company in a match this short.
+	changed[3].fail_below = 60
+	changed[4].index_by_value = true
+	var even: Levers = Levers.new()
+	even.market_news = &"even"
+	var with_even: BalanceMatch.Result = BalanceMatch.play(
+		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, even
+	)
+	for levers: Levers in changed:
+		assert_true(levers.changes_anything(), levers.describe())
+		var played: BalanceMatch.Result = BalanceMatch.play(
+			_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, levers
+		)
+		var baseline: BalanceMatch.Result = _runs[0]
+		if levers.news_percent:
+			baseline = with_even
+		assert_ne(played.net_worth, baseline.net_worth, levers.describe())
+		if levers.fail_below > 0:
+			for price: int in played.final_prices:
+				assert_true(price == 0 or price >= levers.fail_below, "no company ends under the floor")

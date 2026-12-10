@@ -10,9 +10,14 @@ extends SceneTree
 ##   <godot> --headless --path . --script res://tools/market_audit.gd -- --seeds=300 --years=10
 ##
 ## Options: --seeds=N (default 300), --years=N (default 10),
-## --market-news=shipped|even|none (default even).
+## --market-news=shipped|even|none (default even), and the cheap-stock rules
+## of the study, as the balance tool takes them (tools/balance/levers.gd):
+## --news-percent, --distress-margin=F, --dividends-on-holding, --fail-below=N,
+## --index-by-value.
 
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
+const Levers := preload("res://tools/balance/levers.gd")
+const LeverYear := preload("res://tools/balance/lever_year.gd")
 
 const PRICE_BANDS: Array[int] = [5, 10, 25, 50, 100, 200, 1000000]
 const BAND_NAMES: Array[String] = ["1-5", "6-10", "11-25", "26-50", "51-100", "101-200", "201+"]
@@ -30,11 +35,22 @@ func _init() -> void:
 	var seeds: int = 300
 	var years: int = 10
 	var news_mode: StringName = &"even"
+	var levers: Levers = Levers.new()
 	for argument: String in OS.get_cmdline_user_args():
 		var parts: PackedStringArray = argument.split("=")
-		if parts.size() != 2:
-			continue
+		if parts.size() == 1:
+			parts.append("")
 		match parts[0]:
+			"--news-percent":
+				levers.news_percent = true
+			"--index-by-value":
+				levers.index_by_value = true
+			"--dividends-on-holding":
+				levers.dividends_on_holding = true
+			"--distress-margin":
+				levers.distress_margin = parts[1].to_float()
+			"--fail-below":
+				levers.fail_below = parts[1].to_int()
 			"--seeds":
 				seeds = parts[1].to_int()
 			"--years":
@@ -114,6 +130,7 @@ func _init() -> void:
 	# The index's price move over the match, as the game computes it and as
 	# it would be from only the companies priced over 10 at the year's start.
 	var index_growth: Array[float] = []
+	var index_posted: Array[float] = []
 	var index_growth_dear: Array[float] = []
 	# Splits.
 	var splits: int = 0
@@ -137,7 +154,7 @@ func _init() -> void:
 			state.market.news = BalanceMatch._news_with(library, news_mode)
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = match_seed
-		var resolver: EarningsYearResolver = EarningsYearResolver.new(library.short_squeeze)
+		var resolver: LeverYear = LeverYear.new(levers, library.short_squeeze)
 		resolver.open_match(state, rng)
 		var market: EarningsMarket = state.market
 		var index_row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
@@ -243,9 +260,10 @@ func _init() -> void:
 					# above 0 without this year's news? Without any news left
 					# in it (`event_carry` is kept by `fail`)?
 					var landed: int = ledger.price_after
-					if landed - ledger.this_years_event > 0 and ledger.this_years_event < 0:
+					var dead_at: int = maxi(0, levers.fail_below - 1)
+					if landed - ledger.this_years_event > dead_at and ledger.this_years_event < 0:
 						failed_by_news += 1
-					elif float(landed) - company.event_carry > 0.0 and company.event_carry < 0.0:
+					elif float(landed) - company.event_carry > float(dead_at) and company.event_carry < 0.0:
 						failed_by_old_news += 1
 					else:
 						failed_otherwise += 1
@@ -260,18 +278,23 @@ func _init() -> void:
 				var due: float = maxf(0.0, company.earnings_per_share() * ratio)
 				var paid: int = result.dividend_per_share.get(company_id, 0)
 				var shares: float = float(company.shares_outstanding)
+				# Paid on the holding, a holder gets what is owed, less under
+				# a coin in all.
+				var got: float = float(paid)
+				if levers.dividends_on_holding:
+					got = due
 				owed += due * shares
-				paid_total += float(paid) * shares
-				income[company_id] += float(paid) * shares / float(company.profile.shares_outstanding)
+				paid_total += got * shares
+				income[company_id] += got * shares / float(company.profile.shares_outstanding)
 				if due > 0.0:
 					payer_rows += 1
 					var now_band: int = _band(company.price)
 					payer_rows_by_band[now_band] += 1
-					if paid == 0:
+					if got <= 0.0:
 						payer_zero += 1
 						zero_div_by_band[now_band] += 1
-					yields.append(100.0 * float(paid) / float(company.price))
-					yield_sum += 100.0 * float(paid) / float(company.price)
+					yields.append(100.0 * got / float(company.price))
+					yield_sum += 100.0 * got / float(company.price)
 					yield_count += 1
 				# The desk's holdings against the shares that exist.
 				var held: int = 0
@@ -298,9 +321,11 @@ func _init() -> void:
 				if (with_cheap > 0.0) != (without > 0.0):
 					mood_flipped += 1
 			if index_row.has_value():
-				var index_paid: int = result.dividend_per_share.get(EarningsMarket.INDEX_ID, 0)
-				index_yield_by_year[y] += 100.0 * float(index_paid) / float(index_row.price)
-				index_income += float(index_paid) * index_units
+				var index_paid: float = float(result.dividend_per_share.get(EarningsMarket.INDEX_ID, 0))
+				if levers.dividends_on_holding:
+					index_paid = resolver.owed_per_share.get(EarningsMarket.INDEX_ID, 0.0)
+				index_yield_by_year[y] += 100.0 * index_paid / float(index_row.price)
+				index_income += index_paid * index_units
 			if yield_count > 0:
 				company_yield_by_year[y] += yield_sum / float(yield_count)
 		# The end of the match: each company's total return on a share bought
@@ -331,12 +356,14 @@ func _init() -> void:
 				worst_id = company.id
 		tallies[best_id].best += 1
 		tallies[worst_id].worst += 1
+		index_posted.append(float(index_row.price) * index_units - 100.0)
 		index_growth.append(level_all - 100.0)
 		index_growth_dear.append(level_dear - 100.0)
 		mean_company_finals.append(total / float(market.companies.size()))
 		index_finals.append(100.0 * (float(index_row.price) * index_units + index_income - 100.0) / 100.0)
 
 	print("market audit: %d matches of %d years, market news %s, desk only" % [seeds, years, news_mode])
+	print("levers: %s" % levers.describe())
 	print("company-years %d; bull years %.1f%%" % [rows, 100.0 * bull_years / all_years])
 	print("")
 	print("PRICE BAND    share of company-years   mean |move|   news hits   mean hit as %% of price   payers paying 0")
@@ -427,7 +454,8 @@ func _init() -> void:
 	print("  total return, index: mean %+.0f%% median %+.0f%%; mean company: mean %+.0f%% median %+.0f%%" % [
 		_mean(index_finals), _median(index_finals), _mean(mean_company_finals), _median(mean_company_finals),
 	])
-	print("  index price move over the match: mean %+.0f%% median %+.0f%%; from only the companies priced over 10 each year: mean %+.0f%% median %+.0f%%" % [
+	print("  index as posted: mean %+.0f%% median %+.0f%%" % [_mean(index_posted), _median(index_posted)])
+	print("  index by plain average of moves: mean %+.0f%% median %+.0f%%; from only the companies priced over 10 each year: mean %+.0f%% median %+.0f%%" % [
 		_mean(index_growth), _median(index_growth), _mean(index_growth_dear), _median(index_growth_dear),
 	])
 	print("  COMPANY           quality  mean return  median   best in   worst in   failed")

@@ -92,6 +92,11 @@ extends SceneTree
 ##   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
 ##   --tide-limit=F        the tide's limit either way, default 60
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
+##   --news-percent        market news amounts are percent of the price (study)
+##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
+##   --dividends-on-holding  round a dividend once per holding (study)
+##   --fail-below=N        a company fails below this price, not at 0 (study)
+##   --index-by-value      the index moves with its companies' total value (study)
 ##
 ## PUMP, named with --strategies, plays as TREND and in the last window puts
 ## everything into TREND's top pick, so its own buying lifts its closing price.
@@ -170,7 +175,12 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --tide=N              a market-wide tide moving +/-N points a year (study)
   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
   --tide-limit=F        the tide's limit either way, default 60
-  --sentiment-gain=F    sentiment's gain as a multiple of the published one"""
+  --sentiment-gain=F    sentiment's gain as a multiple of the published one
+  --news-percent        market news amounts are percent of the price (study)
+  --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
+  --dividends-on-holding  round a dividend once per holding (study)
+  --fail-below=N        a company fails below this price, not at 0 (study)
+  --index-by-value      the index moves with its companies' total value (study)"""
 
 
 func _init() -> void:
@@ -399,6 +409,16 @@ func _init() -> void:
 					return
 			"--net-trades":
 				levers.net_trades = true
+			"--news-percent":
+				levers.news_percent = true
+			"--index-by-value":
+				levers.index_by_value = true
+			"--dividends-on-holding":
+				levers.dividends_on_holding = true
+			"--distress-margin":
+				levers.distress_margin = value.to_float()
+			"--fail-below":
+				levers.fail_below = value.to_int()
 			"--tide":
 				levers.tide_swing = value.to_int()
 				if levers.tide_swing < 0:

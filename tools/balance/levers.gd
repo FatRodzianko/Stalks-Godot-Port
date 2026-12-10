@@ -183,6 +183,30 @@ var tide_limit: float = 60.0
 ## published 0.02 turns per point of last year's index move. 1 = published.
 var sentiment_gain: float = 1.0
 
+## The cheap-stock rules, a study (docs/stalkleheads-market-audit.md, "The
+## fixes, measured"). Not game numbers: the game has none of them.
+##
+## - `news_percent`: a market news line's amount is a percent of its
+##   company's price before the year, not coins. Lines aimed at one company
+##   only, which is every line of `market_news` "even".
+## - `distress_margin`: the margin DISTRESS pulls a company toward, in
+##   percent (`RegimeRules.MARGIN_TARGET`, published 1). Below 0, a company
+##   that stays in DISTRESS comes to lose money, and a loss is a price at or
+##   below 0: bankruptcy.
+## - `dividends_on_holding`: a holder is paid `int(shares * dividend owed per
+##   share)`, the fraction dropped once per holding, not once per share.
+## - `fail_below`: a company whose price ends a year above 0 but below this
+##   fails. 0 = the published rule, fail at 0.
+var news_percent: bool = false
+var distress_margin: float = 1.0
+var dividends_on_holding: bool = false
+var fail_below: int = 0
+
+## The index moves by the change in the total value of its companies (price x
+## shares, measured before splits), not by the plain average of their
+## percentage moves. A 1-coin company then counts for what it is worth.
+var index_by_value: bool = false
+
 ## Price impact (tools/balance/lever_impact.gd), a study, not a game rule: a
 ## trader's q-th share of one company in one window moves its price against it
 ## by `2 * impact * q / shares outstanding`, at most `impact_limit`. 0 = none.
@@ -332,6 +356,8 @@ func changes_anything() -> bool:
 		return true
 	if tide_swing > 0 or sentiment_gain != 1.0:
 		return true
+	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0 or index_by_value:
+		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
 	if changes_retention() or flow_limit >= 0.0 or flow_limit_at_99 >= 0.0 or flag_at >= 0.0:
@@ -470,6 +496,16 @@ func describe() -> String:
 		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing, tide_keep, tide_limit])
 	if sentiment_gain != 1.0:
 		parts.append("sentiment gain x%.1f" % sentiment_gain)
+	if news_percent:
+		parts.append("market news in percent")
+	if distress_margin != 1.0:
+		parts.append("DISTRESS margin target %.0f%%" % distress_margin)
+	if dividends_on_holding:
+		parts.append("dividends on the holding")
+	if fail_below > 0:
+		parts.append("fails below %d" % fail_below)
+	if index_by_value:
+		parts.append("index by value")
 	if impact > 0.0:
 		parts.append("price impact %.3f, at most %.2f a share" % [impact, impact_limit])
 	if trades_net():
