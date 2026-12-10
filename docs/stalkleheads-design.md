@@ -839,11 +839,16 @@ revenue moves this year.
 
 | Regime | Revenue growth | Margin it moves toward |
 |---|---|---|
-| `GROWTH` | +15% … +35% | 14% |
-| `STEADY` | −3% … +6% | 12% |
-| `SLOWING` | +2% … +12% | 11% |
-| `DECLINE` | −20% … −5% | 7% |
-| `DISTRESS` | −45% … −15% | 1% |
+| `GROWTH` | +16% … +36% | 14% |
+| `STEADY` | −2% … +7% | 12% |
+| `SLOWING` | +3% … +13% | 11% |
+| `DECLINE` | −19% … −4% | 7% |
+| `DISTRESS` | −44% … −14% | 1% |
+
+**Changed 2026-12-10 ([D386](decisions.md)):** every band is one point higher
+than first published (`GROWTH` was +15% … +35%, and so on down). With the
+bands a point lower the index ended a match about where it began and under
+half of all years were bull years.
 
 Margin does not jump: each year it moves **one third of the way** toward its regime's
 target, not truncated: margin is a float ratio ([D130](decisions.md)). So a collapse takes a few years and is visible coming — which is

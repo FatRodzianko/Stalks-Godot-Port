@@ -69,15 +69,16 @@ extends GutTest
 
 
 ## sha256 of the canonical record. Change only by the procedure above.
-const GOLDEN_HASH: String = "adf5c1d367d2ae8769ed3f891fd119a2402b65cd158e85f2c11c4e8e46d653c7"
+const GOLDEN_HASH: String = "702253db1b7adb56336bedf95f5e53b5e2cea7ecb471f6eaae0d2e2ab9da49dd"
 
 ## Chosen, not arbitrary: the match has to contain a short squeeze and wipe
 ## the borrower out exactly once (`_assert_the_match_exercised_everything`).
 ## A change to the economy can leave a seed's match without one of them, and
 ## the seed then moves to the next one whose match has both, with a split and
 ## a bankruptcy as well: 20261203 until the index moved by value (decisions.md
-## D383), 20261207 until a year in DISTRESS cost revenue (D384).
-const SEED: int = 20261212
+## D383), 20261207 until a year in DISTRESS cost revenue (D384), 20261212
+## until the growth bands rose a point (D386).
+const SEED: int = 20261213
 const MAX_YEARS: int = 10
 ## Beside the base game's record (`test_golden_history.gd`), not in this run's
 ## own folder: that folder is deleted when the next suite starts, in any

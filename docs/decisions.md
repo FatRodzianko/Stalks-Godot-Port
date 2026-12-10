@@ -14725,3 +14725,47 @@ and how it is written), `tests/unit/test_earnings_year_resolver.gd`
 (`test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding`, the
 regression test), `tests/unit/test_npc_desk.gd` (the desk). The StalkleHeads
 golden record is re-pinned on the same seed.
+
+### D386 - Every growth band is one point higher
+
+**Decided 2026-12-10 by the owner.**
+
+**The problem.** With the index moving by value (D383) and a year in
+DISTRESS costing coins (D384), the index ended a ten-year match about where
+it began (-2% on average, price alone) and 49% of years were bull years.
+These are one fact: a year is a bull year when the index rises. A player who
+only held the index ended on about 11,100 against the bond's 13,426.
+
+**The decision.** Every band in `RegimeRules.GROWTH_BAND` is raised by one
+point at both ends: GROWTH 16 to 36, STEADY -2 to 7, SLOWING 3 to 13,
+DECLINE -19 to -4, DISTRESS -44 to -14. A company's revenue grows one point
+more a year than it did, whatever its regime.
+
+**Why one point.** The owner asked for bull years at 50 to 55%. Measured on
+the built game before the change (shipped news, 1,000 matches), +1 gave
+53.5% at ten years and 51.3% at 25; +2 gave 57.8% and 54.4%, over the range
+at ten years, and added four points to the leading strategy. The full table
+is in [stalkleheads-market-audit.md](stalkleheads-market-audit.md), "Growth
+on the built game".
+
+**What else it moves, as measured before it was built.** Bankruptcies fall
+a little (1.05 to 0.93 in a ten-year match), short squeezes a little (0.88
+to 0.82), splits rise (1.67 to 2.06). A company priced 1 to 5 fails and
+doubles as often as before, because the DISTRESS loss is in coins. Every
+stock strategy ends richer. The index holder is still behind the bond
+(12,343 against 13,426), which the owner had already judged not an issue.
+
+**Why the bands and not a separate number.** Raising both ends of a band by
+one draws the same random number as before and adds one to it, so it is
+exactly what the study measured, and the news selector's "expected growth"
+(the middle of the band) moves with it without a second change.
+
+**What this rules out:** reading the first-published bands (15 to 35 and so
+on) in older sections of the docs as current. Every baseline in
+`docs/stalkleheads-tuning.md` before "The baseline after growth +1" was
+measured with the lower bands.
+
+**Tests.** `tests/unit/test_regime_rules.gd` pins the bands and
+`tests/unit/test_news.gd` the expected growth. The StalkleHeads golden
+record is re-pinned on seed 20261213: seed 20261212's match no longer
+contained a short squeeze.

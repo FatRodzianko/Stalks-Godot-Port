@@ -1106,8 +1106,9 @@ that is step 4 of the audit's build plan. Known already: at 3, `TREND` wins
 ## The baseline after the three market rules (2026-12-10, D383 to D385)
 
 The game as built with the index by value (D383), the DISTRESS loss of 3
-(D384) and dividends in tenths paid on the holding (D385). **This replaces
-section 1 as the figure to compare a later change against.** Section 1 and
+(D384) and dividends in tenths paid on the holding (D385). **Superseded the
+same day by "The baseline after growth +1" below,** which is now the figure
+to compare a later change against. Section 1 and
 every study above were measured before these rules and are kept as the
 record of their time.
 
@@ -1202,3 +1203,88 @@ shipped news.
   wins about 37% of 25-year matches. Before the three rules `LOWPE` won 47%
   of them on the shipped news, so this is narrower than it was, and it is
   outside P4's scope. Not addressed.
+
+## The baseline after growth +1 (2026-12-10, D386)
+
+The game as built with every growth band a point higher (D386), on top of
+D383 to D385. **This is the figure to compare a later change against.** Same
+commands and seed counts as the section above.
+
+### Ten years
+
+| Strategy | Median net, shipped news | Win share, shipped | Median net, even news | Win share, even |
+|---|---|---|---|---|
+| HOLD | 11,935 | 0.0% | 11,974 | 0.0% |
+| LOWPE | 14,696 | 18.3% | 14,512 | 18.2% |
+| HIGHPE | 14,161 | 3.9% | 13,863 | 4.1% |
+| **TREND** | 23,574 | **27.3%** | 23,681 | **28.7%** |
+| MOMENTUM | 16,397 | 7.5% | 16,823 | 7.1% |
+| CONTRARIAN | 7,166 | 2.0% | 6,829 | 1.7% |
+| INCOME | 17,966 | 14.1% | 17,759 | 14.3% |
+| FOLLOW | 9,588 | 14.8% | 9,599 | 13.6% |
+| RANDOM | 14,207 | 10.1% | 13,741 | 9.4% |
+| BOND | 13,426 | 2.0% | 13,426 | 2.9% |
+
+| Measure | Shipped news | Even news | Before D386, shipped |
+|---|---|---|---|
+| **P4: leading strategy** | **`TREND` 27.3%, holds** | `TREND` 28.7%, holds | `TREND` 26.3% |
+| Strategies winning at least 4% | 6 of 10 | 7 of 10 | 6 |
+| P3: RANDOM's median over the leader's | 0.60 | 0.58 | 0.59 |
+| Bull-year rate | 53.5% | 53.6% | 49.2% |
+| Mean size of an index move | 8.7% | 8.8% | 8.7% |
+| Splits / bankruptcies per match | 2.07 / 0.94 | 2.06 / 0.88 | 1.67 / 1.06 |
+| Short squeezes per match | 0.83 | 1.00 | 0.86 |
+
+### Twenty-five years
+
+P4 is scoped to ten years, so the leader here is recorded, not judged.
+
+| Measure | Shipped news | Even news | Before D386, shipped |
+|---|---|---|---|
+| Leading strategy | `TREND` 36.9% | `TREND` 39.3% | `TREND` 36.8% |
+| `LOWPE` / `INCOME` / `FOLLOW` win share | 26.8 / 13.6 / 12.0% | 25.0 / 12.7 / 13.4% | 24.9 / 13.4 / 14.5% |
+| Strategies winning at least 4% | 5 of 10 | 5 of 10 | 5 |
+| P3 | 0.26 | 0.22 | 0.23 |
+| Bull-year rate | 51.4% | 51.7% | 47.8% |
+| Splits / bankruptcies per match | 4.40 / 3.61 | 4.33 / 3.46 | 3.34 / 4.17 |
+| Short squeezes per match | 2.42 | 2.76 | 2.65 |
+
+### With the index-only and penny-stock players added
+
+Shipped news, thirteen strategies.
+
+| Player | 10 y median | 10 y wins | 10 y p10 / p90 | 25 y median | 25 y wins |
+|---|---|---|---|---|---|
+| `INDEX` | 12,343 | 0.1% | 8,133 / 18,624 | 14,448 | 0.0% |
+| `PENNY` (buys only at 1 to 5) | 10,981 | 14.0% | 0 / 66,486 | 0 | 3.6% |
+| `PENNY10` (buys only at 1 to 10) | 11,116 | 15.5% | 0 / 75,632 | 3 | 8.6% |
+| `BOND` | 13,426 | 2.3% | 13,426 / 13,426 | 20,893 | 0.8% |
+| `TREND` (the leader) | 23,232 | 18.8% | 10,691 / 47,167 | 90,174 | 31.2% |
+
+### The market itself
+
+`tools/market_audit.gd --seeds=300 --market-news=shipped`.
+
+| Measure | 10 years | 25 years |
+|---|---|---|
+| Bankruptcies per match | 0.97 | 3.80 |
+| Companies alive at the end, of 18 | 17.0 | 14.2 |
+| A company priced 1 to 5, the next year: failed / doubled | 25.8% / 24.5% | 22.8% / 20.1% |
+| A company priced 6 to 10, the next year: failed / doubled | 1.1% / 14.1% | 1.3% / 11.6% |
+| Bankruptcies from a price over 10 the year before, per match | 0.05 | 0.26 |
+| Dividends paid, of what the policies owe | 98.2% | 97.9% |
+| Median dividend yield of a company owing one (the bond pays 3%) | 2.3% | 2.3% |
+| Index, price alone: mean / median over the match | +9% / +5% | +18% / -3% |
+| Index, price and dividends: mean / median | +29% / +24% | +62% / +39% |
+
+### Reading
+
+- **The built game matches the study:** the thirteen-strategy run is
+  figure for figure the `--growth-shift=1` run made before the change.
+- **Bull years are 53.5% at ten years and 51.4% at 25,** inside the 50 to
+  55% the owner asked for.
+- **The ten-year balance target still holds** on both news sets (27.3% and
+  28.7% against a 30% ceiling), a point or so nearer the ceiling than
+  before on the shipped news, which is inside the noise of 1,000 seeds.
+- **The index holder is still behind the bond** at both lengths.
+- **Long matches:** `TREND` wins 37 to 39% of 25-year matches, as before.

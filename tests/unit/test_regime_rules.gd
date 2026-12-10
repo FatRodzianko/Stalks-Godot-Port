@@ -148,11 +148,11 @@ func test_long_matches_damp_the_growth_bands() -> void:
 
 
 func test_the_regime_tables_are_the_published_ones() -> void:
-	assert_eq(RegimeRules.GROWTH_BAND[G], Vector2i(15, 35))
-	assert_eq(RegimeRules.GROWTH_BAND[ST], Vector2i(-3, 6))
-	assert_eq(RegimeRules.GROWTH_BAND[SL], Vector2i(2, 12))
-	assert_eq(RegimeRules.GROWTH_BAND[DE], Vector2i(-20, -5))
-	assert_eq(RegimeRules.GROWTH_BAND[DI], Vector2i(-45, -15))
+	assert_eq(RegimeRules.GROWTH_BAND[G], Vector2i(16, 36))
+	assert_eq(RegimeRules.GROWTH_BAND[ST], Vector2i(-2, 7))
+	assert_eq(RegimeRules.GROWTH_BAND[SL], Vector2i(3, 13))
+	assert_eq(RegimeRules.GROWTH_BAND[DE], Vector2i(-19, -4))
+	assert_eq(RegimeRules.GROWTH_BAND[DI], Vector2i(-44, -14))
 	assert_eq(RegimeRules.MARGIN_TARGET[G], 14.0)
 	assert_eq(RegimeRules.MARGIN_TARGET[ST], 12.0)
 	assert_eq(RegimeRules.MARGIN_TARGET[SL], 11.0)

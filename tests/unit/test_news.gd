@@ -449,11 +449,11 @@ func test_surprise_bands_measure_from_what_was_expected() -> void:
 
 
 func test_the_expectation_is_damped_and_retained_like_real_growth() -> void:
-	# GROWTH's band is 15-35, middle 25. Payout 0 retains it all.
-	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.GROWTH, 0, 10), 25.0 * DividendRules.retention_factor(0))
-	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.GROWTH, 0, 99), 12.5 * DividendRules.retention_factor(0))
+	# GROWTH's band is 16-36, middle 26. Payout 0 retains it all.
+	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.GROWTH, 0, 10), 26.0 * DividendRules.retention_factor(0))
+	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.GROWTH, 0, 99), 13.0 * DividendRules.retention_factor(0))
 	# DISTRESS shrinks; retention leaves a shrink alone.
-	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10), -30.0)
+	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10), -29.0)
 
 
 # --------------------------------------------------------------- the bag

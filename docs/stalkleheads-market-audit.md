@@ -573,7 +573,7 @@ market, all on percent news, holding dividends and fail below 5.
 ### Why a company cannot reach 0
 
 Every part of a price that comes from earnings shrinks by a proportion.
-Revenue changes by a percent a year (at worst about -45% in DISTRESS).
+Revenue changes by a percent a year (at worst about -45% in DISTRESS; -44% since D386).
 Margin moves a third of the way to its regime's target, and the lowest
 target is 1%. The multiple is held between 4 and 30. Three positive numbers
 multiplied never reach 0. A company at 50 needs about six years in a row in
@@ -1049,7 +1049,7 @@ the others. About 15-19 h in all.
   apart from the "best trader" line of the balance report.
 - Whether any chat line or news line speaks of the index as an average.
 
-## Growth on the built game (2026-12-10, measured, not adopted)
+## Growth on the built game (2026-12-10, measured; +1 adopted, D386)
 
 Asked by the owner after step 4: the index ending level and bull years at
 about half are the same fact, so would a point or two of growth a year lift
@@ -1083,7 +1083,12 @@ bond a weaker choice, adds splits, and takes a little off squeezes and
 bankruptcies. At +1 the index holder is still behind the bond; at +2 it is
 just ahead at ten years and behind at 25.
 
-**Not measured.** The leader among the ten standard strategies, which is
+**Adopted.** The owner chose +1, and it is built as every growth band in
+`RegimeRules.GROWTH_BAND` raised a point (decisions.md D386). The game was
+then measured again; see "The baseline after growth +1" in
+[stalkleheads-tuning.md](stalkleheads-tuning.md).
+
+**Not measured in this study.** The leader among the ten standard strategies, which is
 what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
 news set. Adopting it would also move every baseline again.
 

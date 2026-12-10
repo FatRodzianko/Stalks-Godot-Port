@@ -45,12 +45,15 @@ const RECOVERY_POINTS: float = 12.0
 const DISTRESS_LOSS: int = 3
 
 ## Revenue growth band per regime, in percent, as (min, max) inclusive.
+## Every band is one point higher than first published (decisions.md D386):
+## with the bands a point lower the index ended a match about where it began
+## and under half of all years were bull years.
 const GROWTH_BAND: Dictionary[EarningsRegime.Value, Vector2i] = {
-	EarningsRegime.Value.GROWTH: Vector2i(15, 35),
-	EarningsRegime.Value.STEADY: Vector2i(-3, 6),
-	EarningsRegime.Value.SLOWING: Vector2i(2, 12),
-	EarningsRegime.Value.DECLINE: Vector2i(-20, -5),
-	EarningsRegime.Value.DISTRESS: Vector2i(-45, -15),
+	EarningsRegime.Value.GROWTH: Vector2i(16, 36),
+	EarningsRegime.Value.STEADY: Vector2i(-2, 7),
+	EarningsRegime.Value.SLOWING: Vector2i(3, 13),
+	EarningsRegime.Value.DECLINE: Vector2i(-19, -4),
+	EarningsRegime.Value.DISTRESS: Vector2i(-44, -14),
 }
 
 ## The margin each regime pulls a company toward, in percent of revenue.
