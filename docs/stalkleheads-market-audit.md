@@ -804,7 +804,7 @@ All three are StalkleHeads rules. The base game shares none of this code.
 
 **Built 2026-12-10 ([D383](decisions.md)).** As planned below, with one
 addition: the index tooltip was reworded to say "the change in the total
-worth of the companies", for the owner to approve or replace.
+worth (price times shares) of the companies", the wording the owner chose.
 
 **The rule.** The index move is the percentage change in the total value
 (price times shares) of the companies alive when the year began, measured
