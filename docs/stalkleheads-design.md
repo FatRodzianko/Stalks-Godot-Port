@@ -1222,7 +1222,7 @@ hidden hand.
 
 | Risk | Containment |
 |---|---|
-| **Self-pumping.** Net worth reads the posted price, so inflating something you hold flatters your score | Bounded at 5% of fair value, decaying by 30% a year, and diluted by a desk far larger than any one player. Measured by the probe at no cost to P4 at the default match length; **on the real pipeline (S4) flow costs 5.2 points** without the squeeze, so it is not free ([D167](decisions.md)) |
+| **Self-pumping.** Net worth reads the posted price, so inflating something you hold flatters your score | Bounded at 5% of fair value, decaying by 30% a year. **Not diluted by the desk**, as this row first said: see the correction in §5.1. Measured by the probe at no cost to P4 at the default match length; **on the real pipeline (S4) flow costs 5.2 points** without the squeeze, so it is not free ([D167](decisions.md)) |
 | **Amplifying the readable signal** (§2.4's real finding) | The clamp. At 18% the leading strategy hits 61.3%; at 5% it is 23.2%, and 22.2% on the approved roster |
 | **Compounding over long matches** | **Unsolved.** At 25 years flow costs 18 points of P4. The proposed remedy is to scale the clamp with match length, as the game already scales two other things. Not measured |
 
@@ -1398,6 +1398,17 @@ note asks for more, and more is right for two reasons beyond liveliness:
    moves the `flow` term far less than one voice in eight, which is a large part of why
    the clamp in §3.10 holds. The owner's instinct and the exploit's containment are the
    same instinct.
+
+   **Correction (2026-12-09): this reason is wrong, and only the clamp contains the
+   exploit.** `flow` is driven by the *sum* of everybody's net shares, not by an
+   average, so the desk's trades are added to a player's and do not water them down.
+   And the clamp is reached long before the desk's size matters: on a 100-coin company
+   with 1,000 shares, one player buying about 112 shares (about 11,200 coins) fills the
+   whole 5% by themselves (measured, seed 0, year 5). In balance runs `flow` sits on its
+   clamp in 45% of company-years. The desk can cancel a player's push only by selling
+   the same company in the same year. Reason 2 below stands.
+   See [stalkleheads-tuning.md](stalkleheads-tuning.md), "Price impact", and
+   [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
 2. **Three traders per strategy means a strategy can disagree with itself.** Give each
    trader an individual appetite (§5.4) and the value cohort does not move as one
    block, so a player cannot read off exactly what the cohort will buy. That is what

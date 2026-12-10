@@ -235,7 +235,8 @@ news). Known and unsolved; recorded in
   by 3% at most.
 - **A wrong sentence in the design doc.** stalkleheads-design.md §3.10 and
   §5.1 say the desk's size dilutes one player's push on a price. It does
-  not: the 5% limit is reached first. The docs are not yet corrected.
+  not: the 5% limit is reached first. Corrected in the design doc on
+  2026-12-09.
 
 ## Checked and found sound
 
