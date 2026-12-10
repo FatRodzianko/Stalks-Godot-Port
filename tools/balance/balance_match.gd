@@ -72,13 +72,15 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   as a share of it. News coins fade by half a year, so half of a bad line
 ##   comes back next year whatever else happens; this measures whether that
 ##   is worth chasing (docs/stalkleheads-market-audit.md).
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND"]
+## - INDEX holds the index and nothing else, all match: the player who
+##   never picks a company.
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
-	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND",
+	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -737,6 +739,8 @@ static func _targets(
 			return held
 		&"WHISPER", &"WHISPER2":
 			return _whisper_targets(market, alive, strategy)
+		&"INDEX":
+			return [EarningsMarket.INDEX_ID]
 		&"REBOUND":
 			var struck: Array[Array] = []
 			for company: CompanyState in alive:

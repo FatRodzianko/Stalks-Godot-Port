@@ -582,6 +582,7 @@ func test_the_market_swing_levers() -> void:
 	assert_false(&"DIPPER" in BalanceMatch.ALL_STRATEGIES)
 	assert_false(&"RIDER" in BalanceMatch.ALL_STRATEGIES)
 	assert_false(&"REBOUND" in BalanceMatch.ALL_STRATEGIES)
+	assert_false(&"INDEX" in BalanceMatch.ALL_STRATEGIES)
 	var timers: Array[StringName] = [&"BOND", &"DIPPER", &"RIDER"]
 	var timed: BalanceMatch.Result = BalanceMatch.play(_library, 0, YEARS, timers)
 	assert_gt(timed.net_worth[&"DIPPER"], 0)
@@ -593,8 +594,10 @@ func test_the_market_swing_levers() -> void:
 ## each one changes a match, and the floor leaves no company under it.
 func test_the_cheap_stock_levers() -> void:
 	var changed: Array[Levers] = []
-	for index: int in 5:
+	for index: int in 7:
 		changed.append(Levers.new())
+	changed[5].growth_shift = 3
+	changed[6].distress_shift = 15
 	changed[0].news_percent = true
 	changed[0].market_news = &"even"
 	changed[1].distress_margin = -5.0

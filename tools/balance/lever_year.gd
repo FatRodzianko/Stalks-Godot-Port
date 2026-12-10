@@ -204,6 +204,9 @@ func draw_company_earnings(
 		var band: Vector2i = RegimeRules.GROWTH_BAND[next]
 		drawn = Vector2i(int(next), rng.randi_range(band.x, band.y))
 	drawn.y = levers.retained_roll(drawn.y, company.profile.payout_policy_percent)
+	drawn.y += levers.growth_shift
+	if drawn.x == int(EarningsRegime.Value.DISTRESS):
+		drawn.y += levers.distress_shift
 	return drawn
 
 

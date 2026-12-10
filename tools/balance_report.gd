@@ -97,6 +97,8 @@ extends SceneTree
 ##   --dividends-on-holding  round a dividend once per holding (study)
 ##   --fail-below=N        a company fails below this price, not at 0 (study)
 ##   --index-by-value      the index moves with its companies' total value (study)
+##   --growth-shift=N      points added to every growth roll (study)
+##   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)
 ##
 ## PUMP, named with --strategies, plays as TREND and in the last window puts
 ## everything into TREND's top pick, so its own buying lifts its closing price.
@@ -180,7 +182,9 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
   --dividends-on-holding  round a dividend once per holding (study)
   --fail-below=N        a company fails below this price, not at 0 (study)
-  --index-by-value      the index moves with its companies' total value (study)"""
+  --index-by-value      the index moves with its companies' total value (study)
+  --growth-shift=N      points added to every growth roll (study)
+  --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)"""
 
 
 func _init() -> void:
@@ -413,6 +417,10 @@ func _init() -> void:
 				levers.news_percent = true
 			"--index-by-value":
 				levers.index_by_value = true
+			"--growth-shift":
+				levers.growth_shift = value.to_int()
+			"--distress-shift":
+				levers.distress_shift = value.to_int()
 			"--dividends-on-holding":
 				levers.dividends_on_holding = true
 			"--distress-margin":
@@ -675,7 +683,7 @@ func _print_report(
 		random_vs_leader = "%.2f" % (float(medians[&"RANDOM"]) / float(medians[leader]))
 		print("  RANDOM median / leader median (P3): %s" % random_vs_leader)
 	var timer_note: String = ""
-	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND"]:
+	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND", &"INDEX"]:
 		if medians.has(timer):
 			timer_note += " %s=%.1f/%d" % [String(timer).to_lower(), 100.0 * float(wins[timer]) / count, medians[timer]]
 	var margin_note: String = ""

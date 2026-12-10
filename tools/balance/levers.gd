@@ -198,6 +198,14 @@ var sentiment_gain: float = 1.0
 ## - `fail_below`: a company whose price ends a year above 0 but below this
 ##   fails. 0 = the published rule, fail at 0.
 var news_percent: bool = false
+
+## Market growth, a study (docs/stalkleheads-market-audit.md, "Market
+## growth"). Points added to a company's growth roll: `growth_shift` to every
+## roll, whatever the regime; `distress_shift` only to a roll drawn in
+## DISTRESS, on top. A roll is a percent of revenue growth before the
+## long-match damping and the dividend retention. 0 = the published bands.
+var growth_shift: int = 0
+var distress_shift: int = 0
 var distress_margin: float = 1.0
 var dividends_on_holding: bool = false
 var fail_below: int = 0
@@ -358,6 +366,8 @@ func changes_anything() -> bool:
 		return true
 	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0 or index_by_value:
 		return true
+	if growth_shift != 0 or distress_shift != 0:
+		return true
 	if changes_regimes() or not premium.is_empty() or not squeeze:
 		return true
 	if changes_retention() or flow_limit >= 0.0 or flow_limit_at_99 >= 0.0 or flag_at >= 0.0:
@@ -506,6 +516,10 @@ func describe() -> String:
 		parts.append("fails below %d" % fail_below)
 	if index_by_value:
 		parts.append("index by value")
+	if growth_shift != 0:
+		parts.append("growth rolls %+d" % growth_shift)
+	if distress_shift != 0:
+		parts.append("DISTRESS growth rolls %+d" % distress_shift)
 	if impact > 0.0:
 		parts.append("price impact %.3f, at most %.2f a share" % [impact, impact_limit])
 	if trades_net():
