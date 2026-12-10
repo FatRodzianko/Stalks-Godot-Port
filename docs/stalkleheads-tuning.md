@@ -1340,3 +1340,52 @@ feel the difference. Any way of showing a tide on screen.
 
 **Status.** Not adopted. A study in the balance tool only; the game has none
 of these levers.
+
+### The walk at 25 years, and with more growth (2026-12-10)
+
+The two things the table above left out. Walk ±50 (limit 120), shipped
+news, 1,000 matches. "Growth +1 more" is `--growth-shift=1` on top of the
+built game, which would be two points over the first-published bands. The
+bond ends on 13,426 at ten years and 20,893 at 25.
+
+| Variant | Leader | LOWPE | Bond wins | Bull years | Bankruptcies | Squeezes | Splits | Broad years | Mean index move | TREND median | RANDOM median | DIPPER | RIDER |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 y, as built | TREND 29.2% | 18.3% | 1.9% | 53.3% | 0.93 | 0.79 | 2.03 | 11.1% | 8.6% | 23,574 | 14,207 | 0.3% / 12,098 | 1.4% / 14,432 |
+| 10 y, walk | TREND 25.2% | 17.9% | 5.0% | 50.8% | 1.22 | 0.85 | 2.54 | 33.6% | 15.3% | 21,300 | 13,204 | 0.1% / 11,376 | 3.0% / 14,869 |
+| 10 y, walk, growth +1 more | TREND 25.8% | 20.0% | 3.9% | 53.1% | 1.11 | 0.80 | 2.98 | 33.6% | 15.4% | 23,665 | 15,060 | 0.2% / 12,076 | 2.7% / 15,650 |
+| 10 y, growth +1 more alone | TREND 29.3% | 18.5% | 1.1% | 57.5% | 0.84 | 0.75 | 2.47 | 11.1% | 8.7% | 25,712 | 15,144 | not run | not run |
+| 25 y, as built | TREND 39.1% | 25.5% | 0.3% | 51.2% | 3.60 | 2.35 | 4.45 | 12.6% | 9.4% | 100,880 | 23,569 | 0.0% / 13,231 | 0.3% / 24,208 |
+| 25 y, walk | TREND 31.2% | 26.8% | 1.0% | 50.3% | 4.36 | 2.52 | 4.99 | 34.7% | 16.2% | 82,701 | 23,390 | 0.1% / 12,283 | 1.7% / 26,329 |
+| 25 y, walk, growth +1 more | TREND 31.8% | 28.2% | 0.5% | 51.7% | 3.90 | 2.25 | 6.16 | 34.2% | 16.3% | 105,149 | 28,711 | 0.0% / 13,327 | 0.4% / 28,852 |
+| 25 y, growth +1 more alone | TREND 36.8% | 26.7% | 0.2% | 54.5% | 3.12 | 2.15 | 5.67 | 12.2% | 9.4% | 123,168 | 30,744 | not run | not run |
+
+**What it shows.**
+
+- **The walk does not run away in a long match.** Broad years are 34.7% at
+  25 years against 33.6% at ten, and the mean index move 16.2% against
+  15.3%.
+- **It narrows the long match.** `TREND` wins 31.2% of 25-year matches under
+  the walk against 39.1% without, the nearest a 25-year leader has come to
+  the 30% ceiling, which is scoped to ten years.
+- **It still cannot be timed at 25 years.** `DIPPER` stays under the bond.
+  `RIDER` is above the bond with or without the walk (24,208 without,
+  26,329 with) and wins under 2% either way.
+- **One more point of growth pays the walk's bull-year cost back:** 53.1% at
+  ten years against 53.3% as built, and 51.7% against 51.2% at 25. The
+  leader stays near 26% and 32%, and bankruptcies come most of the way back
+  (1.11 against 0.93 at ten years).
+- **The price of that pairing is splits and money:** 2.98 splits in a
+  ten-year match against 2.03, 6.16 against 4.45 at 25, and every stock
+  strategy ends about as rich as it does today or richer.
+
+**An idea tabled by the owner (2026-12-10): the bond's rate as the walk's
+face.** The bond pays a fixed 3 a share (design §3.8), and that 3% is the
+rate the base multiple is derived from. A rate that moved, pulling every
+valuation with it and paying the bond more or less, is the same walk with a
+visible cause, and gives the bond a reason to be held in a bad stretch. Not
+measured: the tool has no lever for the bond's coupon, and a player who
+moves to the bond when the rate is high has not been tried. The owner wants
+to look at this after the walk; nothing is built.
+
+**Status.** Not adopted.
+
