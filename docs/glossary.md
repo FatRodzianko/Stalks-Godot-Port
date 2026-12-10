@@ -257,7 +257,7 @@ stock rather than a better one (§3.10a).
 
 **Derived mood** — in StalkleHeads the year's bull or bear label is not rolled. It is a report of what the index did: BULL when the index rose, BEAR otherwise, set after every price is final. It still chooses which bag next year's event comes from (§3.1, decisions.md D153).
 
-**Index move** — the mean percentage price move, before splits, of the companies alive at the start of the year; a company that went bankrupt that year counts -100. It is what moves My Mutuals and Me Inc., what decides the mood, and, clamped, next year's sentiment.
+**Index move** — the percentage change, before splits, in the total value (price times shares) of the companies alive at the start of the year; a company that went bankrupt that year is worth nothing. Until D383 it was the plain mean of their percentage moves, which let a company priced 2 swing it as far as one priced 200. It is what moves My Mutuals and Me Inc., what decides the mood, and, clamped, next year's sentiment.
 
 **The index** — in StalkleHeads, My Mutuals and Me Inc.: a row whose price is the market's, moved each year by the index move from a level kept unrounded. It carries no events of its own, splits above 300 like a company, and pays the average of its constituents' dividends (decisions.md D157).
 

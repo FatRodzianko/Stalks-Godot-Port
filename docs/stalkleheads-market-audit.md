@@ -777,9 +777,9 @@ Twenty-five years:
   ledger of a tool run does not show it. A game build would need it as its
   own ledger line.
 
-## Build plan 2 (2026-12-10, awaiting the owner's go-ahead)
+## Build plan 2 (2026-12-10, step 1 built)
 
-**Nothing here is built.** The owner asked for a plan for three rules that
+**Step 1 is built; steps 2 to 4 are not.** The owner asked for a plan for three rules that
 came out of the measurements above, and judged the growth change a tangent.
 
 | Rule | What a player gets from it |
@@ -801,6 +801,10 @@ Deliberately not in the plan:
 All three are StalkleHeads rules. The base game shares none of this code.
 
 ### Step 1: the index by value
+
+**Built 2026-12-10 ([D383](decisions.md)).** As planned below, with one
+addition: the index tooltip was reworded to say "the change in the total
+worth of the companies", for the owner to approve or replace.
 
 **The rule.** The index move is the percentage change in the total value
 (price times shares) of the companies alive when the year began, measured

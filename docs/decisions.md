@@ -14527,3 +14527,64 @@ and took this fix and the bars (D381) only.
 
 **Tests.** `tests/unit/test_gameplay_screen.gd`:
 `test_the_rankings_heading_stands_over_its_columns`.
+
+### D383 - The StalkleHeads index moves by its companies' total value
+
+**Date:** 2026-12-10. **Asked for by:** the owner, as step 1 of "Build plan
+2" in [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
+
+**The fault.** The index move was the plain mean of the companies'
+percentage moves (D157, design §3.9). Every company counted the same,
+whatever it was worth. A failing company in this mode lingers at 1 to 5
+coins, where a move of one coin is 20% to 100%, so a handful of nearly
+worthless companies moved the index more than the rest of the board
+together. Measured over 300 ten-year matches: the index rose 30% where the
+index of only the companies priced over 10 rose 13%, and at 25 years 210%
+against 72%. The cheap companies decided the year's mood in about 15% of the
+years that had one. A player holding the board saw the index up in matches
+where most of their holdings were down.
+
+**The rule.** `EarningsYearResolver.index_move_percent` is now the
+percentage change in the total value (price times shares outstanding) of the
+companies alive at the start of the year. It is measured before splits, on
+the shares each company had before the year's split, so a split still does
+not move the index. A company that went bankrupt this year is worth 0; one
+already bankrupt is not counted.
+
+**What follows from it, by design.**
+
+- The mood (the sign of the index move) and next year's sentiment (the
+  index move, clamped) follow the new figure, as does the market news's
+  choice of headline, which is sorted by the index move. They all call the
+  one function.
+- Measured in the balance tool before the build (1,000 ten-year matches,
+  even news): bull years about 50% where they were about 57%; the mean size
+  of an index move 8.6% where it was 10.2%.
+- **The index no longer rises over a match.** It was only rising because of
+  the fault. Its price is about flat over ten years, so a player who holds
+  only the index ends behind one who holds only the bond (about 11,600
+  against 13,426). The owner was shown this and chose the honest index.
+  Raising the growth bands by 1 or 2 points would restore a rising index and
+  is measured in the audit document; it was judged a separate matter and not
+  done.
+
+**What does not change.** The index's dividend is still the mean of its
+constituents' dividends (D157). The index's own split, its bankruptcy only
+when every constituent fails, and the unrounded level it is posted from are
+as they were.
+
+**What this rules out:** reading the index as "the average stock". It is the
+market's total worth. A screen or a line of text that calls it an average is
+now wrong; the index tooltip (`TermTips.INDEX_LEVEL`) was reworded.
+
+**The tools.** The balance tool's `--index-by-value` option, which measured
+this before it was built, is removed: the game does it.
+
+**Tests.** `tests/unit/test_earnings_year_resolver.gd`: the index tests are
+rewritten for the new figure, and
+`test_a_cheap_company_doubling_moves_the_index_by_its_share_of_the_value`
+is the regression test. The StalkleHeads golden record is re-pinned, since
+every match's index, mood and sentiment change. Its seed changed with it,
+from 20261203 to 20261207: the old seed's match no longer contained a short
+squeeze or wiped the borrower out, both of which the test requires so that
+the record covers them. 20261207 is the next seed whose match has both.

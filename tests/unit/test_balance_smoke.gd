@@ -612,7 +612,7 @@ func test_the_cheap_stock_levers() -> void:
 	changed[2].dividends_on_holding = true
 	# A floor high enough to catch a company in a match this short.
 	changed[3].fail_below = 60
-	changed[4].index_by_value = true
+	changed[4].growth_shift = -3
 	var even: Levers = Levers.new()
 	even.market_news = &"even"
 	var with_even: BalanceMatch.Result = BalanceMatch.play(

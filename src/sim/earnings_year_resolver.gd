@@ -515,28 +515,33 @@ func valuation_performance(market: EarningsMarket, company: CompanyState) -> flo
 	return market.performance_of(company)
 
 
-## §3.9: the mean percentage move of the companies alive at the start of the
-## year, measured before splits. One that went bankrupt this year counts -100;
+## §3.9: the percentage change in the total value (price x shares) of the
+## companies alive at the start of the year, measured before splits, so both
+## sides count the same shares. One that went bankrupt this year is worth 0;
 ## one that was already bankrupt is not a constituent any more. 0 when there
 ## are none. `before` holds each company's state at the start of the year.
+##
+## By value and not the plain mean of the companies' percentage moves, which
+## it was until decisions.md D383: a company priced 2 that rose to 4 counted
+## +100% in the mean and lifted the index as much as a company priced 200
+## doubling would, so the index rose in matches where most holdings fell
+## (docs/stalkleheads-market-audit.md, finding 1).
 static func index_move_percent(
 	before: Dictionary[StringName, CompanyState],
 	alive: Array[CompanyState],
 ) -> float:
-	var total: float = 0.0
-	var counted: int = 0
+	var was: float = 0.0
+	var now: float = 0.0
 	for company: CompanyState in alive:
-		var was: int = before[company.id].price
-		if was <= 0:
+		var start: CompanyState = before[company.id]
+		if start.price <= 0:
 			continue
-		counted += 1
-		if company.price <= TradeRules.BANKRUPT_AT_OR_BELOW:
-			total -= 100.0
-		else:
-			total += float(company.price - was) * 100.0 / float(was)
-	if counted == 0:
+		was += float(start.price) * float(start.shares_outstanding)
+		if company.price > TradeRules.BANKRUPT_AT_OR_BELOW:
+			now += float(company.price) * float(company.shares_outstanding)
+	if was <= 0.0:
 		return 0.0
-	return total / float(counted)
+	return (now - was) * 100.0 / was
 
 
 ## §3.1: BULL exactly when the index rose. A flat year is BEAR.

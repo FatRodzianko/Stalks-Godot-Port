@@ -1182,16 +1182,24 @@ weights, and what each contributed to the index this year. Its price is the inde
 level:
 
 ```
-for each surviving constituent c:
-    move_pct(c) = (price_after_event(c) - price_before(c)) * 100 / price_before(c)
-# a constituent that went bankrupt this year contributes -100 in that year only
-index_move_pct = sum(move_pct) / count
+value_before = sum over constituents of price_before(c) * shares(c)
+value_after  = sum over surviving constituents of price_after_event(c) * shares(c)
+# a constituent that went bankrupt this year is worth 0 in that year only
+index_move_pct = (value_after - value_before) * 100 / value_before
 index_price     = index_price * (100 + index_move_pct) / 100
 ```
 
-Computed from **pre-split** prices, so a constituent splitting does not halve the
-index — which is the divisor problem every real index has, solved here by measuring
-moves rather than levels. The index itself then splits above 300 and doubles its own
+**Changed 2026-12-10 ([D383](decisions.md)).** As first built, the index move was the
+plain mean of the constituents' percentage moves (`sum(move_pct) / count`). A company
+priced 2 that rose to 4 then counted +100% and moved the index as far as a company
+priced 200 doubling. Failing companies linger at 1 to 5 coins in this mode, so the
+index rose about 30% over ten years while a typical holding fell
+([stalkleheads-market-audit.md](stalkleheads-market-audit.md), finding 1). By value,
+each company counts for what it is worth.
+
+Computed from **pre-split** prices and the shares of before the split, so a
+constituent splitting does not move the index — which is the divisor problem every
+real index has, solved here by measuring the year's change rather than a level. The index itself then splits above 300 and doubles its own
 holders' shares like anything else.
 
 Three consequences:
@@ -3160,7 +3168,7 @@ Then the mode's own rules:
   pays; a policy of 35 reproduces the single regime table exactly; the retention factor
   applies to positive revenue growth only.
 - **The index** — tracks its constituents; a constituent's split does not move it; a
-  bankrupt constituent contributes −100% once and then drops out; it cannot fail unless
+  bankrupt constituent is worth nothing once and then drops out; it cannot fail unless
   all of them do.
 - **The event** — drawn before prices from the bag of last year's mood, the bull bag in
   year 1 (§10.2) (*superseded for market news by D301: chosen by this year's mood and
@@ -3503,7 +3511,7 @@ so that the entry can be copied rather than reconstructed.
 | E2 | **StalkleHeads sets its own scale and inherits no base-game number** it does not need: not the starting price, not the split threshold, not the stat block, not the dividends, not the mood weighting. Only the names, the descriptions and the idea of buying stalks are shared | §3.2.2 |
 | F | **One bankruptcy pass, not two**, because there is one price-setting step. The two must-preserve orderings are untouched | §3.6, §4 |
 | G | **BERRY BONDS is unchanged and becomes the yardstick**; its 3% yield is where the 12.5× base multiple comes from | §3.8 |
-| H | **Mutuals is an index of pre-split moves**, which is how the divisor problem is avoided | §3.9 |
+| H | **Mutuals is an index of pre-split moves**, which is how the divisor problem is avoided. By value since [D383](decisions.md) | §3.9 |
 | I | **StalkleHeads has its own year pipeline, sharing the back half**, rather than hooks in the shared resolver — because the revised year reorders steps, and hooks would need `if mode ==` to do it. Replaces the first draft's `MarketModel` | §10.2 |
 | I2 | **In StalkleHeads the event is drawn from the bag of last year's mood**, since this year's does not exist yet; the bull bag in year 1 (*superseded by D301: market news is chosen by this year's mood worked out without it*) | §10.2 |
 | J | **Derived figures are not sent; inputs travel and the receiver recomputes** — the sibling of the existing "definitions are not sent" rule, and what makes the 99-year payload affordable | §9.1, §9.2 |

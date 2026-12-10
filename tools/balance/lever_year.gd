@@ -177,30 +177,7 @@ func _move_index(state: GameState, move: float, changes: Dictionary[StringName, 
 	if floored:
 		move = index_move_percent(_year.before, _year.alive)
 		_result.index_move_percent = move
-	if levers.index_by_value and _year != null:
-		move = value_move_percent(_year.before, _year.alive)
-		_result.index_move_percent = move
 	super(state, move, changes)
-
-
-## `Levers.index_by_value`: the percentage change in the total value (price x
-## shares) of the companies alive at the start of the year. Called before the
-## splits, so both sides count the same shares; a failed company is worth 0.
-static func value_move_percent(
-	before: Dictionary[StringName, CompanyState],
-	alive: Array[CompanyState],
-) -> float:
-	var was: float = 0.0
-	var now: float = 0.0
-	for company: CompanyState in alive:
-		var start: CompanyState = before[company.id]
-		if start.price <= 0:
-			continue
-		was += float(start.price) * float(start.shares_outstanding)
-		now += float(maxi(0, company.price)) * float(company.shares_outstanding)
-	if was <= 0.0:
-		return 0.0
-	return (now - was) * 100.0 / was
 
 
 ## `Levers.reverse_split_below`, after the year: the mirror of

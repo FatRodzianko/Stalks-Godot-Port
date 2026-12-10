@@ -494,7 +494,16 @@ func test_the_index_is_never_hit_by_market_news() -> void:
 
 # ------------------------------------------------------------------ the index
 
-func test_the_index_moves_by_the_mean_pre_split_move() -> void:
+## Each company's shares now, by id: read before a year, they are the shares
+## the index move counts on both sides of it (a split comes after).
+func _shares_by_id(state: GameState) -> Dictionary[StringName, int]:
+	var shares: Dictionary[StringName, int] = {}
+	for company: CompanyState in state.market.companies:
+		shares[company.id] = company.shares_outstanding
+	return shares
+
+
+func test_the_index_moves_by_the_pre_split_change_in_total_value() -> void:
 	var saw_a_split: bool = false
 	for seed_value: int in 10:
 		var state: GameState = _new_state(20)
@@ -502,17 +511,18 @@ func test_the_index_moves_by_the_mean_pre_split_move() -> void:
 		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
 		for year: int in 20:
 			var level_before: float = state.market.index_level
+			var shares: Dictionary[StringName, int] = _shares_by_id(state)
 			var result: EarningsYearResult = resolver.advance_year(state, rng)
-			var total: float = 0.0
+			var was: float = 0.0
+			var now: float = 0.0
 			for company_id: StringName in result.ledgers:
 				var ledger: PriceLedger = result.ledgers[company_id]
-				if result.change_for(company_id).went_bankrupt:
-					total -= 100.0
-				else:
-					total += float(ledger.price_after - ledger.price_before) * 100.0 / float(ledger.price_before)
+				was += float(ledger.price_before) * float(shares[company_id])
+				if not result.change_for(company_id).went_bankrupt:
+					now += float(ledger.price_after) * float(shares[company_id])
 				if result.change_for(company_id).did_split:
 					saw_a_split = true
-			var expected: float = total / float(result.ledgers.size())
+			var expected: float = (now - was) * 100.0 / was
 			assert_almost_eq(result.index_move_percent, expected, 0.000001)
 			var index_change: StalkYearChange = result.change_for(EarningsMarket.INDEX_ID)
 			var posted: int = int(level_before * (100.0 + expected) / 100.0)
@@ -521,21 +531,24 @@ func test_the_index_moves_by_the_mean_pre_split_move() -> void:
 	assert_true(saw_a_split, "a constituent split somewhere, and the index was measured before it")
 
 
-func test_a_bankrupt_constituent_counts_minus_100_once_and_then_drops_out() -> void:
+func test_a_bankrupt_constituent_is_worth_nothing_once_and_then_drops_out() -> void:
 	var state: GameState = _new_state()
 	_doom(state, &"meowly")
 	var resolver: EarningsYearResolver = _quiet_resolver()
 	var rng: RandomNumberGenerator = StalksFixture.rng(6)
+	var shares: Dictionary[StringName, int] = _shares_by_id(state)
 
 	var first: EarningsYearResult = resolver.advance_year(state, rng)
 	assert_true(first.change_for(&"meowly").went_bankrupt)
-	var others: float = 0.0
+	var was: float = 0.0
+	var now: float = 0.0
 	for company_id: StringName in first.ledgers:
-		if company_id == &"meowly":
-			continue
 		var ledger: PriceLedger = first.ledgers[company_id]
-		others += float(ledger.price_after - ledger.price_before) * 100.0 / float(ledger.price_before)
-	assert_almost_eq(first.index_move_percent, (others - 100.0) / float(first.ledgers.size()), 0.000001)
+		# The failed company's value at the start still counts; its value now is 0.
+		was += float(ledger.price_before) * float(shares[company_id])
+		if company_id != &"meowly":
+			now += float(ledger.price_after) * float(shares[company_id])
+	assert_almost_eq(first.index_move_percent, (now - was) * 100.0 / was, 0.000001)
 
 	var second: EarningsYearResult = resolver.advance_year(state, rng)
 	assert_false(second.ledgers.has(&"meowly"), "a dead company is not a constituent any more")
@@ -589,9 +602,37 @@ func test_index_move_counts_only_companies_alive_at_the_start_of_the_year() -> v
 	var before: Dictionary[StringName, CompanyState] = {a.id: a.copy(), b.id: b.copy(), c.id: c.copy()}
 	a.price = int(before[a.id].price * 1.1)
 	b.price = -3
-	var expected: float = (float(a.price - before[a.id].price) * 100.0 / float(before[a.id].price) - 100.0) / 2.0
+	# b failed this year: its starting value counts and its value now is 0.
+	var was: float = (
+		float(before[a.id].price) * float(a.shares_outstanding)
+		+ float(before[b.id].price) * float(b.shares_outstanding)
+	)
+	var now: float = float(a.price) * float(a.shares_outstanding)
+	var expected: float = (now - was) * 100.0 / was
 	assert_almost_eq(EarningsYearResolver.index_move_percent(before, [a, b, c] as Array[CompanyState]), expected, 0.000001)
 	assert_eq(EarningsYearResolver.index_move_percent({}, [] as Array[CompanyState]), 0.0, "no constituents, no move")
+
+
+## The regression test for decisions.md D383. Under the plain mean of the
+## moves, the cheap company's +100% and the dear one's 0% made the index rise
+## 50%. By value the index rises by the cheap company's share of the whole.
+func test_a_cheap_company_doubling_moves_the_index_by_its_share_of_the_value() -> void:
+	var cheap: CompanyState = CompanyState.new(_library.company_by_id(&"springfield"))
+	var dear: CompanyState = CompanyState.new(_library.company_by_id(&"stryker"))
+	cheap.price = 2
+	cheap.shares_outstanding = 1000
+	dear.price = 200
+	dear.shares_outstanding = 1000
+	var before: Dictionary[StringName, CompanyState] = {cheap.id: cheap.copy(), dear.id: dear.copy()}
+	cheap.price = 4
+	var move: float = EarningsYearResolver.index_move_percent(before, [cheap, dear] as Array[CompanyState])
+	assert_almost_eq(move, 2000.0 * 100.0 / 202000.0, 0.000001)
+
+	# A split after the year doubles the shares and halves the price; the index
+	# is measured before it, on the same shares both sides.
+	dear.price = 400
+	move = EarningsYearResolver.index_move_percent(before, [cheap, dear] as Array[CompanyState])
+	assert_almost_eq(move, (4000.0 + 400000.0 - 202000.0) * 100.0 / 202000.0, 0.000001)
 
 
 # ----------------------------------------------------- the bond as yardstick

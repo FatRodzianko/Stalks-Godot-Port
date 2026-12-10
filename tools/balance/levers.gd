@@ -241,10 +241,8 @@ var distress_margin: float = 1.0
 var dividends_on_holding: bool = false
 var fail_below: int = 0
 
-## The index moves by the change in the total value of its companies (price x
-## shares, measured before splits), not by the plain average of their
-## percentage moves. A 1-coin company then counts for what it is worth.
-var index_by_value: bool = false
+## The index by value was a lever here until the game adopted it
+## (decisions.md D383, `EarningsYearResolver.index_move_percent`).
 
 ## Price impact (tools/balance/lever_impact.gd), a study, not a game rule: a
 ## trader's q-th share of one company in one window moves its price against it
@@ -395,7 +393,7 @@ func changes_anything() -> bool:
 		return true
 	if tide_swing > 0 or sentiment_gain != 1.0:
 		return true
-	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0 or index_by_value:
+	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0:
 		return true
 	if distress_drain > 0 or collapse_chance > 0 or distress_loss > 0:
 		return true
@@ -549,8 +547,6 @@ func describe() -> String:
 		parts.append("dividends on the holding")
 	if fail_below > 0:
 		parts.append("fails below %d" % fail_below)
-	if index_by_value:
-		parts.append("index by value")
 	if distress_years_fail > 0:
 		parts.append("fails in DISTRESS year %d" % distress_years_fail)
 	if distress_drain > 0:

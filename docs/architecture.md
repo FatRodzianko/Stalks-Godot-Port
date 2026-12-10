@@ -1376,7 +1376,7 @@ market.sentiment_used = market.sentiment       # what this year is valued on
                     result.net_shares_priced[id])
     the squeezed company: premium = spike + whatever the year took off; price += premium
     ledger = PriceLedger.between(copy, company); row.price = company.price
-6   index move = mean pre-split % move (bankrupt this year = -100)
+6   index move = % change in the companies' total value, pre-split (bankrupt this year = worth 0; D383)
     index_level *= (100 + move) / 100
 7   mood = BULL if move > 0 else BEAR; market.sentiment = clamp(move, -20, 20)
 8   bankruptcy, one pass: price <= 0 -> row bankrupt, holders wiped out (traders' too),

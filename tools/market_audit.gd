@@ -13,7 +13,7 @@ extends SceneTree
 ## --market-news=shipped|even|none (default even), and the cheap-stock rules
 ## of the study, as the balance tool takes them (tools/balance/levers.gd):
 ## --news-percent, --distress-margin=F, --dividends-on-holding, --fail-below=N,
-## --index-by-value, --growth-shift=N, --distress-shift=N,
+## --growth-shift=N, --distress-shift=N,
 ## --distress-years-fail=N, --reverse-split-below=N, --distress-drain=N,
 ## --collapse-chance=N, --distress-loss=N.
 
@@ -45,8 +45,6 @@ func _init() -> void:
 		match parts[0]:
 			"--news-percent":
 				levers.news_percent = true
-			"--index-by-value":
-				levers.index_by_value = true
 			"--distress-years-fail":
 				levers.distress_years_fail = parts[1].to_int()
 			"--distress-drain":

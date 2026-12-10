@@ -96,7 +96,6 @@ extends SceneTree
 ##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
 ##   --dividends-on-holding  round a dividend once per holding (study)
 ##   --fail-below=N        a company fails below this price, not at 0 (study)
-##   --index-by-value      the index moves with its companies' total value (study)
 ##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
 ##   --reverse-split-below=N  ten shares become one under this price (study)
 ##   --distress-drain=N    coins off the price per straight DISTRESS year (study)
@@ -187,7 +186,6 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
   --dividends-on-holding  round a dividend once per holding (study)
   --fail-below=N        a company fails below this price, not at 0 (study)
-  --index-by-value      the index moves with its companies' total value (study)
   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
   --reverse-split-below=N  ten shares become one under this price (study)
   --distress-drain=N    coins off the price per straight DISTRESS year (study)
@@ -425,8 +423,6 @@ func _init() -> void:
 				levers.net_trades = true
 			"--news-percent":
 				levers.news_percent = true
-			"--index-by-value":
-				levers.index_by_value = true
 			"--distress-years-fail":
 				levers.distress_years_fail = value.to_int()
 			"--distress-drain":
