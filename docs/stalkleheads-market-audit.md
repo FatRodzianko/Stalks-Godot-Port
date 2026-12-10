@@ -777,9 +777,9 @@ Twenty-five years:
   ledger of a tool run does not show it. A game build would need it as its
   own ledger line.
 
-## Build plan 2 (2026-12-10, step 1 built)
+## Build plan 2 (2026-12-10, steps 1 and 2 built)
 
-**Step 1 is built; steps 2 to 4 are not.** The owner asked for a plan for three rules that
+**Steps 1 and 2 are built; steps 3 and 4 are not.** The owner asked for a plan for three rules that
 came out of the measurements above, and judged the growth change a tangent.
 
 | Rule | What a player gets from it |
@@ -888,6 +888,46 @@ match. The 25-year lead of `LOWPE` on the shipped news (about 45%) was
 there before this step and is not caused by it.
 
 ### Step 2: a loss in DISTRESS
+
+**Built 2026-12-10 ([D384](decisions.md)), at a size of 3, chosen by the
+owner from the table below.** As planned, with these differences:
+
+- The year's "revenue growth" figure includes the cut, so it is still the
+  real change in revenue. The earnings report reads that figure.
+- The size reaches the tool through a seam on the resolver
+  (`EarningsYearResolver.distress_loss`), like the flow limit, and
+  `--distress-loss=N` overrides it. A constant cannot be overridden.
+- "A company with no revenue fails" is one method,
+  `CompanyState.is_worthless`, used by the bankruptcy pass, the index move
+  and the moves worked out before the news.
+
+**The built rule at each size.** `--market-news=even`, the standard
+strategies plus `INDEX`, `PENNY` and `PENNY10`; balance figures from 1,000
+matches, the cheap-company figures from 300 (`tools/market_audit.gd`).
+
+| Size | Years | Bankruptcies a match | Alive at the end, of 18 | Priced 1-5: failed / doubled next year | Leader | `PENNY` median / wins | Bankruptcies from a price over 10 |
+|---|---|---|---|---|---|---|---|
+| 0 | 10 | 0.28 | 17.7 | 6.2% / 29.0% | `PENNY10` 22.4% | 13,426 / 17.9% | 0.05 |
+| 1 | 10 | 0.51 | 17.5 | 12.7% / 30.1% | `PENNY10` 18.7% | 13,426 / 17.4% | 0.05 |
+| 2 | 10 | 0.81 | 17.2 | 20.0% / 28.1% | `TREND` 19.0% | 13,426 / 16.6% | 0.05 |
+| **3** | 10 | 1.10 | 16.9 | 27.3% / 25.8% | `TREND` 20.3% | 6,762 / 14.9% | 0.05 |
+| 4 | 10 | 1.34 | 16.7 | 30.7% / 25.2% | `TREND` 20.4% | 20 / 14.6% | 0.06 |
+| 0 | 25 | 1.19 | 16.8 | 5.3% / 25.2% | `LOWPE` 26.8% | 49,287 / 12.4% | 0.12 |
+| 1 | 25 | 2.32 | 15.7 | 11.7% / 22.8% | `LOWPE` 26.5% | 1 / 8.5% | 0.16 |
+| 2 | 25 | 3.26 | 14.7 | 17.0% / 21.4% | `TREND` 33.0% | 0 / 6.8% | 0.16 |
+| **3** | 25 | 4.06 | 13.9 | 21.4% / 22.3% | `TREND` 35.8% | 0 / 5.9% | 0.25 |
+| 4 | 25 | 4.75 | 13.3 | 26.0% / 20.9% | `TREND` 40.1% | 0 / 3.6% | 0.27 |
+
+Bull years are 48% to 51% at every size.
+
+**Why 3.** It is the size at which a company priced 1 to 5 fails about as
+often as it doubles in a ten-year match (27% and 26%), with about one
+bankruptcy a match and 14 of 18 companies alive after 25 years.
+
+**The known cost.** In 25-year matches `TREND`'s share of wins rises with
+the size and is 35.8% at 3, over the 30% ceiling the balance work holds to
+(P4). At 10 years it is 20%. The owner was shown this and chose 3. It is
+the first thing for step 4 to look at.
 
 **The rule, as proposed for the game.** In earnings season, a company that
 is in DISTRESS this year has its revenue cut in the proportion that a fixed

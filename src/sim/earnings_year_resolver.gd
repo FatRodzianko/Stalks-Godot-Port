@@ -134,6 +134,7 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 			draws.growth_rolls.get(company.id, 0),
 			market.performance_of(company),
 			state.settings.max_years,
+			distress_loss(state),
 		)
 		result.regimes[company.id] = company.regime
 		result.growth_rolls[company.id] = company.growth_roll
@@ -251,6 +252,7 @@ func replay_year(state: GameState, result: EarningsYearResult) -> void:
 			result.growth_rolls.get(company.id, 0),
 			market.performance_of(company),
 			state.settings.max_years,
+			distress_loss(state),
 		)
 
 	_end_or_hold_squeezes(state, result, year)
@@ -383,7 +385,7 @@ func moves_before_news(state: GameState, result: EarningsYearResult, year: YearI
 		if company.id == squeezed_id:
 			twin.price += result.squeeze_spike + maxi(0, was - twin.price)
 		twins.append(twin)
-		if twin.price <= TradeRules.BANKRUPT_AT_OR_BELOW:
+		if twin.is_worthless():
 			moves.company_moves[company.id] = -100.0
 		elif was > 0:
 			moves.company_moves[company.id] = float(twin.price - was) * 100.0 / float(was)
@@ -484,6 +486,14 @@ func draw_company_earnings(
 	return Vector2i(int(next), rng.randi_range(band.x, band.y))
 
 
+## What a year in DISTRESS costs a company, in coins of its price
+## (`CompanyState.replay_earnings`, decisions.md D384). **A seam for the
+## balance tool only**, which overrides it to measure other sizes; nothing in
+## the game overrides it.
+func distress_loss(_state: GameState) -> int:
+	return RegimeRules.DISTRESS_LOSS
+
+
 ## §5.3: the chance, in percent, of a squeeze this year. `top_short_percent`
 ## is the most shorted flagged company's short interest, in percent of its
 ## shares; the chance rises with it (D272). **A seam for the balance tool
@@ -537,7 +547,7 @@ static func index_move_percent(
 		if start.price <= 0:
 			continue
 		was += float(start.price) * float(start.shares_outstanding)
-		if company.price > TradeRules.BANKRUPT_AT_OR_BELOW:
+		if not company.is_worthless():
 			now += float(company.price) * float(company.shares_outstanding)
 	if was <= 0.0:
 		return 0.0
@@ -593,7 +603,7 @@ func _apply_bankruptcies(
 ) -> void:
 	var failing: Array[StalkState] = []
 	for company: CompanyState in alive:
-		if company.price <= TradeRules.BANKRUPT_AT_OR_BELOW:
+		if company.is_worthless():
 			company.fail()
 			failing.append(state.stalk_by_id(company.id))
 	var index_row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)

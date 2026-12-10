@@ -14588,3 +14588,73 @@ every match's index, mood and sentiment change. Its seed changed with it,
 from 20261203 to 20261207: the old seed's match no longer contained a short
 squeeze or wiped the borrower out, both of which the test requires so that
 the record covers them. 20261207 is the next seed whose match has both.
+
+### D384 - A year in DISTRESS costs a company 3 coins of its price
+
+**Date:** 2026-12-10. **Asked for by:** the owner, as step 2 of "Build plan
+2" in [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
+
+**The fault.** A StalkleHeads company could almost never reach 0. Its price
+is worked out fresh each year from its accounts; revenue moves by a
+percentage, the margin moves a third of the way to its regime's target (1%
+in DISTRESS) and the multiple never goes under 4. So a failing company
+shrank toward nothing without arriving, and sat at 1 to 5 coins for years.
+Measured: a company priced 1 to 5 failed in the next year 6% of the time
+and doubled 30% of the time, a ten-year match saw 0.28 bankruptcies, and a
+player who bought only such companies had the best record on the board. The
+base game never had this, because its prices move by whole coins. The owner
+wanted a penny stock to feel like a gamble that could go either way.
+
+**The rule.** In earnings season, after the accounts move as before, a
+company that is in DISTRESS keeps `(price - 3) / price` of its revenue,
+never less than none, on the price it ended last year at
+(`CompanyState.replay_earnings`, `RegimeRules.DISTRESS_LOSS`). Profit
+follows revenue. A company left with no revenue fails that year
+(`CompanyState.is_worthless`), even if good news or a squeeze is still in
+its price.
+
+**Why revenue and not coins off the price.** Coins taken off the price
+alone come back the next year, because the price is recomputed from the
+accounts. That was tried in the balance tool and made a recovering company
+jump several hundred percent. A cut to revenue stays. It also needs nothing
+new on screen or on the wire: the Company tab's price breakdown shows it in
+its earnings line, revenue is already sent to clients, and a client's
+replay and a whisper both go through `replay_earnings`.
+
+**Why 3.** The built rule was measured at 0 to 4 (the table is in the audit
+document, step 2). At 3 a company priced 1 to 5 fails 27% of the time and
+doubles 26% of the time in a ten-year match; there are 1.1 bankruptcies a
+match at ten years and 4.1 at 25, with 13.9 of 18 companies alive after 25.
+Failures of a company that was priced over 10 the year before stay rare.
+
+**Known cost, accepted by the owner.** In 25-year matches the
+trend-following strategy's share of wins rises with the size: 33.0% at 2,
+35.8% at 3, 40.1% at 4, against a ceiling of 30% (P4). At ten years it is
+20%. Step 4 of the plan looks at this first.
+
+**Smaller choices.**
+
+- `revenue_growth_percent` includes the cut, so it is the year's real
+  change in revenue. The earnings report compares it with what the regime
+  led one to expect, so a cheap company in DISTRESS reads as a bad miss.
+- The size reaches the balance tool through
+  `EarningsYearResolver.distress_loss`, a seam like `flow_limit_fraction`.
+  Whispers use the game's size whatever the tool is told.
+- A company that fails for having no revenue may show a last price
+  breakdown that ends a few coins above 0, as one that failed below 0
+  already ends below it. The row shows 0 and BANKRUPT!!!.
+
+**What this rules out:** tuning DISTRESS by its growth band or margin alone
+to get bankruptcies; percentages do not reach 0. It also replaces the
+options measured and not taken: failing below a price of 5 (the owner found
+it unintuitive), a reverse split, failing after a number of years in
+DISTRESS, and a yearly chance of collapse.
+
+**Not decided:** whether any text a player reads should say that a company
+in DISTRESS loses value every year. Nothing on screen says so today.
+
+**Tests.** `tests/unit/test_company_fundamentals.gd` (the section "a year in
+DISTRESS") and two tests in `tests/unit/test_earnings_year_resolver.gd`.
+The StalkleHeads golden record is re-pinned on seed 20261212: with the rule,
+seed 20261207's match no longer wiped the borrower out, which the test
+requires.

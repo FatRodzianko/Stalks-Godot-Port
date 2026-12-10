@@ -1247,7 +1247,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | data | `squeeze/short_squeeze.tres` | **S4.** The short-squeeze template: a `SpecialEventDefinition` with no target and placeholder text. Since D213 only its words are read; the size comes from the short interest |
 | data | `content_library.gd` | `load_fundamentals()` loads companies, industries, traders, the squeeze template and the news; `validate()` checks them, the transition matrix included (D128, D162, D204) |
 | sim | `regime_rules.gd` | The transition matrix and every per-regime table; the regime roll; the damping ladder |
-| sim | `company_state.gd` | One company during a match: accounts, regime, valuation, the three price terms, the posted price |
+| sim | `company_state.gd` | One company during a match: accounts, regime, valuation, the three price terms, the posted price. Earnings season (`replay_earnings`) includes the cut to revenue for a year in DISTRESS, and `is_worthless` is the one test of whether a company fails this year (D384) |
 | sim | `industry_state.gd` | One industry during a match, and its persistent yearly roll |
 | sim | `valuation_rules.gd` | The multiple and fair value |
 | sim | `price_identity.gd` | Event carry, flow, the price, the split threshold and the split price |

@@ -99,7 +99,7 @@ extends SceneTree
 ##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
 ##   --reverse-split-below=N  ten shares become one under this price (study)
 ##   --distress-drain=N    coins off the price per straight DISTRESS year (study)
-##   --distress-loss=N     coins off the price per DISTRESS year, for good (study)
+##   --distress-loss=N     what a DISTRESS year costs, in place of the game's size
 ##   --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
 ##   --growth-shift=N      points added to every growth roll (study)
 ##   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)
@@ -189,7 +189,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
   --reverse-split-below=N  ten shares become one under this price (study)
   --distress-drain=N    coins off the price per straight DISTRESS year (study)
-  --distress-loss=N     coins off the price per DISTRESS year, for good (study)
+  --distress-loss=N     what a DISTRESS year costs, in place of the game's size
   --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
   --growth-shift=N      points added to every growth roll (study)
   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)"""

@@ -136,6 +136,66 @@ func test_years_in_regime_counts_up_and_resets_on_change() -> void:
 			assert_eq(company.years_in_regime, 0)
 
 
+# ------------------------------------------------- a year in DISTRESS (D384)
+
+func test_the_share_of_revenue_kept_in_distress_is_price_less_the_loss_over_price() -> void:
+	assert_almost_eq(CompanyState.kept_in_distress(200, 2), 0.99, 0.000001)
+	assert_almost_eq(CompanyState.kept_in_distress(10, 2), 0.8, 0.000001)
+	assert_almost_eq(CompanyState.kept_in_distress(3, 2), 1.0 / 3.0, 0.000001)
+	assert_eq(CompanyState.kept_in_distress(2, 2), 0.0, "priced at the loss: nothing left")
+	assert_eq(CompanyState.kept_in_distress(1, 2), 0.0, "priced under the loss: never below nothing")
+	assert_eq(CompanyState.kept_in_distress(10, 0), 1.0, "no loss, nothing taken")
+	assert_eq(CompanyState.kept_in_distress(0, 2), 1.0, "no price to measure it on")
+
+
+func test_a_year_in_distress_cuts_revenue_by_the_loss_over_last_years_price() -> void:
+	var company: CompanyState = CompanyState.new(_profile())
+	company.price = 10
+	var plain: CompanyState = company.copy()
+	plain.replay_earnings(DI, -20, 0.0, 10, 0)
+	company.replay_earnings(DI, -20, 0.0, 10, 2)
+
+	assert_almost_eq(company.revenue, plain.revenue * 0.8, 0.0001)
+	assert_almost_eq(company.margin_percent, plain.margin_percent, 0.000001, "the margin is not touched")
+	assert_almost_eq(company.profit, company.revenue * company.margin_percent / 100.0, 0.0001)
+	# The growth figure is the year's real change in revenue, cut included.
+	assert_almost_eq(company.revenue_growth_percent, (100.0 + plain.revenue_growth_percent) * 0.8 - 100.0, 0.0001)
+	assert_eq(company.price, 10, "earnings season does not set the price")
+
+
+func test_the_games_own_loss_is_the_published_constant() -> void:
+	var company: CompanyState = CompanyState.new(_profile())
+	company.price = 10
+	var stated: CompanyState = company.copy()
+	company.replay_earnings(DI, -20, 0.0, 10)
+	stated.replay_earnings(DI, -20, 0.0, 10, RegimeRules.DISTRESS_LOSS)
+	assert_eq(company.revenue, stated.revenue)
+	assert_gt(RegimeRules.DISTRESS_LOSS, 0)
+
+
+func test_a_company_outside_distress_loses_nothing() -> void:
+	for regime: EarningsRegime.Value in [G, ST, SL, DE]:
+		var company: CompanyState = CompanyState.new(_profile())
+		company.price = 3
+		var plain: CompanyState = company.copy()
+		plain.replay_earnings(regime, 0, 0.0, 10, 0)
+		company.replay_earnings(regime, 0, 0.0, 10, 2)
+		assert_eq(company.revenue, plain.revenue)
+		assert_eq(company.revenue_growth_percent, plain.revenue_growth_percent)
+
+
+func test_a_company_priced_at_or_under_the_loss_has_no_revenue_and_is_worthless() -> void:
+	for price: int in [1, 2]:
+		var company: CompanyState = CompanyState.new(_profile())
+		company.price = price
+		assert_false(company.is_worthless())
+		company.replay_earnings(DI, -20, 0.0, 10, 2)
+		assert_eq(company.revenue, 0.0)
+		assert_eq(company.profit, 0.0)
+		assert_almost_eq(company.revenue_growth_percent, -100.0, 0.000001)
+		assert_true(company.is_worthless(), "no revenue left, whatever its price still says")
+
+
 # ---------------------------------------------------------------- industries
 
 func test_an_industry_roll_is_persistent_and_leans_with_sentiment() -> void:

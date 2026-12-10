@@ -202,6 +202,11 @@ it. Each year already spent in GROWTH or SLOWING makes a worse regime likelier n
 year (a good run cannot last); each year already spent in DISTRESS makes leaving it
 likelier (a rock-bottom run also ends).
 
+**DISTRESS loss** — what a year in the DISTRESS regime costs a company: 3 coins of its
+share price, taken in earnings season as a cut to its revenue of `(price - 3) / price`.
+Small for a high-priced company and total for one priced 3 or less, which fails. It is
+how a failing company reaches bankruptcy (decisions.md D384).
+
 **Quality** — a company's 0-100 rating that biases its regime roll toward better
 regimes. 50 is neutral.
 

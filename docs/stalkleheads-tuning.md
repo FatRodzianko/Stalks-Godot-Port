@@ -1088,3 +1088,17 @@ affected. The index move, bull years and both timers are.
 
 **Status.** Not adopted, and not proposed until the audit's findings are
 settled.
+
+## The DISTRESS loss (2026-12-10, adopted at 3)
+
+`RegimeRules.DISTRESS_LOSS` is 3: a year in DISTRESS costs a company 3 coins
+of its price, as a cut to revenue ([decisions.md](decisions.md) D384). The
+size was chosen by the owner from a sweep of the built rule at 0 to 4, which
+is tabled in [stalkleheads-market-audit.md](stalkleheads-market-audit.md)
+under "Step 2: a loss in DISTRESS". To measure another size, pass
+`--distress-loss=N` to `tools/balance_report.gd` or `tools/market_audit.gd`.
+
+**Every figure above this section was measured without the loss** and
+without the index by value (D383). The baselines have not been run again;
+that is step 4 of the audit's build plan. Known already: at 3, `TREND` wins
+35.8% of 25-year matches on the even news set, over the 30% ceiling.

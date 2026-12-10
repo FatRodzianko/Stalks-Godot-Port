@@ -635,6 +635,53 @@ func test_a_cheap_company_doubling_moves_the_index_by_its_share_of_the_value() -
 	assert_almost_eq(move, (4000.0 + 400000.0 - 202000.0) * 100.0 / 202000.0, 0.000001)
 
 
+# ------------------------------------------------- a year in DISTRESS (D384)
+
+## The year's draws with `company_id` sent into DISTRESS on a growth roll of -20.
+func _distress_year(state: GameState, resolver: EarningsYearResolver, company_id: StringName) -> void:
+	var draws: KeptDraws = resolver.draw_ahead(state, StalksFixture.rng(11))
+	draws.regimes[company_id] = EarningsRegime.Value.DISTRESS
+	draws.growth_rolls[company_id] = -20
+	state.market.next_draws = draws
+
+
+func test_a_company_in_distress_priced_at_the_loss_fails_even_with_good_news_in_its_price() -> void:
+	var state: GameState = _new_state()
+	var resolver: EarningsYearResolver = _quiet_resolver()
+	var company: CompanyState = state.market.company_by_id(&"springfield")
+	company.price = RegimeRules.DISTRESS_LOSS
+	state.stalk_by_id(company.id).price = company.price
+	# Good news from last year, still half in the price: without the rule on
+	# revenue this alone would hold the company above 0.
+	company.event_carry = 40.0
+	_distress_year(state, resolver, company.id)
+
+	var result: EarningsYearResult = resolver.advance_year(state, StalksFixture.rng(12))
+
+	assert_eq(company.revenue, 0.0)
+	assert_true(state.stalk_by_id(company.id).is_bankrupt)
+	assert_eq(state.stalk_by_id(company.id).price, 0)
+	assert_true(result.change_for(company.id).went_bankrupt)
+
+
+func test_a_dear_company_in_distress_loses_a_sliver_and_lives() -> void:
+	var state: GameState = _new_state()
+	var resolver: EarningsYearResolver = _quiet_resolver()
+	var company: CompanyState = state.market.company_by_id(&"springfield")
+	var price: int = company.price
+	assert_gt(price, 20, "the shipped company starts well above the loss")
+	var plain: CompanyState = company.copy()
+	_distress_year(state, resolver, company.id)
+
+	resolver.advance_year(state, StalksFixture.rng(12))
+	# The same season without the loss, on this year's industry figure.
+	plain.replay_earnings(EarningsRegime.Value.DISTRESS, -20, state.market.performance_of(company), 10, 0)
+
+	var kept: float = float(price - RegimeRules.DISTRESS_LOSS) / float(price)
+	assert_almost_eq(company.revenue, plain.revenue * kept, plain.revenue * 0.000001)
+	assert_false(state.stalk_by_id(company.id).is_bankrupt)
+
+
 # ----------------------------------------------------- the bond as yardstick
 
 func test_the_bond_never_moves_and_always_pays_its_coupon() -> void:

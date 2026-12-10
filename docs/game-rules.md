@@ -335,6 +335,15 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > price is 0 and its multiple, fair value, sentiment and the other valuation
   > figures are cleared to 0 in the year it fails. Nothing reads them afterwards;
   > clearing them lets a client rebuild every company exactly (D176).
+  >
+  > **StalkleHeads: a year in DISTRESS costs 3 coins of the price (decisions.md
+  > D384).** In earnings season a company that is in the DISTRESS regime keeps
+  > `(price - 3) / price` of its revenue, on the price it ended last year at,
+  > after its ordinary growth for the year. A company priced 200 loses 1.5% of
+  > its revenue; one priced 6 loses half; one priced 3 or less is left with no
+  > revenue and goes bankrupt that year, whatever news or squeeze is still in
+  > its price. The loss is to the company's accounts, so it stays when the
+  > company recovers. Not in the original, which has no regimes.
 
 ### 5.1 StalkleHeads news — **not in the original**
 

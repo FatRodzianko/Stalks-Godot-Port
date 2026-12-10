@@ -896,7 +896,7 @@ take them. Off by default; the game has none of them.
 | `--distress-margin=F` | The profit margin DISTRESS pulls toward (`RegimeRules.MARGIN_TARGET`) | 1 |
 | `--reverse-split-below=N` | A company whose price ends a year above 0 and below N swaps ten shares for one at ten times the price | 0 (never) |
 | `--distress-years-fail=N` | A company fails in its Nth year in a row in DISTRESS | 0 (never) |
-| `--distress-loss=N` | N coins off the price in every DISTRESS year, for good: revenue and profit are cut in the same proportion | 0 |
+| `--distress-loss=N` | What a year in DISTRESS costs a company, in coins of its price, in place of the game's size (`RegimeRules.DISTRESS_LOSS`, D384). 0 switches the rule off | the game's |
 | `--distress-drain=N` | N coins off the price for each year in a row in DISTRESS, given back when the company leaves it. Kept only to reproduce a rejected result | 0 |
 | `--collapse-chance=N` | A percent chance of failing outright, N for each year in a row in DISTRESS | 0 |
 | `--growth-shift=N` | Points added to every company's revenue growth roll | 0 |

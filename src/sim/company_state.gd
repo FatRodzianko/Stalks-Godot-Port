@@ -167,19 +167,49 @@ func advance_earnings(
 	replay_earnings(next, rng.randi_range(band.x, band.y), industry_performance, match_years)
 
 
+## The share of its revenue a company priced `price_before` keeps through a
+## year in DISTRESS, when the year costs `distress_loss` coins of its price:
+## `(price - loss) / price`, never below 0. 1 for a company with no price.
+static func kept_in_distress(price_before: int, distress_loss: int) -> float:
+	if price_before <= 0 or distress_loss <= 0:
+		return 1.0
+	return float(maxi(0, price_before - distress_loss)) / float(price_before)
+
+
 ## Earnings season from its two draws already made: the regime it lands in and
 ## the growth roll. Draws nothing. `advance_earnings` is this plus the draws,
 ## and a client replaying a year it was sent calls this with the host's draws
 ## (`EarningsYearResolver.replay_year`, decisions.md D176), so both sides run
 ## the same arithmetic.
+##
+## **A year in DISTRESS costs revenue** (decisions.md D384). After the accounts
+## move, a company that is in DISTRESS keeps `kept_in_distress` of its revenue,
+## worked out on `price`, which at this point is still the price it ended last
+## year at. Revenue and not the price, because the price is worked out fresh
+## from the accounts every year: coins taken off the price alone would come
+## back the next year. `revenue_growth_percent` includes the cut, so it stays
+## the year's real change in revenue. A company priced at or under the loss is
+## left with no revenue and fails this year (`is_worthless`).
+##
+## `distress_loss` is `RegimeRules.DISTRESS_LOSS` in the game; only the balance
+## tool passes another, through `EarningsYearResolver.distress_loss`.
 func replay_earnings(
 	next_regime: EarningsRegime.Value,
 	roll: int,
 	industry_performance: float,
 	match_years: int,
+	distress_loss: int = RegimeRules.DISTRESS_LOSS,
 ) -> void:
 	enter_regime(next_regime)
 	move_accounts(roll, industry_performance, match_years)
+	if regime != EarningsRegime.Value.DISTRESS:
+		return
+	var kept: float = kept_in_distress(price, distress_loss)
+	if kept >= 1.0:
+		return
+	revenue_growth_percent = (100.0 + revenue_growth_percent) * kept - 100.0
+	revenue *= kept
+	profit = revenue * margin_percent / 100.0
 
 
 ## Moves to `next_regime`, ageing the regime instead if it is the same one.
@@ -279,6 +309,14 @@ func dividend_per_share() -> int:
 	return DividendRules.dividend_per_share(
 		earnings_per_share(), profile.payout_policy_percent, regime
 	)
+
+
+## True when the company fails this year: its price is at or below 0, or it
+## has no revenue left (a year in DISTRESS took all of it, `replay_earnings`).
+## The second case matters because good news or a squeeze still in the price
+## could otherwise hold a company with no business at a few coins.
+func is_worthless() -> bool:
+	return price <= TradeRules.BANKRUPT_AT_OR_BELOW or revenue <= 0.0
 
 
 ## §4 step 8 for this company: it failed. Its price is 0 and it has no

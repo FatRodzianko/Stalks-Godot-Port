@@ -143,7 +143,7 @@ func _move_index(state: GameState, move: float, changes: Dictionary[StringName, 
 			if stuck and company.price > 0:
 				company.price = 0
 				floored = true
-	var acts: bool = levers.distress_drain > 0 or levers.collapse_chance > 0 or levers.distress_loss > 0
+	var acts: bool = levers.distress_drain > 0 or levers.collapse_chance > 0
 	if acts and _year != null:
 		if _collapse_rng == null:
 			_collapse_rng = RandomNumberGenerator.new()
@@ -153,14 +153,6 @@ func _move_index(state: GameState, move: float, changes: Dictionary[StringName, 
 				continue
 			var years: int = company.years_in_regime + 1
 			var price: int = maxi(0, company.price - levers.distress_drain * years)
-			if levers.distress_loss > 0:
-				price = maxi(0, price - levers.distress_loss)
-				# The loss is the company's, not only the price's: next year's
-				# price is worked out from these.
-				var kept: float = float(price) / float(company.price)
-				company.revenue *= kept
-				company.profit *= kept
-				company.fair_value *= kept
 			if levers.collapse_chance > 0:
 				if _collapse_rng.randi_range(1, 100) <= levers.collapse_chance * years:
 					price = 0
@@ -283,6 +275,12 @@ func draw_company_earnings(
 	if drawn.x == int(EarningsRegime.Value.DISTRESS):
 		drawn.y += levers.distress_shift
 	return drawn
+
+
+func distress_loss(state: GameState) -> int:
+	if levers.distress_loss < 0:
+		return super(state)
+	return levers.distress_loss
 
 
 func flow_limit_fraction(state: GameState) -> float:

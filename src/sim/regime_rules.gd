@@ -36,6 +36,14 @@ const AGEING_POINTS: float = 10.0
 ## Recovery: each consecutive year already spent in DISTRESS subtracts this many.
 const RECOVERY_POINTS: float = 12.0
 
+## What a year in DISTRESS costs a company, in coins of its share price
+## (decisions.md D384). In earnings season a company in DISTRESS keeps
+## `(price - DISTRESS_LOSS) / price` of its revenue, on the price it ended last
+## year at (`CompanyState.replay_earnings`). A fixed number of coins, so it is
+## nothing to a company priced 200 and everything to one priced 2: it is what
+## lets a failing company reach 0, which percentages alone never do.
+const DISTRESS_LOSS: int = 3
+
 ## Revenue growth band per regime, in percent, as (min, max) inclusive.
 const GROWTH_BAND: Dictionary[EarningsRegime.Value, Vector2i] = {
 	EarningsRegime.Value.GROWTH: Vector2i(15, 35),

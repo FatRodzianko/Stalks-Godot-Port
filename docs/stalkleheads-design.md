@@ -1078,6 +1078,14 @@ player saw coming and either fled or gambled on. The threshold stays **at or bel
 and the consequences are unchanged: every holder loses every share, no compensation,
 the row stays on the board overlaid with BANKRUPT!!!.
 
+**Changed 2026-12-10 ([D384](decisions.md)): it did need one.** As built, earnings
+never went to nothing. Revenue moves by a percentage and the margin moves a third of
+the way to a target of 1%, so a company in `DISTRESS` shrank toward zero without
+reaching it and sat at 1 to 5 coins for years: 6% of such companies failed in a year
+and 30% doubled. A year in `DISTRESS` now costs `RegimeRules.DISTRESS_LOSS` (3) coins
+of the price, taken as a cut to revenue of `(price - 3) / price`, and a company left
+with no revenue fails. The paragraph above is now true as written.
+
 **One divergence, and it needs stating plainly.** The base pipeline has *two*
 bankruptcy passes, because it applies two independent deltas — the base move, then the
 event — and either can kill a stalk
