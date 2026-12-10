@@ -1049,6 +1049,44 @@ the others. About 15-19 h in all.
   apart from the "best trader" line of the balance report.
 - Whether any chat line or news line speaks of the index as an average.
 
+## Growth on the built game (2026-12-10, measured, not adopted)
+
+Asked by the owner after step 4: the index ending level and bull years at
+about half are the same fact, so would a point or two of growth a year lift
+bull years to 50-55%, and what else would it move? `--growth-shift=N` adds N
+points to every company's growth roll. Shipped news; balance figures from
+1,000 matches with `INDEX`, `PENNY` and `PENNY10` added to the standard
+strategies, market figures from 300.
+
+| Measure | 10 y, +0 | 10 y, +1 | 10 y, +2 | 25 y, +0 | 25 y, +1 | 25 y, +2 |
+|---|---|---|---|---|---|---|
+| Bull years | 49.2% | 53.5% | 57.8% | 47.8% | 51.3% | 54.4% |
+| `INDEX` median (the bond: 13,426 / 20,893) | 11,086 | 12,343 | 13,769 | 11,465 | 14,448 | 18,475 |
+| Index, price alone, mean over the match | -2% | +9% | +22% | -11% | +18% | +47% |
+| Leader, of 13 strategies | `TREND` 19.1% | `TREND` 18.8% | `TREND` 23.3% | `TREND` 32.0% | `TREND` 31.2% | `TREND` 32.8% |
+| `TREND` median | 20,887 | 23,232 | 25,816 | 71,986 | 90,174 | 115,733 |
+| `RANDOM` median | 12,485 | 14,146 | 15,598 | 17,408 | 25,080 | 29,254 |
+| `BOND` win share | 2.4% | 2.3% | 0.5% | 0.7% | 0.8% | 0.0% |
+| `PENNY` median / wins | 6,586 / 14.7% | 10,981 / 14.0% | 13,426 / 12.9% | 0 / 4.9% | 0 / 3.6% | 0 / 4.0% |
+| Priced 1-5: failed / doubled next year | 26.2% / 23.9% | 25.8% / 24.5% | 24.9% / 25.1% | 22.0% / 20.1% | 22.8% / 20.1% | 22.1% / 21.8% |
+| Bankruptcies per match | 1.05 | 0.93 | 0.85 | 4.18 | 3.58 | 3.06 |
+| Companies alive at the end, of 18 | 16.9 | 17.0 | 17.1 | 13.8 | 14.2 | 14.8 |
+| Splits per match | 1.67 | 2.06 | 2.48 | 3.33 | 4.41 | 5.61 |
+| Short squeezes per match | 0.88 | 0.82 | 0.77 | 2.64 | 2.39 | 2.12 |
+| Years with a company flagged | 32.5% | 30.3% | 28.5% | 37.9% | 34.9% | 31.6% |
+| Mean size of an index move | 8.7% | 8.7% | 8.8% | 9.5% | 9.4% | 9.4% |
+
+**Reading.** +1 puts bull years in the range asked for at both lengths; +2
+is over it at ten years. The cheap-company odds hardly move, because the
+DISTRESS loss is in coins. Growth makes every stock strategy richer and the
+bond a weaker choice, adds splits, and takes a little off squeezes and
+bankruptcies. At +1 the index holder is still behind the bond; at +2 it is
+just ahead at ten years and behind at 25.
+
+**Not measured.** The leader among the ten standard strategies, which is
+what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
+news set. Adopting it would also move every baseline again.
+
 ## What was not checked
 
 - Matches with players in them, except the two balance-tool runs named above.
