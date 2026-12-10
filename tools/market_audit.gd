@@ -14,7 +14,8 @@ extends SceneTree
 ## of the study, as the balance tool takes them (tools/balance/levers.gd):
 ## --news-percent, --distress-margin=F, --dividends-on-holding, --fail-below=N,
 ## --index-by-value, --growth-shift=N, --distress-shift=N,
-## --distress-years-fail=N, --reverse-split-below=N.
+## --distress-years-fail=N, --reverse-split-below=N, --distress-drain=N,
+## --collapse-chance=N, --distress-loss=N.
 
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
@@ -48,6 +49,12 @@ func _init() -> void:
 				levers.index_by_value = true
 			"--distress-years-fail":
 				levers.distress_years_fail = parts[1].to_int()
+			"--distress-drain":
+				levers.distress_drain = parts[1].to_int()
+			"--distress-loss":
+				levers.distress_loss = parts[1].to_int()
+			"--collapse-chance":
+				levers.collapse_chance = parts[1].to_int()
 			"--reverse-split-below":
 				levers.reverse_split_below = parts[1].to_int()
 			"--growth-shift":

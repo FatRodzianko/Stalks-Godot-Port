@@ -61,6 +61,7 @@ var reverse_splits: int = 0
 ## Shares swapped for one in a reverse split.
 const REVERSE_FACTOR: int = 10
 
+var _collapse_rng: RandomNumberGenerator = null
 var _year: YearInProgress = null
 var _result: EarningsYearResult = null
 
@@ -142,6 +143,37 @@ func _move_index(state: GameState, move: float, changes: Dictionary[StringName, 
 			if stuck and company.price > 0:
 				company.price = 0
 				floored = true
+	var acts: bool = levers.distress_drain > 0 or levers.collapse_chance > 0 or levers.distress_loss > 0
+	if acts and _year != null:
+		if _collapse_rng == null:
+			_collapse_rng = RandomNumberGenerator.new()
+			_collapse_rng.seed = hash("balance collapse %d" % state.settings.rng_seed)
+		for company: CompanyState in _year.alive:
+			if company.regime != EarningsRegime.Value.DISTRESS or company.price <= 0:
+				continue
+			var years: int = company.years_in_regime + 1
+			var price: int = maxi(0, company.price - levers.distress_drain * years)
+			if levers.distress_loss > 0:
+				price = maxi(0, price - levers.distress_loss)
+				# The loss is the company's, not only the price's: next year's
+				# price is worked out from these.
+				var kept: float = float(price) / float(company.price)
+				company.revenue *= kept
+				company.profit *= kept
+				company.fair_value *= kept
+			if levers.collapse_chance > 0:
+				if _collapse_rng.randi_range(1, 100) <= levers.collapse_chance * years:
+					price = 0
+			if price == company.price:
+				continue
+			var taken: int = company.price - price
+			company.price = price
+			var row: StalkState = state.stalk_by_id(company.id)
+			row.price = price
+			row.last_yearly_change -= taken
+			changes[company.id].base_delta -= taken
+			changes[company.id].price_after = price
+			floored = true
 	if floored:
 		move = index_move_percent(_year.before, _year.alive)
 		_result.index_move_percent = move

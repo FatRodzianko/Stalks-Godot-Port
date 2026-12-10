@@ -99,6 +99,9 @@ extends SceneTree
 ##   --index-by-value      the index moves with its companies' total value (study)
 ##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
 ##   --reverse-split-below=N  ten shares become one under this price (study)
+##   --distress-drain=N    coins off the price per straight DISTRESS year (study)
+##   --distress-loss=N     coins off the price per DISTRESS year, for good (study)
+##   --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
 ##   --growth-shift=N      points added to every growth roll (study)
 ##   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)
 ##
@@ -187,6 +190,9 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --index-by-value      the index moves with its companies' total value (study)
   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
   --reverse-split-below=N  ten shares become one under this price (study)
+  --distress-drain=N    coins off the price per straight DISTRESS year (study)
+  --distress-loss=N     coins off the price per DISTRESS year, for good (study)
+  --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
   --growth-shift=N      points added to every growth roll (study)
   --distress-shift=N    points added to a growth roll drawn in DISTRESS (study)"""
 
@@ -423,6 +429,12 @@ func _init() -> void:
 				levers.index_by_value = true
 			"--distress-years-fail":
 				levers.distress_years_fail = value.to_int()
+			"--distress-drain":
+				levers.distress_drain = value.to_int()
+			"--distress-loss":
+				levers.distress_loss = value.to_int()
+			"--collapse-chance":
+				levers.collapse_chance = value.to_int()
 			"--reverse-split-below":
 				levers.reverse_split_below = value.to_int()
 			"--growth-shift":
@@ -653,7 +665,7 @@ func _print_report(
 			if run.net_worth[strategy] == best:
 				wins[strategy] += 1
 
-	print("  strategy        median net   mean net    win share")
+	print("  strategy        median net   mean net    win share        p10        p90")
 	var leader: StringName = strategies[0]
 	var medians: Dictionary[StringName, int] = {}
 	var contenders: int = 0
@@ -667,9 +679,10 @@ func _print_report(
 		medians[strategy] = values[values.size() / 2]
 		if 100.0 * float(wins[strategy]) / count >= CONTENDER_PERCENT:
 			contenders += 1
-		print("  %-14s %10d %10d   %5.1f%%" % [
+		print("  %-14s %10d %10d   %5.1f%% %10d %10d" % [
 			strategy, values[values.size() / 2], int(total / count),
 			100.0 * float(wins[strategy]) / count,
+			values[values.size() / 10], values[values.size() * 9 / 10],
 		])
 		if wins[strategy] > wins[leader]:
 			leader = strategy
@@ -691,7 +704,7 @@ func _print_report(
 		random_vs_leader = "%.2f" % (float(medians[&"RANDOM"]) / float(medians[leader]))
 		print("  RANDOM median / leader median (P3): %s" % random_vs_leader)
 	var timer_note: String = ""
-	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND", &"INDEX"]:
+	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10"]:
 		if medians.has(timer):
 			timer_note += " %s=%.1f/%d" % [String(timer).to_lower(), 100.0 * float(wins[timer]) / count, medians[timer]]
 	var margin_note: String = ""

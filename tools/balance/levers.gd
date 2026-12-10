@@ -211,6 +211,25 @@ var news_percent: bool = false
 var distress_years_fail: int = 0
 var reverse_split_below: int = 0
 
+## Two ways to make a failing company's price really reach 0, a study (same
+## section). Both act only on a company in DISTRESS, and both grow with the
+## number of years in a row it has been there (1 in its first year).
+##
+## - `distress_drain`: coins taken off the price for each of those years, on
+##   top of what the earnings did. The price is worked out afresh every year,
+##   so the drain ends the year the company leaves DISTRESS. 0 = none.
+## - `collapse_chance`: the percent chance of failing outright, for each of
+##   those years (10 = 10% in the first, 20% in the second). 0 = none.
+##
+## `distress_loss` is the drain made permanent: a flat number of coins off the
+## price in every DISTRESS year, and the company's revenue and profit are cut
+## by the same proportion, so the loss stays when the company recovers.
+## `distress_drain` gave the coins back the year the company left DISTRESS,
+## which made its price jump; kept so that result can be reproduced.
+var distress_drain: int = 0
+var collapse_chance: int = 0
+var distress_loss: int = 0
+
 ## Market growth, a study (docs/stalkleheads-market-audit.md, "Market
 ## growth"). Points added to a company's growth roll: `growth_shift` to every
 ## roll, whatever the regime; `distress_shift` only to a roll drawn in
@@ -378,6 +397,8 @@ func changes_anything() -> bool:
 		return true
 	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0 or index_by_value:
 		return true
+	if distress_drain > 0 or collapse_chance > 0 or distress_loss > 0:
+		return true
 	if distress_years_fail > 0 or reverse_split_below > 0:
 		return true
 	if growth_shift != 0 or distress_shift != 0:
@@ -532,6 +553,12 @@ func describe() -> String:
 		parts.append("index by value")
 	if distress_years_fail > 0:
 		parts.append("fails in DISTRESS year %d" % distress_years_fail)
+	if distress_drain > 0:
+		parts.append("DISTRESS drains %d a year" % distress_drain)
+	if distress_loss > 0:
+		parts.append("DISTRESS loses %d a year for good" % distress_loss)
+	if collapse_chance > 0:
+		parts.append("DISTRESS collapse chance %d%% a year" % collapse_chance)
 	if reverse_split_below > 0:
 		parts.append("reverse split below %d" % reverse_split_below)
 	if growth_shift != 0:

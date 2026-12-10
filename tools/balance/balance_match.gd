@@ -74,13 +74,16 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   is worth chasing (docs/stalkleheads-market-audit.md).
 ## - INDEX holds the index and nothing else, all match: the player who
 ##   never picks a company.
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX"]
+## - PENNY buys every company priced 1 to 5, equally, and holds the bond when
+##   there is none; PENNY10 the same up to 10. They measure whether the very
+##   cheap companies are a way to win or only a thing that happens.
+const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10"]
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
-	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX",
+	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -741,6 +744,17 @@ static func _targets(
 			return _whisper_targets(market, alive, strategy)
 		&"INDEX":
 			return [EarningsMarket.INDEX_ID]
+		&"PENNY", &"PENNY10":
+			var limit: int = 5
+			if strategy == &"PENNY10":
+				limit = 10
+			var cheap: Array[StringName] = []
+			for company: CompanyState in alive:
+				if company.price > 0 and company.price <= limit:
+					cheap.append(company.id)
+			if cheap.is_empty():
+				return [BOND_ID]
+			return cheap
 		&"REBOUND":
 			var struck: Array[Array] = []
 			for company: CompanyState in alive:
