@@ -843,6 +843,50 @@ definition), `docs/glossary.md` ("Index move"), `docs/decisions.md`.
 
 **Estimate.** 2-3 h.
 
+#### Step 1 measured after the build (2026-12-10)
+
+The commit before the build (`9a54d07`) against the commit after it
+(`9a778ba`), the same options on both, 1,000 matches each. Asked for by the
+owner: does the index change how often a short squeeze or a margin wipe-out
+happens?
+
+With two borrowing players (`--market-news=even --margin=2
+--margin-who=TREND,LOWPE`). **The margin here is the balance tool's own
+model** (2x leverage, a call below 30%), not the game's margin account, so
+read the direction and not the exact rates.
+
+| | 10 y before | 10 y after | 25 y before | 25 y after |
+|---|---|---|---|---|
+| Short squeezes per match | 0.99 | 0.99 | 2.87 | 2.89 |
+| Years with a company flagged | 36.3% | 36.5% | 41.2% | 41.5% |
+| Margin calls per match, TREND | 0.45 | 0.46 | 0.99 | 1.02 |
+| Margin calls per match, LOWPE | 1.07 | 1.11 | 1.97 | 2.08 |
+| Wiped out, TREND | 1.9% | 2.8% | 5.1% | 7.7% |
+| Wiped out, LOWPE | 23.7% | 22.2% | 35.8% | 36.1% |
+| Bull years | 57.3% | 50.7% | 62.5% | 49.9% |
+| Mean size of an index move | 10.3% | 8.7% | 11.6% | 9.4% |
+| Bankruptcies per match | 0.25 | 0.29 | 0.95 | 1.25 |
+| Leading strategy's win share | 27.6% TREND | 25.7% TREND | 31.5% TREND | 30.3% TREND |
+
+With the shipped news (`--market-news=shipped`, no borrowing), which the
+plan had listed as not yet checked:
+
+| | 10 y before | 10 y after | 25 y before | 25 y after |
+|---|---|---|---|---|
+| Short squeezes per match | 0.86 | 0.88 | 2.46 | 2.62 |
+| Bull years | 56.7% | 50.1% | 62.0% | 49.0% |
+| Mean size of an index move | 9.8% | 8.6% | 10.9% | 9.2% |
+| Bankruptcies per match | 0.26 | 0.27 | 1.01 | 1.25 |
+| Leading strategy's win share | 27.5% TREND | 26.2% LOWPE | 46.9% LOWPE | 44.9% LOWPE |
+
+**Reading.** Squeezes do not change. Margin calls and wipe-outs move by
+about a point either way, within what 1,000 matches can tell apart, except
+the trend-following borrower, who is wiped out a little more often (bear
+years are now half the years, where they were about 40%). Bull and bear
+years are even. Bankruptcies over 25 years rise from about 1.0 to 1.25 a
+match. The 25-year lead of `LOWPE` on the shipped news (about 45%) was
+there before this step and is not caused by it.
+
 ### Step 2: a loss in DISTRESS
 
 **The rule, as proposed for the game.** In earnings season, a company that
