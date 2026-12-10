@@ -68,6 +68,11 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   index after a year the market fell and the bond after one it rose; RIDER
 ##   the other way round. Both hold the index in year 1. They measure whether
 ##   next year's market can be read from this year's.
+## - SAVER and TSAVER read the bond's rate, which only moves under
+##   `Levers.bond_rate_swing`: SAVER holds the bond when it pays more than 3 a
+##   share and the index otherwise; TSAVER holds the bond when it pays 4 or
+##   more and TREND's picks otherwise. They ask whether a rate a player can
+##   see is a way to time the market.
 ## - REBOUND buys the companies with the most bad news still in their price,
 ##   as a share of it. News coins fade by half a year, so half of a bad line
 ##   comes back next year whatever else happens; this measures whether that
@@ -77,13 +82,22 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ## - PENNY buys every company priced 1 to 5, equally, and holds the bond when
 ##   there is none; PENNY10 the same up to 10. They measure whether the very
 ##   cheap companies are a way to win or only a thing that happens.
-const OPTIONAL_STRATEGIES: Array[StringName] = [&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10"]
+const OPTIONAL_STRATEGIES: Array[StringName] = [
+	&"WHISPER", &"WHISPER2", &"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10",
+	&"SAVER", &"TSAVER",
+]
+
+## SAVER holds the bond when it pays more than this many tenths a share, and
+## TSAVER when it pays at least this many (the bond's rate study).
+const SAVER_ABOVE: int = 30
+const TSAVER_FROM: int = 40
 
 ## Every strategy the tool knows.
 const KNOWN_STRATEGIES: Array[StringName] = [
 	&"HOLD", &"LOWPE", &"HIGHPE", &"TREND", &"MOMENTUM",
 	&"CONTRARIAN", &"INCOME", &"FOLLOW", &"RANDOM", &"BOND", &"WHISPER", &"WHISPER2",
 	&"PUMP", &"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10",
+	&"SAVER", &"TSAVER",
 ]
 
 ## How much a whisper's told outcome is worth to WHISPER, worst to best.
@@ -196,6 +210,10 @@ class View:
 	var dividend: Dictionary[StringName, int] = {}
 	## The sweep's levers; WHISPER reads the whisper ones.
 	var levers: Levers
+	## What the bond pays a share this coming year, in tenths of a coin. The
+	## game's 30 unless `Levers.bond_rate_swing` moves it. SAVER and TSAVER
+	## read it.
+	var bond_rate_tenths: int = 30
 	## With a whisper lever set: the shared rounds the tool has worked out, by
 	## the year heard, and how often each line was drawn in them.
 	var whisper_rounds: Dictionary[int, WhisperRound] = {}
@@ -287,6 +305,7 @@ static func play(
 			result.forced_sales[player.id] = 0
 			result.wiped_out[player.id] = false
 	for year: int in range(1, years + 1):
+		view.bond_rate_tenths = resolver.bond_rate_tenths(view.state)
 		var net_shares: Dictionary[StringName, int] = {}
 		var pump_shares: Dictionary[StringName, int] = {}
 		if impact != null:
@@ -763,6 +782,14 @@ static func _targets(
 			if (strategy == &"DIPPER" and rose) or (strategy == &"RIDER" and fell):
 				return [BOND_ID]
 			return [EarningsMarket.INDEX_ID]
+		&"SAVER":
+			if market.bond_rate_tenths > SAVER_ABOVE:
+				return [BOND_ID]
+			return [EarningsMarket.INDEX_ID]
+		&"TSAVER":
+			if market.bond_rate_tenths >= TSAVER_FROM:
+				return [BOND_ID]
+			return _targets(&"TREND", market, player_rng)
 		&"INCOME":
 			var scored: Array[Array] = []
 			for company: CompanyState in alive:

@@ -73,9 +73,25 @@ func _init(
 		levers = Levers.new()
 
 
+## What the bond pays a share this coming year, in tenths of a coin, under
+## `Levers.bond_rate_swing`: the game's coupon, less the swing times how far
+## the tide stands toward its limit, never below 0. Read before the year is
+## advanced it is the rate a player trading now can see.
+func bond_rate_tenths(state: GameState) -> int:
+	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
+	if bond == null:
+		return 0
+	var fixed: int = EarningsMarket.bond_coupon_tenths(bond.definition)
+	if levers.bond_rate_swing == 0.0 or levers.tide_limit <= 0.0:
+		return fixed
+	var moved: float = levers.bond_rate_swing * float(DividendRules.TENTHS) * tide / levers.tide_limit
+	return maxi(0, fixed - roundi(moved))
+
+
 ## The year, after moving the tide. The tide moves before anything is priced,
 ## so the news's moves-without-it and the prices use the same figure.
 func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearResult:
+	var bond_pays: int = bond_rate_tenths(state)
 	if levers.tide_swing > 0:
 		if _tide_rng == null:
 			_tide_rng = RandomNumberGenerator.new()
@@ -83,9 +99,26 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 		var roll: int = _tide_rng.randi_range(-levers.tide_swing, levers.tide_swing)
 		tide = clampf(tide * levers.tide_keep + float(roll), -levers.tide_limit, levers.tide_limit)
 	var result: EarningsYearResult = super(state, rng)
+	if levers.bond_rate_swing != 0.0:
+		_pay_bond_rate(state, result, bond_pays)
 	if levers.reverse_split_below > 0:
 		_reverse_split(state)
 	return result
+
+
+## The year has paid the bond its fixed coupon; this makes it `bond_pays`
+## tenths a share instead, by the difference on each player's holding. Here
+## and not in the year, so the study needs no seam in the game.
+func _pay_bond_rate(state: GameState, result: EarningsYearResult, bond_pays: int) -> void:
+	var fixed: int = result.dividend_tenths.get(EarningsMarket.BOND_ID, 0)
+	result.dividend_tenths[EarningsMarket.BOND_ID] = bond_pays
+	for player: PlayerState in state.players:
+		var held: int = player.shares_of(EarningsMarket.BOND_ID)
+		if held <= 0:
+			continue
+		var change: int = DividendRules.paid_on(held, bond_pays) - DividendRules.paid_on(held, fixed)
+		player.cash = MoneyRules.plus(player.cash, change)
+		result.dividends[player.id] = MoneyRules.plus(result.dividends.get(player.id, 0), change)
 
 
 ## DISTRESS's margin target, corrected. `CompanyState.move_accounts` has just

@@ -91,6 +91,8 @@ extends SceneTree
 ##   --tide=N              a market-wide tide moving +/-N points a year (study)
 ##   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
 ##   --tide-limit=F        the tide's limit either way, default 60
+##   --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
+##                         limit, down when the tide is up (study; needs --tide)
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##   --news-percent        market news amounts are percent of the price (study)
 ##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
@@ -180,6 +182,8 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --tide=N              a market-wide tide moving +/-N points a year (study)
   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
   --tide-limit=F        the tide's limit either way, default 60
+  --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
+                        limit, down when the tide is up (study; needs --tide)
   --sentiment-gain=F    sentiment's gain as a multiple of the published one
   --news-percent        market news amounts are percent of the price (study)
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
@@ -451,6 +455,11 @@ func _init() -> void:
 					return
 			"--tide-limit":
 				levers.tide_limit = value.to_float()
+			"--bond-rate":
+				levers.bond_rate_swing = value.to_float()
+				if levers.bond_rate_swing < 0.0 or levers.bond_rate_swing > 3.0:
+					_fail("--bond-rate must be 0 to 3.")
+					return
 			"--sentiment-gain":
 				levers.sentiment_gain = value.to_float()
 			"--market-news":
@@ -696,7 +705,7 @@ func _print_report(
 		random_vs_leader = "%.2f" % (float(medians[&"RANDOM"]) / float(medians[leader]))
 		print("  RANDOM median / leader median (P3): %s" % random_vs_leader)
 	var timer_note: String = ""
-	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10"]:
+	for timer: StringName in [&"DIPPER", &"RIDER", &"REBOUND", &"INDEX", &"PENNY", &"PENNY10", &"SAVER", &"TSAVER"]:
 		if medians.has(timer):
 			timer_note += " %s=%.1f/%d" % [String(timer).to_lower(), 100.0 * float(wins[timer]) / count, medians[timer]]
 	var margin_note: String = ""

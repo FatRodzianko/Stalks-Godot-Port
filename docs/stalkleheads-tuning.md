@@ -1382,10 +1382,65 @@ bond ends on 13,426 at ten years and 20,893 at 25.
 face.** The bond pays a fixed 3 a share (design §3.8), and that 3% is the
 rate the base multiple is derived from. A rate that moved, pulling every
 valuation with it and paying the bond more or less, is the same walk with a
-visible cause, and gives the bond a reason to be held in a bad stretch. Not
-measured: the tool has no lever for the bond's coupon, and a player who
-moves to the bond when the rate is high has not been tried. The owner wants
-to look at this after the walk; nothing is built.
+visible cause, and gives the bond a reason to be held in a bad stretch.
+Measured below.
 
 **Status.** Not adopted.
+
+### The bond's rate as the walk's face (2026-12-10, measured, not adopted)
+
+**The lever** (`--bond-rate=F`, `Levers.bond_rate_swing`): the bond's coupon
+moves F coins a share from its 3 when the tide is at its limit, down when
+the tide is up (valuations lifted) and up when it is down, in a straight
+line between and kept in tenths. At F = 2 the bond pays between 1 and 5. The
+coupon a year pays is the one the tide stood at while that year's trading
+was open, so a player sees it before buying. It is paid by the tool after
+the year (`LeverYear._pay_bond_rate`); the game has no such rule, and the
+NPC desk's own bond holding is still paid 3.
+
+**Two players who read the rate** (`tools/balance/balance_match.gd`):
+`SAVER` holds the bond when it pays more than 3 and the index otherwise;
+`TSAVER` holds `TREND`'s picks and moves to the bond when it pays 4 or more.
+
+**Results.** Walk ±50 (limit 120) with growth +1 more, shipped news, 1,000
+matches, the ten standard strategies plus `INDEX`, `SAVER` and `TSAVER`.
+Median net worth, with the worst and best tenth for the bond.
+
+| Length | Coupon range | BOND median (p10 - p90) | INDEX | SAVER | TREND | TSAVER | TSAVER wins |
+|---|---|---|---|---|---|---|---|
+| 10 y | 3, fixed | 13,426 (13,426 - 13,426) | 13,318 | 13,318 | 24,518 | 24,518 | same as TREND |
+| 10 y | 2 to 4 | 13,397 (12,774 - 14,091) | 13,405 | 13,256 | 24,629 | 23,811 | 27.1% |
+| 10 y | 1 to 5 | 13,374 (12,164 - 14,801) | 13,315 | 13,572 | 24,518 | 22,183 | 22.7% |
+| 10 y | 0 to 6 | 13,346 (11,570 - 15,502) | 13,280 | 13,869 | 24,270 | 20,667 | 19.3% |
+| 25 y | 3, fixed | 20,893 (20,893 - 20,893) | 17,826 | 17,826 | 110,237 | 110,237 | same as TREND |
+| 25 y | 2 to 4 | 20,948 (18,150 - 23,966) | 17,826 | 18,106 | 108,305 | 93,499 | 29.4% |
+| 25 y | 1 to 5 | 20,986 (15,759 - 27,496) | 17,702 | 19,591 | 107,530 | 70,410 | 21.8% |
+| 25 y | 0 to 6 | 21,047 (13,668 - 31,524) | 17,826 | 20,906 | 110,891 | 60,718 | 18.4% |
+
+With only the ten standard strategies and a coupon of 1 to 5: the leader is
+`TREND` at 25.4% (10 y) and 31.7% (25 y), the bond wins 5.0% and 0.6%, bull
+years are 53.1% and 51.6%, bankruptcies 1.11 and 3.91. Against the same
+walk with a fixed coupon (25.8%, 3.9%; 31.8%, 0.5%) that is no change beyond
+noise.
+
+**What it shows.**
+
+- **The rate is not an exploit.** Leaving `TREND`'s picks for the bond when
+  it pays 4 or more costs money at every size and both lengths (24,518 to
+  22,183 at ten years with a coupon of 1 to 5), because under a walk a low
+  market is no likelier to stay low and stocks earn more than 5% a year.
+- **It gives the cautious player a small edge and a safer floor.** `SAVER`
+  ends a little above the index (13,572 against 13,315 at ten years, 19,591
+  against 17,702 at 25, coupon 1 to 5), and its worst tenth is much better
+  (9,085 against 6,783 at ten years).
+- **The bond's typical result does not move; its range does.** With a
+  coupon of 1 to 5 the middle bond holder still ends on about 13,400, and
+  the worst and best tenths on 12,164 and 14,801. The bond stops being one
+  number.
+- **Nothing else moves.** Prices do not depend on the coupon, so bull years,
+  bankruptcies, squeezes and the leader are the walk's.
+
+**Not measured.** The even news set. The NPC desk's bond holding at the
+moving rate. A coupon tied to the tide by anything but a straight line. Any
+way of showing the rate on screen.
 

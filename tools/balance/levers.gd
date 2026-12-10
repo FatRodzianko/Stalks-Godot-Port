@@ -179,6 +179,16 @@ var tide_swing: int = 0
 var tide_keep: float = 1.0
 var tide_limit: float = 60.0
 
+## The bond's rate as the tide's face, a study (docs/stalkleheads-tuning.md,
+## "The bond's rate as the walk's face"). How many coins a share the bond's
+## coupon moves from its 3 when the tide is at its limit: at 2, a tide at the
+## top (every valuation lifted) pays 1 a share and a tide at the bottom pays
+## 5, in a straight line between, kept in tenths of a coin. The coupon a year
+## pays is the one the tide stood at when the year's trading was open, so a
+## player knows it before buying. 0 = the fixed coupon, which is the game's.
+## Needs a tide. The NPC desk's own bond holding is still paid 3.
+var bond_rate_swing: float = 0.0
+
 ## Sentiment's gain (`ValuationRules.SENTIMENT_GAIN`), as a multiple of the
 ## published 0.02 turns per point of last year's index move. 1 = published.
 var sentiment_gain: float = 1.0
@@ -390,7 +400,7 @@ func changes_anything() -> bool:
 		return true
 	if impact > 0.0 or net_trades or market_news != &"shipped":
 		return true
-	if tide_swing > 0 or sentiment_gain != 1.0:
+	if tide_swing > 0 or sentiment_gain != 1.0 or bond_rate_swing != 0.0:
 		return true
 	if news_percent or distress_margin != 1.0 or fail_below > 0:
 		return true
@@ -536,6 +546,8 @@ func describe() -> String:
 		parts.append("market news %s" % market_news)
 	if tide_swing > 0:
 		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing, tide_keep, tide_limit])
+	if bond_rate_swing != 0.0:
+		parts.append("bond coupon 3 +/-%.1f with the tide" % bond_rate_swing)
 	if sentiment_gain != 1.0:
 		parts.append("sentiment gain x%.1f" % sentiment_gain)
 	if news_percent:

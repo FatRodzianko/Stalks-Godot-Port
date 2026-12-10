@@ -592,6 +592,35 @@ func test_the_market_swing_levers() -> void:
 	assert_ne(timed.net_worth[&"DIPPER"], timed.net_worth[&"RIDER"], "they hold opposite things after year 1")
 
 
+## The bond's rate study: with the lever the bond's holder is paid a coupon
+## that follows the tide, and the two players who read the rate play.
+func test_the_bond_rate_lever_moves_the_coupon() -> void:
+	var tide: Levers = Levers.new()
+	tide.tide_swing = 50
+	tide.tide_limit = 120.0
+	var rate: Levers = Levers.new()
+	rate.tide_swing = 50
+	rate.tide_limit = 120.0
+	rate.bond_rate_swing = 2.0
+	var savers: Array[StringName] = [&"BOND", &"SAVER", &"TSAVER"]
+	var fixed: BalanceMatch.Result = BalanceMatch.play(_library, 0, YEARS, savers, BalanceMatch.FLOW_NONE, tide)
+	var moving: BalanceMatch.Result = BalanceMatch.play(_library, 0, YEARS, savers, BalanceMatch.FLOW_NONE, rate)
+	assert_ne(moving.net_worth[&"BOND"], fixed.net_worth[&"BOND"], "the bond's holder is paid differently")
+	assert_eq(moving.final_prices, fixed.final_prices, "and no price moves for it")
+	assert_gt(moving.net_worth[&"SAVER"], 0)
+	assert_gt(moving.net_worth[&"TSAVER"], 0)
+	assert_false(&"SAVER" in BalanceMatch.ALL_STRATEGIES)
+	assert_false(&"TSAVER" in BalanceMatch.ALL_STRATEGIES)
+
+	var resolver: LeverYear = LeverYear.new(rate)
+	var state: GameState = EarningsMarket.new_game_state(_library, GameSettings.new())
+	assert_eq(resolver.bond_rate_tenths(state), 30, "3 a share with the tide at rest")
+	resolver.tide = 120.0
+	assert_eq(resolver.bond_rate_tenths(state), 10, "1 a share with the tide at its top")
+	resolver.tide = -60.0
+	assert_eq(resolver.bond_rate_tenths(state), 40, "4 a share with the tide half way down")
+
+
 ## The cheap-stock rules of the study (docs/stalkleheads-market-audit.md):
 ## each one changes a match, and the floor leaves no company under it.
 func test_the_cheap_stock_levers() -> void:
