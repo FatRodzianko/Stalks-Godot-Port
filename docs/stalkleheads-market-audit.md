@@ -723,9 +723,51 @@ strategies with `INDEX`, `PENNY` and `PENNY10`).
   holding. The growth options ("Market growth" above) were measured on a
   different base; they are not measured with this one.
 
+### The same combination with growth
+
+`--growth-shift` of 1, 2 and 3 on the combination above, for a loss of 1
+and of 2. The bond player ends on 13,426 at ten years and 20,893 at 25.
+
+Ten years:
+
+| Loss | Growth | Bankruptcies | A 1-5 company next year: failed / doubled | Index price / total return | Bull years | INDEX median | PENNY median, win share | PENNY10 median, win share | Leader |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | +1 | 0.62 | 15% / 28% | +11% / +31% | 53% | 12,740 | 13,426, 14.6% | 14,151, 14.8% | TREND 18.1% |
+| 1 | +2 | 0.58 | 17% / 27% | +23% / +44% | 58% | 14,094 | 13,426, 13.0% | 14,582, 17.0% | TREND 19.0% |
+| 1 | +3 | 0.42 | 15% / 33% | +37% / +59% | 61% | 15,651 | 13,426, 10.9% | 16,574, 16.3% | TREND 19.4% |
+| 2 | +1 | 1.16 | 26% / 26% | +10% / +30% | 53% | 12,319 | 8,952, 13.2% | 8,168, 12.7% | TREND 20.5% |
+| 2 | +2 | 1.04 | 25% / 27% | +22% / +44% | 57% | 14,067 | 13,426, 12.8% | 11,055, 11.6% | TREND 21.6% |
+| 2 | +3 | 0.92 | 24% / 29% | +35% / +57% | 61% | 15,436 | 13,426, 11.8% | 13,001, 12.9% | TREND 20.8% |
+
+Twenty-five years:
+
+| Loss | Growth | Bankruptcies | Alive of 18 | Index price / total return | INDEX median | PENNY10 median, win share | Leader |
+|---|---|---|---|---|---|---|---|
+| 1 | +1 | 2.59 | 15.4 | +17% / +61% | 15,523 | 16,084, 13.8% | TREND 26.5% |
+| 1 | +2 | 2.07 | 15.9 | +48% / +95% | 18,986 | 21,891, 14.6% | LOWPE 26.8% |
+| 1 | +3 | 1.79 | 16.2 | +87% / +138% | 23,280 | 20,893, 15.7% | LOWPE 24.9% |
+| 2 | +1 | 3.85 | 14.2 | +10% / +55% | 14,442 | 4, 7.8% | TREND 31.4% |
+| 2 | +2 | 3.46 | 14.5 | +41% / +89% | 18,063 | 2, 8.9% | TREND 31.5% |
+| 2 | +3 | 2.92 | 15.1 | +84% / +136% | 22,273 | 2, 7.9% | TREND 32.3% |
+
+- **Growth +2 puts the index-only player ahead of the bond at ten years**
+  (about 14,100 against 13,426) and a little behind at 25 (about 18,500
+  against 20,893). **Growth +3 puts it ahead at both.**
+- **The index-only player wins at most 0.3% of matches** at any setting.
+- **The balance holds**: the leader wins 18% to 22% at ten years, and 25% to
+  32% at 25.
+- **Growth lowers bankruptcies** a little and leaves the cheap-stock bet
+  about where it was: two-way at a loss of 2, leaning to the upside at 1.
+- The loss of 1 and the loss of 2 differ mainly in the cheap-stock bet and
+  in how many companies are left at year 25.
+
 ### Not measured
 
-- This combination with the growth options.
+- Growth as a change to the earnings rules themselves. `--growth-shift`
+  adds points to every roll after it is drawn; a game build would move the
+  growth bands in `RegimeRules`, and should be remeasured as built.
+- This combination under the shipped news set (every run here uses the
+  even set).
 - How a player would be told a company is losing coins in DISTRESS, and
   whether any of this needs a screen. None was designed.
 - The tool applies the loss after the year's price ledger is written, so the
