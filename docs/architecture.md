@@ -1252,7 +1252,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `valuation_rules.gd` | The multiple and fair value |
 | sim | `price_identity.gd` | Event carry, flow, the price, the split threshold and the split price |
 | sim | `price_ledger.gd` | Why a price moved, in whole coins that sum to the move |
-| sim | `dividend_rules.gd` | Payout ratio, dividend per share, the retention factor |
+| sim | `dividend_rules.gd` | Payout ratio, the dividend per share in tenths of a coin, what a holding of it is paid (D385), the retention factor |
 | sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the index level, the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
 | sim | `earnings_year_result.gd` | **S3.** `YearResult` plus the ledgers, the index move, the sentiment used, industry figures and every row's dividend per share; since D209 the market news, and since D213 the squeeze's spike and moves, and since D220 its end, drift and cover rolls and drift moves |
 | sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; its chain, D347; follow-ups first, the bag), and what it hits |
@@ -1794,7 +1794,7 @@ two snapshots of each edit as the arguments of its do and undo calls.
   valuation and pricing none. So the random stream never depends on what happened,
   which multiplayer and the golden-history style of test both need.
 - **Two truncations per company** (D130, D138): `PriceIdentity.price_of` and
-  `DividendRules.dividend_per_share`. Revenue, profit, margin, EPS, the multiple,
+  `DividendRules.dividend_tenths` (`dividend_per_share` until D385). Revenue, profit, margin, EPS, the multiple,
   fair value, event carry and flow are all floats. The index adds two of its own, its
   posted price `int(index_level)` and its averaged dividend (D157).
 - **The ledger balances by construction** (D133), and a test checks it over forty

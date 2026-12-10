@@ -891,7 +891,6 @@ take them. Off by default; the game has none of them.
 | Option | Meaning | Default |
 |---|---|---|
 | `--news-percent` | A market news line's amount is a percent of its company's price, not coins | off |
-| `--dividends-on-holding` | A dividend's fraction of a coin is dropped once per holding, not once per share | off |
 | `--fail-below=N` | A company fails when its price ends a year below N, not only at 0 | 0 |
 | `--distress-margin=F` | The profit margin DISTRESS pulls toward (`RegimeRules.MARGIN_TARGET`) | 1 |
 | `--reverse-split-below=N` | A company whose price ends a year above 0 and below N swaps ten shares for one at ten times the price | 0 (never) |

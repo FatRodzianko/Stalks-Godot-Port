@@ -190,7 +190,7 @@ func test_a_company_row_shows_its_derived_figures() -> void:
 	assert_eq(row.column_text(CompanyRow.SORT_CHANGE), Palette.format_change(stalk.last_yearly_change))
 	assert_eq(row.column_text(CompanyRow.SORT_EPS), Palette.format_decimal(company.earnings_per_share(), 2))
 	assert_eq(row.column_text(CompanyRow.SORT_PE), Palette.format_decimal(MarketReadouts.company_pe(_state(), company), 1))
-	assert_eq(row.column_text(CompanyRow.SORT_DIVIDEND), str(MarketReadouts.dividend_shown(_state(), company.id)))
+	assert_eq(row.column_text(CompanyRow.SORT_DIVIDEND), Palette.format_dividend(MarketReadouts.dividend_shown(_state(), company.id)))
 	for other_id: StringName in [EarningsMarket.BOND_ID, EarningsMarket.INDEX_ID]:
 		assert_eq(_exchange().row_for(other_id).column_text(CompanyRow.SORT_PE), "", "%s has no P/E" % other_id)
 

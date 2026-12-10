@@ -277,6 +277,12 @@ static func risk_free_yield_percent(bond: StalkDefinition) -> float:
 	return float(bond_coupon(bond)) * 100.0 / float(bond.starting_price)
 
 
+## The bond's coupon in tenths of a coin, the unit every dividend per share
+## is kept in (`DividendRules.dividend_tenths`).
+static func bond_coupon_tenths(bond: StalkDefinition) -> int:
+	return bond_coupon(bond) * DividendRules.TENTHS
+
+
 ## What a multiple says a company earns on its price, in percent: `100 / m`.
 ## 8.0 at the base multiple of 12.5.
 static func earnings_yield_percent(valuation_multiple: float) -> float:

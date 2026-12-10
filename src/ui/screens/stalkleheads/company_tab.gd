@@ -425,10 +425,12 @@ func _show_chart(state: GameState, company: CompanyState) -> void:
 				var record: CompanyState = records[index]
 				var paid: int = MarketReadouts.dividend_in(state, company.id, years[index])
 				eps.append(MarketReadouts.per_share_adjusted(record.earnings_per_share(), record.shares_outstanding, shares_now))
-				dividend.append(MarketReadouts.per_share_adjusted(paid, record.shares_outstanding, shares_now))
+				dividend.append(MarketReadouts.per_share_adjusted(
+					float(paid) / float(DividendRules.TENTHS), record.shares_outstanding, shares_now
+				))
 				captions.append(str(years[index]))
-				tips.append("Year %d\nEarnings/share %s\nDividend %d" % [
-					years[index], Palette.format_decimal(record.earnings_per_share(), 2), paid,
+				tips.append("Year %d\nEarnings/share %s\nDividend %s" % [
+					years[index], Palette.format_decimal(record.earnings_per_share(), 2), Palette.format_dividend(paid),
 				])
 			var per_share: Array[PackedFloat32Array] = [eps, dividend]
 			_chart.show_bars(per_share, PackedStringArray(["Earnings/share", "Dividend"]), captions, tips)

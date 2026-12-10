@@ -428,12 +428,12 @@ func test_three_hundred_does_not_split_and_three_hundred_and_one_does() -> void:
 func test_a_policy_of_zero_never_pays() -> void:
 	for regime: EarningsRegime.Value in EarningsRegime.ALL:
 		for eps: float in [0.5, 3.0, 9.6, 40.0, 250.0]:
-			assert_eq(DividendRules.dividend_per_share(eps, 0, regime), 0)
+			assert_eq(DividendRules.dividend_tenths(eps, 0, regime), 0)
 
 
 func test_distress_never_pays_whatever_the_policy() -> void:
 	for policy: int in [0, 35, 80, 100]:
-		assert_eq(DividendRules.dividend_per_share(50.0, policy, DI), 0)
+		assert_eq(DividendRules.dividend_tenths(50.0, policy, DI), 0)
 
 
 func test_a_policy_of_35_reproduces_the_single_regime_table() -> void:
@@ -458,12 +458,32 @@ func test_the_regime_scales_are_the_published_ones() -> void:
 	assert_eq(RegimeRules.PAYOUT_SCALE[DI], 0.0)
 
 
-func test_the_dividend_is_one_truncation_toward_zero() -> void:
-	# 9.6 * 0.60 = 5.76 -> 5
-	assert_eq(DividendRules.dividend_per_share(9.6, 60, ST), 5)
-	# A company earning under about 3 a share at policy 35 pays nothing (§3.7).
-	assert_eq(DividendRules.dividend_per_share(2.8, 35, ST), 0)
-	assert_eq(DividendRules.dividend_per_share(-20.0, 80, ST), 0, "losses never charge a holder")
+func test_the_dividend_is_kept_in_tenths_truncated_toward_zero() -> void:
+	# 9.6 * 0.60 = 5.76
+	assert_eq(DividendRules.dividend_tenths(9.6, 60, ST), 57)
+	# 2.5 * 0.35 = 0.875: under a coin a share, and still owed (D385). In
+	# whole coins this company paid nothing.
+	assert_eq(DividendRules.dividend_tenths(2.5, 35, ST), 8)
+	# 0.25 * 0.35 = 0.0875: under a tenth, so nothing.
+	assert_eq(DividendRules.dividend_tenths(0.25, 35, ST), 0)
+	assert_eq(DividendRules.dividend_tenths(-20.0, 80, ST), 0, "losses never charge a holder")
+
+
+func test_a_holding_is_paid_in_whole_coins_with_the_fraction_dropped_once() -> void:
+	assert_eq(DividendRules.paid_on(10, 7), 7)
+	assert_eq(DividendRules.paid_on(1, 7), 0, "one share at 0.7 is under a coin")
+	assert_eq(DividendRules.paid_on(3, 7), 2, "2.1, not three times nothing")
+	assert_eq(DividendRules.paid_on(100, 57), 570)
+	assert_eq(DividendRules.paid_on(7, 30), 21, "a whole-coin dividend is as it was")
+	assert_eq(DividendRules.paid_on(0, 30), 0)
+	assert_eq(DividendRules.paid_on(MoneyRules.CEILING, 30), MoneyRules.CEILING / 10, "held at the money ceiling, never wrapped")
+
+
+func test_a_dividend_is_written_to_one_place_and_none_as_a_plain_zero() -> void:
+	assert_eq(Palette.format_dividend(7), "0.7")
+	assert_eq(Palette.format_dividend(30), "3.0")
+	assert_eq(Palette.format_dividend(125), "12.5")
+	assert_eq(Palette.format_dividend(0), "0")
 
 
 func test_the_retention_factor_values() -> void:
@@ -474,6 +494,6 @@ func test_the_retention_factor_values() -> void:
 
 func test_a_company_pays_from_its_own_earnings_and_regime() -> void:
 	var company: CompanyState = CompanyState.new(_profile(12.0, 80))
-	assert_eq(company.dividend_per_share(), 9, "12 * 0.80 = 9.6")
+	assert_eq(company.dividend_tenths(), 96, "12 * 0.80 = 9.6")
 	company.regime = G
-	assert_eq(company.dividend_per_share(), 2, "12 * 0.80 * 0.30 = 2.88")
+	assert_eq(company.dividend_tenths(), 28, "12 * 0.80 * 0.30 = 2.88")

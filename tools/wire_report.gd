@@ -208,8 +208,8 @@ func _naive_year(result: YearResult, _state: GameState) -> Dictionary:
 	for industry_id: StringName in earnings.industry_performance:
 		industries[String(industry_id)] = earnings.industry_performance[industry_id]
 	var per_share: Dictionary = {}
-	for stalk_id: StringName in earnings.dividend_per_share:
-		per_share[String(stalk_id)] = earnings.dividend_per_share[stalk_id]
+	for stalk_id: StringName in earnings.dividend_tenths:
+		per_share[String(stalk_id)] = earnings.dividend_tenths[stalk_id]
 	var desk: Dictionary = {}
 	if earnings.desk != null:
 		for trader_id: StringName in earnings.desk.trader_ids:
@@ -220,7 +220,7 @@ func _naive_year(result: YearResult, _state: GameState) -> Dictionary:
 			}
 	data["ledgers"] = ledgers
 	data["industry_performance"] = industries
-	data["dividend_per_share"] = per_share
+	data["dividend_tenths"] = per_share
 	data["desk"] = desk
 	data["index_move_percent"] = earnings.index_move_percent
 	return data

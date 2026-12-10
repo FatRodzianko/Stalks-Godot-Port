@@ -49,22 +49,22 @@ static func company_pe(state: GameState, company: CompanyState) -> float:
 	return price_earnings(row.price, company.earnings_per_share())
 
 
-## The dividend per share a board row shows: what it paid in the latest year,
-## or what it would pay on its year-0 figures before any year has run. 0 for a
-## bankrupt row.
+## The dividend per share a board row shows, in tenths of a coin: what it
+## paid in the latest year, or what it would pay on its year-0 figures before
+## any year has run. 0 for a bankrupt row. `dividend_text` writes it.
 static func dividend_shown(state: GameState, stalk_id: StringName) -> int:
 	var row: StalkState = state.stalk_by_id(stalk_id)
 	if row == null or row.is_bankrupt:
 		return 0
 	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
-	if latest != null and latest.dividend_per_share.has(stalk_id):
-		return latest.dividend_per_share[stalk_id]
+	if latest != null and latest.dividend_tenths.has(stalk_id):
+		return latest.dividend_tenths[stalk_id]
 	var market: EarningsMarket = state.market
 	var company: CompanyState = market.company_by_id(stalk_id)
 	if company != null:
-		return company.dividend_per_share()
+		return company.dividend_tenths()
 	if row.is_price_static():
-		return EarningsMarket.bond_coupon(row.definition)
+		return EarningsMarket.bond_coupon_tenths(row.definition)
 	return _average_company_dividend(state)
 
 
@@ -162,12 +162,13 @@ static func per_share_adjusted(value: float, shares_then: int, shares_now: int) 
 	return value * float(shares_then) / float(shares_now)
 
 
-## The dividend per share a company paid in `year`. Year 0 paid none.
+## The dividend per share a company paid in `year`, in tenths of a coin.
+## Year 0 paid none.
 static func dividend_in(state: GameState, company_id: StringName, year: int) -> int:
 	var result: EarningsYearResult = result_for_year(state, year)
 	if result == null:
 		return 0
-	return result.dividend_per_share.get(company_id, 0)
+	return result.dividend_tenths.get(company_id, 0)
 
 
 ## The mean P/E of an industry's companies at the end of `year`, on that
@@ -557,7 +558,7 @@ static func _average_company_dividend(state: GameState) -> int:
 	for company: CompanyState in state.market.companies:
 		if _is_failed(state, company):
 			continue
-		total += company.dividend_per_share()
+		total += company.dividend_tenths()
 		counted += 1
 	if counted == 0:
 		return 0

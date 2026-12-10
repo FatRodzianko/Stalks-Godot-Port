@@ -193,8 +193,6 @@ var sentiment_gain: float = 1.0
 ##   percent (`RegimeRules.MARGIN_TARGET`, published 1). Below 0, a company
 ##   that stays in DISTRESS comes to lose money, and a loss is a price at or
 ##   below 0: bankruptcy.
-## - `dividends_on_holding`: a holder is paid `int(shares * dividend owed per
-##   share)`, the fraction dropped once per holding, not once per share.
 ## - `fail_below`: a company whose price ends a year above 0 but below this
 ##   fails. 0 = the published rule, fail at 0.
 var news_percent: bool = false
@@ -240,7 +238,6 @@ var distress_loss: int = -1
 var growth_shift: int = 0
 var distress_shift: int = 0
 var distress_margin: float = 1.0
-var dividends_on_holding: bool = false
 var fail_below: int = 0
 
 ## The index by value was a lever here until the game adopted it
@@ -395,7 +392,7 @@ func changes_anything() -> bool:
 		return true
 	if tide_swing > 0 or sentiment_gain != 1.0:
 		return true
-	if news_percent or distress_margin != 1.0 or dividends_on_holding or fail_below > 0:
+	if news_percent or distress_margin != 1.0 or fail_below > 0:
 		return true
 	if distress_drain > 0 or collapse_chance > 0 or distress_loss >= 0:
 		return true
@@ -545,8 +542,6 @@ func describe() -> String:
 		parts.append("market news in percent")
 	if distress_margin != 1.0:
 		parts.append("DISTRESS margin target %.0f%%" % distress_margin)
-	if dividends_on_holding:
-		parts.append("dividends on the holding")
 	if fail_below > 0:
 		parts.append("fails below %d" % fail_below)
 	if distress_years_fail > 0:

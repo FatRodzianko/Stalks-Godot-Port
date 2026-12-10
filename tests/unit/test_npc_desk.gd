@@ -261,7 +261,7 @@ func test_income_buys_the_highest_yield() -> void:
 	var best: StringName = &""
 	var best_yield: float = -1.0
 	for company: CompanyState in state.market.companies:
-		var paid: float = float(company.dividend_per_share()) / float(company.price)
+		var paid: float = float(company.dividend_tenths()) / float(company.price)
 		if paid > best_yield:
 			best_yield = paid
 			best = company.id
@@ -546,10 +546,13 @@ func test_holders_are_paid_dividends_and_short_sellers_pay_them() -> void:
 	var desk: NpcDesk = _desk_of([_trader(NpcStrategy.Value.VALUE, &"long"), _trader(NpcStrategy.Value.SHORT, &"short")])
 	desk.traders[0].set_shares(&"mafia", 10)
 	desk.traders[1].set_short(&"mafia", 10)
-	var paid: Dictionary[StringName, int] = {&"mafia": 3}
+	# 3.7 a share, in tenths, on 15 shares: 55.5, the half coin dropped.
+	desk.traders[0].set_shares(&"mafia", 15)
+	desk.traders[1].set_short(&"mafia", 15)
+	var paid: Dictionary[StringName, int] = {&"mafia": 37}
 	desk.settle_dividends(paid)
-	assert_eq(desk.traders[0].cash, 8030)
-	assert_eq(desk.traders[1].cash, 7970)
+	assert_eq(desk.traders[0].cash, 8055)
+	assert_eq(desk.traders[1].cash, 7945)
 
 
 func test_the_pipeline_settles_the_desk_through_splits_and_bankruptcy() -> void:

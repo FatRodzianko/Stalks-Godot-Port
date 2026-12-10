@@ -94,7 +94,6 @@ extends SceneTree
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##   --news-percent        market news amounts are percent of the price (study)
 ##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
-##   --dividends-on-holding  round a dividend once per holding (study)
 ##   --fail-below=N        a company fails below this price, not at 0 (study)
 ##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
 ##   --reverse-split-below=N  ten shares become one under this price (study)
@@ -184,7 +183,6 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --sentiment-gain=F    sentiment's gain as a multiple of the published one
   --news-percent        market news amounts are percent of the price (study)
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
-  --dividends-on-holding  round a dividend once per holding (study)
   --fail-below=N        a company fails below this price, not at 0 (study)
   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
   --reverse-split-below=N  ten shares become one under this price (study)
@@ -437,8 +435,6 @@ func _init() -> void:
 				levers.growth_shift = value.to_int()
 			"--distress-shift":
 				levers.distress_shift = value.to_int()
-			"--dividends-on-holding":
-				levers.dividends_on_holding = true
 			"--distress-margin":
 				levers.distress_margin = value.to_float()
 			"--fail-below":

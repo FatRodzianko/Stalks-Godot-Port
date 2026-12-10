@@ -39,8 +39,8 @@ var disappointment_id: StringName = &""
 var disappointment_margin_before: float = 0.0
 var disappointment_margin_after: float = 0.0
 
-## The company whose dividend per share fell most this year, from and to, and
-## whether it is now in DISTRESS.
+## The company whose dividend per share fell most this year, from and to in
+## tenths of a coin, and whether it is now in DISTRESS.
 var dividend_cut_id: StringName = &""
 var dividend_before: int = 0
 var dividend_after: int = 0
@@ -126,10 +126,10 @@ func _find_dividend_cut(state: GameState, result: EarningsYearResult) -> void:
 			continue
 		var before: int = 0
 		if previous != null:
-			before = previous.dividend_per_share.get(company.id, 0)
+			before = previous.dividend_tenths.get(company.id, 0)
 		else:
-			before = CompanyState.new(company.profile).dividend_per_share()
-		var after: int = result.dividend_per_share.get(company.id, 0)
+			before = CompanyState.new(company.profile).dividend_tenths()
+		var after: int = result.dividend_tenths.get(company.id, 0)
 		if before - after > worst_cut:
 			worst_cut = before - after
 			dividend_cut_id = company.id

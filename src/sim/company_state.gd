@@ -304,9 +304,10 @@ func split_if_above() -> bool:
 	return true
 
 
-## This year's dividend per share, from earnings, policy and regime.
-func dividend_per_share() -> int:
-	return DividendRules.dividend_per_share(
+## This year's dividend per share, in tenths of a coin, from earnings,
+## policy and regime.
+func dividend_tenths() -> int:
+	return DividendRules.dividend_tenths(
 		earnings_per_share(), profile.payout_policy_percent, regime
 	)
 

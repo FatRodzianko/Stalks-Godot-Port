@@ -777,9 +777,9 @@ Twenty-five years:
   ledger of a tool run does not show it. A game build would need it as its
   own ledger line.
 
-## Build plan 2 (2026-12-10, steps 1 and 2 built)
+## Build plan 2 (2026-12-10, steps 1 to 3 built)
 
-**Steps 1 and 2 are built; steps 3 and 4 are not.** The owner asked for a plan for three rules that
+**Steps 1 to 3 are built; step 4 is not.** The owner asked for a plan for three rules that
 came out of the measurements above, and judged the growth change a tangent.
 
 | Rule | What a player gets from it |
@@ -993,6 +993,16 @@ bankruptcy section, whose claim that earnings "go to nothing" becomes true),
 **Estimate.** 5-6 h, of which about 1.5 h is measuring runs.
 
 ### Step 3: dividends on the holding
+
+**Built 2026-12-10 ([D385](decisions.md)), in tenths of a coin, not the
+hundredths planned below.** The owner saw the hundredths rendered in the
+Exchange tab's DIV column, where two decimals sat cramped against a P/E
+shown to one, and did not want one precision on the table and another
+elsewhere. In tenths the one decimal shown is exactly what is paid. The
+three screens write it to one place (`Palette.format_dividend`), and a row
+that pays nothing as a plain 0: "0.8" in the DIV column, "4.3 -> 1.8" in the
+year digest. The balance tool's `--dividends-on-holding` option is removed,
+since the game now does it.
 
 Unchanged from "Step 3" of the superseded plan above: the dividend per
 share is kept in hundredths of a coin and paid on the whole holding. It is

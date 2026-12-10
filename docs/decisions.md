@@ -14658,3 +14658,70 @@ DISTRESS") and two tests in `tests/unit/test_earnings_year_resolver.gd`.
 The StalkleHeads golden record is re-pinned on seed 20261212: with the rule,
 seed 20261207's match no longer wiped the borrower out, which the test
 requires.
+
+### D385 - StalkleHeads dividends are kept in tenths and paid on the holding
+
+**Date:** 2026-12-10. **Asked for by:** the owner, as step 3 of "Build plan
+2" in [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
+
+**The fault.** A dividend per share was a whole number of coins, truncated
+per share (D135, design §3.7). Most companies in this mode earn a few coins
+a share, so a company whose policy owed 0.7 a share paid 0, on a holding of
+one share or ten thousand. Measured over 300 ten-year matches: 26% of the
+company-years that owed a dividend paid nothing, 18% of everything owed was
+never paid, and every company priced under about 25 paid nothing at all. A
+player could not tell a company that paid a little from one that paid none.
+
+**The rule.** The dividend per share is a whole number of **tenths of a
+coin**: `int(earnings per share x payout ratio x 10)`
+(`DividendRules.dividend_tenths`). A holder is paid `shares x tenths / 10`
+in whole coins, the fraction of a coin dropped once, on the whole holding
+(`DividendRules.paid_on`). The same for the desk's traders, and for what its
+short sellers pay. The index's dividend is the average of its living
+companies' in tenths. The bond pays 30 tenths, its 3 coins.
+
+**Why a whole number of tenths and not a fraction.** Money in this project
+is `int` so that every machine in a match computes the same figure. A float
+dividend multiplied by a holding would be a float becoming money once per
+holder per row. In tenths there is still one truncation per company per
+year, and everything after it is whole-number arithmetic.
+
+**Why tenths and not hundredths.** Hundredths were built first and rendered.
+In the Exchange tab's DIV column, 30 pixels wide, a figure such as 0.84 sat
+one character from a P/E shown to one decimal, and read as cramped. Showing
+one decimal on the table and two elsewhere was offered and the owner
+refused it: the same figure should not differ between screens. In tenths
+the one decimal shown is all of the figure, so every screen shows exactly
+what a share is owed, and no column changes width. The cost is small: at
+most 0.09 a share is dropped where hundredths dropped 0.009, and a company
+owing under 0.1 a share pays nothing. Not measured: how much of what is
+owed is paid in tenths (estimated at about 95%, against 81% in whole coins).
+
+**One thing to know.** The truncation to a tenth is of a float, so a figure
+that is exactly on a tenth on paper can come out one lower. It is the same
+on every machine.
+
+**On screen.** The figure is written as coins to one place
+(`Palette.format_dividend`), and a row that pays nothing as a plain "0", so
+that "pays nothing" reads differently from "pays a little". It appears in
+three places: the Exchange tab's DIV column, the Company tab's per-share
+chart and its tooltip, and the year digest's "Biggest dividend cut".
+Rendered in the game and shown to the owner before it was merged. The
+"Dividends" total in the year summary is whole coins and is unchanged.
+
+**The record.** `EarningsYearResult.dividend_per_share` is renamed
+`dividend_tenths`, because its unit changed. It is not sent over the
+network; each client works it out from the year.
+
+**What this rules out:** reading any StalkleHeads dividend per share as
+coins. The base game's dividends (`StalkState.dividend_per_share`) are
+untouched and are still whole coins per share.
+
+**The tools.** The balance tool's `--dividends-on-holding` option is
+removed.
+
+**Tests.** `tests/unit/test_company_fundamentals.gd` (the figure, `paid_on`
+and how it is written), `tests/unit/test_earnings_year_resolver.gd`
+(`test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding`, the
+regression test), `tests/unit/test_npc_desk.gd` (the desk). The StalkleHeads
+golden record is re-pinned on the same seed.

@@ -670,23 +670,23 @@ func _pay_dividends(state: GameState, result: EarningsYearResult) -> void:
 	var company_count: int = 0
 	for company: CompanyState in market.companies:
 		var row: StalkState = state.stalk_by_id(company.id)
-		var paid: int = 0
+		var owed: int = 0
 		if row.has_value():
-			paid = company.dividend_per_share()
-			company_total += paid
+			owed = company.dividend_tenths()
+			company_total += owed
 			company_count += 1
-		result.dividend_per_share[company.id] = paid
+		result.dividend_tenths[company.id] = owed
 
 	for row: StalkState in state.stalks:
 		if market.company_by_id(row.id) != null:
 			continue
-		var paid: int = 0
+		var owed: int = 0
 		if row.has_value() and row.is_price_static():
-			paid = EarningsMarket.bond_coupon(row.definition)
+			owed = EarningsMarket.bond_coupon_tenths(row.definition)
 		elif row.has_value() and company_count > 0:
 			@warning_ignore("integer_division")
-			paid = company_total / company_count
-		result.dividend_per_share[row.id] = paid
+			owed = company_total / company_count
+		result.dividend_tenths[row.id] = owed
 
 	for player: PlayerState in state.players:
 		var paid: int = 0
@@ -695,7 +695,7 @@ func _pay_dividends(state: GameState, result: EarningsYearResult) -> void:
 				continue
 			var held: int = player.shares_of(row.id)
 			if held > 0:
-				paid = MoneyRules.plus(paid, MoneyRules.times(held, result.dividend_per_share[row.id]))
+				paid = MoneyRules.plus(paid, DividendRules.paid_on(held, result.dividend_tenths[row.id]))
 		player.cash = MoneyRules.plus(player.cash, paid)
 		result.dividends[player.id] = paid
-	market.desk.settle_dividends(result.dividend_per_share)
+	market.desk.settle_dividends(result.dividend_tenths)

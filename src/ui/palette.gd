@@ -127,6 +127,17 @@ static func format_decimal(value: float, places: int) -> String:
 	return ("%." + str(places) + "f") % value
 
 
+## A dividend per share, kept in tenths of a coin
+## (`DividendRules.dividend_tenths`), as coins to one place: 7 is 0.7, 30 is
+## 3.0. One place is all of it, so what is written is exactly what a share is
+## owed. A row that pays nothing is a plain 0, so that it reads as "none" and
+## not as a small figure (decisions.md D385).
+static func format_dividend(tenths: int) -> String:
+	if tenths == 0:
+		return "0"
+	return format_decimal(float(tenths) / float(DividendRules.TENTHS), 1)
+
+
 ## A ratio to a fixed number of places, signed: +0.84, -0.24. `--` for NAN.
 static func format_signed_decimal(value: float, places: int) -> String:
 	if is_nan(value):

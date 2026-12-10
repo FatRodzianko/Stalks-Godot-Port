@@ -69,7 +69,7 @@ extends GutTest
 
 
 ## sha256 of the canonical record. Change only by the procedure above.
-const GOLDEN_HASH: String = "7226171766fc4ebdb7dc0001ee445e481401f8e7a4ca73d659a9720488fc0dfe"
+const GOLDEN_HASH: String = "adf5c1d367d2ae8769ed3f891fd119a2402b65cd158e85f2c11c4e8e46d653c7"
 
 ## Chosen, not arbitrary: the match has to contain a short squeeze and wipe
 ## the borrower out exactly once (`_assert_the_match_exercised_everything`).
@@ -249,7 +249,7 @@ func _record_year(state: GameState, result: EarningsYearResult, lines: PackedStr
 			line += " regime=%d roll=%d revenue=%d profit=%d shares=%d dps=%d flow=%d" % [
 				int(company.regime), result.growth_rolls.get(company.id, 0),
 				int(company.revenue), int(company.profit), company.shares_outstanding,
-				result.dividend_per_share.get(company.id, 0),
+				result.dividend_tenths.get(company.id, 0),
 				result.net_shares_priced.get(company.id, 0),
 			]
 		lines.append(line)

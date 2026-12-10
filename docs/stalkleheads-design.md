@@ -1117,7 +1117,8 @@ replaced.
 
 The two conversions are the last line of the price identity,
 `price = int(fair_value + event_carry + flow)`, and the dividend,
-`dividend_per_share = int(earnings_per_share * payout_ratio)` (§3.10a). Everything
+`dividend_per_share = int(earnings_per_share * payout_ratio)` (§3.10a; in tenths
+of a coin since [D385](decisions.md)). Everything
 downstream of them — net worth, a purchase, a dividend paid — is integer money, so
 [D4](decisions.md) holds exactly where it was written to hold. The dividend truncating
 to a whole number per share matches the base game, whose dividends are whole numbers
@@ -1256,6 +1257,21 @@ much it pays out is a choice the company makes, as it is in real life:
 payout_ratio       = payout_policy_percent / 100 * regime_payout_scale
 dividend_per_share = int(earnings_per_share * payout_ratio)
 ```
+
+**Changed 2026-12-10 ([D385](decisions.md)): the dividend is kept in tenths of a
+coin and paid on the whole holding.**
+
+```
+dividend_tenths  = int(earnings_per_share * payout_ratio * 10)
+paid to a holder = shares * dividend_tenths / 10     # whole coins, fraction dropped once
+```
+
+As first built, the truncation to a whole coin happened per share. Most companies in
+this mode earn a few coins a share, so a company owing 0.7 a share paid nothing on
+any holding: over a quarter of the company-years that owed a dividend paid none, and
+18% of everything owed was lost. Tenths keep the figure a whole number, so every
+machine in a match still computes the same one, and one decimal is what the screens
+have room to show.
 
 **`payout_policy_percent` is a new field on each company profile** (§3.2.4): the share
 of its earnings it pays out in a normal year. The regime then scales it:
@@ -3161,7 +3177,8 @@ Then the mode's own rules:
 - **Valuation** — the multiple composes from its four terms (base, sentiment, standing,
   regime premium) and clamps to 4–30; fair value is the product.
 - **The two truncations** — the posted price is `int(fair_value + event_carry + flow)`
-  and the dividend per share is `int(earnings_per_share × payout_ratio)`, truncated in
+  and the dividend per share is `int(earnings_per_share × payout_ratio × 10)` tenths
+  of a coin (D385; whole coins as first built), truncated in
   those two places and nowhere else, and every money figure that leaves the
   sim layer is an `int`.
 - **Flow** — clamped to ±5% of fair value; persists at 0.70 a year; a player's share

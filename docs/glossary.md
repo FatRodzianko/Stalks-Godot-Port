@@ -249,6 +249,12 @@ sentiment, standing, regime premium, valuation limits, this year's event, last
 year's event fading, flow), in whole coins that add up exactly to the move. It is
 the mode's signature screen. Code: `PriceLedger`.
 
+**Dividend in tenths** — how StalkleHeads keeps a dividend per share: a whole
+number of tenths of a coin, so 7 is 0.7 a share. A holder is paid
+`shares x tenths / 10` in whole coins, the fraction of a coin dropped once on the
+whole holding. The screens write it as coins to one place, which is exactly what is
+owed, and a row that pays nothing as a plain 0 (decisions.md D385).
+
 **Payout policy** — the share of its earnings a company pays as a dividend in a
 normal (STEADY) year, 0-100, authored per company. Its regime scales it (a growing
 company holds more back; a distressed one pays nothing), and the result is the

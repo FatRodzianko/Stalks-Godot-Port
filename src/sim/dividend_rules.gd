@@ -16,18 +16,41 @@ static func payout_ratio(payout_policy_percent: int, regime: EarningsRegime.Valu
 	return float(payout_policy_percent) / 100.0 * RegimeRules.PAYOUT_SCALE[regime]
 
 
-## The dividend per share, as money.
+## How many tenths of a coin make a coin: the unit a dividend per share is
+## kept in.
+const TENTHS: int = 10
+
+
+## The dividend per share, **in tenths of a coin** (decisions.md D385).
+##
+## Tenths and not whole coins, because most companies in this mode earn only a
+## few coins a share: in whole coins a company owing 0.7 a share paid nothing
+## at all, on any holding. Tenths and not a fraction, so the figure is still a
+## whole number and every machine in a match computes the same one. Tenths and
+## not hundredths, so that the one decimal the screens have room for is exactly
+## what is paid.
 ##
 ## **This is one of the mode's two truncations** (§3.7), where a ratio becomes
-## money: `int()` toward zero, so a fraction of a coin is never paid. Negative
-## earnings pay nothing rather than charging the holder.
-static func dividend_per_share(
+## money: `int()` toward zero, so a fraction of a tenth is never owed.
+## Negative earnings pay nothing rather than charging the holder.
+static func dividend_tenths(
 	earnings_per_share: float,
 	payout_policy_percent: int,
 	regime: EarningsRegime.Value,
 ) -> int:
-	var amount: int = int(earnings_per_share * payout_ratio(payout_policy_percent, regime))
+	var amount: int = int(
+		earnings_per_share * payout_ratio(payout_policy_percent, regime) * float(TENTHS)
+	)
 	return maxi(0, amount)
+
+
+## What a holding of `shares` is paid, in whole coins, when each share is owed
+## `tenths`: `shares x tenths / 10`, the fraction of a coin dropped once, on
+## the whole holding. So 10 shares at 7 tenths are paid 7 coins, 3 shares are
+## paid 2, and 1 share is paid nothing.
+static func paid_on(shares: int, tenths: int) -> int:
+	@warning_ignore("integer_division")
+	return MoneyRules.times(shares, tenths) / TENTHS
 
 
 ## How much of its regime's revenue growth a company keeps, given what it pays

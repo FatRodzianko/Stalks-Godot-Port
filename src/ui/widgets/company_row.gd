@@ -288,7 +288,7 @@ func display_row(
 	_pe.text = ""
 	if is_company:
 		_pe.text = Palette.format_decimal(pe, 1)
-	_dividend.text = str(dividend)
+	_dividend.text = Palette.format_dividend(dividend)
 
 
 func shares_entered() -> int:

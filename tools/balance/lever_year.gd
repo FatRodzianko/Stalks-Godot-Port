@@ -27,7 +27,7 @@ extends EarningsYearResolver
 ##   a year, from its own generator, so the match's other draws are unchanged.
 ##
 ## - **the cheap-stock rules** of the study (`Levers.news_percent`,
-##   `distress_margin`, `dividends_on_holding`, `fail_below`). The game has no
+##   `distress_margin`, `fail_below`). The game has no
 ##   seam for these, so they are applied around three of the resolver's own
 ##   steps, each of which still runs unchanged: DISTRESS's margin is corrected
 ##   after earnings season and before anything is priced
@@ -50,9 +50,6 @@ var levers: Levers
 var tide: float = 0.0
 var _tide_rng: RandomNumberGenerator = null
 
-## The dividend each row owes per share this year before any rounding, when
-## `Levers.dividends_on_holding` is set. What a strategy ranks dividends by.
-var owed_per_share: Dictionary[StringName, float] = {}
 
 ## The year being resolved, kept from `_end_or_hold_squeezes` for the floor.
 ## Reverse splits made so far (`Levers.reverse_split_below`), for the audit.
@@ -86,8 +83,6 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 		var roll: int = _tide_rng.randi_range(-levers.tide_swing, levers.tide_swing)
 		tide = clampf(tide * levers.tide_keep + float(roll), -levers.tide_limit, levers.tide_limit)
 	var result: EarningsYearResult = super(state, rng)
-	if levers.dividends_on_holding:
-		_top_up_dividends(state, result)
 	if levers.reverse_split_below > 0:
 		_reverse_split(state)
 	return result
@@ -218,40 +213,6 @@ func _reverse_split(state: GameState) -> void:
 			@warning_ignore("integer_division")
 			market.net_shares_traded[company.id] = market.net_shares_traded[company.id] / REVERSE_FACTOR
 		reverse_splits += 1
-
-
-## Pays every holder the difference between `int(shares * owed per share)`
-## and what the year paid, `shares * int(owed per share)`. The index owes the
-## average of what its living companies owe. Short sellers are left as paid.
-func _top_up_dividends(state: GameState, result: EarningsYearResult) -> void:
-	var market: EarningsMarket = state.market
-	owed_per_share = {}
-	var total: float = 0.0
-	var count: int = 0
-	for company: CompanyState in market.companies:
-		if not state.stalk_by_id(company.id).has_value():
-			continue
-		var ratio: float = DividendRules.payout_ratio(company.profile.payout_policy_percent, company.regime)
-		var owed: float = maxf(0.0, company.earnings_per_share() * ratio)
-		owed_per_share[company.id] = owed
-		total += owed
-		count += 1
-	var index_row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
-	if index_row != null and index_row.has_value() and count > 0:
-		owed_per_share[EarningsMarket.INDEX_ID] = total / float(count)
-	for row_id: StringName in owed_per_share:
-		var paid: int = result.dividend_per_share.get(row_id, 0)
-		for player: PlayerState in state.players:
-			var held: int = player.shares_of(row_id)
-			var extra: int = int(float(held) * owed_per_share[row_id]) - held * paid
-			if extra > 0:
-				player.cash = MoneyRules.plus(player.cash, extra)
-				result.dividends[player.id] = result.dividends.get(player.id, 0) + extra
-		for trader: NpcTraderState in market.desk.traders:
-			var owned: int = trader.shares_of(row_id)
-			var more: int = int(float(owned) * owed_per_share[row_id]) - owned * paid
-			if more > 0:
-				trader.cash += more
 
 
 func draw_company_earnings(

@@ -97,8 +97,8 @@ static func create(capital: int, crowd_picks: int, crowd_hedge: float, crowd_spe
 ## The year has settled (prices, bankruptcies, splits, dividends). Brings the
 ## crowd's books up to date, hands money round by fashion, then trades.
 ## Returns the net shares traded per asset; the caller records them as flow.
-func act(state: GameState, dividend_per_share: Dictionary[StringName, int]) -> Dictionary[StringName, int]:
-	_settle_books(state, dividend_per_share)
+func act(state: GameState, dividend_tenths: Dictionary[StringName, int]) -> Dictionary[StringName, int]:
+	_settle_books(state, dividend_tenths)
 	_apply_fashion(state)
 	var net: Dictionary[StringName, int] = {}
 	for cohort: Cohort in cohorts:
@@ -151,7 +151,7 @@ func wire_bytes(state: GameState) -> int:
 
 ## Bankrupt rows wipe the position out; a split this year doubles it;
 ## dividends are paid on longs and charged on shorts.
-func _settle_books(state: GameState, dividend_per_share: Dictionary[StringName, int]) -> void:
+func _settle_books(state: GameState, dividend_tenths: Dictionary[StringName, int]) -> void:
 	for cohort: Cohort in cohorts:
 		for asset_id: StringName in cohort.held.keys():
 			var row: StalkState = state.stalk_by_id(asset_id)
@@ -160,7 +160,7 @@ func _settle_books(state: GameState, dividend_per_share: Dictionary[StringName, 
 				continue
 			if row.did_split:
 				cohort.held[asset_id] *= 2
-			cohort.cash += cohort.held[asset_id] * dividend_per_share.get(asset_id, 0)
+			cohort.cash += DividendRules.paid_on(cohort.held[asset_id], dividend_tenths.get(asset_id, 0))
 
 
 func _worth(cohort: Cohort, state: GameState) -> int:
@@ -343,7 +343,7 @@ static func ranked(strategy: NpcStrategy.Value, state: GameState) -> Array[Strin
 			NpcStrategy.Value.CONTRARIAN:
 				scored.append([float(row.last_yearly_change), company.id])
 			NpcStrategy.Value.INCOME:
-				scored.append([-float(company.dividend_per_share()) / float(company.price), company.id])
+				scored.append([-float(company.dividend_tenths()) / float(company.price), company.id])
 			NpcStrategy.Value.GROWTH:
 				var growth: float = company.profit_growth_percent()
 				if not is_nan(growth):

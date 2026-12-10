@@ -137,7 +137,7 @@ func _hand_state() -> GameState:
 func _add_year(state: GameState, year: int, figures: Dictionary, dividends: Dictionary[StringName, int]) -> void:
 	var result: EarningsYearResult = EarningsYearResult.new()
 	result.year = year
-	result.dividend_per_share = dividends
+	result.dividend_tenths = dividends
 	for company: CompanyState in state.market.companies:
 		var record: CompanyState = CompanyState.new(company.profile)
 		var row: Array = figures[company.id]
@@ -286,7 +286,7 @@ func test_bull_years_counts_the_latest_moods() -> void:
 func test_the_dividend_shown_is_last_years_payout() -> void:
 	var opening: WireMatch = _match(0)
 	var company: CompanyState = opening.state.market.companies[0]
-	assert_eq(MarketReadouts.dividend_shown(opening.state, company.id), company.dividend_per_share())
+	assert_eq(MarketReadouts.dividend_shown(opening.state, company.id), company.dividend_tenths())
 
 	var played: WireMatch = _match(5)
 	var latest: EarningsYearResult = played.state.latest_result()
@@ -294,7 +294,7 @@ func test_the_dividend_shown_is_last_years_payout() -> void:
 		if row.is_bankrupt:
 			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), 0)
 		else:
-			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), latest.dividend_per_share[row.id])
+			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), latest.dividend_tenths[row.id])
 
 
 # ------------------------------------------------------------------- desk
@@ -394,7 +394,7 @@ func test_the_digests_dividend_cut_is_the_biggest_fall() -> void:
 		var before: EarningsYearResult = MarketReadouts.result_for_year(played.state, 6)
 		var worst: int = 0
 		for company_id: StringName in now.ledgers:
-			worst = maxi(worst, before.dividend_per_share.get(company_id, 0) - now.dividend_per_share[company_id])
+			worst = maxi(worst, before.dividend_tenths.get(company_id, 0) - now.dividend_tenths[company_id])
 		var digest: YearDigest = YearDigest.for_latest_year(played.state)
 		if worst == 0:
 			assert_eq(digest.dividend_cut_id, &"", "no cut, no line")

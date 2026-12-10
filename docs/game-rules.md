@@ -584,6 +584,15 @@ payout = shares held × (bull year ? bullDividend : bearDividend)
 Fixed per stalk — no randomness. Holdings in a stalk that went bankrupt this year
 pay nothing, because the bankruptcy pass has already zeroed the share count.
 
+> **StalkleHeads: dividends come from earnings and are paid on the holding
+> (decisions.md D135, D385).** A company pays a share of its earnings per
+> share, set by its payout policy and its regime; a company in DISTRESS pays
+> nothing. The dividend per share is kept in tenths of a coin, rounded down,
+> and a holder is paid `shares x tenths / 10` in whole coins, the fraction of a
+> coin dropped once. Ten shares of a company paying 0.7 are paid 7; one share
+> is paid nothing. The index pays the average of its living companies'
+> dividends, and the bond pays 3.0 as before. Not in the original.
+
 ---
 
 ## 9. Loans

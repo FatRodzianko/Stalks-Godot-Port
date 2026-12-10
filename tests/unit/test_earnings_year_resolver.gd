@@ -584,11 +584,11 @@ func test_the_index_pays_the_average_of_its_constituents_dividends() -> void:
 		var count: int = 0
 		for company: CompanyProfile in _library.companies:
 			if result.change_for(company.id).price_after > 0:
-				total += result.dividend_per_share[company.id]
+				total += result.dividend_tenths[company.id]
 				count += 1
 		@warning_ignore("integer_division")
 		var expected: int = total / count
-		assert_eq(result.dividend_per_share[EarningsMarket.INDEX_ID], expected, "year %d" % result.year)
+		assert_eq(result.dividend_tenths[EarningsMarket.INDEX_ID], expected, "year %d" % result.year)
 
 
 func test_index_move_counts_only_companies_alive_at_the_start_of_the_year() -> void:
@@ -633,6 +633,25 @@ func test_a_cheap_company_doubling_moves_the_index_by_its_share_of_the_value() -
 	dear.price = 400
 	move = EarningsYearResolver.index_move_percent(before, [cheap, dear] as Array[CompanyState])
 	assert_almost_eq(move, (4000.0 + 400000.0 - 202000.0) * 100.0 / 202000.0, 0.000001)
+
+
+func test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding() -> void:
+	# The regression test for D385: in whole coins per share this holder was
+	# paid nothing, however many shares it held.
+	var state: GameState = _new_state()
+	state.players[0].set_shares(&"teamsters", 1000)
+	var seen: bool = false
+	var resolver: EarningsYearResolver = _quiet_resolver()
+	var rng: RandomNumberGenerator = StalksFixture.rng(10)
+	for year: int in 10:
+		var result: EarningsYearResult = resolver.advance_year(state, rng)
+		var held: int = state.players[0].shares_of(&"teamsters")
+		var owed: int = result.dividend_tenths[&"teamsters"]
+		@warning_ignore("integer_division")
+		assert_eq(result.dividends[state.players[0].id], held * owed / 10, "year %d" % result.year)
+		if owed % 10 != 0 and held > 0:
+			seen = true
+	assert_true(seen, "some year's dividend should have a fraction of a coin in it")
 
 
 # ------------------------------------------------- a year in DISTRESS (D384)
@@ -692,7 +711,7 @@ func test_the_bond_never_moves_and_always_pays_its_coupon() -> void:
 		assert_eq(change.price_after, 100)
 		assert_false(change.did_split)
 		assert_false(change.went_bankrupt)
-		assert_eq(result.dividend_per_share[EarningsMarket.BOND_ID], 3, "in a %s year" % MarketMood.label(result.mood))
+		assert_eq(result.dividend_tenths[EarningsMarket.BOND_ID], 30, "in a %s year" % MarketMood.label(result.mood))
 	assert_eq(state.players[0].shares_of(EarningsMarket.BOND_ID), 10)
 
 
@@ -718,7 +737,7 @@ func test_bankruptcy_is_one_pass_and_wipes_out_holders() -> void:
 	assert_eq(result.change_for(&"monorail").price_after, 0)
 	assert_true(result.bankrupt_ids().has(&"monorail"))
 	assert_eq(state.players[0].shares_of(&"monorail"), 0)
-	assert_eq(result.dividend_per_share[&"monorail"], 0)
+	assert_eq(result.dividend_tenths[&"monorail"], 0)
 
 
 func test_a_bankrupt_company_is_never_advanced_again() -> void:
@@ -764,16 +783,16 @@ func test_dividends_are_paid_on_post_split_shares_from_earnings() -> void:
 
 	var result: EarningsYearResult = _quiet_resolver().advance_year(state, StalksFixture.rng(10))
 	assert_true(result.change_for(&"teamsters").did_split)
-	assert_eq(result.dividend_per_share[&"teamsters"], company.dividend_per_share())
-	assert_gt(company.dividend_per_share(), 0, "a big payer pays")
-	assert_eq(result.dividends[state.players[0].id], 20 * company.dividend_per_share(), "twenty shares, not ten")
+	assert_eq(result.dividend_tenths[&"teamsters"], company.dividend_tenths())
+	assert_gt(company.dividend_tenths(), 0, "a big payer pays")
+	assert_eq(result.dividends[state.players[0].id], DividendRules.paid_on(20, company.dividend_tenths()), "twenty shares, not ten")
 	assert_eq(state.players[0].cash, cash_before + result.dividends[state.players[0].id])
 
 
 func test_a_company_with_no_payout_policy_never_pays() -> void:
 	for result: EarningsYearResult in _run(18, 15):
-		assert_eq(result.dividend_per_share[&"stryker"], 0)
-		assert_eq(result.dividend_per_share[&"meowly"], 0)
+		assert_eq(result.dividend_tenths[&"stryker"], 0)
+		assert_eq(result.dividend_tenths[&"meowly"], 0)
 
 
 # ---------------------------------------------------------------- flow input

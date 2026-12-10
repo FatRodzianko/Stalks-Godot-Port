@@ -609,7 +609,7 @@ func test_the_cheap_stock_levers() -> void:
 	changed[0].news_percent = true
 	changed[0].market_news = &"even"
 	changed[1].distress_margin = -5.0
-	changed[2].dividends_on_holding = true
+	changed[2].growth_shift = 2
 	# A floor high enough to catch a company in a match this short.
 	changed[3].fail_below = 60
 	changed[4].growth_shift = -3

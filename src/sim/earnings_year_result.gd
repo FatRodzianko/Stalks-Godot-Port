@@ -35,9 +35,11 @@ var event_bag: MarketMood.Value = MarketMood.Value.BULL
 ## Each industry's performance this year, in percent, keyed by industry id.
 var industry_performance: Dictionary[StringName, float] = {}
 
-## The dividend each row paid per share this year, keyed by stalk id, including
-## the bond's coupon and the index's average. 0 for a bankrupt row.
-var dividend_per_share: Dictionary[StringName, int] = {}
+## The dividend each row paid per share this year, **in tenths of a coin**
+## (`DividendRules.dividend_tenths`, decisions.md D385), keyed by stalk id,
+## including the bond's coupon and the index's average. 0 for a bankrupt row.
+## A holder was paid `DividendRules.paid_on` its shares.
+var dividend_tenths: Dictionary[StringName, int] = {}
 
 ## **Every company as this year left it**, keyed by id: a `copy()` taken once
 ## splits and dividends are done, failed companies included. What the screens

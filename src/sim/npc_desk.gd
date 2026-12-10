@@ -148,14 +148,16 @@ func split(stalk_id: StringName) -> void:
 		trader.set_short(stalk_id, trader.short_of(stalk_id) * 2)
 
 
-## Dividends, per share by stalk id, as the year paid them. A holder is paid; a
-## short seller pays, as a short seller does.
-func settle_dividends(dividend_per_share: Dictionary[StringName, int]) -> void:
+## Dividends, per share in tenths of a coin by stalk id, as the year paid
+## them. A holder is paid on its whole holding, as a player is
+## (`DividendRules.paid_on`); a short seller pays the same, as a short seller
+## does.
+func settle_dividends(dividend_tenths: Dictionary[StringName, int]) -> void:
 	for trader: NpcTraderState in traders:
 		for stalk_id: StringName in trader.held_ids():
-			trader.cash += trader.shares_of(stalk_id) * dividend_per_share.get(stalk_id, 0)
+			trader.cash += DividendRules.paid_on(trader.shares_of(stalk_id), dividend_tenths.get(stalk_id, 0))
 		for company_id: StringName in trader.shorted_ids():
-			trader.cash -= trader.short_of(company_id) * dividend_per_share.get(company_id, 0)
+			trader.cash -= DividendRules.paid_on(trader.short_of(company_id), dividend_tenths.get(company_id, 0))
 
 
 # ------------------------------------------------------------- the strategies
@@ -225,7 +227,7 @@ static func target_for(strategy: NpcStrategy.Value, state: GameState, pick: int)
 				scored.append([change, company.id])
 		NpcStrategy.Value.INCOME:
 			for company: CompanyState in alive:
-				var paid: float = float(company.dividend_per_share())
+				var paid: float = float(company.dividend_tenths())
 				scored.append([-paid / float(company.price), company.id])
 		NpcStrategy.Value.GROWTH:
 			for company: CompanyState in alive:

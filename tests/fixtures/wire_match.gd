@@ -262,7 +262,7 @@ static func result_lines(result: YearResult) -> PackedStringArray:
 	if earnings.market_news != null:
 		news_id = String(earnings.market_news.id)
 	lines.append("result market news %s" % news_id)
-	lines.append("result per share %s" % _sorted(earnings.dividend_per_share))
+	lines.append("result per share %s" % _sorted(earnings.dividend_tenths))
 	lines.append("result inputs rolls %s regimes %s growth %s priced %s" % [
 		_sorted(earnings.industry_rolls), _sorted(earnings.regimes),
 		_sorted(earnings.growth_rolls), _sorted(earnings.net_shares_priced),

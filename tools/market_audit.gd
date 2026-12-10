@@ -12,7 +12,7 @@ extends SceneTree
 ## Options: --seeds=N (default 300), --years=N (default 10),
 ## --market-news=shipped|even|none (default even), and the cheap-stock rules
 ## of the study, as the balance tool takes them (tools/balance/levers.gd):
-## --news-percent, --distress-margin=F, --dividends-on-holding, --fail-below=N,
+## --news-percent, --distress-margin=F, --fail-below=N,
 ## --growth-shift=N, --distress-shift=N,
 ## --distress-years-fail=N, --reverse-split-below=N, --distress-drain=N,
 ## --collapse-chance=N, --distress-loss=N.
@@ -59,8 +59,6 @@ func _init() -> void:
 				levers.growth_shift = parts[1].to_int()
 			"--distress-shift":
 				levers.distress_shift = parts[1].to_int()
-			"--dividends-on-holding":
-				levers.dividends_on_holding = true
 			"--distress-margin":
 				levers.distress_margin = parts[1].to_float()
 			"--fail-below":
@@ -317,13 +315,11 @@ func _init() -> void:
 				# Dividends: what the policy owes before truncation, and what is paid.
 				var ratio: float = DividendRules.payout_ratio(company.profile.payout_policy_percent, company.regime)
 				var due: float = maxf(0.0, company.earnings_per_share() * ratio)
-				var paid: int = result.dividend_per_share.get(company_id, 0)
+				var paid: int = result.dividend_tenths.get(company_id, 0)
 				var shares: float = float(company.shares_outstanding)
-				# Paid on the holding, a holder gets what is owed, less under
-				# a coin in all.
-				var got: float = float(paid)
-				if levers.dividends_on_holding:
-					got = due
+				# Paid on the holding (D385): a holder gets what is owed to a
+				# tenth, less under a coin in all.
+				var got: float = float(paid) / float(DividendRules.TENTHS)
 				owed += due * shares
 				paid_total += got * shares
 				income[company_id] += got * shares / float(company.profile.shares_outstanding)
@@ -362,9 +358,10 @@ func _init() -> void:
 				if (with_cheap > 0.0) != (without > 0.0):
 					mood_flipped += 1
 			if index_row.has_value():
-				var index_paid: float = float(result.dividend_per_share.get(EarningsMarket.INDEX_ID, 0))
-				if levers.dividends_on_holding:
-					index_paid = resolver.owed_per_share.get(EarningsMarket.INDEX_ID, 0.0)
+				var index_paid: float = (
+					float(result.dividend_tenths.get(EarningsMarket.INDEX_ID, 0))
+					/ float(DividendRules.TENTHS)
+				)
 				index_yield_by_year[y] += 100.0 * index_paid / float(index_row.price)
 				index_income += index_paid * index_units
 			if yield_count > 0:

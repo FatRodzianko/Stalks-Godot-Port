@@ -277,7 +277,9 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 		Palette.format_percent(digest.disappointment_margin_before),
 		Palette.format_percent(digest.disappointment_margin_after),
 	])
-	var cut: String = "%d -> %d" % [digest.dividend_before, digest.dividend_after]
+	var cut: String = "%s -> %s" % [
+		Palette.format_dividend(digest.dividend_before), Palette.format_dividend(digest.dividend_after),
+	]
 	if digest.dividend_cut_in_distress:
 		cut += ", now in distress"
 	_show_outlier(2, digest.dividend_cut_id, state, cut)
