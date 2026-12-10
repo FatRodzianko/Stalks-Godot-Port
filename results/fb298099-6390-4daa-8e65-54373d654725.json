@@ -1,0 +1,29 @@
+{
+  "request_id": "fb298099-6390-4daa-8e65-54373d654725",
+  "ok": true,
+  "commit": "b56b0c26ded9d2061399b29404314161225d720a",
+  "message": "Committed all 3 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:landlords:4:8e65da69",
+      "ok": true,
+      "id": "mkt_bull_surge_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:landlords:3:298d0853",
+      "ok": true,
+      "id": "mkt_bull_up_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "edit:mkt_any_any_p23",
+      "ok": true,
+      "id": "mkt_any_any_p23",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p23 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
