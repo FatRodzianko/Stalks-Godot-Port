@@ -777,9 +777,9 @@ Twenty-five years:
   ledger of a tool run does not show it. A game build would need it as its
   own ledger line.
 
-## Build plan 2 (2026-12-10, steps 1 to 3 built)
+## Build plan 2 (2026-12-10, complete)
 
-**Steps 1 to 3 are built; step 4 is not.** The owner asked for a plan for three rules that
+**All four steps are done.** The owner asked for a plan for three rules that
 came out of the measurements above, and judged the growth change a tangent.
 
 | Rule | What a player gets from it |
@@ -1013,6 +1013,16 @@ approval. 6-8 h.
 
 ### Step 4: measure the result
 
+**Done 2026-12-10.** The results and the new baseline are in
+[stalkleheads-tuning.md](stalkleheads-tuning.md), "The baseline after the
+three market rules". In short: the ten-year balance target holds on both
+news sets (`TREND` 26.3% on the shipped news); a company priced 1 to 5
+fails 26% of the time and doubles 24%; there are 1.1 bankruptcies in a
+ten-year match and 4.2 in a 25-year one; 98% of dividends owed are paid. No
+balance number was changed. The tool options the game now does for itself
+were removed with steps 1 and 3, and `--distress-loss` became an override
+with step 2; the other study options are for rules not adopted and stay.
+
 The balance sweep and the audit at 10 and 25 years, on the game as built,
 under both the even and the shipped news sets. The baselines in
 `docs/stalkleheads-tuning.md` are recorded again, and the cheap-stock study
@@ -1032,7 +1042,8 @@ the others. About 15-19 h in all.
   index move. Index moves become smaller under step 1 (8.6% against
   10.2%), so the mix of those headlines will shift. How far is not
   measured.
-- Every measurement of this combination used the even news set.
+- Every measurement of this combination used the even news set. (Step 4
+  then measured the built game on the shipped set as well.)
 - The NPC desk under the loss: its traders hold DISTRESS companies too, and
   whether any of its strategies is hurt enough to matter was not looked at
   apart from the "best trader" line of the balance report.
