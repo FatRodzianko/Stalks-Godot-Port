@@ -15,7 +15,7 @@ extends RefCounted
 ## 3. `split_if_above` - halves the price and doubles shares above 300.
 ##
 ## Take a `copy()` before step 1 and `PriceLedger.between(copy, self)` after step
-## 2 says why the price moved, to the coin.
+## 2 says why the price moved, to the dollar.
 
 
 var profile: CompanyProfile
@@ -95,7 +95,7 @@ var event_delta: int = 0
 ## What traders did last year, persistent and clamped.
 var flow: float = 0.0
 
-## A short squeeze's lift, in whole coins, added to the price on top of the
+## A short squeeze's lift, in whole dollars, added to the price on top of the
 ## identity while the desk's short sellers buy back (decisions.md D213). 0
 ## when the company is not in a squeeze. It does not fade like an event: it
 ## drifts a little each year it holds, and comes off all at once when the
@@ -172,7 +172,7 @@ func advance_earnings(
 
 
 ## The share of its revenue a company priced `price_before` keeps through a
-## year in DISTRESS, when the year costs `distress_loss` coins of its price:
+## year in DISTRESS, when the year costs `distress_loss` dollars of its price:
 ## `(price - loss) / price`, never below 0. 1 for a company with no price.
 static func kept_in_distress(price_before: int, distress_loss: int) -> float:
 	if price_before <= 0 or distress_loss <= 0:
@@ -190,7 +190,7 @@ static func kept_in_distress(price_before: int, distress_loss: int) -> float:
 ## move, a company that is in DISTRESS keeps `kept_in_distress` of its revenue,
 ## worked out on `price`, which at this point is still the price it ended last
 ## year at. Revenue and not the price, because the price is worked out fresh
-## from the accounts every year: coins taken off the price alone would come
+## from the accounts every year: dollars taken off the price alone would come
 ## back the next year. `revenue_growth_percent` includes the cut, so it stays
 ## the year's real change in revenue. A company priced at or under the loss is
 ## left with no revenue and fails this year (`is_worthless`).
@@ -295,7 +295,7 @@ func reprice(
 ## and flow halve with it. Value-neutral: nothing a holder owns changes worth,
 ## once the caller doubles their shares too (S3).
 ##
-## Rounding up means the posted price can sit one coin above
+## Rounding up means the posted price can sit one dollar above
 ## `int(fair_value + event_carry + flow)` until the next `reprice` (D134).
 func split_if_above() -> bool:
 	if price <= PriceIdentity.SPLIT_ABOVE:
@@ -311,7 +311,7 @@ func split_if_above() -> bool:
 	return true
 
 
-## This year's dividend per share, in tenths of a coin, from earnings,
+## This year's dividend per share, in tenths of a dollar, from earnings,
 ## policy and regime.
 func dividend_tenths() -> int:
 	return DividendRules.dividend_tenths(
@@ -322,7 +322,7 @@ func dividend_tenths() -> int:
 ## True when the company fails this year: its price is at or below 0, or it
 ## has no revenue left (a year in DISTRESS took all of it, `replay_earnings`).
 ## The second case matters because good news or a squeeze still in the price
-## could otherwise hold a company with no business at a few coins.
+## could otherwise hold a company with no business at a few dollars.
 func is_worthless() -> bool:
 	return price <= TradeRules.BANKRUPT_AT_OR_BELOW or revenue <= 0.0
 

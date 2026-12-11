@@ -491,7 +491,7 @@ func test_price_impact_charges_for_size() -> void:
 	var company: CompanyState = state.market.companies[0]
 	assert_eq(company.shares_outstanding, 1000, "the shipped companies have 1,000 shares")
 	var impact: LeverImpact = LeverImpact.new(0.10, 0.50)
-	# 112 shares: 0.10 * 112^2 / 1000 = 1.2544 of a price, 126 coins rounded up.
+	# 112 shares: 0.10 * 112^2 / 1000 = 1.2544 of a price, 126 dollars rounded up.
 	assert_eq(impact.extra_for(&"P", company.id, 100, 112, state), 126)
 	# 10,000 shares: the move reaches 0.50 at 2,500 shares, so
 	# 0.10 * 2500^2 / 1000 + 0.50 * 7500 = 4,375 prices.

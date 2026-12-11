@@ -30,7 +30,7 @@ var squeeze_text: String = ""
 ## What the squeeze did this year: the lift, then any squeeze that came off.
 var squeeze_effects: PackedStringArray = []
 
-## The coins the first squeeze line moved by, for coloring.
+## The dollars the first squeeze line moved by, for coloring.
 var squeeze_change: int = 0
 
 

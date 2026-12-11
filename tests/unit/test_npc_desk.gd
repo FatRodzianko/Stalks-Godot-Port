@@ -504,7 +504,7 @@ func test_a_long_trader_that_sells_and_cannot_buy_has_sold() -> void:
 	trader.set_shares(&"mafia", 1)
 	var year: NpcDeskYear = desk.act(state, StalksFixture.rng(5))
 
-	# The sale raises 50; 45% * at most 130% of 50 is 29 coins, under one share.
+	# The sale raises 50; 45% * at most 130% of 50 is 29 dollars, under one share.
 	assert_eq(trader.shares_of(&"mafia"), 0)
 	assert_eq(trader.cash, 50)
 	assert_eq(year.net_shares.get(&"mafia", 0), -1)
@@ -546,7 +546,7 @@ func test_holders_are_paid_dividends_and_short_sellers_pay_them() -> void:
 	var desk: NpcDesk = _desk_of([_trader(NpcStrategy.Value.VALUE, &"long"), _trader(NpcStrategy.Value.SHORT, &"short")])
 	desk.traders[0].set_shares(&"mafia", 10)
 	desk.traders[1].set_short(&"mafia", 10)
-	# 3.7 a share, in tenths, on 15 shares: 55.5, the half coin dropped.
+	# 3.7 a share, in tenths, on 15 shares: 55.5, the half dollar dropped.
 	desk.traders[0].set_shares(&"mafia", 15)
 	desk.traders[1].set_short(&"mafia", 15)
 	var paid: Dictionary[StringName, int] = {&"mafia": 37}
@@ -783,7 +783,7 @@ func test_a_squeeze_lifts_the_most_shorted_company_through_the_ledger() -> void:
 	assert_eq(company.squeeze_remaining_percent, ShortInterestRules.remaining_after(100, result.squeeze_cover_roll))
 
 
-## D301: market news is chosen after the squeeze is known, and its coins go in
+## D301: market news is chosen after the squeeze is known, and its dollars go in
 ## before the lift is set, so bad news on a company in the year it is squeezed
 ## still cannot pull its price below where it started plus the spike.
 func test_bad_news_in_a_squeeze_year_is_still_covered_by_the_lift() -> void:
@@ -800,7 +800,7 @@ func test_bad_news_in_a_squeeze_year_is_still_covered_by_the_lift() -> void:
 			continue
 		found += 1
 		assert_eq(result.market_news.id, &"bad", "seed %d" % seed_value)
-		assert_between(result.ledger_for(&"stryker").this_years_event, -41, -39, "seed %d: the news is in the price, to a coin" % seed_value)
+		assert_between(result.ledger_for(&"stryker").this_years_event, -41, -39, "seed %d: the news is in the price, to a dollar" % seed_value)
 		assert_gte(state.stalk_by_id(&"stryker").price, before + result.squeeze_spike, "seed %d: no loss in the squeeze year" % seed_value)
 	assert_gt(found, 0, "some seed squeezed")
 

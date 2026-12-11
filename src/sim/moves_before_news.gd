@@ -1,13 +1,13 @@
 class_name MovesBeforeNews
 extends RefCounted
 ## This year's moves as they stand before the year's market news adds its
-## coins: what the market news is chosen by (decisions.md D301).
+## dollars: what the market news is chosen by (decisions.md D301).
 ##
 ## Market news is part of this year's prices, and the year's mood and moves
 ## come from those prices, so the news cannot be chosen by the moves it is
 ## part of. It is chosen instead by the year worked out without it - every
-## company priced as it will be, squeeze and all, with no news coins - and then
-## its coins are added. So a line that needs a bull year or Energy up is drawn
+## company priced as it will be, squeeze and all, with no news dollars - and then
+## its dollars are added. So a line that needs a bull year or Energy up is drawn
 ## in the year that shows them, not the year after (D301 replaces D154's and
 ## D209's "last year's mood and move" for market news).
 ##

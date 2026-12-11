@@ -1,6 +1,6 @@
 class_name PriceLedger
 extends RefCounted
-## Why a company's price moved this year, in whole coins, summing exactly to the
+## Why a company's price moved this year, in whole dollars, summing exactly to the
 ## move. See docs/stalkleheads-design.md §3.5 ("the ledger") and property P1.
 ##
 ## Because the price is an identity, `fair_value + event_carry + flow`, its
@@ -19,7 +19,7 @@ extends RefCounted
 ## | `flow` | change in flow |
 ## | `squeeze` | change in the squeeze's lift (D213): up the year it fires, down the year it comes off |
 ##
-## **How the lines become whole coins (D133).** Each line is the change in
+## **How the lines become whole dollars (D133).** Each line is the change in
 ## `int(running total)` as the float terms are added one at a time, starting from
 ## last year's posted price and ending at this year's. That telescopes: the lines
 ## sum to `price_after - price_before` exactly, by construction, with no rounding

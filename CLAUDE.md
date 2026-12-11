@@ -229,6 +229,9 @@ nothing about the screen that holds them.
   balances, or net worth. The original game's rounding behaviour (minimum loan
   payments drifting by about ±1 per year) comes from integer maths and must be
   reproducible.
+- **Money is dollars.** The game shows a dollar sign; never call a unit of
+  money a "coin", in player text, comments or docs (decisions.md D388).
+  Checked by `tests/unit/test_conventions.gd`.
 - Prices are whole numbers. Splits halve with integer division; document the
   rounding direction wherever it matters.
 - **All randomness goes through an injected `RandomNumberGenerator`**, never global

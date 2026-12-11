@@ -21,7 +21,7 @@ extends RefCounted
 ## do; see the tuning doc. The bond and the index have no shares outstanding and
 ## trade at the posted price.
 ##
-## Every amount is whole coins, rounded against the trader.
+## Every amount is whole dollars, rounded against the trader.
 
 
 ## How strong the impact is; 0 = none.

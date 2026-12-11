@@ -336,7 +336,7 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > figures are cleared to 0 in the year it fails. Nothing reads them afterwards;
   > clearing them lets a client rebuild every company exactly (D176).
   >
-  > **StalkleHeads: a year in DISTRESS costs 3 coins of the price (decisions.md
+  > **StalkleHeads: a year in DISTRESS costs 3 dollars of the price (decisions.md
   > D384).** In earnings season a company that is in the DISTRESS regime keeps
   > `(price - 3) / price` of its revenue, on the price it ended last year at,
   > after its ordinary growth for the year. A company priced 200 loses 1.5% of
@@ -366,7 +366,7 @@ decisions.md D199-D215):
 
 | Line | How many a year | Chosen by |
 |---|---|---|
-| Market news | at most one | **this year's** mood and index move band, as they stand without the news's own coins (D301); drawn by the host, and may move one company or one industry (D209) |
+| Market news | at most one | **this year's** mood and index move band, as they stand without the news's own dollars (D301); drawn by the host, and may move one company or one industry (D209) |
 | Industry headline (FROM THE HEADLINES) | at most one per industry | that industry's move band (and mood, if a line names one) |
 | INDUSTRY REPORT | one per industry | written by code, not chosen (D215): its move, "again" if last year went the same way, how its roll compared with what was expected, then the band of its expected move next year with no surprise (D212) |
 | EARNINGS | one per company alive at the year's start | written by code, not chosen (D215): its revenue change rounded to a whole percent, its surprise band, then its regime in plain words |
@@ -395,7 +395,7 @@ decisions.md D199-D215):
   or a company - a named one, or the line's own subject or its industry - to
   have moved a certain way, using the same move bands. Any one condition that
   holds is enough; a line with none asks for nothing. Each line reads the year
-  it is shown in (market news before its own coins, D301); a whisper reads the
+  it is shown in (market news before its own dollars, D301); a whisper reads the
   year just played, at whose end it is heard.
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
@@ -600,9 +600,9 @@ pay nothing, because the bankruptcy pass has already zeroed the share count.
 > **StalkleHeads: dividends come from earnings and are paid on the holding
 > (decisions.md D135, D385).** A company pays a share of its earnings per
 > share, set by its payout policy and its regime; a company in DISTRESS pays
-> nothing. The dividend per share is kept in tenths of a coin, rounded down,
-> and a holder is paid `shares x tenths / 10` in whole coins, the fraction of a
-> coin dropped once. Ten shares of a company paying 0.7 are paid 7; one share
+> nothing. The dividend per share is kept in tenths of a dollar, rounded down,
+> and a holder is paid `shares x tenths / 10` in whole dollars, the fraction of a
+> dollar dropped once. Ten shares of a company paying 0.7 are paid 7; one share
 > is paid nothing. The index pays the average of its living companies'
 > dividends, and the bond pays 3.0 as before. Not in the original.
 
@@ -879,7 +879,7 @@ call to wiped out. So:
 - The dialog says how far the stalks can fall before a call and before a wipe-out, as
   two rows of its figures list: **Fall to before margin call** $X and **Fall to before
   wipe-out** $Y, each with the fall in percent of today's value. Both are "below
-  this" lines: at $X there is no call and at $Y no wipe-out, one coin less makes it.
+  this" lines: at $X there is no call and at $Y no wipe-out, one dollar less makes it.
   Both count this year end's interest, as the checks do: $Y is what will be owed less
   cash, plus one (`holdings_at_wipe_out`), $X is what will be owed less cash × 100 /
   70, rounded up (`holdings_at_call`). The percents (`call_fall_percent`,

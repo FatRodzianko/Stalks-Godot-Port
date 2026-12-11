@@ -9,7 +9,7 @@ extends Resource
 ## It sits inside a news line in a `NewsBook` file, never in a file of its
 ## own. Which year's moves it reads is the line's kind's, set out in
 ## `NewsMoves`: this year's for everything shown this year (market news reads
-## them without its own coins, D301), and the year just played for a whisper
+## them without its own dollars, D301), and the year just played for a whisper
 ## heard at its end.
 ##
 ## **The edges of each move** are the ones every news line uses

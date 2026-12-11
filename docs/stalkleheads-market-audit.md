@@ -38,15 +38,15 @@ resolver and counts what happens. To repeat it, from the project root, with
 
 ## The root cause: cheap stocks
 
-Most of what follows comes from one fact. **Prices are whole coins, news is
-whole coins, and nothing stops a price sinking to a few coins and staying
+Most of what follows comes from one fact. **Prices are whole dollars, news is
+whole dollars, and nothing stops a price sinking to a few dollars and staying
 there.**
 
 A company's profit can never reach zero. Its margin is pulled toward a target
 that is never below 1%, and revenue only shrinks by a percentage. So the
 earnings side of a price shrinks toward zero without arriving. A failing
-company does not go bankrupt from its losses. It becomes a 1-to-5-coin stock,
-and then either the whole-coin rounding takes it to 0 or a news line does.
+company does not go bankrupt from its losses. It becomes a 1-to-5-dollar stock,
+and then either the whole-dollar rounding takes it to 0 or a news line does.
 
 | | 10 years | 25 years |
 |---|---|---|
@@ -62,7 +62,7 @@ At those prices the rest of the model stops working, as the findings show.
 ### 1. The index says the market is up when the stocks are not
 
 The index (My Mutuals and Me) moves by the plain average of every company's
-percentage move. A 1-coin stock that goes to 3 is +200%, and counts exactly as
+percentage move. A 1-dollar stock that goes to 3 is +200%, and counts exactly as
 much as the largest company on the board.
 
 | Over the match | 10 years | 25 years |
@@ -82,9 +82,9 @@ much as the largest company on the board.
 **Rating: flaw.** The index is the one number that tells a player how the
 market did. It disagrees with the board they are looking at.
 
-### 2. News coins are the same size on a 250-coin stock and a 5-coin stock
+### 2. News dollars are the same size on a 250-dollar stock and a 5-dollar stock
 
-A market news line moves its company by a fixed number of coins (-10 to +15 in
+A market news line moves its company by a fixed number of dollars (-10 to +15 in
 the base set).
 
 | Price the line lands on | The hit, as a share of the price (mean) |
@@ -104,7 +104,7 @@ the base set).
 - **Bankruptcies:** 69 in 300 matches (0.23 a match). 26 of them would have
   survived the year without that year's news line. At 25 years: 284 (0.95 a
   match), 117 of them by that year's line.
-- The price the year before a bankruptcy: median 2 coins, nine in ten at 10
+- The price the year before a bankruptcy: median 2 dollars, nine in ten at 10
   or under.
 
 **Rating: flaw.** A routine "the market fell" line wiping out a company reads
@@ -112,14 +112,14 @@ as arbitrary. So does a stock going up eighteenfold on a routine good one.
 
 ### 3. Many dividends round down to nothing
 
-A dividend is worked out per share and the fraction of a coin is dropped.
+A dividend is worked out per share and the fraction of a dollar is dropped.
 
 - 18.7% of all dividends the companies' own policies owe are never paid.
 - 26.1% of company-years that owe a dividend pay 0 (35.0% at 25 years).
 - By price: 68% of payers priced 26-50 pay nothing; 98% of those priced
   11-25; all of those priced 10 or under.
 - A paying company's typical yield is 1.7% (median). The bond pays 3%, safely.
-- A split can cut a dividend. 5 coins a share becomes 2 on twice the shares:
+- A split can cut a dividend. 5 dollars a share becomes 2 on twice the shares:
   4 where there were 5.
 
 **Rating: tuning.** A player holding a "dividend" company that pays nothing
@@ -127,7 +127,7 @@ will notice. The cause is the rounding, not the policy numbers.
 
 ### 4. The index's dividend shrinks as the index grows
 
-The index pays the average of the companies' dividends in coins, whatever the
+The index pays the average of the companies' dividends in dollars, whatever the
 index itself costs.
 
 | Year | 1 | 5 | 10 | 15 | 25 |
@@ -176,7 +176,7 @@ it as "stocks mostly go down".
 
 ### 6. Half of a news line comes back the next year, by rule
 
-News coins fade by half each year. So after a -10 line, +5 returns next year
+News dollars fade by half each year. So after a -10 line, +5 returns next year
 whatever else happens, and it is computable from the price breakdown.
 
 - The year after bad news, a company moves +14.6% on average, against +2.6%
@@ -226,7 +226,7 @@ news). Known and unsolved; recorded in
   matters only where a screen shows holdings or short interest as a share of
   the company.
 - **The investor push vanishes on cheap stocks.** Its limit is 5% of the
-  earnings side of the price, which is a fraction of a coin on a stock under
+  earnings side of the price, which is a fraction of a dollar on a stock under
   20, and the fraction is dropped.
 - **The valuation limits never apply.** The multiple's limits (4 and 30) and
   the fair value's (-40 and 1,200) were reached in 0 of 186,642 company-years.
@@ -277,8 +277,8 @@ The owner asked for candidate rules to be measured before anything is built.
 
 | Rule | What it does | Tool option |
 |---|---|---|
-| Percent news | A market news line's amount is a percent of its company's price before the year, rounded to whole coins. -10 means -10% | `--news-percent` |
-| Dividends on the holding | A holder is paid `int(shares x dividend owed per share)`: the fraction of a coin is dropped once per holding, not once per share | `--dividends-on-holding` |
+| Percent news | A market news line's amount is a percent of its company's price before the year, rounded to whole dollars. -10 means -10% | `--news-percent` |
+| Dividends on the holding | A holder is paid `int(shares x dividend owed per share)`: the fraction of a dollar is dropped once per holding, not once per share | `--dividends-on-holding` |
 | Fail below N | A company whose price ends a year above 0 but below N fails, as it does at 0 today | `--fail-below=N` |
 | Index by value | The index moves by the change in its companies' total value (price x shares), not by the plain average of their percentage moves | `--index-by-value` |
 | Losses in DISTRESS | DISTRESS pulls profit margin toward a negative figure, so a company stuck there comes to lose money | `--distress-margin=F` |
@@ -295,7 +295,7 @@ It was expected to turn lingering cheap stocks into bankruptcies. It does not.
 | -2% | 0.71 | 2.1% | +56% |
 | -5% | 2.13 | 2.2% | +69% |
 
-A company's price still passes through 1-5 coins on its way down, and a
+A company's price still passes through 1-5 dollars on its way down, and a
 recovery from a profit near zero is an enormous percentage jump, which makes
 the index distortion worse. More failures, no fewer cheap stocks.
 
@@ -383,9 +383,9 @@ target is no strategy over 30% of wins at 10 years.
 
 - Percent news is applied to lines aimed at one company, which is every
   line of the even news used here. A line aimed at a whole industry would
-  need a percent per company; the tool leaves such a line in coins.
-- A percent is rounded to whole coins. On a stock under 5 a 10% line rounds
-  to nothing; between 5 and 14 it is one coin.
+  need a percent per company; the tool leaves such a line in dollars.
+- A percent is rounded to whole dollars. On a stock under 5 a 10% line rounds
+  to nothing; between 5 and 14 it is one dollar.
 - The dividend top-up reaches the NPC desk after it has traded for the
   year, not before.
 - The line of market news is chosen before the floor is applied, so in a
@@ -441,20 +441,20 @@ the same flag. A failed company's last price in its price breakdown will be
 ### Step 2: market news in percent
 
 **The rule.** A market news line's amount is a percent of each target
-company's price at the start of the year, turned into whole coins once. A
+company's price at the start of the year, turned into whole dollars once. A
 line aimed at an industry is worked out per company.
 
 **Code.**
 
 - `src/sim/market_news_rules.gd`, `hits`: takes the prices before the year
-  and returns coins per company. Its one caller in the game
+  and returns dollars per company. Its one caller in the game
   (`EarningsYearResolver._settle_prices`) already holds those prices, and
   host and client both run it, so nothing new crosses the network.
 - `src/data/market_news.gd`: the field's description. The field stays a
   whole number, so **no news item needs rewriting**: 78 market news lines,
   with amounts of -20 to +15, read as percent.
-- From the coins on, everything is as today: the coins join the price, half
-  fade next year, and the price breakdown shows them in coins.
+- From the dollars on, everything is as today: the dollars join the price, half
+  fade next year, and the price breakdown shows them in dollars.
 
 **Screens and tools.**
 
@@ -469,17 +469,17 @@ line aimed at an industry is worked out per company.
 
 **Decisions for the owner.**
 
-1. The effect line's wording: the percent ("fell by 10%") or the coins
+1. The effect line's wording: the percent ("fell by 10%") or the dollars
    actually moved ("fell by 7").
-2. Small prices: 5% of a 9-coin stock is under half a coin and rounds to
+2. Small prices: 5% of a 9-dollar stock is under half a dollar and rounds to
    nothing. Either accept that, or make every line move its company by at
-   least 1 coin.
+   least 1 dollar.
 
 **Estimate.** 4-5 h with tests and docs.
 
 ### Step 3: dividends on the holding
 
-**The rule.** A dividend is kept per share in hundredths of a coin, and a
+**The rule.** A dividend is kept per share in hundredths of a dollar, and a
 holder is paid `shares x hundredths / 100`, dropping the fraction once.
 Hundredths, not fractions, so every amount is still a whole number and every
 player's game computes the same figure.
@@ -492,13 +492,13 @@ player's game computes the same figure.
   the holding; the index's dividend is the average in hundredths; the bond's
   coupon is unchanged (300 hundredths).
 - `src/sim/earnings_year_result.gd`: the per-share record changes meaning
-  (coins to hundredths) and should change name with it.
+  (dollars to hundredths) and should change name with it.
 - `src/sim/npc_desk.gd`: the desk is paid, and its short sellers pay, the
   same way; its INCOME traders rank on the new figure.
 - `src/sim/market_readouts.gd`, `src/sim/year_digest.gd`: the readouts the
   screens use, and the year digest's "biggest dividend cut".
 - Not sent over the network: each client works it out from the year. Only
-  each player's total is sent, and that stays whole coins.
+  each player's total is sent, and that stays whole dollars.
 
 **Screens.** Three places show a dividend per share as a whole number:
 
@@ -510,7 +510,7 @@ player's game computes the same figure.
   (`src/ui/widgets/year_digest_panel.gd`).
 
 The tooltip text for the column (`src/ui/term_tips.gd`) stays true. The
-"Dividends" total in the year summary is whole coins and does not change.
+"Dividends" total in the year summary is whole dollars and does not change.
 
 **Decision for the owner.** How a dividend like 0.70 is shown, from mockups
 rendered in the real game with `tools/company_table_shot.tscn` before any of
@@ -582,23 +582,23 @@ company usually leaves DISTRESS priced 1 to 5.
 
 The design document (section on bankruptcy) assumed "earnings go to
 nothing". They do not. Today a company fails only by rounding at the very
-bottom or by a whole-coin news line landing on a price smaller than itself.
-Market news is the only part of a price that moves in whole coins.
+bottom or by a whole-dollar news line landing on a price smaller than itself.
+Market news is the only part of a price that moves in whole dollars.
 
 ### What was tried
 
 All in the tools only. Every run below has percent news and holding
-dividends on unless it says "whole-coin news".
+dividends on unless it says "whole-dollar news".
 
 - **Reverse split** (`--reverse-split-below`): the mirror of the split above
   300.
 - **Fail after N years in a row in DISTRESS** (`--distress-years-fail`).
 - **A chance of collapse in DISTRESS** (`--collapse-chance`).
-- **A coin drain given back on leaving DISTRESS** (`--distress-drain`):
+- **A dollar drain given back on leaving DISTRESS** (`--distress-drain`):
   rejected at a 60-match check. The company's price jumped several hundred
   percent the year it left DISTRESS, which inflated the index more than
   today.
-- **A permanent loss in DISTRESS** (`--distress-loss`): N coins off the
+- **A permanent loss in DISTRESS** (`--distress-loss`): N dollars off the
   price each DISTRESS year, and the company's revenue and profit cut in the
   same proportion so the loss stays.
 
@@ -643,7 +643,7 @@ Twenty-five years:
 - The DISTRESS-years rule and the chance of collapse fail companies that
   still have a real price (up to 294 for the chance), which reads as unfair.
 - The permanent loss makes companies fail from low prices only. It does not
-  clear the cheap zone, and it lowers the index because the coins never come
+  clear the cheap zone, and it lowers the index because the dollars never come
   back.
 - With the reverse split added, the loss causes few bankruptcies: the split
   lifts the price out of reach of a small loss.
@@ -652,7 +652,7 @@ Twenty-five years:
 
 The owner's view: a cheap stock being a way to win is not bad in itself, as
 long as it feels risky, "a big payday or losing everything". The base game
-balanced this by moving every price in whole coins.
+balanced this by moving every price in whole dollars.
 
 What a company priced 1 to 5 did the next year (300 matches, ten years):
 
@@ -661,9 +661,9 @@ What a company priced 1 to 5 did the next year (300 matches, ten years):
 | Today | 6% | 29% | 15% | 20% | 30% | +60% |
 | Percent news | 5% | 33% | 15% | 21% | 26% | +41% |
 | Percent news, loss 2 | 27% | 14% | 20% | 20% | 19% | +6% |
-| Whole-coin news, loss 1 | 18% | 21% | 16% | 18% | 27% | +41% |
-| Whole-coin news, loss 2 | 26% | 13% | 18% | 20% | 23% | +28% |
-| Whole-coin news, loss 3 | 29% | 12% | 21% | 17% | 21% | +16% |
+| Whole-dollar news, loss 1 | 18% | 21% | 16% | 18% | 27% | +41% |
+| Whole-dollar news, loss 2 | 26% | 13% | 18% | 20% | 23% | +28% |
+| Whole-dollar news, loss 3 | 29% | 12% | 21% | 17% | 21% | +16% |
 
 The `PENNY` player (companies priced 1 to 5, else the bond) and `PENNY10`
 (up to 10), against the ten standard strategies, 1,000 matches. Median end
@@ -675,11 +675,11 @@ The bond player always ends on 13,426 at ten years.
 | Today | 14,321, 19.4%, 998 to 87,006 | 20,992, 21.7%, 2,769 to 84,315 | PENNY10 21.7% |
 | Percent news | 13,426, 16.0%, 2,485 to 56,278 | 17,292, 17.7%, 3,912 to 66,287 | TREND 19.4% |
 | Percent news, loss 2 | 4,891, 12.4%, 0 to 42,324 | 5,238, 10.3%, 0 to 44,526 | TREND 22.8% |
-| Whole-coin news, loss 2 | 6,766, 12.7%, 0 to 54,369 | 7,163, 13.0%, 0 to 59,858 | TREND 21.1% |
+| Whole-dollar news, loss 2 | 6,766, 12.7%, 0 to 54,369 | 7,163, 13.0%, 0 to 59,858 | TREND 21.1% |
 
 At 25 years the leader is LOWPE 26.8% today (PENNY10 25.6%), LOWPE 22.6%
 with percent news, TREND 44.3% with percent news and loss 2, and TREND 31.8%
-with whole-coin news and loss 2.
+with whole-dollar news and loss 2.
 
 - **Today, buying cheap stocks is the leading strategy at ten years** and a
   one-way bet: five times as likely to double as to fail.
@@ -687,18 +687,18 @@ with whole-coin news and loss 2.
 - **A permanent loss of 2 makes it two-way.** The typical match loses money,
   a bad one loses everything, a good one wins big, and it wins about one
   match in eight.
-- **Whole-coin news with the loss is nearest the base game's balance.**
+- **Whole-dollar news with the loss is nearest the base game's balance.**
   Percent news with the loss leaves a cheap stock almost no edge (+6%).
-- **Whole-coin news keeps the index distortion** (finding 1). Under
-  whole-coin news with loss 2 the index is +12% at ten years against +8%
+- **Whole-dollar news keeps the index distortion** (finding 1). Under
+  whole-dollar news with loss 2 the index is +12% at ten years against +8%
   clean, and +72% against +45% at 25. The index-by-value rule would remove
   that without touching cheap stocks; that pairing is not measured.
 - **Bankruptcies under loss 2** are 1.38 a match at ten years and 4.36 at
   25 (13.6 of 18 alive). Loss 1 gives 0.79 and 2.79.
 
-### Whole-coin news, the loss and the index by value together
+### Whole-dollar news, the loss and the index by value together
 
-The combination the results above point to: news stays in whole coins (the
+The combination the results above point to: news stays in whole dollars (the
 cheap-stock payday), the loss adds the risk, holding dividends, and the
 index moves with its companies' total value so cheap stocks cannot inflate
 it. 300 matches for the market, 1,000 for the players (the ten standard
@@ -771,7 +771,7 @@ Twenty-five years:
   growth bands in `RegimeRules`, and should be remeasured as built.
 - This combination under the shipped news set (every run here uses the
   even set).
-- How a player would be told a company is losing coins in DISTRESS, and
+- How a player would be told a company is losing dollars in DISTRESS, and
   whether any of this needs a screen. None was designed.
 - The tool applies the loss after the year's price ledger is written, so the
   ledger of a tool run does not show it. A game build would need it as its
@@ -785,12 +785,12 @@ came out of the measurements above, and judged the growth change a tangent.
 | Rule | What a player gets from it |
 |---|---|
 | A loss in DISTRESS | Companies really do fail, from a cause on the Company tab, and a very cheap stock is a gamble that can go either way |
-| The index by value | The index shows what the companies are worth, and a 2-coin stock cannot swing it |
+| The index by value | The index shows what the companies are worth, and a 2-dollar stock cannot swing it |
 | Dividends on the holding | A small dividend is paid, not rounded away |
 
 Deliberately not in the plan:
 
-- **Percent news.** Market news stays in whole coins. That is what gives a
+- **Percent news.** Market news stays in whole dollars. That is what gives a
   very cheap stock its big payday, as in the base game.
 - **Failing below a price, the reverse split, the DISTRESS-years rule, the
   chance of collapse.** Measured above and not chosen.
@@ -931,13 +931,13 @@ the first thing for step 4 to look at.
 
 **The rule, as proposed for the game.** In earnings season, a company that
 is in DISTRESS this year has its revenue cut in the proportion that a fixed
-number of coins bears to its price: `revenue x (price - LOSS) / price`,
+number of dollars bears to its price: `revenue x (price - LOSS) / price`,
 using the price it ended last year on, and never below 0. A company whose
 price is at or under the loss has no revenue left and fails that year.
 
 **Why a cut to revenue and not a number taken off the price.** A price in
 this mode is worked out fresh each year from the company's accounts, so
-coins taken off the price alone come straight back the next year (the
+dollars taken off the price alone come straight back the next year (the
 rejected `--distress-drain` above). Cutting revenue makes the loss stay.
 It also means:
 
@@ -957,12 +957,12 @@ It also means:
   beside the other regime figures.
 - `src/sim/earnings_year_resolver.gd`: a company left with no revenue fails
   in the year's bankruptcy pass. Today a company with no revenue but good
-  news left in its price would sit at a few coins; that case needs its own
+  news left in its price would sit at a few dollars; that case needs its own
   line of code and its own test.
 - `tools/balance/`: `--distress-loss` is replaced by an override of the
   constant, so the tool measures the game's own code.
 
-**This is not the arithmetic the tool measured.** The tool took the coins
+**This is not the arithmetic the tool measured.** The tool took the dollars
 off this year's price and scaled revenue to match; the plan cuts revenue by
 last year's price, before pricing, because that is the form that fits the
 game's order of work. The effect is the same kind but not the same size. So
@@ -994,7 +994,7 @@ bankruptcy section, whose claim that earnings "go to nothing" becomes true),
 
 ### Step 3: dividends on the holding
 
-**Built 2026-12-10 ([D385](decisions.md)), in tenths of a coin, not the
+**Built 2026-12-10 ([D385](decisions.md)), in tenths of a dollar, not the
 hundredths planned below.** The owner saw the hundredths rendered in the
 Exchange tab's DIV column, where two decimals sat cramped against a P/E
 shown to one, and did not want one precision on the table and another
@@ -1005,7 +1005,7 @@ year digest. The balance tool's `--dividends-on-holding` option is removed,
 since the game now does it.
 
 Unchanged from "Step 3" of the superseded plan above: the dividend per
-share is kept in hundredths of a coin and paid on the whole holding. It is
+share is kept in hundredths of a dollar and paid on the whole holding. It is
 the only step with a screen change (how a dividend such as 0.70 is shown in
 the Exchange tab's DIV column, the Company tab's chart and the year
 digest), so mockups rendered in the game come first, for the owner's
@@ -1078,7 +1078,7 @@ strategies, market figures from 300.
 
 **Reading.** +1 puts bull years in the range asked for at both lengths; +2
 is over it at ten years. The cheap-company odds hardly move, because the
-DISTRESS loss is in coins. Growth makes every stock strategy richer and the
+DISTRESS loss is in dollars. Growth makes every stock strategy richer and the
 bond a weaker choice, adds splits, and takes a little off squeezes and
 bankruptcies. At +1 the index holder is still behind the bond; at +2 it is
 just ahead at ten years and behind at 25.

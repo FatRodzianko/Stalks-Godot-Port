@@ -317,7 +317,7 @@ Findings:
 Target: D302 movement conditions: the check, selection per line kind, the validator, persistence, the News Flow tool.
 Verdict: has findings
 Findings:
-- FS20 | `test_market_news_reads_this_years_moves_before_its_coins` | Q2 | low
+- FS20 | `test_market_news_reads_this_years_moves_before_its_dollars` | Q2 | low
   Evidence: line 173 is `var rng: RandomNumberGenerator = RandomNumberGenerator.new()` with no seed. Each case leaves at most one eligible line, and `MarketNewsRules.draw` picks the least-drawn line (market_news_rules.gd:69-80), so the result does not depend on the seed. It still breaks the seeding convention.
   Recommendation: fix. Use `StalksFixture.rng(n)`.
 
@@ -366,7 +366,7 @@ Findings:
   Evidence: since D301 the market news is chosen from this year's mood (`moves_before_news`, earnings_year_resolver.gd:169-171), not `last_mood`, so "except through the market news" is stale. The only remaining reader of `last_mood` before prices is the squeeze end/drift (`_end_or_hold_squeezes`, :353, :358, D220), which this test excludes by using `_quiet_resolver()` (no template, so no squeeze).
   Recommendation: fix — rename/reword the comment to say the squeeze is the one remaining channel and is excluded here on purpose.
 - FE9 | `test_the_price_path_uses_no_transcendental_function` | Q2 | low
-  Evidence: the scanned list (:718-727) omits `short_interest_rules.gd` (spike, end chance, drift all feed the price since D213/D220) and `market_news_rules.gd` (news coins, D209); the `**` power operator is not searched for. All are clean today (grep found none).
+  Evidence: the scanned list (:718-727) omits `short_interest_rules.gd` (spike, end chance, drift all feed the price since D213/D220) and `market_news_rules.gd` (news dollars, D209); the `**` power operator is not searched for. All are clean today (grep found none).
   Recommendation: fix — add the two files and `"**"` to the scan.
 - FE10 | `test_no_shared_pipeline_file_asks_which_mode_it_is` | Q2/Q4 | low
   Evidence: list (:700-707) omits `src/sim/year_pipeline.gd`, the base class both resolvers extend. The `settings.mode` half is superseded by test_game_mode.gd `test_only_match_setup_branches_on_the_game_mode` (whole-src scan); only the `market != null` half is unique, and it would miss `market == null` / `if state.market:`.

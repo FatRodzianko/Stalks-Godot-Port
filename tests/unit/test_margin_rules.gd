@@ -498,7 +498,7 @@ func test_the_wipe_out_line_is_where_year_end_wipes_out() -> void:
 	before_each()
 	_one_share_owing_5000(5400)
 	MarginRules.year_end(_player, _state)
-	assert_true(_player.is_bankrupt, "a coin below it: equity 0, wiped out")
+	assert_true(_player.is_bankrupt, "a dollar below it: equity 0, wiped out")
 
 
 ## The call line counts this year's interest too, as year_end checks after it.
@@ -514,7 +514,7 @@ func test_the_call_line_counts_this_years_interest() -> void:
 	before_each()
 	_one_share_owing_5000(7714)
 	MarginRules.year_end(_player, _state)
-	assert_true(_player.margin_call, "a coin below it: a call")
+	assert_true(_player.margin_call, "a dollar below it: a call")
 
 
 func test_the_fall_that_wipes_out_is_rounded_down() -> void:

@@ -73,7 +73,7 @@ func _init() -> void:
 	library.load_fundamentals()
 
 	var rows: int = 0
-	# News coins against the price they land on.
+	# News dollars against the price they land on.
 	var news_rows: int = 0
 	var news_by_band: Array[int] = []
 	var news_share_by_band: Array[float] = []
@@ -275,7 +275,7 @@ func _init() -> void:
 							up_after_down += 1
 				last_move[company_id] = move
 				last_hit[company_id] = ledger.this_years_event
-				# News coins.
+				# News dollars.
 				if ledger.this_years_event != 0:
 					news_rows += 1
 					news_by_band[band] += 1
@@ -318,7 +318,7 @@ func _init() -> void:
 				var paid: int = result.dividend_tenths.get(company_id, 0)
 				var shares: float = float(company.shares_outstanding)
 				# Paid on the holding (D385): a holder gets what is owed to a
-				# tenth, less under a coin in all.
+				# tenth, less under a dollar in all.
 				var got: float = float(paid) / float(DividendRules.TENTHS)
 				owed += due * shares
 				paid_total += got * shares
@@ -476,7 +476,7 @@ func _init() -> void:
 	print("  bankruptcies from a price over 10 the year before: %d (%.2f a match)" % [failed_above_ten, float(failed_above_ten) / seeds])
 	print("")
 	print("DIVIDENDS")
-	print("  paid %.1f%% of what the policies owe; the rest is lost to whole coins" % [100.0 * paid_total / maxf(1.0, owed)])
+	print("  paid %.1f%% of what the policies owe; the rest is lost to whole dollars" % [100.0 * paid_total / maxf(1.0, owed)])
 	print("  company-years owed something and paid 0: %.1f%%" % [100.0 * payer_zero / maxf(1.0, payer_rows)])
 	yields.sort()
 	print("  yield of a company owed something: p25 %.1f%%  median %.1f%%  p75 %.1f%%  (the bond pays 3%%)" % [_atf(yields, 0.25), _atf(yields, 0.5), _atf(yields, 0.75)])

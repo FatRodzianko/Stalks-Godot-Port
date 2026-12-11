@@ -5210,7 +5210,7 @@ came from, and recorded so S2 can reproduce it:
 - **No event carry and no flow.**
 
 The opening price is computed from the authored EPS directly, not from
-`profit / shares`, so that a float round trip cannot cost a company a coin of its
+`profit / shares`, so that a float round trip cannot cost a company a dollar of its
 opening price; `test_company_content.gd` checks all eighteen against the table.
 
 **Rules out:** a separately authored starting price.
@@ -5285,13 +5285,13 @@ goes negative (it can, down to -40). `PriceIdentity.flow_limit` uses
 current shares outstanding. S1 takes the net figure as a plain `int`; S4's desk is
 what will supply it, summed with the players' own, which count identically (§3.10).
 
-### D133 - The ledger in whole coins, with two lines the design's example lacks
+### D133 - The ledger in whole dollars, with two lines the design's example lacks
 **2026-11-21 · Accepted**
 
 `PriceLedger.between(before, after)` explains a price move in integer lines that sum
 **exactly** to the move, which is P1.
 
-**How float terms become whole coins.** Each line is the change in
+**How float terms become whole dollars.** Each line is the change in
 `int(running total)` as the float terms are added one at a time, starting from last
 year's posted price and ending at this year's. That telescopes, so the lines sum to
 the delta by construction, with no rounding step of its own and no remainder parked
@@ -5310,11 +5310,11 @@ industry standing, regime premium. That is exact algebra while no clamp is hit.
   line or the example would not balance. S7 may print it merged into "earnings".
 - **Valuation limits.** What the 4-30 multiple clamp or the -40/1,200 fair-value
   clamp took off. It is zero unless a clamp was hit in either year, so float noise
-  cannot print a stray coin on it.
+  cannot print a stray dollar on it.
 
 **Rules out:** a ledger that balances by adjusting whichever line is largest.
 
-### D134 - After a split the price may sit one coin above the identity
+### D134 - After a split the price may sit one dollar above the identity
 **2026-11-21 · Accepted**
 
 §3.6 says a split halves the price **rounding up** (D22's rule, kept) and that the
@@ -5323,9 +5323,9 @@ identity still holds. Both cannot be exactly true for an odd price: 333 halves t
 example uses 320, which is even.
 
 **Decided:** keep rounding up, as §3.6 says explicitly. The posted price may then sit
-at most one coin above the identity until the next `reprice`, which sets it from the
-identity again. The split is value-neutral to within that coin per share (a holder's
-shares double too, which S3 does), and the next year's ledger absorbs the coin in
+at most one dollar above the identity until the next `reprice`, which sets it from the
+identity again. The split is value-neutral to within that dollar per share (a holder's
+shares double too, which S3 does), and the next year's ledger absorbs the dollar in
 its first line. Tested in `test_company_fundamentals.gd`.
 
 ### D135 - The dividend scales are the published ones, and policy 35 matches the old table to a hundredth
@@ -5336,7 +5336,7 @@ draft's single table paid in every regime". It does not: the previous table was
 GROWTH 0.10, STEADY 0.35, SLOWING 0.30, DECLINE 0.20, DISTRESS 0, while 35% times
 the published scales (0.30, 1.00, 0.85, 0.55, 0.00) is 0.105, 0.35, 0.2975,
 0.1925, 0. So it reproduces STEADY and DISTRESS exactly and the other three to
-within a hundredth, which can differ by a coin per share after the truncation.
+within a hundredth, which can differ by a dollar per share after the truncation.
 
 **Decided:** keep the published scales. They are the table §3.10a specifies and
 the ones the v3 probe measured §2.6 with; changing them to make the sentence true
@@ -5538,7 +5538,7 @@ where it had one:
   buys every living company in year 1 and never trades again. BOND buys BERRY BONDS,
   whose price and coupon are read from the shipped `berry_bonds.tres`. Starting cash
   is `GameSettings`' default, 10,000.
-- **MOMENTUM and CONTRARIAN** rank by last year's move in **coins**, before splits:
+- **MOMENTUM and CONTRARIAN** rank by last year's move in **dollars**, before splits:
   the board's Yearly Change column, which is what a player sees.
 - **INCOME** ranks by last year's dividend per share over price. Nothing is paid
   before year 1, so year 1 picks the first three by id.
@@ -5818,7 +5818,7 @@ answer to §14 q4.
 **Two more places a ratio becomes money.** §3.7 promises two truncations per company
 (price and dividend). The index is not a company, and it adds two of its own: its
 posted price and its averaged dividend. Both are `int()` toward zero, like everything
-else. Like a company's (D134), the posted price can sit a coin above `int(index_level)`
+else. Like a company's (D134), the posted price can sit a dollar above `int(index_level)`
 after a split, until the next move.
 
 ### D158 - Yearly Change includes the event in this mode (§14 q7)
@@ -5827,12 +5827,12 @@ after a split, until the next move.
 In StalkleHeads a row's `last_yearly_change` is its whole pre-split move, the event
 included. The base game's excludes the event (game-rules.md §5). The ledger is what
 breaks the move down. `StalkYearChange` keeps both halves: `event_delta` is the
-ledger's this-year's-event line in whole coins, and `base_delta` is everything else,
+ledger's this-year's-event line in whole dollars, and `base_delta` is everything else,
 so `total_delta()` is the move.
 
 **Why the ledger's line and not the authored figure.** The ledger telescopes in whole
-coins (D133). The event line is the change in the truncated running total when the
-event is added, which can be the authored figure or one coin either side. Using it
+dollars (D133). The event line is the change in the truncated running total when the
+event is added, which can be the authored figure or one dollar either side. Using it
 keeps `base_delta + event_delta` equal to the move exactly.
 
 ### D159 - More than one loan is a `GameSettings` toggle, one at a time (§14 q2)
@@ -5952,7 +5952,7 @@ They are content, so a trader can be given its own.
 
 **How a trader trades.** Every strategy except SHORT holds one target at a time. Each
 year it sells everything that is not its target at the posted price, then spends
-`cash * conviction * appetite / 10000` on the target, rounded down to whole coins
+`cash * conviction * appetite / 10000` on the target, rounded down to whole dollars
 and then to whole shares. A target it already holds is added to, not traded. This is
 the probe's trading rule. The strategies' picks are in `NpcDesk.target_for`, which
 breaks ties to the lowest id:
@@ -7837,7 +7837,7 @@ StalkleHeads they are now one thing, **market news** (`MarketNews`, in a `NewsBo
 
 - a **headline**, the owner's words;
 - optional **event text** under it, which may name its company with `{company}`;
-- an optional **effect**: a company **or** an industry, and an amount in coins. An
+- an optional **effect**: a company **or** an industry, and an amount in dollars. An
   industry effect gives the **same** amount to every living member, not a share of it
   (the owner's answer).
 
@@ -10323,7 +10323,7 @@ at the year end, so one year can go straight past it.
 - **The call line now counts this year's interest.** `holdings_at_call` used what was
   owed before the year end's interest, but the call is checked after it, so the figure
   was slightly too generous. Both lines now use what will be owed once interest is
-  added, and `test_margin_rules.gd` checks each against `year_end` a coin either side.
+  added, and `test_margin_rules.gd` checks each against `year_end` a dollar either side.
 - **Not done:** a warning when the cushion is thin but above 40%. A 34% fall is unusual
   but not rare; a warning on every READY while owing would be noise.
 
@@ -10363,7 +10363,7 @@ after a wipe-out, saying "the user is kind of blind to it still".
   hidden `Message` label so the question is read back from one place.
 - **Both lines now mean "below this".** The owner's words say "below $Y" and "fall by
   more than P%". `holdings_at_call` was already the lowest value with no call;
-  `holdings_at_wipe_out` was the highest value that wipes out, one coin lower. It is
+  `holdings_at_wipe_out` was the highest value that wipes out, one dollar lower. It is
   now the lowest that survives (plus one), so both figures read the same way, and the
   dialog's "Fall to before wipe-out" is a value the player can actually fall to.
   The percents are rounded **down**: "more than 45%" when the exact figure is 45.99%
@@ -11273,30 +11273,30 @@ late. Nobody chose that. Before D209 the market headline was chosen after
 the year's prices, from the year's own mood (D199). D209 merged it with the
 special event, which D154 drew before prices from last year's mood - because
 in StalkleHeads the mood is worked out from the index move, which the
-event's coins are part of, and choosing the event from this year's mood
+event's dollars are part of, and choosing the event from this year's mood
 looked circular. D209 kept that timing and recorded the owner's headlines as
 "now read as last year's" in one parenthesis; the owner was never asked.
 
-**Why it was never necessary.** The news's coins are one plain term of the
+**Why it was never necessary.** The news's dollars are one plain term of the
 price (`PriceIdentity`: fair value + event carry + flow, plus any squeeze),
 the same as a base-game special event added on top of the year's change. So
 the year can be worked out without the news first, the news chosen from that,
-and the coins then added.
+and the dollars then added.
 
 **Now (`EarningsYearResolver`, `MovesBeforeNews`):**
 
 1. The squeezes end, hold or fire as before (`_end_or_hold_squeezes`, split
    out of `_settle_prices` so it runs first).
 2. `moves_before_news` prices every living company on a copy exactly as step
-   5 will, with no news coins, the squeeze lift included; and from those, the
+   5 will, with no news dollars, the squeeze lift included; and from those, the
    index move and its mood. It changes nothing and draws nothing.
 3. `MarketNewsRules.draw` chooses the line from **that** mood and index move.
-4. `_settle_prices` prices the year for real with the news's coins in, as
+4. `_settle_prices` prices the year for real with the news's dollars in, as
    before. Nothing in the price path changed.
 
-**What the screens show is the real change, coins included** (the owner's
+**What the screens show is the real change, dollars included** (the owner's
 choice). So a line that needs a bull year is chosen in a year that was bull
-without it, and its own coins can still tip the shown mood; the same will
+without it, and its own dollars can still tip the shown mood; the same will
 hold for the company movement conditions being added to market news. The mood
 it was chosen by is kept on the result as `event_bag` (the field keeps the
 special event's old name), and a client works it out the same way on replay,
@@ -11305,7 +11305,7 @@ so host and client agree.
 **Squeezes.** The squeeze decisions are all made before the news, so they are
 unchanged, and the news sees a squeezed company's lift in its move. The rule
 "a squeezed price never falls in the year it fires" still holds against bad
-news: the news's coins go into the price before the lift is set, so the lift
+news: the news's dollars go into the price before the lift is set, so the lift
 still covers them (`test_bad_news_in_a_squeeze_year_is_still_covered_by_the_lift`).
 
 **Industries** were never affected: an industry's move comes from its own
@@ -11322,7 +11322,7 @@ main before against this change: leader `TREND` 29.1% to 28.0% (P4 holds),
 `LOWPE` 21.3% to 21.8%, `FOLLOW` 16.0% to 16.9%, `INCOME` 9.4% to 10.4%;
 strategies winning at least 4% 7 to 6 (`HIGHPE` 4.1% to 3.8%); bull years 0.566
 to 0.551; squeezes 0.91 to 0.89 a match. Small, as expected: only four shipped
-lines move a price, and only by 5 to 20 coins.
+lines move a price, and only by 5 to 20 dollars.
 
 **Tests reseeded.** Two tests leaned on what particular seeds did and were
 loosened, not weakened: the desk's per-trader record may now hold a net of 0
@@ -11331,8 +11331,8 @@ treats 0 as no trade), and the margin hand-over test counts only seeds whose
 call ends in a forced sale, with three more seeds so at least two do.
 
 **Rules out:** choosing market news from last year's figures; choosing it from
-the year's moves with its own coins in (circular); showing moves without the
-news's coins.
+the year's moves with its own dollars in (circular); showing moves without the
+news's dollars.
 
 ### D302 - Movement conditions on news lines
 **2026-12-02 · Accepted** (the owner: all kinds of news; several conditions,
@@ -11366,7 +11366,7 @@ candidate that year, exactly as if its own move did not fit: a follow-up waits
 until a year they hold, and a same-year follower is skipped that year.
 
 **Which year's moves (`NewsMoves`).** Each line reads the year it is shown in:
-- market news, this year's moves **without its own coins** (D301): the
+- market news, this year's moves **without its own dollars** (D301): the
   industries' moves, which are set before any price, and the companies priced
   without the news (`MovesBeforeNews.industry_moves` / `company_moves`). So a
   line that needs Energy up is drawn in the year Energy is up;
@@ -14536,7 +14536,7 @@ and took this fix and the bars (D381) only.
 **The fault.** The index move was the plain mean of the companies'
 percentage moves (D157, design §3.9). Every company counted the same,
 whatever it was worth. A failing company in this mode lingers at 1 to 5
-coins, where a move of one coin is 20% to 100%, so a handful of nearly
+dollars, where a move of one dollar is 20% to 100%, so a handful of nearly
 worthless companies moved the index more than the rest of the board
 together. Measured over 300 ten-year matches: the index rose 30% where the
 index of only the companies priced over 10 rose 13%, and at 25 years 210%
@@ -14589,7 +14589,7 @@ from 20261203 to 20261207: the old seed's match no longer contained a short
 squeeze or wiped the borrower out, both of which the test requires so that
 the record covers them. 20261207 is the next seed whose match has both.
 
-### D384 - A year in DISTRESS costs a company 3 coins of its price
+### D384 - A year in DISTRESS costs a company 3 dollars of its price
 
 **Date:** 2026-12-10. **Asked for by:** the owner, as step 2 of "Build plan
 2" in [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
@@ -14598,11 +14598,11 @@ the record covers them. 20261207 is the next seed whose match has both.
 is worked out fresh each year from its accounts; revenue moves by a
 percentage, the margin moves a third of the way to its regime's target (1%
 in DISTRESS) and the multiple never goes under 4. So a failing company
-shrank toward nothing without arriving, and sat at 1 to 5 coins for years.
+shrank toward nothing without arriving, and sat at 1 to 5 dollars for years.
 Measured: a company priced 1 to 5 failed in the next year 6% of the time
 and doubled 30% of the time, a ten-year match saw 0.28 bankruptcies, and a
 player who bought only such companies had the best record on the board. The
-base game never had this, because its prices move by whole coins. The owner
+base game never had this, because its prices move by whole dollars. The owner
 wanted a penny stock to feel like a gamble that could go either way.
 
 **The rule.** In earnings season, after the accounts move as before, a
@@ -14613,7 +14613,7 @@ follows revenue. A company left with no revenue fails that year
 (`CompanyState.is_worthless`), even if good news or a squeeze is still in
 its price.
 
-**Why revenue and not coins off the price.** Coins taken off the price
+**Why revenue and not dollars off the price.** Dollars taken off the price
 alone come back the next year, because the price is recomputed from the
 accounts. That was tried in the balance tool and made a recovering company
 jump several hundred percent. A cut to revenue stays. It also needs nothing
@@ -14641,7 +14641,7 @@ trend-following strategy's share of wins rises with the size: 33.0% at 2,
   `EarningsYearResolver.distress_loss`, a seam like `flow_limit_fraction`.
   Whispers use the game's size whatever the tool is told.
 - A company that fails for having no revenue may show a last price
-  breakdown that ends a few coins above 0, as one that failed below 0
+  breakdown that ends a few dollars above 0, as one that failed below 0
   already ends below it. The row shows 0 and BANKRUPT!!!.
 
 **What this rules out:** tuning DISTRESS by its growth band or margin alone
@@ -14664,8 +14664,8 @@ requires.
 **Date:** 2026-12-10. **Asked for by:** the owner, as step 3 of "Build plan
 2" in [stalkleheads-market-audit.md](stalkleheads-market-audit.md).
 
-**The fault.** A dividend per share was a whole number of coins, truncated
-per share (D135, design §3.7). Most companies in this mode earn a few coins
+**The fault.** A dividend per share was a whole number of dollars, truncated
+per share (D135, design §3.7). Most companies in this mode earn a few dollars
 a share, so a company whose policy owed 0.7 a share paid 0, on a holding of
 one share or ten thousand. Measured over 300 ten-year matches: 26% of the
 company-years that owed a dividend paid nothing, 18% of everything owed was
@@ -14673,12 +14673,12 @@ never paid, and every company priced under about 25 paid nothing at all. A
 player could not tell a company that paid a little from one that paid none.
 
 **The rule.** The dividend per share is a whole number of **tenths of a
-coin**: `int(earnings per share x payout ratio x 10)`
+dollar**: `int(earnings per share x payout ratio x 10)`
 (`DividendRules.dividend_tenths`). A holder is paid `shares x tenths / 10`
-in whole coins, the fraction of a coin dropped once, on the whole holding
+in whole dollars, the fraction of a dollar dropped once, on the whole holding
 (`DividendRules.paid_on`). The same for the desk's traders, and for what its
 short sellers pay. The index's dividend is the average of its living
-companies' in tenths. The bond pays 30 tenths, its 3 coins.
+companies' in tenths. The bond pays 30 tenths, its 3 dollars.
 
 **Why a whole number of tenths and not a fraction.** Money in this project
 is `int` so that every machine in a match computes the same figure. A float
@@ -14695,34 +14695,34 @@ the one decimal shown is all of the figure, so every screen shows exactly
 what a share is owed, and no column changes width. The cost is small: at
 most 0.09 a share is dropped where hundredths dropped 0.009, and a company
 owing under 0.1 a share pays nothing. Not measured: how much of what is
-owed is paid in tenths (estimated at about 95%, against 81% in whole coins).
+owed is paid in tenths (estimated at about 95%, against 81% in whole dollars).
 
 **One thing to know.** The truncation to a tenth is of a float, so a figure
 that is exactly on a tenth on paper can come out one lower. It is the same
 on every machine.
 
-**On screen.** The figure is written as coins to one place
+**On screen.** The figure is written as dollars to one place
 (`Palette.format_dividend`), and a row that pays nothing as a plain "0", so
 that "pays nothing" reads differently from "pays a little". It appears in
 three places: the Exchange tab's DIV column, the Company tab's per-share
 chart and its tooltip, and the year digest's "Biggest dividend cut".
 Rendered in the game and shown to the owner before it was merged. The
-"Dividends" total in the year summary is whole coins and is unchanged.
+"Dividends" total in the year summary is whole dollars and is unchanged.
 
 **The record.** `EarningsYearResult.dividend_per_share` is renamed
 `dividend_tenths`, because its unit changed. It is not sent over the
 network; each client works it out from the year.
 
 **What this rules out:** reading any StalkleHeads dividend per share as
-coins. The base game's dividends (`StalkState.dividend_per_share`) are
-untouched and are still whole coins per share.
+dollars. The base game's dividends (`StalkState.dividend_per_share`) are
+untouched and are still whole dollars per share.
 
 **The tools.** The balance tool's `--dividends-on-holding` option is
 removed.
 
 **Tests.** `tests/unit/test_company_fundamentals.gd` (the figure, `paid_on`
 and how it is written), `tests/unit/test_earnings_year_resolver.gd`
-(`test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding`, the
+(`test_a_dividend_under_a_dollar_a_share_is_paid_on_the_whole_holding`, the
 regression test), `tests/unit/test_npc_desk.gd` (the desk). The StalkleHeads
 golden record is re-pinned on the same seed.
 
@@ -14731,7 +14731,7 @@ golden record is re-pinned on the same seed.
 **Decided 2026-12-10 by the owner.**
 
 **The problem.** With the index moving by value (D383) and a year in
-DISTRESS costing coins (D384), the index ended a ten-year match about where
+DISTRESS costing dollars (D384), the index ended a ten-year match about where
 it began (-2% on average, price alone) and 49% of years were bull years.
 These are one fact: a year is a bull year when the index rises. A player who
 only held the index ended on about 11,100 against the bond's 13,426.
@@ -14751,7 +14751,7 @@ on the built game".
 **What else it moves, as measured before it was built.** Bankruptcies fall
 a little (1.05 to 0.93 in a ten-year match), short squeezes a little (0.88
 to 0.82), splits rise (1.67 to 2.06). A company priced 1 to 5 fails and
-doubles as often as before, because the DISTRESS loss is in coins. Every
+doubles as often as before, because the DISTRESS loss is in dollars. Every
 stock strategy ends richer. The index holder is still behind the bond
 (12,343 against 13,426), which the owner had already judged not an issue.
 
@@ -14850,3 +14850,22 @@ order, valuation and replay), `test_price_ledger.gd` (its line),
 whose set-up depended on one seed's prices were adjusted, not weakened. The
 StalkleHeads golden record is re-pinned on seed 20261214 and now writes the
 tide and its roll each year.
+
+### D388 - Money is dollars, never "coins"
+
+**Decided 2026-12-10 by the owner.**
+
+The game shows every amount with a dollar sign, as the original does. From
+the first StalkleHeads simulation code (2026-11-21) the comments and these
+documents called a whole unit of money a "coin", a word chosen by the
+author of that code and found nowhere in the original game. On 2026-11-22 it
+reached three tooltips a player reads (the price change, the dividend and the
+ledger's Multiple line).
+
+Every use was replaced with "dollar": the three tooltips, the comments, the
+test names and the documents, earlier decisions in this file included. Only
+the wording changed; no rule or figure did. "Coin flip" and "weighted coin",
+which are about chance, stay.
+
+`tests/unit/test_conventions.gd` (`test_money_is_dollars_not_coins`) fails on
+the word anywhere in `src/` or the project's own addon.

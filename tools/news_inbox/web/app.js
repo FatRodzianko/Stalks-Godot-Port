@@ -554,7 +554,7 @@ function openForm(target) {
       inputs[name] = el("input", { type: "number", step: "1", inputmode: "numeric", value: values[name] ?? 0, oninput: saveDraft, style: "text-align:center" });
       const nudge = (by) => { inputs[name].value = (Number(inputs[name].value) || 0) + by; saveDraft(); };
       body.push(el("div", { class: "field" },
-        el("label", { text: "Effect amount (coins added to the target's price; negative is a fall)" }),
+        el("label", { text: "Effect amount (dollars added to the target's price; negative is a fall)" }),
         el("div", { class: "row" }, el("button", { class: "btn", style: "width:52px", text: "−", onclick: () => nudge(-1) }), inputs[name], el("button", { class: "btn", style: "width:52px", text: "+", onclick: () => nudge(1) })),
         el("div", { class: "tag", text: "It fades by half each later year." })));
     } else {

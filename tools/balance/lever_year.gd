@@ -32,7 +32,7 @@ extends EarningsYearResolver
 ##   seam for these, so they are applied around three of the resolver's own
 ##   steps, each of which still runs unchanged: DISTRESS's margin is corrected
 ##   after earnings season and before anything is priced
-##   (`_end_or_hold_squeezes`); the news line is swapped for one in coins of
+##   (`_end_or_hold_squeezes`); the news line is swapped for one in dollars of
 ##   the same percent while the prices settle (`_settle_prices`); a price
 ##   under the floor is set to 0 before the index is moved, so the index, the
 ##   mood and the bankruptcy pass all see a failed company (`_move_index`);
@@ -69,7 +69,7 @@ func _init(
 		levers = Levers.new()
 
 
-## What the bond pays a share this coming year, in tenths of a coin, under
+## What the bond pays a share this coming year, in tenths of a dollar, under
 ## `Levers.bond_rate_swing`: the game's coupon, less the swing times how far
 ## the tide stands toward its limit, never below 0. Read before the year is
 ## advanced it is the rate a player trading now can see.
@@ -139,7 +139,7 @@ func _end_or_hold_squeezes(state: GameState, result: EarningsYearResult, year: Y
 
 
 ## The year's market news line read as a percent of its company's price
-## before the year, rounded to whole coins. The line itself is put back, so
+## before the year, rounded to whole dollars. The line itself is put back, so
 ## the record and the next draw see the one that was drawn.
 func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInProgress) -> void:
 	var drawn: MarketNews = result.market_news

@@ -448,7 +448,7 @@ These are not numbers to sweep but features to add or not, each waiting on play:
 
 | # | What | Where it is written | What would decide it |
 |---|---|---|---|
-| 6 | **Market news amounts.** At D209 no shipped market news moved a price; six lines now do, by 5 to 20 coins (D301 measured the effect as small). More lines with amounts would put event noise back into prices | `src/data/news/market.tres` | The owner's writing. Re-run section 1 when lines with amounts are added: the event noise was worth about two points to LOWPE before D209 |
+| 6 | **Market news amounts.** At D209 no shipped market news moved a price; six lines now do, by 5 to 20 dollars (D301 measured the effect as small). More lines with amounts would put event noise back into prices | `src/data/news/market.tres` | The owner's writing. Re-run section 1 when lines with amounts are added: the event noise was worth about two points to LOWPE before D209 |
 | 7 | **The VALUE cohort.** D170 named it the second lever after the clamp. With TREND leading it is no longer the problem | `src/data/traders/` | Only if LOWPE leads again |
 | — | **Dividend smoothing**: boards holding a dividend flat through a bad year | design §3.10a, "considered and left out" | Whether a dividend cut reads as too sudden in play |
 | — | **A capped short for players** | §14 q10 | Whether players ask to bet against a company directly |
@@ -673,7 +673,7 @@ long-match failure is mostly not flow.
 - **Crowd 6× with gain ×0.15 is the gain scaled by money in the market.** The
   desk is 1/7 of a market with a 6× crowd, and ×0.15 is about 1/7. The whole
   market agreeing pushes about as hard as the desk alone does today, and one
-  player's coin pushes about a seventh as hard as it does today. It is the
+  player's dollar pushes about a seventh as hard as it does today. It is the
   setting the study recommends.
 
 Measured in round 2 below: the pump, fashion above 10%, crowd shorts and the
@@ -961,7 +961,7 @@ design questions, and both would show on the trade screen.
 ## Market news coverage — does part-written content skew the balance runs? (2026-12-09)
 
 **The question.** Market news (D209) is the written news that adds or takes
-coins from a company's or an industry's price; one line is drawn a year. The
+dollars from a company's or an industry's price; one line is drawn a year. The
 content is being written company by company, so on this day six companies had
 a full set and most had none. Every balance run plays the shipped content. Does
 that skew the results, and should the tool ignore market news or assume it
@@ -970,7 +970,7 @@ even?
 **The skew is real.** 78 market news lines. Over 300 ten-year matches, desk
 only:
 
-| Companies | Lines each | Hit in | Net coins per match |
+| Companies | Lines each | Hit in | Net dollars per match |
 |---|---|---|---|
 | ginkgo_pals, farmsplus, chichen, boobtube, electro_moto, easy-breezy-air | 9 | 13-18% of years | +2.7 to +8.7 |
 | submissives, pillows, seed_genes, meowly, videochrome | 0-1, plus industry lines | 2-7% | -0.8 to +4.8 |
@@ -1092,7 +1092,7 @@ which replaces the table above.
 
 ## The DISTRESS loss (2026-12-10, adopted at 3)
 
-`RegimeRules.DISTRESS_LOSS` is 3: a year in DISTRESS costs a company 3 coins
+`RegimeRules.DISTRESS_LOSS` is 3: a year in DISTRESS costs a company 3 dollars
 of its price, as a cut to revenue ([decisions.md](decisions.md) D384). The
 size was chosen by the owner from a sweep of the built rule at 0 to 4, which
 is tabled in [stalkleheads-market-audit.md](stalkleheads-market-audit.md)
@@ -1390,7 +1390,7 @@ Measured below.
 ### The bond's rate as the walk's face (2026-12-10, measured, not adopted)
 
 **The lever** (`--bond-rate=F`, `Levers.bond_rate_swing`): the bond's coupon
-moves F coins a share from its 3 when the tide is at its limit, down when
+moves F dollars a share from its 3 when the tide is at its limit, down when
 the tide is up (valuations lifted) and up when it is down, in a straight
 line between and kept in tenths. At F = 2 the bond pays between 1 and 5. The
 coupon a year pays is the one the tide stood at while that year's trading

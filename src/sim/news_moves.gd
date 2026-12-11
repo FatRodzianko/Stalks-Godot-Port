@@ -5,7 +5,7 @@ extends RefCounted
 ## percent, and the check of a line's conditions against them.
 ##
 ## **Which year.** Every line reads the moves of the year it is drawn in:
-## - market news, this year's as they stand without its own coins - the
+## - market news, this year's as they stand without its own dollars - the
 ##   industries' moves, which are set before any price, and each company priced
 ##   without the news (`MovesBeforeNews`, D301);
 ## - industry headlines, company news and chatter, this year's as played: each
@@ -36,7 +36,7 @@ static func of_played_year(result: EarningsYearResult) -> NewsMoves:
 	return moves
 
 
-## The moves market news is chosen by: this year's, without its coins (D301).
+## The moves market news is chosen by: this year's, without its dollars (D301).
 static func before_market_news(this_year: MovesBeforeNews) -> NewsMoves:
 	var moves: NewsMoves = NewsMoves.new()
 	moves.industry_moves.assign(this_year.industry_moves)

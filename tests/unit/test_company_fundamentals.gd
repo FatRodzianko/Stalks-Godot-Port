@@ -518,20 +518,20 @@ func test_the_regime_scales_are_the_published_ones() -> void:
 func test_the_dividend_is_kept_in_tenths_truncated_toward_zero() -> void:
 	# 9.6 * 0.60 = 5.76
 	assert_eq(DividendRules.dividend_tenths(9.6, 60, ST), 57)
-	# 2.5 * 0.35 = 0.875: under a coin a share, and still owed (D385). In
-	# whole coins this company paid nothing.
+	# 2.5 * 0.35 = 0.875: under a dollar a share, and still owed (D385). In
+	# whole dollars this company paid nothing.
 	assert_eq(DividendRules.dividend_tenths(2.5, 35, ST), 8)
 	# 0.25 * 0.35 = 0.0875: under a tenth, so nothing.
 	assert_eq(DividendRules.dividend_tenths(0.25, 35, ST), 0)
 	assert_eq(DividendRules.dividend_tenths(-20.0, 80, ST), 0, "losses never charge a holder")
 
 
-func test_a_holding_is_paid_in_whole_coins_with_the_fraction_dropped_once() -> void:
+func test_a_holding_is_paid_in_whole_dollars_with_the_fraction_dropped_once() -> void:
 	assert_eq(DividendRules.paid_on(10, 7), 7)
-	assert_eq(DividendRules.paid_on(1, 7), 0, "one share at 0.7 is under a coin")
+	assert_eq(DividendRules.paid_on(1, 7), 0, "one share at 0.7 is under a dollar")
 	assert_eq(DividendRules.paid_on(3, 7), 2, "2.1, not three times nothing")
 	assert_eq(DividendRules.paid_on(100, 57), 570)
-	assert_eq(DividendRules.paid_on(7, 30), 21, "a whole-coin dividend is as it was")
+	assert_eq(DividendRules.paid_on(7, 30), 21, "a whole-dollar dividend is as it was")
 	assert_eq(DividendRules.paid_on(0, 30), 0)
 	assert_eq(DividendRules.paid_on(MoneyRules.CEILING, 30), MoneyRules.CEILING / 10, "held at the money ceiling, never wrapped")
 

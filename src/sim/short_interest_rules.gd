@@ -83,7 +83,7 @@ const DRIFT_BASE: int = -5
 const DRIFT_MOOD: int = 5
 
 
-## The lift, in whole coins (rounded down), for a company priced at `price`
+## The lift, in whole dollars (rounded down), for a company priced at `price`
 ## with `short_percent` of its shares sold short.
 static func spike_for(price: int, short_percent: float) -> int:
 	if price <= 0 or short_percent <= 0.0:

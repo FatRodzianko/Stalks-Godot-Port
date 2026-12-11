@@ -28,14 +28,14 @@ var index_move_percent: float = 0.0
 var sentiment_used: float = 0.0
 
 ## The mood this year's market news was chosen by: this year's, as the index
-## moved without the news (D301). Usually the year's own mood; the news's coins
+## moved without the news (D301). Usually the year's own mood; the news's dollars
 ## can tip it.
 var event_bag: MarketMood.Value = MarketMood.Value.BULL
 
 ## Each industry's performance this year, in percent, keyed by industry id.
 var industry_performance: Dictionary[StringName, float] = {}
 
-## The dividend each row paid per share this year, **in tenths of a coin**
+## The dividend each row paid per share this year, **in tenths of a dollar**
 ## (`DividendRules.dividend_tenths`, decisions.md D385), keyed by stalk id,
 ## including the bond's coupon and the index's average. 0 for a bankrupt row.
 ## A holder was paid `DividendRules.paid_on` its shares.
@@ -83,7 +83,7 @@ var squeeze_end_roll: int = 0
 var squeeze_drift_roll: int = 0
 var squeeze_cover_roll: int = 0
 
-## The squeeze's lift before the no-loss top-up, in coins: a share of the
+## The squeeze's lift before the no-loss top-up, in dollars: a share of the
 ## company's price that grows with its short interest
 ## (`ShortInterestRules.spike_for`). 0 when no squeeze fired. Sent, because a
 ## client's replay has no desk to read the short interest from.
@@ -94,10 +94,10 @@ var squeeze_spike: int = 0
 var market_news: MarketNews = null
 
 ## A readout: every company squeezed this year with its whole lift, and every
-## company whose lift came off, with the coins it lost (negative).
+## company whose lift came off, with the dollars it lost (negative).
 var squeeze_moves: Dictionary[StringName, int] = {}
 
-## A readout: every company whose squeeze held this year, with the coins its
+## A readout: every company whose squeeze held this year, with the dollars its
 ## lift drifted by, up or down (D220).
 var squeeze_drift_moves: Dictionary[StringName, int] = {}
 

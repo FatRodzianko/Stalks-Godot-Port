@@ -92,7 +92,7 @@ extends SceneTree
 ##                         of the game's 50; 0 = no tide
 ##   --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
 ##   --tide-limit=F        the tide's limit either way, in place of the game's 120
-##   --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
+##   --bond-rate=F         the bond's coupon moves F dollars from 3 at the tide's
 ##                         limit, down when the tide is up (study)
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##   --news-percent        market news amounts are percent of the price (study)
@@ -100,7 +100,7 @@ extends SceneTree
 ##   --fail-below=N        a company fails below this price, not at 0 (study)
 ##   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
 ##   --reverse-split-below=N  ten shares become one under this price (study)
-##   --distress-drain=N    coins off the price per straight DISTRESS year (study)
+##   --distress-drain=N    dollars off the price per straight DISTRESS year (study)
 ##   --distress-loss=N     what a DISTRESS year costs, in place of the game's size
 ##   --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
 ##   --growth-shift=N      points added to every growth roll (study)
@@ -184,7 +184,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
                         of the game's 50; 0 = no tide
   --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
   --tide-limit=F        the tide's limit either way, in place of the game's 120
-  --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
+  --bond-rate=F         the bond's coupon moves F dollars from 3 at the tide's
                         limit, down when the tide is up (study)
   --sentiment-gain=F    sentiment's gain as a multiple of the published one
   --news-percent        market news amounts are percent of the price (study)
@@ -192,7 +192,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --fail-below=N        a company fails below this price, not at 0 (study)
   --distress-years-fail=N  a company fails in its Nth straight DISTRESS year (study)
   --reverse-split-below=N  ten shares become one under this price (study)
-  --distress-drain=N    coins off the price per straight DISTRESS year (study)
+  --distress-drain=N    dollars off the price per straight DISTRESS year (study)
   --distress-loss=N     what a DISTRESS year costs, in place of the game's size
   --collapse-chance=N   percent chance of failing per straight DISTRESS year (study)
   --growth-shift=N      points added to every growth roll (study)

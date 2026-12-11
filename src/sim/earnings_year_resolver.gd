@@ -55,10 +55,10 @@ extends YearPipeline
 ##
 ## **The market news is the one exception, and it is not circular (D301).** It
 ## is chosen by the year as it would be without it: every company priced on
-## copies, with no news coins (`moves_before_news`), and the mood that index
-## move reports. Then its coins go into the real prices at step 5 exactly as
+## copies, with no news dollars (`moves_before_news`), and the mood that index
+## move reports. Then its dollars go into the real prices at step 5 exactly as
 ## before. The news never reads the moves it is part of, and the screens show
-## the real moves, coins included.
+## the real moves, dollars included.
 ##
 ## This is a separate pipeline rather than hooks in `YearResolver`, so neither
 ## asks which mode it is in (§10.2, decisions.md D152).
@@ -373,7 +373,7 @@ func _end_or_hold_squeezes(state: GameState, result: EarningsYearResult, year: Y
 
 
 ## This year's moves without the market news (D301): each living company
-## priced on a copy exactly as step 5 prices it, but with no news coins, the
+## priced on a copy exactly as step 5 prices it, but with no news dollars, the
 ## squeeze lift included; the index move of those prices, and its mood. What
 ## the market news is chosen by. Changes nothing and draws nothing.
 func moves_before_news(state: GameState, result: EarningsYearResult, year: YearInProgress) -> MovesBeforeNews:
@@ -493,7 +493,7 @@ func draw_company_earnings(
 	return Vector2i(int(next), rng.randi_range(band.x, band.y))
 
 
-## What a year in DISTRESS costs a company, in coins of its price
+## What a year in DISTRESS costs a company, in dollars of its price
 ## (`CompanyState.replay_earnings`, decisions.md D384). **A seam for the
 ## balance tool only**, which overrides it to measure other sizes; nothing in
 ## the game overrides it.

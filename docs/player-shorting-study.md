@@ -204,7 +204,7 @@ of company-years in which the price rose (dividends included) by:
 | DISTRESS regime | 17,492 | 41.2% | 23.3% | 12.7% | +3,500% |
 | SQUEEZED | 1,890 | 35.7% | 1.8% | 0.2% | +171% |
 
-The worst rises are cheap DISTRESS companies recovering from a price of a few coins
+The worst rises are cheap DISTRESS companies recovering from a price of a few dollars
 (the turnaround from the floor the design wants possible, stalkleheads-design.md §3.3). A 1x short of the highest P/E, with no
 cap, was wiped out in **2.7%** of matches; its worst year lost **139%** of equity.
 Shorting DISTRESS companies at 1x with no cap was wiped out in **72%** of matches
@@ -398,7 +398,7 @@ lunch, and the money would come from nowhere.
 ### 7.6 Splits and bankruptcy
 
 - **Split** (above 300): shares short double, the price halves **rounding up**
-  (`PriceIdentity.split_price`). On an odd price the short loses one coin per
+  (`PriceIdentity.split_price`). On an odd price the short loses one dollar per
   pre-split share. The desk already takes this; say so in game-rules.md.
 - **Bankruptcy**: the short is closed at zero and keeps the proceeds: the best
   possible outcome. Rare (0.14 a ten-year match, tuning §1) and, per §7.1, hard to

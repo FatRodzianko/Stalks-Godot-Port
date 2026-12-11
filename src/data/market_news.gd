@@ -2,7 +2,7 @@ class_name MarketNews
 extends Resource
 ## One piece of StalkleHeads market news: the mode's own special event
 ## (docs/stalkleheads-design.md §8.5, decisions.md D209). A headline, the event
-## text under it and, if it has one, an effect: an amount of coins added to one
+## text under it and, if it has one, an effect: an amount of dollars added to one
 ## company's price or to every living company of one industry. At most one a
 ## year, shown under THIS YEAR'S NEWS on the Market tab. Lives in a `NewsBook`
 ## in src/data/news/.
@@ -42,7 +42,7 @@ extends Resource
 ## empty. At most one of the two targets is set.
 @export var target_industry: StringName = &""
 
-## Coins added to each target's price this year: negative for a fall, 0 for
+## Dollars added to each target's price this year: negative for a fall, 0 for
 ## news with no effect.
 @export var amount: int = 0
 

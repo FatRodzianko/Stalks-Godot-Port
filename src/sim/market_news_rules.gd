@@ -4,7 +4,7 @@ extends RefCounted
 ## (docs/stalkleheads-design.md §8.5, decisions.md D209, D210).
 ##
 ## **Chosen by the economy.** Market news moves prices, so it is drawn by the
-## year's resolver with the match's own generator, before its coins are added:
+## year's resolver with the match's own generator, before its dollars are added:
 ## one line whose mood and move match **this year's** mood and index move as
 ## they stand without it (`MovesBeforeNews`, D301), whose movement conditions
 ## hold on the same moves (`NewsMoves`, D302), whose chain allows it
@@ -88,7 +88,7 @@ static func draw(
 	return eligible[rng.randi_range(0, eligible.size() - 1)] as MarketNews
 
 
-## Every company `news` hits, with the coins it adds to each: its company, or
+## Every company `news` hits, with the dollars it adds to each: its company, or
 ## every living company of its industry. Empty for no news, news with no
 ## target, or a target with nobody left trading.
 static func hits(state: GameState, news: MarketNews) -> Dictionary[StringName, int]:

@@ -127,8 +127,8 @@ static func format_decimal(value: float, places: int) -> String:
 	return ("%." + str(places) + "f") % value
 
 
-## A dividend per share, kept in tenths of a coin
-## (`DividendRules.dividend_tenths`), as coins to one place: 7 is 0.7, 30 is
+## A dividend per share, kept in tenths of a dollar
+## (`DividendRules.dividend_tenths`), as dollars to one place: 7 is 0.7, 30 is
 ## 3.0. One place is all of it, so what is written is exactly what a share is
 ## owed. A row that pays nothing is a plain 0, so that it reads as "none" and
 ## not as a small figure (decisions.md D385).

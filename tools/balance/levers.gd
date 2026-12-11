@@ -198,10 +198,10 @@ func tide_limit_used() -> float:
 
 
 ## The bond's rate as the tide's face, a study (docs/stalkleheads-tuning.md,
-## "The bond's rate as the walk's face"). How many coins a share the bond's
+## "The bond's rate as the walk's face"). How many dollars a share the bond's
 ## coupon moves from its 3 when the tide is at its limit: at 2, a tide at the
 ## top (every valuation lifted) pays 1 a share and a tide at the bottom pays
-## 5, in a straight line between, kept in tenths of a coin. The coupon a year
+## 5, in a straight line between, kept in tenths of a dollar. The coupon a year
 ## pays is the one the tide stood at when the year's trading was open, so a
 ## player knows it before buying. 0 = the fixed coupon, which is the game's.
 ## Needs a tide. The NPC desk's own bond holding is still paid 3.
@@ -215,7 +215,7 @@ var sentiment_gain: float = 1.0
 ## fixes, measured"). Not game numbers: the game has none of them.
 ##
 ## - `news_percent`: a market news line's amount is a percent of its
-##   company's price before the year, not coins. Lines aimed at one company
+##   company's price before the year, not dollars. Lines aimed at one company
 ##   only, which is every line of `market_news` "even".
 ## - `distress_margin`: the margin DISTRESS pulls a company toward, in
 ##   percent (`RegimeRules.MARGIN_TARGET`, published 1). Below 0, a company
@@ -241,7 +241,7 @@ var reverse_split_below: int = 0
 ## section). Both act only on a company in DISTRESS, and both grow with the
 ## number of years in a row it has been there (1 in its first year).
 ##
-## - `distress_drain`: coins taken off the price for each of those years, on
+## - `distress_drain`: dollars taken off the price for each of those years, on
 ##   top of what the earnings did. The price is worked out afresh every year,
 ##   so the drain ends the year the company leaves DISTRESS. 0 = none.
 ## - `collapse_chance`: the percent chance of failing outright, for each of
@@ -249,10 +249,10 @@ var reverse_split_below: int = 0
 ##
 ## `distress_loss` is the game's own rule since decisions.md D384
 ## (`RegimeRules.DISTRESS_LOSS`, `CompanyState.replay_earnings`): what a year
-## in DISTRESS costs a company, in coins of its price, taken as a cut to its
+## in DISTRESS costs a company, in dollars of its price, taken as a cut to its
 ## revenue. Here it is another size to measure, 0 for none; -1 leaves the
 ## game's. Whispers are worked out on the game's size whatever this says.
-## `distress_drain` gave the coins back the year the company left DISTRESS,
+## `distress_drain` gave the dollars back the year the company left DISTRESS,
 ## which made its price jump; kept so that result can be reproduced.
 var distress_drain: int = 0
 var collapse_chance: int = 0

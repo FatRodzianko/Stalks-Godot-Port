@@ -231,7 +231,7 @@ The tool can create, edit, link and delete all five kinds:
 
 | Kind | Fields | Saved in |
 |---|---|---|
-| Market news | mood, move (both *this year's*, as they stand without the news's own coins: decisions.md D301), headline, text (optional), target company **or** target industry (or neither), amount | `market.tres` |
+| Market news | mood, move (both *this year's*, as they stand without the news's own dollars: decisions.md D301), headline, text (optional), target company **or** target industry (or neither), amount | `market.tres` |
 | Industry headline | industry (or any), mood, move, text | `<industry>.tres`; an any-industry item in `market.tres` |
 | Company news | company (or any), move, text | `companies.tres` for a named company; an any-company item in `market.tres` |
 | Whisper | about (company, industry, squeeze, crash), subject (or any), outcome, text | `market.tres` |
@@ -658,7 +658,7 @@ does not change:
 
 1. **Market news**, at the start of the year, by the economy, before any price
    is set, because it moves prices (`MarketNewsRules`, D209). Since D301 it is
-   chosen from this year's mood and moves, worked out first without its coins
+   chosen from this year's mood and moves, worked out first without its dollars
    (`MovesBeforeNews`).
 2. The prices are set.
 3. **Industry headlines**, one per industry (`NewsSelector._select_reports`).

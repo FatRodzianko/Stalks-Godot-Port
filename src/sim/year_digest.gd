@@ -40,7 +40,7 @@ var disappointment_margin_before: float = 0.0
 var disappointment_margin_after: float = 0.0
 
 ## The company whose dividend per share fell most this year, from and to in
-## tenths of a coin, and whether it is now in DISTRESS.
+## tenths of a dollar, and whether it is now in DISTRESS.
 var dividend_cut_id: StringName = &""
 var dividend_before: int = 0
 var dividend_after: int = 0

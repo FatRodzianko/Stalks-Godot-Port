@@ -1100,8 +1100,8 @@ the row stays on the board overlaid with BANKRUPT!!!.
 **Changed 2026-12-10 ([D384](decisions.md)): it did need one.** As built, earnings
 never went to nothing. Revenue moves by a percentage and the margin moves a third of
 the way to a target of 1%, so a company in `DISTRESS` shrank toward zero without
-reaching it and sat at 1 to 5 coins for years: 6% of such companies failed in a year
-and 30% doubled. A year in `DISTRESS` now costs `RegimeRules.DISTRESS_LOSS` (3) coins
+reaching it and sat at 1 to 5 dollars for years: 6% of such companies failed in a year
+and 30% doubled. A year in `DISTRESS` now costs `RegimeRules.DISTRESS_LOSS` (3) dollars
 of the price, taken as a cut to revenue of `(price - 3) / price`, and a company left
 with no revenue fails. The paragraph above is now true as written.
 
@@ -1137,7 +1137,7 @@ replaced.
 The two conversions are the last line of the price identity,
 `price = int(fair_value + event_carry + flow)`, and the dividend,
 `dividend_per_share = int(earnings_per_share * payout_ratio)` (§3.10a; in tenths
-of a coin since [D385](decisions.md)). Everything
+of a dollar since [D385](decisions.md)). Everything
 downstream of them — net worth, a purchase, a dividend paid — is integer money, so
 [D4](decisions.md) holds exactly where it was written to hold. The dividend truncating
 to a whole number per share matches the base game, whose dividends are whole numbers
@@ -1220,7 +1220,7 @@ index_price     = index_price * (100 + index_move_pct) / 100
 **Changed 2026-12-10 ([D383](decisions.md)).** As first built, the index move was the
 plain mean of the constituents' percentage moves (`sum(move_pct) / count`). A company
 priced 2 that rose to 4 then counted +100% and moved the index as far as a company
-priced 200 doubling. Failing companies linger at 1 to 5 coins in this mode, so the
+priced 200 doubling. Failing companies linger at 1 to 5 dollars in this mode, so the
 index rose about 30% over ten years while a typical holding fell
 ([stalkleheads-market-audit.md](stalkleheads-market-audit.md), finding 1). By value,
 each company counts for what it is worth.
@@ -1278,15 +1278,15 @@ dividend_per_share = int(earnings_per_share * payout_ratio)
 ```
 
 **Changed 2026-12-10 ([D385](decisions.md)): the dividend is kept in tenths of a
-coin and paid on the whole holding.**
+dollar and paid on the whole holding.**
 
 ```
 dividend_tenths  = int(earnings_per_share * payout_ratio * 10)
-paid to a holder = shares * dividend_tenths / 10     # whole coins, fraction dropped once
+paid to a holder = shares * dividend_tenths / 10     # whole dollars, fraction dropped once
 ```
 
-As first built, the truncation to a whole coin happened per share. Most companies in
-this mode earn a few coins a share, so a company owing 0.7 a share paid nothing on
+As first built, the truncation to a whole dollar happened per share. Most companies in
+this mode earn a few dollars a share, so a company owing 0.7 a share paid nothing on
 any holding: over a quarter of the company-years that owed a dividend paid none, and
 18% of everything owed was lost. Tenths keep the figure a whole number, so every
 machine in a match still computes the same one, and one decimal is what the screens
@@ -1383,7 +1383,7 @@ front half and leaves the back half alone.
 | 2 | Earnings season | — | **new**: per company, regime advances, revenue and margin move, earnings per share recomputed (§3.3) |
 | 3 | Valuation | — | **new**: multiple per company from sentiment, standing and regime; then fair value (§3.4) |
 | 0 | Forced sales | — | **new, with margin** (D267): any player still in a margin call from the last year end has stalks sold at the prices they saw, largest holding first, before anything is drawn. The sales are this year's flow ([game-rules.md §9.7](game-rules.md)) |
-| 4 | Draw the event | step 4, after prices moved | **moved earlier**: drawn now, so it is an input to the price rather than a correction to it. *As built:* market news in place of the special event (D209), chosen from this year's mood and moves worked out first without its coins (`MovesBeforeNews`, D301) |
+| 4 | Draw the event | step 4, after prices moved | **moved earlier**: drawn now, so it is an input to the price rather than a correction to it. *As built:* market news in place of the special event (D209), chosen from this year's mood and moves worked out first without its dollars (`MovesBeforeNews`, D301) |
 | 5 | Set prices | steps 1–3: mood roll, base move, bankruptcy pass | **replaced**: the identity, once, including last year's flow (§3.5) |
 | 6 | Recompute the index | — | **new**: Mutuals from the constituents' pre-split moves (§3.9) |
 | 7 | **Report the mood** | step 1, *before* prices, as a roll | **moved to the end and derived**: bull or bear is what the index did. Next year's sentiment is set here (§3.1) |
@@ -1453,8 +1453,8 @@ note asks for more, and more is right for two reasons beyond liveliness:
    **Correction (2026-12-09): this reason is wrong, and only the clamp contains the
    exploit.** `flow` is driven by the *sum* of everybody's net shares, not by an
    average, so the desk's trades are added to a player's and do not water them down.
-   And the clamp is reached long before the desk's size matters: on a 100-coin company
-   with 1,000 shares, one player buying about 112 shares (about 11,200 coins) fills the
+   And the clamp is reached long before the desk's size matters: on a 100-dollar company
+   with 1,000 shares, one player buying about 112 shares (about 11,200 dollars) fills the
    whole 5% by themselves (measured, seed 0, year 5). In balance runs `flow` sits on its
    clamp in 45% of company-years. The desk can cancel a player's push only by selling
    the same company in the same year. Reason 2 below stands.
@@ -3197,7 +3197,7 @@ Then the mode's own rules:
   regime premium) and clamps to 4–30; fair value is the product.
 - **The two truncations** — the posted price is `int(fair_value + event_carry + flow)`
   and the dividend per share is `int(earnings_per_share × payout_ratio × 10)` tenths
-  of a coin (D385; whole coins as first built), truncated in
+  of a dollar (D385; whole dollars as first built), truncated in
   those two places and nowhere else, and every money figure that leaves the
   sim layer is an `int`.
 - **Flow** — clamped to ±5% of fair value; persists at 0.70 a year; a player's share
@@ -3216,7 +3216,7 @@ Then the mode's own rules:
   all of them do.
 - **The event** — drawn before prices from the bag of last year's mood, the bull bag in
   year 1 (§10.2) (*superseded for market news by D301: chosen by this year's mood and
-  moves as they stand without it, then its coins added*); an event at a bankrupt target fires if it carries an industry or
+  moves as they stand without it, then its dollars added*); an event at a bankrupt target fires if it carries an industry or
   market effect and is skipped if it carries only a company delta (§4).
 - **The NPC desk** — same seed, same positions; traders act in sorted id order; the
   draw count per trader per year is fixed regardless of the decision; no trader appears

@@ -1251,14 +1251,14 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `industry_state.gd` | One industry during a match, and its persistent yearly roll |
 | sim | `valuation_rules.gd` | The multiple and fair value; the market tide's size and how it moves (D387) |
 | sim | `price_identity.gd` | Event carry, flow, the price, the split threshold and the split price |
-| sim | `price_ledger.gd` | Why a price moved, in whole coins that sum to the move |
-| sim | `dividend_rules.gd` | Payout ratio, the dividend per share in tenths of a coin, what a holding of it is paid (D385), the retention factor |
+| sim | `price_ledger.gd` | Why a price moved, in whole dollars that sum to the move |
+| sim | `dividend_rules.gd` | Payout ratio, the dividend per share in tenths of a dollar, what a holding of it is paid (D385), the retention factor |
 | sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the index level, the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
 | sim | `earnings_year_result.gd` | **S3.** `YearResult` plus the ledgers, the index move, the sentiment used, industry figures and every row's dividend per share; since D209 the market news, and since D213 the squeeze's spike and moves, and since D220 its end, drift and cover rolls and drift moves |
 | sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; its chain, D347; follow-ups first, the bag), and what it hits |
 | sim | `chain_rules.gd` | **D347.** Chained news: whether a line may be drawn this year (a follower once per showing of what it requires, a line held while its story is unfinished, `plays_once`), whether it is a waiting follow-up, and the bag's fewest-drawn lines with a freed start never behind. Built from the content and `NewsSelector.shown_through` (id to the last year shown); used by the market news draw and by every `NewsSelector.Pick` |
 | sim | `moves_before_news.gd` | **D301.** This year's company moves, index move and mood as they stand without the market news: what the news is chosen by. Worked out on copies by `EarningsYearResolver.moves_before_news`. Since D302 it also carries the industries' moves |
-| sim | `news_moves.gd` | **D302.** The industry and company moves a news line's movement conditions read, and the check (`allows`): this year's for what is shown this year (market news before its coins), the year just played for a whisper |
+| sim | `news_moves.gd` | **D302.** The industry and company moves a news line's movement conditions read, and the check (`allows`): this year's for what is shown this year (market news before its dollars), the year just played for a whisper |
 | sim | `earnings_year_resolver.gd` | **S3.** The StalkleHeads year, §4 steps 1-10, ending in `YearSettlement` |
 | sim | `year_settlement.gd` | **S3.** The back half both pipelines share: loans, net worth and standings, game end, closing the year (D152) |
 | sim | `npc_trader_state.gd` | **S4.** One trader during a match: cash, shares held, shares short, and its worth at the posted prices |
@@ -1368,7 +1368,7 @@ market.sentiment_used = market.sentiment       # what this year is valued on
     result.net_shares_priced[id] = market.net_shares_traded[id]  # last year's flow
 --- _end_or_hold_squeezes: draws nothing; replay_year runs it too ---
     a running squeeze ends (squeeze_moves = -premium) or holds and drifts (D220)
-    before = moves_before_news(...)                               # every company priced on a copy, no news coins (D301)
+    before = moves_before_news(...)                               # every company priced on a copy, no news dollars (D301)
     event_bag = before.mood                                       #   replay_year works this out too
     market_news = MarketNewsRules.draw(state, shown, rng, before) # this year's mood and move; one draw if any fits
 --- _settle_prices: everything below draws nothing, and replay_year runs it too ---

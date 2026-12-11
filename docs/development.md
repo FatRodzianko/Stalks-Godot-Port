@@ -436,7 +436,7 @@ A market news line is what the top strip and THIS YEAR'S NEWS show, once a year.
 - **`text`**: optional words under it. May use `{company}` for its target company.
 - **`target_company` or `target_industry`**: what it moves, if anything - a company
   id (`stryker`) or an industry id (`energy`), never both.
-- **`amount`**: coins added to the price (negative to take off). An industry target
+- **`amount`**: dollars added to the price (negative to take off). An industry target
   gives this **same** amount to every living member. An amount needs a target.
   Leave the amount 0 for a line that only says something.
 - **`mood` and `moves`** are about **last year**: a BEAR, CRASH line comes up the year
@@ -890,13 +890,13 @@ take them. Off by default; the game has none of them.
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--news-percent` | A market news line's amount is a percent of its company's price, not coins | off |
+| `--news-percent` | A market news line's amount is a percent of its company's price, not dollars | off |
 | `--fail-below=N` | A company fails when its price ends a year below N, not only at 0 | 0 |
 | `--distress-margin=F` | The profit margin DISTRESS pulls toward (`RegimeRules.MARGIN_TARGET`) | 1 |
 | `--reverse-split-below=N` | A company whose price ends a year above 0 and below N swaps ten shares for one at ten times the price | 0 (never) |
 | `--distress-years-fail=N` | A company fails in its Nth year in a row in DISTRESS | 0 (never) |
-| `--distress-loss=N` | What a year in DISTRESS costs a company, in coins of its price, in place of the game's size (`RegimeRules.DISTRESS_LOSS`, D384). 0 switches the rule off | the game's |
-| `--distress-drain=N` | N coins off the price for each year in a row in DISTRESS, given back when the company leaves it. Kept only to reproduce a rejected result | 0 |
+| `--distress-loss=N` | What a year in DISTRESS costs a company, in dollars of its price, in place of the game's size (`RegimeRules.DISTRESS_LOSS`, D384). 0 switches the rule off | the game's |
+| `--distress-drain=N` | N dollars off the price for each year in a row in DISTRESS, given back when the company leaves it. Kept only to reproduce a rejected result | 0 |
 | `--collapse-chance=N` | A percent chance of failing outright, N for each year in a row in DISTRESS | 0 |
 | `--growth-shift=N` | Points added to every company's revenue growth roll | 0 |
 | `--distress-shift=N` | Points added to a growth roll drawn in DISTRESS only | 0 |
@@ -919,7 +919,7 @@ good match, one in ten each way.
 | `--tide=N` | The market tide (the game's since D387) moves by a roll of ±N a year in place of the game's 50; 0 is no tide | the game's |
 | `--tide-keep=F` | Share of the tide kept each year: 1 is the game's walk, less fades toward 0 | 1 |
 | `--tide-limit=F` | The tide's limit either way, in place of the game's 120 | the game's |
-| `--bond-rate=F` | The bond's coupon moves F coins a share from 3 when the tide is at its limit, down when the tide is up. The strategies `SAVER` and `TSAVER` read it | 0 |
+| `--bond-rate=F` | The bond's coupon moves F dollars a share from 3 when the tide is at its limit, down when the tide is up. The strategies `SAVER` and `TSAVER` read it | 0 |
 | `--sentiment-gain=F` | Sentiment's gain, as a multiple of `ValuationRules.SENTIMENT_GAIN` | 1 |
 
 `DIPPER` and `RIDER` (name them in `--strategies`) time the whole market: the

@@ -206,6 +206,15 @@ func test_no_conditional_expression_is_split_across_lines() -> void:
 	assert_eq(offenders, PackedStringArray(), "conditional expressions split over lines")
 
 
+func test_money_is_dollars_not_coins() -> void:
+	# The game shows money with a dollar sign. "Coins" was a word the code's
+	# comments used for a whole unit of it, and it reached three tooltips
+	# before the owner noticed. Money is dollars, in comments too, so the
+	# word cannot leak again (decisions.md D388).
+	var offenders: PackedStringArray = _offenders(_names_money_as_coins)
+	assert_eq(offenders, PackedStringArray(), "money called coins: say dollars")
+
+
 func test_no_exported_packed_array_defaults_to_an_array_literal() -> void:
 	# `@export var words: PackedStringArray = []` works in the game, but the
 	# editor shows the field as empty: the Inspector never shows what the
@@ -501,6 +510,11 @@ func _is_split_conditional(line: String) -> bool:
 	if trimmed.begins_with("if ") or trimmed.begins_with("else "):
 		return not trimmed.ends_with(":")
 	return trimmed.ends_with(" if") or trimmed.ends_with(" else")
+
+
+func _names_money_as_coins(line: String) -> bool:
+	var word: RegEx = RegEx.create_from_string("(?i)(?<![a-z])coins?(?![a-z])")
+	return word.search(line) != null
 
 
 func _is_packed_export_with_literal(line: String) -> bool:

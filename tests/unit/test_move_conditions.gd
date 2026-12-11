@@ -6,7 +6,7 @@ extends GutTest
 ##
 ## Under test: the check itself on hand-made moves; that each kind of line is
 ## drawn only in the years its conditions hold, read from the right year (this
-## year's for what is shown this year, market news before its coins, the year
+## year's for what is shown this year, market news before its dollars, the year
 ## just played for a whisper); that the validator refuses each kind of
 ## mistake; and that a condition survives being saved in a book.
 
@@ -152,7 +152,7 @@ func test_company_news_on_its_own_move_or_its_industrys() -> void:
 	assert_gt(checked, 0)
 
 
-func test_market_news_reads_this_years_moves_before_its_coins() -> void:
+func test_market_news_reads_this_years_moves_before_its_dollars() -> void:
 	var played: WireMatch = _played(4)
 	var state: GameState = played.state
 	var company: CompanyState = state.market.companies[0]

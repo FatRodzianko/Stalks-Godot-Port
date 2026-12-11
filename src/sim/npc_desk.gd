@@ -148,7 +148,7 @@ func split(stalk_id: StringName) -> void:
 		trader.set_short(stalk_id, trader.short_of(stalk_id) * 2)
 
 
-## Dividends, per share in tenths of a coin by stalk id, as the year paid
+## Dividends, per share in tenths of a dollar by stalk id, as the year paid
 ## them. A holder is paid on its whole holding, as a player is
 ## (`DividendRules.paid_on`); a short seller pays the same, as a short seller
 ## does.
@@ -269,7 +269,7 @@ func _trade_long(
 	var price: int = state.stalk_by_id(target).price
 	var bought: int = 0
 	if price > 0 and trader.cash > 0:
-		# Rounds down twice, toward zero: to whole coins, then to whole shares.
+		# Rounds down twice, toward zero: to whole dollars, then to whole shares.
 		@warning_ignore("integer_division")
 		var spend: int = trader.cash * trader.definition.conviction * appetite / 10000
 		@warning_ignore("integer_division")

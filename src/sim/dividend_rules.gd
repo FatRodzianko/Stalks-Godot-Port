@@ -16,15 +16,15 @@ static func payout_ratio(payout_policy_percent: int, regime: EarningsRegime.Valu
 	return float(payout_policy_percent) / 100.0 * RegimeRules.PAYOUT_SCALE[regime]
 
 
-## How many tenths of a coin make a coin: the unit a dividend per share is
+## How many tenths of a dollar make a dollar: the unit a dividend per share is
 ## kept in.
 const TENTHS: int = 10
 
 
-## The dividend per share, **in tenths of a coin** (decisions.md D385).
+## The dividend per share, **in tenths of a dollar** (decisions.md D385).
 ##
-## Tenths and not whole coins, because most companies in this mode earn only a
-## few coins a share: in whole coins a company owing 0.7 a share paid nothing
+## Tenths and not whole dollars, because most companies in this mode earn only a
+## few dollars a share: in whole dollars a company owing 0.7 a share paid nothing
 ## at all, on any holding. Tenths and not a fraction, so the figure is still a
 ## whole number and every machine in a match computes the same one. Tenths and
 ## not hundredths, so that the one decimal the screens have room for is exactly
@@ -44,9 +44,9 @@ static func dividend_tenths(
 	return maxi(0, amount)
 
 
-## What a holding of `shares` is paid, in whole coins, when each share is owed
-## `tenths`: `shares x tenths / 10`, the fraction of a coin dropped once, on
-## the whole holding. So 10 shares at 7 tenths are paid 7 coins, 3 shares are
+## What a holding of `shares` is paid, in whole dollars, when each share is owed
+## `tenths`: `shares x tenths / 10`, the fraction of a dollar dropped once, on
+## the whole holding. So 10 shares at 7 tenths are paid 7 dollars, 3 shares are
 ## paid 2, and 1 share is paid nothing.
 static func paid_on(shares: int, tenths: int) -> int:
 	@warning_ignore("integer_division")

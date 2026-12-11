@@ -25,7 +25,7 @@ const MAX_CHARS: int = 36
 const SYM: String = "The company's short code."
 const PRICE: String = "What one share costs now."
 const CHANGE: String = (
-	"How far the price moved this year, in coins, the year's special event included.\n"
+	"How far the price moved this year, in dollars, the year's special event included.\n"
 	+ "The Company tab's WHY THE PRICE MOVED breaks it down."
 )
 const EPS: String = (
@@ -37,7 +37,7 @@ const PE: String = (
 	+ "How many years of this year's earnings one share costs. Lower is cheaper.\n"
 	+ "-- when the company made no profit."
 )
-const DIVIDEND: String = "Dividend: coins paid for every share you hold, at the end of the year."
+const DIVIDEND: String = "Dividend: dollars paid for every share you hold, at the end of the year."
 const HELD: String = "How many shares you own."
 const INDUSTRY_PE: String = (
 	"The average P/E of the industry's companies still trading.\n"
@@ -96,7 +96,7 @@ const EARNINGS_YIELD: String = (
 const YEAR_ON_YEAR: String = "The price's move this year as a percentage of last year's price."
 const LEDGER_EARNINGS: String = "The part of the move from earnings per share rising or falling."
 const LEDGER_MULTIPLE: String = (
-	"The part from what the market pays for each coin of earnings:\n"
+	"The part from what the market pays for each dollar of earnings:\n"
 	+ "sentiment, the company's regime, and the limits on how high or low that goes."
 )
 const LEDGER_INDUSTRY: String = "The part from how the market rates the company's industry this year (its standing)."

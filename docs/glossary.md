@@ -202,7 +202,7 @@ it. Each year already spent in GROWTH or SLOWING makes a worse regime likelier n
 year (a good run cannot last); each year already spent in DISTRESS makes leaving it
 likelier (a rock-bottom run also ends).
 
-**DISTRESS loss** — what a year in the DISTRESS regime costs a company: 3 coins of its
+**DISTRESS loss** — what a year in the DISTRESS regime costs a company: 3 dollars of its
 share price, taken in earnings season as a cut to its revenue of `(price - 3) / price`.
 Small for a high-priced company and total for one priced 3 or less, which fails. It is
 how a failing company reaches bankruptcy (decisions.md D384).
@@ -254,13 +254,13 @@ lets the ledger explain every move.
 
 **The ledger** — the breakdown of a year's price move into its causes (earnings,
 sentiment, standing, regime premium, valuation limits, this year's event, last
-year's event fading, flow), in whole coins that add up exactly to the move. It is
+year's event fading, flow), in whole dollars that add up exactly to the move. It is
 the mode's signature screen. Code: `PriceLedger`.
 
 **Dividend in tenths** — how StalkleHeads keeps a dividend per share: a whole
-number of tenths of a coin, so 7 is 0.7 a share. A holder is paid
-`shares x tenths / 10` in whole coins, the fraction of a coin dropped once on the
-whole holding. The screens write it as coins to one place, which is exactly what is
+number of tenths of a dollar, so 7 is 0.7 a share. A holder is paid
+`shares x tenths / 10` in whole dollars, the fraction of a dollar dropped once on the
+whole holding. The screens write it as dollars to one place, which is exactly what is
 owed, and a row that pays nothing as a plain 0 (decisions.md D385).
 
 **Payout policy** — the share of its earnings a company pays as a dividend in a
@@ -411,7 +411,7 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **News book** — a `.tres` file in `src/data/news/` holding news lines of any kind (`NewsBook`). The game loads every one in the folder.
 
-**Market news** — StalkleHeads' one news item a year about the market: a headline, optional words, and an optional effect - coins added to one company, or the same coins to every living company in one industry. Chosen by **this year's** mood and index move as they stand without its own coins, which are then added (decisions.md D301). In the top strip and THIS YEAR'S NEWS. Replaces the base game's special events in this mode (decisions.md D209). Code: `MarketNews`.
+**Market news** — StalkleHeads' one news item a year about the market: a headline, optional words, and an optional effect - dollars added to one company, or the same dollars to every living company in one industry. Chosen by **this year's** mood and index move as they stand without its own dollars, which are then added (decisions.md D301). In the top strip and THIS YEAR'S NEWS. Replaces the base game's special events in this mode (decisions.md D209). Code: `MarketNews`.
 
 **Same-year follower** — a news line with a `requires_same_year` list: it is drawn only in a year in which every line on the list (its **leaders**) was drawn, and in such a year it comes first for its slot. Only an earlier kind in the year may lead: market news, then headlines, then company news, then chatter. On the News Flow Chart a same-year arrow runs sideways, from the leader's right dot to the follower's left dot (decisions.md D244).
 
@@ -452,7 +452,7 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Kept draws** — next year's industry swings and every living company's regime and growth roll, drawn a year early and kept on the market (`KeptDraws`, `EarningsMarket.next_draws`) so a whisper can foretell them. The odds are the same as drawing them in their own year (decisions.md D205).
 
-**Movement condition** — a news line's extra requirement that an industry or a company moved a certain way that year: a named one, or the line's own subject (**its own**) or that subject's industry. A line keeps a list; any one that holds is enough, and none asks for nothing. Shown in the News Flow tab as **Move Conditions** in the details panel and `Needs:` on a box. Market news reads this year's moves without its own coins; a whisper reads the year just played (decisions.md D302). Code: `MoveCondition`, `NewsMoves`.
+**Movement condition** — a news line's extra requirement that an industry or a company moved a certain way that year: a named one, or the line's own subject (**its own**) or that subject's industry. A line keeps a list; any one that holds is enough, and none asks for nothing. Shown in the News Flow tab as **Move Conditions** in the details panel and `Needs:` on a box. Market news reads this year's moves without its own dollars; a whisper reads the year just played (decisions.md D302). Code: `MoveCondition`, `NewsMoves`.
 
 **Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, industry reports the industry's. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
 

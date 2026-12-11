@@ -74,7 +74,7 @@ const FLOW_MODES: Array[StringName] = [FLOW_ALL, FLOW_DESK, FLOW_NONE]
 ##   more and TREND's picks otherwise. They ask whether a rate a player can
 ##   see is a way to time the market.
 ## - REBOUND buys the companies with the most bad news still in their price,
-##   as a share of it. News coins fade by half a year, so half of a bad line
+##   as a share of it. News dollars fade by half a year, so half of a bad line
 ##   comes back next year whatever else happens; this measures whether that
 ##   is worth chasing (docs/stalkleheads-market-audit.md).
 ## - INDEX holds the index and nothing else, all match: the player who
@@ -119,7 +119,7 @@ const PICKS: int = 3
 const BOND_ID: StringName = EarningsMarket.BOND_ID
 
 ## `Levers.market_news` = `even`: the five lines every company gets, as
-## [name, mood, the index-move bits it fits, coins].
+## [name, mood, the index-move bits it fits, dollars].
 const EVEN_NEWS: Array[Array] = [
 	["bear_crash", NewsBands.Mood.BEAR, 1, -10],
 	["bear_down", NewsBands.Mood.BEAR, 2, -5],
@@ -210,7 +210,7 @@ class View:
 	var dividend: Dictionary[StringName, int] = {}
 	## The sweep's levers; WHISPER reads the whisper ones.
 	var levers: Levers
-	## What the bond pays a share this coming year, in tenths of a coin. The
+	## What the bond pays a share this coming year, in tenths of a dollar. The
 	## game's 30 unless `Levers.bond_rate_swing` moves it. SAVER and TSAVER
 	## read it.
 	var bond_rate_tenths: int = 30

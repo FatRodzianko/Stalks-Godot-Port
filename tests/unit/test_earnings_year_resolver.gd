@@ -235,7 +235,7 @@ func test_yearly_change_includes_the_event() -> void:
 	var row: StalkState = state.stalk_by_id(&"springfield")
 
 	assert_eq(result.market_news.id, &"up")
-	assert_between(ledger.this_years_event, 19, 21, "the event's line, within one coin of truncation")
+	assert_between(ledger.this_years_event, 19, 21, "the event's line, within one dollar of truncation")
 	assert_eq(row.last_yearly_change, ledger.price_after - before, "the event is inside Yearly Change")
 	assert_eq(row.last_yearly_change, ledger.total())
 
@@ -374,11 +374,11 @@ func test_last_years_mood_does_not_choose_the_market_news() -> void:
 	assert_eq(first.market_news.id, second.market_news.id)
 
 
-## D301: the news is chosen by the year without its own coins. Two runs of
+## D301: the news is chosen by the year without its own dollars. Two runs of
 ## one seed: one whose only line moves nothing, one whose only line is a bull
-## line taking 60 coins off every company of Springfield's industry. The second
-## is chosen by the first run's mood, whatever its coins then do to the index.
-func test_the_market_news_is_chosen_before_its_own_coins() -> void:
+## line taking 60 dollars off every company of Springfield's industry. The second
+## is chosen by the first run's mood, whatever its dollars then do to the index.
+func test_the_market_news_is_chosen_before_its_own_dollars() -> void:
 	var industry: StringName = _library.company_by_id(&"springfield").industry
 	var checked: int = 0
 	for seed_value: int in 30:
@@ -391,7 +391,7 @@ func test_the_market_news_is_chosen_before_its_own_coins() -> void:
 		var hit_result: EarningsYearResult = _quiet_resolver().advance_year(hit, StalksFixture.rng(seed_value))
 		assert_not_null(hit_result.market_news, "seed %d: drawn in a bull year" % seed_value)
 		assert_eq(hit_result.event_bag, MarketMood.Value.BULL, "seed %d" % seed_value)
-		assert_lt(hit_result.index_move_percent, calm_result.index_move_percent, "seed %d: its coins are in the index" % seed_value)
+		assert_lt(hit_result.index_move_percent, calm_result.index_move_percent, "seed %d: its dollars are in the index" % seed_value)
 		checked += 1
 	assert_gt(checked, 3)
 
@@ -635,8 +635,8 @@ func test_a_cheap_company_doubling_moves_the_index_by_its_share_of_the_value() -
 	assert_almost_eq(move, (4000.0 + 400000.0 - 202000.0) * 100.0 / 202000.0, 0.000001)
 
 
-func test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding() -> void:
-	# The regression test for D385: in whole coins per share this holder was
+func test_a_dividend_under_a_dollar_a_share_is_paid_on_the_whole_holding() -> void:
+	# The regression test for D385: in whole dollars per share this holder was
 	# paid nothing, however many shares it held.
 	var state: GameState = _new_state()
 	state.players[0].set_shares(&"teamsters", 1000)
@@ -651,7 +651,7 @@ func test_a_dividend_under_a_coin_a_share_is_paid_on_the_whole_holding() -> void
 		assert_eq(result.dividends[state.players[0].id], held * owed / 10, "year %d" % result.year)
 		if owed % 10 != 0 and held > 0:
 			seen = true
-	assert_true(seen, "some year's dividend should have a fraction of a coin in it")
+	assert_true(seen, "some year's dividend should have a fraction of a dollar in it")
 
 
 # ------------------------------------------------- a year in DISTRESS (D384)
@@ -769,7 +769,7 @@ func test_a_split_doubles_holders_and_is_value_neutral() -> void:
 	assert_eq(state.stalk_by_id(&"farmsplus").price, PriceIdentity.split_price(ledger.price_after))
 	assert_eq(state.stalk_by_id(&"farmsplus").price, company.price)
 	var worth_if_unsplit: int = 10 * ledger.price_after
-	assert_between(20 * company.price - worth_if_unsplit, 0, 20, "a split rounds up, so worth moves at most a coin a share")
+	assert_between(20 * company.price - worth_if_unsplit, 0, 20, "a split rounds up, so worth moves at most a dollar a share")
 
 
 func test_dividends_are_paid_on_post_split_shares_from_earnings() -> void:
@@ -847,7 +847,7 @@ func test_the_price_path_uses_no_transcendental_function() -> void:
 		"res://src/sim/price_identity.gd",
 		"res://src/sim/dividend_rules.gd",
 		"res://src/sim/regime_rules.gd",
-		# The squeeze's spike, end chance and drift, and the news coins, all feed
+		# The squeeze's spike, end chance and drift, and the news dollars, all feed
 		# the price (D213, D220, D209); docs/test-audit.md FE9.
 		"res://src/sim/short_interest_rules.gd",
 		"res://src/sim/market_news_rules.gd",
