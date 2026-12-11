@@ -277,6 +277,33 @@ visual here.
   colour overrides in scene files.
 - Format currency and numbers in one shared helper, not ad hoc per label.
 
+### Before touching any UI, however small
+
+The interface was standardized in decisions.md D371 to D382, after small edits
+had pulled every table a different way. A one-line change (text moved to a new
+line, a caption reworded) has broken it before. Do these in order, every time.
+
+1. **Read `docs/ui-reference.md`, "Tables" and "The bars",** before editing
+   anything under `src/ui` or the Theme. That is the standard: the table kit
+   (`src/ui/widgets/cell_row.gd`), widths counted in characters, one heading
+   style, two dividers.
+2. **Render the screen before the change** with its shot tool (`tools/`, see
+   "Render with the existing shot tools" below) and keep the pictures.
+3. **Make the change, and nothing else.** Do not change a
+   `theme_type_variation`, a color, a font size, a width, a gap or a caption
+   that the request did not name. A header's style is not yours to pick: copy
+   the style of the header beside it.
+4. **Never restyle one node.** A look is a Theme type variation
+   (`assets/themes/stalks_theme.tres`) used by name. If the look you need does
+   not exist, say so and ask; do not override it on the node.
+5. **Render again and compare with the first pictures, at full zoom.** Anything
+   that moved or changed color and was not asked for is a fault in the change.
+   Fix it before reporting.
+6. **Run `tests/unit/test_conventions.gd` and `tests/unit/test_table_layout.gd`.**
+   If one fails, the change broke a rule; do not edit the test to make it pass.
+7. **Say in the report** what was rendered, and list every visible difference,
+   including the ones that were asked for.
+
 ### Extend what exists; do not invent
 
 Before building any UI, find where the game already does the same thing and copy
