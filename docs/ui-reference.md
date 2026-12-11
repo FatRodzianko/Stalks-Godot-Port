@@ -235,7 +235,7 @@ year as wide as with the whole match drawn (at most 20 years), so the chart grow
 rightward rather than stretching its first years, its bottom line ending at the
 latest year and on the same pixel row as the line under the ledger's Total (D264), its
 axes written as text like the industry chart's, `|`, `+` and `-` with the values beside them (D338); the ledger
-"why the price moved", whose first line gives the price move as a percentage; earnings yield against risk-free; investors by name; which
+"why the price moved", whose first line gives the price move as a percentage; earnings yield against BERRY BONDS' rate (D395); investors by name; which
 of the desk's traders traded it last year, as a table (TRADER 30, LAST YEAR 10,
 NOW 10, framed heading; TRADER and NOW sort); its short interest. Bright rules divide the sections:
 under the pinned title line, under the name line and description, under the

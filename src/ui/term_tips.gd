@@ -92,7 +92,7 @@ const PROFIT: String = "Revenue less expenses."
 const MARGIN: String = "Profit as a share of revenue."
 const EARNINGS_YIELD: String = (
 	"Earnings per share divided by price: P/E turned upside down.\n"
-	+ "Above the risk-free rate, the company earns more for its price than the bond pays."
+	+ "Above BERRY BONDS' rate, the company earns more for its price than the bond pays."
 )
 const YEAR_ON_YEAR: String = "The price's move this year as a percentage of last year's price."
 const LEDGER_EARNINGS: String = "The part of the move from earnings per share rising or falling."

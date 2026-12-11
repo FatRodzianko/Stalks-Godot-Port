@@ -401,7 +401,7 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **Breadth** — how many companies rose this year, out of those still trading ("11/17"). On the Market tab.
 
-**Earnings yield** — earnings per share divided by price, as a percentage: the inverse of P/E. The Company tab puts it beside the bond's risk-free rate, the yardstick (§3.8).
+**Earnings yield** — earnings per share divided by price, as a percentage: the inverse of P/E. The Company tab puts it beside BERRY BONDS' rate, the yardstick (§3.8): "Earnings yield 7.1%  against BERRY BONDS at 2.8%" (decisions.md D395).
 
 **Market share (within an industry)** — a company's revenue as a share of its industry's revenue. On the Industries tab, with its change on last year.
 

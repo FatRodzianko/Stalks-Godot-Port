@@ -15129,3 +15129,28 @@ line's style, no cell's text starting or ending in a space, and no cell cut.
 cell's text. Give the gap a column. The ledger's captions still carry a
 two-space indent (`ledger_widget.gd`); that was not asked about and is left
 as it is.
+
+### D395 - Company tab: the yield line names BERRY BONDS
+
+**Date:** 2026-12-11. **Asked for by:** the owner, both wordings in their
+words.
+
+**Decision.**
+
+- The line under the Company tab's earnings table reads "Earnings yield
+  7.1%  against BERRY BONDS at 2.8%". It read "... against risk-free 2.8%".
+- Its tooltip's second sentence reads "Above BERRY BONDS' rate, the company
+  earns more for its price than the bond pays." It read "Above the risk-free
+  rate, ...".
+
+**Why.** "Risk-free" is a finance term the game explains nowhere a player
+sees. The figure is the rate BERRY BONDS pays this year, which the Market tab
+already calls "Bond rate" (D392); naming the bond says what the yield is being
+held against.
+
+**Nothing else changed.** Compared by script against renders of main at year
+1, year 6 and with the largest holdings, no control moved or changed size.
+The line has room for 104 characters and the text is about 50.
+
+**What this rules out:** "risk-free" in player text. Code comments and
+`MarketReadouts.risk_free_percent` keep the term; it is what the figure is.

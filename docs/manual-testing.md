@@ -6101,7 +6101,9 @@ shows.
 26. Check that after a year in which most companies fell, the **DIV** went up or stayed, and after a year in which most rose, it went down or stayed.
 27. Click **COMPANY**.
 28. Scroll to the line under the earnings table that starts **Earnings yield**.
-29. Check its "against risk-free" percent is the same as the **Bond rate** line on the **MARKET** tab.
+29. Check it ends **against BERRY BONDS at** and a percent, and that percent is the same as the **Bond rate** line on the **MARKET** tab.
+29a. Hover over that line.
+29b. Check the tooltip's second sentence starts "Above BERRY BONDS' rate,".
 30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
 31. Check the tooltip lists "interest rates" and says "each dollar of earnings".
 32. Click **MARKET**.

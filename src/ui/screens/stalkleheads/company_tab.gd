@@ -20,7 +20,7 @@ extends VBoxContainer
 ##   `CHART_YEARS_AT_MOST` years, so a chart grows rightward year by year
 ##   instead of stretching its first years across the width (D264);
 ## - **why the price moved** - the ledger widget, every point attributed;
-## - its earnings yield against the risk-free rate;
+## - its earnings yield against BERRY BONDS' rate;
 ## - **its news** (phase S8, design §8): the year's earnings commentary on it,
 ##   then any current whisper about it or its industry, each with its source
 ##   (§8.4, decisions.md D205), as `NewsSelector` chose them. No news, no NEWS
@@ -305,7 +305,7 @@ func refresh(context: TradeContext) -> void:
 		if latest != null:
 			ledger = latest.ledger_for(_stalk_id)
 		_ledger.show_ledger(ledger)
-		_yield.text = "Earnings yield %s  against risk-free %s" % [
+		_yield.text = "Earnings yield %s  against BERRY BONDS at %s" % [
 			Palette.format_percent_decimal(MarketReadouts.earnings_yield_percent(state, company)),
 			Palette.format_percent_decimal(MarketReadouts.risk_free_percent(state)),
 		]
