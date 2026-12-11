@@ -409,7 +409,11 @@ decisions.md D199-D215):
 - **Surprise bands:** revenue growth against what the regime leads one to expect -
   the middle of its growth band, with the long-match damping and the payout
   retention applied. Within 3 points AS_EXPECTED; 3 to 8 BETTER or WORSE; 8 or
-  more MUCH BETTER or MUCH WORSE.
+  more MUCH BETTER or MUCH WORSE. **A company in DISTRESS is also expected to
+  pay the year's loss** (D384, D391): its expected figure has
+  `(price - 3) / price` of what is left taken out, on the price it ended last
+  year at, exactly as its real revenue has. So a company priced 10 in an
+  average DISTRESS year is expected to report revenue down about 50%, not 28%.
 - **Whispers foretell next year** (§8.4, D205). Next year's industry swings and
   every living company's regime and growth roll are drawn a year early - at the end
   of each year, and at the match's start for year 1 - and kept. The first whispers

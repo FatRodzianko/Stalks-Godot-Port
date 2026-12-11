@@ -14968,3 +14968,44 @@ figure or a row would not show here.
 
 **Checked when built:** with one header's style changed on purpose the test
 failed and listed that header; it gave the same record on repeated runs.
+
+### D391 - A company in DISTRESS is expected to pay the year's loss
+
+**Date:** 2026-12-11. **Asked for by:** the owner, after the check they
+asked for found the fault.
+
+**The fault.** A company's EARNINGS line says how its revenue did against
+what its regime leads one to expect: "far worse than expected", "worse than
+expected", "as expected", "better than expected" or "far better than
+expected". Since D384 a year in DISTRESS takes
+`(price - 3) / price` of a company's revenue as well, and that loss is inside
+the revenue change the line reports. The expected figure
+(`NewsSelector.expected_growth`) was still only the middle of the DISTRESS
+band, so the two were not measured the same way. A company priced 10 in a
+perfectly average DISTRESS year reported revenue down 50% against an
+expected 28% and read "far worse than expected", every year.
+
+**Decision.** For a company in DISTRESS the expected figure takes the same
+share out: `(100 + middle) * kept - 100`, where `kept` is
+`CompanyState.kept_in_distress` on the price the company ended last year at
+(the year's `PriceLedger.price_before`). Every other regime is unchanged.
+
+**What changes for a player.** Only which of the five phrases a company in
+DISTRESS gets. Measured with `tools/market_audit.gd` (1,000 matches of 10
+years, shipped news): 45.8% of DISTRESS lines get a different phrase, and
+88.0% of those for a company priced 10 or under. "Far worse than expected"
+falls from 47.4% of DISTRESS lines to 24.2%; the five phrases now come out
+24.2 / 14.2 / 21.2 / 13.9 / 26.6, near even on both sides of "as expected",
+which is what a figure measured the same way as the result should give. No
+price, dividend or other rule moves: the phrase is read by nothing else
+(`YearNews.earnings_surprise` is recorded and not used by any rule).
+
+**What this rules out:** reading the phrase as news about a cheap company in
+DISTRESS when it was only the known yearly loss.
+
+**Not done here:** showing the expected figure itself on the line, which the
+owner has asked for and which needs a screen change approved first.
+
+**Tests:** `test_news.gd`, three: the expected figure with the loss in it at
+several prices, an average DISTRESS year reading "as expected" at any price,
+and the other four regimes left alone.

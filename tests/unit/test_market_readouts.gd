@@ -282,6 +282,30 @@ func test_bull_years_counts_the_latest_moods() -> void:
 	assert_eq(MarketReadouts.bull_years(played.state, 10), Vector2i(bull, 10))
 
 
+## The market P/E of a past year is what `market_pe` gave then, so the
+## change on the year is this year's less last year's. The bond's rate
+## changes by what is shown now less what the latest year paid (D389).
+func test_the_market_pe_of_a_past_year_is_what_it_was_then() -> void:
+	var opening: WireMatch = _match(0)
+	assert_eq(MarketReadouts.market_pe_change(opening.state), 0.0, "nothing to compare before year 1")
+	assert_eq(MarketReadouts.bond_rate_change_tenths(opening.state), 0)
+	var before: float = NAN
+	for years: int in [3, 4]:
+		var played: WireMatch = _match(years)
+		var now: float = MarketReadouts.market_pe(played.state)
+		assert_almost_eq(MarketReadouts.market_pe_in_year(played.state, years), now, 0.000001, "year %d" % years)
+		if not is_nan(before):
+			assert_almost_eq(MarketReadouts.market_pe_in_year(played.state, years - 1), before, 0.000001)
+			assert_almost_eq(MarketReadouts.market_pe_change(played.state), now - before, 0.000001)
+		before = now
+		var paid: int = (played.state.latest_result() as EarningsYearResult).dividend_tenths[EarningsMarket.BOND_ID]
+		assert_eq(MarketReadouts.bond_rate_before_tenths(played.state), paid, "year %d" % years)
+		assert_eq(
+			MarketReadouts.bond_rate_change_tenths(played.state),
+			MarketReadouts.dividend_shown(played.state, EarningsMarket.BOND_ID) - paid,
+		)
+
+
 ## The board's DIV is what the row paid last year; at year 0, what it would.
 ## The bond's is what it will pay for the year now open (D389).
 func test_the_dividend_shown_is_last_years_payout() -> void:

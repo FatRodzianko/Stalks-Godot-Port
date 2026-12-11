@@ -433,7 +433,7 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **Company news** — one line a year about a company, under IN THE NEWS on its Company tab, chosen by its own price move. The base game's events for the eight companies it shares are these lines now (decisions.md D211). Code: `CompanyNews`.
 
-**EARNINGS report** — the Company tab's line under EARNINGS, written by code from the numbers (`ReportWriter`, decisions.md D215): the revenue change, how it compared with what the regime led one to expect, then the regime in plain words. "Mafia HUD Scam's revenue fell 14%, far worse than expected. The company is in distress."
+**EARNINGS report** — the Company tab's line under EARNINGS, written by code from the numbers (`ReportWriter`, decisions.md D215): the revenue change, how it compared with what the regime led one to expect (for a company in DISTRESS, the year's loss of D384 counted in, D391), then the regime in plain words. "Mafia HUD Scam's revenue fell 14%, far worse than expected. The company is in distress."
 
 **Squeeze whisper / crash whisper** — a whisper that a flagged company is about to be squeezed, or that a squeezed one's jump is about to come off. Both are from a Questionable source; the crash whisper is heard as often as the squeeze is likely to end next year, so more as its shorts cover, and can be wrong. Either comes on top of the two ordinary whispers; its outcome is whether it happened (decisions.md D214, D218, D219).
 

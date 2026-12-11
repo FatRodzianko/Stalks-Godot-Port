@@ -1232,11 +1232,77 @@ Shipped news, against the game as built today.
   draws would make possible. The plan does not add any.
 - The market news selector sorts a year by the index move, and index moves
   nearly double in size under the walk (8.6% to 15.3%), so crash and surge
-  headlines will come up more often. How much more is not measured.
+  headlines will come up more often. How much more is not measured. **Measured 2026-12-11**, "Follow-ups to build plan 3" below.
 - The short squeeze, margin calls and wipe-outs under the walk: squeezes a
   match were measured (0.79 to 0.80); margin wipe-outs were not.
-- Whether a match can be saved and resumed across the change.
+- Whether a match can be saved and resumed across the change. **Checked 2026-12-11**, same section.
 - The even news set for the bond's rate.
+
+## Follow-ups to build plan 3 (2026-12-11)
+
+Three of the points listed under "Not yet checked for this plan" above, taken
+up at the owner's request. `tools/market_audit.gd`, 1,000 matches of 10
+years and 300 of 25, desk only. "No tide" is the same game with `--tide=0`
+(the second growth point and the bond's rate still in), so it shows what the
+tide alone does.
+
+### Crash and surge headlines
+
+Market news is chosen by the band the year's index move falls in
+(`NewsSelector.move_band`: a crash is -15% or worse, a surge +15% or
+better). The table counts the year's final index move; the selector reads
+the move before the year's own news dollars, so read it as close and not
+exact. Share of years:
+
+| Band | 10 y, no tide | 10 y, the game | 25 y, no tide | 25 y, the game |
+|---|---|---|---|---|
+| Crash | 5.8% | **18.7%** | 8.1% | **19.5%** |
+| Down | 26.5% | 22.1% | 27.2% | 22.5% |
+| Flat | 21.7% | 11.9% | 20.5% | 11.2% |
+| Up | 35.2% | 22.0% | 31.7% | 21.4% |
+| Surge | 10.8% | **25.3%** | 12.4% | **25.4%** |
+
+Shipped news; even news is within 0.5 points on every line. **With the tide,
+44% of years are a crash or a surge, against 17% without it.** A crash
+headline comes up about three times as often and a surge headline more than
+twice as often; a flat year about half as often. Whether that is too many is
+the owner's call; nothing is changed here.
+
+### The EARNINGS line of a company in DISTRESS
+
+Measured for decisions.md D391, which made the expected figure count the
+year's loss. 10 years, shipped news, 19,505 DISTRESS company-years:
+
+| Phrase | Before D391 | Now |
+|---|---|---|
+| far worse than expected | 47.4% | 24.2% |
+| worse than expected | 12.3% | 14.2% |
+| as expected | 14.0% | 21.2% |
+| better than expected | 9.7% | 13.9% |
+| far better than expected | 16.7% | 26.6% |
+
+45.8% of the lines changed phrase, and 88.0% of those for a company priced
+10 or under. At 25 years: 53.1% and 89.6%. Even news gives the same within a
+point.
+
+### A match rejoined across the change
+
+The game keeps no match on disk. What "resuming" means here is a rejoin or a
+change of host, where the match travels as a snapshot (`MarketSync`). A test
+now holds it: at every year of a 25-year match a fresh replica has the
+host's tide and shows the host's rate for the bond
+(`test_wire.gd`, `test_a_rejoiner_has_the_hosts_tide_and_bond_rate`).
+
+### Still not measured
+
+- **Margin wipe-outs under the tide.** Started and stopped on 2026-12-11 to
+  free the machine: the four runs (the commit before D387 against the game,
+  10 and 25 years, `tools/balance_report.gd --seeds=1000 --market-news=even
+  --margin=2 --margin-who=TREND,LOWPE`) take about 7 minutes each at 10 years
+  and much longer at 25.
+- **The bond's rate on the even news set** (the fifteen-strategy table of
+  "The baseline after build plan 3" in `docs/stalkleheads-tuning.md`, with
+  `--market-news=even`). Stopped for the same reason.
 
 ## What was not checked
 

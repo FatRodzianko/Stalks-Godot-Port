@@ -381,6 +381,56 @@ static func bull_years(state: GameState, count: int) -> Vector2i:
 	return Vector2i(bull, counted)
 
 
+## The market P/E as it stood at the end of `year`, from that year's record of
+## every company: what `market_pe` gave then. `NONE` for a year with no
+## record. For the Market tab's change on the year.
+static func market_pe_in_year(state: GameState, year: int) -> float:
+	var total: float = 0.0
+	var counted: int = 0
+	for company: CompanyState in state.market.companies:
+		var then: CompanyState = company_in_year(state, company.id, year)
+		if then == null or then.price <= 0:
+			continue
+		var pe: float = price_earnings(then.price, then.earnings_per_share())
+		if is_nan(pe):
+			continue
+		total += pe
+		counted += 1
+	if counted == 0:
+		return NONE
+	return total / float(counted)
+
+
+## How far the market P/E moved in the latest year. 0 before year 1, or when
+## either year has none.
+static func market_pe_change(state: GameState) -> float:
+	if state.year < 1:
+		return 0.0
+	var now: float = market_pe(state)
+	var before: float = market_pe_in_year(state, state.year - 1)
+	if is_nan(now) or is_nan(before):
+		return 0.0
+	return now - before
+
+
+## What the bond paid a share in the latest year, in tenths of a dollar: the
+## rate that was shown before that year. Its authored coupon before year 1.
+static func bond_rate_before_tenths(state: GameState) -> int:
+	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
+	if bond == null:
+		return 0
+	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
+	if latest == null or not latest.dividend_tenths.has(EarningsMarket.BOND_ID):
+		return EarningsMarket.bond_coupon_tenths(bond.definition)
+	return latest.dividend_tenths[EarningsMarket.BOND_ID]
+
+
+## How far the bond's rate for the year now open stands from the rate the
+## latest year paid, in tenths of a dollar (D389). 0 before year 1.
+static func bond_rate_change_tenths(state: GameState) -> int:
+	return dividend_shown(state, EarningsMarket.BOND_ID) - bond_rate_before_tenths(state)
+
+
 ## The bond's yield for the year now open, the risk-free rate (design §3.8,
 ## D389). `NONE` without a bond.
 static func risk_free_percent(state: GameState) -> float:

@@ -903,7 +903,11 @@ take them. Off by default; the game has none of them.
 
 All of these are also options of `tools/market_audit.gd`, which prints a
 "the next year for a cheap company" table: what a company priced 1-5, or
-6-10, did the year after (failed, fell, held, rose, doubled or more).
+6-10, did the year after (failed, fell, held, rose, doubled or more). It also
+takes `--tide=N` (the market tide's swing; 0 is no tide), and prints two
+more tables: the share of years whose index move falls in each news band
+(crash, down, flat, up, surge), and the phrase a company in DISTRESS gets on
+its EARNINGS line, before and after D391.
 
 `INDEX` holds only the index all match. `PENNY` buys every company priced 1
 to 5 and holds the bond when there is none; `PENNY10` the same up to 10. Name

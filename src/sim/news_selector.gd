@@ -342,14 +342,26 @@ static func surprise_band(growth_percent: float, expected_percent: float) -> New
 ## no help or harm from its industry. So the surprise is the growth roll's luck
 ## plus the industry's year, and a 99-year match, whose growth is halved, is
 ## not "much worse than expected" every year (decisions.md D202).
+##
+## **A company in DISTRESS is expected to pay the year's loss too**
+## (decisions.md D391). Its real growth has the loss of D384 taken out of it
+## (`CompanyState.replay_earnings`), so the expected figure takes the same
+## share out, worked out on `price_before`, the price the company ended last
+## year at. Without it a cheap company in DISTRESS read "far worse than
+## expected" in an ordinary year. `price_before` of 0 leaves the loss out.
 static func expected_growth(
 	regime: EarningsRegime.Value,
 	payout_policy_percent: int,
 	match_years: int,
+	price_before: int = 0,
 ) -> float:
 	var band: Vector2i = RegimeRules.GROWTH_BAND[regime]
 	var middle: float = float(band.x + band.y) / 2.0 * RegimeRules.growth_damping(match_years)
-	return DividendRules.retained_growth(middle, payout_policy_percent)
+	var expected: float = DividendRules.retained_growth(middle, payout_policy_percent)
+	if regime != EarningsRegime.Value.DISTRESS:
+		return expected
+	var kept: float = CompanyState.kept_in_distress(price_before, RegimeRules.DISTRESS_LOSS)
+	return (100.0 + expected) * kept - 100.0
 
 
 static func mood_band(mood: MarketMood.Value) -> NewsBands.Mood:
@@ -402,7 +414,13 @@ static func _write_earnings(state: GameState, result: EarningsYearResult, news: 
 		if not result.regimes.has(company.id) or after == null:
 			continue
 		var regime: EarningsRegime.Value = result.regimes[company.id]
-		var expected: float = expected_growth(regime, company.profile.payout_policy_percent, state.settings.max_years)
+		var price_before: int = 0
+		var ledger: PriceLedger = result.ledger_for(company.id)
+		if ledger != null:
+			price_before = ledger.price_before
+		var expected: float = expected_growth(
+			regime, company.profile.payout_policy_percent, state.settings.max_years, price_before
+		)
 		var surprise: NewsBands.Surprise = surprise_band(after.revenue_growth_percent, expected)
 		news.earnings_surprise[company.id] = surprise
 		news.earnings[company.id] = ReportWriter.earnings_sentence(

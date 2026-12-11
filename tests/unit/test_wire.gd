@@ -195,6 +195,32 @@ func test_a_rejoiner_holds_the_same_match_as_a_player_who_stayed() -> void:
 		)
 
 
+## The market tide (D387) and the bond's rate that follows it (D389) are part
+## of the match a rejoiner is handed: at every year of a long match, a fresh
+## replica has the host's tide and shows the host's rate for the bond.
+func test_a_rejoiner_has_the_hosts_tide_and_bond_rate() -> void:
+	var library: ContentLibrary = _client_library()
+	var played: WireMatch = WireMatch.start(90210)
+	var tides: Dictionary[float, bool] = {}
+	var rates: Dictionary[int, bool] = {}
+	for _year: int in 25:
+		WireMatch.play_year(played.authority)
+		var rejoined: GameState = _welcomed(played.state, library)
+		var host_market: EarningsMarket = played.state.market
+		var rejoined_market: EarningsMarket = rejoined.market
+		var host_rate: int = MarketReadouts.dividend_shown(played.state, EarningsMarket.BOND_ID)
+		assert_eq(rejoined_market.tide, host_market.tide, "tide, year %d" % played.state.year)
+		assert_eq(
+			MarketReadouts.dividend_shown(rejoined, EarningsMarket.BOND_ID), host_rate,
+			"bond rate, year %d" % played.state.year,
+		)
+		tides[host_market.tide] = true
+		rates[host_rate] = true
+	# The comparison only means something if both moved during the match.
+	assert_gt(tides.size(), 1, "the tide should have moved")
+	assert_gt(rates.size(), 1, "and the bond's rate with it")
+
+
 # ------------------------------------------------------- trading on margin
 #
 # margin-trading-study.md phase M3: the same properties, on a match where the

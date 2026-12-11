@@ -456,6 +456,49 @@ func test_the_expectation_is_damped_and_retained_like_real_growth() -> void:
 	assert_eq(NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10), -28.0)
 
 
+func test_a_company_in_distress_is_expected_to_pay_the_years_loss() -> void:
+	# DISTRESS expects -28: 72 of every 100 left. The year's loss
+	# (RegimeRules.DISTRESS_LOSS, 3 dollars of the price) takes its share of
+	# that, exactly as CompanyState.replay_earnings takes it from real growth.
+	var loss: int = RegimeRules.DISTRESS_LOSS
+	var kept_at_ten: float = CompanyState.kept_in_distress(10, loss)
+	assert_almost_eq(
+		NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10, 10), 72.0 * kept_at_ten - 100.0, 0.000001
+	)
+	var kept_at_hundred: float = CompanyState.kept_in_distress(100, loss)
+	assert_almost_eq(
+		NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10, 100), 72.0 * kept_at_hundred - 100.0, 0.000001
+	)
+	assert_eq(
+		NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10, loss), -100.0,
+		"priced at the loss: expected to lose everything"
+	)
+
+
+func test_an_average_year_in_distress_reads_as_expected_at_any_price() -> void:
+	# The bug this guards: a cheap company in DISTRESS rolling the middle of
+	# its band read "far worse than expected", because its real growth had the
+	# loss in it and the expectation did not.
+	for price: int in [5, 10, 25, 100]:
+		var kept: float = CompanyState.kept_in_distress(price, RegimeRules.DISTRESS_LOSS)
+		var real_growth: float = 72.0 * kept - 100.0
+		var expected: float = NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, 80, 10, price)
+		assert_eq(
+			NewsSelector.surprise_band(real_growth, expected), NewsBands.Surprise.AS_EXPECTED, "price %d" % price
+		)
+
+
+func test_the_loss_is_left_out_of_every_other_regimes_expectation() -> void:
+	for regime: EarningsRegime.Value in [
+		EarningsRegime.Value.GROWTH, EarningsRegime.Value.STEADY,
+		EarningsRegime.Value.SLOWING, EarningsRegime.Value.DECLINE,
+	]:
+		assert_eq(
+			NewsSelector.expected_growth(regime, 40, 10, 10), NewsSelector.expected_growth(regime, 40, 10),
+			"regime %d" % regime
+		)
+
+
 # --------------------------------------------------------------- the bag
 
 func test_a_line_drawn_fewer_times_is_drawn_first() -> void:

@@ -15,7 +15,8 @@ extends SceneTree
 ## --news-percent, --distress-margin=F, --fail-below=N,
 ## --growth-shift=N, --distress-shift=N,
 ## --distress-years-fail=N, --reverse-split-below=N, --distress-drain=N,
-## --collapse-chance=N, --distress-loss=N.
+## --collapse-chance=N, --distress-loss=N, and --tide=N (the market tide's
+## swing; 0 is no tide, for comparing with the game as it was before D387).
 
 const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
@@ -63,6 +64,8 @@ func _init() -> void:
 				levers.distress_margin = parts[1].to_float()
 			"--fail-below":
 				levers.fail_below = parts[1].to_int()
+			"--tide":
+				levers.tide_swing = parts[1].to_int()
 			"--seeds":
 				seeds = parts[1].to_int()
 			"--years":
@@ -159,6 +162,17 @@ func _init() -> void:
 	var mean_company_finals: Array[float] = []
 	var bull_years: int = 0
 	var all_years: int = 0
+	# The band the year's index move falls in (NewsBands.Move), which is what
+	# market news is chosen by.
+	var index_bands: Dictionary[int, int] = {}
+	# The EARNINGS line's phrase for a company in DISTRESS: as it is, and as
+	# it was before the expectation counted the year's loss (D391).
+	var distress_rows: int = 0
+	var distress_cheap_rows: int = 0
+	var phrase_now: Dictionary[int, int] = {}
+	var phrase_before: Dictionary[int, int] = {}
+	var phrase_changed: int = 0
+	var phrase_changed_cheap: int = 0
 	var tallies: Dictionary[StringName, CompanyTally] = {}
 	for profile: CompanyProfile in library.companies:
 		tallies[profile.id] = CompanyTally.new()
@@ -193,6 +207,32 @@ func _init() -> void:
 				premium_before[company.id] = company.squeeze_premium
 			var result: EarningsYearResult = resolver.advance_year(state, rng)
 			all_years += 1
+			var index_band: int = int(NewsSelector.move_band(result.index_move_percent))
+			index_bands[index_band] = index_bands.get(index_band, 0) + 1
+			for company_id: StringName in result.regimes:
+				if result.regimes[company_id] != EarningsRegime.Value.DISTRESS:
+					continue
+				var reported: CompanyState = result.companies_after.get(company_id, null)
+				var its_ledger: PriceLedger = result.ledger_for(company_id)
+				if reported == null or its_ledger == null:
+					continue
+				var payout: int = reported.profile.payout_policy_percent
+				var now: int = int(NewsSelector.surprise_band(
+					reported.revenue_growth_percent,
+					NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, payout, years, its_ledger.price_before),
+				))
+				var before: int = int(NewsSelector.surprise_band(
+					reported.revenue_growth_percent,
+					NewsSelector.expected_growth(EarningsRegime.Value.DISTRESS, payout, years),
+				))
+				var cheap: bool = its_ledger.price_before <= 10
+				distress_rows += 1
+				distress_cheap_rows += int(cheap)
+				phrase_now[now] = phrase_now.get(now, 0) + 1
+				phrase_before[before] = phrase_before.get(before, 0) + 1
+				if now != before:
+					phrase_changed += 1
+					phrase_changed_cheap += int(cheap)
 			if result.mood == MarketMood.Value.BULL:
 				bull_years += 1
 			var yield_sum: float = 0.0
@@ -404,6 +444,30 @@ func _init() -> void:
 	print("market audit: %d matches of %d years, market news %s, desk only" % [seeds, years, news_mode])
 	print("levers: %s" % levers.describe())
 	print("company-years %d; bull years %.1f%%" % [rows, 100.0 * bull_years / all_years])
+	print("")
+	print("THE YEAR'S INDEX MOVE, BY NEWS BAND (share of years)")
+	var band_names: Array[String] = ["any", "crash", "down", "flat", "up", "surge"]
+	for band: int in range(1, band_names.size()):
+		print("  %-6s %5.1f%%" % [band_names[band], 100.0 * index_bands.get(band, 0) / maxi(1, all_years)])
+	print("")
+	print("EARNINGS LINE OF A COMPANY IN DISTRESS (%d company-years, %d priced 10 or under)" % [
+		distress_rows, distress_cheap_rows,
+	])
+	print("  phrase                     before D391   now")
+	var phrases: Array[String] = [
+		"any", "far worse than expected", "worse than expected", "as expected",
+		"better than expected", "far better than expected",
+	]
+	for phrase: int in range(1, phrases.size()):
+		print("  %-26s %5.1f%%       %5.1f%%" % [
+			phrases[phrase],
+			100.0 * phrase_before.get(phrase, 0) / maxi(1, distress_rows),
+			100.0 * phrase_now.get(phrase, 0) / maxi(1, distress_rows),
+		])
+	print("  lines whose phrase changed: %.1f%% of all; %.1f%% of those priced 10 or under" % [
+		100.0 * phrase_changed / maxi(1, distress_rows),
+		100.0 * phrase_changed_cheap / maxi(1, distress_cheap_rows),
+	])
 	print("")
 	print("PRICE BAND    share of company-years   mean |move|   news hits   mean hit as %% of price   payers paying 0")
 	for band: int in PRICE_BANDS.size():
