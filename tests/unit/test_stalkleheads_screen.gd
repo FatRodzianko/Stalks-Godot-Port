@@ -1557,6 +1557,33 @@ func test_year_zero_shows_a_dash_for_the_pe_and_bond_rate_changes() -> void:
 	assert_string_contains(market.stat_line(MarketTab.Line.RISK_FREE), Palette.format_change(0))
 
 
+## D394: THE MARKET table is drawn as the other tables are. Every line has a
+## table line style, every second one striped, and the gap before the note is
+## a column: no cell's text makes a gap out of spaces.
+func test_the_market_table_follows_the_table_standard() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	# The game's own picture size, so a cell is as wide as it is in play.
+	_screen.size = Vector2(640, 360)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	await wait_physics_frames(2)
+	var market: MarketTab = _tabs().market_tab()
+	var position: int = 0
+	for line: MarketTab.Line in [
+		MarketTab.Line.MOOD, MarketTab.Line.INDEX, MarketTab.Line.PE,
+		MarketTab.Line.BREADTH, MarketTab.Line.RISK_FREE,
+	]:
+		var row: CellRow = market.stat_row(line)
+		var style: StringName = CellRow.LINE
+		if position % 2 == 1:
+			style = CellRow.LINE_STRIPE
+		assert_eq(row.theme_type_variation, style, "line %d" % position)
+		for cell: int in row.cell_count():
+			var text: String = row.cell_text(cell)
+			assert_eq(text, text.strip_edges(), "line %d, cell %d" % [position, cell])
+			assert_false(row.cell_overflows(cell), "line %d, cell %d is cut" % [position, cell])
+		position += 1
+
+
 ## D393: a change kept in tenths is written signed, to one place, and as the
 ## whole-number change's dash when it is nothing.
 func test_a_change_in_tenths_is_written_signed_to_one_place() -> void:

@@ -801,13 +801,14 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/IndexTitle | x 4 w 314 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/MarketRule | x 4 w 314 h 13
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/MarketTitle | x 4 w 314 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats | x 4 w 314 h 64
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow | x 4 w 314 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells | x 4 w 314 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 118 w 36 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 154 w 164 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 4 w 72 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 76 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats | x 4 w 314 h 65
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow | x 4 w 314 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells | x 6 w 310 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 120 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 156 w 6 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 162 w 154 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 6 w 72 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | x 78 w 42 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf | x 321 w 315 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll | x 321 w 315 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/EventEffect | x 321 w 311 h 12
@@ -918,8 +919,9 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/IndexTitle | Label | SubHeading
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/MarketRule | HSeparator | SectionRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/MarketTitle | Label | SubHeading
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats | VBoxContainer | TightVBox
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow | CellRow | BareRow
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats | VBoxContainer | GridVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow | CellRow | TableLineStripe
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells | HBoxContainer | TightHBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | Label | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/Left/Stats/CellRow/Cells/Label | Label | Faint

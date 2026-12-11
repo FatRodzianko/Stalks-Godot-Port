@@ -6109,6 +6109,9 @@ shows.
 34. Check that figure is green when it starts with **+** and red when it starts with **-**.
 35. Check the **Bond rate** line has the same kind of figure after the percent.
 36. Check that figure is this year's **Bond rate** less the **DIV** you wrote down for the year before (3.0 then 3.6% reads **+0.6**).
+37. Check the five lines under **THE MARKET** each have a dark line under them.
+38. Check the second and fourth lines (**Index level**, **Breadth**) are shaded.
+39. Check the **Bond rate** line ends with **BERRY BONDS FROM DIE HARD**, with no "…".
 
 #### What a failure here means
 

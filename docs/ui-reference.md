@@ -201,7 +201,7 @@ DESK, span the panel's width exactly, each widened in proportion to its own widt
 
 **MARKET**, in two halves (decisions.md D189). Left: mood and bull years, index
 level and move, market P/E and its change, breadth, bond rate and its change (D392,
-D393; rows 12, 7, 6 characters, then the rest); the index by year (a drawn line, at least 38 characters wide and 7 tall,
+D393; ruled and striped lines with no heading line, D394; columns 12, 7, 6 characters, a 1-character gap, then the note); the index by year (a drawn line, at least 38 characters wide and 7 tall,
 D188). Right, scrolling on its own: the year's news; the mood of each year as B
 (bull) or b (bear); the year in review, laid out narrow - the market on two lines,
 the industries in two columns, each outlier's caption above its company and figure.
@@ -255,7 +255,7 @@ characters. Three things are the same on all of them:
   small white triangle, pointing up for smallest first and down for largest
   first. A figure column's first click puts the largest first; a name column's,
   A to Z.
-- **Lines.** Plain, or (INDUSTRIES, the MUSIC list, THE DESK, SHORT INTEREST,
+- **Lines.** Plain, or (INDUSTRIES, THE MARKET's five lines (D394), the MUSIC list, THE DESK, SHORT INTEREST,
   the COMPANIES list (D373), the ledger "why the price moved" with its Total, and the news panel's year
   in review, D372) ruled and striped: a dark line under each and every other one shaded, the
   Company tab's earnings grid colors. A selected line is a solid band.

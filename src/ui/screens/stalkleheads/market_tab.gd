@@ -68,6 +68,15 @@ const UNPLAYED_MARK: String = "."
 
 enum Line { INDEX, PE, MOOD, BREADTH, RISK_FREE }
 
+## THE MARKET table's columns, in characters, and how each lines up: the
+## caption, the figure, its change on the year, a gap, and the note, which
+## takes the rest. The gap is a column so no text carries spaces to make one.
+const WIDTHS: Array[int] = [12, 7, 6, 1, 0]
+const ALIGNS: Array[int] = [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.LEFT, CellRow.LEFT]
+
+## The note's column.
+const NOTE: int = 4
+
 
 ## What THIS YEAR'S NEWS says in a year with neither market news nor a squeeze,
 ## as the top strip says it.
@@ -124,11 +133,12 @@ func _ready() -> void:
 	for line: Line in captions:
 		var row: CellRow = CellRowScene.instantiate()
 		_stats.add_child(row)
-		row.configure([12, 7, 6, 0], [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.LEFT])
+		row.configure(WIDTHS, ALIGNS)
+		row.show_as_line(_lines.size())
 		row.set_cell(0, captions[line])
 		row.set_cell_tooltip(0, tips[line])
 		row.set_cell_variation(0, &"Faint")
-		row.set_cell_variation(3, &"Faint")
+		row.set_cell_variation(NOTE, &"Faint")
 		_lines[line] = row
 	# No reserved height: the right half scrolls, so the event takes the lines
 	# it needs and nothing below waits under a gap (decisions.md D189).
@@ -317,7 +327,7 @@ func _refresh_stats(state: GameState) -> void:
 		var move: String = ""
 		if latest != null:
 			move = Palette.format_percent_change(latest.index_move_percent)
-		_lines[Line.INDEX].set_texts(["Index level", str(index.price), Palette.format_change(index.last_yearly_change), "  " + move])
+		_lines[Line.INDEX].set_texts(["Index level", str(index.price), Palette.format_change(index.last_yearly_change), "", move])
 		_lines[Line.INDEX].set_cell_colour(2, Palette.for_change(index.last_yearly_change))
 
 	# The P/E's change on the year, written and colored as the index's is.
@@ -330,16 +340,16 @@ func _refresh_stats(state: GameState) -> void:
 	if latest != null:
 		_lines[Line.MOOD].set_cell(1, MarketMood.label(latest.mood))
 		_lines[Line.MOOD].set_cell_colour(1, Palette.for_mood(latest.mood))
-		_lines[Line.MOOD].set_cell(3, "  %d of last %d bull" % [bulls.x, bulls.y])
+		_lines[Line.MOOD].set_cell(NOTE, "%d of last %d bull" % [bulls.x, bulls.y])
 	else:
-		_lines[Line.MOOD].set_texts(["Mood", "", "", ""])
+		_lines[Line.MOOD].set_texts(["Mood", "", "", "", ""])
 
 	var breadth: Vector2i = MarketReadouts.breadth(state)
 	if breadth.y > 0:
 		_lines[Line.BREADTH].set_cell(1, "%d/%d" % [breadth.x, breadth.y])
-		_lines[Line.BREADTH].set_cell(3, "  Rose this year")
+		_lines[Line.BREADTH].set_cell(NOTE, "Rose this year")
 	else:
-		_lines[Line.BREADTH].set_texts(["Breadth", "", "", ""])
+		_lines[Line.BREADTH].set_texts(["Breadth", "", "", "", ""])
 
 	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
 	_lines[Line.RISK_FREE].set_cell(1, Palette.format_percent_decimal(MarketReadouts.risk_free_percent(state)))
@@ -348,7 +358,7 @@ func _refresh_stats(state: GameState) -> void:
 	_lines[Line.RISK_FREE].set_cell(2, Palette.format_change_tenths(rate_change))
 	_lines[Line.RISK_FREE].set_cell_colour(2, Palette.for_change(rate_change))
 	if bond != null:
-		_lines[Line.RISK_FREE].set_cell(3, "  " + bond.definition.display_name)
+		_lines[Line.RISK_FREE].set_cell(NOTE, bond.definition.display_name)
 
 
 ## The index level each year as a line: a level is read for its path, not
@@ -475,3 +485,8 @@ func index_chart() -> DrawnChart:
 
 func stat_line(line: Line) -> String:
 	return _lines[line].line_text()
+
+
+## The table's line for `line`, for tests of how it is drawn.
+func stat_row(line: Line) -> CellRow:
+	return _lines[line]

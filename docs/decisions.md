@@ -15084,3 +15084,48 @@ beside them keep theirs.
 **What this rules out:** reading green on the bond rate's change as good news
 for the market. The color says only which way the figure went; the rate goes
 up when the market is low (D389).
+
+### D394 - THE MARKET table follows the table standard
+
+**Date:** 2026-12-11. **Asked for by:** the owner, who asked whether this
+table should be striped as the others are, then "Show me what this table looks
+like following the table standards in the project", and approved the render.
+
+**What was wrong.** THE MARKET table on the Market tab was the one table on
+the StalkleHeads tabs that D371 never reached. Its lines had no line style
+(the kit's unstyled default, `BareRow`), so they had none of the 2 px padding
+every other table line has. And the gap between the change figure and the
+grey note was made by typing two spaces at the start of each note's text.
+Both dated from the tab's first version (2026-11-22); no decision recorded
+either.
+
+**Decision.**
+
+- The five lines are table lines: `CellRow.show_as_line`, a dark rule under
+  each and every second one shaded, in a `GridVBox` as the other striped
+  tables are.
+- The gap is a column. The widths are 12, 7, 6, 1 and the rest
+  (`MarketTab.WIDTHS`): caption, figure, change, gap, note. No cell's text
+  starts with a space.
+- **No heading line.** The owner: a heading line "does not make sense for
+  this information and is not needed". This table is five named facts, not
+  rows under column captions; the side panel's CASH, STALKS and NET lines
+  are the other table without one.
+
+**What moved**, measured by script against main at year 0, year 1, year 6 and
+with the largest holdings: each line is 13 px tall where it was 12, so the
+rule, INDEX, BY YEAR and the chart sit 1 px lower; the first three columns
+sit 2 px further right; the notes start 4 px further left and stand 6 px
+from the change figure where they stood 12. The bond's full name needs
+150 px and has 154. Nothing else on any tab moved.
+
+**The left column has 2 px of height to spare** (it had 3). A sixth line in
+this table will not fit without taking height from the chart.
+
+**Checked by** `test_the_market_table_follows_the_table_standard`: each
+line's style, no cell's text starting or ending in a space, and no cell cut.
+
+**What this rules out:** making a gap in any table by typing spaces into a
+cell's text. Give the gap a column. The ledger's captions still carry a
+two-space indent (`ledger_widget.gd`); that was not asked about and is left
+as it is.
