@@ -15009,3 +15009,38 @@ owner has asked for and which needs a screen change approved first.
 **Tests:** `test_news.gd`, three: the expected figure with the loss in it at
 several prices, an average DISTRESS year reading "as expected" at any price,
 and the other four regimes left alone.
+
+### D392 - Market tab: "Bond rate", and Mood first
+
+**Date:** 2026-12-11. **Decided by:** the owner, from two lists of choices
+("1a" and "3a"), and approved from full-frame renders of the real game beside
+renders of the screen before the change.
+
+**Decision.** In THE MARKET table on the MARKET tab:
+
+- The last line's caption is **Bond rate**. It was "Risk-free".
+- The lines run **Mood, Index level, Market P/E, Breadth, Bond rate**. Mood
+  was third.
+
+**Why.** Since D389 the bond's rate moves each year, between 1.0% and 5.0%.
+"Risk-free" named an idea from finance and not the thing on screen; the
+figure is what BERRY BONDS pays, and the caption now says so. "Interest
+rate" was offered and not chosen: everywhere else in the game interest is
+what a player pays on a loan or on margin, and at 13 characters it does not
+fit the table's 12-character caption column.
+
+**What did not change:** the column widths (12, 7, 6 characters, then the
+rest), the grey notes and their two-space lead, the container's style, the
+figures, the tooltips. Compared by script against renders of the screen
+before, at year 1, year 6 and with the largest values: only the words in the
+table's cells differ, and no control moved or changed size. The look lock
+(D390) reports no difference, since it does not record the words in a
+table's cells.
+
+**What this rules out:** widening a column to fit a longer caption. A caption
+is chosen to fit the column.
+
+**Still open:** the tooltip on this line (`TermTips.RISK_FREE`) is as it was;
+its words are the owner's to settle. The code still calls the line
+`Line.RISK_FREE` and the readout `MarketReadouts.risk_free_percent`, which
+name the same figure.

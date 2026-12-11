@@ -199,8 +199,8 @@ one between two traders' chatter (D254). Its three buttons, HOLDINGS, RANKINGS a
 DESK, span the panel's width exactly, each widened in proportion to its own width
 (D340).
 
-**MARKET**, in two halves (decisions.md D189). Left: index level and move, market
-P/E, mood and bull years, breadth, risk-free rate (rows 12, 7, 6 characters, then the
+**MARKET**, in two halves (decisions.md D189). Left: mood and bull years, index
+level and move, market P/E, breadth, bond rate (D392; rows 12, 7, 6 characters, then the
 rest); the index by year (a drawn line, at least 38 characters wide and 7 tall,
 D188). Right, scrolling on its own: the year's news; the mood of each year as B
 (bull) or b (bear); the year in review, laid out narrow - the market on two lines,

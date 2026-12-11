@@ -16,9 +16,10 @@ extends MarginContainer
 ## round have a dark rule between them, and two years of the history a bright
 ## one (`Dividers`, asked for by the owner on 2026-11-28).
 ##
-## **Nothing here changes while anybody trades** (§6.2): every figure is last
-## year's published data, so a player can read this while the others trade and
-## lose nothing.
+## **Nothing here changes while anybody trades** (§6.2): every figure was fixed
+## when the year turned, so a player can read this while the others trade and
+## lose nothing. All of it is last year's published data but the bond rate,
+## which is what the bond pays in the year now open (decisions.md D389).
 ##
 ## **The news (phase S8, design §8).** At the top of the right half, the
 ## **whispers** heard at the end of the year just played (or at the match's
@@ -107,11 +108,11 @@ func _ready() -> void:
 	_review.set_narrow()
 	_review.company_requested.connect(_on_review_company_requested)
 	var captions: Dictionary[Line, String] = {
+		Line.MOOD: "Mood",
 		Line.INDEX: "Index level",
 		Line.PE: "Market P/E",
-		Line.MOOD: "Mood",
 		Line.BREADTH: "Breadth",
-		Line.RISK_FREE: "Risk-free",
+		Line.RISK_FREE: "Bond rate",
 	}
 	var tips: Dictionary[Line, String] = {
 		Line.INDEX: TermTips.INDEX_LEVEL,
