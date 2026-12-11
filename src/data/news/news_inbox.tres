@@ -73,6 +73,71 @@ industry_id = &"consumer"
 text = "Can a better pillow lead to a better life? The answer, it seems, is a resounding \"no\""
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_consumer_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_financial_any_p1_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"teamsters"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p1"]
+script = ExtResource("3_oyget")
+id = &"ind_financial_any_p1"
+industry_id = &"financial"
+text = "Are High Fee Funds the new meta over a passive index fund? The Guys who won't stop calling my house say \"Yes\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p2_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"teamsters"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p2"]
+script = ExtResource("3_oyget")
+id = &"ind_financial_any_p2"
+industry_id = &"financial"
+text = "All industry conferences now legally required to be in a Vegas casino"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p3_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"teamsters"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p3"]
+script = ExtResource("3_oyget")
+id = &"ind_financial_any_p3"
+industry_id = &"financial"
+text = "Shortfalls in gambling revenue made up for by skimming a little more off the top"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p4_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"teamsters"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p4"]
+script = ExtResource("3_oyget")
+id = &"ind_financial_any_p4"
+industry_id = &"financial"
+text = "Are managed funds over? Is it time they take a swim with the fishes?"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p5_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"teamsters"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p5"]
+script = ExtResource("3_oyget")
+id = &"ind_financial_any_p5"
+industry_id = &"financial"
+text = "A bloodbath worse than St. Valentine's Massacre"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p5_c1")])
+
 [sub_resource type="Resource" id="Resource_mkt_any_any_p23_c1"]
 script = ExtResource("7_inbox")
 target = 2
@@ -198,6 +263,230 @@ text = "\"No one should be allowed to tell you that you're not allowed to tell t
 target_company = &"landlords"
 amount = 10
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p27_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p27"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p27"
+headline = "New Vegas Casino Exclusively For Hospice Patients"
+text = "They say the Best gambler is one with nothing to lose. Soon, we'll have the data to back it up"
+target_company = &"teamsters"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p27_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p28_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p28"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p28"
+headline = "Driverless Trucks Agree to Pay Union Dues"
+text = "\"At the end of the day, we are all brothers and sisters in arms. We won't let the bosses divide us. That's how they win\""
+target_company = &"teamsters"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p28_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p29_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p29"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p29"
+headline = "Online Poker: Now Legal For Minors"
+text = "\"If we can get these kids off the streets, and onto their phones, I think we can do a lot of good. And online gambling is the way there\""
+target_company = &"teamsters"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p29_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p30_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p30"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p30"
+headline = "As Human Truckers Are Forced To Retire, They're Asking: Where's Our Money?"
+text = "\"It's just a little tied up right now,\" said a {company} representative to an angry crowd of pensioners. \"Don't worry. We got you in on the ground floor. It's going to be huge. Trust me. Have I ever street you wrong before? Now, about that payment increase\""
+target_company = &"teamsters"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p30_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p8"
+mood = 1
+moves = 16
+headline = "The New Vegas Sphere: A Revolution in Gaming"
+text = "Imagine a casino with no end. Every direction you walk in, more casino floor, more slot machines. Once you enter, there's no escaping the sphere"
+target_company = &"teamsters"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p8"
+mood = 1
+moves = 8
+headline = "FBI Probe Turns Up Nothing"
+text = "Turns out, all their files went missing one day. No one knows what happened. \"Just gotta move on, I guess\""
+target_company = &"teamsters"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p7"
+moves = 4
+headline = "Whack'A'Juror: Bad For Business?"
+text = "Some members are questioning the optics of jurors conveniently passing away at an oppurtune time. Not that they think {company} had anything to do with it, but, you know, the opticals"
+target_company = &"teamsters"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p7"
+mood = 2
+moves = 1
+headline = "The Interior Decorators Next Victim?"
+text = "Another week, another {company} executive found dead in his home in an immaculately appointed room. The rest of the house looked like s#*t"
+target_company = &"teamsters"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p7"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p7"
+mood = 2
+moves = 2
+headline = "What Becomes of a Bookie?"
+text = "With more and more forms degenerate gambling now legal, what happens to our local bookies? Should they be left behind like telephone operators and in-person school teachers?"
+target_company = &"teamsters"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p31_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p31"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p31"
+headline = "Homeless Can Be Charged Rent, Supreme Court Rules"
+text = "With as little evidence as a photo with no timestamp, property owners can now charge rent to the homeless, vagabonds, street urchins, and other ne'er-do-wells who cross onto their property. \"You can charge them by the minute\""
+target_company = &"mafia"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p31_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p32_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p32"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p32"
+headline = "City Council Approves New Community Housing"
+text = "\"We are so pleased to announce our partnership with {company} to bring housing security to our most disadvantaged residents,\" said one councilor. According to the approved plan, new units are expected to be available sometime in the next 10 to 20 years"
+target_company = &"mafia"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p32_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p33_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p33"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p33"
+headline = "It's Time to Man Up, Move Out, and Sign Over that Deed"
+text = "{company} now going door to door trying to bring down property values"
+target_company = &"mafia"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p33_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p34_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p34"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p34"
+headline = "Housing Crashing: Is It Even Worth Buying Up The Neighborhood?"
+text = "What some thought would be a Get Rich Quick scheme has turned into a Be Poor Now burden. \"We thought it had hit rock bottom and bought in. Then it keep going down strat to the mantle\""
+target_company = &"mafia"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p34_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p9"
+mood = 1
+moves = 16
+headline = "Tax Refunds For Low Income Housing Providers in Historically Disadvantaged Neighborhoods"
+text = "\"We've been waiting years for this,\" said one {company} representative. You wouldn't believe how he pronounced \"years\""
+target_company = &"mafia"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p9"
+mood = 1
+moves = 8
+headline = "Lead Paint Nostalgia: Were Times Really Better?"
+text = "Some say it is all a matter of perspective, and how many paint chips your parents let you eat"
+target_company = &"mafia"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p8"
+moves = 4
+headline = "Grand Theft Furniture? Or Finders Keepers?"
+text = "{company} possession is nine tenths of the law, and possession just so happened to fall into their lap. What are they supposed to do? Throw it back?"
+target_company = &"mafia"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p35_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p35"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p35"
+headline = "Renters Rights: No, Your LandLord Can't Force You to Work for Him"
+text = "Remember, you are not a prisoner. Not yet"
+target_company = &"landlords"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p35_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p8"
+mood = 2
+moves = 2
+headline = "Stop Scamming Adults"
+text = "{company} finds itself in a public relations nightmare after popular opinion shifts on elder abuse"
+target_company = &"mafia"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p8"
+mood = 2
+moves = 1
+headline = "More Than Meat Was Butchered Here"
+text = "How a historic meatpacking qarehouse was turned into a glass shack that can't stand up straight. \"That's, uh, just how we designed it\""
+target_company = &"mafia"
+amount = -10
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p7"
@@ -226,8 +515,64 @@ subject = &"pillows"
 outcomes = 2
 text = "{company} CEO is back in rehab..."
 
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p8"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p8"
+subject = &"teamsters"
+outcomes = 1
+text = "Don't worry about {company} clubbing your knees, worry about losing your shirt"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p8"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p8"
+subject = &"teamsters"
+outcomes = 2
+text = "{company} is just a bunch of old guys farting in a room. They're irrelevant these days"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p8"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p8"
+subject = &"teamsters"
+outcomes = 8
+text = "{company}? Lotta money in that s#!*"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p8"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p8"
+subject = &"teamsters"
+outcomes = 16
+text = "Trust me, buy {company}, no matter the price. Then tell everyone you know to buy it"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p9"
+subject = &"mafia"
+outcomes = 16
+text = "They're telling me {company} already started the fire. Get in quick"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p9"
+subject = &"mafia"
+outcomes = 8
+text = "Just ask a renter about {company} and you'll know you should be buying in"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p9"
+subject = &"mafia"
+outcomes = 2
+text = "Even the rats can't stand to live in a {company} home these days"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p9"
+subject = &"mafia"
+outcomes = 1
+text = "Might as well set your money on fire in {company}. All there houses already are"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7")])
-industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8"), SubResource("Resource_whisp_company_rises_sharply_p9"), SubResource("Resource_whisp_company_rises_p9"), SubResource("Resource_whisp_company_falls_p9"), SubResource("Resource_whisp_company_falls_sharply_p9")])
