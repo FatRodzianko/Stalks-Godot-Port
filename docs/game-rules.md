@@ -346,6 +346,15 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > company recovers. Not in the original, which has no regimes.
 
   >
+  > **StalkleHeads: the bond's rate (decisions.md D389).** BERRY BONDS pays
+  > 3 a share with the market tide at 0, less as the tide rises and more as
+  > it falls, in a straight line to 1 a share at +120 and 5 at -120, rounded
+  > to a tenth of a dollar. The rate for a year is set from the tide as it
+  > stands before that year is played, and is what the board's DIV column
+  > and the risk-free rate show while the year's trading is open. Its price
+  > stays 100. The NPC desk's bonds are paid the same. In the base game the
+  > bond pays a fixed 3, as in the original.
+  >
   > **StalkleHeads: the market tide (decisions.md D387).** One figure for the
   > whole market, 0 at the start of a match. Each year, in earnings season and
   > before anything is priced, it moves by a roll of -50 to +50 and is held

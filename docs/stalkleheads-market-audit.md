@@ -1092,7 +1092,7 @@ then measured again; see "The baseline after growth +1" in
 what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
 news set. Adopting it would also move every baseline again.
 
-## Build plan 3 (2026-12-10, step 1 built)
+## Build plan 3 (2026-12-10, steps 1 and 2 built)
 
 **What the owner chose.** A market-wide walk of ±50 a year, one more point
 of growth to pay back the bull years the walk costs, and the bond's coupon
@@ -1150,7 +1150,23 @@ the owner's range, and the walk alone 50.8%, under it.
 
 **Estimate.** 5-7 h.
 
-### Step 2: the bond's coupon follows the walk (mockups first)
+### Step 2: the bond's coupon follows the walk (built, decisions.md D389)
+
+**Built 2026-12-10** at 1 to 5, after the owner approved real-game renders of
+the three places the rate already showed (the bond's DIV on the Exchange, the
+Market tab's risk-free line, the Company tab's yield line). No screen element
+was added.
+
+**Left for later, asked for by the owner 2026-12-10:** the bond's own page on
+the Company tab shows nothing about its rate. It has an empty earnings table
+and an empty price breakdown. The owner wants something there, "even if it is
+just a simple graph of the interest rate". Not designed; it needs a real-game
+mockup first. The rate for each past year is in the record
+(`EarningsYearResult.dividend_tenths` for the bond).
+
+**Also open:** the year in review does not say the rate moved; the
+"Risk-free" tooltip does not say the rate moves; the ledger's "Multiple"
+tooltip does not name the tide. The words are the owner's to choose.
 
 - The coupon for the coming year is set from the tide as it stands while
   that year's trading is open: 3 at rest, down to the bottom of the range

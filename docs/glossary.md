@@ -219,6 +219,12 @@ this year's. Authored as an `IndustryDefinition`.
 turns of multiple: its performance times 0.06. A +20% industry adds 1.2 to every
 member's multiple.
 
+**Bond rate** — what BERRY BONDS pays a share for the year now open, in
+StalkleHeads: 3 with the market tide at rest, 1 to 5 against the tide
+(decisions.md D389). Also the **risk-free rate** the Market and Company tabs
+show, since the bond's price is always 100. It is the one place a player can
+see the tide.
+
 **Market tide** — one figure for the whole market that every company's multiple
 is moved by alike: the tide times 0.06 turns, as an industry's standing is. It
 starts at 0, moves each year by a roll of -50 to +50 that stays, and is held

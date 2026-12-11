@@ -93,7 +93,7 @@ extends SceneTree
 ##   --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
 ##   --tide-limit=F        the tide's limit either way, in place of the game's 120
 ##   --bond-rate=F         the bond's coupon moves F dollars from 3 at the tide's
-##                         limit, down when the tide is up (study)
+##                         limit, in place of the game's 2; 0 = a fixed coupon
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##   --news-percent        market news amounts are percent of the price (study)
 ##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
@@ -185,7 +185,7 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
   --tide-limit=F        the tide's limit either way, in place of the game's 120
   --bond-rate=F         the bond's coupon moves F dollars from 3 at the tide's
-                        limit, down when the tide is up (study)
+                        limit, in place of the game's 2; 0 = a fixed coupon
   --sentiment-gain=F    sentiment's gain as a multiple of the published one
   --news-percent        market news amounts are percent of the price (study)
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)

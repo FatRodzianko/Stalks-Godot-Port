@@ -14869,3 +14869,57 @@ which are about chance, stay.
 
 `tests/unit/test_conventions.gd` (`test_money_is_dollars_not_coins`) fails on
 the word anywhere in `src/` or the project's own addon.
+
+### D389 - The bond's coupon follows the market tide
+
+**Decided 2026-12-10 by the owner**, who approved real-game renders of the
+screens it shows on.
+
+**The problem.** The market tide (D387) moves every price and no screen
+showed it. And the bond paid a fixed 3 in every year, where the owner
+expected it to behave like a bond in a market.
+
+**The decision.** In StalkleHeads BERRY BONDS pays 3 a share with the tide at
+rest and moves against it: 1 a share with the tide at +120, 5 at -120, a
+straight line between, rounded to a tenth of a dollar
+(`EarningsMarket.bond_coupon_tenths_at`, `BOND_RATE_SWING_TENTHS`). When the
+market is paid up, the safe return is low; when the market is down, it is
+high. This is the tide's face: the one figure a player can read it from.
+
+**A year pays the rate announced before it.** `EarningsYearResolver` reads
+the rate when the year opens, before the tide moves, and pays that. So the
+bond's DIV on the Exchange and the risk-free rate on the Market and Company
+tabs (`MarketReadouts.dividend_shown`, `risk_free_percent`) show what the
+bond **will** pay for the year now open. A company's DIV is still what it
+paid last year; the bond differs because its payment is known.
+
+**Nothing new travels.** The rate is worked out from the tide, which is
+already in the snapshot and the year record, so a client and a promoted host
+agree without another field. The NPC desk is paid from the same year record.
+
+**What does not move.** The bond's price, and the 12.5x base multiple, which
+was derived from a 3% bond (design §3.4). The tide already moves every
+multiple; moving the base as well would count it twice.
+
+**Measured in the study** (`docs/stalkleheads-tuning.md`, "The bond's rate as
+the walk's face"): at 1 to 5 the bond's holder ends ten years on about the
+same average as at a fixed 3 (13,374 against 13,426) with a spread of 12,164
+to 14,801, and a player who switches between the bond and the index by the
+rate gains almost nothing over holding either. Measured again on the built
+game in build plan 3 step 3.
+
+**What it rules out.** A bond whose price moves (the owner set that aside),
+and a rate drawn separately from the tide, which would be a second market-wide
+figure with nothing behind it.
+
+**The tool.** `--bond-rate` is now an override of the game's 2.
+
+**Tests.** `test_earnings_year_resolver.gd` (the range; thirty years each
+paying the rate shown before it), `test_market_readouts.gd` (the board and
+the risk-free rate), `test_balance_smoke.gd` (the lever; the bond's holder no
+longer ends every match on one figure). The StalkleHeads golden record is
+re-pinned on the same seed.
+
+**Not built.** Anything on the bond's own page, a line in the year in review,
+and new tooltip words; see `docs/stalkleheads-market-audit.md`, build plan 3
+step 2.

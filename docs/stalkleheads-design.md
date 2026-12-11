@@ -1182,6 +1182,14 @@ cannot move, cannot split, cannot go bankrupt, carries no events, and keeps its
 investors to itself ([D103](decisions.md)). `is_price_static` does all of it, exactly
 as now.
 
+**Changed 2026-12-10 ([D389](decisions.md)): what it pays moves.** The price
+is still fixed at 100 and nothing else about the bond moves, but the coupon
+follows the market tide (§3.4) the other way: 3 a share with the tide at
+rest, 1 with the tide at its highest (+120), 5 at its lowest (-120), a
+straight line between, in tenths of a dollar. A year pays the rate that stood
+while that year's trading was open, so the board shows a player what the bond
+will pay before they buy it. The 12.5x base multiple does not move with it.
+
 **What changes is what it is for.** In the base game it is the safe haven, and the
 probe shows it is also the dominant strategy (§2.1). In StalkleHeads it keeps the first
 job, loses the second, and gains a third: **it is the yardstick.** Its 3% yield is the

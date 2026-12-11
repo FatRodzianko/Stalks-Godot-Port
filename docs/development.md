@@ -919,7 +919,7 @@ good match, one in ten each way.
 | `--tide=N` | The market tide (the game's since D387) moves by a roll of ±N a year in place of the game's 50; 0 is no tide | the game's |
 | `--tide-keep=F` | Share of the tide kept each year: 1 is the game's walk, less fades toward 0 | 1 |
 | `--tide-limit=F` | The tide's limit either way, in place of the game's 120 | the game's |
-| `--bond-rate=F` | The bond's coupon moves F dollars a share from 3 when the tide is at its limit, down when the tide is up. The strategies `SAVER` and `TSAVER` read it | 0 |
+| `--bond-rate=F` | The bond's coupon moves F dollars a share from 3 when the tide is at its limit, down when the tide is up, in place of the game's 2 (D389); 0 is a fixed coupon. The strategies `SAVER` and `TSAVER` read the rate | the game's |
 | `--sentiment-gain=F` | Sentiment's gain, as a multiple of `ValuationRules.SENTIMENT_GAIN` | 1 |
 
 `DIPPER` and `RIDER` (name them in `--strategies`) time the whole market: the
