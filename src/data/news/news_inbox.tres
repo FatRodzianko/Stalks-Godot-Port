@@ -368,6 +368,125 @@ text = "With more and more forms degenerate gambling now legal, what happens to 
 target_company = &"teamsters"
 amount = -5
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p31_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p31"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p31"
+headline = "Homeless Can Be Charged Rent, Supreme Court Rules"
+text = "With as little evidence as a photo with no timestamp, property owners can now charge rent to the homeless, vagabonds, street urchins, and other ne'er-do-wells who cross onto their property. \"You can charge them by the minute\""
+target_company = &"mafia"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p31_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p32_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p32"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p32"
+headline = "City Council Approves New Community Housing"
+text = "\"We are so pleased to announce our partnership with {company} to bring housing security to our most disadvantaged residents,\" said one councilor. According to the approved plan, new units are expected to be available sometime in the next 10 to 20 years"
+target_company = &"mafia"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p32_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p33_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p33"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p33"
+headline = "It's Time to Man Up, Move Out, and Sign Over that Deed"
+text = "{company} now going door to door trying to bring down property values"
+target_company = &"mafia"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p33_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p34_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p34"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p34"
+headline = "Housing Crashing: Is It Even Worth Buying Up The Neighborhood?"
+text = "What some thought would be a Get Rich Quick scheme has turned into a Be Poor Now burden. \"We thought it had hit rock bottom and bought in. Then it keep going down strat to the mantle\""
+target_company = &"mafia"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p34_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p9"
+mood = 1
+moves = 16
+headline = "Tax Refunds For Low Income Housing Providers in Historically Disadvantaged Neighborhoods"
+text = "\"We've been waiting years for this,\" said one {company} representative. You wouldn't believe how he pronounced \"years\""
+target_company = &"mafia"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p9"
+mood = 1
+moves = 8
+headline = "Lead Paint Nostalgia: Were Times Really Better?"
+text = "Some say it is all a matter of perspective, and how many paint chips your parents let you eat"
+target_company = &"mafia"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p8"
+moves = 4
+headline = "Grand Theft Furniture? Or Finders Keepers?"
+text = "{company} possession is nine tenths of the law, and possession just so happened to fall into their lap. What are they supposed to do? Throw it back?"
+target_company = &"mafia"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p35_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p35"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p35"
+headline = "Renters Rights: No, Your LandLord Can't Force You to Work for Him"
+text = "Remember, you are not a prisoner. Not yet"
+target_company = &"landlords"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p35_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p8"
+mood = 2
+moves = 2
+headline = "Stop Scamming Adults"
+text = "{company} finds itself in a public relations nightmare after popular opinion shifts on elder abuse"
+target_company = &"mafia"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p8"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p8"
+mood = 2
+moves = 1
+headline = "More Than Meat Was Butchered Here"
+text = "How a historic meatpacking qarehouse was turned into a glass shack that can't stand up straight. \"That's, uh, just how we designed it\""
+target_company = &"mafia"
+amount = -10
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p7"
@@ -424,8 +543,36 @@ subject = &"teamsters"
 outcomes = 16
 text = "Trust me, buy {company}, no matter the price. Then tell everyone you know to buy it"
 
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p9"
+subject = &"mafia"
+outcomes = 16
+text = "They're telling me {company} already started the fire. Get in quick"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p9"
+subject = &"mafia"
+outcomes = 8
+text = "Just ask a renter about {company} and you'll know you should be buying in"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p9"
+subject = &"mafia"
+outcomes = 2
+text = "Even the rats can't stand to live in a {company} home these days"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p9"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p9"
+subject = &"mafia"
+outcomes = 1
+text = "Might as well set your money on fire in {company}. All there houses already are"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8"), SubResource("Resource_whisp_company_rises_sharply_p9"), SubResource("Resource_whisp_company_rises_p9"), SubResource("Resource_whisp_company_falls_p9"), SubResource("Resource_whisp_company_falls_sharply_p9")])
