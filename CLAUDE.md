@@ -299,8 +299,14 @@ line, a caption reworded) has broken it before. Do these in order, every time.
 5. **Render again and compare with the first pictures, at full zoom.** Anything
    that moved or changed color and was not asked for is a fault in the change.
    Fix it before reporting.
-6. **Run `tests/unit/test_conventions.gd` and `tests/unit/test_table_layout.gd`.**
-   If one fails, the change broke a rule; do not edit the test to make it pass.
+6. **Run `tests/unit/test_conventions.gd`, `tests/unit/test_table_layout.gd`
+   and `tests/unit/test_look_lock.gd`.** If one of the first two fails, the
+   change broke a rule; do not edit the test to make it pass. The third is the
+   **look lock**: it compares every tab with a record of how it looks
+   (`tests/fixtures/look_lock.txt`) and lists what differs. A difference the
+   request did not name is a fault in the change. Only when every difference
+   was asked for, rewrite the record as the test's header says and commit it
+   with the change.
 7. **Say in the report** what was rendered, and list every visible difference,
    including the ones that were asked for.
 

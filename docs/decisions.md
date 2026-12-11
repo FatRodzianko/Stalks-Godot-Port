@@ -14923,3 +14923,48 @@ re-pinned on the same seed.
 **Not built.** Anything on the bond's own page, a line in the year in review,
 and new tooltip words; see `docs/stalkleheads-market-audit.md`, build plan 3
 step 2.
+
+### D390 - The look lock: the interface's look is recorded and compared
+
+**Date:** 2026-12-11. **Asked for by:** the owner, after sessions asked for a
+small change (text moved to a new line) came back with a section header in
+another color and a broken layout, days after D371 to D382 had standardized
+the interface.
+
+**Why the standard did not hold.** It was written in `docs/ui-reference.md`
+and enforced only where a rule could be read off a line of source (D371,
+D380). `CLAUDE.md`, the one file every session reads, did not point at it,
+and no test knew what a screen was supposed to look like. Both are fixed
+here.
+
+1. **`CLAUDE.md` has "Before touching any UI, however small":** seven steps,
+   the standard to read, a render before and after, and nothing changed that
+   the request did not name.
+2. **`tests/unit/test_look_lock.gd` compares the look with a record,**
+   `tests/fixtures/look_lock.txt`. It opens every StalkleHeads tab, each
+   side panel page, the NEWS panel and the base game's board on the real
+   playing screen. For each control on show it writes its Theme style, where
+   it starts, its width and its height; for each heading and button, its
+   words and the color it is drawn in.
+3. **It reads two different matches and keeps the lines both give.** What a
+   match's own figures and news decide differs between the two and drops
+   out, so adding news or changing a company does not trip the lock. A
+   record of one match would have failed on every content commit and been
+   switched off within a week.
+4. **A deliberate change rewrites the record** (one command, in the test's
+   header) and commits it with the change. The record's diff then says, line
+   by line, what changed in the look, which is what a reviewer needs to see
+   whether a session changed only what it was asked to.
+
+**What this rules out:** a change to a header's style, a column's place or
+width, or a wrapped line, that nobody notices. It does not stop a session
+rewriting the record to hide a fault; the rule in `CLAUDE.md` forbids it and
+the diff shows it.
+
+**Not covered:** screens the test does not open (title, lobby, dialogs),
+vertical positions (they follow how many lines the news runs to), and colors
+other than headings' and buttons'. A color changed inside the Theme for a
+figure or a row would not show here.
+
+**Checked when built:** with one header's style changed on purpose the test
+failed and listed that header; it gave the same record on repeated runs.

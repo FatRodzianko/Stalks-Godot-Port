@@ -1031,6 +1031,14 @@ over ENet:
     the board's rows end at SELL; the COMPANIES list is striped in the order shown (D373); the Market tab's review shortens a long name for its figure and leaves a short one alone (D375); an announcement's detail is its tooltip only
     when cut off (`test_margin_screen.gd`); the
     MESSAGES list stands over the READY box
+- **`tests/unit/test_look_lock.gd`** (D390): the look of every StalkleHeads
+  tab, each side panel page, the NEWS panel and the base game's board,
+  compared with the record in `tests/fixtures/look_lock.txt`: each control's
+  Theme style, where it starts, its width and height, and each heading's and
+  button's words and color. Read from two different matches, keeping what
+  both give, so new content does not trip it. Not covered: the title screen,
+  the lobby, the dialogs, where things stand vertically, and the colors of
+  anything but headings and buttons.
 - **`tests/unit/test_conventions.gd`**: no `theme_override_` in a StalkleHeads
   scene or a kit row scene; no sort mark typed as `^` or `v` in `src/ui`.
   Since D380 three more: no StalkleHeads script sets a stylebox, font, font
