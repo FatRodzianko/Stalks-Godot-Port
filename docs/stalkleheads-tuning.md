@@ -1468,3 +1468,64 @@ separate generator, so the matches are not the same ones):
 The tool's `--tide*` options are overrides of the game's tide from here on,
 so a figure in an earlier section given as "`--tide=50 --tide-limit=120
 --growth-shift=1`" is this game with no option at all.
+
+## The baseline after build plan 3 (2026-12-10, D387 and D389)
+
+The game as built with the market tide, the second growth point and the
+bond's rate following the tide (1 to 5). **This is the baseline to compare a
+change against**; it replaces "The baseline after the market tide" above,
+which was measured before the bond's rate was built. Nothing in the tool is
+overridden: `levers: published values`.
+
+`tools/balance_report.gd`, 1,000 matches (seeds 0-999), the ten standard
+strategies, all flow:
+
+| Measure | 10 y, shipped news | 10 y, even news | 25 y, shipped | 25 y, even |
+|---|---|---|---|---|
+| Leading strategy, share of wins | TREND 25.4% | TREND 25.2% | TREND 32.4% | LOWPE 30.8% (TREND 29.5%) |
+| LOWPE / INCOME / FOLLOW share | 18.6 / 15.4 / 14.7% | 18.7 / 15.2 / 14.2% | 30.8 / 15.1 / 12.1% | 30.8 / 18.2 / 12.1% |
+| Bond's share of wins | 3.9% | 4.2% | 0.3% | 0.7% |
+| Bull years | 53.0% | 52.9% | 52.4% | 52.4% |
+| Bankruptcies a match | 1.11 | 1.07 | 3.82 | 3.71 |
+| Splits a match | 3.06 | 3.04 | 6.50 | 6.49 |
+| Squeezes a match | 0.78 | 0.96 | 2.23 | 2.63 |
+| Years three-quarters of companies move together | 33.9% | 34.7% | 33.7% | 34.5% |
+| TREND, median end worth | 24,222 | 24,888 | 110,291 | 101,836 |
+| BOND, median (p10 to p90) | 13,331 (12,147 to 14,821) | 13,355 (12,131 to 14,799) | 20,543 (15,531 to 27,915) | 20,615 (15,633 to 27,637) |
+
+The bond no longer ends every match on one figure; its median is within 1%
+of the fixed-coupon figure (13,426 at ten years).
+
+`tools/market_audit.gd`, 300 matches, the desk only:
+
+| Measure | 10 y, shipped | 10 y, even | 25 y, shipped | 25 y, even |
+|---|---|---|---|---|
+| A company priced 1-5: fails next year | 22.9% | 24.7% | 23.3% | 21.3% |
+| A company priced 1-5: doubles or more | 28.2% | 29.1% | 24.1% | 26.3% |
+| Company-years doubling / losing half | 2.86% / 10.07% | 2.93% / 9.85% | 3.52% / 9.95% | 3.71% / 9.82% |
+| Dividends paid of what is owed | 98.2% | 98.2% | 98.0% | 98.0% |
+| Index total return, mean / median | +41% / +30% | +41% / +27% | +83% / +52% | +87% / +61% |
+| Index as posted, mean / median | +21% / +12% | +21% / +6% | +37% / +2% | +41% / +18% |
+
+**The players who read the rate or time the market** (shipped news, fifteen
+strategies in one match, so the shares are not comparable with the table
+above):
+
+| Strategy | 10 y median | 10 y wins | 25 y median | 25 y wins |
+|---|---|---|---|---|
+| TREND | 25,378 | 26.8% | 116,118 | 30.7% |
+| TSAVER (TREND, bond when it pays 4 or more) | 22,538 | 22.1% | 78,308 | 20.7% |
+| INDEX | 13,562 | 0.0% | 18,678 | 0.0% |
+| BOND | 13,331 | 2.2% | 20,693 | 0.2% |
+| SAVER (bond when it pays over 3, else index) | 13,361 | 0.9% | 19,350 | 0.0% |
+| DIPPER (buys after a fall) | 12,121 | 0.4% | 13,765 | 0.0% |
+| RIDER (rides last year's move) | 15,449 | 2.4% | 29,026 | 0.9% |
+
+Reading the rate wins nothing: SAVER ends where the bond and the index do,
+and TSAVER does worse than plain TREND. Neither timing player comes near the
+leaders. The walk and its visible rate give a mechanical player nothing to
+exploit, as the study found.
+
+**Still true and not addressed here:** at 25 years the leader holds about
+31-32% of wins (30% is the ten-year ceiling; 25 years is recorded, not
+asserted), and FOLLOW's tenth-percentile result is ruin at any length.

@@ -479,7 +479,7 @@ func _init() -> void:
 	print("  paid %.1f%% of what the policies owe; the rest is lost to whole dollars" % [100.0 * paid_total / maxf(1.0, owed)])
 	print("  company-years owed something and paid 0: %.1f%%" % [100.0 * payer_zero / maxf(1.0, payer_rows)])
 	yields.sort()
-	print("  yield of a company owed something: p25 %.1f%%  median %.1f%%  p75 %.1f%%  (the bond pays 3%%)" % [_atf(yields, 0.25), _atf(yields, 0.5), _atf(yields, 0.75)])
+	print("  yield of a company owed something: p25 %.1f%%  median %.1f%%  p75 %.1f%%  (the bond pays 1 to 5%%, 3 at rest)" % [_atf(yields, 0.25), _atf(yields, 0.5), _atf(yields, 0.75)])
 	var yield_line: String = "  mean yield by year, index / companies:"
 	for y: int in years:
 		if y < 3 or y == years - 1 or (y + 1) % 5 == 0:

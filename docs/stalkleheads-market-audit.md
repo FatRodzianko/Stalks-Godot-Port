@@ -1092,7 +1092,7 @@ then measured again; see "The baseline after growth +1" in
 what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
 news set. Adopting it would also move every baseline again.
 
-## Build plan 3 (2026-12-10, steps 1 and 2 built)
+## Build plan 3 (2026-12-10, complete)
 
 **What the owner chose.** A market-wide walk of ±50 a year, one more point
 of growth to pay back the bull years the walk costs, and the bond's coupon
@@ -1193,7 +1193,15 @@ None is drafted here.
 
 **Estimate.** 6-9 h, mockups included.
 
-### Step 3: measure the result
+### Step 3: measure the result (done 2026-12-10)
+
+Measured on the built game; the figures are in
+`docs/stalkleheads-tuning.md`, "The baseline after build plan 3". In short,
+at ten years on the shipped news: bull years 53.0%, TREND 25.4% of wins,
+1.11 bankruptcies a match, three-quarters of companies moving together in
+33.9% of years, a company priced 1-5 failing 22.9% of the time and doubling
+28.2%. Reading the bond's rate or timing the tide wins a mechanical player
+nothing.
 
 The balance sweep and the audit at 10 and 25 years on both news sets, and
 the baselines in `docs/stalkleheads-tuning.md` recorded again. 1.5-2 h.
