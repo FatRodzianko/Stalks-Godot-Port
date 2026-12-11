@@ -1164,9 +1164,12 @@ just a simple graph of the interest rate". Not designed; it needs a real-game
 mockup first. The rate for each past year is in the record
 (`EarningsYearResult.dividend_tenths` for the bond).
 
-**Also open:** the year in review does not say the rate moved; the
-"Risk-free" tooltip does not say the rate moves; the ledger's "Multiple"
-tooltip does not name the tide. The words are the owner's to choose.
+**Also open:** the year in review does not say the rate moved.
+
+**Tooltips, done 2026-12-10 at the owner's word:** the ledger's "Multiple"
+tooltip names the tide as "interest rates", and the "Risk-free" tooltip says
+the rate is lower when the market is high and higher when it is low
+(`TermTips.LEDGER_MULTIPLE`, `RISK_FREE`).
 
 - The coupon for the coming year is set from the tide as it stands while
   that year's trading is open: 3 at rest, down to the bottom of the range

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch)
 
 ---
 
@@ -3397,7 +3397,10 @@ number is worth more than an impression, but an impression is worth writing too.
   the richest desk trader", "held the big dividend payers", "no plan").
 - **c.** Your final net worth and your place.
 - **d.** The yardstick: everything in BERRY BONDS from year 1 ends a ten-year match
-  at **13,426** and a 25-year match at **20,893** (starting cash 10,000). Did you
+  at about **13,300** and a 25-year match at about **20,500** (starting cash
+  10,000). It is no longer one figure: the bond's rate moves with the market
+  (decisions.md D389), so nine matches in ten end between 12,100 and 14,800
+  at ten years, and between 15,500 and 27,900 at 25. Did you
   beat it?
 - **e.** How many years an entry under **SHORT INTEREST** (on the side panel's
   **DESK** page) ended **FLAGGED**, and how many short squeezes started (an entry
@@ -3434,7 +3437,7 @@ number is worth more than an impression, but an impression is worth writing too.
 17. Read "why the price moved". If it does not explain the move to you, note the company and the year (sheet line **g**).
 18. Repeat steps 8-17 until the final standings show.
 19. Write down your final net worth (sheet line **c**).
-20. Compare it with 13,426 (sheet line **d**).
+20. Compare it with about 13,300 (sheet line **d**).
 21. Fill in the rest of the sheet.
 22. Close the game window.
 
@@ -3474,7 +3477,7 @@ For the long-match question in [stalkleheads-tuning.md](stalkleheads-tuning.md)
 2. At year 10, write down your net worth and your place.
 3. At the end, write down your final net worth and your place.
 4. Write one line: did the last fifteen years feel decided, or still open?
-5. Compare your final net worth with 20,893 (sheet line **d**).
+5. Compare your final net worth with about 20,500 (sheet line **d**).
 
 <a id="section-ae"></a>
 
@@ -6058,6 +6061,56 @@ One machine, no Steam, a build containing D382.
 18. Check **READY** stands over the red square on your line.
 19. Start a new game with **Game** set to **StalkleHeads**.
 20. Check its top and bottom bars look as they did before.
+
+<a id="section-ch"></a>
+
+### CH - The market tide, the bond's rate and "dollars" (decisions.md D387, D388, D389)
+
+One machine, no Steam, a build containing D389.
+
+What this checks: the bond's rate starts at 3, moves between 1 and 5 from
+year to year, is paid as shown, and reads the same in the three places it
+appears. The market tide itself has no screen of its own; the rate is how it
+shows.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Click **Close** on the news, if it is open.
+6. Scroll the **EXCHANGE** board to the bottom, to **INDEX AND BOND**.
+7. Check the **BERRY** row's **DIV** reads **3.0**.
+8. Hover over the **DIV** heading.
+9. Check the tooltip says "dollars", not "coins".
+10. Click **MARKET**.
+11. Check the **Risk-free** line reads **3.0%**.
+12. Hover over the word **Risk-free**.
+13. Check the tooltip says the rate is lower when the market is high and higher when the market is low.
+14. Click **EXCHANGE**.
+15. Buy 10 of **BERRY** and nothing else.
+16. Write down your **CASH** and the **BERRY** row's **DIV**.
+17. Click **Ready for New Year**.
+18. Click **Close** on the news.
+19. Check **CASH** rose by exactly 10 times the DIV you wrote down, with any fraction of a dollar dropped (10 at 3.0 is 30; 10 at 2.7 is 27).
+20. Check the **BERRY** row's **PRICE** is still **100**.
+21. Click **MARKET**.
+22. Check the **Risk-free** percent is the same number as the **BERRY** row's **DIV** now.
+23. Repeat steps 14 and 16 to 22 for five more years.
+24. Check the **DIV** was never under **1.0** or over **5.0**.
+25. Check the **DIV** changed in at least one of those years.
+26. Check that after a year in which most companies fell, the **DIV** went up or stayed, and after a year in which most rose, it went down or stayed.
+27. Click **COMPANY**.
+28. Scroll to the line under the earnings table that starts **Earnings yield**.
+29. Check its "against risk-free" percent is the same as the **Risk-free** line on the **MARKET** tab.
+30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
+31. Check the tooltip lists "interest rates" and says "each dollar of earnings".
+
+#### What a failure here means
+
+- **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
+- **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
+- **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
+- **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
 
 ### Known gaps, so they are not surprises
 

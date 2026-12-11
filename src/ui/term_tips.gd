@@ -58,7 +58,8 @@ const MOOD: String = (
 )
 const BREADTH: String = "How many companies rose this year, out of those still trading."
 const RISK_FREE: String = (
-	"What BERRY BONDS pays a year for its price: the safe return.\n"
+	"What BERRY BONDS pays this year for its price: the safe return.\n"
+	+ "It is lower when the market is high and higher when the market is low.\n"
 	+ "Compare a company's earnings yield with it."
 )
 const SENTIMENT: String = (
@@ -97,7 +98,7 @@ const YEAR_ON_YEAR: String = "The price's move this year as a percentage of last
 const LEDGER_EARNINGS: String = "The part of the move from earnings per share rising or falling."
 const LEDGER_MULTIPLE: String = (
 	"The part from what the market pays for each dollar of earnings:\n"
-	+ "sentiment, the company's regime, and the limits on how high or low that goes."
+	+ "sentiment, interest rates, the company's regime, and the limits on how high or low that goes."
 )
 const LEDGER_INDUSTRY: String = "The part from how the market rates the company's industry this year (its standing)."
 const LEDGER_EVENT: String = "This year's special event, in full."
