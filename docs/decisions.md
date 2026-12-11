@@ -15044,3 +15044,43 @@ is chosen to fit the column.
 its words are the owner's to settle. The code still calls the line
 `Line.RISK_FREE` and the readout `MarketReadouts.risk_free_percent`, which
 name the same figure.
+
+### D393 - Market tab: the P/E's and the bond rate's change on the year
+
+**Date:** 2026-12-11. **Asked for by:** the owner ("The "Index level" on the
+market page shows a "+5" or whatever the change is for the index level. Maybe
+use that for the bond also?", "should the "Market PE" row show the yearly
+change as well?"). **Colored:** chosen by the owner from renders of a colored
+and a plain version.
+
+**Decision.** In THE MARKET table, the Market P/E line and the Bond rate line
+each show how far the figure moved on the year, in the third column, where
+Index level has always shown its change.
+
+- Market P/E: `MarketReadouts.market_pe_change`, to one place: "-2.2".
+- Bond rate: `MarketReadouts.bond_rate_change_tenths`, in points of the rate:
+  5.0% after 4.4% reads "+0.6".
+- Both are written and colored by the rule the index's change already
+  follows: a sign and the figure, green above zero, red below, and a grey
+  dash when it did not move, which is also what year 0 shows.
+  `Palette.format_change_tenths` writes them; `Palette.for_change` colors
+  them.
+
+**Nothing else changed:** no width, gap, style or container. Compared by
+script against renders of main at year 0, year 1, year 6 and with the largest
+holdings, only the pixels inside the two cells differ.
+
+**How wide they get.** Over 300 seeded matches of 20 years the P/E's change
+ran from -31.7 to +41.1, five characters in a six-character column, and
+reached 10.0 or more in 32 of 6,000 years. The bond rate's ran from -0.9 to
++0.9 and by D389 can never pass 4.0: four characters. A five-character change
+is rendered by `tools/stalkleheads_shot.tscn -- --audit <folder> --worst`,
+frame `market_largest_pe_change`, which types +41.1 into that one cell: it
+stands 7 px clear of the P/E beside it and nothing else on the tab moves.
+
+**No tooltip** on either figure, as the index's change has none. The captions
+beside them keep theirs.
+
+**What this rules out:** reading green on the bond rate's change as good news
+for the market. The color says only which way the figure went; the rate goes
+up when the market is low (D389).

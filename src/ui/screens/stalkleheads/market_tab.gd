@@ -320,7 +320,11 @@ func _refresh_stats(state: GameState) -> void:
 		_lines[Line.INDEX].set_texts(["Index level", str(index.price), Palette.format_change(index.last_yearly_change), "  " + move])
 		_lines[Line.INDEX].set_cell_colour(2, Palette.for_change(index.last_yearly_change))
 
+	# The P/E's change on the year, written and colored as the index's is.
+	var pe_change: int = roundi(MarketReadouts.market_pe_change(state) * 10.0)
 	_lines[Line.PE].set_cell(1, Palette.format_decimal(MarketReadouts.market_pe(state), 1))
+	_lines[Line.PE].set_cell(2, Palette.format_change_tenths(pe_change))
+	_lines[Line.PE].set_cell_colour(2, Palette.for_change(pe_change))
 
 	var bulls: Vector2i = MarketReadouts.bull_years(state, MOOD_YEARS)
 	if latest != null:
@@ -339,6 +343,10 @@ func _refresh_stats(state: GameState) -> void:
 
 	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
 	_lines[Line.RISK_FREE].set_cell(1, Palette.format_percent_decimal(MarketReadouts.risk_free_percent(state)))
+	# The rate's change on the year, in tenths, as the index's change is shown.
+	var rate_change: int = MarketReadouts.bond_rate_change_tenths(state)
+	_lines[Line.RISK_FREE].set_cell(2, Palette.format_change_tenths(rate_change))
+	_lines[Line.RISK_FREE].set_cell_colour(2, Palette.for_change(rate_change))
 	if bond != null:
 		_lines[Line.RISK_FREE].set_cell(3, "  " + bond.definition.display_name)
 

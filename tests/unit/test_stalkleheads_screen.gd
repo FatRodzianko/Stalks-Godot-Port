@@ -1533,6 +1533,39 @@ func test_year_zero_has_no_review_on_the_market_tab() -> void:
 	assert_false(_tabs().market_tab().review().visible)
 
 
+## D393: the Market P/E and Bond rate lines show how far each moved on the
+## year, in the column where Index level shows its change.
+func test_the_market_tab_shows_the_pe_and_bond_rate_changes() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var pe_change: int = roundi(MarketReadouts.market_pe_change(_state()) * 10.0)
+	var rate_change: int = MarketReadouts.bond_rate_change_tenths(_state())
+	assert_ne(pe_change, 0, "a year in which the P/E moved")
+	assert_ne(rate_change, 0, "a year in which the rate moved")
+	var market: MarketTab = _tabs().market_tab()
+	assert_string_contains(market.stat_line(MarketTab.Line.PE), " " + Palette.format_change_tenths(pe_change))
+	assert_string_contains(market.stat_line(MarketTab.Line.RISK_FREE), " " + Palette.format_change_tenths(rate_change))
+
+
+## D393: before any year is played neither has moved, and each shows the dash
+## the index's change shows.
+func test_year_zero_shows_a_dash_for_the_pe_and_bond_rate_changes() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var market: MarketTab = _tabs().market_tab()
+	assert_string_contains(market.stat_line(MarketTab.Line.PE), Palette.format_change(0))
+	assert_string_contains(market.stat_line(MarketTab.Line.RISK_FREE), Palette.format_change(0))
+
+
+## D393: a change kept in tenths is written signed, to one place, and as the
+## whole-number change's dash when it is nothing.
+func test_a_change_in_tenths_is_written_signed_to_one_place() -> void:
+	assert_eq(Palette.format_change_tenths(5), "+0.5")
+	assert_eq(Palette.format_change_tenths(-22), "-2.2")
+	assert_eq(Palette.format_change_tenths(411), "+41.1")
+	assert_eq(Palette.format_change_tenths(0), Palette.format_change(0))
+
+
 ## D191: the company list marks what you own with * and says so in its heading.
 func test_the_company_list_stars_what_you_own() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)

@@ -174,6 +174,18 @@ func run() -> void:
 	tabs.select_tab(MarketTabs.Tab.MUSIC)
 	await _shot(screen, "music")
 
+	# `--worst` only: the Market tab with the P/E's change at the largest the
+	# game produced in 300 seeded matches of 20 years, +41.1 (decisions.md
+	# D393), to show a five-character change in its six-character cell. Typed
+	# into that one cell; nothing else on the tab is altered.
+	if case == "worst":
+		tabs.select_tab(MarketTabs.Tab.MARKET)
+		right_scroll.scroll_vertical = 0
+		for row: Node in market_tab.get_node("%Stats").get_children():
+			if row is CellRow and (row as CellRow).cell_text(0) == "Market P/E":
+				(row as CellRow).set_cell(2, "+41.1")
+		await _shot(screen, "market_largest_pe_change")
+
 	tabs.select_tab(MarketTabs.Tab.EXCHANGE)
 	screen.get_node("%EventFlavour").more_requested.emit()
 	await _shot(screen, "year_digest")

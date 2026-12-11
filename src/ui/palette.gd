@@ -115,6 +115,19 @@ static func format_change(delta: int) -> String:
 	return "—"
 
 
+## A signed change kept in tenths, written to one place the way
+## `format_change` writes a whole one: +0.5, -2.2, or an em dash when it did
+## not move. For the Market tab's P/E and bond rate changes (decisions.md
+## D393).
+static func format_change_tenths(tenths: int) -> String:
+	if tenths == 0:
+		return format_change(0)
+	var text: String = format_decimal(float(absi(tenths)) / 10.0, 1)
+	if tenths > 0:
+		return "+" + text
+	return "-" + text
+
+
 ## What a figure that does not exist is printed as: a P/E with no earnings, an
 ## average of nothing (`MarketReadouts.NONE`).
 const NO_FIGURE: String = "--"

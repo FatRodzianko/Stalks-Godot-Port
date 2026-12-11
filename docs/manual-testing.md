@@ -6104,12 +6104,18 @@ shows.
 29. Check its "against risk-free" percent is the same as the **Bond rate** line on the **MARKET** tab.
 30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
 31. Check the tooltip lists "interest rates" and says "each dollar of earnings".
+32. Click **MARKET**.
+33. Check the **Market P/E** line has a signed figure after the P/E, such as **-2.2**, or a grey dash.
+34. Check that figure is green when it starts with **+** and red when it starts with **-**.
+35. Check the **Bond rate** line has the same kind of figure after the percent.
+36. Check that figure is this year's **Bond rate** less the **DIV** you wrote down for the year before (3.0 then 3.6% reads **+0.6**).
 
 #### What a failure here means
 
 - **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
 - **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
 - **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
+- **Step 36 not the difference**: write down both rates and the figure shown.
 - **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
 
 ### Known gaps, so they are not surprises
