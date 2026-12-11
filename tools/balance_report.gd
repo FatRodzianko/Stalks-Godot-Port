@@ -459,7 +459,7 @@ func _init() -> void:
 				levers.tide_limit = value.to_float()
 			"--bond-rate":
 				levers.bond_rate_swing = value.to_float()
-				if levers.bond_rate_swing < 0.0 or levers.bond_rate_swing > 3.0:
+				if not value.is_valid_float() or levers.bond_rate_swing < 0.0 or levers.bond_rate_swing > 3.0:
 					_fail("--bond-rate must be 0 to 3.")
 					return
 			"--sentiment-gain":

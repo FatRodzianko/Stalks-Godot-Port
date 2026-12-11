@@ -69,7 +69,7 @@ extends GutTest
 
 
 ## sha256 of the canonical record. Change only by the procedure above.
-const GOLDEN_HASH: String = "0bd01a2a93669e61a50acd85b812f06b31f045829b4996f4a819a6814fc02360"
+const GOLDEN_HASH: String = "b47f193b577153399333a6086b0b774d85d5e54574ae2c2511407dd1b7a70dad"
 
 ## Chosen, not arbitrary: the match has to contain a short squeeze and wipe
 ## the borrower out exactly once (`_assert_the_match_exercised_everything`).

@@ -272,20 +272,48 @@ func performance_of(company: CompanyState) -> float:
 # that its yield is the risk-free rate the 12.5x base multiple is measured
 # against. These are readouts; nothing in the price path reads them.
 
-## What one bond pays a year. The same in both moods, which is what lets it be
-## a yardstick in a mode where the mood is only a report.
+## How far the bond's coupon moves from its authored figure when the market
+## tide is at its limit, in tenths of a dollar (decisions.md D389): 20 is 2
+## dollars, so the shipped bond pays 1 with the tide at the top and 5 with it
+## at the bottom.
+const BOND_RATE_SWING_TENTHS: int = 20
+
+## What one bond pays a year with the market tide at rest: the authored
+## coupon. The same in both moods, which is what lets it be a yardstick in a
+## mode where the mood is only a report.
 static func bond_coupon(bond: StalkDefinition) -> int:
 	return bond.bull_dividend
 
 
-## The bond's yield in percent: coupon over price. 3.0 on the shipped bond.
+## The bond's yield in percent with the tide at rest: coupon over price. 3.0
+## on the shipped bond.
 static func risk_free_yield_percent(bond: StalkDefinition) -> float:
 	if bond.starting_price <= 0:
 		return 0.0
 	return float(bond_coupon(bond)) * 100.0 / float(bond.starting_price)
 
 
-## The bond's coupon in tenths of a dollar, the unit every dividend per share
+## What the bond pays a share, in tenths of a dollar, for a year whose trading
+## is open while the market tide stands at `tide` (D389). The tide lifts what
+## the market pays for companies, and the bond's rate moves the other way: a
+## straight line from the authored coupon at rest, `BOND_RATE_SWING_TENTHS`
+## less at the top of the tide and as much more at the bottom, never under 0.
+## A year pays the rate that stood before it, so a player knows it when
+## buying.
+static func bond_coupon_tenths_at(bond: StalkDefinition, tide: float) -> int:
+	var moved: float = float(BOND_RATE_SWING_TENTHS) * tide / ValuationRules.TIDE_LIMIT
+	return maxi(0, bond_coupon_tenths(bond) - roundi(moved))
+
+
+## The bond's yield in percent at that rate: the risk-free rate now.
+static func risk_free_yield_percent_at(bond: StalkDefinition, tide: float) -> float:
+	if bond.starting_price <= 0:
+		return 0.0
+	var tenths: float = float(bond_coupon_tenths_at(bond, tide))
+	return tenths / float(DividendRules.TENTHS) * 100.0 / float(bond.starting_price)
+
+
+## The bond's coupon with the tide at rest, in tenths of a dollar, the unit every dividend per share
 ## is kept in (`DividendRules.dividend_tenths`).
 static func bond_coupon_tenths(bond: StalkDefinition) -> int:
 	return bond_coupon(bond) * DividendRules.TENTHS

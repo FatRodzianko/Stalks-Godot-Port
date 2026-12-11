@@ -283,6 +283,7 @@ func test_bull_years_counts_the_latest_moods() -> void:
 
 
 ## The board's DIV is what the row paid last year; at year 0, what it would.
+## The bond's is what it will pay for the year now open (D389).
 func test_the_dividend_shown_is_last_years_payout() -> void:
 	var opening: WireMatch = _match(0)
 	var company: CompanyState = opening.state.market.companies[0]
@@ -293,6 +294,11 @@ func test_the_dividend_shown_is_last_years_payout() -> void:
 	for row: StalkState in played.state.stalks:
 		if row.is_bankrupt:
 			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), 0)
+		elif row.id == EarningsMarket.BOND_ID:
+			var coming: int = EarningsMarket.bond_coupon_tenths_at(row.definition, played.state.market.tide)
+			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), coming)
+			assert_almost_eq(MarketReadouts.risk_free_percent(played.state), float(coming) / 10.0, 0.000001,
+				"and the risk-free rate is that coupon on the bond's price of 100")
 		else:
 			assert_eq(MarketReadouts.dividend_shown(played.state, row.id), latest.dividend_tenths[row.id])
 

@@ -22,7 +22,10 @@ extends Control
 ## trader's chatter under its line, and frame 72 the side panel's DESK page
 ## scrolled to its CHATTER (phase S8). Frame 76 is the Market tab with its
 ## whispers and their sources, and frame 81 its whisper history open over the
-## right half (decisions.md D205). A developer tool: `tools/` is not
+## right half (decisions.md D205). Frame 86 is the Exchange scrolled to the
+## bond and the index, frame 91 the bond's own page and frame 98 a company's
+## page scrolled to its earnings yield against the risk-free rate (D389); run
+## with `--quit-after 100` for these. A developer tool: `tools/` is not
 ## exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
@@ -156,3 +159,15 @@ func _process(_delta: float) -> void:
 			right.scroll_vertical = 0
 		78:
 			tabs.market_tab().show_history()
+		83:
+			tabs.select_tab(MarketTabs.Tab.EXCHANGE)
+			var board: ScrollContainer = tabs.get_node("%ExchangeTab").get_node("%BoardScroll")
+			board.scroll_vertical = 10000
+		88:
+			tabs.show_company(EarningsMarket.BOND_ID)
+		93:
+			tabs.show_company(_stage.game().session().state().market.companies[0].id)
+			tabs.company_tab().select_view(CompanyTab.View.TABLE)
+		95:
+			var page: ScrollContainer = tabs.company_tab().get_node("Scroll")
+			page.scroll_vertical = 130

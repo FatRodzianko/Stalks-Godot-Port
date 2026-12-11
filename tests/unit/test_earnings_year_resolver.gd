@@ -703,16 +703,39 @@ func test_a_dear_company_in_distress_loses_a_sliver_and_lives() -> void:
 
 # ----------------------------------------------------- the bond as yardstick
 
-func test_the_bond_never_moves_and_always_pays_its_coupon() -> void:
+## The bond's price never moves. What it pays does (D389): each year pays the
+## rate the market tide stood at while that year's trading was open, so it is
+## known before the year is played.
+func test_the_bond_never_moves_and_pays_the_rate_announced_for_the_year() -> void:
 	var state: GameState = _new_state(30)
 	state.players[0].set_shares(EarningsMarket.BOND_ID, 10)
-	for result: EarningsYearResult in _run(17, 30, state):
+	var bond: StalkDefinition = _library.stalk_by_id(EarningsMarket.BOND_ID)
+	var resolver: EarningsYearResolver = _shipped_resolver()
+	var rng: RandomNumberGenerator = StalksFixture.rng(17)
+	var rates: Dictionary[int, bool] = {}
+	for year: int in 30:
+		var announced: int = EarningsMarket.bond_coupon_tenths_at(bond, state.market.tide)
+		assert_eq(MarketReadouts.dividend_shown(state, EarningsMarket.BOND_ID), announced, "what the board shows")
+		var cash: int = state.players[0].cash
+		var result: EarningsYearResult = resolver.advance_year(state, rng)
 		var change: StalkYearChange = result.change_for(EarningsMarket.BOND_ID)
 		assert_eq(change.price_after, 100)
 		assert_false(change.did_split)
 		assert_false(change.went_bankrupt)
-		assert_eq(result.dividend_tenths[EarningsMarket.BOND_ID], 30, "in a %s year" % MarketMood.label(result.mood))
+		assert_eq(result.dividend_tenths[EarningsMarket.BOND_ID], announced, "year %d" % result.year)
+		assert_eq(state.players[0].cash - cash, DividendRules.paid_on(10, announced))
+		rates[announced] = true
 	assert_eq(state.players[0].shares_of(EarningsMarket.BOND_ID), 10)
+	assert_gt(rates.size(), 3, "and over thirty years the rate moves")
+
+
+func test_the_bonds_rate_runs_from_one_to_five_against_the_tide() -> void:
+	var bond: StalkDefinition = _library.stalk_by_id(EarningsMarket.BOND_ID)
+	assert_eq(EarningsMarket.bond_coupon_tenths_at(bond, 0.0), 30, "3 at rest")
+	assert_eq(EarningsMarket.bond_coupon_tenths_at(bond, ValuationRules.TIDE_LIMIT), 10, "1 with the market at its highest")
+	assert_eq(EarningsMarket.bond_coupon_tenths_at(bond, -ValuationRules.TIDE_LIMIT), 50, "5 with it at its lowest")
+	assert_eq(EarningsMarket.bond_coupon_tenths_at(bond, -60.0), 40)
+	assert_almost_eq(EarningsMarket.risk_free_yield_percent_at(bond, -60.0), 4.0, 0.000001)
 
 
 func test_the_bond_is_the_risk_free_rate_the_base_multiple_is_measured_against() -> void:

@@ -203,9 +203,11 @@ func tide_limit_used() -> float:
 ## top (every valuation lifted) pays 1 a share and a tide at the bottom pays
 ## 5, in a straight line between, kept in tenths of a dollar. The coupon a year
 ## pays is the one the tide stood at when the year's trading was open, so a
-## player knows it before buying. 0 = the fixed coupon, which is the game's.
-## Needs a tide. The NPC desk's own bond holding is still paid 3.
-var bond_rate_swing: float = 0.0
+## player knows it before buying. **The game does this since decisions.md
+## D389**, at 2 (`EarningsMarket.BOND_RATE_SWING_TENTHS`); this is an override
+## for measuring other sizes. Below 0 (the default) is the game's; 0 is a
+## fixed coupon.
+var bond_rate_swing: float = -1.0
 
 ## Sentiment's gain (`ValuationRules.SENTIMENT_GAIN`), as a multiple of the
 ## published 0.02 turns per point of last year's index move. 1 = published.
@@ -420,7 +422,7 @@ func changes_anything() -> bool:
 		return true
 	if tide_swing >= 0 or tide_keep != 1.0 or tide_limit >= 0.0:
 		return true
-	if sentiment_gain != 1.0 or bond_rate_swing != 0.0:
+	if sentiment_gain != 1.0 or bond_rate_swing >= 0.0:
 		return true
 	if news_percent or distress_margin != 1.0 or fail_below > 0:
 		return true
@@ -566,7 +568,7 @@ func describe() -> String:
 		parts.append("market news %s" % market_news)
 	if tide_swing >= 0 or tide_keep != 1.0 or tide_limit >= 0.0:
 		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing_used(), tide_keep, tide_limit_used()])
-	if bond_rate_swing != 0.0:
+	if bond_rate_swing >= 0.0:
 		parts.append("bond coupon 3 +/-%.1f with the tide" % bond_rate_swing)
 	if sentiment_gain != 1.0:
 		parts.append("sentiment gain x%.1f" % sentiment_gain)

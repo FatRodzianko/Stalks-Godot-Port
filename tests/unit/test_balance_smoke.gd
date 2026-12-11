@@ -87,10 +87,15 @@ func test_follow_plays_and_the_desk_has_a_best_trader() -> void:
 
 
 func test_the_bond_player_earns_the_coupon_and_nothing_else() -> void:
-	# 10,000 at 100 a share and 3 a share a year, reinvested each year: the
-	# market cannot touch it, so it is the same figure in every match.
+	# 10,000 at 100 a share, the coupon reinvested each year. The price never
+	# moves, and the coupon is 1 to 5 a share with the market tide (D389), so
+	# ten years end between 1% and 5% a year compounded, and not on one
+	# figure in every match.
+	var seen: Dictionary[int, bool] = {}
 	for run: BalanceMatch.Result in _runs:
-		assert_eq(run.net_worth[&"BOND"], 13426)
+		assert_between(run.net_worth[&"BOND"], 11046, 16289)
+		seen[run.net_worth[&"BOND"]] = true
+	assert_gt(seen.size(), 1, "the rate moves with the match")
 
 
 func test_the_market_still_moves_like_a_market() -> void:
@@ -599,6 +604,7 @@ func test_the_bond_rate_lever_moves_the_coupon() -> void:
 	var tide: Levers = Levers.new()
 	tide.tide_swing = 50
 	tide.tide_limit = 120.0
+	tide.bond_rate_swing = 0.0
 	var rate: Levers = Levers.new()
 	rate.tide_swing = 50
 	rate.tide_limit = 120.0

@@ -309,6 +309,9 @@ class YearInProgress:
 	var changes: Dictionary[StringName, StalkYearChange] = {}
 	var alive: Array[CompanyState] = []
 	var before: Dictionary[StringName, CompanyState] = {}
+	## What the bond pays a share this year, in tenths: the rate that stood
+	## while the year's trading was open, before the tide moved (D389).
+	var bond_tenths: int = 0
 
 
 ## The start of a year, the same on both paths: the year number, last year's
@@ -328,6 +331,7 @@ func _open_year(state: GameState, result: EarningsYearResult) -> YearInProgress:
 		row.last_yearly_change = 0
 
 	var year: YearInProgress = YearInProgress.new()
+	year.bond_tenths = bond_rate_tenths(state)
 	for row: StalkState in state.stalks:
 		var change: StalkYearChange = StalkYearChange.new()
 		change.stalk_id = row.id
@@ -458,7 +462,7 @@ func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInPr
 	_apply_splits(state, alive, changes)
 
 	# 10. Dividends, on post-split share counts.
-	_pay_dividends(state, result)
+	_pay_dividends(state, result, year.bond_tenths)
 
 	# The year's record of every company, for the screens (decisions.md D179).
 	# Here, at the end of the half both paths share, so a client's is the host's.
@@ -530,6 +534,17 @@ func flow_limit_fraction(_state: GameState) -> float:
 ## premium; nothing in the game overrides it.
 func valuation_performance(market: EarningsMarket, company: CompanyState) -> float:
 	return market.performance_of(company)
+
+
+## What the bond pays a share for the year about to be played, in tenths of a
+## dollar: from the market tide as it stands now
+## (`EarningsMarket.bond_coupon_tenths_at`, D389). 0 on a board with no bond.
+## **Overridden by the balance tool only**, to measure other ranges.
+func bond_rate_tenths(state: GameState) -> int:
+	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
+	if bond == null:
+		return 0
+	return EarningsMarket.bond_coupon_tenths_at(bond.definition, state.market.tide)
 
 
 ## How far the market tide can move in a year, either way
@@ -682,10 +697,10 @@ func _apply_splits(
 ## Every row's dividend per share, then every player paid on what they hold.
 ##
 ## - A company pays `int(earnings_per_share * payout_ratio)` (§3.10a).
-## - The bond pays its coupon, the same in every year (§3.8).
+## - The bond pays `bond_tenths`, the rate announced for the year (§3.8, D389).
 ## - The index pays the average of its living constituents' dividends, truncated
 ##   (§14 q4, decisions.md D157).
-func _pay_dividends(state: GameState, result: EarningsYearResult) -> void:
+func _pay_dividends(state: GameState, result: EarningsYearResult, bond_tenths: int) -> void:
 	var market: EarningsMarket = state.market
 	var company_total: int = 0
 	var company_count: int = 0
@@ -703,7 +718,7 @@ func _pay_dividends(state: GameState, result: EarningsYearResult) -> void:
 			continue
 		var owed: int = 0
 		if row.has_value() and row.is_price_static():
-			owed = EarningsMarket.bond_coupon_tenths(row.definition)
+			owed = bond_tenths
 		elif row.has_value() and company_count > 0:
 			@warning_ignore("integer_division")
 			owed = company_total / company_count

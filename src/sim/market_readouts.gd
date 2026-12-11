@@ -51,11 +51,15 @@ static func company_pe(state: GameState, company: CompanyState) -> float:
 
 ## The dividend per share a board row shows, in tenths of a dollar: what it
 ## paid in the latest year, or what it would pay on its year-0 figures before
-## any year has run. 0 for a bankrupt row. `dividend_text` writes it.
+## any year has run. The bond is the exception: it shows what it **will** pay
+## for the year now open, which is known (D389). 0 for a bankrupt row.
+## `dividend_text` writes it.
 static func dividend_shown(state: GameState, stalk_id: StringName) -> int:
 	var row: StalkState = state.stalk_by_id(stalk_id)
 	if row == null or row.is_bankrupt:
 		return 0
+	if row.is_price_static() and state.market != null:
+		return EarningsMarket.bond_coupon_tenths_at(row.definition, state.market.tide)
 	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
 	if latest != null and latest.dividend_tenths.has(stalk_id):
 		return latest.dividend_tenths[stalk_id]
@@ -377,12 +381,13 @@ static func bull_years(state: GameState, count: int) -> Vector2i:
 	return Vector2i(bull, counted)
 
 
-## The bond's yield, the risk-free rate (design §3.8). `NONE` without a bond.
+## The bond's yield for the year now open, the risk-free rate (design §3.8,
+## D389). `NONE` without a bond.
 static func risk_free_percent(state: GameState) -> float:
 	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
 	if bond == null:
 		return NONE
-	return EarningsMarket.risk_free_yield_percent(bond.definition)
+	return EarningsMarket.risk_free_yield_percent_at(bond.definition, state.market.tide)
 
 
 # ------------------------------------------------------------------ the desk
