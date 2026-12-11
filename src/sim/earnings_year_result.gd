@@ -111,6 +111,9 @@ var squeeze_drift_moves: Dictionary[StringName, int] = {}
 ## Each industry's swing this year, keyed by industry id.
 var industry_rolls: Dictionary[StringName, int] = {}
 
+## How far the market tide moved this year (decisions.md D387).
+var tide_roll: int = 0
+
 ## The regime each company alive at the start of the year landed in, by id.
 var regimes: Dictionary[StringName, EarningsRegime.Value] = {}
 

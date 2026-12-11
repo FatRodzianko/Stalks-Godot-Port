@@ -125,6 +125,21 @@ func test_the_ledger_separates_earnings_sentiment_standing_and_regime() -> void:
 	assert_eq(ledger.total(), company.price - 100)
 
 
+## The market tide (D387) has its own line, and it is counted with the
+## multiple, not with the industry.
+func test_the_market_tide_is_its_own_line_counted_with_the_multiple() -> void:
+	var company: CompanyState = CompanyState.new(_profile(8.0))
+	var before: CompanyState = company.copy()
+	company.reprice(0.0, 0.0, 0, 0, PriceIdentity.FLOW_LIMIT_FRACTION, 50.0)
+	var ledger: PriceLedger = PriceLedger.between(before, company)
+	# 8.0 * 50 * 0.06 = 24.
+	assert_eq(ledger.market_standing, 24)
+	assert_eq(ledger.industry_standing, 0, "the industry did nothing")
+	assert_eq(ledger.multiple_total(), 24)
+	assert_eq(ledger.total(), company.price - 100)
+	assert_true(ledger.is_balanced())
+
+
 func test_the_ledger_reports_a_clamp_as_its_own_line() -> void:
 	var company: CompanyState = CompanyState.new(_profile(100.0))
 	var before: CompanyState = company.copy()

@@ -345,6 +345,19 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > its price. The loss is to the company's accounts, so it stays when the
   > company recovers. Not in the original, which has no regimes.
 
+  >
+  > **StalkleHeads: the market tide (decisions.md D387).** One figure for the
+  > whole market, 0 at the start of a match. Each year, in earnings season and
+  > before anything is priced, it moves by a roll of -50 to +50 and is held
+  > between -120 and +120; the move stays, so it is a walk. Every company's
+  > multiple gains the tide times 0.06 turns (60 points is 3.6 turns). It
+  > changes what the market pays for earnings and never the earnings. The roll
+  > is drawn a year early with the other earnings draws. Not in the original.
+  >
+  > **StalkleHeads: growth bands.** Each regime's revenue growth band is two
+  > points higher than first designed (D386, D387): GROWTH 17 to 37, STEADY -1
+  > to 8, SLOWING 4 to 14, DECLINE -18 to -3, DISTRESS -43 to -13.
+
 ### 5.1 StalkleHeads news — **not in the original**
 
 StalkleHeads (phase S8) adds news. Only **market news** can move a price; every

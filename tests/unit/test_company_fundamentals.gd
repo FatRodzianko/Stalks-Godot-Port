@@ -120,6 +120,8 @@ func test_next_years_draws_are_one_swing_per_industry_then_two_per_living_compan
 			assert_eq(draws.regimes[company.id], landed, "seed %d" % seed_value)
 			assert_eq(draws.growth_rolls[company.id], twin.randi_range(band.x, band.y), "seed %d" % seed_value)
 		assert_false(draws.regimes.has(companies[1].id), "a bankrupt company draws nothing")
+		assert_eq(draws.tide_roll, twin.randi_range(-ValuationRules.TIDE_SWING, ValuationRules.TIDE_SWING),
+			"seed %d: the market tide's roll, last" % seed_value)
 		assert_eq(rng.state, twin.state, "seed %d: no other draw" % seed_value)
 
 
@@ -241,6 +243,7 @@ func test_industries_draw_in_id_order_whatever_order_they_are_held_in() -> void:
 		var expected: int = twin.randi_range(-IndustryState.SWING, IndustryState.SWING)
 		assert_eq(held_draws.industry_rolls[industry_id], expected, String(industry_id))
 		assert_eq(reversed_draws.industry_rolls[industry_id], expected, String(industry_id))
+	twin.randi_range(-ValuationRules.TIDE_SWING, ValuationRules.TIDE_SWING)
 	assert_eq(rng.state, twin.state)
 	assert_eq(other_rng.state, twin.state)
 
@@ -250,7 +253,61 @@ func test_one_industry_draws_once() -> void:
 	var twin: RandomNumberGenerator = StalksFixture.rng(5)
 	var draws: KeptDraws = EarningsYearResolver.new().draw_ahead(_draw_state([&"solo"], 0), rng)
 	assert_eq(draws.industry_rolls[&"solo"], twin.randi_range(-IndustryState.SWING, IndustryState.SWING))
+	assert_eq(draws.tide_roll, twin.randi_range(-ValuationRules.TIDE_SWING, ValuationRules.TIDE_SWING))
 	assert_eq(rng.state, twin.state)
+
+
+## The market tide (D387): a walk held within its limit, and a year's tide
+## reaches every company's multiple alike and no company's revenue.
+func test_the_market_tide_walks_within_its_limit() -> void:
+	assert_eq(ValuationRules.tide_after(0.0, 30), 30.0)
+	assert_eq(ValuationRules.tide_after(30.0, -50), -20.0, "the move stays: last year's plus the roll")
+	assert_eq(ValuationRules.tide_after(100.0, 50), ValuationRules.TIDE_LIMIT)
+	assert_eq(ValuationRules.tide_after(-100.0, -50), -ValuationRules.TIDE_LIMIT)
+
+
+func test_the_market_tide_moves_the_multiple_and_not_the_accounts() -> void:
+	var still: CompanyState = CompanyState.new(_profile())
+	var lifted: CompanyState = CompanyState.new(_profile())
+	still.reprice(0.0, 10.0, 0, 0)
+	lifted.reprice(0.0, 10.0, 0, 0, PriceIdentity.FLOW_LIMIT_FRACTION, 50.0)
+	assert_almost_eq(lifted.market_standing, IndustryState.standing_for(50.0), 0.000001)
+	assert_almost_eq(lifted.multiple - still.multiple, lifted.market_standing, 0.000001,
+		"the tide is turns of multiple, as an industry's standing is")
+	assert_eq(lifted.industry_standing, still.industry_standing, "and is not the industry's")
+	assert_eq(lifted.revenue, still.revenue)
+	assert_eq(lifted.profit, still.profit)
+	assert_gt(lifted.price, still.price)
+
+	var rebuilt: CompanyState = lifted.copy()
+	rebuilt.derive_readouts(0.0, 10.0, false, 50.0)
+	assert_almost_eq(rebuilt.multiple, lifted.multiple, 0.000001, "a client rebuilds the same valuation")
+	assert_almost_eq(rebuilt.fair_value, lifted.fair_value, 0.000001)
+
+
+## A year moves the tide by the roll kept the year before, values every
+## company on it, and a replayed year lands on the same tide.
+func test_a_year_moves_the_tide_by_its_kept_roll() -> void:
+	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var settings: GameSettings = StalksFixture.make_settings(10)
+	settings.mode = GameMode.Value.STALKLEHEADS
+	var state: GameState = EarningsMarket.new_game_state(library, settings)
+	var resolver: EarningsYearResolver = EarningsYearResolver.new()
+	var rng: RandomNumberGenerator = StalksFixture.rng(11)
+	resolver.open_match(state, rng)
+	var tide: float = 0.0
+	for year: int in 6:
+		var roll: int = state.market.next_draws.tide_roll
+		var before: GameState = EarningsMarket.replay_state(state)
+		var result: EarningsYearResult = resolver.advance_year(state, rng)
+		tide = ValuationRules.tide_after(tide, roll)
+		assert_eq(result.tide_roll, roll, "year %d uses the roll kept for it" % (year + 1))
+		assert_eq(state.market.tide, tide)
+		for company: CompanyState in state.market.companies:
+			if not state.stalk_by_id(company.id).is_bankrupt:
+				assert_almost_eq(company.market_standing, IndustryState.standing_for(tide), 0.000001)
+		resolver.replay_year(before, result)
+		assert_eq(before.market.tide, tide, "a client replaying the year has the host's tide")
 
 
 ## A hand-made market for `draw_ahead`: industries held in the order given and

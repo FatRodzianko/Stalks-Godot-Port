@@ -28,12 +28,16 @@ var regimes: Dictionary[StringName, EarningsRegime.Value] = {}
 ## Each living company's growth roll for next year, from its new regime's band.
 var growth_rolls: Dictionary[StringName, int] = {}
 
+## How far the market tide moves next year (`ValuationRules.TIDE_SWING`).
+var tide_roll: int = 0
+
 
 func copy() -> KeptDraws:
 	var twin: KeptDraws = KeptDraws.new()
 	twin.industry_rolls = industry_rolls.duplicate()
 	twin.regimes = regimes.duplicate()
 	twin.growth_rolls = growth_rolls.duplicate()
+	twin.tide_roll = tide_roll
 	return twin
 
 
@@ -43,4 +47,5 @@ static func of_year(result: EarningsYearResult) -> KeptDraws:
 	draws.industry_rolls = result.industry_rolls.duplicate()
 	draws.regimes = result.regimes.duplicate()
 	draws.growth_rolls = result.growth_rolls.duplicate()
+	draws.tide_roll = result.tide_roll
 	return draws

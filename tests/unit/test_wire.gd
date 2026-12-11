@@ -656,7 +656,7 @@ func test_either_width_reads_back_the_same() -> void:
 func test_the_layout_widths_are_pinned() -> void:
 	assert_eq(MarketSync.COMPANY_REALS, 6)
 	assert_eq(MarketSync.COMPANY_INTS, 9, "with the squeeze's premium and years left (D213)")
-	assert_eq(MarketSync.MARKET_REALS, 3)
+	assert_eq(MarketSync.MARKET_REALS, 4)
 	assert_eq(MarketSync.YEAR_COMPANY_INTS, 3)
 	assert_eq(MarketSync.YEAR_TRADER_INTS, 3)
 

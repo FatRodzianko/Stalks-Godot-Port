@@ -562,9 +562,10 @@ func test_the_market_news_lever() -> void:
 func test_the_market_swing_levers() -> void:
 	assert_gt(_runs[0].together_years, 0, "every match measures how far the companies move together")
 	assert_between(_runs[0].together / float(_runs[0].together_years), 0.5, 1.0)
+	# The game has a tide of its own (D387), so the lever is a different one.
 	var tide: Levers = Levers.new()
-	tide.tide_swing = 50
-	tide.tide_limit = 120.0
+	tide.tide_swing = 80
+	tide.tide_limit = 160.0
 	var first: BalanceMatch.Result = BalanceMatch.play(
 		_library, 0, YEARS, BalanceMatch.ALL_STRATEGIES, BalanceMatch.FLOW_ALL, tide
 	)
@@ -615,9 +616,9 @@ func test_the_bond_rate_lever_moves_the_coupon() -> void:
 	var resolver: LeverYear = LeverYear.new(rate)
 	var state: GameState = EarningsMarket.new_game_state(_library, GameSettings.new())
 	assert_eq(resolver.bond_rate_tenths(state), 30, "3 a share with the tide at rest")
-	resolver.tide = 120.0
+	state.market.tide = 120.0
 	assert_eq(resolver.bond_rate_tenths(state), 10, "1 a share with the tide at its top")
-	resolver.tide = -60.0
+	state.market.tide = -60.0
 	assert_eq(resolver.bond_rate_tenths(state), 40, "4 a share with the tide half way down")
 
 

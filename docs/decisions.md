@@ -14769,3 +14769,84 @@ measured with the lower bands.
 `tests/unit/test_news.gd` the expected growth. The StalkleHeads golden
 record is re-pinned on seed 20261213: seed 20261212's match no longer
 contained a short squeeze.
+
+### D387 - The market tide, and a second point of growth
+
+**Decided 2026-12-10 by the owner.**
+
+**The problem.** Companies moved almost independently of each other. A
+"bull year" was only a year in which the index happened to end up; in 11% of
+years did three-quarters of the companies move the same way. The owner's
+yardstick is a market that is believable to a casual player, and a market
+with no good years and bad years is not.
+
+**The decision.** One figure for the whole market, the **market tide**
+(`EarningsMarket.tide`). It starts a match at 0. Each year it moves by a roll
+of -50 to +50 (`ValuationRules.TIDE_SWING`) and the move stays, held between
+-120 and +120 (`TIDE_LIMIT`). It is in the same points as an industry's
+performance and becomes turns of multiple the same way
+(`IndustryState.standing_for`: 15 points is 0.9 turns, about 7% of a price at
+12.5x). Every living company's multiple gains it alike
+(`CompanyState.market_standing`). It never touches revenue, margin or
+profit. With it, every growth band rises one more point (GROWTH 17 to 37,
+STEADY -1 to 8, SLOWING 4 to 14, DECLINE -18 to -3, DISTRESS -43 to -13).
+
+**Why a walk.** Four shapes were measured (`docs/stalkleheads-tuning.md`,
+"Market-wide swings, measured again"). A tide that fades back toward 0, a
+fresh roll every year and a stronger sentiment all gave a mechanical player
+something to time: buy after a fall, or ride last year's move, and beat the
+field. A walk's next move is independent of where it stands, and neither
+timing player gained from it.
+
+**Why the growth point comes with it.** The owner wants bull years at 50 to
+55%. The walk alone measured 50.8% at ten years; one more growth point alone
+57.5%; the two together 53.1%.
+
+**How it is carried.** The roll is drawn a year early with the other
+earnings draws (`KeptDraws.tide_roll`, D205), last, after the companies'. So
+a host and its clients use the same roll and a promoted host goes on with
+it. The year's record carries the roll (`EarningsYearResult.tide_roll`) for
+`replay_year`, and the snapshot carries the tide itself (`MarketSync`,
+`MARKET_REALS` 3 to 4) and the kept roll. A whisper's forecast of a company
+includes next year's tide, worked out from the record
+(`NewsSelector._tide_in_year`), so a whisper stays as true as it was.
+
+**Why its own term, and where it shows.** The tide could have been added to
+the industry performance a company is valued on; the arithmetic is the same.
+It is kept apart (`market_standing`, and its own line in `PriceLedger`)
+because the Company tab's "Industry" line would otherwise move with nothing
+on the Industries tab to match it. On screen it is counted in the "Multiple"
+line (`PriceLedger.multiple_total`). No screen names the tide yet: build
+plan 3 step 2 gives it a face, the bond's coupon.
+
+**Measured on the built game** (shipped news, 1,000 matches, ten standard
+strategies; the study's figure in brackets, which drew the tide from a
+separate generator, so the matches are not the same ones):
+
+| Measure | 10 years | 25 years |
+|---|---|---|
+| Bull years | 53.0% (53.1%) | 52.4% (51.7%) |
+| TREND's share of wins | 25.4% (25.8%) | 32.4% (31.8%) |
+| Bankruptcies a match | 1.11 (1.11) | 3.83 (3.90) |
+| Splits a match | 3.06 (2.98) | 6.48 (6.16) |
+| Squeezes a match | 0.78 | 2.24 |
+| Years three-quarters of companies move together | 33.9% | 33.7% |
+| Bond's share of wins | 3.7% | 0.3% |
+
+**What it rules out.** Do not make the tide fade, or draw it fresh each
+year, without measuring the DIPPER and RIDER strategies again. Do not let it
+reach revenue: it is a change in what the market pays, and a company's
+accounts must stay explainable from its own regime and industry.
+
+**The tool.** `--tide`, `--tide-keep` and `--tide-limit` in
+`tools/balance_report.gd` are now overrides of the game's numbers, through
+two seams on the resolver (`tide_swing`, `tide_after`); `--tide=0` is the
+game without a tide.
+
+**Tests.** `test_company_fundamentals.gd` (the walk and its limit, the draw
+order, valuation and replay), `test_price_ledger.gd` (its line),
+`test_wire.gd` (the snapshot's width, and every replica comparison),
+`test_regime_rules.gd` and `test_news.gd` (the bands). Two margin tests
+whose set-up depended on one seed's prices were adjusted, not weakened. The
+StalkleHeads golden record is re-pinned on seed 20261214 and now writes the
+tide and its roll each year.

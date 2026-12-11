@@ -1444,3 +1444,27 @@ noise.
 moving rate. A coupon tied to the tide by anything but a straight line. Any
 way of showing the rate on screen.
 
+## The baseline after the market tide (2026-12-10, D387)
+
+The game as built with the market tide (a walk of ±50 held within ±120) and
+every growth band a second point higher. This replaces "The baseline after
+growth +1" as the figures to compare a change against. Shipped news, 1,000
+matches (seeds 0-999), the ten standard strategies, all flow.
+
+**Measured on the built game** (shipped news, 1,000 matches, ten standard
+strategies; the study's figure in brackets, which drew the tide from a
+separate generator, so the matches are not the same ones):
+
+| Measure | 10 years | 25 years |
+|---|---|---|
+| Bull years | 53.0% (53.1%) | 52.4% (51.7%) |
+| TREND's share of wins | 25.4% (25.8%) | 32.4% (31.8%) |
+| Bankruptcies a match | 1.11 (1.11) | 3.83 (3.90) |
+| Splits a match | 3.06 (2.98) | 6.48 (6.16) |
+| Squeezes a match | 0.78 | 2.24 |
+| Years three-quarters of companies move together | 33.9% | 33.7% |
+| Bond's share of wins | 3.7% | 0.3% |
+
+The tool's `--tide*` options are overrides of the game's tide from here on,
+so a figure in an earlier section given as "`--tide=50 --tide-limit=120
+--growth-shift=1`" is this game with no option at all.

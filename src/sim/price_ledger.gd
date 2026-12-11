@@ -11,6 +11,7 @@ extends RefCounted
 ## | `earnings` | change in EPS, at last year's multiple: `(eps1 - eps0) * m0` |
 ## | `sentiment` | `eps1 * (s1 - s0) * 0.02` |
 ## | `industry_standing` | `eps1 * (standing1 - standing0)` |
+## | `market_standing` | `eps1 * (market1 - market0)`: the market tide (D387) |
 ## | `regime_premium` | `eps1 * (premium1 - premium0)` |
 ## | `valuation_limits` | what the 4-30 multiple clamp or the fair-value clamp took off; 0 unless one was hit |
 ## | `this_years_event` | this year's event delta |
@@ -35,6 +36,7 @@ var price_after: int = 0
 var earnings: int = 0
 var sentiment: int = 0
 var industry_standing: int = 0
+var market_standing: int = 0
 var regime_premium: int = 0
 var valuation_limits: int = 0
 var this_years_event: int = 0
@@ -58,6 +60,7 @@ static func between(before: CompanyState, after: CompanyState) -> PriceLedger:
 		eps_after * (after.sentiment - before.sentiment) * ValuationRules.SENTIMENT_GAIN
 	)
 	var standing_term: float = eps_after * (after.industry_standing - before.industry_standing)
+	var market_term: float = eps_after * (after.market_standing - before.market_standing)
 	var premium_term: float = eps_after * (after.regime_premium - before.regime_premium)
 
 	# Only a clamp makes the four terms above disagree with the change in fair
@@ -65,7 +68,7 @@ static func between(before: CompanyState, after: CompanyState) -> PriceLedger:
 	var limits_term: float = 0.0
 	if before.valuation_clamped or after.valuation_clamped:
 		limits_term = (after.fair_value - before.fair_value) - (
-			earnings_term + sentiment_term + standing_term + premium_term
+			earnings_term + sentiment_term + standing_term + market_term + premium_term
 		)
 
 	var event_term: float = float(after.event_delta)
@@ -74,7 +77,7 @@ static func between(before: CompanyState, after: CompanyState) -> PriceLedger:
 	var squeeze_term: float = float(after.squeeze_premium - before.squeeze_premium)
 
 	var terms: Array[float] = [
-		earnings_term, sentiment_term, standing_term, premium_term,
+		earnings_term, sentiment_term, standing_term, market_term, premium_term,
 		limits_term, event_term, faded_term, flow_term, squeeze_term,
 	]
 	var lines: Array[int] = []
@@ -91,28 +94,31 @@ static func between(before: CompanyState, after: CompanyState) -> PriceLedger:
 	ledger.earnings = lines[0]
 	ledger.sentiment = lines[1]
 	ledger.industry_standing = lines[2]
-	ledger.regime_premium = lines[3]
-	ledger.valuation_limits = lines[4]
-	ledger.this_years_event = lines[5]
-	ledger.last_years_event_faded = lines[6]
-	ledger.flow = lines[7]
-	ledger.squeeze = lines[8]
+	ledger.market_standing = lines[3]
+	ledger.regime_premium = lines[4]
+	ledger.valuation_limits = lines[5]
+	ledger.this_years_event = lines[6]
+	ledger.last_years_event_faded = lines[7]
+	ledger.flow = lines[8]
+	ledger.squeeze = lines[9]
 	return ledger
 
 
 func total() -> int:
 	return (
-		earnings + sentiment + industry_standing + regime_premium
+		earnings + sentiment + industry_standing + market_standing + regime_premium
 		+ valuation_limits + this_years_event + last_years_event_faded + flow + squeeze
 	)
 
 
 ## What the change in the multiple itself was worth, apart from the industry:
-## the sentiment, regime-premium and valuation-limit lines together. The
+## the sentiment, market-tide, regime-premium and valuation-limit lines
+## together. The tide is here and not with the industry because it is the
+## whole market's, and the Industries tab shows no trace of it (D387). The
 ## Company tab prints the ledger in the design's six lines (§7.5), and this is
 ## its "multiple" line; the industry's standing is a line of its own.
 func multiple_total() -> int:
-	return sentiment + regime_premium + valuation_limits
+	return sentiment + market_standing + regime_premium + valuation_limits
 
 
 ## P1: the lines account for the whole move.
@@ -121,7 +127,7 @@ func is_balanced() -> bool:
 
 
 func _to_string() -> String:
-	return "PriceLedger(%d -> %d: earnings %+d, sentiment %+d, standing %+d, regime %+d, limits %+d, event %+d, faded %+d, flow %+d, squeeze %+d)" % [
-		price_before, price_after, earnings, sentiment, industry_standing, regime_premium,
+	return "PriceLedger(%d -> %d: earnings %+d, sentiment %+d, standing %+d, market %+d, regime %+d, limits %+d, event %+d, faded %+d, flow %+d, squeeze %+d)" % [
+		price_before, price_after, earnings, sentiment, industry_standing, market_standing, regime_premium,
 		valuation_limits, this_years_event, last_years_event_faded, flow, squeeze,
 	]

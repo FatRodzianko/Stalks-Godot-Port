@@ -88,11 +88,12 @@ extends SceneTree
 ##   --net-trades          players trade only the difference (impact's baseline)
 ##   --market-news=M       shipped (default), none, or even: every company
 ##                         with the same five market news lines
-##   --tide=N              a market-wide tide moving +/-N points a year (study)
-##   --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
-##   --tide-limit=F        the tide's limit either way, default 60
+##   --tide=N              the market tide moves +/-N points a year, in place
+##                         of the game's 50; 0 = no tide
+##   --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
+##   --tide-limit=F        the tide's limit either way, in place of the game's 120
 ##   --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
-##                         limit, down when the tide is up (study; needs --tide)
+##                         limit, down when the tide is up (study)
 ##   --sentiment-gain=F    sentiment's gain as a multiple of the published one
 ##   --news-percent        market news amounts are percent of the price (study)
 ##   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)
@@ -179,11 +180,12 @@ const USAGE: String = """Usage: <godot> --headless --script res://tools/balance_
   --net-trades          players trade only the difference (impact's baseline)
   --market-news=M       shipped (default), none, or even: every company
                         with the same five market news lines
-  --tide=N              a market-wide tide moving +/-N points a year (study)
-  --tide-keep=F         share of the tide kept each year; 1 (default) = a walk
-  --tide-limit=F        the tide's limit either way, default 60
+  --tide=N              the market tide moves +/-N points a year, in place
+                        of the game's 50; 0 = no tide
+  --tide-keep=F         share of the tide kept each year; 1 (the game's) = a walk
+  --tide-limit=F        the tide's limit either way, in place of the game's 120
   --bond-rate=F         the bond's coupon moves F coins from 3 at the tide's
-                        limit, down when the tide is up (study; needs --tide)
+                        limit, down when the tide is up (study)
   --sentiment-gain=F    sentiment's gain as a multiple of the published one
   --news-percent        market news amounts are percent of the price (study)
   --distress-margin=F   the margin DISTRESS pulls toward, published 1 (study)

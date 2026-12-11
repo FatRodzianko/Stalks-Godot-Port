@@ -69,7 +69,7 @@ extends GutTest
 
 
 ## sha256 of the canonical record. Change only by the procedure above.
-const GOLDEN_HASH: String = "702253db1b7adb56336bedf95f5e53b5e2cea7ecb471f6eaae0d2e2ab9da49dd"
+const GOLDEN_HASH: String = "0bd01a2a93669e61a50acd85b812f06b31f045829b4996f4a819a6814fc02360"
 
 ## Chosen, not arbitrary: the match has to contain a short squeeze and wipe
 ## the borrower out exactly once (`_assert_the_match_exercised_everything`).
@@ -77,8 +77,9 @@ const GOLDEN_HASH: String = "702253db1b7adb56336bedf95f5e53b5e2cea7ecb471f6eaae0
 ## the seed then moves to the next one whose match has both, with a split and
 ## a bankruptcy as well: 20261203 until the index moved by value (decisions.md
 ## D383), 20261207 until a year in DISTRESS cost revenue (D384), 20261212
-## until the growth bands rose a point (D386).
-const SEED: int = 20261213
+## until the growth bands rose a point (D386), 20261213 until the market
+## tide (D387).
+const SEED: int = 20261214
 const MAX_YEARS: int = 10
 ## Beside the base game's record (`test_golden_history.gd`), not in this run's
 ## own folder: that folder is deleted when the next suite starts, in any
@@ -225,8 +226,9 @@ func _record_year(state: GameState, result: EarningsYearResult, lines: PackedStr
 		flagged.append(String(company_id))
 	# The mood as a fixed word, not MarketMood.label(), which is display text.
 	var mood: String = "BEAR" if result.mood == MarketMood.Value.BEAR else "BULL"
-	lines.append("Y%d mood=%s news=%s squeeze=%s flagged=%s index=%d" % [
+	lines.append("Y%d mood=%s news=%s squeeze=%s flagged=%s index=%d tide=%d(%+d)" % [
 		result.year, mood, news_id, squeeze, ",".join(flagged), int(market.index_level),
+		int(market.tide), result.tide_roll,
 	])
 
 	var industry_ids: Array[String] = []

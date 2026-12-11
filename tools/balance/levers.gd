@@ -175,9 +175,27 @@ var market_news: StringName = &"shipped"
 ## year's move stays, and nothing about next year's can be read from this
 ## one. Below 1 it fades toward 0, which is a cycle and can be timed.
 ## `tide_swing` 0 = no tide.
-var tide_swing: int = 0
+##
+## **The game has a tide since decisions.md D387**: a walk of
+## `ValuationRules.TIDE_SWING` held within `ValuationRules.TIDE_LIMIT`. These
+## are overrides for measuring others: `tide_swing` and `tide_limit` below 0
+## (the default) are the game's, and `tide_keep` 1 is the game's walk.
+var tide_swing: int = -1
 var tide_keep: float = 1.0
-var tide_limit: float = 60.0
+var tide_limit: float = -1.0
+
+## The tide's swing and limit in force: the override, or the game's.
+func tide_swing_used() -> int:
+	if tide_swing < 0:
+		return ValuationRules.TIDE_SWING
+	return tide_swing
+
+
+func tide_limit_used() -> float:
+	if tide_limit < 0.0:
+		return ValuationRules.TIDE_LIMIT
+	return tide_limit
+
 
 ## The bond's rate as the tide's face, a study (docs/stalkleheads-tuning.md,
 ## "The bond's rate as the walk's face"). How many coins a share the bond's
@@ -400,7 +418,9 @@ func changes_anything() -> bool:
 		return true
 	if impact > 0.0 or net_trades or market_news != &"shipped":
 		return true
-	if tide_swing > 0 or sentiment_gain != 1.0 or bond_rate_swing != 0.0:
+	if tide_swing >= 0 or tide_keep != 1.0 or tide_limit >= 0.0:
+		return true
+	if sentiment_gain != 1.0 or bond_rate_swing != 0.0:
 		return true
 	if news_percent or distress_margin != 1.0 or fail_below > 0:
 		return true
@@ -544,8 +564,8 @@ func describe() -> String:
 		parts.append("PUMP's own trades never priced")
 	if market_news != &"shipped":
 		parts.append("market news %s" % market_news)
-	if tide_swing > 0:
-		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing, tide_keep, tide_limit])
+	if tide_swing >= 0 or tide_keep != 1.0 or tide_limit >= 0.0:
+		parts.append("tide +/-%d a year, keeps %.2f, limit %.0f" % [tide_swing_used(), tide_keep, tide_limit_used()])
 	if bond_rate_swing != 0.0:
 		parts.append("bond coupon 3 +/-%.1f with the tide" % bond_rate_swing)
 	if sentiment_gain != 1.0:

@@ -69,6 +69,10 @@ var sentiment: float = 0.0
 ## Its industry's standing this year, in turns of multiple.
 var industry_standing: float = 0.0
 
+## The whole market's standing this year, in turns of multiple: the market
+## tide (`EarningsMarket.tide`, decisions.md D387). The same for every company.
+var market_standing: float = 0.0
+
 ## Its regime's premium this year, in turns of multiple.
 var regime_premium: float = 0.0
 
@@ -262,13 +266,16 @@ func reprice(
 	this_year_event_delta: int,
 	net_shares_traded: int,
 	flow_limit_fraction: float = PriceIdentity.FLOW_LIMIT_FRACTION,
+	market_tide: float = 0.0,
 ) -> void:
 	sentiment = ValuationRules.clamp_sentiment(market_sentiment)
 	industry_standing = IndustryState.standing_for(industry_performance)
+	market_standing = IndustryState.standing_for(market_tide)
 	regime_premium = RegimeRules.PREMIUM[regime]
 
-	var raw_multiple: float = ValuationRules.unclamped_multiple(sentiment, industry_standing, regime)
-	multiple = ValuationRules.multiple(sentiment, industry_standing, regime)
+	var standing: float = industry_standing + market_standing
+	var raw_multiple: float = ValuationRules.unclamped_multiple(sentiment, standing, regime)
+	multiple = ValuationRules.multiple(sentiment, standing, regime)
 	var eps: float = earnings_per_share()
 	var raw_fair: float = ValuationRules.unclamped_fair_value(eps, multiple)
 	fair_value = ValuationRules.fair_value(eps, multiple)
@@ -335,6 +342,7 @@ func fail() -> void:
 	squeeze_remaining_percent = 0
 	sentiment = 0.0
 	industry_standing = 0.0
+	market_standing = 0.0
 	regime_premium = 0.0
 	multiple = 0.0
 	fair_value = 0.0
@@ -356,17 +364,24 @@ func fail() -> void:
 ##
 ## Only for a company that has had an earnings season. At year 0 a company is
 ## its profile's, exactly as `_init` builds it, and is never derived.
-func derive_readouts(sentiment_valued_on: float, industry_performance: float, has_failed: bool) -> void:
+func derive_readouts(
+	sentiment_valued_on: float,
+	industry_performance: float,
+	has_failed: bool,
+	market_tide: float = 0.0,
+) -> void:
 	profit = revenue * margin_percent / 100.0
 	if has_failed:
 		fail()
 		return
 	sentiment = ValuationRules.clamp_sentiment(sentiment_valued_on)
 	industry_standing = IndustryState.standing_for(industry_performance)
+	market_standing = IndustryState.standing_for(market_tide)
 	regime_premium = RegimeRules.PREMIUM[regime]
 
-	var raw_multiple: float = ValuationRules.unclamped_multiple(sentiment, industry_standing, regime)
-	multiple = ValuationRules.multiple(sentiment, industry_standing, regime)
+	var standing: float = industry_standing + market_standing
+	var raw_multiple: float = ValuationRules.unclamped_multiple(sentiment, standing, regime)
+	multiple = ValuationRules.multiple(sentiment, standing, regime)
 	var valued_on_shares: int = shares_outstanding
 	if did_split:
 		@warning_ignore("integer_division")
@@ -402,6 +417,7 @@ func copy() -> CompanyState:
 	twin.years_in_regime = years_in_regime
 	twin.sentiment = sentiment
 	twin.industry_standing = industry_standing
+	twin.market_standing = market_standing
 	twin.regime_premium = regime_premium
 	twin.multiple = multiple
 	twin.fair_value = fair_value

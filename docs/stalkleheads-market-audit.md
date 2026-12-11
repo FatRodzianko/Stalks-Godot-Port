@@ -1092,7 +1092,7 @@ then measured again; see "The baseline after growth +1" in
 what the 30% ceiling (P4) is judged on; these runs had thirteen. The even
 news set. Adopting it would also move every baseline again.
 
-## Build plan 3 (2026-12-10, not started)
+## Build plan 3 (2026-12-10, step 1 built)
 
 **What the owner chose.** A market-wide walk of ±50 a year, one more point
 of growth to pay back the bull years the walk costs, and the bond's coupon
@@ -1115,7 +1115,15 @@ alike: 15 points is 0.9 turns, about 7% of a price. It is not added to the
 performance a company's **revenue** moves on, so it changes what the market
 pays for earnings and not the earnings.
 
-### Step 1: the walk and the growth point (no screen)
+### Step 1: the walk and the growth point (built, decisions.md D387)
+
+**Built 2026-12-10** as below, with one change: the tide is not added to the
+industry performance but kept as its own term (`CompanyState.market_standing`,
+its own `PriceLedger` line), counted in the Company tab's "Multiple" line.
+Added to the industry, it would have moved the tab's "Industry" line with
+nothing on the Industries tab to match. So the step does reach one screen:
+the "Multiple" line now includes it. The measured figures are in D387 and
+agree with the study.
 
 Together, because growth alone measures 57.5% bull years at ten years, over
 the owner's range, and the walk alone 50.8%, under it.

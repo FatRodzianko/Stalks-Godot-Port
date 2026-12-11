@@ -126,6 +126,10 @@ func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearR
 	for industry: IndustryState in market.industries:
 		industry.replay(draws.industry_rolls.get(industry.id, 0), market.sentiment)
 	_record_industries(market, result)
+	# The market tide moves once, before anything is priced, so the moves
+	# before news and the prices are valued on the same figure (D387).
+	result.tide_roll = draws.tide_roll
+	market.tide = tide_after(market.tide, result.tide_roll)
 
 	# 2. Earnings season, from the regimes and growth rolls kept last year.
 	for company: CompanyState in year.alive:
@@ -208,8 +212,8 @@ func open_match(state: GameState, rng: RandomNumberGenerator) -> void:
 
 ## Next year's industry and earnings draws, from the market as it stands now:
 ## one swing per industry in id order, then two draws per living company in
-## the market's order (`draw_company_earnings`). Draws exactly that; changes
-## nothing.
+## the market's order (`draw_company_earnings`), then the market tide's roll
+## (D387). Draws exactly that; changes nothing.
 func draw_ahead(state: GameState, rng: RandomNumberGenerator) -> KeptDraws:
 	var market: EarningsMarket = state.market
 	var draws: KeptDraws = KeptDraws.new()
@@ -221,6 +225,8 @@ func draw_ahead(state: GameState, rng: RandomNumberGenerator) -> KeptDraws:
 		var drawn: Vector2i = draw_company_earnings(market, company, state.settings.max_years, rng)
 		draws.regimes[company.id] = EarningsRegime.ALL[drawn.x]
 		draws.growth_rolls[company.id] = drawn.y
+	var swing: int = tide_swing()
+	draws.tide_roll = rng.randi_range(-swing, swing)
 	return draws
 
 
@@ -245,6 +251,7 @@ func replay_year(state: GameState, result: EarningsYearResult) -> void:
 	for industry: IndustryState in market.industries:
 		industry.replay(result.industry_rolls.get(industry.id, 0), market.sentiment)
 	_record_industries(market, result)
+	market.tide = tide_after(market.tide, result.tide_roll)
 
 	for company: CompanyState in year.alive:
 		company.replay_earnings(
@@ -379,7 +386,7 @@ func moves_before_news(state: GameState, result: EarningsYearResult, year: YearI
 		var twin: CompanyState = company.copy()
 		twin.reprice(
 			market.sentiment, valuation_performance(market, company), 0,
-			result.net_shares_priced.get(company.id, 0), flow_limit_fraction(state)
+			result.net_shares_priced.get(company.id, 0), flow_limit_fraction(state), market.tide
 		)
 		var was: int = year.before[company.id].price
 		if company.id == squeezed_id:
@@ -410,7 +417,7 @@ func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInPr
 		var traded: int = result.net_shares_priced.get(company.id, 0)
 		company.reprice(
 			market.sentiment, valuation_performance(market, company), hits.get(company.id, 0), traded,
-			flow_limit_fraction(state)
+			flow_limit_fraction(state), market.tide
 		)
 		if company.id == squeezed_id:
 			# The lift, plus whatever the rest of the year would have taken off:
@@ -523,6 +530,20 @@ func flow_limit_fraction(_state: GameState) -> float:
 ## premium; nothing in the game overrides it.
 func valuation_performance(market: EarningsMarket, company: CompanyState) -> float:
 	return market.performance_of(company)
+
+
+## How far the market tide can move in a year, either way
+## (`ValuationRules.TIDE_SWING`, decisions.md D387). **A seam for the balance
+## tool only**, which overrides it to measure other sizes; nothing in the game
+## overrides it.
+func tide_swing() -> int:
+	return ValuationRules.TIDE_SWING
+
+
+## The market tide after a year's roll (`ValuationRules.tide_after`). **A seam
+## for the balance tool only**, as `tide_swing`.
+func tide_after(tide: float, roll: int) -> float:
+	return ValuationRules.tide_after(tide, roll)
 
 
 ## §3.9: the percentage change in the total value (price x shares) of the

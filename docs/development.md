@@ -916,10 +916,10 @@ good match, one in ten each way.
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--tide=N` | One market-wide figure, added to the industry performance every company is valued on (15 points = 0.9 turns of multiple), moving by a roll of ±N a year from its own generator | 0 (none) |
-| `--tide-keep=F` | Share of the tide kept each year: 1 is a walk, less fades toward 0 | 1 |
-| `--tide-limit=F` | The tide's limit either way | 60 |
-| `--bond-rate=F` | The bond's coupon moves F coins a share from 3 when the tide is at its limit, down when the tide is up. Needs `--tide`. The strategies `SAVER` and `TSAVER` read it | 0 |
+| `--tide=N` | The market tide (the game's since D387) moves by a roll of ±N a year in place of the game's 50; 0 is no tide | the game's |
+| `--tide-keep=F` | Share of the tide kept each year: 1 is the game's walk, less fades toward 0 | 1 |
+| `--tide-limit=F` | The tide's limit either way, in place of the game's 120 | the game's |
+| `--bond-rate=F` | The bond's coupon moves F coins a share from 3 when the tide is at its limit, down when the tide is up. The strategies `SAVER` and `TSAVER` read it | 0 |
 | `--sentiment-gain=F` | Sentiment's gain, as a multiple of `ValuationRules.SENTIMENT_GAIN` | 1 |
 
 `DIPPER` and `RIDER` (name them in `--strategies`) time the whole market: the

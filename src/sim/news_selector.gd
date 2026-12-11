@@ -1172,7 +1172,20 @@ static func whisper_change(
 		performance,
 		sentiment,
 		state.settings.max_years,
+		ValuationRules.tide_after(_tide_in_year(state, year), draws.tide_roll),
 	)
+
+
+## The market tide as it stood after `year`: every year's roll up to it,
+## applied in order from 0 (`ValuationRules.tide_after`). Worked out from the
+## record and not read from the market, which may already be a year on.
+static func _tide_in_year(state: GameState, year: int) -> float:
+	var tide: float = 0.0
+	for played: int in range(1, year + 1):
+		var result: EarningsYearResult = MarketReadouts.result_for_year(state, played)
+		if result != null:
+			tide = ValuationRules.tide_after(tide, result.tide_roll)
+	return tide
 
 
 ## A round's own generator, seeded from the draws it is about, which every peer

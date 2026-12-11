@@ -219,6 +219,13 @@ this year's. Authored as an `IndustryDefinition`.
 turns of multiple: its performance times 0.06. A +20% industry adds 1.2 to every
 member's multiple.
 
+**Market tide** — one figure for the whole market that every company's multiple
+is moved by alike: the tide times 0.06 turns, as an industry's standing is. It
+starts at 0, moves each year by a roll of -50 to +50 that stays, and is held
+between -120 and +120 (`ValuationRules.TIDE_SWING`, `TIDE_LIMIT`; decisions.md
+D387). It is why a year can be good or bad for the whole board at once. Not the
+same thing as **sentiment**, which is last year's move carried over.
+
 **Sentiment** — last year's whole-market price move, in percent, clamped to +/-20. It
 nudges every multiple this year and leans slightly into every industry's roll. It is
 *last* year's on purpose, so nothing this year depends on itself (§3.1). The year in review
@@ -226,7 +233,8 @@ labels it **momentum** ("Year 7 momentum -2%"), since it is carried over, not a
 forecast (decisions.md D344).
 
 **Multiple** — how many years of earnings the market pays for a share:
-`12.5 + sentiment x 0.02 + standing + regime premium`, clamped to 4-30. The
+`12.5 + sentiment x 0.02 + standing + market tide x 0.06 + regime premium`,
+clamped to 4-30. The
 **regime premium** is a small adjustment per regime, from +1.2 for GROWTH to -1.4 for
 DISTRESS. The base of 12.5 comes from BERRY BONDS' 3% yield (§3.4).
 

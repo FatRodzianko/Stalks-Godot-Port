@@ -44,7 +44,7 @@ extends RefCounted
 ## what every number means. `test_wire.gd` pins both widths.
 const COMPANY_REALS: int = 6   # revenue, margin_percent, profit_before_season, revenue_growth_percent, event_carry, flow
 const COMPANY_INTS: int = 9    # shares_outstanding, regime, years_in_regime, growth_roll, event_delta, price, did_split, squeeze_premium, squeeze_remaining_percent
-const MARKET_REALS: int = 3    # sentiment, sentiment_used, index_level
+const MARKET_REALS: int = 4    # sentiment, sentiment_used, index_level, tide
 
 ## Next year's kept draws (`KeptDraws`, decisions.md D205), when there are
 ## any: each industry's swing in `EarningsMarket.industries` order, then per
@@ -52,6 +52,9 @@ const MARKET_REALS: int = 3    # sentiment, sentiment_used, index_level
 ## already bankrupt). An empty block means none: before the match is opened,
 ## or after its last year.
 const NEXT_COMPANY_INTS: int = 2
+
+## And after the companies, for the whole market: the tide's roll (D387).
+const NEXT_MARKET_INTS: int = 1
 
 ## A year record's integers per company: regime, growth roll, net shares priced.
 const YEAR_COMPANY_INTS: int = 3
@@ -69,7 +72,7 @@ const MALFORMED: String = "Malformed StalkleHeads market."
 ## The market block of a snapshot. `state.market` must be set.
 static func encode_market(state: GameState) -> Dictionary:
 	var market: EarningsMarket = state.market
-	var reals: PackedFloat64Array = [market.sentiment, market.sentiment_used, market.index_level]
+	var reals: PackedFloat64Array = [market.sentiment, market.sentiment_used, market.index_level, market.tide]
 	var company_ints: Array[int] = []
 	for company: CompanyState in market.companies:
 		reals.append_array([
@@ -128,6 +131,7 @@ static func apply_market(state: GameState, data: Dictionary, library: ContentLib
 	market.sentiment = reals[0]
 	market.sentiment_used = reals[1]
 	market.index_level = reals[2]
+	market.tide = reals[3]
 	market.last_mood = MarketMood.Value.BEAR
 	if int(data.get("mood", 0)) == int(MarketMood.Value.BULL):
 		market.last_mood = MarketMood.Value.BULL
@@ -169,6 +173,7 @@ static func apply_market(state: GameState, data: Dictionary, library: ContentLib
 				market.sentiment_used,
 				market.performance_of(company),
 				row == null or row.is_bankrupt,
+				market.tide,
 			)
 
 	market.net_shares_traded = {}
@@ -195,6 +200,7 @@ static func _encode_next(market: EarningsMarket) -> Array[int]:
 			out.append_array([int(draws.regimes[company.id]), draws.growth_rolls.get(company.id, 0)])
 		else:
 			out.append_array([-1, 0])
+	out.append(draws.tide_roll)
 	return out
 
 
@@ -205,9 +211,10 @@ static func _apply_next(market: EarningsMarket, data: PackedInt64Array) -> bool:
 	if data.is_empty():
 		return true
 	var industries: int = market.industries.size()
-	if data.size() != industries + market.companies.size() * NEXT_COMPANY_INTS:
+	if data.size() != industries + market.companies.size() * NEXT_COMPANY_INTS + NEXT_MARKET_INTS:
 		return false
 	var draws: KeptDraws = KeptDraws.new()
+	draws.tide_roll = int(data[data.size() - 1])
 	for index: int in industries:
 		draws.industry_rolls[market.industries[index].id] = int(data[index])
 	for index: int in market.companies.size():
@@ -280,6 +287,7 @@ static func _apply_desk(desk: NpcDesk, data: PackedInt64Array, state: GameState)
 ## |---|---|
 ## | industries | count, then each industry's roll |
 ## | companies | count, then per company: regime, growth roll, net shares priced (`YEAR_COMPANY_INTS`); zeros for a company already bankrupt |
+## | tide | the market tide's roll (D387) |
 ## | squeeze | the roll, the hold roll, 1 if it fired, the lift, the flagged count, each flagged company's position |
 ## | desk | trader count, then per trader: appetite, target row (-1 for none), action (`YEAR_TRADER_INTS`) |
 ## | desk flow | count, then (row, net shares) for each row the desk traded |
@@ -304,6 +312,7 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 			result.net_shares_priced.get(company.id, 0),
 		])
 
+	out.append(result.tide_roll)
 	out.append_array([
 		result.squeeze_roll, result.squeeze_end_roll, result.squeeze_drift_roll, result.squeeze_cover_roll,
 		int(result.squeezed), result.squeeze_spike,
@@ -397,6 +406,7 @@ static func decode_year_into(
 		result.growth_rolls[company.id] = roll
 		result.net_shares_priced[company.id] = priced
 
+	result.tide_roll = reader.next()
 	result.squeeze_roll = reader.next()
 	result.squeeze_end_roll = reader.next()
 	result.squeeze_drift_roll = reader.next()

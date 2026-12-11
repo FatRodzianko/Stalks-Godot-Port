@@ -100,9 +100,10 @@ func test_a_client_sees_another_players_call_sale_and_wipe_out() -> void:
 	if not await _margin_match():
 		return
 
-	# 1. Owing 88% with no cash: equity 12%, low enough that a good year
-	# (this seed's stalks rise) still ends below 30%, so this year end calls.
-	_arrange_host(88, false)
+	# 1. Owing 93% with no cash: equity 7%, low enough that a good year
+	# (this seed's stalks rise by a quarter) still ends below 30%, so this
+	# year end calls.
+	_arrange_host(93, false)
 	await _advance_a_year()
 	var change: MarginYearChange = _harness.client.state().latest_result().margin_change_for(&"p0")
 	assert_not_null(change, "the guest has the host's margin record")

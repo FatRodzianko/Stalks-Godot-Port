@@ -122,8 +122,9 @@ static func industry_performance_next(swing: int, performance_now: float, sentim
 ## A company's change in value next year, in percent: fair value times shares
 ## after next year's earnings and valuation, against now. `now` is the company
 ## at the end of this year and is not changed: a copy is run through the
-## game's own earnings and valuation, with no event and no flow. 0 when it has
-## no value now.
+## game's own earnings and valuation, with no event and no flow. `market_tide`
+## is the tide next year's prices will be valued on (D387). 0 when it has no
+## value now.
 static func company_change_percent(
 	now: CompanyState,
 	next_regime: EarningsRegime.Value,
@@ -131,13 +132,14 @@ static func company_change_percent(
 	industry_performance: float,
 	sentiment: float,
 	match_years: int,
+	market_tide: float = 0.0,
 ) -> float:
 	var value_now: float = now.fair_value * float(now.shares_outstanding)
 	if value_now <= 0.0:
 		return 0.0
 	var next: CompanyState = now.copy()
 	next.replay_earnings(next_regime, growth_roll, industry_performance, match_years)
-	next.reprice(sentiment, industry_performance, 0, 0)
+	next.reprice(sentiment, industry_performance, 0, 0, PriceIdentity.FLOW_LIMIT_FRACTION, market_tide)
 	var value_next: float = next.fair_value * float(next.shares_outstanding)
 	return value_next / value_now * 100.0 - 100.0
 

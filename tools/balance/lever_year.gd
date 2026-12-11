@@ -23,8 +23,9 @@ extends EarningsYearResolver
 ##
 ## - **the market-wide swings** of the study (`Levers.tide_swing`,
 ##   `Levers.sentiment_gain`): both reach every company's multiple through the
-##   same performance seam as the premium. The tide's roll is drawn here, once
-##   a year, from its own generator, so the match's other draws are unchanged.
+##   same performance seam as the premium. The tide is the game's own since
+##   D387; the levers override its swing, its limit and how much of it is
+##   kept, through the game's two tide seams.
 ##
 ## - **the cheap-stock rules** of the study (`Levers.news_percent`,
 ##   `distress_margin`, `fail_below`). The game has no
@@ -44,11 +45,6 @@ extends EarningsYearResolver
 const Levers := preload("res://tools/balance/levers.gd")
 
 var levers: Levers
-
-## The market's tide this year, in points of industry performance (see
-## `Levers.tide_swing`). 0 with no tide.
-var tide: float = 0.0
-var _tide_rng: RandomNumberGenerator = null
 
 
 ## The year being resolved, kept from `_end_or_hold_squeezes` for the floor.
@@ -82,22 +78,27 @@ func bond_rate_tenths(state: GameState) -> int:
 	if bond == null:
 		return 0
 	var fixed: int = EarningsMarket.bond_coupon_tenths(bond.definition)
-	if levers.bond_rate_swing == 0.0 or levers.tide_limit <= 0.0:
+	var limit: float = levers.tide_limit_used()
+	if levers.bond_rate_swing == 0.0 or limit <= 0.0:
 		return fixed
-	var moved: float = levers.bond_rate_swing * float(DividendRules.TENTHS) * tide / levers.tide_limit
+	var moved: float = levers.bond_rate_swing * float(DividendRules.TENTHS) * state.market.tide / limit
 	return maxi(0, fixed - roundi(moved))
 
 
-## The year, after moving the tide. The tide moves before anything is priced,
-## so the news's moves-without-it and the prices use the same figure.
+## The tide's swing: the lever's, or the game's.
+func tide_swing() -> int:
+	return levers.tide_swing_used()
+
+
+## The tide after a roll, under the levers: `tide_keep` of last year's kept,
+## and the lever's limit. With neither lever set this is the game's walk.
+func tide_after(tide: float, roll: int) -> float:
+	var limit: float = levers.tide_limit_used()
+	return clampf(tide * levers.tide_keep + float(roll), -limit, limit)
+
+
 func advance_year(state: GameState, rng: RandomNumberGenerator) -> EarningsYearResult:
 	var bond_pays: int = bond_rate_tenths(state)
-	if levers.tide_swing > 0:
-		if _tide_rng == null:
-			_tide_rng = RandomNumberGenerator.new()
-			_tide_rng.seed = hash("balance tide %d" % state.settings.rng_seed)
-		var roll: int = _tide_rng.randi_range(-levers.tide_swing, levers.tide_swing)
-		tide = clampf(tide * levers.tide_keep + float(roll), -levers.tide_limit, levers.tide_limit)
 	var result: EarningsYearResult = super(state, rng)
 	if levers.bond_rate_swing != 0.0:
 		_pay_bond_rate(state, result, bond_pays)
@@ -295,7 +296,6 @@ func valuation_performance(market: EarningsMarket, company: CompanyState) -> flo
 	var performance: float = levers.valuation_performance(company.regime, market.performance_of(company))
 	# Standing is performance * STANDING_GAIN, so points of performance are
 	# turns of multiple / STANDING_GAIN, as the premium lever uses it.
-	performance += tide
 	if levers.sentiment_gain != 1.0:
 		var extra_turns: float = (
 			(levers.sentiment_gain - 1.0) * ValuationRules.clamp_sentiment(market.sentiment)

@@ -275,11 +275,15 @@ func test_a_wipe_out_bankrupts_and_its_sales_are_next_years_flow() -> void:
 		assert_eq(lines[0].value_after(), change.wipe_out_sales[0].proceeds())
 	else:
 		assert_eq(lines[0].value_after(), 0, "bankrupt in the year: nothing to sell")
+	# A split in the year doubles what was held before it is sold.
+	var sold: int = 10
+	if row.did_split:
+		sold = 20
 	if row.has_value():
-		assert_eq(change.wipe_out_sales[0].shares, 10)
+		assert_eq(change.wipe_out_sales[0].shares, sold)
 		assert_eq(
 			state.market.net_shares_traded.get(row.id, 0),
-			result.desk.net_shares.get(row.id, 0) - 10,
+			result.desk.net_shares.get(row.id, 0) - sold,
 			"the desk's trades and the wipe-out's, both next year's flow",
 		)
 

@@ -36,6 +36,13 @@ var sentiment: float = 0.0
 ## already moved on to next year's (`CompanyState.derive_readouts`, D176).
 var sentiment_used: float = 0.0
 
+## The market tide, in points of industry performance: one figure every
+## company is valued on alike (`ValuationRules.TIDE_SWING`, decisions.md D387).
+## 0 at match start. It moves once a year, in earnings season, by the roll kept
+## the year before, and then stands until the next year, so it is also what the
+## latest year's prices were valued on.
+var tide: float = 0.0
+
 ## Last year's reported mood. BULL before year 1, so the first year's event is
 ## drawn from the bull bag (§14 q14).
 var last_mood: MarketMood.Value = MarketMood.Value.BULL
@@ -171,6 +178,7 @@ func copy_for_replay() -> EarningsMarket:
 		twin.industries.append(copied)
 	twin.sentiment = sentiment
 	twin.sentiment_used = sentiment_used
+	twin.tide = tide
 	twin.last_mood = last_mood
 	twin.index_level = index_level
 	twin.net_shares_traded = net_shares_traded.duplicate()

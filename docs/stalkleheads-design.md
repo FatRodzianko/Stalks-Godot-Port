@@ -839,16 +839,17 @@ revenue moves this year.
 
 | Regime | Revenue growth | Margin it moves toward |
 |---|---|---|
-| `GROWTH` | +16% … +36% | 14% |
-| `STEADY` | −2% … +7% | 12% |
-| `SLOWING` | +3% … +13% | 11% |
-| `DECLINE` | −19% … −4% | 7% |
-| `DISTRESS` | −44% … −14% | 1% |
+| `GROWTH` | +17% … +37% | 14% |
+| `STEADY` | −1% … +8% | 12% |
+| `SLOWING` | +4% … +14% | 11% |
+| `DECLINE` | −18% … −3% | 7% |
+| `DISTRESS` | −43% … −13% | 1% |
 
-**Changed 2026-12-10 ([D386](decisions.md)):** every band is one point higher
-than first published (`GROWTH` was +15% … +35%, and so on down). With the
-bands a point lower the index ended a match about where it began and under
-half of all years were bull years.
+**Changed 2026-12-10 ([D386](decisions.md), [D387](decisions.md)):** every
+band is two points higher than first published (`GROWTH` was +15% … +35%, and
+so on down). The first point: with the bands as published the index ended a
+match about where it began and under half of all years were bull years. The
+second pays back the bull years the market tide (§3.4) costs.
 
 Margin does not jump: each year it moves **one third of the way** toward its regime's
 target, not truncated: margin is a float ratio ([D130](decisions.md)). So a collapse takes a few years and is visible coming — which is
@@ -941,9 +942,22 @@ multiple.
 multiple = 12.5                       # the base, see below
          + sentiment * 0.02           # last year's index move, clamped to +/-20
          + industry_standing          # performance * 0.06
+         + market_standing            # the market tide * 0.06 (D387)
          + regime_premium             # the table in 3.3
 multiple = clamp(multiple, 4.0, 30.0)
 ```
+
+**The market tide (added 2026-12-10, [D387](decisions.md)).** One figure for
+the whole market, in the same points as an industry's performance and turned
+into turns of multiple the same way. It starts a match at 0. Each year it
+moves by a roll of -50 to +50 and the move stays, held between -120 and +120:
+a walk, so this year's tide says nothing about next year's move. Every
+company is valued on it alike, so a year in which it rises lifts the whole
+board and a year in which it falls sinks it. It touches the multiple only: a
+company's revenue and profit do not know it exists. It was added because
+companies otherwise moved almost independently and a "bull year" did not look
+like one; as measured, the share of years in which three-quarters of the
+companies move the same way goes from 11% to 34%.
 
 Note what replaced the mood here: **`sentiment`, which is last year's index move**, not
 this year's bull-or-bear label. The label does not exist yet when multiples are set
