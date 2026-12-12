@@ -1,0 +1,43 @@
+{
+  "request_id": "6ac319e0-1cd6-4fe5-b9ff-8838166af467",
+  "ok": true,
+  "commit": "6e77e76935d8d7b920e84972d02464f4cebec3da",
+  "message": "Committed all 5 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:meowly:4:a9d8a6d1",
+      "ok": true,
+      "id": "mkt_bull_surge_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:meowly:3:2edb8757",
+      "ok": true,
+      "id": "mkt_bull_up_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:meowly:2:08260952",
+      "ok": true,
+      "id": "mkt_any_flat_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:meowly:1:facd441a",
+      "ok": true,
+      "id": "mkt_bear_down_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:meowly:0:d4d150e9",
+      "ok": true,
+      "id": "mkt_bear_crash_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p9 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
