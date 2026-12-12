@@ -15,6 +15,9 @@ extends VBoxContainer
 ## Every line is always present, zero or not, so the widget is the same height
 ## every year and nothing below it moves (decisions.md D125).
 ##
+## **On the bond's page it shows the rate instead** (`show_rate`, D403): the
+## bond's price never moves, so there is nothing to attribute.
+##
 ## **Drawn as the other striped tables are** (the table kit, D371, D372): each
 ## line has a rule under it and every other one is shaded. Total is a line of
 ## the same table, so its caption and figure stand under the others', with the
@@ -38,6 +41,15 @@ const CAPTION_CHARS: int = 13
 const VALUE_CHARS: int = 6
 
 
+## The heading over a company's ledger, and over the bond's rate (D403).
+const TITLE: String = "WHY THE PRICE MOVED"
+const RATE_TITLE: String = "THE RATE"
+const RATE_CAPTIONS: Array[String] = ["Last year", "This year", "Change"]
+const RATE_NOTE: String = "It is lower when the market is high and higher when the market is low."
+
+
+@onready var _title: Label = %Title
+@onready var _note: Label = %Note
 @onready var _move: CellRow = %Move
 @onready var _lines: VBoxContainer = %Lines
 @onready var _total: CellRow = %Total
@@ -65,6 +77,7 @@ func _ready() -> void:
 
 ## A company with no year behind it yet, or not a company at all.
 func show_nothing() -> void:
+	_show_as_ledger()
 	_move.set_texts(["", ""])
 	for row: CellRow in _rows:
 		row.set_cell(1, "")
@@ -75,6 +88,7 @@ func show_ledger(ledger: PriceLedger) -> void:
 	if ledger == null:
 		show_nothing()
 		return
+	_show_as_ledger()
 	# The year-on-year move as a percentage beside the two prices.
 	var percent: float = MarketReadouts.percent_change(ledger.price_before, ledger.price_after)
 	_move.set_texts([
@@ -95,6 +109,50 @@ func show_ledger(ledger: PriceLedger) -> void:
 		_rows[index].set_cell_colour(1, Palette.for_change(values[index]))
 	_total.set_texts(["  Total", Palette.format_change(ledger.total())])
 	_total.set_cell_colour(1, Palette.for_change(ledger.total()))
+
+
+## The bond's page (decisions.md D403): last year's rate, this year's and how
+## far it moved, as three lines of the same striped table, then what the rate
+## follows, in the BERRY BONDS tooltip's words. `has_last_year` is false before
+## year 1, when only this year's rate is known.
+func show_rate(before_percent: float, now_percent: float, change_tenths: int, has_last_year: bool) -> void:
+	_title.text = RATE_TITLE
+	_note.text = RATE_NOTE
+	_note.visible = true
+	_move.visible = false
+	_total.visible = false
+	var figures: Array[String] = ["", Palette.format_percent_decimal(now_percent), ""]
+	var colours: Array[Color] = [Palette.TEXT, Palette.TEXT, Palette.for_change(change_tenths)]
+	if has_last_year:
+		figures[0] = Palette.format_percent_decimal(before_percent)
+		figures[2] = Palette.format_change_tenths(change_tenths)
+	for index: int in _rows.size():
+		_rows[index].visible = index < RATE_CAPTIONS.size()
+		if index < RATE_CAPTIONS.size():
+			_rows[index].set_cell(0, "  " + RATE_CAPTIONS[index])
+			_rows[index].set_cell_tooltip(0, "")
+			_rows[index].set_cell(1, figures[index])
+			_rows[index].set_cell_colour(1, colours[index])
+
+
+## Puts the widget back as a company's ledger after `show_rate`.
+func _show_as_ledger() -> void:
+	_title.text = TITLE
+	_note.visible = false
+	_move.visible = true
+	_total.visible = true
+	for index: int in _rows.size():
+		_rows[index].visible = true
+		_rows[index].set_cell(0, "  " + CAPTIONS[index])
+		_rows[index].set_cell_tooltip(0, TIPS[index])
+
+
+func title_text() -> String:
+	return _title.text
+
+
+func note_text() -> String:
+	return _note.text if _note.visible else ""
 
 
 ## Every line as text, for tests.

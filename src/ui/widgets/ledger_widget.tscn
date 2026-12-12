@@ -8,6 +8,7 @@ theme_type_variation = &"TightVBox"
 script = ExtResource("1_ledger")
 
 [node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubHeading"
 text = "WHY THE PRICE MOVED"
@@ -28,3 +29,10 @@ theme_type_variation = &"GridVBox"
 [node name="Total" parent="Table" instance=ExtResource("2_row")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="Note" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Faint"
+autowrap_mode = 3

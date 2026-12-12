@@ -242,6 +242,14 @@ under the pinned title line, under the name line and description, under the
 earnings, ledger and yield, and under NEWS; a dark rule divides two traders in the
 NPC table (D254).
 
+**The BERRY BONDS page** (D403) is the same page with the bond's own content. Its
+buttons are TABLE and RATE. TABLE is the same grid, headed BERRY BONDS, with two
+lines, Rate and Paid/share, for the last five years it paid; RATE is the rate as a
+line over the whole match. Where the ledger stands is THE RATE: Last year, This
+year and Change as three lines of the ledger's striped table, then one faint
+sentence saying what the rate follows. It has no yield line and no NEWS. The index
+fund's page still shows the grid and the ledger empty.
+
 **Tables** (D371). Every table on these tabs has a heading line, and every line
 of a table is one widget, `CellRow`, given the table's column widths in
 characters. Three things are the same on all of them:

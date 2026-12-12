@@ -7174,6 +7174,7 @@ Charts cover the whole match, from year 0 (from year 1 for the price, whose firs
 candle needs a year before it). The table still shows five years. The view chosen
 is kept while stepping between companies. Resting the mouse on a year shows its
 figures. The bond and the index are not companies and get no buttons.
+(Changed by D403: the bond has TABLE and RATE.)
 
 **Per-share charts are split-adjusted.** A split doubles a company's shares and
 halves its price, so an unadjusted price chart would show every split as a crash.
@@ -15523,3 +15524,58 @@ lines, the same 16 the failure on main listed. Then, in a scratch copy of
 the project with the shipped news changed (`6e77e76`'s five lines removed,
 one headline made much longer), the lock passed; the same scratch copy with
 the lock pointed back at `src/data/news/` failed with 16 differences.
+
+### D403 - BERRY BONDS has a Company page of its own
+
+**Date:** 2026-12-12. **Asked for by:** the owner, who approved a mockup
+rendered in the real game ("Yes, build it").
+
+**The problem.** The bond's page on the Company tab showed an empty EARNINGS
+table and an empty "why the price moved", and nothing about its rate. Since
+D389 the rate moves with the market tide, and it is the one place a player
+sees the tide.
+
+**What the page shows now.**
+
+| Where | A company has | The bond has |
+|---|---|---|
+| Buttons | TABLE and five charts | TABLE and RATE |
+| Grid | EARNINGS, seven lines, five years | BERRY BONDS, two lines (Rate, Paid/share), the last five years it paid |
+| Chart | the chosen chart over the match | RATE: the rate as one line, a point for every year played |
+| Beside it | WHY THE PRICE MOVED, the ledger | THE RATE: Last year, This year, Change, then "It is lower when the market is high and higher when the market is low." |
+| Under it | the yield line, NEWS | neither |
+
+**Why this shape.** The owner first asked for "a simple graph of the interest
+rate", and later agreed to a table. Both are there, behind the buttons a
+company's page already has, so nothing new was drawn: the grid is the
+earnings grid, the chart is `DrawnChart.show_lines`, the three lines beside
+it are the ledger's own striped lines (`LedgerWidget.show_rate`). The
+sentence is the BERRY BONDS tooltip's (`TermTips.RISK_FREE`, D397, D399).
+
+**Details a successor would otherwise trip on.**
+
+- Year 0 paid nothing, so it has no column and no point. Before year 1 the
+  grid has no year columns, "Last year" and "Change" are blank, and RATE says
+  charts start once a year has been played.
+- "This year" is the rate for the year now open
+  (`MarketReadouts.risk_free_percent`), which is what the Market tab shows.
+  The grid holds only years already paid.
+- Rate and Paid/share are always the same number, because a bond share is
+  always 100 dollars. The owner was told and kept both.
+- The grid keeps the chart's height on this page, so choosing RATE moves
+  nothing below. It leaves empty space under the two lines.
+- RATE is the last member of `CompanyTab.View`. A view the page does not
+  offer reads as TABLE (`_view_in_use`): stepping from a company on PRICE to
+  the bond shows the bond's table, and stepping back shows PRICE again.
+- The chart is unchanged: its scale starts at the lowest rate, and its scale
+  figures carry no percent sign.
+- `MarketReadouts.bond_rate_percent_in` is new: the rate paid in a year, from
+  that year's record. It reads; it decides nothing.
+- The test `test_the_bond_has_no_chart_buttons` (D188's rule) is replaced by
+  four tests of this page.
+
+**Not done.** The index fund's page still shows the empty table and ledger;
+it is to be designed next. The look lock does not record the bond's page, so
+it reported no difference; nothing was added to it.
+
+**What this rules out:** an empty table or an empty ledger on the bond's page.

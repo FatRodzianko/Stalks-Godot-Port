@@ -431,6 +431,16 @@ static func bond_rate_change_tenths(state: GameState) -> int:
 	return dividend_shown(state, EarningsMarket.BOND_ID) - bond_rate_before_tenths(state)
 
 
+## The rate the bond paid in `year`, in percent of its price. 0 for year 0,
+## which paid nothing, and without a bond.
+static func bond_rate_percent_in(state: GameState, year: int) -> float:
+	var bond: StalkState = state.stalk_by_id(EarningsMarket.BOND_ID)
+	if bond == null or bond.definition.starting_price <= 0:
+		return 0.0
+	var paid: float = float(dividend_in(state, EarningsMarket.BOND_ID, year)) / float(DividendRules.TENTHS)
+	return paid * 100.0 / float(bond.definition.starting_price)
+
+
 ## The bond's yield for the year now open, the risk-free rate (design §3.8,
 ## D389). `NONE` without a bond.
 static func risk_free_percent(state: GameState) -> float:

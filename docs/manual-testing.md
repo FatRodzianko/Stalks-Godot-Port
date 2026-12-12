@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci)
 
 ---
 
@@ -6164,6 +6164,33 @@ shows.
 85. Click **>** until the label does not start **DISTRESS**.
 86. Hover over that label.
 87. Check the tooltip ends "It can change once a year." and says nothing about distress.
+
+<a id="section-ci"></a>
+
+### CI - The BERRY BONDS page (decisions.md D403)
+
+1. Start a StalkleHeads match of 10 years.
+2. Click **COMPANY**.
+3. Click **COMPANIES**.
+4. Click **BERRY BONDS FROM DIE HARD** in the list.
+5. Check there are two buttons under the description, **TABLE** and **RATE**, and under them a grid headed **BERRY BONDS** with the lines **Rate** and **Paid/share** and no year columns.
+6. Check **THE RATE** on the right shows a figure beside **This year** only, and under the three lines the sentence "It is lower when the market is high and higher when the market is low."
+7. Click **RATE**.
+8. Check it reads "Charts start once a year has been played." and nothing below it moved.
+9. Click **TABLE**.
+10. Play three years.
+11. Open the **BERRY BONDS** page again.
+12. Check the grid has the columns **Year 1**, **Year 2** and **Year 3**, each with a rate such as **3.0%** and the same figure without the percent sign under it.
+13. Check **Last year** on the right is the rate under **Year 3**, and **Change** is **This year** less **Last year**, green if up and red if down.
+14. Click **MARKET**.
+15. Check the figure beside **BERRY BONDS** at the foot of THE MARKET table is the page's **This year** figure.
+16. Click **COMPANY**.
+17. Click **RATE**.
+18. Check a line chart shows three points, and resting the mouse on a point names its year and rate.
+19. Click **>** at the top right.
+20. Check the page shows a company with its **TABLE**, **PRICE**, **SALES**, **MARGIN**, **PER SHARE** and **P/E** buttons, no **RATE** button, the **EARNINGS** grid and **WHY THE PRICE MOVED** with its seven lines.
+21. Click **<**.
+22. Check the BERRY BONDS page shows its **RATE** chart again.
 
 #### What a failure here means
 

@@ -306,6 +306,21 @@ func test_the_market_pe_of_a_past_year_is_what_it_was_then() -> void:
 		)
 
 
+## D403: the rate the bond paid in a year is what that year's record says it
+## paid a share, over its price of 100. Year 0 paid nothing.
+func test_the_bonds_rate_in_a_past_year() -> void:
+	var played: WireMatch = _match(5)
+	assert_eq(MarketReadouts.bond_rate_percent_in(played.state, 0), 0.0)
+	for year: int in range(1, 6):
+		var paid: int = MarketReadouts.result_for_year(played.state, year).dividend_tenths[EarningsMarket.BOND_ID]
+		assert_almost_eq(MarketReadouts.bond_rate_percent_in(played.state, year), float(paid) / 10.0, 0.000001, "year %d" % year)
+	assert_almost_eq(
+		MarketReadouts.bond_rate_percent_in(played.state, 5),
+		float(MarketReadouts.bond_rate_before_tenths(played.state)) / 10.0,
+		0.000001,
+	)
+
+
 ## The board's DIV is what the row paid last year; at year 0, what it would.
 ## The bond's is what it will pay for the year now open (D389).
 func test_the_dividend_shown_is_last_years_payout() -> void:

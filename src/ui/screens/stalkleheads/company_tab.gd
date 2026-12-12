@@ -42,8 +42,14 @@ extends VBoxContainer
 ## then the investors and the NPC table. In the NPC table a dark rule divides
 ## each trader, with its chatter, from the next (`Dividers`).
 ##
-## The bond and the index are on the board but are not companies: for them this
-## shows the name, description and investors only.
+## The index is on the board but is not a company: for it this shows the name,
+## description and investors only.
+##
+## **The bond has a page of its own** (decisions.md D403). Where a company has
+## its earnings: the rate BERRY BONDS paid in each of the last five years as a
+## grid, or with the RATE button as a line over the whole match. Where a
+## company has "why the price moved": last year's rate, this year's and the
+## change (`LedgerWidget.show_rate`). It has no yield line and no news.
 
 
 ## `<` or `>` was pressed. The host holds the state, so it redraws.
@@ -82,7 +88,8 @@ const GRID_ROW: StringName = &"GridRow"
 const GRID_ROW_STRIPE: StringName = &"GridRowStripe"
 
 ## What the earnings area shows: the table, or one of the charts.
-enum View { TABLE, PRICE, SALES, MARGIN, PER_SHARE, PE }
+## `RATE` is the bond's only chart; the other five are a company's.
+enum View { TABLE, PRICE, SALES, MARGIN, PER_SHARE, PE, RATE }
 
 const VIEW_CAPTIONS: Dictionary[View, String] = {
 	View.TABLE: "TABLE",
@@ -91,6 +98,7 @@ const VIEW_CAPTIONS: Dictionary[View, String] = {
 	View.MARGIN: "MARGIN",
 	View.PER_SHARE: "PER SHARE",
 	View.PE: "P/E",
+	View.RATE: "RATE",
 }
 
 const VIEW_TIPS: Dictionary[View, String] = {
@@ -100,7 +108,19 @@ const VIEW_TIPS: Dictionary[View, String] = {
 	View.MARGIN: "Profit as a percentage of revenue, each year.",
 	View.PER_SHARE: "Earnings per share and dividend per share each year. Adjusted for splits.",
 	View.PE: "This company's P/E each year, against its industry's average.",
+	View.RATE: "The rate BERRY BONDS paid each year.",
 }
+
+## The TABLE button's tooltip on the bond's page.
+const BOND_TABLE_TIP: String = "The rate BERRY BONDS paid in each of the last five years."
+
+## The bond's page (D403): the grid's heading and its two lines.
+const BOND_HEADING: String = "BERRY BONDS"
+const BOND_LINE_CAPTIONS: Array[String] = ["Rate", "Paid/share"]
+const BOND_LINE_TIPS: Array[String] = [
+	"What BERRY BONDS paid that year, as a percentage of its price.",
+	"Dollars paid that year for every share held.",
+]
 
 ## The charts take the table's place, so they take its width: the caption
 ## column and five year columns. Their height is the table's, measured once its
@@ -170,6 +190,8 @@ var _company_ids: Array[StringName] = []
 var _year_row: CellRow
 var _lines: Dictionary[Line, CellRow] = {}
 var _split_row: CellRow
+## The bond's two lines of the grid, hidden on every other page.
+var _bond_lines: Array[CellRow] = []
 var _context: TradeContext
 
 ## What NPC ACTIVITY is sorted by. Presentation only.
@@ -231,6 +253,16 @@ func _ready() -> void:
 		row.set_cell_variation(0, &"GridCellFaint")
 		row.set_cell_tooltip(0, LINE_TIPS[line])
 		_lines[line] = row
+	for index: int in BOND_LINE_CAPTIONS.size():
+		var bond_row: CellRow = _add_earnings_row(widths, aligns)
+		bond_row.set_cell(0, BOND_LINE_CAPTIONS[index])
+		bond_row.set_framed(grid_row_style(index))
+		bond_row.set_row_variation(&"GridCell")
+		bond_row.set_cell_variation(0, &"GridCellFaint")
+		bond_row.set_cell_tooltip(0, BOND_LINE_TIPS[index])
+		# Hidden before the chart is sized, so the chart is a company table tall.
+		bond_row.visible = false
+		_bond_lines.append(bond_row)
 	# Under the grid, not in it: padded the same so a mark sits under its year.
 	_split_row = _add_earnings_row(widths, aligns)
 	_split_row.set_row_variation(&"GridCellPadded")
@@ -280,10 +312,29 @@ func refresh(context: TradeContext) -> void:
 	_held_label.text = "HELD %d " % context.held(_stalk_id)
 	context.prepare(_trade, _stalk_id)
 
-	_views.visible = company != null
-	_earnings.visible = company == null or _view == View.TABLE
-	_chart.visible = company != null and _view != View.TABLE
-	if company == null:
+	var is_bond: bool = _stalk_id == EarningsMarket.BOND_ID
+	var view: View = _view_in_use()
+	_views.visible = company != null or is_bond
+	for each: View in _view_buttons:
+		_view_buttons[each].visible = each == View.TABLE or (each == View.RATE) == is_bond
+		_view_buttons[each].set_pressed_no_signal(each == view)
+	_view_buttons[View.TABLE].tooltip_text = TermTips.fit(BOND_TABLE_TIP if is_bond else VIEW_TIPS[View.TABLE])
+	_earnings.visible = view == View.TABLE
+	_chart.visible = view != View.TABLE
+	for line: Line in _lines:
+		_lines[line].visible = not is_bond
+	for bond_row: CellRow in _bond_lines:
+		bond_row.visible = is_bond
+	_year_row.set_cell(0, BOND_HEADING if is_bond else "EARNINGS")
+	# The bond's table is short: it keeps the chart's height, so choosing RATE
+	# moves nothing below.
+	_earnings.custom_minimum_size.y = _chart.custom_minimum_size.y if is_bond else 0.0
+	if is_bond:
+		_identity.set_texts([String(stalk.definition.ticker), "", ""])
+		_identity.set_cell_tooltip(2, TermTips.REGIME)
+		_show_bond(state)
+		_yield.text = ""
+	elif company == null:
 		_identity.set_texts([String(stalk.definition.ticker), "", ""])
 		_identity.set_cell_tooltip(2, TermTips.REGIME)
 		_show_no_earnings()
@@ -365,7 +416,7 @@ func _show_earnings(state: GameState, company: CompanyState) -> void:
 
 ## Puts the chart chosen with the buttons on the chart, over the whole match.
 func _show_chart(state: GameState, company: CompanyState) -> void:
-	if _view == View.TABLE:
+	if _view_in_use() == View.TABLE:
 		return
 	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, state.year + 1)
 	var years: Array[int] = MarketReadouts.history_years(state, state.year + 1)
@@ -456,12 +507,61 @@ func _show_no_earnings() -> void:
 	_show_year_columns(0)
 
 
+## The table or chart in use on this page: the bond has TABLE and RATE, a
+## company everything but RATE. A choice the page does not have reads as TABLE.
+func _view_in_use() -> View:
+	var is_bond: bool = _stalk_id == EarningsMarket.BOND_ID
+	if (_view == View.RATE) != is_bond and _view != View.TABLE:
+		return View.TABLE
+	return _view
+
+
+## The bond's page (D403): the rate it paid in each of the last years as a
+## grid or, with RATE, as a line over the whole match; and beside it last
+## year's rate against this year's. Year 0 paid nothing, so it has no column
+## and no point on the chart.
+func _show_bond(state: GameState) -> void:
+	var years: Array[int] = []
+	for year: int in MarketReadouts.history_years(state, YEARS_SHOWN):
+		if year >= 1:
+			years.append(year)
+	_show_year_columns(years.size())
+	for column: int in years.size():
+		var cell: int = column + 1
+		_year_row.set_cell(cell, "Year %d" % years[column])
+		_bond_lines[0].set_cell(cell, Palette.format_percent_decimal(MarketReadouts.bond_rate_percent_in(state, years[column])))
+		_bond_lines[1].set_cell(cell, Palette.format_dividend(MarketReadouts.dividend_in(state, EarningsMarket.BOND_ID, years[column])))
+	_ledger.show_rate(
+		MarketReadouts.bond_rate_percent_in(state, state.year),
+		MarketReadouts.risk_free_percent(state),
+		MarketReadouts.bond_rate_change_tenths(state),
+		state.year >= 1,
+	)
+	if _view_in_use() != View.RATE:
+		return
+	if state.year < 1:
+		_chart.show_message(NO_YEARS_YET)
+		return
+	_chart.set_minimum_slots(chart_span_years(state))
+	var rates: PackedFloat32Array = []
+	var captions: PackedStringArray = []
+	var tips: PackedStringArray = []
+	for year: int in range(1, state.year + 1):
+		var rate: float = MarketReadouts.bond_rate_percent_in(state, year)
+		rates.append(rate)
+		captions.append(str(year))
+		tips.append("Year %d\nRate %s" % [year, Palette.format_percent_decimal(rate)])
+	var series: Array[PackedFloat32Array] = [rates]
+	_chart.show_lines(series, PackedStringArray(["Rate"]), captions, tips)
+
+
 ## Shows the first `count` year columns and hides the rest, emptied (D307):
 ## a year with no figures yet has no column, rather than a blank one. The
 ## table grows a column a year, up to `YEARS_SHOWN`.
 func _show_year_columns(count: int) -> void:
 	var rows: Array[CellRow] = earnings_rows()
 	rows.append(_split_row)
+	rows.append_array(_bond_lines)
 	for column: int in YEARS_SHOWN:
 		var cell: int = column + 1
 		for row: CellRow in rows:
@@ -652,6 +752,11 @@ func identity_text() -> String:
 
 func earnings_line(line: Line) -> String:
 	return _lines[line].line_text()
+
+
+## The bond's two lines of the grid, Rate then Paid/share, for tests (D403).
+func bond_rows() -> Array[CellRow]:
+	return _bond_lines
 
 
 ## The earnings grid's lines, the year line first, for tests (D307).

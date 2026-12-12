@@ -1497,13 +1497,102 @@ func test_price_candles_join_up_and_are_split_adjusted() -> void:
 	assert_almost_eq(closes[closes.size() - 1], float(last.price), 0.001, "today's price is not restated")
 
 
-func test_the_bond_has_no_chart_buttons() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 2)
+## D403: the bond's page. Its grid holds the rate it paid in each of the last
+## five years; its only chart is RATE; a company's five charts are not offered.
+func test_the_bonds_page_shows_its_rate_by_year() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
 	_tabs().show_company(EarningsMarket.BOND_ID)
 	_tabs().select_tab(MarketTabs.Tab.COMPANY)
 	var tab: CompanyTab = _tabs().company_tab()
-	assert_false(tab.get_node("%Views").visible)
+	var views: Control = tab.get_node("%Views")
+	assert_true(views.visible)
+	var shown: PackedStringArray = []
+	for button: Node in views.get_children():
+		if (button as Button).visible:
+			shown.append((button as Button).text)
+	assert_eq(shown, PackedStringArray(["TABLE", "RATE"]))
 	assert_false(tab.company_chart().visible)
+
+	var rows: Array[CellRow] = tab.earnings_rows()
+	assert_eq(rows[0].cell_text(0), "BERRY BONDS")
+	for index: int in range(1, rows.size()):
+		assert_false(rows[index].visible, "a company's line %d" % index)
+	var bond_rows: Array[CellRow] = tab.bond_rows()
+	assert_eq(bond_rows[0].cell_text(0), "Rate")
+	assert_eq(bond_rows[1].cell_text(0), "Paid/share")
+	for column: int in CompanyTab.YEARS_SHOWN:
+		var year: int = 3 + column
+		var paid: int = MarketReadouts.dividend_in(_state(), EarningsMarket.BOND_ID, year)
+		assert_eq(rows[0].cell_text(column + 1), "Year %d" % year)
+		assert_eq(bond_rows[0].cell_text(column + 1), Palette.format_percent_decimal(float(paid) / 10.0))
+		assert_eq(bond_rows[1].cell_text(column + 1), Palette.format_dividend(paid))
+
+
+## D403: RATE draws one point for every year played, year 1 first, and the
+## table keeps the chart's height so nothing below moves.
+func test_the_bonds_rate_chart_covers_the_match() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var table_height: float = (tab.get_node("%Earnings") as Control).get_combined_minimum_size().y
+	tab.select_view(CompanyTab.View.RATE)
+	assert_true(tab.company_chart().visible)
+	assert_false((tab.get_node("%Earnings") as Control).visible)
+	assert_eq(tab.company_chart().kind(), DrawnChart.Kind.LINES)
+	assert_eq(tab.company_chart().captions(), PackedStringArray(["1", "2", "3", "4", "5", "6", "7"]))
+	var rates: PackedFloat32Array = tab.company_chart().series()[0]
+	for year: int in range(1, 8):
+		assert_almost_eq(rates[year - 1], MarketReadouts.bond_rate_percent_in(_state(), year), 0.001, "year %d" % year)
+	assert_eq(table_height, tab.company_chart().get_combined_minimum_size().y)
+
+
+## D403: beside the grid, last year's rate, this year's and the change; and a
+## company's page gets its ledger and its own buttons back afterwards.
+func test_the_bonds_page_states_the_rate_and_a_company_gets_its_ledger_back() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var ledger: LedgerWidget = tab.ledger()
+	var change: int = MarketReadouts.bond_rate_change_tenths(_state())
+	assert_eq(ledger.title_text(), "THE RATE")
+	assert_eq(ledger.note_text(), "It is lower when the market is high and higher when the market is low.")
+	assert_false(ledger.total_row().visible)
+	var lines: Array[CellRow] = ledger.line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year %s" % Palette.format_percent_decimal(MarketReadouts.bond_rate_percent_in(_state(), 7)))
+	assert_eq(lines[1].line_text().strip_edges(), "This year %s" % Palette.format_percent_decimal(MarketReadouts.risk_free_percent(_state())))
+	assert_eq(lines[2].line_text().strip_edges(), "Change %s" % Palette.format_change_tenths(change))
+	for index: int in range(3, lines.size()):
+		assert_false(lines[index].visible)
+
+	tab.select_view(CompanyTab.View.RATE)
+	_tabs().show_company(_first_living_company().id)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	assert_eq(ledger.title_text(), "WHY THE PRICE MOVED")
+	assert_eq(ledger.note_text(), "")
+	assert_true(ledger.total_row().visible)
+	assert_string_contains(lines[0].line_text(), "Earnings")
+	assert_true(lines[5].visible)
+	assert_false(tab.company_chart().visible, "RATE is not a company's chart: it shows the table")
+	assert_eq(tab.earnings_rows()[0].cell_text(0), "EARNINGS")
+	assert_false((tab.get_node("%Views").get_child(CompanyTab.View.RATE) as Button).visible)
+
+
+## D403: before any year is played the bond has paid nothing: no year columns,
+## no last year's rate, and RATE says charts start later.
+func test_the_bonds_page_before_the_first_year() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	assert_false(tab.bond_rows()[0].cell_shown(1))
+	var lines: Array[CellRow] = tab.ledger().line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year")
+	assert_eq(lines[1].line_text().strip_edges(), "This year %s" % Palette.format_percent_decimal(MarketReadouts.risk_free_percent(_state())))
+	assert_eq(lines[2].line_text().strip_edges(), "Change")
+	tab.select_view(CompanyTab.View.RATE)
+	assert_eq(tab.company_chart().message(), CompanyTab.NO_YEARS_YET)
 
 
 ## D188: a chart takes exactly the table's height, so switching moves nothing

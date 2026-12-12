@@ -170,6 +170,11 @@ func run() -> void:
 			shown_company = stalk.id
 	tabs.show_company(shown_company)
 	await _shot(screen, "company")
+	# The bond's page has one chart, RATE.
+	if shown_company == EarningsMarket.BOND_ID:
+		tabs.company_tab().select_view(CompanyTab.View.RATE)
+		await _shot(screen, "company_rate")
+		tabs.company_tab().select_view(CompanyTab.View.TABLE)
 	await _tip_shot(screen, "tip_regime", TermTips.REGIME)
 	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)
 	tabs.company_tab().pick_button().pressed.emit()
