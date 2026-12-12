@@ -16,7 +16,9 @@ extends VBoxContainer
 ## every year and nothing below it moves (decisions.md D125).
 ##
 ## **On the bond's page it shows the rate instead** (`show_rate`, D403): the
-## bond's price never moves, so there is nothing to attribute.
+## bond's price never moves, so there is nothing to attribute. **On the index
+## fund's page it shows the price** the same way (`show_fund_price`, D406): the
+## fund moves with every company at once, not for six causes of its own.
 ##
 ## **Drawn as the other striped tables are** (the table kit, D371, D372): each
 ## line has a rule under it and every other one is shaded. Total is a line of
@@ -46,6 +48,9 @@ const TITLE: String = "WHY THE PRICE MOVED"
 const RATE_TITLE: String = "THE RATE"
 const RATE_CAPTIONS: Array[String] = ["Last year", "This year", "Change"]
 const RATE_NOTE: String = "It is lower when the market is high and higher when the market is low."
+## The same three lines for the index fund's price (D406).
+const FUND_TITLE: String = "THE PRICE"
+const FUND_NOTE: String = "It moves with the total value of every company on the exchange."
 
 
 @onready var _title: Label = %Title
@@ -116,16 +121,32 @@ func show_ledger(ledger: PriceLedger) -> void:
 ## follows, in the BERRY BONDS tooltip's words. `has_last_year` is false before
 ## year 1, when only this year's rate is known.
 func show_rate(before_percent: float, now_percent: float, change_tenths: int, has_last_year: bool) -> void:
-	_title.text = RATE_TITLE
-	_note.text = RATE_NOTE
-	_note.visible = true
-	_move.visible = false
-	_total.visible = false
 	var figures: Array[String] = ["", Palette.format_percent_decimal(now_percent), ""]
-	var colours: Array[Color] = [Palette.TEXT, Palette.TEXT, Palette.for_change(change_tenths)]
 	if has_last_year:
 		figures[0] = Palette.format_percent_decimal(before_percent)
 		figures[2] = Palette.format_change_tenths(change_tenths)
+	_show_three_lines(RATE_TITLE, RATE_NOTE, figures, Palette.for_change(change_tenths))
+
+
+## The index fund's page (D406): last year's price, this year's and the
+## year's move in percent. `has_last_year` is false before year 1.
+func show_fund_price(before: int, now: int, move_percent: float, has_last_year: bool) -> void:
+	var figures: Array[String] = ["", str(now), ""]
+	if has_last_year:
+		figures[0] = str(before)
+		figures[2] = Palette.format_percent_change(move_percent)
+	_show_three_lines(FUND_TITLE, FUND_NOTE, figures, Palette.for_percent(move_percent))
+
+
+## Last year, this year and the change, as three lines of the ledger's table,
+## under `title` and over `note`.
+func _show_three_lines(title: String, note: String, figures: Array[String], change_colour: Color) -> void:
+	_title.text = title
+	_note.text = note
+	_note.visible = true
+	_move.visible = false
+	_total.visible = false
+	var colours: Array[Color] = [Palette.TEXT, Palette.TEXT, change_colour]
 	for index: int in _rows.size():
 		_rows[index].visible = index < RATE_CAPTIONS.size()
 		if index < RATE_CAPTIONS.size():

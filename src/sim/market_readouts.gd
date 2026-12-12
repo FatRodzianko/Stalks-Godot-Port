@@ -366,6 +366,32 @@ static func index_levels(state: GameState) -> Array[float]:
 	return levels
 
 
+## What the index fund is made of now (D406): every living company and its
+## share of the fund in percent, the largest first, `[[company_id, percent],
+## ...]`. A company's share is its value, price times shares, out of every
+## living company's: the weights `EarningsYearResolver.index_move_percent`
+## moves the index by. Companies of equal share keep the match's order.
+static func fund_holdings(state: GameState) -> Array[Array]:
+	var rows: Array[Array] = []
+	if state.market == null:
+		return rows
+	var total: float = 0.0
+	for company: CompanyState in state.market.companies:
+		if not _is_failed(state, company):
+			total += float(company.price) * float(company.shares_outstanding)
+	if total <= 0.0:
+		return rows
+	for company: CompanyState in state.market.companies:
+		if not _is_failed(state, company):
+			rows.append([company.id, float(company.price) * float(company.shares_outstanding) * 100.0 / total])
+	rows.sort_custom(_larger_share_first)
+	return rows
+
+
+static func _larger_share_first(a: Array, b: Array) -> bool:
+	return a[1] > b[1]
+
+
 ## How many living companies rose and how many there were, this year: the
 ## market's breadth. `Vector2i(rose, of)`. Both 0 before year 1.
 static func breadth(state: GameState) -> Vector2i:

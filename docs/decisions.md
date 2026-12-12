@@ -15696,3 +15696,62 @@ a failed company as they did. The bar under the screen still says
 **What this rules out:** a negative price anywhere on a failed company's
 page; a failed company's table growing after it failed; trading controls on
 a company that cannot be traded.
+
+### D406 - My Mutuals and Me Inc. has a Company page of its own
+
+**Date:** 2026-12-12. **Asked for by:** the owner, who approved a second
+mockup rendered in the real game ("Yes, build it"), after asking for the list
+of companies to be added to the first and for tickers in place of names.
+
+**The problem.** The index fund's page on the Company tab showed an empty
+EARNINGS table and an empty "why the price moved", as the bond's did before
+D403. The design (stalkleheads-design.md §3.9) always meant the fund to have
+a holdings sheet in place of an earnings report.
+
+**What the page shows now.** It is built as the bond's page is (D403), from
+the same parts.
+
+| Where | The fund has |
+|---|---|
+| Buttons | TABLE and PRICE |
+| Grid | MY MUTUALS, three lines (Price, Change, Dividend), the last five years |
+| Chart | PRICE: the fund's price as one line, a point for every year from year 0 |
+| Beside it | THE PRICE: Last year, This year, Change, then "It moves with the total value of every company on the exchange." |
+| Under it | COMPANIES IN THE FUND: SYM, SHARE, PRICE, one line per living company |
+
+**Details a successor would otherwise trip on.**
+
+- **SHARE is a company's value out of every living company's**: price times
+  shares outstanding (`MarketReadouts.fund_holdings`). These are the weights
+  `EarningsYearResolver.index_move_percent` moves the index by (D383). The
+  largest is first. A failed company leaves the list.
+- **Tickers, not names**, at the owner's word. The column is SYM, 6
+  characters, as in the company list. The full name is the ticker's tooltip.
+- The list has no sorting, and it is longer than the screen with eighteen
+  companies; the page scrolls. It is 26 characters wide while its dividing
+  rules run the page's width.
+- The grid's heading is "MY MUTUALS": the full name does not fit the first
+  column. The owner saw it and kept it.
+- Year 0 has a price and no change or dividend.
+- **PRICE is the line the Market tab draws** as INDEX, BY YEAR
+  (`MarketReadouts.index_levels`, whole dollars here). Like that chart it is
+  not adjusted for a split of the fund's own price, so a split year reads as
+  a fall on it. The grid marks such a year `^split` under its column, as a
+  company's table does (D188): the price halved while Change is the move
+  before the split.
+- "Change" beside the grid is the year's index move in percent; the grid's
+  Change line is the same figure by year.
+- A view a page does not offer reads as TABLE (`CompanyTab._page_has`): the
+  bond has TABLE and RATE, the fund TABLE and PRICE, a company everything but
+  RATE. Stepping from a company on PRICE to the fund shows the fund's PRICE
+  line.
+- The words on the page that are not the game's existing headings were
+  written for the mockup and accepted with it: "MY MUTUALS", "THE PRICE",
+  "Price", "Change", "Dividend", "COMPANIES IN THE FUND", "SHARE", the
+  sentence, and the SHARE tooltip.
+
+**Not done.** NPC ACTIVITY is empty on the fund's page, as it was. No year in
+which the fund's price split was looked at in a played match.
+
+**What this rules out:** an empty table or an empty ledger on the fund's
+page.

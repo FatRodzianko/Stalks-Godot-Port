@@ -42,8 +42,12 @@ extends VBoxContainer
 ## then the investors and the NPC table. In the NPC table a dark rule divides
 ## each trader, with its chatter, from the next (`Dividers`).
 ##
-## The index is on the board but is not a company: for it this shows the name,
-## description and investors only.
+## **The index fund has a page of its own** (decisions.md D406), built as the
+## bond's is. TABLE: its price, its move and its dividend in each of the last
+## five years. PRICE: its price as a line over the whole match, the line the
+## Market tab draws. Beside it THE PRICE: last year's, this year's and the
+## change (`LedgerWidget.show_fund_price`). Under them COMPANIES IN THE FUND:
+## every living company by ticker, its share of the fund and its price.
 ##
 ## **A failed company's page stops at the year it failed** (decisions.md D405):
 ## its name reads "- BANKRUPT" in the Theme's red heading, it has no trade box,
@@ -117,6 +121,25 @@ const VIEW_TIPS: Dictionary[View, String] = {
 
 ## The TABLE button's tooltip on the bond's page.
 const BOND_TABLE_TIP: String = "The rate BERRY BONDS paid in each of the last five years."
+
+## The index fund's page (D406): its grid's lines and their tooltips, and
+## its chart's tooltip.
+const FUND_HEADING: String = "MY MUTUALS"
+const FUND_LINE_CAPTIONS: Array[String] = ["Price", "Change", "Dividend"]
+const FUND_LINE_TIPS: Array[String] = [
+	"The fund's price at the end of the year.",
+	"How far the price moved that year.",
+	"Dollars paid that year for every share held.",
+]
+const FUND_TABLE_TIP: String = "The fund's price, its move and its dividend in each of the last five years."
+const FUND_CHART_TIP: String = "The fund's price at the end of each year."
+
+## COMPANIES IN THE FUND's columns (D406), in characters: the company's
+## ticker under SYM, 6 wide as in the company list, its share of the fund, and
+## its price. The ticker and not the name, at the owner's word.
+const FUND_LIST_CHARS: Array[int] = [6, ACTION_CHARS, POSITION_CHARS]
+const FUND_LIST_CAPTIONS: Array[String] = ["SYM", "SHARE", "PRICE"]
+const FUND_SHARE_TIP: String = "How much of the fund this company is: its price times its shares, out of every company's."
 
 ## A failed company's name on its page (D405), and the Theme looks of a
 ## living and a failed company's name.
@@ -202,6 +225,7 @@ var _lines: Dictionary[Line, CellRow] = {}
 var _split_row: CellRow
 ## The bond's two lines of the grid, hidden on every other page.
 var _bond_lines: Array[CellRow] = []
+var _fund_lines: Array[CellRow] = []
 var _context: TradeContext
 
 ## What NPC ACTIVITY is sorted by. Presentation only.
@@ -226,6 +250,8 @@ var _view_buttons: Dictionary[View, Button] = {}
 @onready var _activity: VBoxContainer = %Activity
 @onready var _short_line: Label = %ShortLine
 @onready var _news_section: VBoxContainer = %NewsSection
+@onready var _fund_section: VBoxContainer = %FundSection
+@onready var _fund_companies: VBoxContainer = %FundCompanies
 @onready var _company_news: VBoxContainer = %CompanyNews
 
 
@@ -273,6 +299,15 @@ func _ready() -> void:
 		# Hidden before the chart is sized, so the chart is a company table tall.
 		bond_row.visible = false
 		_bond_lines.append(bond_row)
+	for index: int in FUND_LINE_CAPTIONS.size():
+		var fund_row: CellRow = _add_earnings_row(widths, aligns)
+		fund_row.set_cell(0, FUND_LINE_CAPTIONS[index])
+		fund_row.set_framed(grid_row_style(index))
+		fund_row.set_row_variation(&"GridCell")
+		fund_row.set_cell_variation(0, &"GridCellFaint")
+		fund_row.set_cell_tooltip(0, FUND_LINE_TIPS[index])
+		fund_row.visible = false
+		_fund_lines.append(fund_row)
 	# Under the grid, not in it: padded the same so a mark sits under its year.
 	_split_row = _add_earnings_row(widths, aligns)
 	_split_row.set_row_variation(&"GridCellPadded")
@@ -335,26 +370,45 @@ func refresh(context: TradeContext) -> void:
 	context.prepare(_trade, _stalk_id)
 
 	var is_bond: bool = _stalk_id == EarningsMarket.BOND_ID
+	var is_fund: bool = _stalk_id == EarningsMarket.INDEX_ID
 	var view: View = _view_in_use()
-	_views.visible = company != null or is_bond
+	_views.visible = true
 	for each: View in _view_buttons:
-		_view_buttons[each].visible = each == View.TABLE or (each == View.RATE) == is_bond
+		_view_buttons[each].visible = _page_has(each)
 		_view_buttons[each].set_pressed_no_signal(each == view)
-	_view_buttons[View.TABLE].tooltip_text = TermTips.fit(BOND_TABLE_TIP if is_bond else VIEW_TIPS[View.TABLE])
+	var table_tip: String = VIEW_TIPS[View.TABLE]
+	var price_tip: String = VIEW_TIPS[View.PRICE]
+	var heading: String = "EARNINGS"
+	if is_bond:
+		table_tip = BOND_TABLE_TIP
+		heading = BOND_HEADING
+	elif is_fund:
+		table_tip = FUND_TABLE_TIP
+		price_tip = FUND_CHART_TIP
+		heading = FUND_HEADING
+	_view_buttons[View.TABLE].tooltip_text = TermTips.fit(table_tip)
+	_view_buttons[View.PRICE].tooltip_text = TermTips.fit(price_tip)
 	_earnings.visible = view == View.TABLE
 	_chart.visible = view != View.TABLE
 	for line: Line in _lines:
-		_lines[line].visible = not is_bond
+		_lines[line].visible = not is_bond and not is_fund
 	for bond_row: CellRow in _bond_lines:
 		bond_row.visible = is_bond
-	_year_row.set_cell(0, BOND_HEADING if is_bond else "EARNINGS")
-	# The bond's table is short: it keeps the chart's height, so choosing RATE
-	# moves nothing below.
-	_earnings.custom_minimum_size.y = _chart.custom_minimum_size.y if is_bond else 0.0
+	for fund_row: CellRow in _fund_lines:
+		fund_row.visible = is_fund
+	_year_row.set_cell(0, heading)
+	# The bond's and the fund's tables are short: they keep the chart's height,
+	# so choosing a chart moves nothing below.
+	_earnings.custom_minimum_size.y = _chart.custom_minimum_size.y if is_bond or is_fund else 0.0
 	if is_bond:
 		_identity.set_texts([String(stalk.definition.ticker), "", ""])
 		_identity.set_cell_tooltip(2, TermTips.REGIME)
 		_show_bond(state)
+		_yield.text = ""
+	elif is_fund:
+		_identity.set_texts([String(stalk.definition.ticker), "", ""])
+		_identity.set_cell_tooltip(2, TermTips.REGIME)
+		_show_fund(state)
 		_yield.text = ""
 	elif company == null:
 		_identity.set_texts([String(stalk.definition.ticker), "", ""])
@@ -387,6 +441,7 @@ func refresh(context: TradeContext) -> void:
 		]
 
 	_show_news(state)
+	_show_fund_companies(state, is_fund)
 	_show_investors(state, stalk)
 	_show_activity(state, company)
 
@@ -534,10 +589,61 @@ func _show_no_earnings() -> void:
 ## The table or chart in use on this page: the bond has TABLE and RATE, a
 ## company everything but RATE. A choice the page does not have reads as TABLE.
 func _view_in_use() -> View:
-	var is_bond: bool = _stalk_id == EarningsMarket.BOND_ID
-	if (_view == View.RATE) != is_bond and _view != View.TABLE:
+	if not _page_has(_view):
 		return View.TABLE
 	return _view
+
+
+## Whether the page now shown offers `view`: the bond TABLE and RATE, the
+## index fund TABLE and PRICE (D406), a company everything but RATE.
+func _page_has(view: View) -> bool:
+	if view == View.TABLE:
+		return true
+	if _stalk_id == EarningsMarket.BOND_ID:
+		return view == View.RATE
+	if _stalk_id == EarningsMarket.INDEX_ID:
+		return view == View.PRICE
+	return view != View.RATE
+
+
+## The index fund's page (D406): its price, its move and its dividend in
+## each of the last years as a grid or, with PRICE, its price as a line over
+## the whole match; and beside it last year's price against this year's.
+func _show_fund(state: GameState) -> void:
+	var levels: Array[float] = MarketReadouts.index_levels(state)
+	var years: Array[int] = MarketReadouts.history_years(state, YEARS_SHOWN)
+	_show_year_columns(years.size())
+	for column: int in years.size():
+		var cell: int = column + 1
+		var year: int = years[column]
+		var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
+		_year_row.set_cell(cell, "Year %d" % year)
+		_fund_lines[0].set_cell(cell, str(int(levels[year])))
+		_fund_lines[1].set_cell(cell, "" if result == null else Palette.format_percent_change(result.index_move_percent))
+		_fund_lines[2].set_cell(cell, "" if result == null else Palette.format_dividend(MarketReadouts.dividend_in(state, _stalk_id, year)))
+		# A year the fund's price split is marked as a company's is (D188): the
+		# price halved while the move reads as it was before the split.
+		var change: StalkYearChange = null if result == null else result.change_for(_stalk_id)
+		_split_row.set_cell(cell, SPLIT_MARK if change != null and change.did_split else "")
+	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
+	var before: int = 0
+	var move: float = 0.0
+	if latest != null:
+		before = int(levels[state.year - 1])
+		move = latest.index_move_percent
+	_ledger.show_fund_price(before, int(levels[state.year]), move, latest != null)
+	if _view_in_use() != View.PRICE:
+		return
+	_chart.set_minimum_slots(chart_span_years(state) + 1)
+	var prices: PackedFloat32Array = []
+	var captions: PackedStringArray = []
+	var tips: PackedStringArray = []
+	for year: int in levels.size():
+		prices.append(float(int(levels[year])))
+		captions.append(str(year))
+		tips.append("Year %d\nPrice %d" % [year, int(levels[year])])
+	var series: Array[PackedFloat32Array] = [prices]
+	_chart.show_lines(series, PackedStringArray(["Price"]), captions, tips)
 
 
 ## The bond's page (D403): the rate it paid in each of the last years as a
@@ -579,6 +685,40 @@ func _show_bond(state: GameState) -> void:
 	_chart.show_lines(series, PackedStringArray(["Rate"]), captions, tips)
 
 
+## The index fund's page (D406): every living company, the largest share of
+## the fund first, a dark rule between two as in NPC ACTIVITY.
+func _show_fund_companies(state: GameState, is_fund: bool) -> void:
+	for child: Node in _fund_companies.get_children():
+		_fund_companies.remove_child(child)
+		child.queue_free()
+	_fund_section.visible = is_fund
+	if not is_fund:
+		return
+	var heading: CellRow = _add_fund_row()
+	heading.show_as_header(PackedStringArray(FUND_LIST_CAPTIONS))
+	heading.set_cell_tooltip(1, FUND_SHARE_TIP)
+	var holdings: Array[Array] = MarketReadouts.fund_holdings(state)
+	for index: int in holdings.size():
+		var row_state: StalkState = state.stalk_by_id(holdings[index][0])
+		if index > 0:
+			_fund_companies.add_child(Dividers.minor())
+		var row: CellRow = _add_fund_row()
+		row.show_as_row()
+		row.set_cell_tooltip(0, row_state.definition.display_name)
+		row.set_texts([
+			String(row_state.definition.ticker),
+			Palette.format_percent_decimal(holdings[index][1]),
+			str(row_state.price),
+		])
+
+
+func _add_fund_row() -> CellRow:
+	var row: CellRow = CellRowScene.instantiate()
+	_fund_companies.add_child(row)
+	row.configure(FUND_LIST_CHARS, [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT])
+	return row
+
+
 ## Shows the first `count` year columns and hides the rest, emptied (D307):
 ## a year with no figures yet has no column, rather than a blank one. The
 ## table grows a column a year, up to `YEARS_SHOWN`.
@@ -586,6 +726,7 @@ func _show_year_columns(count: int) -> void:
 	var rows: Array[CellRow] = earnings_rows()
 	rows.append(_split_row)
 	rows.append_array(_bond_lines)
+	rows.append_array(_fund_lines)
 	for column: int in YEARS_SHOWN:
 		var cell: int = column + 1
 		for row: CellRow in rows:
@@ -785,6 +926,20 @@ func identity_text() -> String:
 
 func earnings_line(line: Line) -> String:
 	return _lines[line].line_text()
+
+
+## The fund's three lines of the grid, Price, Change and Dividend, and the
+## lines of COMPANIES IN THE FUND, its heading first, for tests (D406).
+func fund_rows() -> Array[CellRow]:
+	return _fund_lines
+
+
+func fund_company_rows() -> Array[CellRow]:
+	var rows: Array[CellRow] = []
+	for child: Node in _fund_companies.get_children():
+		if child is CellRow:
+			rows.append(child as CellRow)
+	return rows
 
 
 ## The bond's two lines of the grid, Rate then Paid/share, for tests (D403).

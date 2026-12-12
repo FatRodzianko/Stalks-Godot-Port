@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck)
 
 ---
 
@@ -6219,6 +6219,34 @@ under the screen says **Bankrupt:** and a company's name.
 18. Click **TABLE**.
 19. Click **>** at the top right until a company that is not bankrupt shows.
 20. Check its name is green, with no **- BANKRUPT**, and it has **BUY** and **SELL**.
+
+<a id="section-ck"></a>
+
+### CK - The My Mutuals page (decisions.md D406)
+
+1. Start a StalkleHeads match of 10 years.
+2. Click **COMPANY**.
+3. Click **COMPANIES**.
+4. Click **My Mutuals and Me Inc.** in the list.
+5. Check there are two buttons under the description, **TABLE** and **PRICE**, and under them a grid headed **MY MUTUALS** with the lines **Price**, **Change** and **Dividend**.
+6. Check the grid has one column, **Year 0**, with a price and nothing under it.
+7. Check **THE PRICE** on the right shows a figure beside **This year** only, and a sentence about every company on the exchange under the three lines.
+8. Scroll down to **COMPANIES IN THE FUND**.
+9. Check it has the headings **SYM**, **SHARE** and **PRICE**, and a line for every company, each with a ticker, a percentage and a price.
+10. Check the percentages go from largest at the top to smallest at the bottom.
+11. Rest the mouse on a ticker.
+12. Check the tooltip is the company's full name.
+13. Play three years.
+14. Open the **My Mutuals and Me Inc.** page again.
+15. Check the grid has the columns **Year 0** to **Year 3**, and from **Year 1** each has a price, a percentage with a sign, and a dividend.
+16. Check **Last year** on the right is the price under **Year 2**, **This year** is the price under **Year 3**, and **Change** is the percentage under **Year 3**, green if up and red if down.
+17. Click **PRICE**.
+18. Check a line chart shows four points, years 0 to 3.
+19. Click **MARKET**.
+20. Check **INDEX, BY YEAR** is the same line.
+21. Click **COMPANY**.
+22. Click **>** at the top right until a company shows.
+23. Check it has its six buttons, the **EARNINGS** grid and **WHY THE PRICE MOVED**, and no **COMPANIES IN THE FUND**.
 
 #### What a failure here means
 

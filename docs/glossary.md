@@ -284,7 +284,7 @@ stock rather than a better one (§3.10a).
 
 **Index move** — the percentage change, before splits, in the total value (price times shares) of the companies alive at the start of the year; a company that went bankrupt that year is worth nothing. Until D383 it was the plain mean of their percentage moves, which let a company priced 2 swing it as far as one priced 200. It is what moves My Mutuals and Me Inc., what decides the mood, and, clamped, next year's sentiment.
 
-**The index** — in StalkleHeads, My Mutuals and Me Inc.: a row whose price is the market's, moved each year by the index move from a level kept unrounded. It carries no events of its own, splits above 300 like a company, and pays the average of its constituents' dividends (decisions.md D157).
+**The index** — in StalkleHeads, My Mutuals and Me Inc.: a row whose price is the market's, moved each year by the index move from a level kept unrounded. It carries no events of its own, splits above 300 like a company, and pays the average of its constituents' dividends (decisions.md D157). Its Company page lists the companies in it and each one's **share**: that company's value, price times shares, out of every living company's (D406).
 
 **Constituent** — a company counted in the index. Every company alive at the start of the year is one; a bankrupt company stops being one the year after it fails.
 

@@ -1497,6 +1497,109 @@ func test_price_candles_join_up_and_are_split_adjusted() -> void:
 	assert_almost_eq(closes[closes.size() - 1], float(last.price), 0.001, "today's price is not restated")
 
 
+## D406: the index fund's page. Its grid holds its price, move and dividend
+## by year; its only chart is PRICE; beside it THE PRICE.
+func test_the_funds_page_shows_its_price_by_year() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
+	_tabs().show_company(EarningsMarket.INDEX_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var shown: PackedStringArray = []
+	for button: Node in tab.get_node("%Views").get_children():
+		if (button as Button).visible:
+			shown.append((button as Button).text)
+	assert_eq(shown, PackedStringArray(["TABLE", "PRICE"]))
+
+	var levels: Array[float] = MarketReadouts.index_levels(_state())
+	var rows: Array[CellRow] = tab.earnings_rows()
+	assert_eq(rows[0].cell_text(0), "MY MUTUALS")
+	for index: int in range(1, rows.size()):
+		assert_false(rows[index].visible, "a company's line %d" % index)
+	var fund_rows: Array[CellRow] = tab.fund_rows()
+	assert_eq(fund_rows[0].cell_text(0), "Price")
+	assert_eq(fund_rows[1].cell_text(0), "Change")
+	assert_eq(fund_rows[2].cell_text(0), "Dividend")
+	for column: int in CompanyTab.YEARS_SHOWN:
+		var year: int = 3 + column
+		var result: EarningsYearResult = MarketReadouts.result_for_year(_state(), year)
+		assert_eq(rows[0].cell_text(column + 1), "Year %d" % year)
+		assert_eq(fund_rows[0].cell_text(column + 1), str(int(levels[year])))
+		assert_eq(fund_rows[1].cell_text(column + 1), Palette.format_percent_change(result.index_move_percent))
+		assert_eq(fund_rows[2].cell_text(column + 1),
+			Palette.format_dividend(MarketReadouts.dividend_in(_state(), EarningsMarket.INDEX_ID, year)))
+
+	var ledger: LedgerWidget = tab.ledger()
+	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	assert_eq(ledger.title_text(), "THE PRICE")
+	assert_eq(ledger.note_text(), "It moves with the total value of every company on the exchange.")
+	assert_false(ledger.total_row().visible)
+	var lines: Array[CellRow] = ledger.line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year %d" % int(levels[6]))
+	assert_eq(lines[1].line_text().strip_edges(), "This year %d" % int(levels[7]))
+	assert_eq(lines[2].line_text().strip_edges(), "Change %s" % Palette.format_percent_change(latest.index_move_percent))
+
+	tab.select_view(CompanyTab.View.PRICE)
+	assert_true(tab.company_chart().visible)
+	assert_eq(tab.company_chart().kind(), DrawnChart.Kind.LINES)
+	var prices: PackedFloat32Array = tab.company_chart().series()[0]
+	assert_eq(prices.size(), 8, "years 0 to 7")
+	for year: int in 8:
+		assert_eq(prices[year], float(int(levels[year])), "year %d" % year)
+
+	_tabs().show_company(_first_living_company().id)
+	assert_eq(ledger.title_text(), "WHY THE PRICE MOVED")
+	assert_eq(tab.earnings_rows()[0].cell_text(0), "EARNINGS")
+	assert_eq(tab.company_chart().kind(), DrawnChart.Kind.CANDLES, "a company's PRICE chart is still candles")
+	assert_false(tab.fund_rows()[0].visible)
+	assert_false((tab.get_node("%FundSection") as Control).visible)
+
+
+## D406: before any year is played the fund has a price and nothing else.
+func test_the_funds_page_before_the_first_year() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_tabs().show_company(EarningsMarket.INDEX_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var price: int = _state().stalk_by_id(EarningsMarket.INDEX_ID).price
+	assert_eq(tab.fund_rows()[0].cell_text(1), str(price))
+	assert_eq(tab.fund_rows()[1].cell_text(1), "")
+	assert_eq(tab.fund_rows()[2].cell_text(1), "")
+	assert_false(tab.fund_rows()[0].cell_shown(2))
+	var lines: Array[CellRow] = tab.ledger().line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year")
+	assert_eq(lines[1].line_text().strip_edges(), "This year %d" % price)
+	assert_eq(lines[2].line_text().strip_edges(), "Change")
+
+
+## D406: COMPANIES IN THE FUND lists every living company by ticker with its
+## share and price, the largest share first; only on the fund's page.
+func test_the_funds_page_lists_the_companies_in_it() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
+	_tabs().show_company(EarningsMarket.INDEX_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	assert_true((tab.get_node("%FundSection") as Control).visible)
+	var holdings: Array[Array] = MarketReadouts.fund_holdings(_state())
+	var rows: Array[CellRow] = tab.fund_company_rows()
+	assert_eq(rows.size(), holdings.size() + 1, "a heading and a line a company")
+	assert_eq(rows[0].cell_text(0).strip_edges(), "SYM")
+	assert_eq(rows[0].cell_text(1).strip_edges(), "SHARE")
+	assert_eq(rows[0].cell_text(2).strip_edges(), "PRICE")
+	for index: int in holdings.size():
+		var row_state: StalkState = _state().stalk_by_id(holdings[index][0])
+		var row: CellRow = rows[index + 1]
+		assert_eq(row.cell_text(0), String(row_state.definition.ticker))
+		assert_eq(row.cell_text(1), Palette.format_percent_decimal(holdings[index][1]))
+		assert_eq(row.cell_text(2), str(row_state.price))
+		assert_false(row_state.is_bankrupt)
+		for cell: int in 3:
+			assert_false(row.cell_overflows(cell), "clipped: '%s'" % row.cell_text(cell))
+
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	assert_false((tab.get_node("%FundSection") as Control).visible)
+	assert_eq(tab.fund_company_rows().size(), 0)
+
+
 ## Plays the match on until a company fails, and returns it; null if none
 ## does in 20 years.
 func _play_until_a_company_fails() -> CompanyState:

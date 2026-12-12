@@ -252,8 +252,16 @@ buttons are TABLE and RATE. TABLE is the same grid, headed BERRY BONDS, with two
 lines, Rate and Paid/share, for the last five years it paid; RATE is the rate as a
 line over the whole match. Where the ledger stands is THE RATE: Last year, This
 year and Change as three lines of the ledger's striped table, then one faint
-sentence saying what the rate follows. It has no yield line and no NEWS. The index
-fund's page still shows the grid and the ledger empty.
+sentence saying what the rate follows. It has no yield line and no NEWS.
+
+**The My Mutuals page** (D406) is built the same way. Its buttons are TABLE and
+PRICE. TABLE is the grid, headed MY MUTUALS, with three lines, Price, Change and
+Dividend, for the last five years, and `^split` under a year its price split;
+PRICE is the price as a line over the whole match. Where the ledger stands is THE
+PRICE: Last year, This year and Change, then one faint sentence. Under them is
+COMPANIES IN THE FUND, a table of every living company (SYM 6, SHARE 10, PRICE 10,
+the last two right-aligned, a dark rule between two lines), the largest share
+first.
 
 **Tables** (D371). Every table on these tabs has a heading line, and every line
 of a table is one widget, `CellRow`, given the table's column widths in

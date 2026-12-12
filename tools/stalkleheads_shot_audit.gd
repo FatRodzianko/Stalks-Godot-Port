@@ -51,6 +51,8 @@ var years: String = "6"
 ## `--seed N` (read by tools/stalkleheads_shot.gd): another match than the usual
 ## one. A failed company's page (D405): `--seed 708 --years 6 --company MAFIA`
 ## fails with no revenue left, `--seed 713 --years 5 --company MONO` on price.
+## The index fund's page (D406): `--company MUTL` adds `company_fund_price`, its
+## PRICE chart, and `company_fund_list`, scrolled to COMPANIES IN THE FUND.
 var company: String = ""
 
 
@@ -178,6 +180,16 @@ func run() -> void:
 		tabs.company_tab().select_view(CompanyTab.View.RATE)
 		await _shot(screen, "company_rate")
 		tabs.company_tab().select_view(CompanyTab.View.TABLE)
+	# The index fund's page has one chart, PRICE (D406).
+	if shown_company == EarningsMarket.INDEX_ID:
+		tabs.company_tab().select_view(CompanyTab.View.PRICE)
+		await _shot(screen, "company_fund_price")
+		tabs.company_tab().select_view(CompanyTab.View.TABLE)
+		# The list of companies in the fund, from its heading.
+		var fund_list: Control = tabs.company_tab().get_node("%FundSection") as Control
+		_scroll_company(tabs, int(fund_list.position.y))
+		await _shot(screen, "company_fund_list")
+		_scroll_company(tabs, 0)
 	# A failed company's charts stop at the year it failed (D405).
 	if MarketReadouts.failed_in_year(session.state(), shown_company) >= 0:
 		tabs.company_tab().select_view(CompanyTab.View.PRICE)

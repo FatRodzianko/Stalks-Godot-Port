@@ -306,6 +306,40 @@ func test_the_market_pe_of_a_past_year_is_what_it_was_then() -> void:
 		)
 
 
+## D406: what the index fund is made of: every living company, its share its
+## value out of all of theirs, the largest first, summing to 100.
+func test_the_funds_holdings_are_every_living_company_by_value() -> void:
+	var opening: WireMatch = _match(0)
+	assert_eq(MarketReadouts.fund_holdings(opening.state).size(), opening.state.market.companies.size())
+	var failed_seen: int = 0
+	for seed_value: int in range(1, 5):
+		var state: GameState = _match(20, seed_value).state
+		var holdings: Array[Array] = MarketReadouts.fund_holdings(state)
+		var total_value: float = 0.0
+		var living: int = 0
+		for company: CompanyState in state.market.companies:
+			if state.stalk_by_id(company.id).is_bankrupt:
+				failed_seen += 1
+				continue
+			living += 1
+			total_value += float(company.price) * float(company.shares_outstanding)
+		assert_eq(holdings.size(), living, "seed %d" % seed_value)
+		var sum: float = 0.0
+		for index: int in holdings.size():
+			var company: CompanyState = state.market.company_by_id(holdings[index][0])
+			assert_false(state.stalk_by_id(company.id).is_bankrupt)
+			assert_almost_eq(
+				holdings[index][1] as float,
+				float(company.price) * float(company.shares_outstanding) * 100.0 / total_value,
+				0.000001,
+			)
+			if index > 0:
+				assert_true(holdings[index - 1][1] >= holdings[index][1], "largest first")
+			sum += holdings[index][1]
+		assert_almost_eq(sum, 100.0, 0.0001)
+	assert_gt(failed_seen, 0, "set-up: some company had failed and was left out")
+
+
 ## D405: the year a company failed in is on record; its ledger that year ends
 ## at 0; and its history can be read up to that year from any later one.
 func test_a_failed_companys_record_stops_at_the_year_it_failed() -> void:
