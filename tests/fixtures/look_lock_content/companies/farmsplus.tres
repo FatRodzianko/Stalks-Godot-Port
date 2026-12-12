@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CompanyProfile" format=3 uid="uid://bjr2xrn5vpkew"]
+
+[ext_resource type="Script" uid="uid://cbsfpjy1cgfgn" path="res://src/data/company_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"farmsplus"
+display_name = "Farms+"
+ticker = &"FARM"
+industry = &"food"
+description = "The first ever personalized farming subscription service. Forget the \"slim pickings\" of traditional farming, and embrace the fat future of farmers-as-a-service. Farms+ is not liable for any foodborne illnesses contracted from your food. All farmers are 1099 contractors and solely responsible for their products."
+starting_earnings_per_share = 11.2
+quality = 60
+industry_beta_percent = 70
+payout_policy_percent = 45

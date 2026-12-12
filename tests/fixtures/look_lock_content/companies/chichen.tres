@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CompanyProfile" format=3 uid="uid://dkm75xr2uh7tg"]
+
+[ext_resource type="Script" uid="uid://cbsfpjy1cgfgn" path="res://src/data/company_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chichen"
+display_name = "Chichen Pizza"
+ticker = &"CHPZ"
+industry = &"food"
+description = "When you're here, you're pizano. That's the Chichen Pizza way. The finest frozen pizzas you can find south of the border. Made in Mexico, by Italian American refugees. Gabagool to you and yours"
+starting_earnings_per_share = 5.2
+industry_beta_percent = 55
+payout_policy_percent = 40

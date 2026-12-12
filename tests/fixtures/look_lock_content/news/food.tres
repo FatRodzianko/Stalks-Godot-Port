@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://cu715ic31dxl8"]
+[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://gefvpe2dsb4f"]
 
 [ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_lid0y"]
 [ext_resource type="Script" uid="uid://bmr5nkcpgvsmo" path="res://src/data/company_news.gd" id="2_lid0y"]

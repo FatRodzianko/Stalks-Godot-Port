@@ -24,13 +24,15 @@ extends GutTest
 ## price) differs between the two and drops out. What is left is the look.
 ## That is compared with the record in `tests/fixtures/look_lock.txt`.
 ##
-## **The news is a fixed copy** (D402), in `tests/fixtures/look_lock_news/`.
-## Dropping what differs was not enough for news: a headline with a body in
-## both matches is recorded, and one more line in a pool changes which
-## headline each match draws. So the lock reads its own copy, and news
-## written to `src/data/news/` cannot fail it. A change to how news is chosen
-## still can. If the copy stops loading (a company it names was renamed),
-## refresh it with `tools/look_lock_news_snapshot.gd`, then rewrite the record.
+## **The news, the companies and the traders are a fixed copy** (D402, D404),
+## in `tests/fixtures/look_lock_content/`. Dropping what differs was not
+## enough: a headline with a body in both matches is recorded, one more line
+## in a pool changes which headline each match draws, and both matches open
+## the same company, so its description's length is recorded too. So the lock
+## reads its own copy, and writing news, a description or a trader's chatter
+## cannot fail it. A change to how news is chosen still can. If the copy
+## stops loading (an industry renamed, a field added), refresh it with
+## `tools/look_lock_content_snapshot.gd`, then rewrite the record.
 ##
 ## **If it fails, the look changed.** The message lists what is gone (`-`) and
 ## what is new (`+`), by view.
@@ -57,10 +59,12 @@ const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay
 
 const RECORD_PATH: String = "res://tests/fixtures/look_lock.txt"
 
-## The lock's own copy of the news (D402), made by
-## tools/look_lock_news_snapshot.gd. News written to src/data/news/ does not
-## reach it.
-const NEWS_PATH: String = "res://tests/fixtures/look_lock_news"
+## The lock's own copy of the news, the company profiles and the desk traders
+## (D402, D404), made by tools/look_lock_content_snapshot.gd. What is written
+## to src/data/ does not reach it.
+const NEWS_PATH: String = "res://tests/fixtures/look_lock_content/news"
+const COMPANIES_PATH: String = "res://tests/fixtures/look_lock_content/companies"
+const TRADERS_PATH: String = "res://tests/fixtures/look_lock_content/traders"
 
 ## The retired-ids list is not read: an id retired later would make the fixed
 ## copy fail to load, though nothing about the look changed.
@@ -186,21 +190,22 @@ func _start(mode: GameMode.Value, rng_seed: int, years: int) -> void:
 
 
 ## The match's content as the game loads it (`MatchSetup.load_library`),
-## except that the news comes from the lock's fixed copy.
+## except that the news, the companies and the traders come from the lock's
+## fixed copy.
 func _library(mode: GameMode.Value) -> ContentLibrary:
 	var library: ContentLibrary = ContentLibrary.load_from()
 	if mode == GameMode.Value.STALKLEHEADS:
 		library.load_fundamentals(
-			ContentLibrary.COMPANIES_DIR,
+			COMPANIES_PATH,
 			ContentLibrary.INDUSTRIES_DIR,
-			ContentLibrary.TRADERS_DIR,
+			TRADERS_PATH,
 			ContentLibrary.SHORT_SQUEEZE_PATH,
 			NEWS_PATH,
 			NO_RETIRED_IDS,
 		)
 	assert_true(
 		library.is_valid(),
-		"the lock's copy of the news no longer loads; refresh it with tools/look_lock_news_snapshot.gd: %s" % [
+		"the lock's copy of the content no longer loads; refresh it with tools/look_lock_content_snapshot.gd: %s" % [
 			"; ".join(library.errors),
 		],
 	)

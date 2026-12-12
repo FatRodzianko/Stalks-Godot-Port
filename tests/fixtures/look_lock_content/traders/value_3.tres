@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcTraderDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/data/npc_trader_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"value_3"
+display_name = "C. Value"
+strategy = 0
+starting_cash = 8000
+conviction = 45
+chatter_bought = "Bought {bought}"
+chatter_sold = "Sold {sold}"
+chatter_shorted = "Shorted {shorted}"
+chatter_covered = "Covered {covered}"
+chatter_held = "Held"
+chatter_switched = "Sold {sold}, bought {bought}"
+chatter_covered_and_shorted = "Covered {covered}, shorted {shorted}"

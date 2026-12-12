@@ -14927,7 +14927,7 @@ step 2.
 
 ### D390 - The look lock: the interface's look is recorded and compared
 
-**Changed by D402 (2026-12-12):** the lock reads its own fixed copy of the news; dropping what differs between the two matches did not keep news out.
+**Changed by D402 (2026-12-12):** the lock reads its own fixed copy of the news; dropping what differs between the two matches did not keep news out. D404 adds the companies and the traders to that copy.
 
 **Date:** 2026-12-11. **Asked for by:** the owner, after sessions asked for a
 small change (text moved to a new line) came back with a section header in
@@ -15477,6 +15477,8 @@ scratch line `golden_rally` (UP only) is drawn there in place of
 
 ### D402 - The look lock reads its own fixed copy of the news
 
+**Changed by D404 (2026-12-12):** the copy is now `tests/fixtures/look_lock_content/news/`, made by `tools/look_lock_content_snapshot.gd`, beside copies of the companies and the traders.
+
 **Date:** 2026-12-12. **Asked for by:** the owner ("pin the news for the look
 lock"), after the lock failed on main for a news commit made from a phone.
 
@@ -15579,3 +15581,43 @@ it is to be designed next. The look lock does not record the bond's page, so
 it reported no difference; nothing was added to it.
 
 **What this rules out:** an empty table or an empty ledger on the bond's page.
+
+### D404 - The look lock's fixed copy takes in the companies and the traders
+
+**Date:** 2026-12-12. **Asked for by:** the owner ("pin the chat and company
+descriptions too if changing those would ever break the look lock").
+
+**Tried first, one change at a time,** on a scratch copy of the project,
+against the lock as D402 left it:
+
+- every company description made longer: the lock failed, the Company tab's
+  description 57 pixels tall became 87;
+- every company description cut to one word: failed, 57 became 12;
+- every desk trader's trade chatter (`chatter_bought` and the rest, in
+  `src/data/traders/`) made longer: failed, 25 differences, the Company
+  tab's activity list;
+- every line of the traders' chat replies (`src/data/chat/`) made longer or
+  shorter: passed. The lock never opens a conversation.
+
+Both of the lock's matches open the same company on the Company tab, so its
+description's length and the chatter under it are recorded.
+
+**Decision.** The fixed copy moves to `tests/fixtures/look_lock_content/`
+and holds three folders: `news` (D402), `companies` and `traders`.
+`tools/look_lock_content_snapshot.gd` makes it, replacing
+`tools/look_lock_news_snapshot.gd`. The chat replies are not copied. The
+base game's stalk descriptions (`src/data/stalks/`) are not copied either:
+they show only in a panel the lock does not open, and changing them did not
+trip it.
+
+Copying whole company and trader files, not only their words, also keeps a
+change to a company's figures or a trader's habits from moving what the
+lock's matches show. The lock checks the look, not the market.
+
+**Checked.** The news in the new copy is D402's copy, unchanged, so the
+record did not change. With the shipped content changed in a scratch copy
+(descriptions longer, descriptions shorter, chatter longer, chatter shorter,
+and descriptions, chatter and news all at once) the lock passed every time.
+
+**What this rules out.** Rewriting the look lock's record for a commit that
+only edits a company description or a trader's chatter.
