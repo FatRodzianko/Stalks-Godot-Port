@@ -443,7 +443,7 @@ func refresh(context: TradeContext) -> void:
 	_show_news(state)
 	_show_fund_companies(state, is_fund)
 	_show_investors(state, stalk)
-	_show_activity(state, company)
+	_show_activity(state, stalk, company)
 
 
 # ------------------------------------------------------------- earnings
@@ -803,14 +803,17 @@ func _show_investors(state: GameState, stalk: StalkState) -> void:
 ## The traders who picked this company last year, by name (§14 q11), as a
 ## table: TRADER, what it did LAST YEAR, and what it holds NOW - a number of
 ## shares, or "short" and the shares it has sold short (decisions.md D184).
-func _show_activity(state: GameState, company: CompanyState) -> void:
+## (D407) The fund and the bond are traded too: the INDEXER traders buy the
+## fund and the PANIC traders the bond in a bear year, so the table is filled
+## for whatever the page shows. Short interest is a company's only.
+func _show_activity(state: GameState, stalk: StalkState, company: CompanyState) -> void:
 	for child: Node in _activity.get_children():
 		_activity.remove_child(child)
 		child.queue_free()
 	_short_line.text = ""
-	if company == null:
+	if stalk == null:
 		return
-	var entries: Array[Array] = MarketReadouts.desk_activity(state, company.id)
+	var entries: Array[Array] = MarketReadouts.desk_activity(state, _stalk_id)
 	if entries.is_empty():
 		var nobody: CellRow = _add_activity_row()
 		nobody.show_as_row()
@@ -846,6 +849,8 @@ func _show_activity(state: GameState, company: CompanyState) -> void:
 		row.set_cell_variation(1, &"Faint")
 		if news != null and news.chatter.has(trader.id):
 			_add_chatter_line(news.chatter[trader.id])
+	if company == null:
+		return
 	var shorted: int = state.market.desk.short_interest(company.id)
 	_short_line.tooltip_text = TermTips.fit(TermTips.short_interest())
 	if shorted > 0:

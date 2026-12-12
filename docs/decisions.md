@@ -15755,3 +15755,29 @@ which the fund's price split was looked at in a played match.
 
 **What this rules out:** an empty table or an empty ledger on the fund's
 page.
+
+### D407 - NPC ACTIVITY is shown on the fund's page and the bond's
+
+**Date:** 2026-12-12. **Asked for by:** the owner, who asked whether the empty
+NPC ACTIVITY on the My Mutuals page should be removed and whether NPCs ever
+buy the fund, then approved a mockup rendered in the real game ("Yes, build
+it").
+
+**The problem.** NPC traders do trade both. A trader with the INDEXER
+strategy buys My Mutuals and Me Inc. and nothing else; a PANIC trader buys
+BERRY BONDS in a bear year (`NpcDesk.target_for`). The Company tab filled NPC
+ACTIVITY only when the page showed a company, so on those two pages the
+heading stood over nothing, not even "None".
+
+**What changed.** `CompanyTab._show_activity` asks
+`MarketReadouts.desk_activity` about whatever the page shows. The table is
+the one a company's page has, unchanged: TRADER, LAST YEAR, NOW, each
+trader's chatter under its line, sorting by heading. With nobody to name it
+says "None": before the first year, and on the bond's page after a bull
+year. No game rule changed, and no reader was added.
+
+**Short interest stays a company's.** The line under the table is not
+written for the fund or the bond: NPC short sellers only pick companies.
+
+**What this rules out:** removing NPC ACTIVITY from the fund's page or the
+bond's because it looked empty. It was empty by omission.

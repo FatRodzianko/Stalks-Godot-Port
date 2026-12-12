@@ -1600,6 +1600,44 @@ func test_the_funds_page_lists_the_companies_in_it() -> void:
 	assert_eq(tab.fund_company_rows().size(), 0)
 
 
+## D407: NPC ACTIVITY names the traders whose pick was the fund or the bond,
+## as it does a company's. The Indexers buy the fund every year; the Panic
+## traders buy the bond in a bear year and leave it in a bull one.
+func test_npc_activity_is_shown_for_the_fund_and_the_bond() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 0)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	for id: StringName in [EarningsMarket.INDEX_ID, EarningsMarket.BOND_ID]:
+		_tabs().show_company(id)
+		assert_eq(tab.activity_lines(), PackedStringArray(["None"]), "%s before the first year" % id)
+
+	var bond_years_with_traders: int = 0
+	var bond_years_without: int = 0
+	for year: int in 8:
+		_session.set_ready(&"p0", true)
+		for id: StringName in [EarningsMarket.INDEX_ID, EarningsMarket.BOND_ID]:
+			_tabs().show_company(id)
+			var entries: Array[Array] = MarketReadouts.desk_activity(_state(), id)
+			var lines: PackedStringArray = tab.activity_lines()
+			if entries.is_empty():
+				assert_eq(lines, PackedStringArray(["None"]), "%s in year %d" % [id, year + 1])
+			else:
+				assert_eq(lines.size(), entries.size() + 1, "a heading and a line a trader")
+				assert_string_contains(lines[0], "TRADER")
+				for entry: Array in entries:
+					var trader: NpcTraderState = _state().market.desk.trader_by_id(entry[0])
+					assert_string_contains("\n".join(lines), SidePanel.trader_caption(trader.definition))
+			if id == EarningsMarket.INDEX_ID:
+				assert_gt(entries.size(), 0, "the Indexers bought the fund in year %d" % (year + 1))
+			elif entries.is_empty():
+				bond_years_without += 1
+			else:
+				bond_years_with_traders += 1
+			assert_eq(tab.get_node("%ShortLine").text, "", "short interest is a company's only")
+	assert_gt(bond_years_with_traders, 0, "set-up: a bear year, the Panic traders in the bond")
+	assert_gt(bond_years_without, 0, "set-up: a bull year, nobody in the bond")
+
+
 ## Plays the match on until a company fails, and returns it; null if none
 ## does in 20 years.
 func _play_until_a_company_fails() -> CompanyState:

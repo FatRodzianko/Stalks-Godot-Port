@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl)
 
 ---
 
@@ -6247,6 +6247,32 @@ under the screen says **Bankrupt:** and a company's name.
 21. Click **COMPANY**.
 22. Click **>** at the top right until a company shows.
 23. Check it has its six buttons, the **EARNINGS** grid and **WHY THE PRICE MOVED**, and no **COMPANIES IN THE FUND**.
+
+<a id="section-cl"></a>
+
+### CL - NPC ACTIVITY on the fund's page and the bond's (decisions.md D407)
+
+1. Start a StalkleHeads match of 10 years.
+2. Click **COMPANY**.
+3. Click **COMPANIES**.
+4. Click **My Mutuals and Me Inc.** in the list.
+5. Scroll down to **NPC ACTIVITY, LAST YEAR**.
+6. Check the word **None** is under it.
+7. Play one year.
+8. Open the **My Mutuals and Me Inc.** page again.
+9. Scroll down to **NPC ACTIVITY, LAST YEAR**.
+10. Check it has the headings **TRADER**, **LAST YEAR** and **NOW**, and a line for each trader named **Indexer**, with a faint line of chatter under each.
+11. Click **NOW**.
+12. Check the lines reorder by the number under **NOW**.
+13. Play years until the top left box says **bear**.
+14. Click **COMPANIES**.
+15. Click **BERRY BONDS FROM DIE HARD** in the list.
+16. Scroll down to **NPC ACTIVITY, LAST YEAR**.
+17. Check it lists the traders named **Panic**.
+18. Play years until the top left box says **bull**.
+19. Open the **BERRY BONDS FROM DIE HARD** page again.
+20. Check **NPC ACTIVITY, LAST YEAR** says **None**.
+
 
 #### What a failure here means
 

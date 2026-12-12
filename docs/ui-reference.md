@@ -263,6 +263,10 @@ COMPANIES IN THE FUND, a table of every living company (SYM 6, SHARE 10, PRICE 1
 the last two right-aligned, a dark rule between two lines), the largest share
 first.
 
+NPC ACTIVITY is filled on both of those pages as on a company's (D407): the
+Indexer traders pick the fund, the Panic traders the bond in a bear year. The
+short interest line under it is a company's only.
+
 **Tables** (D371). Every table on these tabs has a heading line, and every line
 of a table is one widget, `CellRow`, given the table's column widths in
 characters. Three things are the same on all of them:
