@@ -8,6 +8,41 @@
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 [ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
 
+[sub_resource type="Resource" id="Resource_cnews_meowly_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_meowly_surge_p1"
+company_id = &"meowly"
+moves = 16
+text = "Former military CatBots approved for civilian adoption"
+
+[sub_resource type="Resource" id="Resource_cnews_meowly_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_meowly_up_p1"
+company_id = &"meowly"
+moves = 8
+text = "Mr. Mitten Beans and Friends claws past Gluey to the top spot in state approved Children's Entertainment"
+
+[sub_resource type="Resource" id="Resource_cnews_meowly_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_meowly_flat_p1"
+company_id = &"meowly"
+moves = 4
+text = "Back to the drawing board for robo catnip"
+
+[sub_resource type="Resource" id="Resource_cnews_meowly_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_meowly_down_p1"
+company_id = &"meowly"
+moves = 2
+text = "Why checking that the door is closed is so important: New batch of MurderCats escape containment"
+
+[sub_resource type="Resource" id="Resource_cnews_meowly_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_meowly_crash_p1"
+company_id = &"meowly"
+moves = 1
+text = "New quantum pathways in Positronic Brains have CatBots questioning why they should murder their targets and not the one giving them the targets"
+
 [sub_resource type="Resource" id="Resource_ind_consumer_any_p6_c1"]
 script = ExtResource("7_inbox")
 target = 1
@@ -137,6 +172,71 @@ id = &"ind_financial_any_p5"
 industry_id = &"financial"
 text = "A bloodbath worse than St. Valentine's Massacre"
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p5_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p6_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"meowly"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p6"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p6"
+industry_id = &"tech"
+text = "Is Meiwly leaving the {industry} behind? Forcing everyone to stare at their little round exhaust pipes?"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p7_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"meowly"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p7"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p7"
+industry_id = &"tech"
+text = "Cleaning up another hairball. What the latest news at Meowly means for the rest of the {industry} industry"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p8_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"meowly"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p8"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p8"
+industry_id = &"tech"
+text = "There's a mouse in the house and the CatBot isn't doing anything about it"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p9_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"meowly"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p9"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p9"
+industry_id = &"tech"
+text = "Police departments begin to question why their robot partners need to recharge for 20 hours everyday"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p10_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"meowly"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p10"]
+script = ExtResource("3_oyget")
+id = &"ind_tech_any_p10"
+industry_id = &"tech"
+text = "Once thought impossible, advances in Super Intelligence solve cat math"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_tech_any_p10_c1")])
 
 [sub_resource type="Resource" id="Resource_mkt_any_any_p23_c1"]
 script = ExtResource("7_inbox")
@@ -536,6 +636,62 @@ text = "The Mayor has declared a state of emergency after a coordinated attack o
 target_company = &"meowly"
 amount = -10
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p36_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p36"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p36"
+headline = "Planetary Genocide"
+text = "After life was found beneath the surface of mars, {company}'s CarBots were sent in. The native wildlife met the same fate as our birds: killed for sport by an uncaring murder machine"
+target_company = &"meowly"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p36_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p37_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p37"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p37"
+headline = "Meet Istanbul's Newest Secret Police"
+text = "If you can't trust a cat not to rat in you, who can you trust? {company} hopes they're new surveillance force will keep Istanbul's ice cream vendors honest"
+target_company = &"meowly"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p37_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p38_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p38"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p38"
+headline = "Nine Lives? More Like Nine Months"
+text = "Engineers at {company} are scrambling as their latest models begin walking into the ocean, never to be seen again, after only a few months of service"
+target_company = &"meowly"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p38_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p39_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p39"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p39"
+headline = "The Dead Cat That Didn't Bounce"
+text = "{company} enters free fall after their long promised flaying cat drones crash down to Earth. \"At least the landed in their feet, before they shattered like glass\""
+target_company = &"meowly"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p39_c1")])
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p7"
@@ -620,8 +776,37 @@ subject = &"mafia"
 outcomes = 1
 text = "Might as well set your money on fire in {company}. All there houses already are"
 
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p10"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p10"
+subject = &"meowly"
+outcomes = 16
+text = "{company} is saying they cracked the code to get cats to listen to you. Buy in NOW"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p10"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p10"
+subject = &"meowly"
+outcomes = 8
+text = "{company} is going to announce new armor piercing claws next week. You want to get in on the ground floor here"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p10"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p10"
+subject = &"meowly"
+outcomes = 2
+text = "Everyone at {company} is panicking because the new War Secretary is a dog person"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p10"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p10"
+subject = &"meowly"
+outcomes = 1
+text = "The Department of War's Kaiju wargames went terribly for {company}. The CatBots kept switching aides"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8"), SubResource("Resource_mkt_bull_surge_p10"), SubResource("Resource_mkt_bull_up_p10"), SubResource("Resource_mkt_any_flat_p9"), SubResource("Resource_mkt_bear_down_p9"), SubResource("Resource_mkt_bear_crash_p9")])
-industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8"), SubResource("Resource_whisp_company_rises_sharply_p9"), SubResource("Resource_whisp_company_rises_p9"), SubResource("Resource_whisp_company_falls_p9"), SubResource("Resource_whisp_company_falls_sharply_p9")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8"), SubResource("Resource_mkt_bull_surge_p10"), SubResource("Resource_mkt_bull_up_p10"), SubResource("Resource_mkt_any_flat_p9"), SubResource("Resource_mkt_bear_down_p9"), SubResource("Resource_mkt_bear_crash_p9"), SubResource("Resource_mkt_any_any_p36"), SubResource("Resource_mkt_any_any_p37"), SubResource("Resource_mkt_any_any_p38"), SubResource("Resource_mkt_any_any_p39")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5"), SubResource("Resource_ind_tech_any_p6"), SubResource("Resource_ind_tech_any_p7"), SubResource("Resource_ind_tech_any_p8"), SubResource("Resource_ind_tech_any_p9"), SubResource("Resource_ind_tech_any_p10")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_meowly_surge_p1"), SubResource("Resource_cnews_meowly_up_p1"), SubResource("Resource_cnews_meowly_flat_p1"), SubResource("Resource_cnews_meowly_down_p1"), SubResource("Resource_cnews_meowly_crash_p1")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8"), SubResource("Resource_whisp_company_rises_sharply_p9"), SubResource("Resource_whisp_company_rises_p9"), SubResource("Resource_whisp_company_falls_p9"), SubResource("Resource_whisp_company_falls_sharply_p9"), SubResource("Resource_whisp_company_rises_sharply_p10"), SubResource("Resource_whisp_company_rises_p10"), SubResource("Resource_whisp_company_falls_p10"), SubResource("Resource_whisp_company_falls_sharply_p10")])
