@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://doloxo6oetr51"]
+
+[ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_txeaf"]
+[ext_resource type="Script" uid="uid://bmr5nkcpgvsmo" path="res://src/data/company_news.gd" id="2_txeaf"]
+[ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_8uo47"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="4_bcv2j"]
+[ext_resource type="Script" uid="uid://bn57xwtijt6bb" path="res://src/data/industry_report.gd" id="4_qenhj"]
+[ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_mgci2"]
+[ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_rtxvw"]
+
+[sub_resource type="Resource" id="Resource_hguuk"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_crash_1"
+industry_id = &"energy"
+moves = 1
+text = "\"The strategic oil reserve is empty. Wait, are you recording this?\""
+
+[sub_resource type="Resource" id="Resource_12cwi"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_down_1"
+industry_id = &"energy"
+moves = 2
+text = "For the first time in 70 years, the United States invests in public transport infrastructure"
+
+[sub_resource type="Resource" id="Resource_txeaf"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_down_2"
+industry_id = &"energy"
+moves = 2
+text = "Space pirates hijack satellite swarm strategically blocking out the sun above solar farms"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_ix588"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_flat_1"
+industry_id = &"energy"
+moves = 4
+text = "World leaders at the Climate For a Future You Can Live In Without a Respirator summit agree that now is time to wait and see what happens"
+
+[sub_resource type="Resource" id="Resource_fs6i7"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_up_1"
+industry_id = &"energy"
+moves = 8
+text = "City council passes Lifted Truck exemption for School Zones in unanimous vote."
+
+[sub_resource type="Resource" id="Resource_8uo47"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_up_2"
+industry_id = &"energy"
+moves = 8
+text = "\"The Year's of Lead, doesn't that sound nice?\" President Trundle announces all gasoline to be leaded. "
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_2ih1y"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_surge_1"
+industry_id = &"energy"
+moves = 16
+text = "Satellite swarm strategically blocking out the sun above solar farms proves to be a roaring success"
+
+[sub_resource type="Resource" id="Resource_lid0y"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_surge_2"
+industry_id = &"energy"
+moves = 16
+text = "Gasoline deemed safe to drink, says FDA. \"It's better than water!\" Cheaper, too"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[resource]
+script = ExtResource("5_mgci2")
+industry_reports = Array[ExtResource("4_qenhj")]([SubResource("Resource_hguuk"), SubResource("Resource_12cwi"), SubResource("Resource_txeaf"), SubResource("Resource_ix588"), SubResource("Resource_fs6i7"), SubResource("Resource_8uo47"), SubResource("Resource_2ih1y"), SubResource("Resource_lid0y")])

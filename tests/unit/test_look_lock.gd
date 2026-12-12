@@ -20,10 +20,17 @@ extends GutTest
 ##   A recolored heading changes this, however it was recolored.
 ##
 ## It does that for **two different matches** and keeps only the lines both
-## produce. What a match's own figures and news decide (a long company name, a
-## three-line headline) differs between the two and drops out, so new content
-## does not trip the lock. What is left is the look. That is compared with the
-## record in `tests/fixtures/look_lock.txt`.
+## produce. What a match's own figures decide (a long company name, a large
+## price) differs between the two and drops out. What is left is the look.
+## That is compared with the record in `tests/fixtures/look_lock.txt`.
+##
+## **The news is a fixed copy** (D402), in `tests/fixtures/look_lock_news/`.
+## Dropping what differs was not enough for news: a headline with a body in
+## both matches is recorded, and one more line in a pool changes which
+## headline each match draws. So the lock reads its own copy, and news
+## written to `src/data/news/` cannot fail it. A change to how news is chosen
+## still can. If the copy stops loading (a company it names was renamed),
+## refresh it with `tools/look_lock_news_snapshot.gd`, then rewrite the record.
 ##
 ## **If it fails, the look changed.** The message lists what is gone (`-`) and
 ## what is new (`+`), by view.
@@ -49,6 +56,15 @@ extends GutTest
 const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
 
 const RECORD_PATH: String = "res://tests/fixtures/look_lock.txt"
+
+## The lock's own copy of the news (D402), made by
+## tools/look_lock_news_snapshot.gd. News written to src/data/news/ does not
+## reach it.
+const NEWS_PATH: String = "res://tests/fixtures/look_lock_news"
+
+## The retired-ids list is not read: an id retired later would make the fixed
+## copy fail to load, though nothing about the look changed.
+const NO_RETIRED_IDS: String = ""
 
 ## Where a failing run leaves what it saw, to compare with the record by hand.
 const SEEN_PATH: String = "user://look_lock_seen.txt"
@@ -157,7 +173,7 @@ func _start(mode: GameMode.Value, rng_seed: int, years: int) -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = rng_seed
-	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
+	_session = LocalSession.create(settings, _library(mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child(_screen)
@@ -167,6 +183,28 @@ func _start(mode: GameMode.Value, rng_seed: int, years: int) -> void:
 		_session.set_ready(&"p0", true)
 	if _screen.news_panel() != null:
 		_screen.news_panel().close()
+
+
+## The match's content as the game loads it (`MatchSetup.load_library`),
+## except that the news comes from the lock's fixed copy.
+func _library(mode: GameMode.Value) -> ContentLibrary:
+	var library: ContentLibrary = ContentLibrary.load_from()
+	if mode == GameMode.Value.STALKLEHEADS:
+		library.load_fundamentals(
+			ContentLibrary.COMPANIES_DIR,
+			ContentLibrary.INDUSTRIES_DIR,
+			ContentLibrary.TRADERS_DIR,
+			ContentLibrary.SHORT_SQUEEZE_PATH,
+			NEWS_PATH,
+			NO_RETIRED_IDS,
+		)
+	assert_true(
+		library.is_valid(),
+		"the lock's copy of the news no longer loads; refresh it with tools/look_lock_news_snapshot.gd: %s" % [
+			"; ".join(library.errors),
+		],
+	)
+	return library
 
 
 func _end() -> void:

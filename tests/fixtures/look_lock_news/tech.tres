@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://h48lgi5cllem"]
+
+[ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_bgesv"]
+[ext_resource type="Script" uid="uid://bmr5nkcpgvsmo" path="res://src/data/company_news.gd" id="2_bgesv"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="4_1yehi"]
+[ext_resource type="Script" uid="uid://bn57xwtijt6bb" path="res://src/data/industry_report.gd" id="4_hcxdw"]
+[ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_jqyp0"]
+[ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_llmmf"]
+[ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_k3k66"]
+
+[sub_resource type="Resource" id="Resource_4yia1"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_crash_1"
+industry_id = &"tech"
+moves = 1
+text = "The singularity has not chosen us to be the one surviving lifeform in the galaxy"
+
+[sub_resource type="Resource" id="Resource_j5p02"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_crash_2"
+industry_id = &"tech"
+moves = 1
+text = "For one beautiful moment we all existed as one on The Net. Then, He arrived..."
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_l11eu"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_down_1"
+industry_id = &"tech"
+moves = 2
+text = "Sea datacenters beseiged by killer whales"
+
+[sub_resource type="Resource" id="Resource_fwv65"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_down_2"
+industry_id = &"tech"
+moves = 2
+text = "Mayor of New York City advises citizens to avoid the subway after cybernetically enhanced rats escape containment"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_itm56"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_flat_1"
+industry_id = &"tech"
+moves = 4
+text = "New phone, same as the old phone, flies off the shelves in numbers not seen since last year"
+
+[sub_resource type="Resource" id="Resource_8m4sl"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_up_1"
+industry_id = &"tech"
+moves = 8
+text = "As a child, he listened to Computer Love. Now, he makes love to a computer."
+
+[sub_resource type="Resource" id="Resource_og2sm"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_up_2"
+industry_id = &"tech"
+moves = 8
+text = "President Trundle signs the New Voting Rights Act requiring voters to provide proof of a Microsoft Live account before receiving a ballot"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_a7m0i"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_surge_1"
+industry_id = &"tech"
+moves = 16
+text = "The singularity has chosen us to be the one surviving lifeform in the galaxy"
+
+[sub_resource type="Resource" id="Resource_x32vk"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_surge_2"
+industry_id = &"tech"
+moves = 16
+text = "The collective knowledge of all humankind has coalesced to create the most realistic jiggle physics you've ever seen"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_jqyp0"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_1"
+industry_id = &"tech"
+text = "Manufacturers have been unable to keep up with robo-lubricant demand. Is opening trade with North Korea the answer?"
+requires_same_year = Array[StringName]([&"mkt_bull_surge_1"])
+
+[sub_resource type="Resource" id="Resource_1yehi"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_2"
+industry_id = &"tech"
+text = "Major advancements in robo-lubricant leave many tech workers reconsidering their severance package purchases"
+requires_same_year = Array[StringName]([&"mkt_any_any_1"])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p1_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"boobtube"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p1"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p1"
+industry_id = &"tech"
+text = "What does a content creator create when all the content has already been created? Creators find themselves adrift after Quantum AI copyrights all existing and non-existing content"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p2_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"boobtube"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p2"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p2"
+industry_id = &"tech"
+text = "The Day the Music Died: How Content ID decided humans were unworthy of their own creations."
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p3_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"boobtube"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p3"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p3"
+industry_id = &"tech"
+text = "\"The Analog Experience\" packages short form video content on a new technology called \"tape.\" You don't control when you skip to the next 12 second summary of a movie you will never see, the \"tape\" skips for you"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p4_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"boobtube"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p4"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p4"
+industry_id = &"tech"
+text = "\"Small Business Saturday\" asks that you turn your ad blockers off when consuming your favorite locally sourced content"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p5_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"boobtube"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p5"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p5"
+industry_id = &"tech"
+text = "BoobTube's Ads+ subscription to still show ads during videos, but with fewer annoying ones."
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p5_c1")])
+
+[resource]
+script = ExtResource("5_llmmf")
+industry_reports = Array[ExtResource("4_hcxdw")]([SubResource("Resource_4yia1"), SubResource("Resource_j5p02"), SubResource("Resource_l11eu"), SubResource("Resource_fwv65"), SubResource("Resource_itm56"), SubResource("Resource_8m4sl"), SubResource("Resource_og2sm"), SubResource("Resource_a7m0i"), SubResource("Resource_x32vk"), SubResource("Resource_jqyp0"), SubResource("Resource_1yehi"), SubResource("Resource_ind_tech_any_p1"), SubResource("Resource_ind_tech_any_p2"), SubResource("Resource_ind_tech_any_p3"), SubResource("Resource_ind_tech_any_p4"), SubResource("Resource_ind_tech_any_p5")])

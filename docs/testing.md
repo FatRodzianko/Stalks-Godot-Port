@@ -1038,7 +1038,10 @@ over ENet:
   compared with the record in `tests/fixtures/look_lock.txt`: each control's
   Theme style, where it starts, its width and height, and each heading's and
   button's words and color. Read from two different matches, keeping what
-  both give, so new content does not trip it. Not covered: the title screen,
+  both give, so a match's own figures do not trip it. The news is the
+  lock's own fixed copy in `tests/fixtures/look_lock_news/` (D402), so
+  writing news does not trip it either; a change to how news is chosen
+  still can. Not covered: the title screen,
   the lobby, the dialogs, where things stand vertically, and the colors of
   anything but headings and buttons.
 - **`tests/unit/test_conventions.gd`**: no `theme_override_` in a StalkleHeads

@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://cu715ic31dxl8"]
+
+[ext_resource type="Script" uid="uid://hdwh1gbiv1nl" path="res://src/data/npc_chatter.gd" id="1_lid0y"]
+[ext_resource type="Script" uid="uid://bmr5nkcpgvsmo" path="res://src/data/company_news.gd" id="2_lid0y"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="4_bav1i"]
+[ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_tt38t"]
+[ext_resource type="Script" uid="uid://bn57xwtijt6bb" path="res://src/data/industry_report.gd" id="4_vuphu"]
+[ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_oh1kf"]
+[ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_mvauw"]
+
+[sub_resource type="Resource" id="Resource_2dcyq"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_crash_1"
+industry_id = &"food"
+moves = 1
+text = "The lab grown meat has become sentient and is holding us hostage"
+
+[sub_resource type="Resource" id="Resource_lshmo"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_down_1"
+industry_id = &"food"
+moves = 2
+text = "Fourth meal disappears after cannabis recriminalized"
+
+[sub_resource type="Resource" id="Resource_twtjr"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_down_2"
+industry_id = &"food"
+moves = 2
+text = "In a PR stunt gone awry, the reanimated New Wendy screamed, \"I need to go back!\" before dunking her head in a deep frier"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_hcc02"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_flat_1"
+industry_id = &"food"
+moves = 4
+text = "Health initiatives to make the population healthier offset by price increases"
+
+[sub_resource type="Resource" id="Resource_vhnkv"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_up_1"
+industry_id = &"food"
+moves = 8
+text = "Franchises can't keep up with demand for the MacBugBurger"
+
+[sub_resource type="Resource" id="Resource_oxki7"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_up_2"
+industry_id = &"food"
+mood = 1
+moves = 8
+text = "Americans finally convinced that cabbage is \"cool.\" Other vegetables on the table"
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_4il5a"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_surge_1"
+industry_id = &"food"
+moves = 16
+text = "New form of microplastics discovered thats even sweeter than Aspartame"
+
+[sub_resource type="Resource" id="Resource_7gvo8"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_surge_2"
+industry_id = &"food"
+moves = 16
+text = "\"We love our Code Red, don't we folks?\" President Trundle said at a rally annoucing the deregulation of all food dye additives. \"Well, I don't, but you do.\""
+metadata/_custom_type_script = "uid://bn57xwtijt6bb"
+
+[sub_resource type="Resource" id="Resource_tt38t"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_1"
+industry_id = &"food"
+text = "Advancements in mechanically separated whale meat give industry analysts hope. \"We might be able to last through the winter now.\""
+requires_same_year = Array[StringName]([&"mkt_any_any_2"])
+
+[sub_resource type="Resource" id="Resource_bav1i"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_2"
+industry_id = &"food"
+text = "A fish stick shortage forces ARFID adults to consider other breaded and fried foods to eat."
+requires_same_year = Array[StringName]([&"mkt_any_any_3"])
+
+[sub_resource type="Resource" id="Resource_vuphu"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_3"
+industry_id = &"food"
+text = "\"Justice will be your fate.\" Ominus warning received from the ocean's depths."
+requires_same_year = Array[StringName]([&"mkt_bear_crash_down_flat_1"])
+
+[sub_resource type="Resource" id="Resource_oh1kf"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_4"
+industry_id = &"food"
+text = "Japanese Fishing executives agree to sail out into the ocean and face Admiral One Tooth's justice. \"Don't expect them to come home,\" their families were told."
+requires_same_year = Array[StringName]([&"mkt_bear_crash_down_1"])
+
+[sub_resource type="Resource" id="Resource_mvauw"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_5"
+industry_id = &"food"
+text = "Taiji Trials: Another fishing captain commits suicide during sentencing. \"We don't know how they keep getting the poison in here.\""
+requires_same_year = Array[StringName]([&"mkt_bull_flat_up_surge_2"])
+
+[sub_resource type="Resource" id="Resource_2y7jh"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_up_surge_1"
+industry_id = &"food"
+moves = 24
+text = "\"How much pie is too much pie?\" is not a question I asked myself before I finished off the pie."
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p1_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"chichen"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p1"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p1"
+industry_id = &"food"
+text = "\"Oh yeah, I feel mighty sick!\" Chicken Pizza CEO mockingly said before the crowd of the in house catered banquet. An hour later, paramedics swarmed the scene. \"We had to call in the sewer team \""
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p2_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"chichen"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p2"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p2"
+industry_id = &"food"
+text = "Freeze resistant superbug has consumers weighing how much they truly value not having diarrhea"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p3_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"chichen"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p3"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p3"
+industry_id = &"food"
+text = "Consumers are increasingly becoming aware that the \"flatbreads\" served at restaurants are just frozen pizzas."
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p4_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"chichen"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p4"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p4"
+industry_id = &"food"
+text = "FDA approves use of gamma radiation to sterilize frozen food for increased self life"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p5_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"chichen"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p5"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p5"
+industry_id = &"food"
+text = "Pizza reigns supreme atop the new USDA Food Pyramid"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p5_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p6_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p6"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p6"
+industry_id = &"food"
+text = "The Best Place to Add Cheese since Stuffed Crust proves to be a bridge too far for consumers"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p7_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p7"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p7"
+industry_id = &"food"
+text = "Consumers move \"beyond food\" in shock to {industry} industry"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p8_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p8"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p8"
+industry_id = &"food"
+text = "{industry} industry concerned they may have hit \"the crunch threshold\" where consumers start to notice the bugs"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p9_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p9"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p9"
+industry_id = &"food"
+text = "\"The Zombie Pumpkin Patch\" is a hit with tourists, despite safety ckncerns"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p10_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"farmsplus"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p10"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p10"
+industry_id = &"food"
+text = "Frozen pizzas deemed \"a national security concern,\" secures billions in subsidies"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p10_c1")])
+
+[resource]
+script = ExtResource("5_oh1kf")
+industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh"), SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5"), SubResource("Resource_ind_food_any_p6"), SubResource("Resource_ind_food_any_p7"), SubResource("Resource_ind_food_any_p8"), SubResource("Resource_ind_food_any_p9"), SubResource("Resource_ind_food_any_p10")])

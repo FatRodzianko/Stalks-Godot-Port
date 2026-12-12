@@ -14926,6 +14926,8 @@ step 2.
 
 ### D390 - The look lock: the interface's look is recorded and compared
 
+**Changed by D402 (2026-12-12):** the lock reads its own fixed copy of the news; dropping what differs between the two matches did not keep news out.
+
 **Date:** 2026-12-11. **Asked for by:** the owner, after sessions asked for a
 small change (text moved to a new line) came back with a section header in
 another color and a broken layout, days after D371 to D382 had standardized
@@ -15471,3 +15473,53 @@ same seed). The first difference from the record before: one year in which
 the index rose between 15% and 25% is now UP for market news, so the
 scratch line `golden_rally` (UP only) is drawn there in place of
 `golden_lift`; everything after that year follows from the different news.
+
+### D402 - The look lock reads its own fixed copy of the news
+
+**Date:** 2026-12-12. **Asked for by:** the owner ("pin the news for the look
+lock"), after the lock failed on main for a news commit made from a phone.
+
+**The fault.** The look lock (D390) reads two matches and keeps only the
+lines both give, on the idea that what news decides differs between the two
+and drops out. That holds only when the two happen to differ. Where both
+draw a headline with a body, or both whispers wrap to three lines, the line
+is recorded. News is drawn by position in its pool
+(`eligible[rng.randi_range(0, eligible.size() - 1)]`,
+`MarketNewsRules.draw` and `NewsSelector._draw`), so one more line in a pool
+changes the headline each match draws, and with it which controls show
+(`NewsPanel`'s body, rule and effect; the Market tab's event text and effect)
+and how tall text runs. Commit `6e77e76` added five market news lines and
+the lock failed with 16 differences, none of them a change to the look.
+With those five lines taken out it passed. `947f86d` (D401) had already had
+to drop four Company tab lines from the record for the same reason.
+
+**Decision.** The lock plays its matches on a copy of the news books kept in
+`tests/fixtures/look_lock_news/`, not on `src/data/news/`. Everything else
+(companies, traders, chat, the Theme, every screen) is the game's own.
+
+- The copy is made by `tools/look_lock_news_snapshot.gd`. It copies every
+  book as it is and gives each a new resource uid, since two files with one
+  uid make Godot load the wrong one.
+- The lock does not read the retired-ids list: an id retired later would
+  make the copy fail to load without any change to the look.
+- If the copy stops loading (a company it names renamed or removed, a news
+  field changed), the lock fails and says so. Refresh the copy with the
+  tool, rewrite the record, and commit both. Refreshing is never a way to
+  make a failing lock pass.
+
+**What this keeps.** Every check D390 made: each control's style, place,
+width and height, and the words and color of headings and buttons. Checked:
+with a heading's style changed, the lock failed and listed that heading.
+
+**What it still trips on.** A change to how news is chosen (bands, chains,
+the draw), since that changes which line of the copy each match draws. Such
+a change is a rule change and is reviewed as one.
+
+**What this rules out.** Rewriting the look lock's record for a commit that
+only adds or edits news.
+
+**Checked.** The record was rewritten once, on the copy taken today: 16
+lines, the same 16 the failure on main listed. Then, in a scratch copy of
+the project with the shipped news changed (`6e77e76`'s five lines removed,
+one headline made much longer), the lock passed; the same scratch copy with
+the lock pointed back at `src/data/news/` failed with 16 differences.
