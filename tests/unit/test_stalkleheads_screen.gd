@@ -1638,6 +1638,61 @@ func test_npc_activity_is_shown_for_the_fund_and_the_bond() -> void:
 	assert_gt(bond_years_without, 0, "set-up: a bull year, nobody in the bond")
 
 
+## D408: COMPANIES IN THE FUND sorts by a clicked heading, and opens with the
+## largest share first and SHARE marked.
+func test_the_funds_company_list_sorts_by_a_clicked_heading() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 7)
+	_tabs().show_company(EarningsMarket.INDEX_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var holdings: Array[Array] = MarketReadouts.fund_holdings(_state())
+	var by_share: PackedStringArray = []
+	var tickers: Array[String] = []
+	var prices: Array[int] = []
+	for holding: Array in holdings:
+		var row_state: StalkState = _state().stalk_by_id(holding[0])
+		by_share.append(String(row_state.definition.ticker))
+		tickers.append(String(row_state.definition.ticker))
+		prices.append(row_state.price)
+	assert_eq(_fund_list_column(tab, 0), by_share, "as it opens: the largest share first")
+
+	tab.fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SYM)
+	tickers.sort()
+	assert_eq(_fund_list_column(tab, 0), PackedStringArray(tickers), "SYM: A to Z")
+	tab.fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SYM)
+	tickers.reverse()
+	assert_eq(_fund_list_column(tab, 0), PackedStringArray(tickers), "SYM again: Z to A")
+
+	tab.fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_PRICE)
+	prices.sort()
+	prices.reverse()
+	var shown: PackedStringArray = _fund_list_column(tab, 2)
+	for index: int in prices.size():
+		assert_eq(shown[index], str(prices[index]), "PRICE: largest first, line %d" % index)
+
+	tab.fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SHARE)
+	assert_eq(_fund_list_column(tab, 0), by_share, "SHARE: largest first again")
+	tab.fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SHARE)
+	# Two companies of one share keep their order, so the figures are checked
+	# and not the list turned over.
+	var share_of: Dictionary[String, float] = {}
+	for holding: Array in holdings:
+		share_of[String(_state().stalk_by_id(holding[0]).definition.ticker)] = holding[1]
+	var smallest_first: PackedStringArray = _fund_list_column(tab, 0)
+	assert_eq(smallest_first.size(), holdings.size())
+	for index: int in range(1, smallest_first.size()):
+		assert_true(share_of[smallest_first[index - 1]] <= share_of[smallest_first[index]], "SHARE again: smallest first, line %d" % index)
+
+
+## One column of COMPANIES IN THE FUND as shown, heading left out.
+func _fund_list_column(tab: CompanyTab, column: int) -> PackedStringArray:
+	var texts: PackedStringArray = []
+	var rows: Array[CellRow] = tab.fund_company_rows()
+	for index: int in range(1, rows.size()):
+		texts.append(rows[index].cell_text(column))
+	return texts
+
+
 ## Plays the match on until a company fails, and returns it; null if none
 ## does in 20 years.
 func _play_until_a_company_fails() -> CompanyState:

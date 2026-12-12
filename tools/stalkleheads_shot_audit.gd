@@ -52,7 +52,9 @@ var years: String = "6"
 ## one. A failed company's page (D405): `--seed 708 --years 6 --company MAFIA`
 ## fails with no revenue left, `--seed 713 --years 5 --company MONO` on price.
 ## The index fund's page (D406): `--company MUTL` adds `company_fund_price`, its
-## PRICE chart, and `company_fund_list`, scrolled to COMPANIES IN THE FUND.
+## PRICE chart, and `company_fund_list`, scrolled to COMPANIES IN THE FUND, then
+## `company_fund_list_sym` and `company_fund_list_price`, the list sorted by a
+## click on SYM and on PRICE (D408).
 var company: String = ""
 
 
@@ -189,6 +191,12 @@ func run() -> void:
 		var fund_list: Control = tabs.company_tab().get_node("%FundSection") as Control
 		_scroll_company(tabs, int(fund_list.position.y))
 		await _shot(screen, "company_fund_list")
+		# (D408) The list sorted by a clicked heading: SYM, then PRICE.
+		tabs.company_tab().fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SYM)
+		await _shot(screen, "company_fund_list_sym")
+		tabs.company_tab().fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_PRICE)
+		await _shot(screen, "company_fund_list_price")
+		tabs.company_tab().fund_company_rows()[0].cell_pressed.emit(CompanyTab.FUND_LIST_SHARE)
 		_scroll_company(tabs, 0)
 	# A failed company's charts stop at the year it failed (D405).
 	if MarketReadouts.failed_in_year(session.state(), shown_company) >= 0:

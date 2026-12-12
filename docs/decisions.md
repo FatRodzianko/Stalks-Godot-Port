@@ -15781,3 +15781,32 @@ written for the fund or the bond: NPC short sellers only pick companies.
 
 **What this rules out:** removing NPC ACTIVITY from the fund's page or the
 bond's because it looked empty. It was empty by omission.
+
+### D408 - COMPANIES IN THE FUND sorts by a clicked heading
+
+**Date:** 2026-12-12. **Asked for by:** the owner ("add sorting to the company
+list"), who approved a mockup rendered in the real game.
+
+**The problem.** The list on the index fund's page (D406) was the one table
+of its kind whose headings did nothing. NPC ACTIVITY on the same page, the
+DESK, INDUSTRIES and the company list all sort by a clicked heading (D371).
+
+**What changed.** All three headings, SYM, SHARE and PRICE, are sortable,
+built as NPC ACTIVITY's are: `CellRow.set_cell_sortable`, a `TableSort` kept
+by the Company tab, `show_sort` for the mark. A first click on SYM sorts A to
+Z; a first click on SHARE or PRICE puts the largest first; the same heading
+again reverses it.
+
+**It opens sorted by SHARE, largest first, with SHARE marked.** That is the
+order D406 gave it; the mark is new and says so. There is no unsorted state
+to return to, so a third click reverses again.
+
+**Tooltips.** Each heading's tooltip ends "Click to sort.", the kit's own
+line. SYM takes the company list's SYM tooltip (`TermTips.SYM`). PRICE had
+none and has only that line. No words were written for this.
+
+**Presentation only.** The sort lives in the node and is not kept between
+matches or sent to anybody.
+
+**What this rules out:** a table of figures on these screens whose headings
+do not sort.

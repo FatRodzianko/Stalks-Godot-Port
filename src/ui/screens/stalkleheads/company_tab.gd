@@ -139,6 +139,10 @@ const FUND_CHART_TIP: String = "The fund's price at the end of each year."
 ## its price. The ticker and not the name, at the owner's word.
 const FUND_LIST_CHARS: Array[int] = [6, ACTION_CHARS, POSITION_CHARS]
 const FUND_LIST_CAPTIONS: Array[String] = ["SYM", "SHARE", "PRICE"]
+## COMPANIES IN THE FUND's columns (D408): all three sort.
+const FUND_LIST_SYM: int = 0
+const FUND_LIST_SHARE: int = 1
+const FUND_LIST_PRICE: int = 2
 const FUND_SHARE_TIP: String = "How much of the fund this company is: its price times its shares, out of every company's."
 
 ## A failed company's name on its page (D405), and the Theme looks of a
@@ -230,6 +234,9 @@ var _context: TradeContext
 
 ## What NPC ACTIVITY is sorted by. Presentation only.
 var _activity_sort: TableSort = TableSort.new([ACTIVITY_NOW])
+## What COMPANIES IN THE FUND is sorted by (D408): the largest share first
+## until a heading is clicked. Presentation only.
+var _fund_sort: TableSort = TableSort.new([FUND_LIST_SHARE, FUND_LIST_PRICE])
 var _view: View = View.TABLE
 var _view_buttons: Dictionary[View, Button] = {}
 
@@ -696,10 +703,22 @@ func _show_fund_companies(state: GameState, is_fund: bool) -> void:
 		return
 	var heading: CellRow = _add_fund_row()
 	heading.show_as_header(PackedStringArray(FUND_LIST_CAPTIONS))
-	heading.set_cell_tooltip(1, FUND_SHARE_TIP)
+	heading.set_cell_sortable(FUND_LIST_SYM, TermTips.SYM)
+	heading.set_cell_sortable(FUND_LIST_SHARE, FUND_SHARE_TIP)
+	heading.set_cell_sortable(FUND_LIST_PRICE)
+	if not _fund_sort.is_sorted():
+		_fund_sort.press(FUND_LIST_SHARE)
+	heading.show_sort(_fund_sort.column, _fund_sort.descending)
+	heading.cell_pressed.connect(_on_fund_heading_cell_pressed)
 	var holdings: Array[Array] = MarketReadouts.fund_holdings(state)
-	for index: int in holdings.size():
-		var row_state: StalkState = state.stalk_by_id(holdings[index][0])
+	var values: Array[Array] = []
+	for holding: Array in holdings:
+		var held_row: StalkState = state.stalk_by_id(holding[0])
+		values.append([String(held_row.definition.ticker).to_lower(), holding[1], held_row.price])
+	var order: Array[int] = _fund_sort.order(values)
+	for index: int in order.size():
+		var holding: Array = holdings[order[index]]
+		var row_state: StalkState = state.stalk_by_id(holding[0])
 		if index > 0:
 			_fund_companies.add_child(Dividers.minor())
 		var row: CellRow = _add_fund_row()
@@ -707,7 +726,7 @@ func _show_fund_companies(state: GameState, is_fund: bool) -> void:
 		row.set_cell_tooltip(0, row_state.definition.display_name)
 		row.set_texts([
 			String(row_state.definition.ticker),
-			Palette.format_percent_decimal(holdings[index][1]),
+			Palette.format_percent_decimal(holding[1]),
 			str(row_state.price),
 		])
 
@@ -1091,6 +1110,12 @@ func _on_trade_sell_requested(shares: int) -> void:
 func _on_trade_amount_changed(_shares: int) -> void:
 	if _context != null:
 		_context.check(_trade, _stalk_id)
+
+
+func _on_fund_heading_cell_pressed(index: int) -> void:
+	_fund_sort.press(index)
+	if _context != null:
+		refresh(_context)
 
 
 func _on_activity_heading_cell_pressed(index: int) -> void:

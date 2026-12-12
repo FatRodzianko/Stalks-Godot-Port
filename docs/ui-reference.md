@@ -261,7 +261,8 @@ PRICE is the price as a line over the whole match. Where the ledger stands is TH
 PRICE: Last year, This year and Change, then one faint sentence. Under them is
 COMPANIES IN THE FUND, a table of every living company (SYM 6, SHARE 10, PRICE 10,
 the last two right-aligned, a dark rule between two lines), the largest share
-first.
+first. Its three headings sort by a click (D408), and SHARE is marked as it
+opens.
 
 NPC ACTIVITY is filled on both of those pages as on a company's (D407): the
 Indexer traders pick the fund, the Panic traders the bond in a bear year. The
