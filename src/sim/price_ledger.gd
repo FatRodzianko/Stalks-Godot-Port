@@ -104,6 +104,43 @@ static func between(before: CompanyState, after: CompanyState) -> PriceLedger:
 	return ledger
 
 
+## The company failed this year: the ledger ends at 0, the price the board
+## shows, and no line takes the price below 0 on the way (D405).
+##
+## A share price cannot be negative. The lines are walked in order, and each
+## takes off only what was left of the price: a company at 3 that lost 3 to
+## earnings and 10 to an event reads -3 and nothing, not -3 and -10. A later
+## line that adds is counted from 0.
+##
+## A company with no revenue left fails whatever its price (`is_worthless`), so
+## the walk can end above 0. What is left then comes off `earnings`: the
+## business is gone.
+func close_at_zero() -> void:
+	var lines: Array[int] = [
+		earnings, sentiment, industry_standing, market_standing, regime_premium,
+		valuation_limits, this_years_event, last_years_event_faded, flow, squeeze,
+	]
+	var unclamped: int = price_before
+	var posted: int = price_before
+	for index: int in lines.size():
+		unclamped += lines[index]
+		var reached: int = maxi(0, unclamped)
+		lines[index] = reached - posted
+		posted = reached
+	lines[0] -= posted
+	earnings = lines[0]
+	sentiment = lines[1]
+	industry_standing = lines[2]
+	market_standing = lines[3]
+	regime_premium = lines[4]
+	valuation_limits = lines[5]
+	this_years_event = lines[6]
+	last_years_event_faded = lines[7]
+	flow = lines[8]
+	squeeze = lines[9]
+	price_after = 0
+
+
 func total() -> int:
 	return (
 		earnings + sentiment + industry_standing + market_standing + regime_premium

@@ -456,7 +456,7 @@ func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInPr
 	market.sentiment = ValuationRules.clamp_sentiment(result.index_move_percent)
 
 	# 8. Bankruptcy, one pass.
-	_apply_bankruptcies(state, alive, changes)
+	_apply_bankruptcies(state, alive, changes, result.ledgers)
 
 	# 9. Splits, after the event, exactly once.
 	_apply_splits(state, alive, changes)
@@ -636,11 +636,16 @@ func _apply_bankruptcies(
 	state: GameState,
 	alive: Array[CompanyState],
 	changes: Dictionary[StringName, StalkYearChange],
+	ledgers: Dictionary[StringName, PriceLedger],
 ) -> void:
 	var failing: Array[StalkState] = []
 	for company: CompanyState in alive:
 		if company.is_worthless():
 			company.fail()
+			# The ledger was written on the price before this step, which can
+			# be below 0. It ends at 0, as the board does.
+			if ledgers.has(company.id):
+				ledgers[company.id].close_at_zero()
 			failing.append(state.stalk_by_id(company.id))
 	var index_row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
 	if index_row != null and not index_row.is_bankrupt:

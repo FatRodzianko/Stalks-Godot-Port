@@ -144,10 +144,16 @@ static func company_in_year(state: GameState, company_id: StringName, year: int)
 
 ## The latest `count` years of a company's record, oldest first, as many as
 ## exist. Includes year 0, so a match in year 2 has three.
-static func company_history(state: GameState, company_id: StringName, count: int) -> Array[CompanyState]:
+##
+## `until_year` ends the record at an earlier year than the one now open: a
+## failed company's stops at the year it failed (`failed_in_year`).
+static func company_history(
+	state: GameState, company_id: StringName, count: int, until_year: int = -1,
+) -> Array[CompanyState]:
 	var series: Array[CompanyState] = []
-	var first: int = maxi(0, state.year - count + 1)
-	for year: int in range(first, state.year + 1):
+	var last: int = state.year if until_year < 0 else until_year
+	var first: int = maxi(0, last - count + 1)
+	for year: int in range(first, last + 1):
 		var record: CompanyState = company_in_year(state, company_id, year)
 		if record != null:
 			series.append(record)
@@ -199,11 +205,21 @@ static func industry_average_pe_in(state: GameState, industry_id: StringName, ye
 
 
 ## The year numbers `company_history` covers, in the same order.
-static func history_years(state: GameState, count: int) -> Array[int]:
+static func history_years(state: GameState, count: int, until_year: int = -1) -> Array[int]:
 	var years: Array[int] = []
-	for year: int in range(maxi(0, state.year - count + 1), state.year + 1):
+	var last: int = state.year if until_year < 0 else until_year
+	for year: int in range(maxi(0, last - count + 1), last + 1):
 		years.append(year)
 	return years
+
+
+## The year a company failed in, or -1 if it has not (D405). A failed
+## company's page stops at this year.
+static func failed_in_year(state: GameState, company_id: StringName) -> int:
+	for result: YearResult in state.history:
+		if result.bankrupt_ids().has(company_id):
+			return result.year
+	return -1
 
 
 ## "SLOWING, 2nd year": the regime and how long it has held, counting the year

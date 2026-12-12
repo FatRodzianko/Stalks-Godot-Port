@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj)
 
 ---
 
@@ -6191,6 +6191,34 @@ shows.
 20. Check the page shows a company with its **TABLE**, **PRICE**, **SALES**, **MARGIN**, **PER SHARE** and **P/E** buttons, no **RATE** button, the **EARNINGS** grid and **WHY THE PRICE MOVED** with its seven lines.
 21. Click **<**.
 22. Check the BERRY BONDS page shows its **RATE** chart again.
+
+<a id="section-cj"></a>
+
+### CJ - A failed company's page (decisions.md D405)
+
+A company fails in most matches, but not in a set year. Play until the bar
+under the screen says **Bankrupt:** and a company's name.
+
+1. Start a StalkleHeads match of 10 years.
+2. Click **Ready for New Year** until the bar under the screen reads **Bankrupt:** and a company's name.
+3. Click **COMPANY**.
+4. Click **COMPANIES**.
+5. Click the bankrupt company in the list.
+6. Check the name at the top reads the company's name, then **- BANKRUPT**, in red.
+7. Check there is no **BUY**, no **SELL** and no amount box on the line under it, and **HELD 0** is still there.
+8. Check the last column of the **EARNINGS** table is this year, with **Price** 0.
+9. Check the line under **WHY THE PRICE MOVED** reads a price, then **-> 0**, then **-100%**, and no figure on it is below 0.
+10. Check **Total** is the first price with a minus sign.
+11. Scroll down to **NEWS**.
+12. Check the line under **EARNINGS** reads the company's name, then **has gone bankrupt.**
+13. Click **Ready for New Year**.
+14. Open the bankrupt company's page again.
+15. Check the table's last column is still the year it failed, and **WHY THE PRICE MOVED** shows the same figures as before.
+16. Click **PRICE**.
+17. Check the chart ends at the year the company failed.
+18. Click **TABLE**.
+19. Click **>** at the top right until a company that is not bankrupt shows.
+20. Check its name is green, with no **- BANKRUPT**, and it has **BUY** and **SELL**.
 
 #### What a failure here means
 

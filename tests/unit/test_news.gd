@@ -614,6 +614,7 @@ func test_a_line_for_this_industry_beats_a_general_one() -> void:
 func test_every_company_gets_an_earnings_report_naming_its_numbers() -> void:
 	var played: WireMatch = _played()
 	var state: GameState = played.state
+	var failed: int = 0
 	for year: int in range(1, YEARS + 1):
 		var news: YearNews = NewsSelector.news_for(state, year)
 		var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
@@ -631,11 +632,17 @@ func test_every_company_gets_an_earnings_report_naming_its_numbers() -> void:
 				state.settings.max_years,
 				price_before,
 			)
+			# D405: a company that failed this year gets the one sentence instead.
+			if result.bankrupt_ids().has(company_id):
+				assert_eq(news.earnings.get(company_id, ""), "%s has gone bankrupt." % name)
+				failed += 1
+				continue
 			var expected: String = ReportWriter.earnings_sentence(
 				name, after.revenue_growth_percent, news.earnings_surprise[company_id], result.regimes[company_id], growth)
 			assert_string_contains(expected, "(%s)" % ReportWriter.signed_percent(growth))
 			assert_eq(news.earnings.get(company_id, ""), expected, "%s in year %d" % [company_id, year])
 			assert_true(expected.begins_with(ReportWriter.possessive(name) + " revenue "), expected)
+	assert_gt(failed, 0, "set-up: some company failed in this match")
 
 
 ## D215: the reports' wording, word for word.

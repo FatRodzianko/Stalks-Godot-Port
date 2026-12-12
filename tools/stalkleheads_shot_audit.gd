@@ -48,6 +48,9 @@ var long_names: bool = false
 var years: String = "6"
 
 ## `--company TICKER`: the company the COMPANY tab pictures show.
+## `--seed N` (read by tools/stalkleheads_shot.gd): another match than the usual
+## one. A failed company's page (D405): `--seed 708 --years 6 --company MAFIA`
+## fails with no revenue left, `--seed 713 --years 5 --company MONO` on price.
 var company: String = ""
 
 
@@ -174,6 +177,13 @@ func run() -> void:
 	if shown_company == EarningsMarket.BOND_ID:
 		tabs.company_tab().select_view(CompanyTab.View.RATE)
 		await _shot(screen, "company_rate")
+		tabs.company_tab().select_view(CompanyTab.View.TABLE)
+	# A failed company's charts stop at the year it failed (D405).
+	if MarketReadouts.failed_in_year(session.state(), shown_company) >= 0:
+		tabs.company_tab().select_view(CompanyTab.View.PRICE)
+		await _shot(screen, "company_failed_price")
+		tabs.company_tab().select_view(CompanyTab.View.SALES)
+		await _shot(screen, "company_failed_sales")
 		tabs.company_tab().select_view(CompanyTab.View.TABLE)
 	await _tip_shot(screen, "tip_regime", TermTips.REGIME)
 	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)

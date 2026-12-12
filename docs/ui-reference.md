@@ -242,6 +242,11 @@ under the pinned title line, under the name line and description, under the
 earnings, ledger and yield, and under NEWS; a dark rule divides two traders in the
 NPC table (D254).
 
+**A failed company's page** (D405) stops at the year it failed. Its name on the
+title line reads "NAME - BANKRUPT" in `DangerHeading`, the Theme's red heading, in
+place of `SubHeading`. It has no trade box; the line keeps its height. The table,
+the charts and the ledger are the failure year's in every later year.
+
 **The BERRY BONDS page** (D403) is the same page with the bond's own content. Its
 buttons are TABLE and RATE. TABLE is the same grid, headed BERRY BONDS, with two
 lines, Rate and Paid/share, for the last five years it paid; RATE is the rate as a

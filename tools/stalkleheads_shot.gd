@@ -53,6 +53,11 @@ func _ready() -> void:
 	settings.loans_enabled = true
 	settings.rng_seed = 777
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	# `--seed N`: another match than the usual one, for a state seed 777 never
+	# reaches (a company failing with no revenue left: seed 708, year 6).
+	var seed_at: int = args.find("--seed")
+	if seed_at >= 0 and seed_at + 1 < args.size():
+		settings.rng_seed = int(args[seed_at + 1])
 	var at: int = args.find("--audit")
 	if at >= 0 and at + 1 < args.size():
 		settings.margin_enabled = args.has("--margin")

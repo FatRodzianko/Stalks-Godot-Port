@@ -150,6 +150,53 @@ func test_the_ledger_reports_a_clamp_as_its_own_line() -> void:
 	assert_true(ledger.is_balanced())
 
 
+## D405: a failed company's ledger ends at 0, and each line takes off only
+## what was left of the price. 3 dollars, -3 of earnings and a -10 event: the
+## event has nothing left to take.
+func test_a_failed_companys_ledger_ends_at_zero() -> void:
+	var ledger: PriceLedger = PriceLedger.new()
+	ledger.price_before = 3
+	ledger.earnings = -3
+	ledger.this_years_event = -10
+	ledger.price_after = -10
+	ledger.close_at_zero()
+	assert_eq(ledger.price_after, 0)
+	assert_eq(ledger.earnings, -3)
+	assert_eq(ledger.this_years_event, 0)
+	assert_eq(ledger.total(), -3)
+	assert_true(ledger.is_balanced(), str(ledger))
+
+
+## D405: a line that adds after the price reached 0 is counted from 0, and the
+## ledger still ends at 0.
+func test_a_failed_companys_ledger_never_goes_below_zero_on_the_way() -> void:
+	var ledger: PriceLedger = PriceLedger.new()
+	ledger.price_before = 5
+	ledger.earnings = -8
+	ledger.flow = 2
+	ledger.price_after = -1
+	ledger.close_at_zero()
+	assert_eq(ledger.earnings, -5)
+	assert_eq(ledger.flow, 0)
+	assert_eq(ledger.price_after, 0)
+	assert_true(ledger.is_balanced(), str(ledger))
+
+
+## D405: a company with no revenue left fails whatever its price. What the
+## lines leave above 0 comes off earnings: the business is gone.
+func test_a_failed_company_held_above_zero_loses_the_rest_to_earnings() -> void:
+	var ledger: PriceLedger = PriceLedger.new()
+	ledger.price_before = 3
+	ledger.earnings = -1
+	ledger.squeeze = 4
+	ledger.price_after = 6
+	ledger.close_at_zero()
+	assert_eq(ledger.earnings, -7)
+	assert_eq(ledger.squeeze, 4)
+	assert_eq(ledger.price_after, 0)
+	assert_true(ledger.is_balanced(), str(ledger))
+
+
 func test_the_ledger_balances_across_a_split() -> void:
 	var company: CompanyState = CompanyState.new(_profile(26.68))
 	company.split_if_above()

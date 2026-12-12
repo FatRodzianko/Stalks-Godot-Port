@@ -430,6 +430,7 @@ static func _select_reports(
 ## The EARNINGS report (D215): for each company that had an earnings season,
 ## its revenue growth against what its regime led one to expect.
 static func _write_earnings(state: GameState, result: EarningsYearResult, news: YearNews) -> void:
+	var failed: Array[StringName] = result.bankrupt_ids()
 	for company: CompanyState in state.market.companies:
 		var after: CompanyState = result.companies_after.get(company.id, null)
 		if not result.regimes.has(company.id) or after == null:
@@ -444,8 +445,13 @@ static func _write_earnings(state: GameState, result: EarningsYearResult, news: 
 		)
 		var surprise: NewsBands.Surprise = surprise_band(after.revenue_growth_percent, expected)
 		news.earnings_surprise[company.id] = surprise
-		news.earnings[company.id] = ReportWriter.earnings_sentence(
-			_company_tokens(state, company.id)[COMPANY_TOKEN], after.revenue_growth_percent, surprise, regime, expected)
+		var company_name: String = _company_tokens(state, company.id)[COMPANY_TOKEN]
+		if failed.has(company.id):
+			# A company that failed this year has no growth worth reporting.
+			news.earnings[company.id] = ReportWriter.bankrupt_sentence(company_name)
+		else:
+			news.earnings[company.id] = ReportWriter.earnings_sentence(
+				company_name, after.revenue_growth_percent, surprise, regime, expected)
 
 
 ## The INDUSTRY REPORT (D212, D215): for each industry, how its year went

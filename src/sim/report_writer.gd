@@ -77,6 +77,12 @@ static func earnings_sentence(
 	]
 
 
+## The EARNINGS report of a company that failed this year (D405): it has no
+## growth worth reporting.
+static func bankrupt_sentence(company_name: String) -> String:
+	return "%s has gone bankrupt." % company_name
+
+
 ## A percentage rounded to a whole number with its sign: "+5%", "-25%", "0%".
 static func signed_percent(percent: float) -> String:
 	var whole: int = roundi(percent)

@@ -531,7 +531,14 @@ owner's twelve market news headlines, the owner's industry headlines, the compan
 news ported from the base game's events, and the two reports, which code writes
 (D215, D400): "Mafia HUD Scam's revenue fell 14%, far worse than expected (-3%).
 The company is in distress and losing revenue." and "Energy fell again, worse than expected. Expected to rise next
-year."
+year." A company that failed that year gets one sentence instead: "Mafia HUD Scam has gone
+bankrupt." (D405).
+
+**A failed company's price is 0, and so is the end of its ledger** (D405). The
+year's "why the price moved" is worked out before the bankruptcy step, on a price
+that can be below 0. For a company that fails, each line then takes off only what
+was left of the price, in the table's order, so the ledger ends at 0 and no line
+takes the price below it.
 
 ### 5.2 Messaging the desk traders — **not in the original**
 

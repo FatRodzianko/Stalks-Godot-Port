@@ -1497,6 +1497,58 @@ func test_price_candles_join_up_and_are_split_adjusted() -> void:
 	assert_almost_eq(closes[closes.size() - 1], float(last.price), 0.001, "today's price is not restated")
 
 
+## Plays the match on until a company fails, and returns it; null if none
+## does in 20 years.
+func _play_until_a_company_fails() -> CompanyState:
+	for _year: int in 20:
+		for company: CompanyState in _state().market.companies:
+			if _state().stalk_by_id(company.id).is_bankrupt:
+				return company
+		_session.set_ready(&"p0", true)
+	return null
+
+
+## D405: a failed company's page says so in the red heading, has no trade box,
+## and stops at the year it failed: the same table and ledger a year later.
+func test_a_failed_companys_page_stops_at_the_year_it_failed() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var living: CompanyState = _first_living_company()
+	_tabs().show_company(living.id)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	assert_eq(tab.name_text(), _state().stalk_by_id(living.id).definition.display_name)
+	assert_eq(tab.name_style(), &"SubHeading")
+	assert_true(tab.trade_box().visible)
+	var line_height: float = (tab.get_node("%HeldLabel") as Control).get_parent_control().get_combined_minimum_size().y
+
+	var failed: CompanyState = _play_until_a_company_fails()
+	assert_not_null(failed, "set-up: a company failed")
+	var failed_year: int = _state().year
+	assert_eq(MarketReadouts.failed_in_year(_state(), failed.id), failed_year)
+	_tabs().show_company(failed.id)
+	assert_eq(tab.name_text(), "%s - BANKRUPT" % _state().stalk_by_id(failed.id).definition.display_name)
+	assert_eq(tab.name_style(), &"DangerHeading")
+	assert_false(tab.trade_box().visible)
+	assert_eq((tab.get_node("%HeldLabel") as Control).get_parent_control().get_combined_minimum_size().y, line_height,
+		"the line keeps its height without the trade box")
+	var years_then: String = tab.earnings_rows()[0].line_text()
+	var ledger_then: String = "\n".join(tab.ledger().lines_text())
+	assert_true(years_then.ends_with("Year %d" % failed_year), years_then)
+	assert_string_contains(ledger_then, "-> 0")
+	assert_string_contains(ledger_then, "-100%")
+
+	_session.set_ready(&"p0", true)
+	_session.set_ready(&"p0", true)
+	assert_eq(_state().year, failed_year + 2, "set-up: two more years played")
+	_tabs().show_company(failed.id)
+	assert_eq(tab.earnings_rows()[0].line_text(), years_then)
+	assert_eq("\n".join(tab.ledger().lines_text()), ledger_then)
+
+	_tabs().show_company(_first_living_company().id)
+	assert_eq(tab.name_style(), &"SubHeading")
+	assert_true(tab.trade_box().visible)
+
+
 ## D403: the bond's page. Its grid holds the rate it paid in each of the last
 ## five years; its only chart is RATE; a company's five charts are not offered.
 func test_the_bonds_page_shows_its_rate_by_year() -> void:

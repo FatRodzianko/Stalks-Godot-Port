@@ -15621,3 +15621,78 @@ and descriptions, chatter and news all at once) the lock passed every time.
 
 **What this rules out.** Rewriting the look lock's record for a commit that
 only edits a company description or a trader's chatter.
+
+### D405 - A failed company's page says so and stops at the year it failed
+
+**Date:** 2026-12-12. **Asked for by:** the owner, point by point, after
+seeing the page as it was; then approved from a mockup rendered in the real
+game ("Yes, build it").
+
+**The problem.** A company fails when its price reaches 0 or when a year in
+DISTRESS takes the last of its revenue (`CompanyState.is_worthless`). The
+second is common: most matches of ten years have one. Its Company page then:
+
+- said nowhere that it had failed;
+- read "3 -> -10, -433%" in "why the price moved", Total -13, for a price
+  that went from 3 to 0;
+- wrote an ordinary EARNINGS sentence ("revenue fell 100%, as expected
+  (-100%). The company is in distress and losing revenue.");
+- gained a column of zeros in its table every later year, with an empty
+  ledger;
+- still drew BUY and SELL.
+
+**What it does now.**
+
+1. **The name reads "Mafia HUD Scam - BANKRUPT", in red.** The red is the
+   Theme's `DangerHeading`, which already existed (the wipe-out panel's
+   heading): the same font and size as the green `SubHeading` the name
+   otherwise has. No look was added. The words are the owner's.
+2. **The ledger of the year a company fails ends at 0.** A share price cannot
+   be negative. The ledger is written before the bankruptcy step, on a price
+   that can be below 0; the step now closes it (`PriceLedger.close_at_zero`).
+   The lines are walked in the table's order and each takes off only what was
+   left of the price: 3 dollars, -3 of earnings and a -10 event read -3 and
+   nothing. A line that adds after 0 was reached is counted from 0. The lines
+   still sum to the move (property P1).
+3. **The EARNINGS line reads "Mafia HUD Scam has gone bankrupt."**
+   (`ReportWriter.bankrupt_sentence`). The words are the owner's.
+4. **The page stops at the year the company failed.** The table's five
+   years end there, the charts end there, and the ledger is that year's, in
+   every later year. `MarketReadouts.failed_in_year` finds the year in the
+   match's history; `company_history` and `history_years` take the year to
+   end at.
+5. **The trade box is gone** from a failed company's page. "HELD" stays, and
+   the line keeps the trade box's height, so nothing below it moves.
+
+**Details a successor would otherwise trip on.**
+
+- **The event line can read nothing while the bar at the top of the screen
+  says the event was -10.** Both are true: the event was -10, and there was
+  nothing left for it to take. The year's `StalkYearChange` still records the
+  event and the move as they were worked out; only the ledger is closed.
+- **A company with no revenue fails whatever its price**, so the walk can end
+  above 0 (a squeeze or a good event holding the price up). What is left then
+  comes off the Earnings line, because the business is what went. This case
+  is covered by a unit test on the ledger; it was not looked for in played
+  matches.
+- `NewsSelector.company_move_percent` reads a ledger that ends at or below 0
+  as -100%. A company that failed with its price held above 0 now reads -100%
+  too, which is what that function's comment always said.
+- The record of the failure year still shows a margin (the company's last
+  margin on no revenue), "Earnings yield --" still shows, and the NEWS
+  section is absent in the years after, as before. The owner saw these and
+  asked for nothing.
+- The test that quoted the old EARNINGS sentence for every company
+  (`test_every_company_gets_an_earnings_report_naming_its_numbers`) now
+  expects the bankrupt sentence for a company that failed that year.
+- `tools/stalkleheads_shot.gd` takes `--seed N`. Seed 708 with `--company
+  MAFIA` is a no-revenue failure in year 6; seed 713 with `--company MONO`
+  is a price failure in year 5.
+
+**Not done.** The Exchange board, the company list and the side panels show
+a failed company as they did. The bar under the screen still says
+"Bankrupt:" for the one year.
+
+**What this rules out:** a negative price anywhere on a failed company's
+page; a failed company's table growing after it failed; trading controls on
+a company that cannot be traded.

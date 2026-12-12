@@ -306,6 +306,34 @@ func test_the_market_pe_of_a_past_year_is_what_it_was_then() -> void:
 		)
 
 
+## D405: the year a company failed in is on record; its ledger that year ends
+## at 0; and its history can be read up to that year from any later one.
+func test_a_failed_companys_record_stops_at_the_year_it_failed() -> void:
+	var checked: int = 0
+	for seed_value: int in range(1, 9):
+		var played: WireMatch = _match(20, seed_value)
+		var state: GameState = played.state
+		for company: CompanyState in state.market.companies:
+			var year: int = MarketReadouts.failed_in_year(state, company.id)
+			if not state.stalk_by_id(company.id).is_bankrupt:
+				assert_eq(year, -1, "%s has not failed" % company.id)
+				continue
+			checked += 1
+			assert_between(year, 1, 20)
+			var ledger: PriceLedger = MarketReadouts.result_for_year(state, year).ledger_for(company.id)
+			assert_eq(ledger.price_after, 0, "seed %d %s" % [seed_value, company.id])
+			assert_true(ledger.is_balanced(), str(ledger))
+			var history: Array[CompanyState] = MarketReadouts.company_history(state, company.id, 5, year)
+			var years: Array[int] = MarketReadouts.history_years(state, 5, year)
+			assert_eq(history.size(), years.size())
+			assert_eq(years[years.size() - 1], year)
+			assert_eq(history[history.size() - 1].price, 0)
+			assert_gt(history[history.size() - 2].price, 0, "the year before it was alive")
+	assert_gt(checked, 0, "set-up: some company failed")
+	var opening: WireMatch = _match(3)
+	assert_eq(MarketReadouts.history_years(opening.state, 5), [0, 1, 2, 3] as Array[int])
+
+
 ## D403: the rate the bond paid in a year is what that year's record says it
 ## paid a share, over its price of 100. Year 0 paid nothing.
 func test_the_bonds_rate_in_a_past_year() -> void:

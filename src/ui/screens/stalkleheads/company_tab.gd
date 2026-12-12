@@ -45,6 +45,10 @@ extends VBoxContainer
 ## The index is on the board but is not a company: for it this shows the name,
 ## description and investors only.
 ##
+## **A failed company's page stops at the year it failed** (decisions.md D405):
+## its name reads "- BANKRUPT" in the Theme's red heading, it has no trade box,
+## and its table, charts and ledger are that year's in every later year.
+##
 ## **The bond has a page of its own** (decisions.md D403). Where a company has
 ## its earnings: the rate BERRY BONDS paid in each of the last five years as a
 ## grid, or with the RATE button as a line over the whole match. Where a
@@ -113,6 +117,12 @@ const VIEW_TIPS: Dictionary[View, String] = {
 
 ## The TABLE button's tooltip on the bond's page.
 const BOND_TABLE_TIP: String = "The rate BERRY BONDS paid in each of the last five years."
+
+## A failed company's name on its page (D405), and the Theme looks of a
+## living and a failed company's name.
+const FAILED_NAME: String = "%s - BANKRUPT"
+const NAME_STYLE: StringName = &"SubHeading"
+const FAILED_NAME_STYLE: StringName = &"DangerHeading"
 
 ## The bond's page (D403): the grid's heading and its two lines.
 const BOND_HEADING: String = "BERRY BONDS"
@@ -306,10 +316,22 @@ func refresh(context: TradeContext) -> void:
 
 	var stalk: StalkState = state.stalk_by_id(_stalk_id)
 	var company: CompanyState = state.market.company_by_id(_stalk_id)
+	# A failed company's page (D405): its name says so, in the Theme's red
+	# heading; it cannot be traded, so the trade box is gone; and its table,
+	# charts and ledger stop at the year it failed.
+	var failed_year: int = MarketReadouts.failed_in_year(state, _stalk_id)
+	var has_failed: bool = failed_year >= 0
 	_name.text = stalk.definition.display_name
-	_name.tooltip_text = TermTips.fit(stalk.definition.display_name)
+	_name.theme_type_variation = NAME_STYLE
+	if has_failed:
+		_name.text = FAILED_NAME % stalk.definition.display_name
+		_name.theme_type_variation = FAILED_NAME_STYLE
+	_name.tooltip_text = TermTips.fit(_name.text)
 	_description.text = stalk.definition.description
 	_held_label.text = "HELD %d " % context.held(_stalk_id)
+	_trade.visible = not has_failed
+	# The line keeps the trade box's height, so nothing below it moves.
+	_held_label.custom_minimum_size.y = _trade.get_combined_minimum_size().y if has_failed else 0.0
 	context.prepare(_trade, _stalk_id)
 
 	var is_bond: bool = _stalk_id == EarningsMarket.BOND_ID
@@ -350,9 +372,11 @@ func refresh(context: TradeContext) -> void:
 		# A failed company has no regime label, so it gets no DISTRESS lines.
 		var in_distress: bool = company.regime == EarningsRegime.Value.DISTRESS and not regime.is_empty()
 		_identity.set_cell_tooltip(2, TermTips.regime(in_distress))
-		_show_earnings(state, company)
-		_show_chart(state, company)
+		_show_earnings(state, company, failed_year)
+		_show_chart(state, company, failed_year)
 		var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
+		if has_failed:
+			latest = MarketReadouts.result_for_year(state, failed_year)
 		var ledger: PriceLedger = null
 		if latest != null:
 			ledger = latest.ledger_for(_stalk_id)
@@ -394,9 +418,9 @@ func _add_earnings_row(widths: Array[int], aligns: Array[int]) -> CellRow:
 	return row
 
 
-func _show_earnings(state: GameState, company: CompanyState) -> void:
-	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, YEARS_SHOWN)
-	var years: Array[int] = MarketReadouts.history_years(state, YEARS_SHOWN)
+func _show_earnings(state: GameState, company: CompanyState, until_year: int) -> void:
+	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, YEARS_SHOWN, until_year)
+	var years: Array[int] = MarketReadouts.history_years(state, YEARS_SHOWN, until_year)
 	_show_year_columns(records.size())
 	for column: int in records.size():
 		var cell: int = column + 1
@@ -415,11 +439,11 @@ func _show_earnings(state: GameState, company: CompanyState) -> void:
 
 
 ## Puts the chart chosen with the buttons on the chart, over the whole match.
-func _show_chart(state: GameState, company: CompanyState) -> void:
+func _show_chart(state: GameState, company: CompanyState, until_year: int) -> void:
 	if _view_in_use() == View.TABLE:
 		return
-	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, state.year + 1)
-	var years: Array[int] = MarketReadouts.history_years(state, state.year + 1)
+	var records: Array[CompanyState] = MarketReadouts.company_history(state, company.id, state.year + 1, until_year)
+	var years: Array[int] = MarketReadouts.history_years(state, state.year + 1, until_year)
 	if records.is_empty():
 		_chart.show_message(NO_YEARS_YET)
 		return
@@ -727,6 +751,15 @@ func company_chart() -> DrawnChart:
 
 func shown_id() -> StringName:
 	return _stalk_id
+
+
+## The name on the title line, and its Theme look, for tests (D405).
+func name_text() -> String:
+	return _name.text
+
+
+func name_style() -> StringName:
+	return _name.theme_type_variation
 
 
 func trade_box() -> TradeBox:
