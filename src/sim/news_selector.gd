@@ -66,11 +66,21 @@ const SQUEEZE_WHISPER_SOURCE: WhisperRules.Source = WhisperRules.Source.QUESTION
 const FIRST_WHISPER_YEAR: int = 1
 
 ## Move band edges, in percent (§8.1): CRASH at or below -15, DOWN below -3,
-## FLAT from -3 to +3, UP below +15, SURGE at or above +15.
+## FLAT from -3 to +3, UP below +15, SURGE at or above +15. For a company, an
+## industry, and every movement condition.
 const CRASH_AT: float = -15.0
 const FLAT_FROM: float = -3.0
 const FLAT_TO: float = 3.0
 const SURGE_AT: float = 15.0
+
+## The market index's own CRASH and SURGE edges (decisions.md D401): the index
+## crashes at -25 or below and surges at +25 or above. Its DOWN, FLAT and UP
+## edges are the ones above. The market tide (D387) moves every company the
+## same way, so the index moves about twice as far as before it; at 15 a crash
+## or surge market headline came up in 44 years in 100 where it had been 17.
+## At 25 it is 19. Used by market news and the index's mark in the holdings.
+const MARKET_CRASH_AT: float = -25.0
+const MARKET_SURGE_AT: float = 25.0
 
 ## Surprise band edges: revenue growth this many points from what the regime
 ## leads one to expect (`expected_growth`) is BETTER or WORSE; this many is
@@ -310,14 +320,25 @@ static func rng_for(result: EarningsYearResult) -> RandomNumberGenerator:
 
 # ------------------------------------------------------------------ bands
 
+## The band of a company's, an industry's or a condition's move.
 static func move_band(percent: float) -> NewsBands.Move:
-	if percent <= CRASH_AT:
+	return _band_between(percent, CRASH_AT, SURGE_AT)
+
+
+## The band of the market index's move, which market news is chosen by: its
+## own CRASH and SURGE edges (`MARKET_CRASH_AT`, D401).
+static func market_move_band(percent: float) -> NewsBands.Move:
+	return _band_between(percent, MARKET_CRASH_AT, MARKET_SURGE_AT)
+
+
+static func _band_between(percent: float, crash_at: float, surge_at: float) -> NewsBands.Move:
+	if percent <= crash_at:
 		return NewsBands.Move.CRASH
 	if percent < FLAT_FROM:
 		return NewsBands.Move.DOWN
 	if percent <= FLAT_TO:
 		return NewsBands.Move.FLAT
-	if percent < SURGE_AT:
+	if percent < surge_at:
 		return NewsBands.Move.UP
 	return NewsBands.Move.SURGE
 

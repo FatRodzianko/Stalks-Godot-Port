@@ -14,7 +14,8 @@ extends Resource
 ##
 ## **The edges of each move** are the ones every news line uses
 ## (`NewsSelector.move_band`): Crash at -15% or below, Down below -3%, Flat
-## from -3% to +3%, Up below +15%, Surge at +15% or above.
+## from -3% to +3%, Up below +15%, Surge at +15% or above. Never the market
+## index's own edges (D401): a condition reads a company or an industry.
 
 
 ## Whose move the condition reads.

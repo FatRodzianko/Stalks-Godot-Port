@@ -23,7 +23,9 @@ extends HoldingRow
 ## **The mark** is the year's move in one of the news's five bands
 ## (`NewsSelector.move_band`), drawn with the owner's sprites as they are:
 ## the large triangle for a surge or a crash, the small one for an ordinary
-## move, the bar for a flat year; green and up, red and flipped for down.
+## move, the bar for a flat year; green and up, red and flipped for down. The
+## index's row uses the market's own edges (`NewsSelector.market_move_band`,
+## decisions.md D401), so its mark agrees with the year's market news.
 
 
 ## The columns, in characters.
@@ -63,18 +65,18 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 	if _owned_label.text != str(shares_held):
 		_owned_label.tooltip_text = TermTips.fit("%d shares" % shares_held)
 	_amount_field.placeholder_text = Palette.short_number(shares_held, BOX_CHARS - 1)
-	_show_mark(year_move)
+	_show_mark(year_move, stalk != null and stalk.id == EarningsMarket.INDEX_ID)
 
 
 ## The mark for a year's move, or none before the first year ends. The slot
 ## is as tall as the row; the text line starts where the SYM label does.
-func _show_mark(year_move: float) -> void:
+func _show_mark(year_move: float, is_index: bool) -> void:
 	_mark.visible = not is_nan(year_move)
 	if is_nan(year_move):
 		return
-	_mark.texture = mark_texture(year_move)
-	_mark.flip_v = mark_is_flipped(year_move)
-	_mark.self_modulate = mark_color(year_move)
+	_mark.texture = mark_texture(year_move, is_index)
+	_mark.flip_v = mark_is_flipped(year_move, is_index)
+	_mark.self_modulate = mark_color(year_move, is_index)
 	_mark.position = Vector2(CellRow.ROW_PADDING, SortMark.CAPITALS_TOP)
 
 
@@ -102,8 +104,16 @@ func cell_edges() -> Array[Vector2]:
 
 # ------------------------------------------------------------- the mark
 
-static func mark_texture(year_move: float) -> Texture2D:
-	match NewsSelector.move_band(year_move):
+## The band a holding's mark is drawn for: the market's for the index
+## (`is_index`), the news's ordinary one for everything else.
+static func mark_band(year_move: float, is_index: bool = false) -> NewsBands.Move:
+	if is_index:
+		return NewsSelector.market_move_band(year_move)
+	return NewsSelector.move_band(year_move)
+
+
+static func mark_texture(year_move: float, is_index: bool = false) -> Texture2D:
+	match mark_band(year_move, is_index):
 		NewsBands.Move.SURGE, NewsBands.Move.CRASH:
 			return TRIANGLE
 		NewsBands.Move.UP, NewsBands.Move.DOWN:
@@ -111,15 +121,15 @@ static func mark_texture(year_move: float) -> Texture2D:
 	return BAR
 
 
-static func mark_is_flipped(year_move: float) -> bool:
-	var band: NewsBands.Move = NewsSelector.move_band(year_move)
+static func mark_is_flipped(year_move: float, is_index: bool = false) -> bool:
+	var band: NewsBands.Move = mark_band(year_move, is_index)
 	return band == NewsBands.Move.DOWN or band == NewsBands.Move.CRASH
 
 
 ## A flat year's bar is white when the move rounds to nothing, and faintly
 ## green or red when it rounds to a point or two, as the hover's figure is.
-static func mark_color(year_move: float) -> Color:
-	match NewsSelector.move_band(year_move):
+static func mark_color(year_move: float, is_index: bool = false) -> Color:
+	match mark_band(year_move, is_index):
 		NewsBands.Move.SURGE:
 			return Palette.BULL
 		NewsBands.Move.UP:

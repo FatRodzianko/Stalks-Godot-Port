@@ -408,7 +408,7 @@ func test_over_a_match_the_shipped_news_fits_the_mood_it_was_chosen_by() -> void
 			assert_eq(news.mood, NewsSelector.mood_band(result.event_bag), "year %d: %s" % [result.year, news.id])
 		if news.amount == 0 or not news.has_target():
 			# Nothing moved by the news, so the year's move is the one it was chosen by.
-			assert_true(NewsBands.fits(news.moves, NewsSelector.move_band(result.index_move_percent)), "year %d: %s" % [result.year, news.id])
+			assert_true(NewsBands.fits(news.moves, NewsSelector.market_move_band(result.index_move_percent)), "year %d: %s" % [result.year, news.id])
 	assert_gt(drawn, 0, "the shipped market news was drawn")
 
 

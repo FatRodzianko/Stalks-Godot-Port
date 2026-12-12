@@ -2058,7 +2058,7 @@ one at load and a typo cannot produce content that never fires. The bands:
 | Field | Values |
 |---|---|
 | `mood` | `BULL`, `BEAR`, `ANY` |
-| `move_band` | `CRASH` (≤ −15%), `DOWN` (−15…−3), `FLAT` (−3…+3), `UP` (+3…+15), `SURGE` (≥ +15%), `ANY` |
+| `move_band` | `CRASH` (≤ −15%), `DOWN` (−15…−3), `FLAT` (−3…+3), `UP` (+3…+15), `SURGE` (≥ +15%), `ANY`. For the market index, CRASH and SURGE are at ±25% (decisions.md D401) |
 | `regime` | the five regimes of §3.3, or `ANY` |
 | `surprise_band` | `MUCH_WORSE`, `WORSE`, `AS_EXPECTED`, `BETTER`, `MUCH_BETTER` — actual growth against the regime's midpoint |
 | `standing_band` | `CHEAP`, `FAIR`, `RICH` — the company's P/E against its industry average |

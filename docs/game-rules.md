@@ -384,7 +384,14 @@ decisions.md D199-D215):
 | NPC chatter | at most one per desk trader | what the trader did: bought, sold, switched (sold one stalk and bought another), shorted, covered, covered and shorted, or held, and what, by ticker (D255, D258) |
 
 - **Move bands** (percent): CRASH at -15 or below; DOWN below -3; FLAT -3 to +3;
-  UP below +15; SURGE +15 or above.
+  UP below +15; SURGE +15 or above. For a company, an industry and every
+  movement condition.
+- **The market index has its own CRASH and SURGE edges** (D401): CRASH at -25
+  or below, SURGE at +25 or above; DOWN, FLAT and UP as above. Market news is
+  chosen by them, and so is the index's mark in the holdings. With the market
+  tide (D387) the index moves about twice as far as before it; at 15, crash or
+  surge market news came up in 44 years in 100, where it was 17. At 25 it is
+  19 (measured, 1,000 matches of 10 years).
 - **A line may fit more than one band** (D242): a line ticked for CRASH and DOWN
   fits a year in either. A line with no move ticked fits every year, as does one
   with all five. A whisper's outcomes work the same way: a line ticked for MUCH

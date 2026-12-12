@@ -15397,3 +15397,77 @@ the Company page then sits 15 pixels lower; the page scrolls, so nothing is
 cut. Measured at years 3, 6 and 9 of the shot tool's match.
 
 **What this rules out:** a "than expected" with no figure beside it.
+
+### D401 - The market index crashes and surges at 25%
+
+**Date:** 2026-12-12. **Decided by:** the owner, from a measured table of
+tide sizes and cut-offs.
+
+**The problem.** Market news is chosen by the band the year's index move
+falls in (`NewsSelector.move_band`, CRASH at -15% or below, SURGE at +15% or
+above). The market tide (D387) moves every company the same way, so the index
+moves about twice as far a year as before it (average move 8.9% with no tide,
+15.6% with it). Crash or surge market news came up in 44 years in 100, where it
+had been 17. The owner found that unacceptable.
+
+**The decision.** The market index has its own CRASH and SURGE edges, -25%
+and +25% (`NewsSelector.MARKET_CRASH_AT`, `MARKET_SURGE_AT`,
+`market_move_band`). DOWN, FLAT and UP keep the edges at -3 and +3. Read by:
+
+- market news (`MarketNewsRules.draw`);
+- the index's mark in the HOLDINGS side panel (`SideHoldingRow.mark_band`),
+  so a player holding the index never sees the large "crash" triangle in a
+  year whose market news is an ordinary fall.
+
+A company's price, an industry's performance and every movement condition
+keep 15%. Movement conditions read only companies and industries, never the
+index, so they are untouched.
+
+**Measured** (`tools/market_audit.gd` and `tools/balance_report.gd`, 1,000
+matches of 10 years, even market news). Crash or surge years in 100, cut-offs
+at 15% throughout, by the tide's yearly swing: 0 (no tide) 16.9, 20 22.8,
+25 26.3, 30 30.1, 35 33.9, 50 (the game) 43.9. With the game's tide and the
+index at 25%: 6.8 crash + 12.3 surge = 19.1.
+
+**Why two edges and not a smaller tide.** Shrinking the tide brings crash and
+surge news down only as fast as it takes away what the tide was built for.
+Years in which three-quarters of companies move the same way, in 100: 11.7
+with no tide, 18.8 at a swing of 25, 34.9 at 50. The index moves far exactly
+when companies move together, so at one edge of 15% there is no tide size
+with both. This decision keeps the tide as built (D387).
+
+**Why not one higher edge for everything.** One company moves far more than
+the average of 18. At 25% a company crash would fall from 33 company-years in
+100 to 24, a change to company news nobody asked for.
+
+**What it does not change.** Prices. Bankruptcies (0.73 a match with no tide,
+1.08 with it) and margin wipe-outs (TREND, the balance tool's margin model:
+2.8 to 8.4 matches in 100) stay as the tide made them.
+
+**What it changes in a match.** Crash market lines add -10 or -20 dollars to
+their targets and down lines -5; surge lines +15 and up lines +10. Fewer
+crash and surge years means smaller news hits in those years, so a seeded
+match plays differently from before.
+
+**For whoever writes news.** A market news line ticked CRASH or SURGE in the
+News Flow tab now fits a year the index moved 25% or more; company news,
+industry headlines and movement conditions still mean 15%.
+
+**What it rules out.** Reading market news or the index's mark with
+`move_band`. Moving the market edges without measuring how often each band
+comes up (the cut-off table in `tools/market_audit.gd`).
+
+**Tests.** `test_news.gd` (`test_market_move_bands_crash_and_surge_at_25`,
+`test_market_news_reads_a_fall_of_20_as_down`), `test_table_layout.gd`
+(`test_the_index_mark_follows_the_market_bands`), and the market news checks
+in `test_news.gd` and `test_earnings_year_resolver.gd` reading the market's
+bands. The look lock record (`tests/fixtures/look_lock.txt`) lost four lines
+for the Company tab's lower half: its height now differs between the lock's
+two matches because they draw different news, so the lock drops it as
+content (D390). No layout changed.
+
+**The StalkleHeads golden record is re-pinned** (`test_stalkleheads_golden.gd`,
+same seed). The first difference from the record before: one year in which
+the index rose between 15% and 25% is now UP for market news, so the
+scratch line `golden_rally` (UP only) is drawn there in place of
+`golden_lift`; everything after that year follows from the different news.

@@ -57,7 +57,7 @@ static func draw(
 		return null
 	var chains: ChainRules = ChainRules.new(content, shown)
 	var mood: NewsBands.Mood = NewsSelector.mood_band(this_year.mood)
-	var move: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
+	var move: NewsBands.Move = NewsSelector.market_move_band(this_year.index_move_percent)
 	var moves: NewsMoves = NewsMoves.before_market_news(this_year)
 	var follow_ups: Array[MarketNews] = []
 	var ordinary: Array[MarketNews] = []

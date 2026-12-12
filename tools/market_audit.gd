@@ -207,7 +207,7 @@ func _init() -> void:
 				premium_before[company.id] = company.squeeze_premium
 			var result: EarningsYearResult = resolver.advance_year(state, rng)
 			all_years += 1
-			var index_band: int = int(NewsSelector.move_band(result.index_move_percent))
+			var index_band: int = int(NewsSelector.market_move_band(result.index_move_percent))
 			index_bands[index_band] = index_bands.get(index_band, 0) + 1
 			for company_id: StringName in result.regimes:
 				if result.regimes[company_id] != EarningsRegime.Value.DISTRESS:

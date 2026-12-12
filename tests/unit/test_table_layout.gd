@@ -443,6 +443,25 @@ func test_the_move_mark_follows_the_news_bands() -> void:
 		assert_eq(SideHoldingRow.mark_color(move), case[3], "color at %s" % move)
 
 
+## The index's row is marked by the market's edges (D401): a fall of 20% is a
+## crash for a company and an ordinary fall for the index.
+func test_the_index_mark_follows_the_market_bands() -> void:
+	var cases: Array[Array] = [
+		[25.0, SideHoldingRow.TRIANGLE, false, Palette.BULL],
+		[24.9, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
+		[15.0, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
+		[3.0, SideHoldingRow.BAR, false, Palette.BULL_SLIGHT],
+		[-15.0, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
+		[-24.9, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
+		[-25.0, SideHoldingRow.TRIANGLE, true, Palette.BEAR],
+	]
+	for case: Array in cases:
+		var move: float = case[0]
+		assert_eq(SideHoldingRow.mark_texture(move, true), case[1], "sprite at %s" % move)
+		assert_eq(SideHoldingRow.mark_is_flipped(move, true), case[2], "flipped at %s" % move)
+		assert_eq(SideHoldingRow.mark_color(move, true), case[3], "color at %s" % move)
+
+
 ## The order bought reaches a client: a player's holdings go into a snapshot,
 ## across the wire as bytes, and out again in the same order, so the client's
 ## panel lists them as the host's does (D371).

@@ -1265,8 +1265,14 @@ exact. Share of years:
 Shipped news; even news is within 0.5 points on every line. **With the tide,
 44% of years are a crash or a surge, against 17% without it.** A crash
 headline comes up about three times as often and a surge headline more than
-twice as often; a flat year about half as often. Whether that is too many is
-the owner's call; nothing is changed here.
+twice as often; a flat year about half as often.
+
+**Changed by decisions.md D401:** the market index now has its own crash and
+surge edges, at 25%. Measured on the game with the tide, 10 years, the share
+of years at or beyond each edge: 15% gives 18.8% crash and 25.1% surge, 25%
+gives 6.8% and 12.3%, so crash or surge market news falls from 44 years in
+100 to 19 (17 without the tide). The tool's table above now counts by
+`NewsSelector.market_move_band`, so a fresh run shows the new bands.
 
 ### The EARNINGS line of a company in DISTRESS
 

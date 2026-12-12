@@ -372,7 +372,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Side panel (HOLDINGS / RANKINGS / DESK)** — the StalkleHeads panel to the right of the tabs. HOLDINGS lists cash, net worth and every company you hold by ticker, in the order bought, each with its move mark, a box and SELL (the base game's row); RANKINGS the players; DESK the desk's strategies and short interest. Always open on EXCHANGE, beside the board; opened by its buttons elsewhere, over the tab in a bright frame. One width, 174 px, on every page. Code: `SidePanel` (decisions.md D183, D184, D371).
 
-**Move mark** — the small sprite at the start of a HOLDINGS line showing how that company's price moved this year: a large triangle for a surge or crash, a small one for an ordinary rise or fall, a bar for a flat year; green and pointing up, or red and pointing down. The five sizes of move are the news's bands (`NewsSelector.move_band`). Code: `SideHoldingRow` (D371).
+**Move mark** — the small sprite at the start of a HOLDINGS line showing how that company's price moved this year: a large triangle for a surge or crash, a small one for an ordinary rise or fall, a bar for a flat year; green and pointing up, or red and pointing down. The five sizes of move are the news's bands (`NewsSelector.move_band`); the index's line uses the market's, where a crash or surge is 25% (`NewsSelector.market_move_band`, D401). Code: `SideHoldingRow` (D371).
 
 **Order bought** — the order a player first bought each company they still hold, which is how HOLDINGS lists them until a heading is clicked. Selling out of a company and buying it again puts it last. It is the order of `PlayerState.holdings` (D371).
 
@@ -460,7 +460,7 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Movement condition** — a news line's extra requirement that an industry or a company moved a certain way that year: a named one, or the line's own subject (**its own**) or that subject's industry. A line keeps a list; any one that holds is enough, and none asks for nothing. Shown in the News Flow tab as **Move Conditions** in the details panel and `Needs:` on a box. Market news reads this year's moves without its own dollars; a whisper reads the year just played (decisions.md D302). Code: `MoveCondition`, `NewsMoves`.
 
-**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, industry reports the industry's. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
+**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, with the market's own CRASH and SURGE edges at -25 and +25 (D401); industry reports the industry's. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
 
 **Any company of an industry** — company news or a company whisper written for every company of one industry and no other: "any Energy company". Its field is `industry_id` on company news and `subject_industry` on a whisper; its company is left empty. It is drawn after a line for the company itself and before one for any company (decisions.md D243).
 

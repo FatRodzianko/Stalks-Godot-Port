@@ -20,7 +20,9 @@ enum Mood { ANY, BULL, BEAR }
 ## A move in percent: this year's index move without the news, for market news
 ## (D301), an industry's for its reports, a company's price for company news.
 ## The edges are `NewsSelector.move_band`'s: CRASH at -15 or below, DOWN below
-## -3, FLAT from -3 to +3, UP below +15, SURGE at +15 or above.
+## -3, FLAT from -3 to +3, UP below +15, SURGE at +15 or above. Market news
+## reads the index with its own CRASH and SURGE edges, -25 and +25
+## (`NewsSelector.market_move_band`, decisions.md D401).
 enum Move { ANY, CRASH, DOWN, FLAT, UP, SURGE }
 
 ## A company's earnings regime this year (design §3.3), or ANY.

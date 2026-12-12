@@ -440,6 +440,46 @@ func test_move_bands_have_the_designs_edges() -> void:
 	assert_eq(NewsSelector.move_band(15.0), NewsBands.Move.SURGE)
 
 
+## The market index's own CRASH and SURGE edges (D401); DOWN, FLAT and UP as
+## everything else's.
+func test_market_move_bands_crash_and_surge_at_25() -> void:
+	assert_eq(NewsSelector.market_move_band(-25.0), NewsBands.Move.CRASH)
+	assert_eq(NewsSelector.market_move_band(-24.9), NewsBands.Move.DOWN)
+	assert_eq(NewsSelector.market_move_band(-15.0), NewsBands.Move.DOWN)
+	assert_eq(NewsSelector.market_move_band(-3.1), NewsBands.Move.DOWN)
+	assert_eq(NewsSelector.market_move_band(-3.0), NewsBands.Move.FLAT)
+	assert_eq(NewsSelector.market_move_band(3.0), NewsBands.Move.FLAT)
+	assert_eq(NewsSelector.market_move_band(3.1), NewsBands.Move.UP)
+	assert_eq(NewsSelector.market_move_band(15.0), NewsBands.Move.UP)
+	assert_eq(NewsSelector.market_move_band(24.9), NewsBands.Move.UP)
+	assert_eq(NewsSelector.market_move_band(25.0), NewsBands.Move.SURGE)
+
+
+## Market news is chosen by the market's edges: a year the index falls 20%
+## draws a DOWN line, not a CRASH one, though 20% is a crash for a company.
+func test_market_news_reads_a_fall_of_20_as_down() -> void:
+	var played: WireMatch = _played(SEED, 6)
+	var state: GameState = played.state
+	var this_year: MovesBeforeNews = MovesBeforeNews.of_index_move(-20.0)
+	var crash: MarketNews = MarketNews.new()
+	crash.id = &"crash_line"
+	crash.headline = "CRASH"
+	crash.moves = NewsBands.bit(NewsBands.Move.CRASH)
+	var down: MarketNews = MarketNews.new()
+	down.id = &"down_line"
+	down.headline = "DOWN"
+	down.moves = NewsBands.bit(NewsBands.Move.DOWN)
+	var book: NewsBook = NewsBook.new()
+	book.market_news.append(crash)
+	book.market_news.append(down)
+	state.market.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var drawn: MarketNews = MarketNewsRules.draw(state, {} as Dictionary[StringName, int], rng, this_year)
+	assert_not_null(drawn)
+	assert_eq(drawn.id, &"down_line")
+
+
 func test_surprise_bands_measure_from_what_was_expected() -> void:
 	assert_eq(NewsSelector.surprise_band(2.0, 10.0), NewsBands.Surprise.MUCH_WORSE)
 	assert_eq(NewsSelector.surprise_band(5.0, 10.0), NewsBands.Surprise.WORSE)
@@ -1098,7 +1138,7 @@ func test_market_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 	var played: WireMatch = _played(SEED, 6)
 	var state: GameState = played.state
 	var this_year: MovesBeforeNews = MovesBeforeNews.of_index_move(5.0)
-	var last: NewsBands.Move = NewsSelector.move_band(this_year.index_move_percent)
+	var last: NewsBands.Move = NewsSelector.market_move_band(this_year.index_move_percent)
 	var other: NewsBands.Move = NewsBands.Move.SURGE
 	var fits: MarketNews = MarketNews.new()
 	fits.id = &"fits"

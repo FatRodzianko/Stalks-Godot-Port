@@ -1267,9 +1267,6 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scro
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/IdentityLine/Trade/BuyButton | x 566 w 30 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/IdentityLine/Trade/SellButton | x 596 w 36 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/IdentityRule | x 4 w 628 h 13
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower | x 4 w 628 h 210
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox | x 139 w 493 h 210
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/Activity | x 139 w 493 h 184
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/Activity/CellRow | x 139 w 493 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/Activity/CellRow | x 139 w 493 h 13
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/Activity/CellRow/Cells | x 141 w 489 h 12
@@ -1280,7 +1277,6 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scro
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/Activity/Label | x 139 w 493 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/ActivityTitle | x 139 w 493 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/ActivityBox/ShortLine | x 139 w 493 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/InvestorsBox | x 4 w 132 h 210
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/InvestorsBox/Investors | x 4 w 132 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Lower/InvestorsBox/InvestorsTitle | x 4 w 132 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/CompanyTab/Scroll/Body/Middle | x 4 w 628 h 133
