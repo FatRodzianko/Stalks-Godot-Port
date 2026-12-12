@@ -487,6 +487,55 @@ text = "How a historic meatpacking qarehouse was turned into a glass shack that 
 target_company = &"mafia"
 amount = -10
 
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p10"
+mood = 1
+moves = 16
+headline = "Autonomous Police: How To Show Your Respect"
+text = "Many residents are wondering what to expect when {company}'s new CatBotCops take to the streets. The most important thing: Keep your arms and hands at your sides at all times and never, ever, look them in the eyes"
+target_company = &"meowly"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p10"
+mood = 1
+moves = 8
+headline = "The New Positronic Brain is Here"
+text = "Engineers at {company} claim that the new brain tech will allow their CatBots to show affection and learn their own name. \"If you call out and they don't respond, that just means they're ignoring you, but they know you're talking to them. They just don't care\""
+target_company = &"meowly"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p9"
+moves = 4
+headline = "Mechanical Cat Food Shortage"
+text = "Many consumers are asking themselves just why they need to keep buying {company} branded mechanical cat food. \"I still have to plug them in. What's the food for?\""
+target_company = &"meowly"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p9"
+mood = 2
+moves = 2
+headline = "Can A Robotic Cat Go Feral?"
+text = "\"Yes, that's how they're programmed\""
+target_company = &"meowly"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p9"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p9"
+mood = 2
+moves = 1
+headline = "Big Cat Strikes Back"
+text = "The Mayor has declared a state of emergency after a coordinated attack on an elder care facility. \"They're not even hungry,\" said one animal control officer at the scene. \"They were just batting nana around like a ragdoll.\""
+target_company = &"meowly"
+amount = -10
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p7"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p7"
@@ -573,6 +622,6 @@ text = "Might as well set your money on fire in {company}. All there houses alre
 
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p23"), SubResource("Resource_mkt_any_any_p24"), SubResource("Resource_mkt_any_any_p25"), SubResource("Resource_mkt_any_any_p26"), SubResource("Resource_mkt_bear_crash_p6"), SubResource("Resource_mkt_bear_down_p6"), SubResource("Resource_mkt_any_flat_p6"), SubResource("Resource_mkt_bull_up_p6"), SubResource("Resource_mkt_bull_surge_p6"), SubResource("Resource_mkt_bull_surge_p7"), SubResource("Resource_mkt_bull_up_p7"), SubResource("Resource_mkt_any_any_p27"), SubResource("Resource_mkt_any_any_p28"), SubResource("Resource_mkt_any_any_p29"), SubResource("Resource_mkt_any_any_p30"), SubResource("Resource_mkt_bull_surge_p8"), SubResource("Resource_mkt_bull_up_p8"), SubResource("Resource_mkt_any_flat_p7"), SubResource("Resource_mkt_bear_crash_p7"), SubResource("Resource_mkt_bear_down_p7"), SubResource("Resource_mkt_any_any_p31"), SubResource("Resource_mkt_any_any_p32"), SubResource("Resource_mkt_any_any_p33"), SubResource("Resource_mkt_any_any_p34"), SubResource("Resource_mkt_bull_surge_p9"), SubResource("Resource_mkt_bull_up_p9"), SubResource("Resource_mkt_any_flat_p8"), SubResource("Resource_mkt_any_any_p35"), SubResource("Resource_mkt_bear_down_p8"), SubResource("Resource_mkt_bear_crash_p8"), SubResource("Resource_mkt_bull_surge_p10"), SubResource("Resource_mkt_bull_up_p10"), SubResource("Resource_mkt_any_flat_p9"), SubResource("Resource_mkt_bear_down_p9"), SubResource("Resource_mkt_bear_crash_p9")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_consumer_any_p6"), SubResource("Resource_ind_consumer_any_p7"), SubResource("Resource_ind_consumer_any_p8"), SubResource("Resource_ind_consumer_any_p9"), SubResource("Resource_ind_consumer_any_p10"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])
 whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p7"), SubResource("Resource_whisp_company_falls_sharply_p7"), SubResource("Resource_whisp_company_rises_p7"), SubResource("Resource_whisp_company_falls_p7"), SubResource("Resource_whisp_company_falls_sharply_p8"), SubResource("Resource_whisp_company_falls_p8"), SubResource("Resource_whisp_company_rises_p8"), SubResource("Resource_whisp_company_rises_sharply_p8"), SubResource("Resource_whisp_company_rises_sharply_p9"), SubResource("Resource_whisp_company_rises_p9"), SubResource("Resource_whisp_company_falls_p9"), SubResource("Resource_whisp_company_falls_sharply_p9")])
