@@ -106,7 +106,7 @@ var _shown_key: String = ""
 @onready var _event_text: Label = %EventText
 @onready var _event_effect: Label = %EventEffect
 @onready var _squeeze_text: Label = %SqueezeText
-@onready var _squeeze_effect: Label = %SqueezeEffect
+@onready var _squeeze_effects: ColoredLines = %SqueezeEffects
 @onready var _mood_chart: Label = %MoodChart
 @onready var _review: YearDigestPanel = %Review
 
@@ -197,10 +197,12 @@ func _refresh_events(state: GameState) -> void:
 	_show_line(_event_effect, words.effect)
 	if not words.effect.is_empty():
 		_event_effect.add_theme_color_override("font_color", Palette.for_change(words.effect_change))
+	# The squeeze's sentence in the color of its lift, and what each squeeze
+	# did in the color of its own direction (D398).
 	_show_line(_squeeze_text, words.squeeze_text)
-	_show_line(_squeeze_effect, "\n".join(words.squeeze_effects))
-	if not words.squeeze_effects.is_empty():
-		_squeeze_effect.add_theme_color_override("font_color", Palette.for_change(words.squeeze_change))
+	if not words.squeeze_text.is_empty():
+		_squeeze_text.add_theme_color_override("font_color", Palette.for_change(words.squeeze_change))
+	_squeeze_effects.show_lines(words.squeeze_effects, words.squeeze_changes)
 	if words.is_empty() and state.year > 0:
 		_show_line(_event_effect, NO_EVENT)
 		_event_effect.remove_theme_color_override("font_color")
@@ -416,9 +418,11 @@ func headline_text() -> String:
 ## THIS YEAR'S NEWS as shown, one entry per visible line, top to bottom.
 func event_texts() -> PackedStringArray:
 	var out: PackedStringArray = []
-	for label: Label in [_headline, _event_text, _event_effect, _squeeze_text, _squeeze_effect]:
+	for label: Label in [_headline, _event_text, _event_effect, _squeeze_text]:
 		if label.visible and not label.text.is_empty():
 			out.append(label.text)
+	if _squeeze_effects.visible:
+		out.append_array(_squeeze_effects.lines_text())
 	return out
 
 

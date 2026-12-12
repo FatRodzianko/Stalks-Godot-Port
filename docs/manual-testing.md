@@ -6127,6 +6127,22 @@ shows.
 48. Click **MARKET**.
 49. Hover over the words **BERRY BONDS** at the start of the table's last line.
 50. Check the tooltip starts "The rate BERRY BONDS pays this year: the safe return."
+51. Scroll the right half of the **MARKET** tab to **THIS YEAR'S NEWS**.
+52. Check the headline under that title is red.
+53. If there is text under the headline, check it is white.
+54. If a line under that says a company or an industry **increased by** a number, check it is green.
+55. If a line under that says a company or an industry **fell by** a number, check it is red.
+56. Click the year's news in the top strip.
+57. Check the headline in the popup is red.
+58. If there is text under the headline, check it is white.
+59. Check each line that says **increased by** is green and each that says **fell by** is red.
+60. Click **Close**.
+61. Click **Ready for New Year** until the top strip's second line has two effects with **;** between them. This needs a short squeeze and can take several years, or not happen in a match.
+62. Check each effect on that line is green if it says **increased by** and red if it says **fell by**.
+63. Click **MARKET** and scroll the right half to **THIS YEAR'S NEWS**.
+64. If a line starts **EVENT: short squeeze**, check it is green.
+65. Check a line starting **Short squeeze over:** is red.
+66. Check a line starting **Short squeeze holds:** is green if it says **increased by** and red if it says **fell by**.
 
 #### What a failure here means
 

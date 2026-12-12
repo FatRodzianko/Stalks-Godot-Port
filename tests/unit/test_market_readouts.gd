@@ -626,6 +626,25 @@ func test_a_squeeze_that_holds_says_short_squeeze_holds() -> void:
 	assert_eq(words.squeeze_effects, PackedStringArray(["Short squeeze holds: Hand A increased by 0"]))
 
 
+## D398: each squeeze line carries the dollars it moved by, so each takes the
+## color of its own direction, and the strip's line comes as parts with theirs.
+func test_each_squeeze_line_carries_its_own_change() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.squeezed = true
+	result.short_interest_flagged = [&"hand_d"] as Array[StringName]
+	result.squeeze_moves[&"hand_d"] = 25
+	result.squeeze_moves[&"hand_a"] = -18
+	result.squeeze_drift_moves[&"hand_c"] = 3
+	result.squeeze_drift_moves[&"hand_b"] = -4
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.squeeze_changes, PackedInt32Array([25, -18, -4, 3]), "fires, ends, holds down, holds up")
+	assert_eq(words.squeeze_changes.size(), words.squeeze_effects.size(), "one change a line")
+	assert_eq(words.strip_parts(), words.squeeze_effects, "no market news, so the squeeze is all of the line")
+	assert_eq(words.strip_changes(), words.squeeze_changes)
+	assert_eq("; ".join(words.strip_parts()), words.strip_effect(), "the parts are the line")
+
+
 ## All three in one year come in a fixed order: the new lift, then each
 ## squeeze over, then each that held; the color is the lift's.
 func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() -> void:

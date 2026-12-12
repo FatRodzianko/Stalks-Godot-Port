@@ -15231,3 +15231,74 @@ caption and the note differ.
 
 **What this rules out:** "Bond rate" or "risk-free" as a caption anywhere a
 player reads. The glossary keeps "Bond rate" as the term for the figure.
+
+### D398 - The year's news: one set of colors, and each effect its own
+
+**Date:** 2026-12-11. **Asked for by:** the owner, who gave the colors, asked
+for the squeeze to have its own, chose "by its own direction" for a squeeze
+that holds, and approved the renders.
+
+**Decision.** Everywhere the year's news shows:
+
+- **The headline is red** (the Theme's `EventFlavour`, the bear color).
+- **The news text under it is the ordinary white.**
+- **What something did is green for a rise and red for a fall**
+  (`Palette.for_change`), each effect by its own figure.
+- **A short squeeze's sentence** ("EVENT: short squeeze, ...") is the color
+  of its lift, which is green.
+- **Each squeeze line is its own color:** a squeeze that fires rises, so
+  green; "Short squeeze over" falls, so red; "Short squeeze holds" is green
+  or red by the way it drifted. Always green for "holds" was considered and
+  turned down by the owner: it would show "fell by 4" in green.
+
+**What it changed.**
+
+- *Market tab, THIS YEAR'S NEWS.* The headline was white and the text red;
+  now the other way round. The squeeze's sentence was red; now green. The
+  squeeze's lines were one block in the first line's color; now one line
+  each. Nothing moved.
+- *News panel.* The text under the headline was red, now white. The effect
+  line was white and held the news effect and every squeeze effect joined
+  with "; "; now the news effect, the squeeze's sentence and each squeeze
+  line are lines of their own, each in its color. The squeeze's sentence
+  used to be part of the text under the headline. In a year with news and a
+  squeeze firing the panel is 15 px taller.
+- *Top strip.* Still one line, cut with "…" when long, but each effect on it
+  has its own color. It was all the first effect's color, so a squeeze that
+  rose after news that fell showed red.
+- *Base game.* Its news panel's effect line is now colored too, by the same
+  call. Its strip is unchanged.
+
+**Why the Market tab was the other way round.** No decision records it. The
+headline label was added after the text and given no style, so it took the
+default white; the text kept the red it had when it was the only line.
+
+**How.** A `Label` has one color. So lines one under another are a
+`ColoredLines` (`src/ui/widgets/colored_lines.gd`), a container with one
+`Label` a line, at the Theme's ordinary spacing, which is the spacing of the
+lines inside one wrapped `Label`. The strip's line is an `EffectLine`
+(`src/ui/widgets/effect_line.gd`): one `Label` a part, side by side with no
+gap (`TightHBox`). Every part but the last is exactly as wide as its words;
+the first that does not fit takes what room is left and is cut there. The
+font is fixed-width, so the line is pixel for pixel what one `Label` drew.
+`%EventEffect` is still the first part's `Label`.
+
+`YearEventText` gained `squeeze_changes` (one figure a squeeze line),
+`strip_parts()` and `strip_changes()`. They are read from the year's record;
+nothing is worked out that the simulation had not decided. `strip_effect()`
+and `strip_change()` stay for the final board's year column.
+`text_under_headline()` and `full_text()` are no longer used by a screen.
+
+**Checked.** Rendered against main at years 1, 5 and 6 and compared by
+script: on the Market tab and the strip only the letters' colors differ. At
+year 6, where the strip's line is cut and both effects fell, the strip is
+pixel-identical. The look lock's record changed in 66 lines: 60 are the
+strip's line becoming a row with its part inside it, at the same place and
+size on every tab, and 6 are the style names on the two Market tab labels
+and the panel's text.
+
+**Not checked on screen:** a squeeze that holds; the base game's news panel;
+a strip line of three effects cut in its middle part.
+
+**What this rules out:** joining several effects into one `Label`; a color
+for a news line that is not one of these; "holds" in a fixed color.

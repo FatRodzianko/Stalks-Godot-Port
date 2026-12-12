@@ -1551,6 +1551,62 @@ func test_year_zero_has_no_review_on_the_market_tab() -> void:
 	assert_false(_tabs().market_tab().review().visible)
 
 
+## D398: on the Market tab the headline is red and the news text under it is
+## the ordinary white. They were the other way round.
+func test_the_market_tabs_headline_is_red_and_its_text_white() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var tab: MarketTab = _tabs().market_tab()
+	assert_eq((tab.get_node("%Headline") as Label).get_theme_color("font_color"), Palette.BEAR)
+	assert_eq((tab.get_node("%EventText") as Label).get_theme_color("font_color"), Palette.TEXT)
+
+
+## D398: the top strip's effect line holds every effect, each in the color of
+## its own direction. It was one color, the first effect's.
+func test_the_strips_effects_each_take_their_own_color() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var line: EffectLine = _screen.get_node("%EventEffectLine")
+	line.show_parts(
+		["Hand A fell by 5", "Hand B increased by 68"] as PackedStringArray, [-5, 68] as PackedInt32Array,
+	)
+	assert_eq(line.line_text(), "Hand A fell by 5; Hand B increased by 68", "one line, as it was written before")
+	assert_eq(line.part_count(), 2)
+	assert_eq(line.part_color(0), Palette.BEAR, "the fall")
+	assert_eq(line.part_color(1), Palette.BULL, "the rise")
+	line.show_plain("Nothing.")
+	assert_eq(line.line_text(), "Nothing.")
+	assert_eq(line.part_color(0), Palette.TEXT, "a plain line is back in the ordinary color")
+
+
+## D398: in the news panel the text under the headline is white, the news
+## effect takes its direction's color, and the squeeze is its own lines: its
+## sentence in the lift's color, then each squeeze line in its own.
+func test_the_news_panel_colors_each_effect_by_its_direction() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var panel: NewsPanel = _screen.news_panel()
+	panel.show_news("The headline.", "Hand A fell by 5", "The text under it.", -5)
+	panel.show_squeeze(
+		"Squeeze words for Hand B.", 68,
+		["Hand B increased by 68", "Short squeeze over: Hand C fell by 12", "Short squeeze holds: Hand D fell by 3"] as PackedStringArray,
+		[68, -12, -3] as PackedInt32Array,
+	)
+	assert_eq((panel.get_node("%Description") as Label).get_theme_color("font_color"), Palette.BEAR, "the headline")
+	assert_eq((panel.get_node("%Body") as Label).get_theme_color("font_color"), Palette.TEXT, "the text under it")
+	assert_eq((panel.get_node("%Effect") as Label).get_theme_color("font_color"), Palette.BEAR, "the news effect fell")
+	assert_eq((panel.get_node("%SqueezeText") as Label).get_theme_color("font_color"), Palette.BULL, "the squeeze fired")
+	var lines: ColoredLines = panel.get_node("%SqueezeEffects")
+	assert_eq(panel.squeeze_texts(), PackedStringArray([
+		"Squeeze words for Hand B.", "Hand B increased by 68",
+		"Short squeeze over: Hand C fell by 12", "Short squeeze holds: Hand D fell by 3",
+	]))
+	assert_eq(lines.line_color(0), Palette.BULL, "fires")
+	assert_eq(lines.line_color(1), Palette.BEAR, "ends")
+	assert_eq(lines.line_color(2), Palette.BEAR, "a squeeze that holds and fell is red, not green")
+
+	# The next news clears the squeeze.
+	panel.show_news("Only a headline.", "")
+	assert_eq(panel.squeeze_texts(), PackedStringArray())
+
+
 ## D397: the bond's line is captioned with the bond's name, and its note is
 ## the rest of that name, so the line does not name the bond twice. The
 ## caption's tooltip says the figure is a rate, which the caption no longer

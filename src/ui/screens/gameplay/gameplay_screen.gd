@@ -56,7 +56,7 @@ signal connection_ended(reason: String)
 @onready var _mood_label: Label = %MoodLabel
 @onready var _event_flavour: ScrollingLabel = %EventFlavour
 @onready var _event_panel: PanelContainer = %EventPanel
-@onready var _event_effect: Label = %EventEffect
+@onready var _event_effect: EffectLine = %EventEffectLine
 @onready var _yeehaw_button: Button = %YeehawButton
 @onready var _yeehaw_note: Label = %YeehawNote
 @onready var _cash_label: Label = %CashLabel
@@ -130,6 +130,10 @@ var _pending_margin_buy_shares: int = 0
 
 ## The year's news, put in front of the player when the year turns.
 var _news_panel: NewsPanel
+
+## The direction the strip's effect line is colored by, 0 for none. Kept so
+## the news panel colors its effect line the same way (decisions.md D398).
+var _event_change: int = 0
 
 ## YOU WERE WIPED OUT (D274). Built the first time it is needed, so it is
 ## added after the news and sits in front of it.
@@ -1691,7 +1695,8 @@ func _on_game_over(winners: Array[StringName]) -> void:
 
 func _reset_event_panel() -> void:
 	_event_flavour.set_full_text("")
-	_event_effect.text = ""
+	_event_effect.show_plain("")
+	_event_change = 0
 	_shown_event_year = -1
 
 
@@ -1727,7 +1732,7 @@ func _on_more_requested() -> void:
 	if latest != null:
 		_show_year_event_news(YearEventText.of(_session.state(), latest))
 		return
-	_news_panel.show_news(_event_flavour.full_text(), _event_effect.text)
+	_news_panel.show_news(_event_flavour.full_text(), _event_effect.line_text(), "", _event_change)
 
 
 ## Puts the year's event in front of the player.
@@ -1746,17 +1751,21 @@ func _announce_the_news(result: YearResult) -> void:
 	var description: String = ""
 	if result.event != null:
 		description = result.event.flavour_text
-	_news_panel.show_news(description, _event_effect.text)
+	_news_panel.show_news(description, _event_effect.line_text(), "", _event_change)
 
 
 ## A StalkleHeads year's news in the panel: the headline, then the text under
 ## it below a dark rule (D344), or all of it as one block without a headline.
 func _show_year_event_news(words: YearEventText) -> void:
-	var under: String = words.text_under_headline()
-	if under.is_empty():
-		_news_panel.show_news(words.full_text(), _event_effect.text)
-		return
-	_news_panel.show_news(words.headline, _event_effect.text, under)
+	var description: String = words.headline
+	var under: String = words.body
+	if description.is_empty():
+		description = under
+		under = ""
+	_news_panel.show_news(description, words.effect, under, words.effect_change)
+	# The squeeze is its own item under the news, each line in its own color
+	# (D398), as the Market tab has it.
+	_news_panel.show_squeeze(words.squeeze_text, words.squeeze_change, words.squeeze_effects, words.squeeze_changes)
 
 
 ## The year in review, from the state as the year left it (design 6.3).
@@ -1776,8 +1785,8 @@ func _show_event(result: YearResult) -> void:
 		return
 	if result.event == null:
 		_event_flavour.set_full_text("")
-		_event_effect.text = "No special event this year."
-		_event_effect.remove_theme_color_override("font_color")
+		_event_effect.show_plain("No special event this year.")
+		_event_change = 0
 		_tell_market_tabs_the_event()
 		return
 
@@ -1789,14 +1798,13 @@ func _show_event(result: YearResult) -> void:
 	# returns to its first line instead of opening wherever the last one had
 	# been scrolled to. See decisions.md D100.
 	_event_flavour.set_full_text(result.event.flavour_text)
-	_event_effect.text = "%s %s by %d" % [
+	var effect: String = "%s %s by %d" % [
 		target_name,
 		"increased" if result.event.price_change > 0 else "fell",
 		absi(result.event.price_change),
 	]
-	_event_effect.add_theme_color_override(
-		"font_color", Palette.for_change(result.event.price_change)
-	)
+	_event_effect.show_parts([effect] as PackedStringArray, [result.event.price_change] as PackedInt32Array)
+	_event_change = result.event.price_change
 	_tell_market_tabs_the_event()
 
 
@@ -1808,18 +1816,22 @@ func _show_stalkleheads_events(result: EarningsYearResult) -> void:
 	if words.strip_effect().is_empty():
 		# A headline that moves nothing stands alone; only a year with no news
 		# at all says so, as the Market tab does.
-		_event_effect.text = MarketTab.NO_EVENT if words.is_empty() else ""
-		_event_effect.remove_theme_color_override("font_color")
+		if words.is_empty():
+			_event_effect.show_plain(MarketTab.NO_EVENT)
+		else:
+			_event_effect.show_plain("")
+		_event_change = 0
 	else:
-		_event_effect.text = words.strip_effect()
-		_event_effect.add_theme_color_override("font_color", Palette.for_change(words.strip_change()))
+		# Each effect in the color of its own direction (D398).
+		_event_effect.show_parts(words.strip_parts(), words.strip_changes())
+		_event_change = words.strip_change()
 	_tell_market_tabs_the_event()
 
 
 ## The Market tab shows the year's news too, exactly as the strip says it.
 func _tell_market_tabs_the_event() -> void:
 	if _market_tabs != null:
-		_market_tabs.set_event(_event_flavour.full_text(), _event_effect.text)
+		_market_tabs.set_event(_event_flavour.full_text(), _event_effect.line_text())
 
 
 ## What else happened this year. The original did not show this; splits and

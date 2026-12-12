@@ -130,6 +130,7 @@ func run() -> void:
 		await _settle()
 
 	await _shot(screen, "exchange_holdings")
+	await _tip_shot(screen, "tip_dividend", TermTips.DIVIDEND)
 	tabs.side_button(SidePanel.Page.RANKINGS).pressed.emit()
 	await _shot(screen, "exchange_rankings")
 	tabs.side_button(SidePanel.Page.DESK).pressed.emit()
@@ -151,10 +152,17 @@ func run() -> void:
 	await _settle()
 	var market_tab: MarketTab = tabs.market_tab()
 	var right_scroll: ScrollContainer = market_tab.review().get_parent().get_parent() as ScrollContainer
+	# THIS YEAR'S NEWS from its title down: the headline, the text, what it did
+	# and the short squeeze, which the unscrolled frame cuts off.
+	var news_title: Control = market_tab.get_node("%Headline").get_parent().get_node("NewsTitle") as Control
+	right_scroll.scroll_vertical = int(news_title.position.y)
+	await _shot(screen, "market_news")
 	right_scroll.scroll_vertical = int(market_tab.review().position.y)
 	await _shot(screen, "market_review")
 	right_scroll.scroll_vertical = 10000
 	await _shot(screen, "market_review_end")
+	right_scroll.scroll_vertical = 0
+	await _tip_shot(screen, "tip_bond_rate", TermTips.RISK_FREE)
 
 	var shown_company: StringName = companies[0].id
 	for stalk: StalkState in session.state().stalks:
@@ -162,12 +170,14 @@ func run() -> void:
 			shown_company = stalk.id
 	tabs.show_company(shown_company)
 	await _shot(screen, "company")
+	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)
 	tabs.company_tab().pick_button().pressed.emit()
 	await _shot(screen, "company_picker")
 	tabs.company_tab().pick_button().pressed.emit()
 	for scroll: Node in tabs.company_tab().find_children("*", "ScrollContainer", true, false):
 		(scroll as ScrollContainer).scroll_vertical = 10000
 	await _shot(screen, "company_scrolled")
+	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)
 
 	tabs.select_tab(MarketTabs.Tab.MESSAGES)
 	await _shot(screen, "messages")
@@ -189,6 +199,7 @@ func run() -> void:
 	tabs.select_tab(MarketTabs.Tab.EXCHANGE)
 	screen.get_node("%EventFlavour").more_requested.emit()
 	await _shot(screen, "year_digest")
+	await _tip_shot(screen, "tip_momentum", TermTips.SENTIMENT)
 	get_tree().quit()
 
 
@@ -215,6 +226,61 @@ func _shot(screen: Control, view: String) -> void:
 	var file: FileAccess = FileAccess.open(out_dir.path_join(view + ".tsv"), FileAccess.WRITE)
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
+
+
+## A frame with a tooltip drawn, named `view`: the tooltip of the first control
+## on screen whose tooltip is `text`. Nothing hovers in this tool, so the
+## tooltip is drawn as `tools/loan_shot.gd` draws one: the text in the Theme's
+## TooltipPanel and TooltipLabel, under the control, moved only as far as it
+## takes to stay inside the picture. Writes nothing when no such control is on
+## screen.
+func _tip_shot(screen: Control, view: String, text: String) -> void:
+	await _settle()
+	var target: Control = _shown_with_tooltip(screen, text)
+	if target == null:
+		return
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = &"TooltipPanel"
+	var label: Label = Label.new()
+	label.theme_type_variation = &"TooltipLabel"
+	# The control's own text: wrapped by `TermTips.fit` as it was set, and with
+	# whatever the control added after it, which is what a hover shows.
+	label.text = target.tooltip_text
+	panel.add_child(label)
+	panel.top_level = true
+	panel.z_index = 100
+	target.add_child(panel)
+	await _settle()
+	var rect: Rect2 = target.get_global_rect()
+	var picture: Vector2 = Vector2(stage.game_viewport().get_visible_rect().size)
+	var at: Vector2 = rect.position + Vector2(0.0, rect.size.y)
+	at.x = clampf(at.x, 0.0, maxf(0.0, picture.x - panel.size.x))
+	if at.y + panel.size.y > picture.y:
+		at.y = rect.position.y - panel.size.y
+	panel.global_position = at.round()
+	await _shot(screen, view)
+	target.remove_child(panel)
+	panel.queue_free()
+
+
+## The first control under `node` that is shown, inside the picture, and whose
+## tooltip starts with `text`, however either was wrapped; null when there is
+## none.
+func _shown_with_tooltip(node: Node, text: String) -> Control:
+	if node is Control:
+		var control: Control = node as Control
+		var picture: Rect2 = stage.game_viewport().get_visible_rect()
+		if (
+			control.tooltip_text.replace("\n", " ").begins_with(text.replace("\n", " "))
+			and control.is_visible_in_tree()
+			and picture.encloses(control.get_global_rect())
+		):
+			return control
+	for child: Node in node.get_children():
+		var found: Control = _shown_with_tooltip(child, text)
+		if found != null:
+			return found
+	return null
 
 
 func _dump(node: Node, depth: int, lines: PackedStringArray) -> void:

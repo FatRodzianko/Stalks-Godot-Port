@@ -33,6 +33,10 @@ var squeeze_effects: PackedStringArray = []
 ## The dollars the first squeeze line moved by, for coloring.
 var squeeze_change: int = 0
 
+## The dollars each line of `squeeze_effects` moved by, in the same order, so
+## each line takes the color of its own direction (decisions.md D398).
+var squeeze_changes: PackedInt32Array = []
+
 
 ## The words for `result`'s year. The squeeze's own words come from the
 ## market's template; without one, the squeeze is unnamed but still says what
@@ -66,6 +70,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 			words.squeeze_text = squeeze.flavour_text.replace(NewsSelector.COMPANY_TOKEN, _name_of(state, squeezed))
 		var lift: int = result.squeeze_moves.get(squeezed, 0)
 		words.squeeze_effects.append(moved(_name_of(state, squeezed), lift))
+		words.squeeze_changes.append(lift)
 		words.squeeze_change = lift
 	var ended: Array[StringName] = []
 	for company_id: StringName in result.squeeze_moves:
@@ -75,6 +80,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 	for company_id: StringName in ended:
 		var fall: int = result.squeeze_moves[company_id]
 		words.squeeze_effects.append("Short squeeze over: %s" % moved(_name_of(state, company_id), fall))
+		words.squeeze_changes.append(fall)
 		if words.squeeze_change == 0:
 			words.squeeze_change = fall
 	# A squeeze that held, and which way its lift drifted (D220).
@@ -85,6 +91,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 	for company_id: StringName in held:
 		var drift: int = result.squeeze_drift_moves[company_id]
 		words.squeeze_effects.append("Short squeeze holds: %s" % moved(_name_of(state, company_id), drift))
+		words.squeeze_changes.append(drift)
 		if words.squeeze_change == 0:
 			words.squeeze_change = drift
 	return words
@@ -117,7 +124,26 @@ func strip_effect() -> String:
 	return "; ".join(parts)
 
 
-## The color the strip's effect line takes: the first effect's direction.
+## The strip's effect line as its parts: every effect, market news first.
+func strip_parts() -> PackedStringArray:
+	var parts: PackedStringArray = []
+	if not effect.is_empty():
+		parts.append(effect)
+	parts.append_array(squeeze_effects)
+	return parts
+
+
+## The dollars each of `strip_parts` moved by, in the same order.
+func strip_changes() -> PackedInt32Array:
+	var changes: PackedInt32Array = []
+	if not effect.is_empty():
+		changes.append(effect_change)
+	changes.append_array(squeeze_changes)
+	return changes
+
+
+## The first effect's direction. The strip colored its whole line by this
+## until each effect took its own color (decisions.md D398).
 func strip_change() -> int:
 	if not effect.is_empty():
 		return effect_change

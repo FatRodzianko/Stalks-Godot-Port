@@ -59,6 +59,9 @@ const SCREEN_MARGIN: int = 8
 @onready var _header_slot: VBoxContainer = %HeaderSlot
 @onready var _header_rule: HSeparator = %HeaderRule
 @onready var _scroll: FittedScroll = %Scroll
+## True when `show_news` had no news to show and said so.
+var _quiet: bool = false
+
 @onready var _scroll_body: VBoxContainer = %ScrollBody
 @onready var _digest_slot: VBoxContainer = %DigestSlot
 @onready var _news_rule: HSeparator = %NewsRule
@@ -67,6 +70,8 @@ const SCREEN_MARGIN: int = 8
 @onready var _headline_rule: HSeparator = %HeadlineRule
 @onready var _body: Label = %Body
 @onready var _effect: Label = %Effect
+@onready var _squeeze_text: Label = %SqueezeText
+@onready var _squeeze_effects: ColoredLines = %SqueezeEffects
 @onready var _close_button: Button = %CloseButton
 @onready var _dont_show_again: CheckBox = %DontShowAgain
 
@@ -105,15 +110,26 @@ func _on_dont_show_again_toggled(dont: bool) -> void:
 ## `body` the text under it, with a dark rule between them (decisions.md D344).
 ## Without a headline, or without text under it, there is one block and no
 ## rule.
-func show_news(description: String, effect: String, body: String = "") -> void:
+##
+## `effect_change` colors the effect line by its direction, as the top strip
+## does: green above 0, red below, plain at 0 (decisions.md D398).
+func show_news(description: String, effect: String, body: String = "", effect_change: int = 0) -> void:
 	var quiet: bool = description.strip_edges().is_empty()
+	_quiet = quiet
+	_description.visible = true
 	_description.text = NOTHING_HAPPENED if quiet else description
+	_squeeze_text.visible = false
+	_squeeze_effects.show_lines([] as PackedStringArray, [] as PackedInt32Array)
 	var has_body: bool = not quiet and not body.strip_edges().is_empty()
 	_body.text = body if has_body else ""
 	_body.visible = has_body
 	_headline_rule.visible = has_body
 	_effect.text = effect
 	_effect.visible = not effect.strip_edges().is_empty()
+	if effect_change == 0:
+		_effect.remove_theme_color_override("font_color")
+	else:
+		_effect.add_theme_color_override("font_color", Palette.for_change(effect_change))
 
 	# Shows the setting as it is. It used to open unticked every time (D101),
 	# but a player who had turned the panel off and opened it by hand then saw
@@ -173,6 +189,32 @@ func close() -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+## Puts a short squeeze under the news just shown by `show_news`: its sentence,
+## colored by `sentence_change`, then what each squeeze did, one line each in
+## the color of the change at its place (decisions.md D398). In a year with no
+## market news the sentence stands where the news would.
+func show_squeeze(
+	sentence: String, sentence_change: int, effects: PackedStringArray, changes: PackedInt32Array
+) -> void:
+	var has_sentence: bool = not sentence.strip_edges().is_empty()
+	_squeeze_text.text = sentence
+	_squeeze_text.visible = has_sentence
+	_squeeze_text.add_theme_color_override("font_color", Palette.for_change(sentence_change))
+	_squeeze_effects.show_lines(effects, changes)
+	if has_sentence and _quiet:
+		_description.visible = false
+
+
+## The squeeze's sentence and what it did, as shown, top to bottom. For tests.
+func squeeze_texts() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if _squeeze_text.visible:
+		out.append(_squeeze_text.text)
+	if _squeeze_effects.visible:
+		out.append_array(_squeeze_effects.lines_text())
+	return out
 
 
 ## The text on display, the headline and the text under it a line apart. For

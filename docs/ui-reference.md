@@ -310,6 +310,8 @@ list (Create Chat Room, Members..., Leave Room); offline there are none.
 buttons stay so; the mood words keep the original's `BULL!!!` and `bear...`
 (decisions.md D185).
 
+**The year's news has one set of colors everywhere it shows** (the top strip, the Market tab's THIS YEAR'S NEWS and the news panel; D398): the headline red (`EventFlavour`), the news text under it the ordinary white, and each line or part that says what something did green for a rise and red for a fall (`Palette.for_change`). A short squeeze's sentence is the color of its lift, and each squeeze line (fires, "Short squeeze over", "Short squeeze holds") is the color of its own figure. Where effects are lines one under another they are a `ColoredLines` (`src/ui/widgets/colored_lines.gd`); the strip's one line, cut with "…", is an `EffectLine` (`src/ui/widgets/effect_line.gd`), one `Label` a part with no gap. Do not join effects into one `Label`: it has one color.
+
 **The news panel** gains the year in review above the event, with a line between its
 sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). Under the market line a second line says what carries into next year: "Year 7:", the momentum under the move, and BERRY BONDS' rate from last year's to this year's under the P/E (D396). The outliers, under
 their own title STALKS IN FOCUS and a bright rule, and YOUR MARGIN ACCOUNT are striped

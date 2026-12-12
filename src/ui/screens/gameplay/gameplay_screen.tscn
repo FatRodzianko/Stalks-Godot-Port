@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/gameplay/gameplay_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://src/ui/widgets/scrolling_label.gd" id="3_scrolling"]
+[ext_resource type="Script" path="res://src/ui/widgets/effect_line.gd" id="4_effect_line"]
 [ext_resource type="Theme" path="res://assets/themes/stalks_theme.tres" id="2_theme"]
 
 [node name="GameplayScreen" type="MarginContainer"]
@@ -66,9 +67,16 @@ scroll_active = false
 autowrap_mode = 0
 max_lines_visible = 2
 
-[node name="EventEffect" type="Label" parent="Root/TopBar/EventPanel/EventBox"]
+[node name="EventEffectLine" type="HBoxContainer" parent="Root/TopBar/EventPanel/EventBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"TightHBox"
+script = ExtResource("4_effect_line")
+
+[node name="EventEffect" type="Label" parent="Root/TopBar/EventPanel/EventBox/EventEffectLine"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = ""
 text_overrun_behavior = 3
 
