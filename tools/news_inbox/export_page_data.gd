@@ -45,6 +45,7 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 			"id": String(company.id),
 			"name": company.display_name,
 			"industry": String(company.industry),
+			"description": description_of(company, library),
 			"rows": _rows(coverage.company_rows(company), company.id, "company", library),
 		})
 	var industries: Array[Dictionary] = []
@@ -84,6 +85,16 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 		"items": _items(library),
 		"owner_fields": _owner_fields(),
 	}
+
+
+## The paragraph the game's Company tab shows for this company: a company the
+## base game ships takes its stalk's, any other its profile's, as
+## `EarningsMarket.new_game_state` does. The page shows it as written.
+static func description_of(company: CompanyProfile, library: ContentLibrary) -> String:
+	var definition: StalkDefinition = library.stalk_by_id(company.id)
+	if definition == null:
+		definition = EarningsMarket.definition_for(company)
+	return definition.description
 
 
 static func _rows(rows: Array[Dictionary], subject: StringName, subject_kind: String, library: ContentLibrary) -> Array[Dictionary]:

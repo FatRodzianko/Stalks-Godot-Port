@@ -488,3 +488,27 @@ func test_the_page_data_carries_the_report() -> void:
 			done += kind["done"]
 			total += kind["total"]
 	assert_eq([done, total], [page["done"], page["required"]])
+
+
+## Each company carries the paragraph the game's Company tab shows: a shipped
+## company's from its stalk, any other's from its profile, word for word.
+func test_the_page_data_carries_each_companys_description() -> void:
+	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals()
+	var coverage: ContentCoverage = ContentCoverage.new(
+		library.companies, library.industries, library.news, library.chat,
+	)
+	var companies: Array = exporter.data(coverage, library, "now")["companies"]
+	assert_eq(companies.size(), library.companies.size())
+	var shipped: int = 0
+	for company: Dictionary in companies:
+		var profile: CompanyProfile = library.company_by_id(StringName(company["id"]))
+		var stalk: StalkDefinition = library.stalk_by_id(profile.id)
+		var expected: String = profile.description
+		if stalk != null:
+			expected = stalk.description
+			shipped += 1
+		assert_eq(company["description"], expected, company["id"])
+	assert_gt(shipped, 0)
+	assert_lt(shipped, companies.size())

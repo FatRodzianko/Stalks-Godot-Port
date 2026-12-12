@@ -59,7 +59,7 @@ const store = {
 };
 
 let DATA = null;
-let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false, companySort: null };
+let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false, descriptionOpen: true, companySort: null };
 
 // Makes an element. Text is always set as text, never parsed as HTML.
 function el(tag, props = {}, ...children) {
@@ -230,12 +230,22 @@ function showCoverage() {
     readyCount ? el("button", { class: "btn", text: `${readyCount} line(s) ready to send`, onclick: showSync }) : null,
     overallView(),
     el("div", { id: "lookup" }), seg, picker,
+    view.mode === "company" ? descriptionView(entry) : null,
     el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
     pending, head, rows.length ? rows : el("div", { class: "sub", text: "Everything required here is written." }),
     view.mode === "other" ? chatView() : null,
     el("div", { class: "tag", text: `Whisper rows: the columns are ${OUTCOMES.join(", ")}; Holds is not needed, as a whisper never says it (D364). A blue cell has a new line or an edit ready or sending, not yet committed. Data from ${DATA.generated}.` + (DATA.chained ? ` ${DATA.chained} lines in a chain are left out of every count.` : "") }),
     companiesView(),
   );
+}
+
+// The company's paragraph from the game's Company tab, as written, in a card
+// that opens and closes like the report's. None when the company has none.
+function descriptionView(company) {
+  if (!company.description) return null;
+  return el("details", { class: "card", open: view.descriptionOpen, ontoggle: (event) => { view.descriptionOpen = event.currentTarget.open; } },
+    el("summary", {}, el("b", { text: "Description" })),
+    el("div", { class: "linetext", text: company.description }));
 }
 
 // ------------------------------------------------------------ the report

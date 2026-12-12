@@ -976,7 +976,9 @@ content files every time, so it is never out of date and nobody keeps it by hand
 for one company, industry or Other in the middle, and **Every company** at
 the bottom (tap it, then tap a row to open that company or industry in the
 grid). Tap a column's name in **Every company** to sort by it: most written
-first, then fewest, then back by industry (D367). Desk-trader chat replies
+first, then fewest, then back by industry (D367). A company's
+**Description**, the paragraph the game's Company tab shows, sits under the
+picker; tap its name to close or open it. Desk-trader chat replies
 are under **Other**. Its numbers are as of
 the last phone save or push to `main` that changed the content (tap ⟳ to
 load them), not of your folder.
