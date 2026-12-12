@@ -159,7 +159,7 @@ static func market_lines(market: EarningsMarket) -> PackedStringArray:
 		lines.append("no market")
 		return lines
 	lines.append("market sentiment %s used %s index %s mood %d key %d" % [
-		bits(market.sentiment), bits(market.sentiment_used), bits(market.index_level),
+		bits(market.sentiment), bits(market.sentiment_used), bits(market.fund_level),
 		market.last_mood, market.content_key,
 	])
 	lines.append("market flow in %s" % _sorted(market.net_shares_traded))
@@ -271,7 +271,7 @@ static func result_lines(result: YearResult) -> PackedStringArray:
 		lines.append("result industry %s %s" % [industry_id, bits(earnings.industry_performance[industry_id])])
 	for company_id: StringName in _keys(earnings.ledgers):
 		lines.append("result ledger %s %s" % [company_id, earnings.ledgers[company_id]])
-	lines.append("result index level %s" % bits(earnings.index_level_after))
+	lines.append("result index level %s" % bits(earnings.fund_level_after))
 	for company_id: StringName in _keys(earnings.companies_after):
 		for line: String in company_lines(earnings.companies_after[company_id]):
 			lines.append("result after %s" % line)

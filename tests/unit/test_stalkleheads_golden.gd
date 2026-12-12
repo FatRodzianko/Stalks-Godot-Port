@@ -227,7 +227,7 @@ func _record_year(state: GameState, result: EarningsYearResult, lines: PackedStr
 	# The mood as a fixed word, not MarketMood.label(), which is display text.
 	var mood: String = "BEAR" if result.mood == MarketMood.Value.BEAR else "BULL"
 	lines.append("Y%d mood=%s news=%s squeeze=%s flagged=%s index=%d tide=%d(%+d)" % [
-		result.year, mood, news_id, squeeze, ",".join(flagged), int(market.index_level),
+		result.year, mood, news_id, squeeze, ",".join(flagged), int(market.fund_level),
 		int(market.tide), result.tide_roll,
 	])
 

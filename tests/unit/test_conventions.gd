@@ -62,6 +62,15 @@ const STALKLEHEADS_WIDGET_SCRIPTS: PackedStringArray = [
 	"res://src/ui/widgets/year_digest_panel.gd",
 ]
 
+## The only files that may read the fund's stored level (D410, D411).
+const FUND_LEVEL_KEEPERS: PackedStringArray = [
+	"res://src/sim/earnings_market.gd",
+	"res://src/sim/earnings_year_resolver.gd",
+	"res://src/sim/earnings_year_result.gd",
+	"res://src/sim/market_readouts.gd",
+	"res://src/net/market_sync.gd",
+]
+
 ## Every substitution marker a script has ever left behind, shared by the
 ## source and docs scans so neither can know one the other does not. In docs,
 ## an all-letter marker counts only when no letter touches it, so a longer
@@ -77,6 +86,7 @@ var _global_random: RegEx = RegEx.create_from_string(
 var _rpc_with_modes: RegEx = RegEx.create_from_string(
 	"^@rpc\\(\"(authority|any_peer)\", \"(call_remote|call_local)\", \"(reliable|unreliable|unreliable_ordered)\"(, \\d+)?\\)"
 )
+var _fund_level_read: RegEx = RegEx.create_from_string("\\b(fund_level|fund_level_after|index_level|index_level_after)\\b")
 var _print_call: RegEx = RegEx.create_from_string("\\bprint(s|t|_rich|err|raw|_debug)?\\(")
 var _doc_placeholder: RegEx = RegEx.create_from_string(_doc_placeholder_pattern())
 var _typed_sort_mark: RegEx = RegEx.create_from_string("\"\\s?[v^]\"")
@@ -272,6 +282,20 @@ func test_no_code_uses_the_global_random_generator() -> void:
 	assert_eq(offenders, PackedStringArray(), "draws from the global random generator")
 
 
+## Decisions D410 and D411: the fund's stored level is the fund's price and
+## halves when the fund splits, so it is not the market index. Only the files
+## that keep it read it; everything else asks `MarketReadouts`, where
+## `market_index_levels` is the index that never splits.
+func test_only_its_keepers_read_the_funds_stored_level() -> void:
+	var files: PackedStringArray = []
+	for path: String in _our_gd_files():
+		if not FUND_LEVEL_KEEPERS.has(path):
+			files.append(path)
+	assert_gt(files.size(), 100, "expected to find the source")
+	var offenders: PackedStringArray = _offenders_in(files, _is_fund_level_read)
+	assert_eq(offenders, PackedStringArray(), "the fund's stored level read outside its keepers; use MarketReadouts")
+
+
 ## CLAUDE.md, "Multiplayer": every `@rpc` states who may call it, where it
 ## runs and how it travels, rather than leaning on Godot's defaults.
 func test_every_rpc_states_its_modes() -> void:
@@ -377,6 +401,8 @@ func test_every_rule_flags_its_bad_sample_and_passes_its_good_one() -> void:
 		[_is_typed_sort_mark, "const SORT_UP: String = \"^\"", "	SortMark.show(label, 5, SortMark.Direction.UP)"],
 		[_is_typed_sort_mark, "	caption += \" v\"", "	caption += \" \""],
 		[_is_root_path, "\tvar audio: Node = get_node(\"/root/Audio\")", "\tAudio.play_click()"],
+		[_is_fund_level_read, "\tvar index: float = state.market.fund_level", "\tvar index: Array[float] = MarketReadouts.market_index_levels(state)"],
+		[_is_fund_level_read, "\tvar was: float = result.fund_level_after", "\tvar levels: Array[float] = MarketReadouts.fund_levels(state)"],
 	]
 	for sample: Array in samples:
 		var rule: Callable = sample[0]
@@ -609,6 +635,10 @@ func _is_hand_built_row(line: String) -> bool:
 
 func _is_typed_sort_mark(line: String) -> bool:
 	return not _is_comment(line) and _typed_sort_mark.search(line) != null
+
+
+func _is_fund_level_read(line: String) -> bool:
+	return _fund_level_read.search(line) != null
 
 
 func _is_root_path(line: String) -> bool:

@@ -51,8 +51,9 @@ const INDUSTRY_MOVE: String = "The industry's performance this year: how far con
 # ----------------------------------------------------------- the market
 
 const INDEX_LEVEL: String = (
-	"My Mutuals and Me Inc.: the whole market as one number.\n"
-	+ "Each year it moves by the change in the total worth (price times shares) of the companies trading when the year began."
+	"The whole market as one number.\n"
+	+ "Each year it moves by the change in the total worth (price times shares) of the companies trading when the year began.\n"
+	+ "It never splits. My Mutuals and Me Inc. follows it, and its price can split."
 )
 const MARKET_PE: String = "The average P/E of every company still trading."
 const MOOD: String = (

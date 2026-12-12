@@ -1236,7 +1236,9 @@ each company counts for what it is worth.
 Computed from **pre-split** prices and the shares of before the split, so a
 constituent splitting does not move the index — which is the divisor problem every
 real index has, solved here by measuring the year's change rather than a level. The index itself then splits above 300 and doubles its own
-holders' shares like anything else.
+holders' shares like anything else. (Since decisions.md D410 this sentence is
+about the fund, My Mutuals and Me Inc.: the fund splits, and the market index
+the Market tab shows never does.)
 
 Three consequences:
 
@@ -3221,7 +3223,8 @@ Then the mode's own rules:
   applies to positive revenue growth only.
 - **The index** — tracks its constituents; a constituent's split does not move it; a
   bankrupt constituent is worth nothing once and then drops out; it cannot fail unless
-  all of them do.
+  all of them do. The index never splits; the fund that tracks it, My Mutuals
+  and Me Inc., does (decisions.md D410).
 - **The event** — drawn before prices from the bag of last year's mood, the bull bag in
   year 1 (§10.2) (*superseded for market news by D301: chosen by this year's mood and
   moves as they stand without it, then its dollars added*); an event at a bankrupt target fires if it carries an industry or

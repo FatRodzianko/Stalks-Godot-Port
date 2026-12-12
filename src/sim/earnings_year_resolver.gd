@@ -468,7 +468,7 @@ func _settle_prices(state: GameState, result: EarningsYearResult, year: YearInPr
 	# Here, at the end of the half both paths share, so a client's is the host's.
 	for company: CompanyState in market.companies:
 		result.companies_after[company.id] = company.copy()
-	result.index_level_after = market.index_level
+	result.fund_level_after = market.fund_level
 
 
 ## A player's accepted trade, added to next year's flow exactly as an NPC's is
@@ -611,7 +611,7 @@ func _living(state: GameState) -> Array[CompanyState]:
 	return alive
 
 
-## `index_level *= (100 + move) / 100`, and the row posts `int()` of it.
+## `fund_level *= (100 + move) / 100`, and the row posts `int()` of it.
 func _move_index(
 	state: GameState,
 	move: float,
@@ -621,9 +621,9 @@ func _move_index(
 	if row == null or row.is_bankrupt:
 		return
 	var market: EarningsMarket = state.market
-	market.index_level = market.index_level * (100.0 + move) / 100.0
+	market.fund_level = market.fund_level * (100.0 + move) / 100.0
 	var was: int = row.price
-	row.price = int(market.index_level)
+	row.price = int(market.fund_level)
 	row.last_yearly_change = row.price - was
 	changes[row.id].base_delta = row.last_yearly_change
 	changes[row.id].price_after = row.price
@@ -650,7 +650,7 @@ func _apply_bankruptcies(
 	var index_row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
 	if index_row != null and not index_row.is_bankrupt:
 		if index_row.price <= TradeRules.BANKRUPT_AT_OR_BELOW:
-			state.market.index_level = 0.0
+			state.market.fund_level = 0.0
 			failing.append(index_row)
 
 	for row: StalkState in failing:
@@ -685,7 +685,7 @@ func _apply_splits(
 	if index_row != null and not index_row.is_bankrupt:
 		if index_row.price > PriceIdentity.SPLIT_ABOVE:
 			index_row.price = PriceIdentity.split_price(index_row.price)
-			state.market.index_level /= 2.0
+			state.market.fund_level /= 2.0
 			splitting.append(index_row)
 
 	for row: StalkState in splitting:

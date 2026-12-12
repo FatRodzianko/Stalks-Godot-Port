@@ -351,9 +351,11 @@ static func industry_compound_percent(state: GameState, industry_id: StringName,
 
 # ---------------------------------------------------------------- the market
 
-## The index level at the end of each year from 0 to now, unrounded. Year 0 is
-## the index row's starting price.
-static func index_levels(state: GameState) -> Array[float]:
+## My Mutuals and Me Inc.'s level at the end of each year from 0 to now,
+## unrounded and after any split of the fund that year. Year 0 is the fund
+## row's starting price. **Not the market index**: this halves when the fund
+## splits. For the index use `market_index_levels` (D410).
+static func fund_levels(state: GameState) -> Array[float]:
 	var levels: Array[float] = []
 	var row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
 	if row == null:
@@ -362,7 +364,7 @@ static func index_levels(state: GameState) -> Array[float]:
 	for year: int in range(1, state.year + 1):
 		var result: EarningsYearResult = result_for_year(state, year)
 		if result != null:
-			levels.append(result.index_level_after)
+			levels.append(result.fund_level_after)
 	return levels
 
 
@@ -382,8 +384,24 @@ static func fund_prices_adjusted(state: GameState) -> Array[float]:
 	return prices
 
 
+## (D410) **The market index** at the end of each year from 0 to now,
+## unrounded. The index never splits: it is the fund's level with every split
+## of the fund up to that year put back (times 2 for each), which is exactly
+## the number a level that was never halved would hold. The last entry is the
+## index now. Anything that means "the market as one number" reads this, not
+## `fund_levels` and not `EarningsMarket.fund_level`.
+static func market_index_levels(state: GameState) -> Array[float]:
+	var levels: Array[float] = fund_levels(state)
+	var times: float = 1.0
+	for year: int in levels.size():
+		if fund_split_in(state, year):
+			times *= 2.0
+		levels[year] *= times
+	return levels
+
+
 ## (D409) The fund's price on the board at the end of each year from 0 to now:
-## what it could be bought for. Not `int()` of `index_levels`: a split halves
+## what it could be bought for. Not `int()` of `fund_levels`: a split halves
 ## the price rounding up while the level is halved exactly, so the two can
 ## differ by a dollar in a split year (337 becomes 169 on the board, 168.5 as
 ## a level).

@@ -113,7 +113,7 @@ func test_the_index_opens_at_its_authored_price() -> void:
 	var state: GameState = _new_state()
 	var definition: StalkDefinition = _library.stalk_by_id(EarningsMarket.INDEX_ID)
 	assert_eq(state.stalk_by_id(EarningsMarket.INDEX_ID).price, definition.starting_price)
-	assert_eq(state.market.index_level, float(definition.starting_price))
+	assert_eq(state.market.fund_level, float(definition.starting_price))
 
 
 func test_a_base_game_state_has_no_market() -> void:
@@ -510,7 +510,7 @@ func test_the_index_moves_by_the_pre_split_change_in_total_value() -> void:
 		var resolver: EarningsYearResolver = _shipped_resolver()
 		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
 		for year: int in 20:
-			var level_before: float = state.market.index_level
+			var level_before: float = state.market.fund_level
 			var shares: Dictionary[StringName, int] = _shares_by_id(state)
 			var result: EarningsYearResult = resolver.advance_year(state, rng)
 			var was: float = 0.0

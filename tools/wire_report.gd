@@ -176,7 +176,7 @@ func _naive_snapshot(state: GameState) -> Dictionary:
 		desk.append({"id": String(trader.id), "cash": trader.cash, "holdings": holdings, "shorts": shorts})
 	data["market"] = {
 		"sentiment": state.market.sentiment,
-		"index_level": state.market.index_level,
+		"fund_level": state.market.fund_level,
 		"last_mood": int(state.market.last_mood),
 		"companies": companies,
 		"industries": industries,

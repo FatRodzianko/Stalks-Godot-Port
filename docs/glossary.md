@@ -284,7 +284,9 @@ stock rather than a better one (§3.10a).
 
 **Index move** — the percentage change, before splits, in the total value (price times shares) of the companies alive at the start of the year; a company that went bankrupt that year is worth nothing. Until D383 it was the plain mean of their percentage moves, which let a company priced 2 swing it as far as one priced 200. It is what moves My Mutuals and Me Inc., what decides the mood, and, clamped, next year's sentiment.
 
-**The index** — in StalkleHeads, My Mutuals and Me Inc.: a row whose price is the market's, moved each year by the index move from a level kept unrounded. It carries no events of its own, splits above 300 like a company, and pays the average of its constituents' dividends (decisions.md D157). Its Company page lists the companies in it and each one's **share**: that company's value, price times shares, out of every living company's (D406).
+**The index** — in StalkleHeads, the whole market as one number: it starts at My Mutuals and Me Inc.'s starting price and moves each year by the index move. It never splits (decisions.md D410). The Market tab's Index level and INDEX, BY YEAR show it. In code, `MarketReadouts.market_index_levels`.
+
+**The fund** — My Mutuals and Me Inc.: the stalk a player buys to hold the index. Its price is the index until it first splits above 300, like a company; after that it is half the index, and so on. It carries no events of its own and pays the average of its constituents' dividends (decisions.md D157). The match stores the fund's unrounded level (`fund_level`, named `index_level` until D411), not the index. Its Company page lists the companies in it and each one's **share**: that company's value, price times shares, out of every living company's (D406).
 
 **Constituent** — a company counted in the index. Every company alive at the start of the year is one; a bankrupt company stops being one the year after it fails.
 

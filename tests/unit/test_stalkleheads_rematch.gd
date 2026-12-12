@@ -180,7 +180,7 @@ func test_a_stalkleheads_rematch_is_a_fresh_market() -> void:
 		assert_eq(company.regime, expected.regime, "%s starts in its first regime" % company.id)
 		assert_eq(company.shares_outstanding, expected.shares_outstanding, "%s has no splits behind it" % company.id)
 	assert_gt(moved, 0, "the finished match had moved its companies, so this checks something")
-	assert_eq(int(state.market.index_level), int(fresh.market.index_level), "the index starts at its opening level")
+	assert_eq(int(state.market.fund_level), int(fresh.market.fund_level), "the index starts at its opening level")
 	assert_eq(state.market.sentiment, fresh.market.sentiment, "no sentiment carried over")
 
 

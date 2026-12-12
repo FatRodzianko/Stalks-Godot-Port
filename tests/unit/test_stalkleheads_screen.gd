@@ -801,7 +801,7 @@ func test_the_side_panel_rankings_tooltip_lists_tickers() -> void:
 func test_the_market_tab_charts_the_index_by_year() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 6)
 	_tabs().select_tab(MarketTabs.Tab.MARKET)
-	var levels: Array[float] = MarketReadouts.index_levels(_state())
+	var levels: Array[float] = MarketReadouts.market_index_levels(_state())
 	var chart: DrawnChart = _tabs().market_tab().index_chart()
 	assert_eq(chart.kind(), DrawnChart.Kind.LINES, "a line since D188")
 	assert_eq(chart.series().size(), 1)
@@ -1510,7 +1510,7 @@ func test_the_funds_page_shows_its_price_by_year() -> void:
 			shown.append((button as Button).text)
 	assert_eq(shown, PackedStringArray(["TABLE", "PRICE"]))
 
-	var levels: Array[float] = MarketReadouts.index_levels(_state())
+	var levels: Array[float] = MarketReadouts.fund_levels(_state())
 	var rows: Array[CellRow] = tab.earnings_rows()
 	assert_eq(rows[0].cell_text(0), "MY MUTUALS")
 	for index: int in range(1, rows.size()):
@@ -1737,6 +1737,51 @@ func test_the_funds_page_in_a_year_its_price_splits() -> void:
 	_session.set_ready(&"p0", true)
 	lines = tab.ledger().line_rows()
 	assert_eq(lines[0].line_text().strip_edges(), "Last year %d" % board_price, "a year on, last year is the board's price")
+
+
+## (D410) The market index never splits. In and after the year the fund's
+## price splits, the Market tab's Index level and INDEX, BY YEAR go on from
+## the level before the split, while the fund's own price is halved.
+func test_the_market_tabs_index_does_not_split_with_the_fund() -> void:
+	var split_year: int = _play_to_a_fund_split()
+	assert_gt(split_year, 0, "set-up: a match in which the fund splits")
+	if split_year < 0:
+		return
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	await wait_process_frames(2)
+	var fund: StalkState = _state().stalk_by_id(EarningsMarket.INDEX_ID)
+	var before_split: int = MarketReadouts.fund_price_before_split(_state(), split_year)
+	var index: Array[float] = MarketReadouts.market_index_levels(_state())
+	assert_gt(before_split, PriceIdentity.SPLIT_ABOVE)
+	assert_eq(int(index[split_year]), before_split, "the index is the level before the split")
+	assert_gt(int(index[split_year]), fund.price, "and the fund's price is below it")
+	var row: CellRow = _tabs().market_tab().stat_row(MarketTab.Line.INDEX)
+	assert_eq(row.cell_text(1), str(before_split))
+	assert_eq(row.cell_text(2), Palette.format_change(before_split - int(index[split_year - 1])))
+	var chart: DrawnChart = _tabs().market_tab().index_chart()
+	assert_almost_eq(chart.series()[0][split_year], index[split_year], 0.01)
+	assert_gt(chart.series()[0][split_year], chart.series()[0][split_year - 1], "a rise, not a fall")
+
+	# A year on, the index goes on from there.
+	_session.set_ready(&"p0", true)
+	await wait_process_frames(2)
+	index = MarketReadouts.market_index_levels(_state())
+	var fund_levels: Array[float] = MarketReadouts.fund_levels(_state())
+	assert_almost_eq(index[split_year + 1], fund_levels[split_year + 1] * 2.0, 0.01)
+	assert_eq(row.cell_text(1), str(int(index[split_year + 1])))
+	assert_eq(row.cell_text(2), Palette.format_change(int(index[split_year + 1]) - int(index[split_year])))
+
+
+## Starts matches until one splits the fund's price, and returns the year it
+## split; -1 when none of the searched seeds does.
+func _play_to_a_fund_split() -> int:
+	for seed_value: int in range(700, 760):
+		_start(GameMode.Value.STALKLEHEADS, 0, seed_value)
+		for year: int in range(1, 13):
+			_session.set_ready(&"p0", true)
+			if MarketReadouts.fund_split_in(_state(), year):
+				return year
+	return -1
 
 
 ## Plays the match on until a company fails, and returns it; null if none

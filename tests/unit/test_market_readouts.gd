@@ -37,7 +37,7 @@ func test_each_year_records_every_company_as_it_closed() -> void:
 			if record == null:
 				continue
 			assert_eq(record.price, change.price_after, "%s year %d" % [change.stalk_id, result.year])
-		assert_eq(result.index_level_after, played.state.market.index_level)
+		assert_eq(result.fund_level_after, played.state.market.fund_level)
 
 
 ## The record is a copy: the next year moving the company does not move it.
@@ -255,11 +255,33 @@ func test_ordinals() -> void:
 
 func test_the_index_levels_start_at_the_rows_opening_price() -> void:
 	var played: WireMatch = _match(5)
-	var levels: Array[float] = MarketReadouts.index_levels(played.state)
+	var levels: Array[float] = MarketReadouts.fund_levels(played.state)
 	assert_eq(levels.size(), 6, "years 0 to 5")
 	var index_row: StalkState = played.state.stalk_by_id(EarningsMarket.INDEX_ID)
 	assert_eq(levels[0], float(index_row.definition.starting_price))
 	assert_eq(int(levels[5]), index_row.price)
+
+
+## (D410) The market index is the fund's level with each of the fund's splits
+## put back: the same as the fund's level until the fund splits, and never
+## halved after.
+func test_the_market_index_never_splits() -> void:
+	var splits_seen: int = 0
+	for seed_value: int in range(1, 40):
+		var state: GameState = _match(15, seed_value).state
+		var fund: Array[float] = MarketReadouts.fund_levels(state)
+		var index: Array[float] = MarketReadouts.market_index_levels(state)
+		assert_eq(index.size(), fund.size())
+		var times: float = 1.0
+		for year: int in fund.size():
+			if MarketReadouts.fund_split_in(state, year):
+				times *= 2.0
+				splits_seen += 1
+				var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
+				var grown: float = index[year - 1] * (100.0 + result.index_move_percent) / 100.0
+				assert_almost_eq(index[year], grown, 0.001, "a split year moves by the index move alone")
+			assert_almost_eq(index[year], fund[year] * times, 0.0001, "seed %d year %d" % [seed_value, year])
+	assert_gt(splits_seen, 0, "expected a fund split in the searched matches")
 
 
 func test_breadth_counts_the_companies_that_rose() -> void:

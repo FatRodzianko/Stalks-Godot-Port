@@ -333,8 +333,14 @@ func _refresh_stats(state: GameState) -> void:
 		var move: String = ""
 		if latest != null:
 			move = Palette.format_percent_change(latest.index_move_percent)
-		_lines[Line.INDEX].set_texts(["Index level", str(index.price), Palette.format_change(index.last_yearly_change), "", move])
-		_lines[Line.INDEX].set_cell_colour(2, Palette.for_change(index.last_yearly_change))
+		# The index, which never splits; not the fund's price (D410).
+		var levels: Array[float] = MarketReadouts.market_index_levels(state)
+		var level: int = int(levels[levels.size() - 1])
+		var change: int = 0
+		if levels.size() > 1:
+			change = level - int(levels[levels.size() - 2])
+		_lines[Line.INDEX].set_texts(["Index level", str(level), Palette.format_change(change), "", move])
+		_lines[Line.INDEX].set_cell_colour(2, Palette.for_change(change))
 
 	# The P/E's change on the year, written and colored as the index's is.
 	var pe_change: int = roundi(MarketReadouts.market_pe_change(state) * 10.0)
@@ -371,7 +377,8 @@ func _refresh_stats(state: GameState) -> void:
 ## The index level each year as a line: a level is read for its path, not
 ## compared bar against bar (decisions.md D188).
 func _refresh_chart(state: GameState) -> void:
-	var levels: Array[float] = MarketReadouts.index_levels(state)
+	# The index, which never splits; not the fund's price (D410).
+	var levels: Array[float] = MarketReadouts.market_index_levels(state)
 	var values: PackedFloat32Array = []
 	var captions: PackedStringArray = []
 	var tips: PackedStringArray = []

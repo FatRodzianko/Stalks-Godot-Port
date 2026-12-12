@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co)
 
 ---
 
@@ -6243,7 +6243,7 @@ under the screen says **Bankrupt:** and a company's name.
 17. Click **PRICE**.
 18. Check a line chart shows four points, years 0 to 3.
 19. Click **MARKET**.
-20. Check **INDEX, BY YEAR** is the same line (the two differ only after the fund itself has split, decisions.md D409).
+20. Check **INDEX, BY YEAR** is the same line (the same shape always; after the fund has split, the index's numbers are twice the fund's, decisions.md D410).
 21. Click **COMPANY**.
 22. Click **>** at the top right until a company shows.
 23. Check it has its six buttons, the **EARNINGS** grid and **WHY THE PRICE MOVED**, and no **COMPANIES IN THE FUND**.
@@ -6323,6 +6323,28 @@ step 2 never comes.
 15. Play one year.
 16. Open the **My Mutuals and Me Inc.** page again.
 17. Check **Last year** on the right is the price that was under the split year in the grid.
+
+<a id="section-co"></a>
+
+### CO - The market index does not split (decisions.md D410)
+
+Needs the same match as section CN: one where My Mutuals and Me Inc. splits.
+Skip this section in a match where step 2 never comes.
+
+1. Start a StalkleHeads match of 10 years.
+2. Play years until the bottom middle box lists **My Mutuals and Me Inc.** after **Split:**.
+3. Click **MARKET**.
+4. Check **Index level** shows a number above 300.
+5. Check the percentage at the top left, under the year, is the same as the percentage on the **Index level** line.
+6. Check **INDEX, BY YEAR** rises to its last point and does not fall.
+7. Rest the pointer on the last point of the chart.
+8. Check the tooltip's **Index** is the number on the **Index level** line, or one more.
+9. Click **EXCHANGE**.
+10. Check the price of **My Mutuals and Me Inc.** is about half the index level from step 4.
+11. Click **Ready for New Year**.
+12. Click **MARKET**.
+13. Check **Index level** moved from the number in step 4 by the change shown beside it, and was not halved.
+14. Check **INDEX, BY YEAR** has one more point and no sudden fall to half.
 
 
 

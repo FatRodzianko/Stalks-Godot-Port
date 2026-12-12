@@ -55,8 +55,14 @@ var last_mood: MarketMood.Value = MarketMood.Value.BULL
 var content_key: int = 0
 
 ## My Mutuals and Me Inc.'s level, unrounded. The posted price is `int()` of it
-## (decisions.md D157). Starts at the index row's authored starting price.
-var index_level: float = 0.0
+## (decisions.md D157). Starts at the fund row's authored starting price.
+##
+## **This is the fund's price, not the market index.** It halves when the fund
+## splits above 300. It was named `index_level` until D411, and the name led
+## the Market tab to chart a split as a fall. The index, which never splits,
+## is `MarketReadouts.market_index_levels` (D410). Only the year resolver, the
+## sync and the readouts read this; `tests/unit/test_conventions.gd` checks.
+var fund_level: float = 0.0
 
 ## **The flow input**, per stalk id: net shares bought (positive) or sold
 ## (negative) since the last price was set, NPC and player alike (§3.10). The
@@ -118,7 +124,7 @@ static func from_library(library: ContentLibrary) -> EarningsMarket:
 	market.squeeze_words = library.short_squeeze
 	var index_definition: StalkDefinition = library.stalk_by_id(INDEX_ID)
 	if index_definition != null:
-		market.index_level = float(index_definition.starting_price)
+		market.fund_level = float(index_definition.starting_price)
 	market.content_key = content_key_of(market)
 	return market
 
@@ -180,7 +186,7 @@ func copy_for_replay() -> EarningsMarket:
 	twin.sentiment_used = sentiment_used
 	twin.tide = tide
 	twin.last_mood = last_mood
-	twin.index_level = index_level
+	twin.fund_level = fund_level
 	twin.net_shares_traded = net_shares_traded.duplicate()
 	twin.content_key = content_key
 	twin.news = news
@@ -217,7 +223,7 @@ static func new_game_state(library: ContentLibrary, settings: GameSettings) -> G
 			state.stalks.append(StalkState.new(definition))
 	var index_row: StalkState = state.stalk_by_id(INDEX_ID)
 	if index_row != null:
-		index_row.price = int(market.index_level)
+		index_row.price = int(market.fund_level)
 	return state
 
 

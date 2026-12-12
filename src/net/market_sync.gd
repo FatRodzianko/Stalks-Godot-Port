@@ -44,7 +44,7 @@ extends RefCounted
 ## what every number means. `test_wire.gd` pins both widths.
 const COMPANY_REALS: int = 6   # revenue, margin_percent, profit_before_season, revenue_growth_percent, event_carry, flow
 const COMPANY_INTS: int = 9    # shares_outstanding, regime, years_in_regime, growth_roll, event_delta, price, did_split, squeeze_premium, squeeze_remaining_percent
-const MARKET_REALS: int = 4    # sentiment, sentiment_used, index_level, tide
+const MARKET_REALS: int = 4    # sentiment, sentiment_used, fund_level, tide
 
 ## Next year's kept draws (`KeptDraws`, decisions.md D205), when there are
 ## any: each industry's swing in `EarningsMarket.industries` order, then per
@@ -72,7 +72,7 @@ const MALFORMED: String = "Malformed StalkleHeads market."
 ## The market block of a snapshot. `state.market` must be set.
 static func encode_market(state: GameState) -> Dictionary:
 	var market: EarningsMarket = state.market
-	var reals: PackedFloat64Array = [market.sentiment, market.sentiment_used, market.index_level, market.tide]
+	var reals: PackedFloat64Array = [market.sentiment, market.sentiment_used, market.fund_level, market.tide]
 	var company_ints: Array[int] = []
 	for company: CompanyState in market.companies:
 		reals.append_array([
@@ -130,7 +130,7 @@ static func apply_market(state: GameState, data: Dictionary, library: ContentLib
 
 	market.sentiment = reals[0]
 	market.sentiment_used = reals[1]
-	market.index_level = reals[2]
+	market.fund_level = reals[2]
 	market.tide = reals[3]
 	market.last_mood = MarketMood.Value.BEAR
 	if int(data.get("mood", 0)) == int(MarketMood.Value.BULL):

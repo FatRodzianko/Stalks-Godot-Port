@@ -247,7 +247,8 @@ news). Known and unsolved; recorded in
 - A year after a rise, a company rises again 53.6% of the time; after a
   fall, 43.1%. Trends exist and are mild.
 - Company splits: 1.69 a match at 10 years. The index itself splits in 0 of
-  300 ten-year matches and 0.58 times a match at 25 years.
+  300 ten-year matches and 0.58 times a match at 25 years. ("The index" here
+  is the fund, My Mutuals and Me Inc.; see decisions.md D410.)
 
 ## What the audit suggests
 

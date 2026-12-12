@@ -1253,7 +1253,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | sim | `price_identity.gd` | Event carry, flow, the price, the split threshold and the split price |
 | sim | `price_ledger.gd` | Why a price moved, in whole dollars that sum to the move |
 | sim | `dividend_rules.gd` | Payout ratio, the dividend per share in tenths of a dollar, what a holding of it is paid (D385), the retention factor |
-| sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the index level, the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
+| sim | `earnings_market.gd` | **S3.** `GameState.market`: the companies, industries, sentiment, last year's mood, the fund's level (`fund_level`: My Mutuals and Me Inc.'s unrounded price, not the market index, D410), the flow input. Builds a match's board. The bond's yardstick readouts (D160, D156) |
 | sim | `earnings_year_result.gd` | **S3.** `YearResult` plus the ledgers, the index move, the sentiment used, industry figures and every row's dividend per share; since D209 the market news, and since D213 the squeeze's spike and moves, and since D220 its end, drift and cover rolls and drift moves |
 | sim | `market_news_rules.gd` | **D209.** Draws the year's market news (this year's mood and move without it, D301; its chain, D347; follow-ups first, the bag), and what it hits |
 | sim | `chain_rules.gd` | **D347.** Chained news: whether a line may be drawn this year (a follower once per showing of what it requires, a line held while its story is unfinished, `plays_once`), whether it is a waiting follow-up, and the bag's fewest-drawn lines with a freed start never behind. Built from the content and `NewsSelector.shown_through` (id to the last year shown); used by the market news draw and by every `NewsSelector.Pick` |
@@ -1377,11 +1377,11 @@ market.sentiment_used = market.sentiment       # what this year is valued on
     the squeezed company: premium = spike + whatever the year took off; price += premium
     ledger = PriceLedger.between(copy, company); row.price = company.price
 6   index move = % change in the companies' total value, pre-split (bankrupt this year = worth 0; D383)
-    index_level *= (100 + move) / 100
+    fund_level *= (100 + move) / 100
 7   mood = BULL if move > 0 else BEAR; market.sentiment = clamp(move, -20, 20)
 8   bankruptcy, one pass: price <= 0 -> row bankrupt, holders wiped out (traders' too),
     company.fail() clears its valuation readouts (D176)
-9   splits above 300: company.split_if_above(), holders' shares doubled; the index too
+9   splits above 300: company.split_if_above(), holders' shares doubled; the fund (My Mutuals) too, the market index never (D410)
 10  dividends: company from earnings, bond its coupon, index the mean of its constituents'
     (traders are paid on what they hold and pay on what they are short)
 --- end of _settle_prices; replay_year stops here ---
@@ -1574,7 +1574,8 @@ GameplayScreen (base game's, unchanged around the boards)
 src/sim/ MarketReadouts   every derived figure: P/E, shares, averages, breadth...
 src/sim/ YearDigest       the year in review's picks
 src/sim/ NewsSelector     the year's news lines (S8)
-EarningsYearResult.companies_after / index_level_after   the per-year record
+EarningsYearResult.companies_after / fund_level_after   the per-year record
+MarketReadouts.market_index_levels   the index, which never splits (D410); fund_level is the fund's price
 ```
 
 **Where the history comes from.** `_settle_prices`, the half of the year a client
@@ -1796,7 +1797,7 @@ two snapshots of each edit as the arguments of its do and undo calls.
 - **Two truncations per company** (D130, D138): `PriceIdentity.price_of` and
   `DividendRules.dividend_tenths` (`dividend_per_share` until D385). Revenue, profit, margin, EPS, the multiple,
   fair value, event carry and flow are all floats. The index adds two of its own, its
-  posted price `int(index_level)` and its averaged dividend (D157).
+  posted price `int(fund_level)` and its averaged dividend (D157).
 - **The ledger balances by construction** (D133), and a test checks it over forty
   seeded 30-year runs of all eighteen companies.
 

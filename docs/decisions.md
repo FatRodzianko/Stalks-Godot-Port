@@ -15863,3 +15863,78 @@ at; the unit test covers the arithmetic for any number.
 **What this rules out:** showing the post-split price beside a change
 measured to the pre-split one, and drawing a split as a fall on the fund's
 own chart.
+
+### D410 - The market index never splits; only the fund does
+
+**Date:** 2026-12-12. **Asked for by:** the owner, on seeing the Market tab's
+INDEX, BY YEAR fall in a year My Mutuals and Me Inc. split: "I assume the
+'index, by year' would be something like the s&p 500. The mutuals index is
+like SPY. SPY can split, but the s&p 500 index just keeps going up."
+
+**The fault.** D157 kept one number and used it as two things: the market
+index the Market tab shows, and My Mutuals and Me Inc.'s exact price before
+rounding. When the fund splits above 300 that number is halved. That is right
+for a fund's price and wrong for an index. In the match of seed 705 the index
+went from 224 to 310 in year 5 and the Market tab then showed 155 and drew a
+fall.
+
+**Decided.** There are two things with two names.
+
+- **The market index** never splits. It starts at the fund's starting price
+  and moves each year by the index move, and nothing else ever changes it.
+- **The fund**, My Mutuals and Me Inc., is a stalk that tracks the index. Its
+  price is the index until it first splits; after one split it is half the
+  index, after two a quarter.
+
+**How it is built.** The match still stores one number, the fund's level.
+`MarketReadouts.market_index_levels` gives the index for every year: the
+fund's level times 2 for each split of the fund up to that year. A split
+halves the level exactly, so this is exactly the number a level that was never
+halved would hold; it is not an estimate. The Market tab's Index level line
+(the level and its change in dollars) and INDEX, BY YEAR read it. The fund's
+own page (D406, D409) shows the fund's price and is unchanged.
+
+**Why not store two numbers.** Nothing in the rules reads the level as "the
+market": the yearly index move is worked out from the companies' total value
+(D383), and the level's only job in the rules is to carry the fund's price to
+next year. A second stored number would add a field to the match and to the
+multiplayer snapshot for no figure a player could see differently. If a rule
+ever needs the index while a year is being resolved, where the history the
+reader uses is not yet written, that is the time to store it.
+
+**What changes on screen.** Only in a match where the fund has split, and only
+on the Market tab: Index level (155 became 310 in the example; the +86 beside
+it now agrees with it) and INDEX, BY YEAR. A match with no fund split is
+pixel-identical to before.
+
+**The tooltip on Index level** said "My Mutuals and Me Inc.: the whole market
+as one number." After a fund split those are two numbers, so the owner asked
+for it to be made accurate. It now reads: "The whole market as one number."
+then the unchanged line on how it moves, then "It never splits. My Mutuals
+and Me Inc. follows it, and its price can split."
+
+**What this rules out:** reading the fund's stored level as the market index.
+`tests/unit/test_conventions.gd` fails if a file other than the five that
+keep the level reads it. It supersedes D157's line "Splits: above 300, like a
+company ... and the level halves" as a description of the index; that line
+describes the fund.
+
+### D411 - The stored level is named for the fund
+
+**Date:** 2026-12-12. **Asked for by:** the owner, after D410, so that the
+name cannot mislead the next person.
+
+`EarningsMarket.index_level` is now `fund_level`,
+`EarningsYearResult.index_level_after` is `fund_level_after`, and
+`MarketReadouts.index_levels` is `fund_levels`. Each carries a comment saying
+it is the fund's price, that it halves on a split, and where the index is.
+
+**Why it is safe.** The multiplayer snapshot sends the market's numbers by
+position, not by name (`src/net/market_sync.gd`), and the game writes no
+match to disk, so no stored or sent data names the field. `tools/wire_report.gd`
+prints it under the new name.
+
+**Left as they are.** `EarningsMarket.INDEX_ID` (the fund's row id, `&"index"`,
+which is content and sent over the wire) and `index_move_percent` (which
+really is the index's move). Decisions before this one still say
+`index_level`; they are history and were not rewritten.

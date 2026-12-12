@@ -52,9 +52,10 @@ var dividend_tenths: Dictionary[StringName, int] = {}
 var companies_after: Dictionary[StringName, CompanyState] = {}
 
 ## My Mutuals and Me Inc.'s unrounded level as this year left it, after any
-## split. What the Market tab's index chart is drawn from. A readout, like
-## `companies_after`.
-var index_level_after: float = 0.0
+## split: the fund's price, not the market index (see
+## `EarningsMarket.fund_level`). Read through `MarketReadouts`. A readout,
+## like `companies_after`.
+var fund_level_after: float = 0.0
 
 
 ## What the NPC desk did after the year settled (§4 step 13). Its net shares are
