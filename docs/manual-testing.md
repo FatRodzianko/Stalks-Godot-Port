@@ -2698,7 +2698,7 @@ base game's events is still a placeholder, such as **IN THE NEWS: strYker!!!, up
 **The Company tab**
 
 19. Check **NEWS** starts with a faint **EARNINGS** heading.
-20. Check the line under it reads like "Mafia HUD Scam's revenue fell 14%, far worse than expected. The company is in distress.", naming this company.
+20. Check the line under it reads like "Mafia HUD Scam's revenue fell 14%, far worse than expected (-3%). The company is in distress and losing revenue.", naming this company.
 21. Check the regime in its last sentence matches the one shown at the top of the tab.
 22. Check a faint **IN THE NEWS** heading follows, with one line under it, and that no line starting **EARNINGS:** is shown.
 23. Click **>** until **Mafia HUD Scam** is shown.
@@ -6151,7 +6151,19 @@ shows.
 72. Check the tooltip ends "higher when the market is low." and says nothing about earnings yield.
 73. Click the year's news in the top strip.
 74. Hover over **Momentum** on the line under **The Market:**.
-75. Check the tooltip ends "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high."
+75. Check the tooltip ends "up after a rise, down after a fall." and does not mention BERRY BONDS.
+76. Click **Close**.
+77. Click **COMPANY**.
+78. Scroll down to **NEWS**.
+79. Check the line under **EARNINGS** has a figure in brackets after "expected", such as "far worse than expected (-25%)" or "as expected (+5%)".
+80. Click the **>** button at the top right until the label beside the industry name starts **DISTRESS**. If no company is in distress, play another year and look again.
+81. Hover over that **DISTRESS** label.
+82. Check the tooltip ends "In distress a company loses revenue every year, worth 3 dollars of its share price. A company can recover and get out of distress."
+83. Scroll down to **NEWS**.
+84. Check the **EARNINGS** line ends "The company is in distress and losing revenue." (it shows from the year after the company entered distress).
+85. Click **>** until the label does not start **DISTRESS**.
+86. Hover over that label.
+87. Check the tooltip ends "It can change once a year." and says nothing about distress.
 
 #### What a failure here means
 

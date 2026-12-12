@@ -522,8 +522,8 @@ All the shipped text is placeholder - the category in capitals, then the conditi
 (`IN THE NEWS: {company}, crash`) - until the owner writes it. Exceptions: the
 owner's twelve market news headlines, the owner's industry headlines, the company
 news ported from the base game's events, and the two reports, which code writes
-(D215): "Mafia HUD Scam's revenue fell 14%, far worse than expected. The company is
-in distress." and "Energy fell again, worse than expected. Expected to rise next
+(D215, D400): "Mafia HUD Scam's revenue fell 14%, far worse than expected (-3%).
+The company is in distress and losing revenue." and "Energy fell again, worse than expected. Expected to rise next
 year."
 
 ### 5.2 Messaging the desk traders — **not in the original**

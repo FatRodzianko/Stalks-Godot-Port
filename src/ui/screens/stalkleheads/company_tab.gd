@@ -285,6 +285,7 @@ func refresh(context: TradeContext) -> void:
 	_chart.visible = company != null and _view != View.TABLE
 	if company == null:
 		_identity.set_texts([String(stalk.definition.ticker), "", ""])
+		_identity.set_cell_tooltip(2, TermTips.REGIME)
 		_show_no_earnings()
 		_ledger.show_nothing()
 		_yield.text = ""
@@ -293,11 +294,11 @@ func refresh(context: TradeContext) -> void:
 		var industry_name: String = ""
 		if industry != null:
 			industry_name = industry.definition.display_name
-		_identity.set_texts([
-			String(stalk.definition.ticker),
-			industry_name,
-			MarketReadouts.regime_caption(state, company),
-		])
+		var regime: String = MarketReadouts.regime_caption(state, company)
+		_identity.set_texts([String(stalk.definition.ticker), industry_name, regime])
+		# A failed company has no regime label, so it gets no DISTRESS lines.
+		var in_distress: bool = company.regime == EarningsRegime.Value.DISTRESS and not regime.is_empty()
+		_identity.set_cell_tooltip(2, TermTips.regime(in_distress))
 		_show_earnings(state, company)
 		_show_chart(state, company)
 		var latest: EarningsYearResult = state.latest_result() as EarningsYearResult

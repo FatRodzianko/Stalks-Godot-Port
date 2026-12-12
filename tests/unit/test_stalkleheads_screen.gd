@@ -1620,23 +1620,35 @@ func test_the_bonds_line_is_captioned_berry_bonds() -> void:
 	assert_string_starts_with(TermTips.RISK_FREE, "The rate BERRY BONDS pays this year: the safe return.")
 
 
-## D399: four tooltips say what the screens now say. The Multiple's names
+## D399: three tooltips say what the screens now say. The Multiple's names
 ## momentum and BERRY BONDS' rate, not "sentiment" and "interest rates"; the
-## momentum's says the rate moves P/Es more; the DIV column's says which year
-## each kind of row is paid for; the bond's ends at what moves its rate.
+## DIV column's says which year each kind of row is paid for; the bond's ends
+## at what moves its rate. The momentum's says nothing about BERRY BONDS: a
+## sentence saying the rate "moves P/Es" was added and taken out again, since
+## the rate moves nothing (D399's correction).
 func test_the_tooltips_name_momentum_and_berry_bonds() -> void:
 	assert_string_contains(TermTips.LEDGER_MULTIPLE, "momentum, BERRY BONDS' rate, the company's regime")
 	assert_false(TermTips.LEDGER_MULTIPLE.contains("sentiment"))
 	assert_false(TermTips.LEDGER_MULTIPLE.contains("interest"))
-	assert_string_ends_with(
-		TermTips.SENTIMENT,
-		"BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high.",
-	)
+	assert_string_ends_with(TermTips.SENTIMENT, "up after a rise, down after a fall.")
+	assert_false(TermTips.SENTIMENT.contains("BERRY BONDS"))
 	assert_eq(
 		TermTips.DIVIDEND,
 		"Dividend: dollars paid per share at the end of last year.\nFor BERRY BONDS, what it pays at the end of this year.",
 	)
 	assert_string_ends_with(TermTips.RISK_FREE, "higher when the market is low.")
+
+
+## D400: the regime label's tooltip says what DISTRESS costs, for a company in
+## DISTRESS only, with the figure read from the rule.
+func test_the_regime_tooltip_says_what_distress_costs() -> void:
+	assert_eq(TermTips.regime(false), TermTips.REGIME)
+	assert_eq(
+		TermTips.regime(true),
+		TermTips.REGIME
+		+ "\nIn distress a company loses revenue every year, worth %d dollars of its share price." % RegimeRules.DISTRESS_LOSS
+		+ "\nA company can recover and get out of distress.",
+	)
 
 
 ## D393: the Market P/E and BERRY BONDS lines show how far each moved on the

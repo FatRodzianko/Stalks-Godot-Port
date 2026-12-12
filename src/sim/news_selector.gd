@@ -424,7 +424,7 @@ static func _write_earnings(state: GameState, result: EarningsYearResult, news: 
 		var surprise: NewsBands.Surprise = surprise_band(after.revenue_growth_percent, expected)
 		news.earnings_surprise[company.id] = surprise
 		news.earnings[company.id] = ReportWriter.earnings_sentence(
-			_company_tokens(state, company.id)[COMPANY_TOKEN], after.revenue_growth_percent, surprise, regime)
+			_company_tokens(state, company.id)[COMPANY_TOKEN], after.revenue_growth_percent, surprise, regime, expected)
 
 
 ## The INDUSTRY REPORT (D212, D215): for each industry, how its year went

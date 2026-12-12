@@ -582,20 +582,32 @@ func test_every_company_gets_an_earnings_report_naming_its_numbers() -> void:
 				continue
 			var after: CompanyState = result.companies_after[company_id]
 			var name: String = state.stalk_by_id(company_id).definition.display_name
+			var price_before: int = 0
+			if result.ledger_for(company_id) != null:
+				price_before = result.ledger_for(company_id).price_before
+			var growth: float = NewsSelector.expected_growth(
+				result.regimes[company_id],
+				state.market.company_by_id(company_id).profile.payout_policy_percent,
+				state.settings.max_years,
+				price_before,
+			)
 			var expected: String = ReportWriter.earnings_sentence(
-				name, after.revenue_growth_percent, news.earnings_surprise[company_id], result.regimes[company_id])
+				name, after.revenue_growth_percent, news.earnings_surprise[company_id], result.regimes[company_id], growth)
+			assert_string_contains(expected, "(%s)" % ReportWriter.signed_percent(growth))
 			assert_eq(news.earnings.get(company_id, ""), expected, "%s in year %d" % [company_id, year])
 			assert_true(expected.begins_with(ReportWriter.possessive(name) + " revenue "), expected)
 
 
 ## D215: the reports' wording, word for word.
 func test_the_report_writer_says_what_happened_in_plain_words() -> void:
-	assert_eq(ReportWriter.earnings_sentence("Mafia HUD Scam", -14.4, NewsBands.Surprise.MUCH_WORSE, EarningsRegime.Value.DISTRESS),
-		"Mafia HUD Scam's revenue fell 14%, far worse than expected. The company is in distress.")
-	assert_eq(ReportWriter.earnings_sentence("Easy Breezy Airways", 8.6, NewsBands.Surprise.BETTER, EarningsRegime.Value.GROWTH),
-		"Easy Breezy Airways' revenue rose 9%, better than expected. The company is growing.")
-	assert_eq(ReportWriter.earnings_sentence("BoobTube", 0.4, NewsBands.Surprise.AS_EXPECTED, EarningsRegime.Value.STEADY),
-		"BoobTube's revenue held steady, as expected. The company is steady.")
+	assert_eq(ReportWriter.earnings_sentence("Mafia HUD Scam", -14.4, NewsBands.Surprise.MUCH_WORSE, EarningsRegime.Value.DISTRESS, -3.4),
+		"Mafia HUD Scam's revenue fell 14%, far worse than expected (-3%). The company is in distress and losing revenue.")
+	assert_eq(ReportWriter.earnings_sentence("Easy Breezy Airways", 8.6, NewsBands.Surprise.BETTER, EarningsRegime.Value.GROWTH, 4.5),
+		"Easy Breezy Airways' revenue rose 9%, better than expected (+5%). The company is growing.")
+	assert_eq(ReportWriter.earnings_sentence("BoobTube", 0.4, NewsBands.Surprise.AS_EXPECTED, EarningsRegime.Value.STEADY, 0.2),
+		"BoobTube's revenue held steady, as expected (0%). The company is steady.")
+	assert_eq(ReportWriter.signed_percent(-24.6), "-25%")
+	assert_eq(ReportWriter.signed_percent(-0.4), "0%", "no minus sign on a rounded nothing")
 	assert_eq(ReportWriter.year_sentence("Consumer Goods", NewsBands.Move.DOWN, NewsBands.Surprise.WORSE, NewsBands.Move.CRASH),
 		"Consumer Goods fell again, worse than expected.", "a crash then a fall is the same way")
 	assert_eq(ReportWriter.year_sentence("Energy", NewsBands.Move.UP, NewsBands.Surprise.BETTER, NewsBands.Move.ANY),
@@ -608,7 +620,7 @@ func test_the_report_writer_says_what_happened_in_plain_words() -> void:
 			assert_false(ReportWriter.year_sentence("X", move, surprise, NewsBands.Move.ANY).is_empty())
 		assert_false(ReportWriter.outlook_sentence(move).is_empty())
 	for regime: EarningsRegime.Value in EarningsRegime.ALL:
-		assert_true(ReportWriter.earnings_sentence("X", 1.0, NewsBands.Surprise.AS_EXPECTED, regime).ends_with("."))
+		assert_true(ReportWriter.earnings_sentence("X", 1.0, NewsBands.Surprise.AS_EXPECTED, regime, 1.0).ends_with("."))
 
 
 # ------------------------------------------------------------- whispers

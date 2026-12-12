@@ -15312,7 +15312,7 @@ edited.
 | Tooltip | Was | Is |
 |---|---|---|
 | Multiple, in WHY THE PRICE MOVED (`TermTips.LEDGER_MULTIPLE`) | "sentiment, interest rates, the company's regime, ..." | "momentum, BERRY BONDS' rate, the company's regime, ..." |
-| Momentum, in the year in review (`TermTips.SENTIMENT`) | ended "up after a rise, down after a fall." | adds "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high." |
+| Momentum, in the year in review (`TermTips.SENTIMENT`) | ended "up after a rise, down after a fall." | unchanged (see the correction below) |
 | DIV heading on the Exchange (`TermTips.DIVIDEND`) | "Dividend: dollars paid for every share you hold, at the end of the year." | "Dividend: dollars paid per share at the end of last year. For BERRY BONDS, what it pays at the end of this year." |
 | BERRY BONDS, on the Market tab (`TermTips.RISK_FREE`) | ended "Compare a company's earnings yield with it." | that sentence removed |
 
@@ -15322,11 +15322,7 @@ edited.
   on a loan or on margin, and "sentiment" is what the screens call momentum
   (D344). The market tide (D387) is not named to a player; BERRY BONDS' rate
   is the one place they see it (D389), so that is the name it takes.
-- *Momentum.* The tooltip described momentum alone, which moves a multiple
-  by at most 0.4 (`SENTIMENT_GAIN` 0.02 on at most 20). The tide moves it by
-  up to 7.2 (0.06 on at most 120), and a high tide is a high multiple and a
-  low bond rate (`EarningsMarket.bond_coupon_tenths_at`). Both halves of the
-  new sentence were checked against that code.
+- *Momentum.* Unchanged. See the correction below.
 - *DIV.* The old sentence did not say which year. A company's figure is what
   it paid at the end of last year; the bond's is what it pays at the end of
   this one (`MarketReadouts.dividend_shown`). Before any year has run, a
@@ -15347,3 +15343,57 @@ tooltips' words differ; the look lock has no difference.
 
 **What this rules out:** "interest rates" or "sentiment" in text a player
 reads about the market.
+
+**Correction, the same day.** As first committed, the Momentum tooltip gained
+a sentence: "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate
+is low and lower when it is high." It was suggested to the owner, not asked
+for, and it is wrong: the rate moves nothing. The market tide (D387) lifts
+every multiple and lowers the bond's rate (D389), so the two move together
+and neither causes the other. The owner had it removed. **Rule for a
+successor:** a tooltip explains the figure it sits on. Do not name the bond's
+rate as a cause of anything, and do not use it as a player-facing name for the
+tide in a sentence about what moves prices.
+
+What momentum does, for the record, since the question came up: it moves a
+multiple by at most 0.4 (`SENTIMENT_GAIN` 0.02 on at most 20) and leans each
+industry's roll by at most 2 points (`IndustryState.SENTIMENT_TILT`). It is
+weak on purpose: D387 measured a stronger sentiment and rejected it, because
+a player could time it.
+
+### D400 - The EARNINGS line shows the expected figure; DISTRESS says what it costs
+
+**Date:** 2026-12-11. **Asked for by:** the owner, who chose the words.
+
+| What | Was | Is |
+|---|---|---|
+| EARNINGS line (`ReportWriter.earnings_sentence`) | "BoobTube's revenue fell 50%, far worse than expected. ..." | "BoobTube's revenue fell 50%, far worse than expected (-25%). ..." |
+| Its last sentence for a company in DISTRESS | "The company is in distress." | "The company is in distress and losing revenue." |
+| Regime label's tooltip, for a company in DISTRESS (`TermTips.regime`) | `TermTips.REGIME` | that, then "In distress a company loses revenue every year, worth 3 dollars of its share price. A company can recover and get out of distress." |
+
+**The expected figure.** The line said "than expected" and never said what
+was expected. The figure in brackets is `NewsSelector.expected_growth`, the
+same number the phrase is chosen from, as a signed whole percent
+(`ReportWriter.signed_percent`: "+5%", "-25%", "0%"). It is on all five
+phrases, "as expected" included, so the line always has one shape; there the
+two figures are close and seldom equal ("rose 11%, as expected (+9%)"). The
+owner's choice.
+
+**This is simulation code, changed in a screens-only piece of work,** with
+the owner's leave for this one sentence. Only the words changed:
+`earnings_sentence` takes the expected growth as a fifth argument, which
+`NewsSelector._write_earnings` had already worked out. No rule, roll or band
+changed. The sentence is written when the year resolves and sent to clients
+as text, so a match saved before this change keeps its old lines.
+
+**DISTRESS.** Nothing on screen said what DISTRESS does (D384: a year in it
+costs revenue worth `RegimeRules.DISTRESS_LOSS` dollars of the share price).
+The tooltip reads the 3 from the rule. A failed company has no regime label
+and gets no DISTRESS lines. The tooltip does not say that a company at a
+price of 3 or under fails; the owner left that out.
+
+**What it does to the page.** The EARNINGS line is longer and wraps to a
+second line for a long name or the DISTRESS sentence. Everything under it on
+the Company page then sits 15 pixels lower; the page scrolls, so nothing is
+cut. Measured at years 3, 6 and 9 of the shot tool's match.
+
+**What this rules out:** a "than expected" with no figure beside it.

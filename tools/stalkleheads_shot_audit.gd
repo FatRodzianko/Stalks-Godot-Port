@@ -170,6 +170,7 @@ func run() -> void:
 			shown_company = stalk.id
 	tabs.show_company(shown_company)
 	await _shot(screen, "company")
+	await _tip_shot(screen, "tip_regime", TermTips.REGIME)
 	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)
 	tabs.company_tab().pick_button().pressed.emit()
 	await _shot(screen, "company_picker")
@@ -178,6 +179,7 @@ func run() -> void:
 		(scroll as ScrollContainer).scroll_vertical = 10000
 	await _shot(screen, "company_scrolled")
 	await _tip_shot(screen, "tip_multiple", TermTips.LEDGER_MULTIPLE)
+	await _distress_shots(screen, tabs, session.state(), shown_company)
 
 	tabs.select_tab(MarketTabs.Tab.MESSAGES)
 	await _shot(screen, "messages")
@@ -234,6 +236,33 @@ func _shot(screen: Control, view: String) -> void:
 ## TooltipPanel and TooltipLabel, under the control, moved only as far as it
 ## takes to stay inside the picture. Writes nothing when no such control is on
 ## screen.
+## The Company page of the first company that is in DISTRESS and still
+## trading: `company_distress`, its regime tooltip (`tip_regime_distress`) and
+## the page scrolled to its news (`company_distress_scrolled`). Nothing when no
+## company is in DISTRESS. The page is put back on `back` afterwards.
+func _distress_shots(screen: Control, tabs: MarketTabs, state: GameState, back: StringName) -> void:
+	var found: StringName = &""
+	for company: CompanyState in state.market.companies:
+		if found == &"" and MarketReadouts.regime_caption(state, company).begins_with("DISTRESS"):
+			found = company.id
+	if found == &"":
+		return
+	tabs.show_company(found)
+	_scroll_company(tabs, 0)
+	await _shot(screen, "company_distress")
+	await _tip_shot(screen, "tip_regime_distress", TermTips.REGIME)
+	_scroll_company(tabs, 10000)
+	await _shot(screen, "company_distress_scrolled")
+	tabs.show_company(back)
+	_scroll_company(tabs, 10000)
+	await _settle()
+
+
+func _scroll_company(tabs: MarketTabs, to: int) -> void:
+	for scroll: Node in tabs.company_tab().find_children("*", "ScrollContainer", true, false):
+		(scroll as ScrollContainer).scroll_vertical = to
+
+
 func _tip_shot(screen: Control, view: String, text: String) -> void:
 	await _settle()
 	var target: Control = _shown_with_tooltip(screen, text)

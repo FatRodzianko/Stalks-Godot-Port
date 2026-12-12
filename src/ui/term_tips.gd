@@ -66,8 +66,7 @@ const RISK_FREE: String = (
 )
 const SENTIMENT: String = (
 	"This year's index move, held to 20% either way, nudges every company's P/E next year:\n"
-	+ "up after a rise, down after a fall.\n"
-	+ "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high."
+	+ "up after a rise, down after a fall."
 )
 
 # ------------------------------------------------------------ industries
@@ -88,6 +87,12 @@ const REGIME: String = (
 	"Which of five states the company's earnings are in, and for how long:\n"
 	+ "GROWTH, STEADY, SLOWING, DECLINE or DISTRESS.\n"
 	+ "It sets how fast revenue moves and where the margin heads. It can change once a year."
+)
+## Added to `REGIME` for a company in DISTRESS (decisions.md D400). The figure
+## is `RegimeRules.DISTRESS_LOSS`, filled in by `regime`.
+const REGIME_DISTRESS: String = (
+	"In distress a company loses revenue every year, worth %d dollars of its share price.\n"
+	+ "A company can recover and get out of distress."
 )
 const REVENUE: String = "Everything the company took in this year."
 const EXPENSES: String = "What it cost to run: revenue less profit."
@@ -150,6 +155,14 @@ const BUY_ON_MARGIN: String = (
 
 
 ## The line under the MARGIN button.
+## The regime label's tooltip: `REGIME`, and for a company in DISTRESS what
+## that costs it (decisions.md D400).
+static func regime(in_distress: bool) -> String:
+	if not in_distress:
+		return REGIME
+	return REGIME + "\n" + REGIME_DISTRESS % RegimeRules.DISTRESS_LOSS
+
+
 static func margin_interest() -> String:
 	return "Interest: %d%% of what you owe on margin, added to it at this year end." % (
 		MarginRules.INTEREST_PERCENT

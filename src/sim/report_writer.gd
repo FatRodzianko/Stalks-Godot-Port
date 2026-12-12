@@ -6,8 +6,9 @@ extends RefCounted
 ## of facts every player could work out, so there is no content file and
 ## nothing to fill in.
 ##
-## - EARNINGS: "Mafia HUD Scam's revenue fell 14%, far worse than expected.
-##   The company is in distress."
+## - EARNINGS: "Mafia HUD Scam's revenue fell 14%, far worse than expected
+##   (-3%). The company is in distress and losing revenue." The figure in
+##   brackets is the growth that was expected (decisions.md D400).
 ## - INDUSTRY REPORT: "Energy fell again, worse than expected. Expected to rise
 ##   next year."
 ##
@@ -49,18 +50,21 @@ const _REGIMES: Dictionary[EarningsRegime.Value, String] = {
 	EarningsRegime.Value.STEADY: "The company is steady.",
 	EarningsRegime.Value.SLOWING: "Growth is slowing.",
 	EarningsRegime.Value.DECLINE: "The company is in decline.",
-	EarningsRegime.Value.DISTRESS: "The company is in distress.",
+	EarningsRegime.Value.DISTRESS: "The company is in distress and losing revenue.",
 }
 
 
 ## A company's EARNINGS report: its revenue growth this year, rounded to a
 ## whole percent, how that compared with what its regime led one to expect,
+## the expected growth itself in brackets as a signed whole percent
+## (`expected_percent`, from `NewsSelector.expected_growth`; decisions.md D400),
 ## and the regime in plain words.
 static func earnings_sentence(
 	company_name: String,
 	growth_percent: float,
 	surprise: NewsBands.Surprise,
 	regime: EarningsRegime.Value,
+	expected_percent: float,
 ) -> String:
 	var change: int = roundi(growth_percent)
 	var moved: String = "held steady"
@@ -68,7 +72,17 @@ static func earnings_sentence(
 		moved = "rose %d%%" % change
 	elif change < 0:
 		moved = "fell %d%%" % -change
-	return "%s revenue %s, %s. %s" % [possessive(company_name), moved, _SURPRISES[surprise], _REGIMES[regime]]
+	return "%s revenue %s, %s (%s). %s" % [
+		possessive(company_name), moved, _SURPRISES[surprise], signed_percent(expected_percent), _REGIMES[regime],
+	]
+
+
+## A percentage rounded to a whole number with its sign: "+5%", "-25%", "0%".
+static func signed_percent(percent: float) -> String:
+	var whole: int = roundi(percent)
+	if whole > 0:
+		return "+%d%%" % whole
+	return "%d%%" % whole
 
 
 ## "Mafia HUD Scam's", "Easy Breezy Airways'".
