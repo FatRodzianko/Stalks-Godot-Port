@@ -1,0 +1,134 @@
+{
+  "request_id": "02649ecd-8e15-40e2-b811-c8e750a38a5d",
+  "ok": true,
+  "commit": "5ad26530d4d90a3fb9e691f89c85bfe72ab5f2d9",
+  "message": "Committed all 18 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:meowly:4:d5e2b74f",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:meowly:3:667048d2",
+      "ok": true,
+      "id": "whisp_company_rises_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:meowly:1:597633f6",
+      "ok": true,
+      "id": "whisp_company_falls_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:meowly:0:a516ec8a",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:meowly:4:e86fd73b",
+      "ok": true,
+      "id": "mkt_any_any_p36",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p36 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:meowly:3:383fd507",
+      "ok": true,
+      "id": "mkt_any_any_p37",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p37 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:meowly:1:82f32bff",
+      "ok": true,
+      "id": "mkt_any_any_p38",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p38 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:meowly:4:c479fbe5",
+      "ok": true,
+      "id": "ind_tech_any_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:meowly:0:39c3b722",
+      "ok": true,
+      "id": "mkt_any_any_p39",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p39 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:meowly:4:141c76c1",
+      "ok": true,
+      "id": "cnews_meowly_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_meowly_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:meowly:3:6eb3aaa6",
+      "ok": true,
+      "id": "cnews_meowly_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_meowly_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:meowly:2:071d0016",
+      "ok": true,
+      "id": "cnews_meowly_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_meowly_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:meowly:1:058bf304",
+      "ok": true,
+      "id": "cnews_meowly_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_meowly_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:meowly:0:13b75a89",
+      "ok": true,
+      "id": "cnews_meowly_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_meowly_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:meowly:0:58ab2333",
+      "ok": true,
+      "id": "ind_tech_any_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:meowly:1:c75c070d",
+      "ok": true,
+      "id": "ind_tech_any_p8",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p8 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:meowly:2:bd231250",
+      "ok": true,
+      "id": "ind_tech_any_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:meowly:3:dfd6715b",
+      "ok": true,
+      "id": "ind_tech_any_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p10 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
