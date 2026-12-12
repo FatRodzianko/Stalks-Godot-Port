@@ -32,13 +32,13 @@ func after_each() -> void:
 	_saved_user.save_to()
 
 
-func _start(mode: GameMode.Value = GameMode.Value.STALKLEHEADS, years: int = 0) -> void:
+func _start(mode: GameMode.Value = GameMode.Value.STALKLEHEADS, years: int = 0, seed_value: int = SEED) -> void:
 	var settings: GameSettings = GameSettings.new()
 	settings.mode = mode
 	settings.max_years = 20
 	settings.player_count = 1
 	settings.loans_enabled = true
-	settings.rng_seed = SEED
+	settings.rng_seed = seed_value
 	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
@@ -1691,6 +1691,52 @@ func _fund_list_column(tab: CompanyTab, column: int) -> PackedStringArray:
 	for index: int in range(1, rows.size()):
 		texts.append(rows[index].cell_text(column))
 	return texts
+
+
+## D409: in a year the fund's price splits, THE PRICE shows the price before
+## the split, and the PRICE chart is adjusted so the split is not a fall.
+func test_the_funds_page_in_a_year_its_price_splits() -> void:
+	var split_year: int = 0
+	for seed_value: int in range(700, 760):
+		_start(GameMode.Value.STALKLEHEADS, 0, seed_value)
+		for year: int in range(1, 13):
+			_session.set_ready(&"p0", true)
+			if MarketReadouts.fund_split_in(_state(), year):
+				split_year = year
+				break
+		if split_year > 0:
+			break
+	assert_gt(split_year, 0, "set-up: a match in which the fund splits")
+	if split_year == 0:
+		return
+	_tabs().show_company(EarningsMarket.INDEX_ID)
+	_tabs().select_tab(MarketTabs.Tab.COMPANY)
+	var tab: CompanyTab = _tabs().company_tab()
+	var levels: Array[int] = MarketReadouts.fund_prices(_state())
+	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	var board_price: int = _state().stalk_by_id(EarningsMarket.INDEX_ID).price
+	var before_split: int = MarketReadouts.fund_price_before_split(_state(), split_year)
+	assert_gt(before_split, board_price)
+	assert_eq(levels[split_year], board_price, "the readout is the board's price, rounding included")
+
+	var lines: Array[CellRow] = tab.ledger().line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year %d" % levels[split_year - 1])
+	assert_eq(lines[1].line_text().strip_edges(), "This year %d" % before_split)
+	assert_eq(lines[2].line_text().strip_edges(), "Change %s" % Palette.format_percent_change(latest.index_move_percent))
+	var column: int = mini(split_year, CompanyTab.YEARS_SHOWN - 1) + 1
+	assert_eq(tab.fund_rows()[0].cell_text(column), str(board_price), "the table keeps the board's price")
+	assert_string_contains(tab.split_line(), "^split")
+
+	tab.select_view(CompanyTab.View.PRICE)
+	var prices: PackedFloat32Array = tab.company_chart().series()[0]
+	assert_eq(prices.size(), split_year + 1)
+	assert_eq(prices[split_year], float(board_price))
+	assert_almost_eq(prices[split_year - 1], float(levels[split_year - 1]) / 2.0, 0.001, "the year before reads half")
+	assert_gt(prices[split_year], prices[split_year - 1], "the split year is drawn as the rise it was")
+
+	_session.set_ready(&"p0", true)
+	lines = tab.ledger().line_rows()
+	assert_eq(lines[0].line_text().strip_edges(), "Last year %d" % board_price, "a year on, last year is the board's price")
 
 
 ## Plays the match on until a company fails, and returns it; null if none

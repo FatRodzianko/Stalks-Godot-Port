@@ -15810,3 +15810,56 @@ matches or sent to anybody.
 
 **What this rules out:** a table of figures on these screens whose headings
 do not sort.
+
+### D409 - The fund's page in a year its price splits
+
+**Date:** 2026-12-12. **Asked for by:** the owner, who asked how price charts
+normally draw a split, then approved a mockup rendered in the real game
+("Yes, build it").
+
+**The problem.** My Mutuals and Me Inc. splits above 300 like a company.
+In the year it did (seed 705, year 5: 224 to 310, +38%, split to 155) its
+page (D406) read wrongly in two places. THE PRICE said Last year 224, This
+year 155, Change +38% in green: a lower price beside a rise. The PRICE chart
+drew the split as a fall from 224 to 155.
+
+**What changed.**
+
+- **THE PRICE, in a split year, shows the price before the split** beside
+  "This year" (310): the figure the change is measured to
+  (`MarketReadouts.fund_price_before_split`). A company's WHY THE PRICE
+  MOVED already does this: its heading reads 280 -> 325 in a year the board
+  then halves to 163. The grid still shows the board's price, 155, with
+  `^split` under the year (D406, D188). A year on, "Last year" is the
+  board's 155.
+- **The PRICE chart is adjusted for the fund's own splits**
+  (`MarketReadouts.fund_prices_adjusted`), as a company's PRICE chart is
+  (D188): every year before a split reads half, so the split year is drawn
+  as the rise it was. Each point's tooltip still gives the board's price for
+  its year, and the split year's adds "Split this year". The button's
+  tooltip ends "Adjusted for splits." Both are the company chart's words.
+
+**This supersedes one line of D406**, which said the fund's PRICE chart is
+the line the Market tab draws and is not adjusted. **The Market tab's INDEX,
+BY YEAR line is unchanged** and still draws a fund split as a fall, so after
+a split the two lines differ. The owner was told and has not asked for the
+Market tab's line to change.
+
+**The page reads the board's price, not the index level** (found by the
+test written for this). D406 showed `int()` of the unrounded index level. A
+split halves the board's price rounding up and the level exactly, so in a
+split year the grid could say 168 beside a BUY price of 169.
+`MarketReadouts.fund_prices` gives the recorded board price of each year, and
+the grid, THE PRICE and the chart use it. In a year without a split the two
+are the same number.
+
+**Known.** An adjusted price can be a half dollar (99 halved), and the
+chart's axis then reads 49.5. A match with two fund splits was not looked
+at; the unit test covers the arithmetic for any number.
+
+**Game rules.** None changed. Three readers were added to
+`src/sim/market_readouts.gd`.
+
+**What this rules out:** showing the post-split price beside a change
+measured to the pre-split one, and drawing a split as a fall on the fund's
+own chart.

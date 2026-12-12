@@ -257,7 +257,9 @@ sentence saying what the rate follows. It has no yield line and no NEWS.
 **The My Mutuals page** (D406) is built the same way. Its buttons are TABLE and
 PRICE. TABLE is the grid, headed MY MUTUALS, with three lines, Price, Change and
 Dividend, for the last five years, and `^split` under a year its price split;
-PRICE is the price as a line over the whole match. Where the ledger stands is THE
+PRICE is the price as a line over the whole match, adjusted for the fund's own
+splits (D409); in a split year THE PRICE's "This year" is the price before the
+split. Where the ledger stands is THE
 PRICE: Last year, This year and Change, then one faint sentence. Under them is
 COMPANIES IN THE FUND, a table of every living company (SYM 6, SHARE 10, PRICE 10,
 the last two right-aligned, a dark rule between two lines), the largest share

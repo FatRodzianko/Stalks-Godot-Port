@@ -366,6 +366,66 @@ static func index_levels(state: GameState) -> Array[float]:
 	return levels
 
 
+## (D409) The fund's price at the end of each year from 0 to now, restated
+## for every split of its own since: a year before a split reads half, as a
+## company's chart does (`per_share_adjusted`, D188), so a split is not drawn
+## as a fall. The latest year is the board's price.
+static func fund_prices_adjusted(state: GameState) -> Array[float]:
+	var board: Array[int] = fund_prices(state)
+	var prices: Array[float] = []
+	prices.resize(board.size())
+	var divide_by: float = 1.0
+	for year: int in range(board.size() - 1, -1, -1):
+		prices[year] = float(board[year]) / divide_by
+		if fund_split_in(state, year):
+			divide_by *= 2.0
+	return prices
+
+
+## (D409) The fund's price on the board at the end of each year from 0 to now:
+## what it could be bought for. Not `int()` of `index_levels`: a split halves
+## the price rounding up while the level is halved exactly, so the two can
+## differ by a dollar in a split year (337 becomes 169 on the board, 168.5 as
+## a level).
+static func fund_prices(state: GameState) -> Array[int]:
+	var prices: Array[int] = []
+	var row: StalkState = state.stalk_by_id(EarningsMarket.INDEX_ID)
+	if row == null:
+		return prices
+	prices.append(row.definition.starting_price)
+	for year: int in range(1, state.year + 1):
+		var result: EarningsYearResult = result_for_year(state, year)
+		if result == null:
+			continue
+		var change: StalkYearChange = result.change_for(EarningsMarket.INDEX_ID)
+		prices.append(prices[prices.size() - 1] if change == null else change.price_after)
+	return prices
+
+
+## (D409) Whether the fund's price split in `year`.
+static func fund_split_in(state: GameState, year: int) -> bool:
+	var result: EarningsYearResult = result_for_year(state, year)
+	if result == null:
+		return false
+	var change: StalkYearChange = result.change_for(EarningsMarket.INDEX_ID)
+	return change != null and change.did_split
+
+
+## (D409) The fund's price as `year` ended, before any split that year: what
+## its move is measured to. A company's ledger shows the same (280 -> 325 in
+## a year the board then halves to 163).
+static func fund_price_before_split(state: GameState, year: int) -> int:
+	var result: EarningsYearResult = result_for_year(state, year)
+	if result == null:
+		return 0
+	var change: StalkYearChange = result.change_for(EarningsMarket.INDEX_ID)
+	if change == null:
+		return 0
+	if change.did_split:
+		return change.price_before + change.base_delta
+	return change.price_after
+
+
 ## What the index fund is made of now (D406): every living company and its
 ## share of the fund in percent, the largest first, `[[company_id, percent],
 ## ...]`. A company's share is its value, price times shares, out of every

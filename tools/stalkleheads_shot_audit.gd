@@ -54,7 +54,8 @@ var years: String = "6"
 ## The index fund's page (D406): `--company MUTL` adds `company_fund_price`, its
 ## PRICE chart, and `company_fund_list`, scrolled to COMPANIES IN THE FUND, then
 ## `company_fund_list_sym` and `company_fund_list_price`, the list sorted by a
-## click on SYM and on PRICE (D408).
+## click on SYM and on PRICE (D408). The fund's price splits in year 5 of
+## `--seed 705` (D409).
 var company: String = ""
 
 

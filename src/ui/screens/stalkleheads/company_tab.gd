@@ -132,7 +132,7 @@ const FUND_LINE_TIPS: Array[String] = [
 	"Dollars paid that year for every share held.",
 ]
 const FUND_TABLE_TIP: String = "The fund's price, its move and its dividend in each of the last five years."
-const FUND_CHART_TIP: String = "The fund's price at the end of each year."
+const FUND_CHART_TIP: String = "The fund's price at the end of each year. Adjusted for splits."
 
 ## COMPANIES IN THE FUND's columns (D406), in characters: the company's
 ## ticker under SYM, 6 wide as in the company list, its share of the fund, and
@@ -617,7 +617,8 @@ func _page_has(view: View) -> bool:
 ## each of the last years as a grid or, with PRICE, its price as a line over
 ## the whole match; and beside it last year's price against this year's.
 func _show_fund(state: GameState) -> void:
-	var levels: Array[float] = MarketReadouts.index_levels(state)
+	# The board's price each year, not the unrounded level (D409).
+	var levels: Array[int] = MarketReadouts.fund_prices(state)
 	var years: Array[int] = MarketReadouts.history_years(state, YEARS_SHOWN)
 	_show_year_columns(years.size())
 	for column: int in years.size():
@@ -625,7 +626,7 @@ func _show_fund(state: GameState) -> void:
 		var year: int = years[column]
 		var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
 		_year_row.set_cell(cell, "Year %d" % year)
-		_fund_lines[0].set_cell(cell, str(int(levels[year])))
+		_fund_lines[0].set_cell(cell, str(levels[year]))
 		_fund_lines[1].set_cell(cell, "" if result == null else Palette.format_percent_change(result.index_move_percent))
 		_fund_lines[2].set_cell(cell, "" if result == null else Palette.format_dividend(MarketReadouts.dividend_in(state, _stalk_id, year)))
 		# A year the fund's price split is marked as a company's is (D188): the
@@ -636,19 +637,29 @@ func _show_fund(state: GameState) -> void:
 	var before: int = 0
 	var move: float = 0.0
 	if latest != null:
-		before = int(levels[state.year - 1])
+		before = levels[state.year - 1]
 		move = latest.index_move_percent
-	_ledger.show_fund_price(before, int(levels[state.year]), move, latest != null)
+	# (D409) In a split year "This year" is the price before the split, the
+	# one the change is measured to, as a company's ledger shows it.
+	var now: int = levels[state.year]
+	if latest != null:
+		now = MarketReadouts.fund_price_before_split(state, state.year)
+	_ledger.show_fund_price(before, now, move, latest != null)
 	if _view_in_use() != View.PRICE:
 		return
 	_chart.set_minimum_slots(chart_span_years(state) + 1)
 	var prices: PackedFloat32Array = []
 	var captions: PackedStringArray = []
 	var tips: PackedStringArray = []
+	# (D409) Adjusted for the fund's own splits, as a company's chart is.
+	var adjusted: Array[float] = MarketReadouts.fund_prices_adjusted(state)
 	for year: int in levels.size():
-		prices.append(float(int(levels[year])))
+		prices.append(adjusted[year])
 		captions.append(str(year))
-		tips.append("Year %d\nPrice %d" % [year, int(levels[year])])
+		var tip: String = "Year %d\nPrice %d" % [year, levels[year]]
+		if MarketReadouts.fund_split_in(state, year):
+			tip += "\nSplit this year"
+		tips.append(tip)
 	var series: Array[PackedFloat32Array] = [prices]
 	_chart.show_lines(series, PackedStringArray(["Price"]), captions, tips)
 

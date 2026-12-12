@@ -306,6 +306,39 @@ func test_the_market_pe_of_a_past_year_is_what_it_was_then() -> void:
 		)
 
 
+## D409: the fund's prices restated for its own splits. A year before a split
+## reads half; the split year's own price is the board's; and the price before
+## the split is the one the year's move was measured to.
+func test_the_funds_prices_are_adjusted_for_its_splits() -> void:
+	var split_years_seen: int = 0
+	for seed_value: int in range(1, 40):
+		var played: WireMatch = _match(15, seed_value)
+		var state: GameState = played.state
+		var levels: Array[int] = MarketReadouts.fund_prices(state)
+		var adjusted: Array[float] = MarketReadouts.fund_prices_adjusted(state)
+		assert_eq(levels[levels.size() - 1], state.stalk_by_id(EarningsMarket.INDEX_ID).price, "the last is the board's price now")
+		assert_eq(adjusted.size(), levels.size())
+		var splits_after: int = 0
+		for year: int in range(levels.size() - 1, -1, -1):
+			assert_almost_eq(adjusted[year], float(levels[year]) / pow(2.0, splits_after), 0.0001, "seed %d year %d" % [seed_value, year])
+			if year == 0:
+				assert_false(MarketReadouts.fund_split_in(state, year))
+				continue
+			var change: StalkYearChange = MarketReadouts.result_for_year(state, year).change_for(EarningsMarket.INDEX_ID)
+			assert_eq(MarketReadouts.fund_split_in(state, year), change.did_split)
+			if change.did_split:
+				splits_after += 1
+				split_years_seen += 1
+				var before_split: int = MarketReadouts.fund_price_before_split(state, year)
+				assert_gt(before_split, PriceIdentity.SPLIT_ABOVE, "it split because it was above the line")
+				assert_eq(PriceIdentity.split_price(before_split), change.price_after)
+			else:
+				assert_eq(MarketReadouts.fund_price_before_split(state, year), change.price_after)
+		if split_years_seen >= 3:
+			break
+	assert_gt(split_years_seen, 0, "set-up: the fund split in some match")
+
+
 ## D406: what the index fund is made of: every living company, its share its
 ## value out of all of theirs, the largest first, summing to 100.
 func test_the_funds_holdings_are_every_living_company_by_value() -> void:
