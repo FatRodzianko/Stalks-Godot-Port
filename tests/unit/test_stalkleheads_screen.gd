@@ -1620,6 +1620,25 @@ func test_the_bonds_line_is_captioned_berry_bonds() -> void:
 	assert_string_starts_with(TermTips.RISK_FREE, "The rate BERRY BONDS pays this year: the safe return.")
 
 
+## D399: four tooltips say what the screens now say. The Multiple's names
+## momentum and BERRY BONDS' rate, not "sentiment" and "interest rates"; the
+## momentum's says the rate moves P/Es more; the DIV column's says which year
+## each kind of row is paid for; the bond's ends at what moves its rate.
+func test_the_tooltips_name_momentum_and_berry_bonds() -> void:
+	assert_string_contains(TermTips.LEDGER_MULTIPLE, "momentum, BERRY BONDS' rate, the company's regime")
+	assert_false(TermTips.LEDGER_MULTIPLE.contains("sentiment"))
+	assert_false(TermTips.LEDGER_MULTIPLE.contains("interest"))
+	assert_string_ends_with(
+		TermTips.SENTIMENT,
+		"BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high.",
+	)
+	assert_eq(
+		TermTips.DIVIDEND,
+		"Dividend: dollars paid per share at the end of last year.\nFor BERRY BONDS, what it pays at the end of this year.",
+	)
+	assert_string_ends_with(TermTips.RISK_FREE, "higher when the market is low.")
+
+
 ## D393: the Market P/E and BERRY BONDS lines show how far each moved on the
 ## year, in the column where Index level shows its change.
 func test_the_market_tab_shows_the_pe_and_bond_rate_changes() -> void:

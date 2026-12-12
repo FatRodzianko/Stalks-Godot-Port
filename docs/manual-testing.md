@@ -6107,7 +6107,7 @@ shows.
 29a. Hover over that line.
 29b. Check the tooltip's second sentence starts "Above BERRY BONDS' rate,".
 30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
-31. Check the tooltip lists "interest rates" and says "each dollar of earnings".
+31. Check the tooltip lists "momentum" and "BERRY BONDS' rate" and says "each dollar of earnings".
 32. Click **MARKET**.
 33. Check the **Market P/E** line has a signed figure after the P/E, such as **-2.2**, or a grey dash.
 34. Check that figure is green when it starts with **+** and red when it starts with **-**.
@@ -6143,6 +6143,15 @@ shows.
 64. If a line starts **EVENT: short squeeze**, check it is green.
 65. Check a line starting **Short squeeze over:** is red.
 66. Check a line starting **Short squeeze holds:** is green if it says **increased by** and red if it says **fell by**.
+67. Click **EXCHANGE**.
+68. Hover over the heading **DIV**.
+69. Check the tooltip reads "Dividend: dollars paid per share at the end of last year. For BERRY BONDS, what it pays at the end of this year." and then "Click to sort, within each industry."
+70. Click **MARKET**.
+71. Hover over the words **BERRY BONDS** at the start of the table's last line.
+72. Check the tooltip ends "higher when the market is low." and says nothing about earnings yield.
+73. Click the year's news in the top strip.
+74. Hover over **Momentum** on the line under **The Market:**.
+75. Check the tooltip ends "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high."
 
 #### What a failure here means
 

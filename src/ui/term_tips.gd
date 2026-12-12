@@ -37,7 +37,10 @@ const PE: String = (
 	+ "How many years of this year's earnings one share costs. Lower is cheaper.\n"
 	+ "-- when the company made no profit."
 )
-const DIVIDEND: String = "Dividend: dollars paid for every share you hold, at the end of the year."
+const DIVIDEND: String = (
+	"Dividend: dollars paid per share at the end of last year.\n"
+	+ "For BERRY BONDS, what it pays at the end of this year."
+)
 const HELD: String = "How many shares you own."
 const INDUSTRY_PE: String = (
 	"The average P/E of the industry's companies still trading.\n"
@@ -59,12 +62,12 @@ const MOOD: String = (
 const BREADTH: String = "How many companies rose this year, out of those still trading."
 const RISK_FREE: String = (
 	"The rate BERRY BONDS pays this year: the safe return.\n"
-	+ "It is lower when the market is high and higher when the market is low.\n"
-	+ "Compare a company's earnings yield with it."
+	+ "It is lower when the market is high and higher when the market is low."
 )
 const SENTIMENT: String = (
 	"This year's index move, held to 20% either way, nudges every company's P/E next year:\n"
-	+ "up after a rise, down after a fall."
+	+ "up after a rise, down after a fall.\n"
+	+ "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high."
 )
 
 # ------------------------------------------------------------ industries
@@ -98,7 +101,7 @@ const YEAR_ON_YEAR: String = "The price's move this year as a percentage of last
 const LEDGER_EARNINGS: String = "The part of the move from earnings per share rising or falling."
 const LEDGER_MULTIPLE: String = (
 	"The part from what the market pays for each dollar of earnings:\n"
-	+ "sentiment, interest rates, the company's regime, and the limits on how high or low that goes."
+	+ "momentum, BERRY BONDS' rate, the company's regime, and the limits on how high or low that goes."
 )
 const LEDGER_INDUSTRY: String = "The part from how the market rates the company's industry this year (its standing)."
 const LEDGER_EVENT: String = "This year's special event, in full."

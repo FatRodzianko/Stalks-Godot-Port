@@ -15302,3 +15302,48 @@ a strip line of three effects cut in its middle part.
 
 **What this rules out:** joining several effects into one `Label`; a color
 for a news line that is not one of these; "holds" in a fixed color.
+
+### D399 - Four tooltips reworded to match the screens
+
+**Date:** 2026-12-11. **Asked for by:** the owner, shown each tooltip as it
+stood. The words are the owner's, or a suggestion the owner picked and
+edited.
+
+| Tooltip | Was | Is |
+|---|---|---|
+| Multiple, in WHY THE PRICE MOVED (`TermTips.LEDGER_MULTIPLE`) | "sentiment, interest rates, the company's regime, ..." | "momentum, BERRY BONDS' rate, the company's regime, ..." |
+| Momentum, in the year in review (`TermTips.SENTIMENT`) | ended "up after a rise, down after a fall." | adds "BERRY BONDS' rate moves P/Es more. P/Es are higher when the rate is low and lower when it is high." |
+| DIV heading on the Exchange (`TermTips.DIVIDEND`) | "Dividend: dollars paid for every share you hold, at the end of the year." | "Dividend: dollars paid per share at the end of last year. For BERRY BONDS, what it pays at the end of this year." |
+| BERRY BONDS, on the Market tab (`TermTips.RISK_FREE`) | ended "Compare a company's earnings yield with it." | that sentence removed |
+
+**Why.**
+
+- *Multiple.* "Interest" everywhere else in the game is what a player pays
+  on a loan or on margin, and "sentiment" is what the screens call momentum
+  (D344). The market tide (D387) is not named to a player; BERRY BONDS' rate
+  is the one place they see it (D389), so that is the name it takes.
+- *Momentum.* The tooltip described momentum alone, which moves a multiple
+  by at most 0.4 (`SENTIMENT_GAIN` 0.02 on at most 20). The tide moves it by
+  up to 7.2 (0.06 on at most 120), and a high tide is a high multiple and a
+  low bond rate (`EarningsMarket.bond_coupon_tenths_at`). Both halves of the
+  new sentence were checked against that code.
+- *DIV.* The old sentence did not say which year. A company's figure is what
+  it paid at the end of last year; the bond's is what it pays at the end of
+  this one (`MarketReadouts.dividend_shown`). Before any year has run, a
+  company's is what it would pay on its opening figures; the tooltip does
+  not say so.
+- *BERRY BONDS.* The owner's choice.
+
+**Also settled, with nothing changed.** The DIV column is 5 characters wide.
+Over 300 seeded matches of 20 years (120,000 dividends) the largest paid was
+31.3, four characters, and none reached 100.0, so the column is not at risk.
+"Biggest dividend cut" shows a cut of 0.1 only in a year when no company cut
+by more; the owner sees nothing wrong in that.
+
+**Checked.** Each tooltip rendered in the real game by the shot tool's
+`tip_*` frames, before and after. The tool cannot hover, so it draws the
+control's own tooltip text in the Theme's tooltip style. By script only the
+tooltips' words differ; the look lock has no difference.
+
+**What this rules out:** "interest rates" or "sentiment" in text a player
+reads about the market.
