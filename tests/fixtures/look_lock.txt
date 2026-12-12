@@ -819,11 +819,10 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/MoodTitle | x 321 w 311 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/NewsRule | x 321 w 311 h 13
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/NewsTitle | x 321 w 311 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review | x 321 w 311 h 220
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review | x 321 w 311 h 205
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/CellRow | x 321 w 311 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/CellRow/Cells | x 321 w 311 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/CellRow/Cells/Label | x 321 w 102 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/CellRow/Cells/Label | x 423 w 209 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/CellRow/Cells/Label | x 321 w 311 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/DividerA | x 321 w 311 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/DividerB | x 321 w 311 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/DividerC | x 321 w 311 h 2
@@ -838,11 +837,6 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow/Cells/Label | x 475 w 108 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow/Cells/Label | x 583 w 36 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow/Cells/Label | x 619 w 6 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow | x 321 w 311 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells | x 321 w 311 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells/Label | x 321 w 72 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells/Label | x 393 w 36 h 12
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells/Label | x 429 w 203 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers | x 321 w 311 h 117
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers/CellRow | x 321 w 311 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers/CellRow/Cells | x 321 w 311 h 12
@@ -949,9 +943,6 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow | CellRow | BareRow
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow/Cells | HBoxContainer | TightHBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Industries/CellRow/Cells/Label | Label | 
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow | CellRow | BareRow
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells | HBoxContainer | TightHBox
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/MarketRow/Cells/Label | Label | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers | VBoxContainer | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers/CellRow | CellRow | BareRow
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Review/Outliers/CellRow/Cells | HBoxContainer | TightHBox
@@ -2006,19 +1997,21 @@ G /GameplayScreen/NewsPanel/Centre/Dialog/Body/HeaderSlot/TitleRow/Cells | x 73 
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/HeaderSlot/TitleRow/Cells/Label | x 519 w 48 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/HeaderSlot/TitleRow/Cells/Label | x 73 w 446 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/Description | x 71 w 498 h 12
-G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot | x 71 w 498 h 121
-G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel | x 71 w 498 h 121
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot | x 71 w 498 h 134
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel | x 71 w 498 h 134
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow | x 71 w 498 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells | x 73 w 494 h 12
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | x 139 w 102 h 12
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | x 241 w 326 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | x 73 w 494 h 12
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | x 73 w 66 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/DividerA | x 71 w 498 h 2
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/DividerB | x 71 w 498 h 13
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow | x 71 w 498 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells | x 73 w 494 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 139 w 36 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 175 w 66 h 12
-G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 241 w 168 h 12
-G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 409 w 158 h 12
+G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 241 w 326 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/MarketRow/Cells/Label | x 73 w 66 h 12
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/Outliers | x 71 w 498 h 52
 G /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/Outliers/CellRow | x 71 w 498 h 13
@@ -2184,6 +2177,7 @@ S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot | VB
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel | YearDigestPanel | TightVBox
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow | CellRow | TableRow
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | Label | 
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/CellRow/Cells/Label | Label | SubHeading
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/DividerA | HSeparator | 
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/DividerB | HSeparator | SectionRule

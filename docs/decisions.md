@@ -15154,3 +15154,51 @@ The line has room for 104 characters and the text is about 50.
 
 **What this rules out:** "risk-free" in player text. Code comments and
 `MarketReadouts.risk_free_percent` keep the term; it is what the figure is.
+
+### D396 - The year in review: next year's momentum and BERRY BONDS' rate
+
+**Date:** 2026-12-11. **Asked for by:** the owner ("show the rate somewhere
+in the year in review", "put momentum under THE YEAR IN REVIEW before the
+industries on the Market tab"), who approved both layouts from renders and
+chose the rate's name.
+
+**Decision.**
+
+- **News panel (wide).** The market line keeps the move, the mood and the
+  P/E. A second line under it says what carries into the year now open:
+  "Year 7:", "Momentum -20%" under the move, and "BERRY BONDS 4.4% -> 5.0%"
+  under the P/E, on the same grid. No stripes.
+- **Market tab (narrow).** "Year 7 momentum -20%" alone under the title, then
+  the industries. "The Market:" and "Market P/E" are gone from this section:
+  THE MARKET table beside it has the move, the mood, the P/E and the bond
+  rate. Only the momentum is not there.
+- **The name is BERRY BONDS**, the owner's choice, as the Company tab's yield
+  line has it (D395). The Market tab's own line still says "Bond rate"
+  (D392); the owner left that as it is for now.
+
+**Where the rate comes from.** The review is always the latest year's
+(`YearDigest.for_latest_year`), so the panel reads the rate now open and its
+change on the year from the state, with `MarketReadouts.risk_free_percent`
+and `bond_rate_change_tenths`, as the Market tab's line does. `YearDigest`
+did not change. A review of an older year would need the rates kept on the
+digest; there is none today.
+
+**The news panel is one line (13 px) taller, and scrolls sooner.** With YOUR
+MARGIN ACCOUNT and a two-line news paragraph it is now taller than the
+picture allows: the paragraph's second line is below the edge and the
+panel's scroll bar shows. Before, that state fit with 6 px to spare. The
+owner accepted this: "yes, let it scroll. That's what it was added for", and
+a margin call or a wipe-out section already made it scroll. Without a margin
+section it has 15 px to spare with a two-line headline and a two-line
+paragraph.
+
+**Tests rewritten, because they described the old layout:**
+`test_the_digest_names_next_years_momentum`,
+`test_the_reviews_columns_line_up` and
+`test_the_market_tab_shows_the_year_in_review` in
+`tests/unit/test_stalkleheads_screen.gd`. Manual section BU's steps 7 and 9
+no longer hold; section CH steps 40 to 46 replace them. The look lock's
+record changed in 24 lines, all in the two reviews.
+
+**What this rules out:** putting the momentum back on the first market line
+of the news panel, or the market line back on the Market tab's review.

@@ -157,7 +157,11 @@ var _outlier_rows: Array[CellRow] = []
 ## The narrow layout's extra lines: the market's second line, and each
 ## outlier's line under its caption. Empty in the wide layout.
 var _narrow: bool = false
-var _market_second: CellRow
+## What carries into the year after the one reviewed (decisions.md D396). In
+## the wide layout "Year 7:", the momentum and the bond's rate, on the market
+## line's columns. In the narrow layout the momentum alone: the Market tab's
+## own table, beside it, has the rest.
+var _next: CellRow
 var _outlier_details: Array[CellRow] = []
 
 ## The company each outlier line names this year, in line order; empty for a
@@ -200,11 +204,17 @@ func _ready() -> void:
 	_focus_title.set_cell_variation(0, &"SubHeading")
 	_focus_title.set_texts([FOCUS_TITLE])
 	_focus_title.show_as_row()
-	_market.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS, MARKET_MOOD_CHARS, COLUMN_CHARS, 0])
+	_market.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS, MARKET_MOOD_CHARS, 0])
+	_next = CellRowScene.instantiate()
+	add_child(_next)
+	move_child(_next, _market.get_index() + 1)
+	_next.configure([MARKET_CAPTION_CHARS, MARKET_MOVE_CHARS + MARKET_MOOD_CHARS, 0])
+	_next.set_cell_tooltip(1, TermTips.SENTIMENT)
+	_next.set_cell_tooltip(2, TermTips.RISK_FREE)
+	_next.show_as_row()
 	# No space between the industries' columns, so they sit on the grid.
 	_industries.theme_type_variation = FLUSH_GRID
 	_market.set_cell_tooltip(3, TermTips.MARKET_PE)
-	_market.set_cell_tooltip(4, TermTips.SENTIMENT)
 	for caption: String in [SURPRISE, DISAPPOINTMENT, DIVIDEND_CUT, DESK_PICK]:
 		var row: CellRow = CellRowScene.instantiate()
 		_outliers.add_child(row)
@@ -227,14 +237,12 @@ func set_narrow() -> void:
 	_focus_title.queue_free()
 	_focus_title = null
 	_title.set_framed(PLAIN_ROW)
-	_market.set_framed(PLAIN_ROW)
-	_market.configure([12, 6, 0])
-	_market_second = CellRowScene.instantiate()
-	add_child(_market_second)
-	move_child(_market_second, _market.get_index() + 1)
-	_market_second.configure([17, 0])
-	_market_second.set_cell_tooltip(0, TermTips.MARKET_PE)
-	_market_second.set_cell_tooltip(1, TermTips.SENTIMENT)
+	# The Market tab's own table, beside this, has the move, the mood, the
+	# P/E and the bond rate. Only the momentum is not there (D396).
+	_market.visible = false
+	_next.set_framed(PLAIN_ROW)
+	_next.configure([0])
+	_next.set_cell_tooltip(0, TermTips.SENTIMENT)
 	_industries.columns = 2
 	# The narrow layout has no grid to keep; the theme's gap parts its columns.
 	_industries.theme_type_variation = &""
@@ -262,12 +270,22 @@ func show_digest(digest: YearDigest, state: GameState, viewer_id: StringName = &
 	_market.set_cell_colour(1, Palette.for_percent(digest.index_move_percent))
 	_market.set_cell_colour(2, Palette.for_mood(digest.mood))
 	if _narrow:
-		_market.set_texts(["The Market:", move, mood])
-		_market_second.set_texts([pe, sentiment])
-		_market_second.set_cell_colour(1, Palette.for_percent(digest.next_sentiment))
+		_next.set_texts([sentiment])
+		_next.set_cell_colour(0, Palette.for_percent(digest.next_sentiment))
 	else:
-		_market.set_texts(["The Market:", " " + move, mood, pe, sentiment])
-		_market.set_cell_colour(4, Palette.for_percent(digest.next_sentiment))
+		_market.set_texts(["The Market:", " " + move, mood, pe])
+		# The digest is always the latest year's, so the rate now open and its
+		# change on the year are the state's own.
+		var rate: float = MarketReadouts.risk_free_percent(state)
+		var rate_before: float = rate - float(MarketReadouts.bond_rate_change_tenths(state)) / 10.0
+		_next.set_texts([
+			"Year %d:" % (digest.year + 1),
+			" Momentum %s" % Palette.format_percent_change(digest.next_sentiment),
+			"BERRY BONDS %s -> %s" % [
+				Palette.format_percent_decimal(rate_before), Palette.format_percent_decimal(rate),
+			],
+		])
+		_next.set_cell_colour(1, Palette.for_percent(digest.next_sentiment))
 
 	_show_industries(digest)
 
@@ -649,11 +667,17 @@ func title_row() -> CellRow:
 	return _title
 
 
+## The line for what carries into next year, for tests.
+func next_row() -> CellRow:
+	return _next
+
+
 ## Every line, for tests.
 func lines_text() -> PackedStringArray:
-	var lines: PackedStringArray = [_title.line_text(), _market.line_text()]
-	if _narrow:
-		lines.append(_market_second.line_text())
+	var lines: PackedStringArray = [_title.line_text()]
+	if not _narrow:
+		lines.append(_market.line_text())
+	lines.append(_next.line_text())
 	for row: Node in _industries.get_children():
 		lines.append((row as CellRow).line_text())
 	for row: CellRow in _industry_lines:

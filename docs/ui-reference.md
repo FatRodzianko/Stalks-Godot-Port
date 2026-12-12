@@ -203,7 +203,7 @@ DESK, span the panel's width exactly, each widened in proportion to its own widt
 level and move, market P/E and its change, breadth, bond rate and its change (D392,
 D393; ruled and striped lines with no heading line, D394; columns 12, 7, 6 characters, a 1-character gap, then the note); the index by year (a drawn line, at least 38 characters wide and 7 tall,
 D188). Right, scrolling on its own: the year's news; the mood of each year as B
-(bull) or b (bear); the year in review, laid out narrow - the market on two lines,
+(bull) or b (bear); the year in review, laid out narrow - next year's momentum alone under the title (D396),
 the industries in two columns, each outlier's caption above its company and figure.
 Bright green rules (`SectionRule`) divide the three sections; ordinary, not tight,
 line spacing (D190). A bright rule also divides the left half's figures from INDEX,
@@ -311,7 +311,7 @@ buttons stay so; the mood words keep the original's `BULL!!!` and `bear...`
 (decisions.md D185).
 
 **The news panel** gains the year in review above the event, with a line between its
-sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). The outliers, under
+sections, and widens to 480 px. The market line and the industries share a three-column grid (D344). Under the market line a second line says what carries into next year: "Year 7:", the momentum under the move, and BERRY BONDS' rate from last year's to this year's under the P/E (D396). The outliers, under
 their own title STALKS IN FOCUS and a bright rule, and YOUR MARGIN ACCOUNT are striped
 sentences off that grid: caption, colon, then each part right after the last (D372). On the Market tab's narrow copy each outlier is two lines, the caption and then the name with its figure two spaces after it; a name too long for the line is shortened with "…" (D375). Clicking the year's event in the top strip opens it. A dark rule parts the news from Don't show again (D379).
 

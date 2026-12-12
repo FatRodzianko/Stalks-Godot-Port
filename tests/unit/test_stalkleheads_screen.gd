@@ -961,22 +961,31 @@ func test_the_base_games_news_has_no_rule_above_dont_show_again() -> void:
 
 
 ## The sentiment line says what it is: this year's move carried into next
-## year, named momentum rather than a forecast, which it is not (D344).
+## year, named momentum rather than a forecast, which it is not (D344). Since
+## D396 it is the news panel's second market line, "Year 4:", with BERRY
+## BONDS' rate going from last year's to the one now open.
 func test_the_digest_names_next_years_momentum() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	var digest: YearDigest = YearDigest.for_latest_year(_state())
 	_screen.news_panel().close()
 	_click_label(_screen.get_node("%EventPanel"))
-	assert_string_contains(
-		_screen.year_digest().lines_text()[1],
-		"Year 4 momentum %s" % Palette.format_percent_change(digest.next_sentiment),
-	)
+	var lines: PackedStringArray = _screen.year_digest().lines_text()
+	assert_string_contains(lines[1], "The Market:")
+	assert_string_contains(lines[1], "Market P/E")
+	assert_false(lines[1].contains("omentum"), "the momentum is on the next line: %s" % lines[1])
+	assert_string_contains(lines[2], "Year 4:")
+	assert_string_contains(lines[2], "Momentum %s" % Palette.format_percent_change(digest.next_sentiment))
+	var rate: float = MarketReadouts.risk_free_percent(_state())
+	var before: float = rate - float(MarketReadouts.bond_rate_change_tenths(_state())) / 10.0
+	assert_string_contains(lines[2], "BERRY BONDS %s -> %s" % [
+		Palette.format_percent_decimal(before), Palette.format_percent_decimal(rate),
+	])
 	assert_eq(digest.next_sentiment, _state().market.sentiment)
 
 
 ## D344: in the news panel the year in review's sections share one grid. The
-## second and third columns of the market line, the industries and the
-## outliers all start at the same place.
+## market line's P/E, the bond's rate on the line under it (D396) and the
+## industries' second column all start at the same place.
 func test_the_reviews_columns_line_up() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	_screen.size = Vector2(640, 360)
@@ -986,12 +995,16 @@ func test_the_reviews_columns_line_up() -> void:
 	var review: YearDigestPanel = _screen.year_digest()
 	# The outliers are sentences, off the grid (D372); the market line and
 	# the industries keep it.
+	var column: float = float(YearDigestPanel.COLUMN_CHARS * CellRow.CELL_WIDTH)
 	var first: float = review.market_row().cell_left(0)
 	var second: float = review.market_row().cell_left(3)
-	var third: float = review.market_row().cell_left(4)
-	assert_true(first < second and second < third, "laid out: %s %s %s" % [first, second, third])
-	assert_almost_eq(second - first, float(YearDigestPanel.COLUMN_CHARS * CellRow.CELL_WIDTH), 0.5, "the market P/E")
-	assert_almost_eq(third - second, float(YearDigestPanel.COLUMN_CHARS * CellRow.CELL_WIDTH), 0.5, "the momentum")
+	var third: float = second + column
+	assert_almost_eq(second - first, column, 0.5, "the market P/E")
+	assert_almost_eq(review.next_row().cell_left(0), first, 0.5, "the next year's caption")
+	assert_almost_eq(review.next_row().cell_left(2), second, 0.5, "the bond's rate")
+	assert_almost_eq(
+		review.next_row().cell_left(1), review.market_row().cell_left(1), 0.5, "the momentum, under the move",
+	)
 	var lefts: Array[float] = []
 	for left: float in review.industry_lefts():
 		if not lefts.has(left):
@@ -1510,8 +1523,9 @@ func test_a_chart_is_as_tall_as_the_table() -> void:
 
 
 ## D189: the Market tab shows the year in review too, narrow, under the mood,
-## on a right half that scrolls on its own. Same lines as the news panel's, laid
-## out in two columns of industries and two-line outliers.
+## on a right half that scrolls on its own. The news panel's lines but for the
+## market line (D396), laid out in two columns of industries and two-line
+## outliers.
 func test_the_market_tab_shows_the_year_in_review() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)
 	_tabs().select_tab(MarketTabs.Tab.MARKET)
@@ -1520,8 +1534,12 @@ func test_the_market_tab_shows_the_year_in_review() -> void:
 	var lines: PackedStringArray = review.lines_text()
 	assert_string_contains(lines[0], "THE YEAR IN REVIEW")
 	assert_string_contains(lines[0], "Year %d" % _state().year)
-	assert_string_contains(lines[1], "The Market:")
-	assert_string_contains(lines[2], "Market P/E")
+	# D396: the momentum alone under the title. The move, the mood and the P/E
+	# are in THE MARKET table beside it.
+	assert_string_contains(lines[1], "Year %d momentum" % (_state().year + 1))
+	for line: String in lines:
+		assert_false(line.contains("The Market:"), line)
+		assert_false(line.contains("Market P/E"), line)
 	assert_eq(review.get_node("%Industries").columns, 2)
 	var scroll: ScrollContainer = _tabs().market_tab().get_node("%RightScroll")
 	assert_true(scroll.is_ancestor_of(review), "inside the right half's own scroll")

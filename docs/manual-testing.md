@@ -5536,6 +5536,8 @@ One machine, a locally exported build containing D343.
 
 ### BU - The news panel's rule, columns, momentum and tooltip (decisions.md D344) — **passed 2026-12-05**
 
+**Changed since by D396 (2026-12-11):** steps 7 and 9 no longer hold. The momentum is on a second line, under the move, with BERRY BONDS' rate under **Market P/E**. Section CH, steps 40 to 46, tests it.
+
 One machine, a locally exported build containing D344. Settings must have the
 year's news on.
 
@@ -6114,6 +6116,13 @@ shows.
 37. Check the five lines under **THE MARKET** each have a dark line under them.
 38. Check the second and fourth lines (**Index level**, **Breadth**) are shaded.
 39. Check the **Bond rate** line ends with **BERRY BONDS FROM DIE HARD**, with no "…".
+40. Scroll the right half of the **MARKET** tab down to **THE YEAR IN REVIEW**.
+41. Check the line under that title reads **Year** and next year's number, then **momentum** and a percent.
+42. Check the section has no line starting **The Market:** and none with **Market P/E**.
+43. Click the year's news in the top strip.
+44. Check the line under **The Market:** starts **Year** and next year's number, then **Momentum** and a percent.
+45. Check that line ends **BERRY BONDS**, last year's rate, **->**, and this year's rate.
+46. Check this year's rate there is the same as the **Bond rate** line on the **MARKET** tab.
 
 #### What a failure here means
 
