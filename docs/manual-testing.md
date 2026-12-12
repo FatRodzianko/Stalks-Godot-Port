@@ -2025,7 +2025,7 @@ file `src/ui/screens/stalkleheads/company_picker.tscn` exists.
 46. Check the tooltip starts at the mouse pointer, not across the screen from it.
 47. Click **COMPANY** and rest the mouse on **margin**.
 48. Check the tooltip is no wider than about a third of the screen.
-49. Click **MARKET** and rest the mouse on **Bond rate**.
+49. Click **MARKET** and rest the mouse on **BERRY BONDS**.
 50. Check the tooltip touches the mouse pointer.
 51. Click **EXCHANGE** and rest the mouse on the **HELD** heading, at the right of the board.
 52. Check the tooltip sits beside the pointer, not against the far left of the screen.
@@ -2068,7 +2068,7 @@ file `src/ui/palette.gd` contains the word `sentence_case`.
 7. Check the four lines below start **Biggest profit growth**, **Biggest margin decline**, **Biggest dividend cut** and **The desk piled into**, and their right-hand words start with a capital.
 8. Click **Close**.
 9. Click **MARKET**.
-10. Check the captions read **Mood**, **Index level**, **Market P/E**, **Breadth**, **Bond rate**, in that order.
+10. Check the captions read **Mood**, **Index level**, **Market P/E**, **Breadth**, **BERRY BONDS**, in that order.
 11. Click **COMPANY**.
 12. Check the earnings captions start with a capital (**Revenue**, **Expenses**) and the year columns read **Year 0**, **Year 1**, **Year 2**.
 13. Check **WHY THE PRICE MOVED** lines start with a capital and the last reads **Total**.
@@ -6085,8 +6085,8 @@ shows.
 8. Hover over the **DIV** heading.
 9. Check the tooltip says "dollars", not "coins".
 10. Click **MARKET**.
-11. Check the **Bond rate** line reads **3.0%**.
-12. Hover over the words **Bond rate**.
+11. Check the **BERRY BONDS** line reads **3.0%**.
+12. Hover over the words **BERRY BONDS** on the **MARKET** tab.
 13. Check the tooltip says the rate is lower when the market is high and higher when the market is low.
 14. Click **EXCHANGE**.
 15. Buy 10 of **BERRY** and nothing else.
@@ -6096,14 +6096,14 @@ shows.
 19. Check **CASH** rose by exactly 10 times the DIV you wrote down, with any fraction of a dollar dropped (10 at 3.0 is 30; 10 at 2.7 is 27).
 20. Check the **BERRY** row's **PRICE** is still **100**.
 21. Click **MARKET**.
-22. Check the **Bond rate** percent is the same number as the **BERRY** row's **DIV** now.
+22. Check the **BERRY BONDS** percent is the same number as the **BERRY** row's **DIV** now.
 23. Repeat steps 14 and 16 to 22 for five more years.
 24. Check the **DIV** was never under **1.0** or over **5.0**.
 25. Check the **DIV** changed in at least one of those years.
 26. Check that after a year in which most companies fell, the **DIV** went up or stayed, and after a year in which most rose, it went down or stayed.
 27. Click **COMPANY**.
 28. Scroll to the line under the earnings table that starts **Earnings yield**.
-29. Check it ends **against BERRY BONDS at** and a percent, and that percent is the same as the **Bond rate** line on the **MARKET** tab.
+29. Check it ends **against BERRY BONDS at** and a percent, and that percent is the same as the **BERRY BONDS** line on the **MARKET** tab.
 29a. Hover over that line.
 29b. Check the tooltip's second sentence starts "Above BERRY BONDS' rate,".
 30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
@@ -6111,18 +6111,22 @@ shows.
 32. Click **MARKET**.
 33. Check the **Market P/E** line has a signed figure after the P/E, such as **-2.2**, or a grey dash.
 34. Check that figure is green when it starts with **+** and red when it starts with **-**.
-35. Check the **Bond rate** line has the same kind of figure after the percent.
-36. Check that figure is this year's **Bond rate** less the **DIV** you wrote down for the year before (3.0 then 3.6% reads **+0.6**).
+35. Check the **BERRY BONDS** line has the same kind of figure after the percent.
+36. Check that figure is this year's **BERRY BONDS** less the **DIV** you wrote down for the year before (3.0 then 3.6% reads **+0.6**).
 37. Check the five lines under **THE MARKET** each have a dark line under them.
 38. Check the second and fourth lines (**Index level**, **Breadth**) are shaded.
-39. Check the **Bond rate** line ends with **BERRY BONDS FROM DIE HARD**, with no "…".
+39. Check the **BERRY BONDS** line ends with **FROM DIE HARD**.
 40. Scroll the right half of the **MARKET** tab down to **THE YEAR IN REVIEW**.
 41. Check the line under that title reads **Year** and next year's number, then **momentum** and a percent.
 42. Check the section has no line starting **The Market:** and none with **Market P/E**.
 43. Click the year's news in the top strip.
 44. Check the line under **The Market:** starts **Year** and next year's number, then **Momentum** and a percent.
 45. Check that line ends **BERRY BONDS**, last year's rate, **->**, and this year's rate.
-46. Check this year's rate there is the same as the **Bond rate** line on the **MARKET** tab.
+46. Check this year's rate there is the same as the **BERRY BONDS** line on the **MARKET** tab.
+47. Click **Close**.
+48. Click **MARKET**.
+49. Hover over the words **BERRY BONDS** at the start of the table's last line.
+50. Check the tooltip starts "The rate BERRY BONDS pays this year: the safe return."
 
 #### What a failure here means
 

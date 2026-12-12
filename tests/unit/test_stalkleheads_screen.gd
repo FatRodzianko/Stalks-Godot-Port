@@ -1551,7 +1551,20 @@ func test_year_zero_has_no_review_on_the_market_tab() -> void:
 	assert_false(_tabs().market_tab().review().visible)
 
 
-## D393: the Market P/E and Bond rate lines show how far each moved on the
+## D397: the bond's line is captioned with the bond's name, and its note is
+## the rest of that name, so the line does not name the bond twice. The
+## caption's tooltip says the figure is a rate, which the caption no longer
+## does.
+func test_the_bonds_line_is_captioned_berry_bonds() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	_tabs().select_tab(MarketTabs.Tab.MARKET)
+	var row: CellRow = _tabs().market_tab().stat_row(MarketTab.Line.RISK_FREE)
+	assert_eq(row.cell_text(0), "BERRY BONDS")
+	assert_eq(row.cell_text(MarketTab.NOTE), "FROM DIE HARD")
+	assert_string_starts_with(TermTips.RISK_FREE, "The rate BERRY BONDS pays this year: the safe return.")
+
+
+## D393: the Market P/E and BERRY BONDS lines show how far each moved on the
 ## year, in the column where Index level shows its change.
 func test_the_market_tab_shows_the_pe_and_bond_rate_changes() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 3)

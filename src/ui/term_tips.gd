@@ -58,7 +58,7 @@ const MOOD: String = (
 )
 const BREADTH: String = "How many companies rose this year, out of those still trading."
 const RISK_FREE: String = (
-	"What BERRY BONDS pays this year for its price: the safe return.\n"
+	"The rate BERRY BONDS pays this year: the safe return.\n"
 	+ "It is lower when the market is high and higher when the market is low.\n"
 	+ "Compare a company's earnings yield with it."
 )

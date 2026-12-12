@@ -200,7 +200,7 @@ DESK, span the panel's width exactly, each widened in proportion to its own widt
 (D340).
 
 **MARKET**, in two halves (decisions.md D189). Left: mood and bull years, index
-level and move, market P/E and its change, breadth, bond rate and its change (D392,
+level and move, market P/E and its change, breadth, the bond's rate and its change under the caption "BERRY BONDS" with the note "FROM DIE HARD" (D397; D392,
 D393; ruled and striped lines with no heading line, D394; columns 12, 7, 6 characters, a 1-character gap, then the note); the index by year (a drawn line, at least 38 characters wide and 7 tall,
 D188). Right, scrolling on its own: the year's news; the mood of each year as B
 (bull) or b (bear); the year in review, laid out narrow - next year's momentum alone under the title (D396),

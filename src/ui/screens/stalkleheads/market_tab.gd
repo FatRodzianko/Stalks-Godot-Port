@@ -77,6 +77,10 @@ const ALIGNS: Array[int] = [CellRow.LEFT, CellRow.RIGHT, CellRow.RIGHT, CellRow.
 ## The note's column.
 const NOTE: int = 4
 
+## The bond line's caption: the bond by the name the Company tab's yield line
+## uses (decisions.md D397). The line's note is the rest of the bond's name.
+const BOND_CAPTION: String = "BERRY BONDS"
+
 
 ## What THIS YEAR'S NEWS says in a year with neither market news nor a squeeze,
 ## as the top strip says it.
@@ -121,7 +125,7 @@ func _ready() -> void:
 		Line.INDEX: "Index level",
 		Line.PE: "Market P/E",
 		Line.BREADTH: "Breadth",
-		Line.RISK_FREE: "Bond rate",
+		Line.RISK_FREE: BOND_CAPTION,
 	}
 	var tips: Dictionary[Line, String] = {
 		Line.INDEX: TermTips.INDEX_LEVEL,
@@ -358,7 +362,8 @@ func _refresh_stats(state: GameState) -> void:
 	_lines[Line.RISK_FREE].set_cell(2, Palette.format_change_tenths(rate_change))
 	_lines[Line.RISK_FREE].set_cell_colour(2, Palette.for_change(rate_change))
 	if bond != null:
-		_lines[Line.RISK_FREE].set_cell(NOTE, bond.definition.display_name)
+		# The caption has the start of the name; the note is what is left of it.
+		_lines[Line.RISK_FREE].set_cell(NOTE, bond.definition.display_name.trim_prefix(BOND_CAPTION).strip_edges())
 
 
 ## The index level each year as a line: a level is read for its path, not

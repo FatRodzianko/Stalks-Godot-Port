@@ -15012,6 +15012,8 @@ and the other four regimes left alone.
 
 ### D392 - Market tab: "Bond rate", and Mood first
 
+**Changed by D397 (2026-12-11):** the caption is now "BERRY BONDS". The line order stands.
+
 **Date:** 2026-12-11. **Decided by:** the owner, from two lists of choices
 ("1a" and "3a"), and approved from full-frame renders of the real game beside
 renders of the screen before the change.
@@ -15202,3 +15204,30 @@ record changed in 24 lines, all in the two reviews.
 
 **What this rules out:** putting the momentum back on the first market line
 of the news panel, or the market line back on the Market tab's review.
+
+### D397 - Market tab: the bond's line is captioned BERRY BONDS
+
+**Date:** 2026-12-11. **Asked for by:** the owner, from a render; the caption,
+the note and the tooltip's sentence are the owner's choices.
+
+**Decision.** On THE MARKET table's last line:
+
+- The caption is "BERRY BONDS". It was "Bond rate" (D392).
+- The grey note is "FROM DIE HARD": the rest of the bond's name, so the line
+  does not name the bond twice. The code takes the caption off the front of
+  the bond's `display_name`, so a renamed bond still shows the rest of its
+  name.
+- The caption's tooltip starts "The rate BERRY BONDS pays this year: the
+  safe return." It started "What BERRY BONDS pays this year for its price".
+  The caption no longer says the figure is a rate, so the tooltip does.
+
+**Why.** The Company tab's yield line (D395) and the news panel's year in
+review (D396) both call it BERRY BONDS. Three names for one figure on three
+screens was two too many.
+
+**Nothing moved.** "BERRY BONDS" is 11 characters in a 12-character column.
+Compared by script against renders before the change, only the pixels of the
+caption and the note differ.
+
+**What this rules out:** "Bond rate" or "risk-free" as a caption anywhere a
+player reads. The glossary keeps "Bond rate" as the term for the figure.
