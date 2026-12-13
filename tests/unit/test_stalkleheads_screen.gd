@@ -618,6 +618,35 @@ func test_the_earnings_table_grows_a_column_a_year_up_to_five() -> void:
 			assert_true(row.cell_shown(cell), "column %d in year 6" % cell)
 
 
+## D412: a short squeeze's part of the move is in "This event", so the six
+## lines add up to Total in a year a squeeze fires and in the year it comes off.
+func test_the_ledgers_lines_add_up_to_total_in_a_squeeze_year() -> void:
+	var squeeze_years: int = 0
+	for seed_value: int in range(700, 720):
+		_start(GameMode.Value.STALKLEHEADS, 0, seed_value)
+		for _year: int in 9:
+			_session.set_ready(&"p0", true)
+			var latest: EarningsYearResult = _state().latest_result()
+			for company: CompanyState in _state().market.companies:
+				var ledger: PriceLedger = latest.ledger_for(company.id)
+				if ledger == null or ledger.squeeze == 0:
+					continue
+				if _state().stalk_by_id(company.id).is_bankrupt:
+					continue
+				squeeze_years += 1
+				_tabs().show_company(company.id)
+				var widget: LedgerWidget = _tabs().company_tab().ledger()
+				var sum: int = 0
+				for row: CellRow in widget.line_rows():
+					sum += int(row.cell_text(1))
+				assert_eq(sum, ledger.total(), "seed %d, %s" % [seed_value, company.id])
+				assert_eq(widget.lines_text()[4], "This event %s" % Palette.format_change(ledger.event_total()))
+				assert_eq(widget.line_rows().size(), 6)
+		if squeeze_years >= 6:
+			break
+	assert_gt(squeeze_years, 0, "some match has a squeeze")
+
+
 ## D158 and §14 q7: Yearly Change includes the event, and the ledger breaks it
 ## down - so the ledger's total is the board's change, for every company.
 func test_the_ledgers_total_is_the_boards_change() -> void:
@@ -633,7 +662,7 @@ func test_the_ledgers_total_is_the_boards_change() -> void:
 		var lines: PackedStringArray = _tabs().company_tab().ledger().lines_text()
 		var stalk: StalkState = _state().stalk_by_id(company.id)
 		assert_eq(lines[lines.size() - 1], "Total %s" % Palette.format_change(stalk.last_yearly_change), String(company.id))
-		assert_eq(lines[4], "This event %s" % Palette.format_change(ledger.this_years_event))
+		assert_eq(lines[4], "This event %s" % Palette.format_change(ledger.event_total()))
 	# Skipping every company would leave nothing asserted (docs/test-audit.md FH11).
 	assert_gt(checked, 0, "some company has a ledger")
 

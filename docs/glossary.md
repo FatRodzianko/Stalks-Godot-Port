@@ -392,7 +392,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **YoY (year on year)** — a change measured against the same figure a year earlier, as a percentage of the earlier one. The Company tab's ledger shows the price's.
 
-**Why the price moved** — the Company tab's ledger widget: last year's price, this year's, and every point between them attributed to earnings, multiple, industry, this event, last event faded and flow. Its total is the board's CHG. Code: `LedgerWidget`.
+**Why the price moved** — the Company tab's ledger widget: last year's price, this year's, and every point between them attributed to earnings, multiple, industry, this event, last event faded and flow. A short squeeze's part is counted in "this event" (D412), so the six lines add up to the total. Its total is the board's CHG. Code: `LedgerWidget`.
 
 **Earnings grid** — the Company tab's earnings table (TABLE view), drawn as a
 spreadsheet: ruled cells with padding inside, every second figure line striped,

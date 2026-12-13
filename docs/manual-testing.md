@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp)
 
 ---
 
@@ -6345,6 +6345,30 @@ Skip this section in a match where step 2 never comes.
 12. Click **MARKET**.
 13. Check **Index level** moved from the number in step 4 by the change shown beside it, and was not halved.
 14. Check **INDEX, BY YEAR** has one more point and no sudden fall to half.
+
+<a id="section-cp"></a>
+
+### CP - WHY THE PRICE MOVED adds up in a squeeze year (decisions.md D412)
+
+Needs a year with a short squeeze. Skip this section in a match where step 3
+never comes.
+
+1. Start a StalkleHeads match of 10 years.
+2. Click **DESK**.
+3. Click **Ready for New Year** until the desk's short interest list shows **SQUEEZED** beside a company.
+4. Read that company's name.
+5. Click **COMPANY**.
+6. Click **COMPANIES**.
+7. Click the squeezed company.
+8. Add up the six figures under **WHY THE PRICE MOVED**, from **Earnings** to **Flow**. A dash counts as 0.
+9. Check the sum is the figure beside **Total**.
+10. Check **This event** is not a dash.
+11. Rest the pointer on **This event**.
+12. Check the tooltip says a short squeeze is counted here.
+13. Click **Ready for New Year**.
+14. Click **COMPANY**.
+15. Add up the six figures again.
+16. Check the sum is the figure beside **Total**.
 
 
 

@@ -153,9 +153,20 @@ func total() -> int:
 ## together. The tide is here and not with the industry because it is the
 ## whole market's, and the Industries tab shows no trace of it (D387). The
 ## Company tab prints the ledger in the design's six lines (§7.5), and this is
-## its "multiple" line; the industry's standing is a line of its own.
+## its "multiple" line; the industry's standing is a line of its own. The six
+## are `earnings`, this, `industry_standing`, `event_total()`,
+## `last_years_event_faded` and `flow`, and they add up to `total()`.
 func multiple_total() -> int:
 	return sentiment + market_standing + regime_premium + valuation_limits
+
+
+## This year's event and the change in a short squeeze's lift, together. The
+## Company tab prints the ledger in six lines, and this is its "This event"
+## line (D412): a squeeze is reported with the year's news, as an event is, and
+## with no line of its own on screen its part of the move has to be in one of
+## the six, or they would not add up to the total.
+func event_total() -> int:
+	return this_years_event + squeeze
 
 
 ## P1: the lines account for the whole move.

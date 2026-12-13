@@ -197,6 +197,23 @@ func test_a_failed_company_held_above_zero_loses_the_rest_to_earnings() -> void:
 	assert_true(ledger.is_balanced(), str(ledger))
 
 
+## D412: the screen's "This event" line is the event and the squeeze together.
+func test_the_event_line_counts_the_squeeze() -> void:
+	var ledger: PriceLedger = PriceLedger.new()
+	ledger.this_years_event = -10
+	ledger.squeeze = 84
+	assert_eq(ledger.event_total(), 74)
+	ledger.earnings = 3
+	ledger.sentiment = -3
+	ledger.industry_standing = 11
+	ledger.flow = -4
+	var six: int = (
+		ledger.earnings + ledger.multiple_total() + ledger.industry_standing
+		+ ledger.event_total() + ledger.last_years_event_faded + ledger.flow
+	)
+	assert_eq(six, ledger.total())
+
+
 func test_the_ledger_balances_across_a_split() -> void:
 	var company: CompanyState = CompanyState.new(_profile(26.68))
 	company.split_if_above()

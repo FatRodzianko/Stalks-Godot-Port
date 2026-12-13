@@ -15938,3 +15938,37 @@ prints it under the new name.
 which is content and sent over the wire) and `index_move_percent` (which
 really is the index's move). Decisions before this one still say
 `index_level`; they are history and were not rewritten.
+
+### D412 - A short squeeze is counted in the ledger's "This event" line
+
+**Date:** 2026-12-12. **Asked for by:** the owner: "WHY THE PRICE MOVED does
+not add up to Total in a squeeze year. This should be fixed."
+
+**The fault.** `PriceLedger` has ten parts, and `squeeze` is one (D213). The
+Company tab prints six lines and a Total. Total counted the squeeze; no line
+did. In a year a squeeze fired, held or came off, the six lines missed Total
+by the squeeze's part. Measured on seed 713, My Pillow: year 5 read +3, -3,
++11 and -4 over a Total of +91 (the squeeze was +84), and year 6 added to +19
+over a Total of -65.
+
+**The fix.** The "This event" line is now `PriceLedger.event_total()`: this
+year's event and the squeeze's change together. The six lines add up to Total
+in every year. The line's tooltip says a squeeze is counted there.
+
+**Why this line.** THIS YEAR'S NEWS already reports a squeeze as an item of
+the year, beside the event. Three ways were rendered in the real game and the
+owner picked this one:
+
+- A line of its own, always shown: the ledger grew one row and Total was cut
+  at the bottom of the page in every match.
+- A line of its own, shown only in a squeeze year: Total was cut in those
+  years, and the ledger changed height between years, which D125 rules out.
+- Counted in "This event": nothing moves on the page in any match.
+
+**What it costs.** A company with both an event and a squeeze in one year
+shows them as one figure. THIS YEAR'S NEWS still lists them apart.
+
+**What did not change.** `PriceLedger` keeps `squeeze` as its own part, as
+D213 and D220 describe; "the ledger's own squeeze line" in those decisions is
+that part, not a line on screen. No rule changed. A match with no squeeze
+looks exactly as it did.

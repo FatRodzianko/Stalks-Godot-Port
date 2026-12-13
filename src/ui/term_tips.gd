@@ -110,7 +110,10 @@ const LEDGER_MULTIPLE: String = (
 	+ "momentum, BERRY BONDS' rate, the company's regime, and the limits on how high or low that goes."
 )
 const LEDGER_INDUSTRY: String = "The part from how the market rates the company's industry this year (its standing)."
-const LEDGER_EVENT: String = "This year's special event, in full."
+const LEDGER_EVENT: String = (
+	"This year's special event, in full.\n"
+	+ "A short squeeze is counted here too: up the year it fires, up or down while it holds, and down the year it comes off."
+)
 const LEDGER_FADED: String = "Earlier events wearing off: half of what is left fades each year."
 const LEDGER_FLOW: String = (
 	"The part from what traders, the desk and players alike, bought and sold last year.\n"

@@ -7,6 +7,8 @@ extends VBoxContainer
 ## this is the answer, and it is arithmetic rather than a story. The lines are
 ## `PriceLedger`'s, in the design's order, plus the flow line the design's sketch
 ## left out - order flow is published in the ledger (§15 Q), so it is shown.
+## The six lines add up to Total. A short squeeze's part of the move is in
+## "This event" (`PriceLedger.event_total`, decisions.md D412).
 ##
 ## **The event is in the total.** In this mode Yearly Change includes the
 ## year's event (§14 q7, decisions.md D158), and this is where it is broken
@@ -105,7 +107,7 @@ func show_ledger(ledger: PriceLedger) -> void:
 		ledger.earnings,
 		ledger.multiple_total(),
 		ledger.industry_standing,
-		ledger.this_years_event,
+		ledger.event_total(),
 		ledger.last_years_event_faded,
 		ledger.flow,
 	]
