@@ -6486,6 +6486,24 @@ file `tests/unit/test_row_hover.gd` exists.
 43. Check the pointer is the plain pointer.
 44. Drag a band up.
 45. Check the band moves.
+46. Click **EXCHANGE**.
+47. Click **Ready for New Year**.
+48. Move the pointer onto the wide box at the top that holds the year's event.
+49. Check the whole box lights up green, with the plain pointer.
+50. Move the pointer slowly from the text to the box's edge.
+51. Check the box stays lit the whole way.
+52. Move the pointer off the box.
+53. Check the box is dark again.
+54. Click the box.
+55. Check the year in review opens.
+56. Close it.
+57. Press **F2**. This is the trial key (D426).
+58. Move the pointer onto a company's name.
+59. Check the row lights in a gray-green band, not the bright green.
+60. Move the pointer onto the event box.
+61. Check it lights in the same band.
+62. Press **F2**.
+63. Check rows light bright green again.
 
 
 

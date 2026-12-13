@@ -180,7 +180,7 @@ func _process(_delta: float) -> void:
 			page.scroll_vertical = 130
 
 
-## `-- --hover company|industry|holding|industries|industries-stripe` puts the mouse on
+## `-- --hover company|industry|holding|event|industries|industries-stripe` puts the mouse on
 ## one row, to show a clickable row lit (D424): frame 6 for the Exchange (the
 ## second company's name, the second industry's line), frame 16 for Industries
 ## (its third line, or its fourth, a striped one).
@@ -197,7 +197,9 @@ func _hover(tabs: MarketTabs) -> void:
 			if node is CellRow and (node as CellRow).mouse_filter == Control.MOUSE_FILTER_STOP:
 				lines.append(node as Control)
 		target = lines[3] if where.ends_with("stripe") else lines[2]
-	if where == "holding" and _frames == 5:
+	if where == "event" and _frames == 5:
+		target = _stage.game().current_screen().get_node("%EventPanel") as Control
+	elif where == "holding" and _frames == 5:
 		# The first line of YOUR STALKS, on its symbol.
 		for node: Node in get_tree().root.find_children("*", "PanelContainer", true, false):
 			if node is SideHoldingRow and (node as Control).is_visible_in_tree():
@@ -219,6 +221,9 @@ func _hover(tabs: MarketTabs) -> void:
 				break
 	if target == null:
 		return
+	# `--band`: in the trial's other color (HoverTrial, D426).
+	if args.has("--band"):
+		HoverTrial.show_band(true)
 	# Through the window, as tools/settings_shot.gd does: an event pushed
 	# straight into the game's viewport does not set which control is hovered.
 	var holder: Control = target.get_viewport().get_parent() as Control

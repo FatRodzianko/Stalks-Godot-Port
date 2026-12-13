@@ -134,6 +134,9 @@ var _news_panel: NewsPanel
 ## The direction the strip's effect line is colored by, 0 for none. Kept so
 ## the news panel colors its effect line the same way (decisions.md D398).
 var _event_change: int = 0
+## The parts of the event box the mouse is on now: the box, the text in it.
+## The box is lit while there is any (D426).
+var _event_parts_under_mouse: Dictionary[Control, bool] = {}
 
 ## YOU WERE WIPED OUT (D274). Built the first time it is needed, so it is
 ## added after the news and sits in front of it.
@@ -587,7 +590,11 @@ func _ensure_market_tabs() -> void:
 	_event_panel.gui_input.connect(_on_event_strip_input)
 	_event_flavour.gui_input.connect(_on_event_strip_input)
 	_event_panel.tooltip_text = "Click for the year in review"
-	_event_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	# It lights under the mouse, as a clickable row does, and keeps the plain
+	# cursor (D426). The text inside takes the mouse too, so both report.
+	for part: Control in [_event_panel, _event_flavour]:
+		part.mouse_entered.connect(_on_event_strip_mouse_entered.bind(part))
+		part.mouse_exited.connect(_on_event_strip_mouse_exited.bind(part))
 
 	if _news_panel != null and _year_digest == null:
 		_year_digest = YearDigestScene.instantiate()
@@ -1136,6 +1143,27 @@ func _validate_buy_row(row: StalkRow, shares: int) -> void:
 ## A click on the year's event in a StalkleHeads match opens the news panel,
 ## with the year in review, whether or not the event is long enough for
 ## ... MORE.
+## Lights the event box while the mouse is inside it and a click would open
+## the year in review (D426). Year 0 has no year to review, so it stays dark.
+func _on_event_strip_mouse_entered(part: Control) -> void:
+	_event_parts_under_mouse[part] = true
+	show_event_strip_lit(_session.state().year > 0)
+
+
+func _on_event_strip_mouse_exited(part: Control) -> void:
+	_event_parts_under_mouse.erase(part)
+	show_event_strip_lit(not _event_parts_under_mouse.is_empty() and _session.state().year > 0)
+
+
+## Public for tests, which have no mouse.
+func show_event_strip_lit(lit: bool) -> void:
+	_event_panel.theme_type_variation = &"PanelHover" if lit else &""
+
+
+func is_event_strip_lit() -> bool:
+	return _event_panel.theme_type_variation == &"PanelHover"
+
+
 func _on_event_strip_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:

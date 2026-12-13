@@ -538,6 +538,29 @@ func test_clicking_a_row_away_from_its_name_stays_on_the_exchange() -> void:
 	assert_eq(_tabs().current_tab(), MarketTabs.Tab.EXCHANGE)
 
 
+## The event box lights as a row does, keeps the plain cursor, and goes back
+## (D426).
+func test_the_event_box_lights_and_keeps_the_plain_cursor() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	var box: PanelContainer = _screen.get_node("%EventPanel")
+	assert_eq(box.mouse_default_cursor_shape, 0)
+	assert_false(_screen.is_event_strip_lit())
+	_screen.show_event_strip_lit(true)
+	assert_eq(box.theme_type_variation, &"PanelHover")
+	_screen.show_event_strip_lit(false)
+	assert_eq(box.theme_type_variation, &"")
+	# The text inside takes the mouse too: moving from it onto the box's
+	# edge must not leave the box dark.
+	var text: Control = _screen.get_node("%EventFlavour")
+	text.mouse_entered.emit()
+	assert_true(_screen.is_event_strip_lit())
+	box.mouse_entered.emit()
+	text.mouse_exited.emit()
+	assert_true(_screen.is_event_strip_lit())
+	box.mouse_exited.emit()
+	assert_false(_screen.is_event_strip_lit())
+
+
 ## A company's row lights, whole, while the mouse is on its symbol or name,
 ## the two cells that open the company, and nowhere else on it (D424). It keeps
 ## the plain cursor.

@@ -16439,3 +16439,36 @@ click opens the year in review. It keeps the hand until the owner chooses
 from mockups whether it lights, and how.
 `test_row_hover.gd` lists the files that may set the hand, so a new one
 fails.
+
+### D426 - The event box lights as a row does; a trial key switches the color
+
+**Date:** 2026-12-13. **Asked for by:** the owner, from mockups: a build that
+"uses the full fill on the event box, same as row highlights", with "a hotkey
+to let me switch the row highlight color between the two options you showed
+me before. The current one, and the lighter one I initially rejected".
+
+**Decision.**
+
+- **The event box** at the top of the StalkleHeads screen lights with the
+  rows' fill while the mouse is in it, and shows the plain cursor. It does not
+  light in year 0, when a click opens nothing. With this, the pointing hand
+  is set in the table kit's link cell only, and `test_row_hover.gd` fails if
+  another file sets it.
+- **A trial, to be removed:** F2 switches the fill of every hover style
+  between the green fill (look A, in the Theme) and the selected line's band
+  (look B). `HoverTrial` (`src/ui/hover_trial.gd`) does it by changing the
+  Theme's styles while the game runs; nothing is saved. `Stage` reads the
+  key. The builder took "the lighter one" to be look B, the only other fill
+  shown.
+
+**How the box knows the mouse is in it.** The text inside takes the mouse
+too, so the box and the text each report entering and leaving, and the box is
+lit while the mouse is on either. Reading the mouse's position instead did
+not work when the pointer was placed by the shot tool.
+
+**When the owner chooses.** Remove `HoverTrial`, the key in `Stage`, the
+trial's test and the `--band` option in `tools/stalkleheads_shot.gd`. If look
+B wins, put its color in the five hover styles in the Theme.
+
+**Known fault of look A, seen in the mockup:** the event's orange text is
+harder to read on the green fill.

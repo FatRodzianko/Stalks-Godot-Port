@@ -693,6 +693,18 @@ bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
 border_width_bottom = 1
 border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_evhov"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16470589, 0.22745098, 0.19607843, 1)
+
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
@@ -917,6 +929,8 @@ OverlayFrame/base_type = &"PanelContainer"
 OverlayFrame/styles/panel = SubResource("StyleBoxFlat_ovrly")
 Panel/styles/panel = SubResource("StyleBoxFlat_l57tj")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_x7mtd")
+PanelHover/base_type = &"PanelContainer"
+PanelHover/styles/panel = SubResource("StyleBoxFlat_evhov")
 PopoverBox/base_type = &"PanelContainer"
 PopoverBox/styles/panel = SubResource("StyleBoxFlat_popbx")
 PopupMenu/colors/font_color = Color(0.90588236, 0.93333334, 0.9137255, 1)

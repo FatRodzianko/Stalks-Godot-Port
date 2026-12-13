@@ -124,7 +124,8 @@ func test_each_hover_style_has_its_rest_styles_padding() -> void:
 	var pairs: Dictionary[StringName, StringName] = {}
 	pairs.merge(CellRow.HOVER_LOOKS)
 	pairs.merge(CompanyRow.HOVER_LOOKS)
-	assert_eq(pairs.size(), 5)
+	pairs[&"PanelContainer"] = &"PanelHover"
+	assert_eq(pairs.size(), 6)
 	for rest: StringName in pairs:
 		var rest_box: StyleBox = THEME.get_stylebox(&"panel", rest)
 		var hover_box: StyleBox = THEME.get_stylebox(&"panel", pairs[rest])
@@ -158,13 +159,12 @@ func test_the_base_games_holding_row_does_not_light() -> void:
 
 ## Only links show the pointing hand (D424, D425): in `src/ui` it is set in
 ## the table kit's link cell and its clickable heading cell (which a sortable
-## heading then clears), and on the event box, which is not decided yet.
+## heading then clears).
 func test_the_pointing_hand_is_set_nowhere_else() -> void:
 	var found: PackedStringArray = []
 	_find_hands("res://src/ui", found)
 	found.sort()
 	assert_eq(found, PackedStringArray([
-		"res://src/ui/screens/gameplay/gameplay_screen.gd",
 		"res://src/ui/widgets/cell_row.gd",
 	]))
 
@@ -178,3 +178,15 @@ func _find_hands(folder: String, found: PackedStringArray) -> void:
 		var text: String = FileAccess.get_file_as_string(folder.path_join(name))
 		if text.contains("CURSOR_POINTING_HAND") or text.contains("mouse_default_cursor_shape = 2"):
 			found.append(folder.path_join(name))
+
+
+## TRIAL (D426): F2 switches every hover style between the green fill and the
+## selected line's band. The Theme is shared, so the test puts it back.
+func test_the_trial_key_switches_every_hover_style_and_back() -> void:
+	assert_false(HoverTrial.is_band(), "a run starts on the green fill")
+	HoverTrial.switch_look()
+	for style: StringName in HoverTrial.STYLES:
+		assert_eq((THEME.get_stylebox(&"panel", style) as StyleBoxFlat).bg_color, HoverTrial.BAND, String(style))
+	HoverTrial.switch_look()
+	for style: StringName in HoverTrial.STYLES:
+		assert_eq((THEME.get_stylebox(&"panel", style) as StyleBoxFlat).bg_color, HoverTrial.FILL, String(style))
