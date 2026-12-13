@@ -1,6 +1,6 @@
 extends GutTest
-## The help cursor over a glossary term, and the right-click that opens the
-## glossary at it (decisions.md D416, D419).
+## The "?" over a glossary term, and the right-click that opens the glossary
+## at it (decisions.md D416).
 ##
 ## What is not here: the pointer itself. Which control the pointer is over is
 ## Godot's to say, and it says so only for a real pointer in a real window, so
@@ -91,54 +91,43 @@ func test_text_that_only_contains_a_linked_text_gives_no_term() -> void:
 	assert_eq(GlossaryLinks.term_for("Note: " + TermTips.PE), "")
 
 
-func test_a_term_gets_the_help_cursor() -> void:
-	var host: Main = MainScene.instantiate()
-	add_child_autofree(host)
-	var label: Label = _label(TermTips.DIVIDEND)
-
-	host.glossary_pointer().show_help_on(label)
-
-	assert_eq(label.mouse_default_cursor_shape, Control.CURSOR_HELP)
-
-
-## A sortable heading shows the pointing hand. It must have it back when the
-## pointer leaves, or it would say "help" for the rest of the match.
-func test_a_control_gets_its_own_cursor_back() -> void:
-	var host: Main = MainScene.instantiate()
-	add_child_autofree(host)
-	var heading: Label = _label(TermTips.PE)
-	heading.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var other: Label = _label(TermTips.EPS)
-
-	host.glossary_pointer().show_help_on(heading)
-	host.glossary_pointer().show_help_on(other)
-
-	assert_eq(heading.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND)
-	assert_eq(other.mouse_default_cursor_shape, Control.CURSOR_HELP)
-
-	host.glossary_pointer().show_help_on(null)
-
-	assert_eq(other.mouse_default_cursor_shape, Control.CURSOR_ARROW)
+func test_the_mark_sits_beside_the_arrow_on_whole_pixels() -> void:
+	# At twice the size the 12-pixel arrow covers 6 of the game's pixels.
+	var at: Vector2 = GlossaryPointer._mark_position(
+		Vector2(100.4, 100.6), Vector2(10, 14), Vector2(640, 360), 2.0
+	)
+	assert_eq(at.x, 107.0)
+	assert_eq(at, at.round())
 
 
-func test_a_freed_control_does_not_break_the_next_one() -> void:
-	var host: Main = MainScene.instantiate()
-	add_child_autofree(host)
-	var gone: Label = Label.new()
-	add_child(gone)
-	host.glossary_pointer().show_help_on(gone)
-	gone.free()
-
-	var next: Label = _label(TermTips.EPS)
-	host.glossary_pointer().show_help_on(next)
-
-	assert_eq(next.mouse_default_cursor_shape, Control.CURSOR_HELP)
+func test_the_mark_keeps_clear_of_the_arrow_at_every_enlargement() -> void:
+	var screen: Vector2 = Vector2(640, 360)
+	var mark: Vector2 = Vector2(10, 14)
+	var at: Vector2 = Vector2(100, 100)
+	assert_eq(GlossaryPointer._mark_position(at, mark, screen, 1.0).x, 113.0)
+	assert_eq(GlossaryPointer._mark_position(at, mark, screen, 3.0).x, 105.0)
 
 
-func test_nothing_is_under_the_pointer_at_the_start() -> void:
+func test_the_mark_stands_on_the_tooltips_top_edge() -> void:
+	var offset: Vector2 = ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")
+	var at: Vector2 = Vector2(100, 100)
+	var mark: Vector2 = Vector2(10, 14)
+	var top: float = GlossaryPointer._mark_position(at, mark, Vector2(640, 360), 3.0).y
+	assert_eq(top + mark.y, at.y + offset.y)
+
+
+func test_the_mark_stays_inside_the_screen() -> void:
+	var screen: Vector2 = Vector2(640, 360)
+	var mark: Vector2 = Vector2(10, 14)
+	assert_eq(GlossaryPointer._mark_position(Vector2(639, 2), mark, screen, 2.0), Vector2(630, 0))
+	assert_eq(GlossaryPointer._mark_position(Vector2(0, 359), mark, screen, 2.0), Vector2(7, 346))
+
+
+func test_the_mark_is_hidden_until_a_term_is_under_the_pointer() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
 	await wait_process_frames(2)
+	assert_false((host.glossary_pointer().get_node("%Mark") as Control).visible)
 	assert_eq(host.glossary_pointer().term(), "")
 
 
@@ -146,6 +135,10 @@ func test_the_pointer_takes_no_clicks() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
 	assert_eq(host.glossary_pointer().mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_eq(
+		(host.glossary_pointer().get_node("%Mark") as Control).mouse_filter,
+		Control.MOUSE_FILTER_IGNORE,
+	)
 
 
 func test_asking_for_a_term_in_a_match_opens_the_glossary_at_it() -> void:

@@ -16222,3 +16222,27 @@ P/E heading by the shot tool, the window's cursor read as the help cursor.
 **Not checked.** By eye, by a person; fullscreen; that the cursor returns to
 the hand on a heading with no linked term (NAME, PRICE, CHG) is covered by a
 test of the swap, not seen on screen.
+
+### D420 - The "?" is a bare glyph beside the pointer: a trial
+
+**Date:** 2026-12-13. **Status: a trial**, built so the owner can judge it in
+a build. It replaces D419.
+
+The owner rejected the help cursor (D419): beside headings that have no
+glossary entry and so show the pointing hand, the change of cursor read as a
+fault. The owner then asked for what had been asked for in the first place
+and never shown: "Put the question mark in the correct position without a
+box."
+
+**What is built.** A "?" in the game's font, no box, just right of the arrow
+with its foot on the tooltip's top edge, shown only while the tooltip is up.
+The position and timing are D417's; only the box is gone. A right-click opens
+the glossary at the term, as D416.
+
+**Known when built.** The "?" is drawn over whatever is beside the pointer,
+which is usually the text being pointed at: on the Exchange's P/E heading it
+covers the E.
+
+**The lesson recorded.** The box in D417 was added by the builder to hide that
+fault, and the bare version was not shown to the owner first. A fix for a
+fault in what was asked for is the owner's to choose.

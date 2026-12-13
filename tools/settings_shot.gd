@@ -12,8 +12,9 @@ extends Control
 ## top, scrolled part way and at the end (D415).
 ## `-- --tab=glossary_hover` and `-- --tab=glossary_jump` rest the pointer on a
 ## glossary term and right-click it, which opens the glossary there (D416);
-## see `_play_the_glossary_pointer`. The help cursor itself (D419) is the
-## system's and is not in the pictures.
+## see `_play_the_glossary_pointer`. The system's arrow is not in the pictures.
+## `-- --heading` rests on the Exchange's P/E heading, `-- --figure` on an
+## industry's average.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -102,6 +103,11 @@ func _play_the_glossary_pointer() -> void:
 		var target: Control = _first_linked(game, "Price-earnings (P/E) ratio")
 		if args.has("--heading"):
 			target = _heading(game, "P/E")
+		if args.has("--figure"):
+			# An industry's average: a spot with nothing to its right.
+			var all: Array[Control] = []
+			_all_linked(game, "Price-earnings (P/E) ratio", all)
+			target = all[1]
 		if target == null:
 			push_error("no control links to the P/E term")
 			return
@@ -141,6 +147,14 @@ func _first_linked(node: Node, term: String) -> Control:
 		if found != null:
 			return found
 	return null
+
+
+func _all_linked(node: Node, term: String, into: Array[Control]) -> void:
+	var control: Control = node as Control
+	if control != null and control.is_visible_in_tree() and GlossaryLinks.term_for(control.tooltip_text) == term:
+		into.append(control)
+	for child: Node in node.get_children():
+		_all_linked(child, term, into)
 
 
 ## The first visible label reading `caption`: with `-- --heading`, the pointer
