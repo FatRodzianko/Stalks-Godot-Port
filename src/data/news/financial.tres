@@ -68,6 +68,71 @@ moves = 8
 text = "Unable to keep up with new applications, country clubs return to pre-Jim Crow era membership policies"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
+[sub_resource type="Resource" id="Resource_ind_financial_any_p1_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"teamsters"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p1"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p1"
+industry_id = &"financial"
+text = "Are High Fee Funds the new meta over a passive index fund? The Guys who won't stop calling my house say \"Yes\""
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p2_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"teamsters"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p2"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p2"
+industry_id = &"financial"
+text = "All industry conferences now legally required to be in a Vegas casino"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p3_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"teamsters"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p3"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p3"
+industry_id = &"financial"
+text = "Shortfalls in gambling revenue made up for by skimming a little more off the top"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p4_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"teamsters"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p4"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p4"
+industry_id = &"financial"
+text = "Are managed funds over? Is it time they take a swim with the fishes?"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p5_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"teamsters"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p5"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p5"
+industry_id = &"financial"
+text = "A bloodbath worse than St. Valentine's Massacre"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p5_c1")])
+
 [resource]
 script = ExtResource("5_umhtt")
-industry_reports = Array[ExtResource("4_5syx3")]([SubResource("Resource_3sdgj"), SubResource("Resource_vm4xm"), SubResource("Resource_bpidn"), SubResource("Resource_aq61y"), SubResource("Resource_jvh8b"), SubResource("Resource_o2qpq"), SubResource("Resource_4ohan"), SubResource("Resource_y53mo")])
+industry_reports = Array[ExtResource("4_5syx3")]([SubResource("Resource_3sdgj"), SubResource("Resource_vm4xm"), SubResource("Resource_bpidn"), SubResource("Resource_aq61y"), SubResource("Resource_jvh8b"), SubResource("Resource_o2qpq"), SubResource("Resource_4ohan"), SubResource("Resource_y53mo"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])

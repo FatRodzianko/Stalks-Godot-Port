@@ -154,6 +154,71 @@ industry_id = &"tech"
 text = "BoobTube's Ads+ subscription to still show ads during videos, but with fewer annoying ones."
 move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p5_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_tech_any_p6_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"meowly"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p6"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p6"
+industry_id = &"tech"
+text = "Is Meiwly leaving the {industry} behind? Forcing everyone to stare at their little round exhaust pipes?"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p7_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"meowly"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p7"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p7"
+industry_id = &"tech"
+text = "Cleaning up another hairball. What the latest news at Meowly means for the rest of the {industry} industry"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p8_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"meowly"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p8"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p8"
+industry_id = &"tech"
+text = "There's a mouse in the house and the CatBot isn't doing anything about it"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p9_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"meowly"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p9"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p9"
+industry_id = &"tech"
+text = "Police departments begin to question why their robot partners need to recharge for 20 hours everyday"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p10_c1"]
+script = ExtResource("4_1yehi")
+target = 1
+target_id = &"meowly"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_tech_any_p10"]
+script = ExtResource("4_hcxdw")
+id = &"ind_tech_any_p10"
+industry_id = &"tech"
+text = "Once thought impossible, advances in Super Intelligence solve cat math"
+move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p10_c1")])
+
 [resource]
 script = ExtResource("5_llmmf")
-industry_reports = Array[ExtResource("4_hcxdw")]([SubResource("Resource_4yia1"), SubResource("Resource_j5p02"), SubResource("Resource_l11eu"), SubResource("Resource_fwv65"), SubResource("Resource_itm56"), SubResource("Resource_8m4sl"), SubResource("Resource_og2sm"), SubResource("Resource_a7m0i"), SubResource("Resource_x32vk"), SubResource("Resource_jqyp0"), SubResource("Resource_1yehi"), SubResource("Resource_ind_tech_any_p1"), SubResource("Resource_ind_tech_any_p2"), SubResource("Resource_ind_tech_any_p3"), SubResource("Resource_ind_tech_any_p4"), SubResource("Resource_ind_tech_any_p5")])
+industry_reports = Array[ExtResource("4_hcxdw")]([SubResource("Resource_4yia1"), SubResource("Resource_j5p02"), SubResource("Resource_l11eu"), SubResource("Resource_fwv65"), SubResource("Resource_itm56"), SubResource("Resource_8m4sl"), SubResource("Resource_og2sm"), SubResource("Resource_a7m0i"), SubResource("Resource_x32vk"), SubResource("Resource_jqyp0"), SubResource("Resource_1yehi"), SubResource("Resource_ind_tech_any_p1"), SubResource("Resource_ind_tech_any_p2"), SubResource("Resource_ind_tech_any_p3"), SubResource("Resource_ind_tech_any_p4"), SubResource("Resource_ind_tech_any_p5"), SubResource("Resource_ind_tech_any_p6"), SubResource("Resource_ind_tech_any_p7"), SubResource("Resource_ind_tech_any_p8"), SubResource("Resource_ind_tech_any_p9"), SubResource("Resource_ind_tech_any_p10")])
