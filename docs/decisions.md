@@ -16027,3 +16027,38 @@ mockups in the real game first. This section is what it would be filled from.
 
 **Not checked.** No lawyer has read the reuse statement, and it was read on
 sec.gov, not on Investor.gov.
+
+### D415 - The glossary is a page of the escape menu
+
+**Date:** 2026-12-13. **Asked for by:** the owner: "Mock up the in-game
+glossary in the ESC menu. Since this will be a lot of information, I assume it
+will open in a new scrolling panel." Approved from the mockup the same day.
+
+**Decision.** The escape menu has a GLOSSARY button under YEAR BY YEAR. It
+swaps in a scrolling page with BACK under it. The page lists the 35 terms of
+`docs/glossary.md`, "Financial terms" (D414), in its five groups: the term, its
+standard definition, then a line starting "In the game:". Under the last term
+one line names Investor.gov as the source of the standard definitions.
+
+**How it is built.** Exactly as the YEAR BY YEAR page is (D308): a static
+filler, `GlossaryList` in `src/ui/glossary_list.gd`, puts labels into a
+`VBoxContainer` inside a `ScrollContainer` of the same size, 480 by 200. No new
+Theme style: group headings are `SubHeading` over a `SectionRule`, terms are
+plain labels, definitions and game lines are `Faint`, and a `MinorRule` closes
+each term. It always opens at its top. Escape steps back to the buttons, as it
+does from the other two pages.
+
+**The words.** A definition copied from Investor.gov must not be reworded;
+`docs/glossary.md` marks which those are. The "In the game:" lines, the group
+headings and the credit line were written for this and are the owner's to
+change. The text is held in code, in `GlossaryList.GROUPS`, and repeated from
+the document by hand. A term added to one is added to the other.
+
+**Why one credit line and no mark on each term.** The SEC asks to be named as
+the source. A mark on every entry would tell a player nothing they need.
+
+**What it rules out, for now.** A glossary on the title screen, jumping to a
+group, searching, and a link from a tooltip to its term. None was asked for.
+
+**Not checked.** A real mouse wheel on the page; the page in a multiplayer
+match; a screen larger than 1280 by 720.

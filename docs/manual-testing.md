@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq)
 
 ---
 
@@ -6369,6 +6369,34 @@ never comes.
 14. Click **COMPANY**.
 15. Add up the six figures again.
 16. Check the sum is the figure beside **Total**.
+
+<a id="section-cq"></a>
+
+### CQ - The glossary in the escape menu (decisions.md D415)
+
+One machine, no Steam. To check a checkout before exporting: the file
+`src/ui/glossary_list.gd` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Click **START**.
+4. Press **Escape**.
+5. Check there is a **GLOSSARY** button under **YEAR BY YEAR**.
+6. Click **GLOSSARY**.
+7. Check the page starts with **SHARES AND COMPANIES** and the term **Stock**.
+8. Check the line under Stock's definition says a stock is called a stalk.
+9. Scroll down with the mouse wheel over the list.
+10. Check the list moves and the **BACK** button stays put.
+11. Scroll to the end.
+12. Check the last line names Investor.gov.
+13. Click **BACK**.
+14. Check the menu's buttons are back.
+15. Click **GLOSSARY**.
+16. Check the page is at its top again.
+17. Press **Escape**.
+18. Check the menu's buttons are back, and the menu is still open.
+19. Press **Escape**.
+20. Check the menu is gone and the match is as it was.
 
 
 

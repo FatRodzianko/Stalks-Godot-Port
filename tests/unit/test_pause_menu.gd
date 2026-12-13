@@ -275,3 +275,107 @@ func test_the_title_screens_quit_button_still_asks_nothing() -> void:
 		host.quit_prompt(),
 		"nothing should have asked about quitting from the title screen",
 	)
+
+
+## The glossary (D415): a page of the escape menu, opened by its own button.
+func test_the_glossary_button_swaps_in_the_glossary() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+
+	_press(menu, "GlossaryButton")
+
+	assert_true(menu.is_showing_glossary())
+	assert_false((menu.get_node("%ButtonsPage") as Control).visible, "the buttons are gone")
+	assert_false(menu.is_showing_settings())
+	assert_false(menu.is_showing_history())
+
+
+func test_the_glossary_lists_every_term() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+
+	var texts: PackedStringArray = PackedStringArray()
+	for row: Node in menu.glossary_rows():
+		if row is Label:
+			texts.append((row as Label).text)
+
+	# A heading for each group, three lines for each term, and the credit.
+	var expected: int = GlossaryList.GROUPS.size() + GlossaryList.term_count() * 3 + 1
+	assert_eq(texts.size(), expected)
+	assert_true(texts.has("Stock"), "the first term")
+	assert_true(texts.has("Short sale"), "the last term")
+	assert_true(texts.has(GlossaryList.CREDIT), "the source is named")
+
+
+## The owner asked for this one by name: a stalk is a share of a company.
+func test_the_glossary_says_what_a_stalk_is() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+
+	var found: bool = false
+	for row: Node in menu.glossary_rows():
+		if row is Label and (row as Label).text.contains("One stalk is one share of one company."):
+			found = true
+	assert_true(found)
+
+
+func test_every_glossary_term_has_a_definition_and_a_game_line() -> void:
+	for group: Dictionary in GlossaryList.GROUPS:
+		var entries: Array = group["entries"]
+		assert_gt(entries.size(), 0, "%s has terms" % group["title"])
+		for entry: Array in entries:
+			assert_eq(entry.size(), 3, "term, definition, in the game")
+			for part: String in entry:
+				assert_ne(part.strip_edges(), "", "%s has no empty part" % entry[0])
+
+
+func test_back_from_the_glossary_shows_the_buttons() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+
+	_press(menu, "GlossaryBackButton")
+
+	assert_false(menu.is_showing_glossary())
+	assert_true((menu.get_node("%ButtonsPage") as Control).visible)
+	assert_true(menu.is_open(), "BACK leaves the menu open")
+
+
+func test_escape_on_the_glossary_goes_back_to_the_buttons() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+
+	menu._unhandled_key_input(key)
+
+	assert_false(menu.is_showing_glossary())
+	assert_true(menu.is_open(), "one step back, not out of the menu")
+
+
+func test_reopening_the_menu_does_not_reopen_the_glossary() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+	menu.close()
+
+	menu.open()
+
+	assert_false(menu.is_showing_glossary())
+
+
+func test_the_glossary_opens_at_its_top_each_time() -> void:
+	var menu: PauseMenu = _pause()
+	menu.open()
+	_press(menu, "GlossaryButton")
+	await wait_frames(2)
+	menu.glossary_scroll().scroll_vertical = 400
+	_press(menu, "GlossaryBackButton")
+
+	_press(menu, "GlossaryButton")
+
+	assert_eq(menu.glossary_scroll().scroll_vertical, 0)

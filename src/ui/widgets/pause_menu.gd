@@ -6,7 +6,9 @@ extends Control
 ## when every player presses Ready, so there is no clock to stop — and in a
 ## multiplayer game stopping one would be a way to stall everybody else. What
 ## this is for is the three things a player mid-match otherwise cannot do:
-## change a setting, leave to the title screen, and close the game.
+## change a setting, leave to the title screen, and close the game. It also
+## holds two things to read: the match year by year (D308), and a glossary of
+## the financial terms the game uses (D415).
 ##
 ## It used to say so on screen, in a written-for-the-purpose line. Removed on
 ## 2026-11-16: the game's voice belongs to its author and is not something to
@@ -58,6 +60,11 @@ signal results_requested
 @onready var _history_header_slot: MarginContainer = %HistoryHeaderSlot
 @onready var _history_list: VBoxContainer = %HistoryList
 @onready var _history_back_button: Button = %HistoryBackButton
+@onready var _glossary_button: Button = %GlossaryButton
+@onready var _glossary_page: VBoxContainer = %GlossaryPage
+@onready var _glossary_scroll: ScrollContainer = %GlossaryScroll
+@onready var _glossary_list: VBoxContainer = %GlossaryList
+@onready var _glossary_back_button: Button = %GlossaryBackButton
 
 ## The match under this menu, for its year-by-year page. Read when the page is
 ## shown, never copied, so the page is always up to date.
@@ -74,6 +81,8 @@ func _ready() -> void:
 	_history_button.pressed.connect(show_history)
 	_history_back_button.pressed.connect(show_buttons)
 	_results_button.pressed.connect(_on_results_pressed)
+	_glossary_button.pressed.connect(show_glossary)
+	_glossary_back_button.pressed.connect(show_buttons)
 	YearHistory.add_header(_history_header_slot)
 	close()
 
@@ -121,6 +130,35 @@ func show_buttons() -> void:
 	_buttons_page.visible = true
 	_settings_page.visible = false
 	_history_page.visible = false
+	_glossary_page.visible = false
+
+
+## Swaps in the glossary of financial terms, always from its top (D415).
+## Built like the year-by-year page: a list filled on the way in, in a scroll
+## box, with BACK under it.
+func show_glossary() -> void:
+	GlossaryList.fill(_glossary_list)
+	_glossary_scroll.scroll_vertical = 0
+	_buttons_page.visible = false
+	_settings_page.visible = false
+	_history_page.visible = false
+	_glossary_page.visible = true
+	_glossary_back_button.grab_focus()
+
+
+## True when the glossary is the page on display.
+func is_showing_glossary() -> bool:
+	return _glossary_page.visible
+
+
+## The glossary's scroll box. For the shot tool and tests.
+func glossary_scroll() -> ScrollContainer:
+	return _glossary_scroll
+
+
+## Everything on the glossary page, in order. For tests.
+func glossary_rows() -> Array[Node]:
+	return _glossary_list.get_children()
 
 
 ## Swaps in the year-by-year list: the same list as the result screen's YEAR BY
@@ -185,7 +223,7 @@ func _on_quit_pressed() -> void:
 	quit_requested.emit()
 
 
-## Escape backs out one step: from settings or the year-by-year page to the
+## Escape backs out one step: from settings, the year-by-year page or the glossary to the
 ## buttons, from the buttons to the game. The key that opens the menu is the key that gets rid of it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not visible:
@@ -194,7 +232,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.keycode != KEY_ESCAPE:
 		return
 	accept_event()
-	if is_showing_settings() or is_showing_history():
+	if is_showing_settings() or is_showing_history() or is_showing_glossary():
 		show_buttons()
 		return
 	_on_resume_pressed()

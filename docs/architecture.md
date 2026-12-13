@@ -984,6 +984,10 @@ than parts of a screen:
   export is the only difference between them: the pause menu turns the volume
   audition off, because a bull-market clip arriving mid-match in a bear year,
   heard by one player, is worse than silence.
+- **`GlossaryList`** (`src/ui/glossary_list.gd`) — not a widget but a static
+  filler, like `YearHistory`: it puts the glossary of financial terms into a
+  list. The `PauseMenu`'s GLOSSARY page is the only place that shows it
+  (D415). Its words repeat `docs/glossary.md`, "Financial terms".
 - **`LobbyBrowser`** — the list of online games, inside the title screen's Join
   Game panel. It was a screen of its own until 2026-11-16 (D86).
 - **`ConfirmPanel`** — any yes/no question, including the display revert

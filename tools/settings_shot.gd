@@ -7,6 +7,9 @@ extends Control
 ## dropdown's list open (its radio marks, D315).
 ## `-- --tab=pause` starts a solo match and opens the escape menu's settings
 ## instead: the same `SettingsPanel`, in the pause menu's box.
+## `-- --tab=pause_menu` shows the escape menu's buttons, and `-- --tab=glossary`,
+## `-- --tab=glossary_mid` and `-- --tab=glossary_end` its glossary page at the
+## top, scrolled part way and at the end (D415).
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -26,6 +29,14 @@ func _process(_delta: float) -> void:
 	if _frames == 6 and OS.get_cmdline_user_args().has("--tab=game_list"):
 		var shown: MainMenu = _stage.game().current_screen() as MainMenu
 		(shown.get_node("%GameModeOption") as OptionButton).show_popup()
+	if _frames == 6 and OS.get_cmdline_user_args().has("--tab=glossary_mid"):
+		for child: Node in _stage.game().get_children():
+			if child is PauseMenu:
+				(child as PauseMenu).glossary_scroll().scroll_vertical = 1010
+	if _frames == 6 and OS.get_cmdline_user_args().has("--tab=glossary_end"):
+		for child: Node in _stage.game().get_children():
+			if child is PauseMenu:
+				(child as PauseMenu).glossary_scroll().scroll_vertical = 100000
 	if _frames != 3:
 		return
 	# The studio splash is what is on screen at frame 3 in any run with a real
@@ -34,6 +45,17 @@ func _process(_delta: float) -> void:
 	# the wrong tab without saying so. Asking for the menu outright is what
 	# stops the next thing added in front of it breaking this again.
 	_stage.game().show_menu()
+	var pause_args: PackedStringArray = OS.get_cmdline_user_args()
+	if pause_args.has("--tab=pause_menu") or pause_args.has("--tab=glossary") or pause_args.has("--tab=glossary_mid") or pause_args.has("--tab=glossary_end"):
+		var match_settings: GameSettings = GameSettings.new()
+		match_settings.player_count = 1
+		match_settings.rng_seed = 777
+		_stage.game().start_match(match_settings)
+		_stage.game().show_pause_menu()
+		for child: Node in _stage.game().get_children():
+			if child is PauseMenu and not pause_args.has("--tab=pause_menu"):
+				(child as PauseMenu).show_glossary()
+		return
 	if OS.get_cmdline_user_args().has("--tab=pause"):
 		var settings: GameSettings = GameSettings.new()
 		settings.player_count = 1
