@@ -6400,41 +6400,39 @@ One machine, no Steam. To check a checkout before exporting: the file
 
 <a id="section-cr"></a>
 
-### CR - The game's cursors and the "?" on glossary terms (decisions.md D416, D422)
+### CR - The help cursor on glossary terms (decisions.md D416, D423)
 
-One machine, no Steam, a real mouse, a debug build. To check a checkout before
-exporting: the folder `assets/sprites/cursors` exists.
+One machine, no Steam, a real mouse. To check a checkout before exporting: the
+file `src/ui/glossary_links.gd` exists and `src/ui/game_cursors.gd` does not.
 
 1. Start the game.
-2. Check the pointer is the game's own, in green, and not Windows' white one.
-3. Press **F2**.
-4. Check the pointer turns white.
-5. Press **F2**.
-6. Check it turns green again.
-7. Move the pointer over **SINGLE PLAYER**.
-8. Click **SINGLE PLAYER**.
-9. Set **Game** to **StalkleHeads**.
-10. Click **START**.
-11. Move the pointer onto the **NAME** heading of the table.
-12. Check the pointer is the pointing hand.
-13. Move the pointer onto the **P/E** heading.
-14. Check the pointer is the pointing hand with a question mark.
-15. Check the fingertip did not jump as the question mark appeared.
-16. Move the pointer in small circles over the heading.
-17. Check the question mark moves exactly with the hand.
-18. Click the heading.
-19. Check the table sorts as it did before.
-20. Right-click the **DIV** heading.
-21. Check the glossary opens with **Dividend** as its first line.
-22. Press **Escape**.
-23. Press **Escape**.
-24. Click **MARKET**.
-25. Rest the pointer on **Mood**.
-26. Check the pointer is the plain pointer with a question mark.
-27. Right-click a company's name on the **EXCHANGE** tab.
+2. Check the pointer is Windows' own.
+3. Click **SINGLE PLAYER**.
+4. Set **Game** to **StalkleHeads**.
+5. Click **START**.
+6. Move the pointer onto the **NAME** heading of the table.
+7. Check the pointer is the plain pointer, not the pointing hand.
+8. Check the heading lights up.
+9. Move the pointer onto the **P/E** heading.
+10. Check the pointer is the pointer with a question mark.
+11. Click the heading.
+12. Check the table sorts as it did before.
+13. Right-click the **DIV** heading.
+14. Check the glossary opens with **Dividend** as its first line.
+15. Press **Escape**.
+16. Press **Escape**.
+17. Move the pointer onto a company's name in the table.
+18. Check the pointer is the pointing hand.
+19. Click **MARKET**.
+20. Rest the pointer on **Mood**.
+21. Check the pointer is the pointer with a question mark.
+22. Right-click.
+23. Check the glossary opens at a term.
+24. Press **Escape**.
+25. Press **Escape**.
+26. Click **EXCHANGE**.
+27. Right-click a company's name.
 28. Check nothing opens.
-29. Quit the game.
-30. Check the pointer is Windows' own again.
 
 
 

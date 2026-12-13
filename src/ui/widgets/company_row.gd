@@ -134,7 +134,6 @@ func configure_as_header() -> void:
 	for column: StringName in HEADINGS:
 		var label: Label = _heading_label(column)
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
-		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		_heading_tips[column] = TermTips.fit("%s
 Click to sort, within each industry." % meanings[column])
 		label.gui_input.connect(_on_header_cell_input.bind(column))

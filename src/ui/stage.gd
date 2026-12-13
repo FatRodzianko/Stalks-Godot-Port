@@ -44,23 +44,6 @@ func _ready() -> void:
 	fit_to_window()
 
 
-func _exit_tree() -> void:
-	GameCursors.put_back()
-
-
-## F2 in a debug build switches the cursors between green and white, for
-## judging the two (decisions.md D422). Here and not in `DevOverlay` because
-## the cursors belong to the window, as this does.
-func _input(event: InputEvent) -> void:
-	if not OS.is_debug_build():
-		return
-	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo or key.keycode != KEY_F2:
-		return
-	get_viewport().set_input_as_handled()
-	GameCursors.switch_colors()
-
-
 ## Sizes and centres the picture for the window it is in.
 func fit_to_window() -> void:
 	fit_to(Vector2i(get_viewport_rect().size))
@@ -86,8 +69,6 @@ func fit_to(window: Vector2i) -> void:
 	# Whole pixels. Half a pixel of offset would resample the whole picture and
 	# undo the reason for enlarging by a whole number in the first place.
 	_screen.position = ((Vector2(window) - Vector2(picture)) * 0.5).floor()
-	# The cursors are enlarged with the picture, so their pixels match it.
-	GameCursors.show_at(enlargement)
 
 
 ## The size the game is being drawn at, before it is enlarged. Always 640x360

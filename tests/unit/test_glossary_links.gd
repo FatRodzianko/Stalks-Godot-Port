@@ -1,6 +1,6 @@
 extends GutTest
-## The "?" cursor over a glossary term, and the right-click that opens the
-## glossary at it (decisions.md D416, D422).
+## The help cursor over a glossary term, and the right-click that opens the
+## glossary at it (decisions.md D416, D423).
 ##
 ## What is not here: the pointer itself. Which control the pointer is over is
 ## Godot's to say, and it says so only for a real pointer in a real window, so
@@ -87,6 +87,31 @@ func test_the_real_exchange_headings_are_linked() -> void:
 		assert_true(found.has(term), "%s heading is linked" % term)
 
 
+## A heading that sorts shows the plain cursor, not the pointing hand, so the
+## help cursor on the ones with a glossary term is not a change of hand to
+## pointer (D423). Zero is the plain cursor.
+func test_the_exchanges_sortable_headings_show_the_plain_cursor() -> void:
+	var row: CompanyRow = (load("res://src/ui/widgets/company_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	row.configure_as_header()
+	for label: Node in row.find_children("*", "Label", true, false):
+		assert_eq((label as Label).mouse_default_cursor_shape, 0, String(label.name))
+
+
+func test_the_kits_sortable_headings_show_the_plain_cursor() -> void:
+	var row: CellRow = (load("res://src/ui/widgets/cell_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	row.configure([6, 6])
+	row.show_as_header(["P/E", "NAME"])
+	row.set_cell_sortable(0, TermTips.PE)
+	var sortable: Array[Label] = []
+	for label: Node in row.find_children("*", "Label", true, false):
+		if (label as Label).mouse_filter == Control.MOUSE_FILTER_STOP:
+			sortable.append(label as Label)
+	assert_eq(sortable.size(), 1, "one heading takes the click")
+	assert_eq(sortable[0].mouse_default_cursor_shape, 0)
+
+
 func test_text_that_only_contains_a_linked_text_gives_no_term() -> void:
 	assert_eq(GlossaryLinks.term_for("Note: " + TermTips.PE), "")
 
@@ -119,19 +144,6 @@ func test_a_control_gets_its_own_cursor_back() -> void:
 	host.glossary_pointer().show_help_on(null)
 
 	assert_eq(other.mouse_default_cursor_shape, Control.CURSOR_ARROW)
-
-
-## Godot has no hand with a question mark, so a heading that shows the hand
-## gets the game's own (`GameCursors.HAND_HELP`), and keeps looking clickable.
-func test_a_control_with_the_hand_gets_the_hand_with_a_question_mark() -> void:
-	var host: Main = MainScene.instantiate()
-	add_child_autofree(host)
-	var heading: Label = _label(TermTips.PE)
-	heading.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
-	host.glossary_pointer().show_help_on(heading)
-
-	assert_eq(heading.mouse_default_cursor_shape, GameCursors.HAND_HELP)
 
 
 func test_a_freed_control_does_not_break_the_next_one() -> void:

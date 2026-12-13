@@ -315,6 +315,9 @@ func set_cell_sortable(index: int, tip: String = "") -> void:
 	_sortable[index] = true
 	set_cell_clickable(index)
 	var label: Label = _labels[index]
+	# The plain cursor, not the pointing hand: a heading with a glossary term
+	# shows the help cursor, and a hand beside it read as a fault (D423).
+	label.mouse_default_cursor_shape = PLAIN_CURSOR
 	label.mouse_entered.connect(_on_heading_mouse_entered.bind(index))
 	label.mouse_exited.connect(_on_heading_mouse_exited.bind(index))
 	var words: String = "Click to sort."

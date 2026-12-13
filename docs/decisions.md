@@ -16271,6 +16271,8 @@ game's pixels, and the frame's delay cannot be removed.
 
 ### D422 - The game has its own cursors, and the "?" is part of them: a trial
 
+**Superseded the same day by D423, and its code and pictures removed.**
+
 **Date:** 2026-12-13. **Status: a trial with stand-in art.** Asked for by the
 owner: "use your examples in the game. Make it so a debug build can switch
 between green and white cursors with a button press".
@@ -16314,3 +16316,52 @@ does not have it.
 **Not checked.** The cursors by eye, by anyone. The builder could not read
 the cursor from a real window either: the owner was using the mouse at the
 time and it overrode the test pointer.
+
+### D423 - The help cursor is Windows' own, and sortable headings lose the hand
+
+**Date:** 2026-12-13. **Asked for by:** the owner: "this should just look like
+the player's normal cursor", then yes to the builder's proposal to "switch
+back to Windows' cursors, use its help cursor over glossary terms, and remove
+the pointing hand from the sortable headings, including that line in
+docs/ui-reference.md".
+
+**Decision.**
+
+- Over a control whose tooltip leads to a glossary term, the pointer is
+  Windows' help cursor, the arrow with a question mark. A right-click opens
+  the glossary at the term (D416).
+- A heading that sorts shows the plain cursor, not the pointing hand. It still
+  lights under the mouse and its tooltip still says "Click to sort."
+- The game supplies no cursor pictures. `GameCursors`, its test and its
+  pictures (D422) are removed.
+
+**Why Windows' own.** Only Windows can draw the player's cursor: their size,
+color, scheme and display scaling, including the accessibility settings. A
+game cannot read it. A picture handed to Windows in its place is a different
+cursor, the same size on every screen unless the game scales it, and blind to
+those settings.
+
+**Why the hand had to go from headings.** Windows has a help cursor for the
+plain pointer only. With the hand on sortable headings, the cursor flipped
+between a hand (headings without a term) and the help pointer (headings with
+one), which the owner rejected in D419. Windows' own programs keep the plain
+pointer on sortable headings; the hand there was an earlier session's choice
+(2026-11-22) with no recorded reason. A probe of a real match found the hand
+and a glossary term together on sortable headings only: eleven of them.
+
+**The hand stays** on links: company names, the holdings' names, the news
+panel, the music equalizer. None has a glossary term.
+
+**What was tried on the way, so it is not tried again.**
+
+| Tried | Why it failed |
+|---|---|
+| "?" in the game's font, up and right of the pointer (D416) | too far from the pointer, showed before the tooltip |
+| The same in a box (D417) | added by the builder unasked; "looks very bad" |
+| Windows' help cursor with the hand still on headings (D419) | hand and help pointer flipping |
+| Bare "?" beside the pointer (D420) | looked right, but moved in steps: the game's pixels against the monitor's, and a frame late |
+| The same, kept still (D421) | the owner wanted it to move |
+| The game's own cursor pictures (D422) | not the player's cursor: wrong size, and no good answer for other screens |
+
+**Not checked.** By eye. The builder read the help cursor from a real window
+once (D419); the headings' plain cursor is covered by tests only.

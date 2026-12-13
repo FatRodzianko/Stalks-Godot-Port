@@ -989,16 +989,12 @@ than parts of a screen:
   list. The `PauseMenu`'s GLOSSARY page is the only place that shows it
   (D415). Its words repeat `docs/glossary.md`, "Financial terms".
 - **`GlossaryPointer`** (`src/ui/widgets/glossary_pointer.tscn`) and
-  **`GlossaryLinks`** (`src/ui/glossary_links.gd`) — the "?" cursor over a
-  glossary term (D416, D422). `Main` owns the pointer, above every
+  **`GlossaryLinks`** (`src/ui/glossary_links.gd`) — Windows' help cursor over a
+  glossary term (D416, D423). `Main` owns the pointer, above every
   screen. It finds the term by asking Godot which control is under the
   pointer and looking that control's tooltip up in `GlossaryLinks`; a
   right-click emits `term_requested`, and `Main` opens the pause menu's
   glossary at the term. Nothing that sets a tooltip knows about either.
-- **`GameCursors`** (`src/ui/game_cursors.gd`) — the game's own mouse cursors
-  (D422). `Stage` hands them to Windows, enlarged as the picture is, and
-  gives Windows its own back on the way out. The pictures are in
-  `assets/sprites/cursors/`. `GlossaryPointer` picks the ones with a "?".
 - **`LobbyBrowser`** — the list of online games, inside the title screen's Join
   Game panel. It was a screen of its own until 2026-11-16 (D86).
 - **`ConfirmPanel`** — any yes/no question, including the display revert

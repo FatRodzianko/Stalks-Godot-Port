@@ -574,8 +574,8 @@ definition and then what it is in the game. This section is the source for the
 in-game glossary, the escape menu's GLOSSARY page (decisions.md D415), whose
 text in `src/ui/glossary_list.gd` repeats it by hand. Change one, change the other.
 A term here that has a tooltip in the game can be reached from it: the
-cursor gains a "?" and a right-click opens the glossary at the term (D416,
-D422). The sections above
+pointer becomes Windows' help cursor and a right-click opens the glossary at
+the term (D416, D423). The sections above
 and below define the game's own rules; where one of them already covers a term,
 the entry here points at it and does not repeat it.
 

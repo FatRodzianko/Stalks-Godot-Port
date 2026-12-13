@@ -1,13 +1,13 @@
 class_name GlossaryPointer
 extends Control
-## The "?" cursor over a glossary term, and the right-click that asks for it
-## (decisions.md D416, D422).
+## The help cursor over a glossary term, and the right-click that asks for it
+## (decisions.md D416, D423).
 ##
 ## It covers the whole game and takes no clicks. Each frame it asks which
 ## control the pointer is over, reads that control's tooltip and asks
-## `GlossaryLinks` whether the glossary has the term. If so the cursor becomes
-## one of the game's own with a "?" (`GameCursors`), and a right-click says
-## which term was asked for. It opens nothing itself: the screen host does.
+## `GlossaryLinks` whether the glossary has the term. If so the pointer becomes
+## Windows' help cursor (the arrow with a question mark), and a right-click
+## says which term was asked for. It opens nothing itself: the screen host does.
 ##
 ## **Why one watcher and not a signal from every label.** Tooltips are set at
 ## over a hundred places in some thirty files. Asking Godot what is under the
@@ -16,13 +16,17 @@ extends Control
 ##
 ## **How the cursor is changed.** A control shows the cursor named by its own
 ## `mouse_default_cursor_shape`. While a term's control is under the pointer
-## this sets that to the "?" cursor that goes with it (the hand with a "?" on
-## a sortable heading, the pointer with a "?" elsewhere), and puts back what
-## it was when the pointer leaves.
+## this sets that to the help cursor, and puts back what it was when the
+## pointer leaves.
 ##
-## **What was tried first and dropped** (D416 to D421): a "?" drawn by the
-## game beside the pointer, bare and in a box, following and still, and
-## Windows' own help cursor.
+## **Why Windows' own cursor.** It is the player's cursor: their size, their
+## color, their display scaling. Sortable headings show the plain cursor and
+## not the pointing hand, so nothing flips between a hand and the help cursor
+## (D423).
+##
+## **What was tried and dropped** (D416 to D422): a "?" drawn by the game
+## beside the pointer, bare and in a box, following and still, and cursors of
+## the game's own. docs/decisions.md D423 says why each failed.
 
 
 ## A right-click on a term the glossary has. `term` is its heading there.
@@ -88,19 +92,11 @@ func show_help_on(control: Control) -> void:
 	_helped = control
 	if control != null:
 		_cursor_before = control.mouse_default_cursor_shape
-		control.mouse_default_cursor_shape = help_for(_cursor_before)
+		control.mouse_default_cursor_shape = Control.CURSOR_HELP
 	# Godot picks the cursor when the mouse moves. Without this a pointer at
 	# rest would keep the old one until it next moved.
 	if is_inside_tree():
 		get_viewport().update_mouse_cursor_state()
-
-
-## The "?" cursor that goes with `cursor`: the hand with a "?" for a control
-## that shows the pointing hand, the pointer with a "?" for any other.
-static func help_for(cursor: Control.CursorShape) -> Control.CursorShape:
-	if cursor == Control.CURSOR_POINTING_HAND:
-		return GameCursors.HAND_HELP
-	return Control.CURSOR_HELP
 
 
 ## The glossary term for `hovered` with the pointer at `at` (in the game's own

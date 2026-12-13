@@ -278,8 +278,8 @@ characters. Three things are the same on all of them:
   have 2 px left and right, so a heading's cells stand exactly over the lines'
   cells and selecting a line moves nothing.
 - **Headings.** Each caption is a cell with a faint line down its right edge. One
-  that sorts shows the pointing hand, lights under the mouse and says "Click to
-  sort." in its tooltip. The sorted one is bright and carries the sort mark: the
+  that sorts lights under the mouse and says "Click to sort." in its tooltip.
+  It shows the plain cursor, not the pointing hand (decisions.md D423). The sorted one is bright and carries the sort mark: the
   small white triangle, pointing up for smallest first and down for largest
   first. A figure column's first click puts the largest first; a name column's,
   A to Z.
