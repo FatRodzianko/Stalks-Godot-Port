@@ -67,9 +67,13 @@ func _process(_delta: float) -> void:
 	# With the tooltip, not before it: the tooltip is what says the thing under
 	# the pointer is a term. Gone once the glossary has been asked for, until
 	# the pointer next moves.
-	_mark.visible = not _term.is_empty() and not _asked and _a_tooltip_is_showing()
-	if _mark.visible:
+	var wanted: bool = not _term.is_empty() and not _asked and _a_tooltip_is_showing()
+	# Placed once, when it appears, and then left where it is, as the tooltip
+	# is. Following the pointer looked choppy: the mark moves in the game's
+	# pixels and a frame late, the arrow in the monitor's and at once (D421).
+	if wanted and not _mark.visible:
 		_mark.position = _mark_position(_at, _mark.size, size, _screen_pixels_per_pixel())
+	_mark.visible = wanted
 
 
 ## The term whose "?" is showing, or "". For tests and the shot tool.

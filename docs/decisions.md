@@ -16246,3 +16246,21 @@ covers the E.
 **The lesson recorded.** The box in D417 was added by the builder to hide that
 fault, and the bare version was not shown to the owner first. A fix for a
 fault in what was asked for is the owner's to choose.
+
+### D421 - The "?" stays where it appeared
+
+**Date:** 2026-12-13. **Asked for by:** the owner, on trying D420: "this looks
+much better, but the ? looks very choppy when the mouse moves."
+
+**Cause.** The mark followed the pointer. It can only sit on the game's whole
+pixels, each two or three of the monitor's, and it is drawn a frame after the
+pointer moved. Windows' arrow moves by single monitor pixels and at once. So
+the gap between the two kept changing.
+
+**Decision.** The mark is placed once, when the tooltip appears, and stays
+there until the tooltip goes. That is what the tooltip itself does: Godot
+leaves it where it opened while the pointer moves over the same text.
+
+**Ruled out:** following more smoothly. The mark cannot be placed between the
+game's pixels, and the frame's delay cannot be removed.
+
