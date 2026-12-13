@@ -259,9 +259,11 @@ and sold last year. It persists (70% carries into the next year) and is clamped 
 lets the ledger explain every move.
 
 **The ledger** — the breakdown of a year's price move into its causes (earnings,
-sentiment, standing, regime premium, valuation limits, this year's event, last
-year's event fading, flow), in whole dollars that add up exactly to the move. It is
-the mode's signature screen. Code: `PriceLedger`.
+sentiment, standing, the market tide, regime premium, valuation limits, this
+year's event, last year's event fading, flow, a short squeeze's lift), in whole
+dollars that add up exactly to the move. It is the mode's signature screen, where
+the ten parts are printed as six lines (see **Why the price moved**). Code:
+`PriceLedger`.
 
 **Dividend in tenths** — how StalkleHeads keeps a dividend per share: a whole
 number of tenths of a dollar, so 7 is 0.7 a share. A holder is paid
@@ -290,7 +292,7 @@ stock rather than a better one (§3.10a).
 
 **Constituent** — a company counted in the index. Every company alive at the start of the year is one; a bankrupt company stops being one the year after it fails.
 
-**Yardstick** — BERRY BONDS' role in StalkleHeads. Its 3% yield is the risk-free rate, and the 12.5x base multiple is an 8% earnings yield, five points over it (decisions.md D156).
+**Yardstick** — BERRY BONDS' role in StalkleHeads. Its yield is the risk-free rate: 3% with the market tide at rest, down to 1% with the tide at +120 and up to 5% with it at -120 (decisions.md D389). The 12.5x base multiple is an 8% earnings yield, five points over the 3% at rest (D156); the base does not move when the rate does, because the tide already moves every multiple.
 
 **Earnings pipeline** — `EarningsYearResolver`, the StalkleHeads year: industries, earnings, the event, prices, the index, the mood, bankruptcy, splits and dividends, then the shared settlement. The base game's year is `YearResolver`; the two share only `YearSettlement`.
 

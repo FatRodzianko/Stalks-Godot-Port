@@ -15911,7 +15911,8 @@ pixel-identical to before.
 as one number." After a fund split those are two numbers, so the owner asked
 for it to be made accurate. It now reads: "The whole market as one number."
 then the unchanged line on how it moves, then "It never splits. My Mutuals
-and Me Inc. follows it, and its price can split."
+and Me Inc. follows the index, and its price can split." (The words "the
+index" in place of "it" are the owner's, given later the same day.)
 
 **What this rules out:** reading the fund's stored level as the market index.
 `tests/unit/test_conventions.gd` fails if a file other than the five that
