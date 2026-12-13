@@ -98,7 +98,7 @@ text = "CRT"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Scanlines and curved glass"
+text = "Enable or disable the CRT screen shader"
 
 [node name="NewsRow" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -112,7 +112,7 @@ text = "News"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Show the year's news"
+text = "Show the year's news pop-up"
 
 [node name="MarginRow" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -131,5 +131,5 @@ text = "Ask before a buy borrows on margin"
 [node name="SettingsNote" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"Faint"
-text = "Kept between sessions. Resolution applies in a window; fullscreen uses the whole screen."
+text = "Fullscreen fills the screen using your screen's current resolution. The resolution dropdown is only used in Windowed mode when fullscreen is off."
 autowrap_mode = 3

@@ -5,6 +5,8 @@ extends Control
 ## `-- --tab=single` for the SINGLE PLAYER tab instead, with its Loans box
 ## (the checkboxes, D313), or `-- --tab=game_list` for that tab with the Game
 ## dropdown's list open (its radio marks, D315).
+## `-- --tab=pause` starts a solo match and opens the escape menu's settings
+## instead: the same `SettingsPanel`, in the pause menu's box.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -32,6 +34,16 @@ func _process(_delta: float) -> void:
 	# the wrong tab without saying so. Asking for the menu outright is what
 	# stops the next thing added in front of it breaking this again.
 	_stage.game().show_menu()
+	if OS.get_cmdline_user_args().has("--tab=pause"):
+		var settings: GameSettings = GameSettings.new()
+		settings.player_count = 1
+		settings.rng_seed = 777
+		_stage.game().start_match(settings)
+		_stage.game().show_pause_menu()
+		for child: Node in _stage.game().get_children():
+			if child is PauseMenu:
+				(child as PauseMenu).show_settings()
+		return
 	var menu: MainMenu = _stage.game().current_screen() as MainMenu
 	if menu != null:
 		var mode: MainMenu.Mode = MainMenu.Mode.SETTINGS

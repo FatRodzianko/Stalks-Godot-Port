@@ -625,7 +625,7 @@ for it by hand.
 
 17. Tick **Don't show again** and close the panel.
 18. Ready up for the next year and check no panel appears.
-19. Open **Settings** and check **Show the year's news** is unticked.
+19. Open **Settings** and check **Show the year's news pop-up** is unticked.
 20. Tick it, leave Settings, and ready up again.
 21. Check the panel is back.
 22. Play until a year whose description is cut short in the top strip.
@@ -1918,7 +1918,7 @@ file `src/ui/screens/stalkleheads/side_panel.tscn` exists.
 63. Check a definition appears.
 64. Press Escape.
 65. Click **SETTINGS**.
-66. Untick **Show the year's news**.
+66. Untick **Show the year's news pop-up**.
 67. Click **BACK**.
 68. Click **BACK TO THE GAME**.
 69. Press **Ready for New Year**.
