@@ -10,9 +10,10 @@ extends Control
 ## `-- --tab=pause_menu` shows the escape menu's buttons, and `-- --tab=glossary`,
 ## `-- --tab=glossary_mid` and `-- --tab=glossary_end` its glossary page at the
 ## top, scrolled part way and at the end (D415).
-## `-- --tab=glossary_hover` and `-- --tab=glossary_jump` are the "?" over a
-## term and the right-click that opens the glossary at it (D416); see
-## `_play_the_glossary_pointer`.
+## `-- --tab=glossary_hover` and `-- --tab=glossary_jump` rest the pointer on a
+## glossary term and right-click it, which opens the glossary there (D416);
+## see `_play_the_glossary_pointer`. The help cursor itself (D419) is the
+## system's and is not in the pictures.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -90,7 +91,7 @@ func _process(_delta: float) -> void:
 
 
 ## `-- --tab=glossary_hover`: the pointer rests on the first P/E heading, so
-## the "?" shows. `-- --tab=glossary_jump`: it then right-clicks, and the
+## the pointer is over a term. `-- --tab=glossary_jump`: it then right-clicks, and the
 ## glossary opens at that term. Run these with `--quit-after 20`.
 func _play_the_glossary_pointer() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()

@@ -6400,7 +6400,7 @@ One machine, no Steam. To check a checkout before exporting: the file
 
 <a id="section-cr"></a>
 
-### CR - The "?" on glossary terms (decisions.md D416)
+### CR - The help cursor on glossary terms (decisions.md D416, D419)
 
 One machine, no Steam, a real mouse. To check a checkout before exporting: the
 file `src/ui/glossary_links.gd` exists.
@@ -6410,21 +6410,21 @@ file `src/ui/glossary_links.gd` exists.
 3. Set **Game** to **StalkleHeads**.
 4. Click **START**.
 5. Rest the pointer on the **P/E** heading of the table.
-6. Check the tooltip shows as it did before, and a boxed **?** shows with it, just right of the pointer and standing on the tooltip (D417).
-7. Check the **?** did not show before the tooltip did.
-8. Move the pointer onto a company's name.
-9. Check the **?** is gone.
+6. Check the pointer is the arrow with a question mark (D419).
+7. Check the tooltip shows as it did before.
+8. Move the pointer onto the **NAME** heading.
+9. Check the pointer is the pointing hand.
 10. Rest the pointer on the **DIV** heading of the table.
-11. Check the **?** shows.
+11. Check the pointer is the arrow with a question mark.
 12. Right-click.
 13. Check the glossary opens with **Dividend** as its first line.
-14. Check the tooltip and the **?** are gone.
+14. Check the tooltip is gone.
 15. Click **BACK**.
 16. Click **BACK TO THE GAME**.
 17. Click the **P/E** heading.
 18. Check the table sorts as it did before.
 19. Rest the pointer on **NET** in the side panel, at the right edge of the screen.
-20. Check the **?** shows and is wholly inside the screen.
+20. Check the pointer is the arrow with a question mark.
 21. Right-click.
 22. Check the glossary opens with **Net worth** as its first line.
 23. Press **Escape**.

@@ -9,6 +9,10 @@ extends RefCounted
 ## which is which. **Do not reword a copied definition**; change the game's
 ## line under it instead. A term added here is added there too.
 ##
+## **Every heading is a word the game shows a player** (decisions.md D418),
+## bar Stock, which is there to say what a stalk is. Where the game's word is
+## not the standard one, the definition starts "Standard term: ...".
+##
 ## Presentation only. No state. Every function is static, as `YearHistory`'s
 ## are, and it fills the list the same way.
 
@@ -26,12 +30,11 @@ const GROUPS: Array[Dictionary] = [
 		"entries": [
 			["Stock", "A share of stock is an instrument that signifies an ownership position (called equity) in a corporation, and a claim on its proportional share in the corporation's assets and profits.", "A stock is called a stalk. One stalk is one share of one company."],
 			["Share", "One unit of a company's stock.", "The same thing as one stalk."],
-			["Shares outstanding", "All the shares of a company that exist, whoever holds them.", "Fixed for each company, and doubled when it splits."],
-			["Ticker", "Each publicly traded common stock in the U.S. receives a short abbreviation that identifies it, known as its stock symbol or stock ticker symbol.", "The SYM column."],
-			["Stock market", "A general term for the organized trading of stocks through exchanges, over-the-counter, and computerized trading venues.", "The board of stalks. In StalkleHeads, the EXCHANGE tab."],
+			["Shares (a company's)", "Standard term: shares outstanding. All the shares of a company that exist, whoever holds them.", "Fixed for each company, and doubled when it splits."],
+			["SYM", "Standard term: ticker. Each publicly traded common stock in the U.S. receives a short abbreviation that identifies it, known as its stock symbol or stock ticker symbol.", "The SYM column: each company's short code."],
+			["Exchange", "Standard term: stock market. A general term for the organized trading of stocks through exchanges, over-the-counter, and computerized trading venues.", "The board of stalks. In StalkleHeads, the EXCHANGE tab."],
 			["Investor", "Someone who owns shares in a company.", "INVESTORS on a company's page lists the players who hold it."],
-			["Portfolio", "The combined holdings of stock, bond, commodity, real estate and other investments by an individual or institutional investor.", "Your Stalks, and the HOLDINGS page."],
-			["Market capitalization", "Market capitalization is the value of a corporation determined by multiplying the current public market price of one share of the corporation by the number of total outstanding shares.", "A company's total worth: price times shares. The index moves by the change in it across every company."],
+			["Total worth", "Standard term: market capitalization. Market capitalization is the value of a corporation determined by multiplying the current public market price of one share of the corporation by the number of total outstanding shares.", "Price times shares. The index moves by the change in it across every company."],
 			["Stock split", "An increase in the number of shares of a corporation's stock without a change in the shareholders' equity. Companies often split shares of their stock to make them more affordable to investors.", "Two for one, when a price rises above 150 (above 300 in StalkleHeads). The price halves and your shares double."],
 			["Bankruptcy", "Being unable to pay what is owed. For a company, the point at which its shares may become worthless.", "A stalk whose price reaches 0 fails, and its holders lose their shares."],
 		],
@@ -64,11 +67,8 @@ const GROUPS: Array[Dictionary] = [
 	{
 		"title": "BONDS, BORROWING AND INTEREST",
 		"entries": [
-			["Bond", "A bond is a debt security, similar to an IOU. Borrowers issue bonds to raise money from investors willing to lend them money for a certain amount of time.", "BERRY BONDS FROM DIE HARD. Its price never moves and it pays its holder every year."],
-			["Risk-free rate", "What an investment with next to no risk of loss pays, in practice a government's own debt.", "BERRY BONDS' rate. Every company's earnings yield is shown against it."],
-			["Interest", "The price paid for borrowing money. It is expressed as a percentage rate over a period of time.", "Charged on a loan, and on money owed on margin."],
-			["Compound interest", "Interest paid on principal and on accumulated interest.", "A loan's 6% is compound."],
-			["Principal", "The total amount of money being borrowed or lent; the initial amount of money invested.", "The amount of a loan, before interest."],
+			["Bond", "A bond is a debt security, similar to an IOU. Borrowers issue bonds to raise money from investors willing to lend them money for a certain amount of time.", "BERRY BONDS FROM DIE HARD. Its price never moves and it pays its holder every year. Its rate is lower when the market is high and higher when the market is low."],
+			["Interest", "The price paid for borrowing money. It is expressed as a percentage rate over a period of time.", "Charged on a loan, and on money owed on margin. A loan's 6% is charged on the interest already added too."],
 			["Default", "A failure by an issuer to pay principal or interest when due, or to fulfill other obligations, such as reporting requirements.", "A third missed loan payment. Your cash and stalks are seized."],
 			["Net worth", "Everything a person owns less everything they owe.", "Your cash, plus your shares at today's prices, less what you owe. The highest wins."],
 		],

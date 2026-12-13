@@ -74,8 +74,8 @@ var _leave_prompt: ConfirmPanel
 ## The pause overlay, built the first time Escape is pressed during a match.
 var _pause_menu: PauseMenu
 
-## The "?" beside the pointer over a glossary term (D416). Always there; it
-## shows only over a term, and a right-click does something only in a match.
+## Gives the pointer the help cursor over a glossary term (D416, D419).
+## Always there; a right-click does something only in a match.
 var _glossary_pointer: GlossaryPointer
 
 ## The "quit to desktop?" overlay, built the first time that button is pressed
@@ -313,7 +313,7 @@ func _on_glossary_pointer_term_requested(term: String) -> void:
 	_pause_menu.show_glossary_at(term)
 
 
-## The "?" beside the pointer. For tests.
+## The glossary's pointer watcher. For tests.
 func glossary_pointer() -> GlossaryPointer:
 	return _glossary_pointer
 

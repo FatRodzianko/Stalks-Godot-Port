@@ -16118,6 +16118,9 @@ Multiplayer.
 
 ### D417 - The "?" after its first play test: a trial, not yet approved
 
+**Superseded the same day by D419:** the owner tried it and rejected it. The
+heading fix in the first bullet below stands; the rest is history.
+
 **Date:** 2026-12-13. **Status: a trial.** The owner asked to try it in a
 build and said: "Right now I'm not enthusiastic about it." Windows' own help
 cursor is the alternative still open. Read this as what is in the code, not
@@ -16147,3 +16150,75 @@ pointer set in Windows overlaps it.
 
 **If the help cursor is chosen instead:** a control shows one cursor, so the
 sortable headings would lose their pointing hand while they show it.
+
+### D418 - Every glossary heading is a word the game shows
+
+**Date:** 2026-12-13. **Asked for by:** the owner, on playing the glossary:
+"Why is there an entry for 'risk-free rate'? Is that term used in the game any
+more? ... Did you make sure all the terms in the glossary are actually used in
+the game?" It had not been checked. Checked then, against every string in
+`src/ui` and `src/data`: nine of the 35 headings were words the game never
+shows a player.
+
+**Decision** (the builder's recommendation, which the owner took):
+
+- **Removed:** Risk-free rate, Portfolio, Principal, Compound interest. The
+  game shows nothing by those names.
+- **Renamed to the game's own word,** with the standard term first in the
+  definition: Ticker to SYM, Stock market to Exchange, Market capitalization
+  to Total worth, Shares outstanding to Shares (a company's).
+- **Kept:** Stock. The game says stalk; the entry is where it says a stalk is
+  a share of a company, which the owner asked for by name.
+
+31 terms remain. The Bond entry gained the line about its rate moving against
+the market, and Interest the line about a loan's interest compounding, so
+nothing a removed entry said about the game was lost. The BERRY BONDS rate
+tooltip now leads to Bond; the tooltip that led to Portfolio leads nowhere.
+24 tooltips lead to 19 terms.
+
+**"Shares (a company's)" is not the word approved.** The recommendation said
+"Shares". There is already an entry "Share", and the two side by side read as
+one entry twice. The owner's to change.
+
+**The rule from here:** a heading must be a word a player can find on screen.
+No test checks it: the game's text is spread over scenes, scripts and news
+files, and a word found in one is not proof a player sees it.
+
+### D419 - A glossary term shows Windows' help cursor, not a drawn "?"
+
+**Date:** 2026-12-13. **Asked for by:** the owner, after trying D417 in a
+build: "boxed question mark looks very bad. Why was the box added? Use the
+windows cursor".
+
+**Decision.** Over a control whose tooltip leads to a glossary term, the
+pointer is the system's help cursor (the arrow with a question mark). There is
+no drawn "?" any more. The right-click and the jump to the term are as D416.
+
+**What was tried and dropped, so it is not tried again.**
+
+- A "?" in the game's font up and to the right of the pointer (D416): too far
+  from the pointer, and it showed before the tooltip.
+- The same beside the arrow: it landed on the heading's own letters and could
+  not be read. Not shown to the owner.
+- The same in a box in the tooltip's style (D417): readable, and the owner's
+  verdict was "looks very bad". The box was the builder's addition to fix the
+  line above, not something asked for.
+
+**How.** `GlossaryPointer` sets `mouse_default_cursor_shape` to
+`CURSOR_HELP` on the control under the pointer while a term is there, and
+puts back what the control had when the pointer leaves or the control goes
+away. It then calls `Viewport.update_mouse_cursor_state`, because Godot only
+picks a cursor when the mouse moves.
+
+**What it costs, known when chosen.** A control shows one cursor. A sortable
+heading with a linked term shows the help cursor and not its pointing hand. A
+click on it still sorts, and its tooltip still says "Click to sort."
+
+**The cursor shows at once,** not with the tooltip as D417's "?" did: a cursor
+that changed half a second after arriving would read as a fault.
+
+**Checked.** In a real window, with the real pointer moved onto the Exchange's
+P/E heading by the shot tool, the window's cursor read as the help cursor.
+**Not checked.** By eye, by a person; fullscreen; that the cursor returns to
+the hand on a heading with no linked term (NAME, PRICE, CHG) is covered by a
+test of the swap, not seen on screen.

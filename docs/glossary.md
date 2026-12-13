@@ -573,8 +573,9 @@ The words of real finance that the game shows a player, each with a standard
 definition and then what it is in the game. This section is the source for the
 in-game glossary, the escape menu's GLOSSARY page (decisions.md D415), whose
 text in `src/ui/glossary_list.gd` repeats it by hand. Change one, change the other.
-A term here that has a tooltip in the game can be reached from it: a "?"
-shows by the pointer and a right-click opens the glossary at the term (D416). The sections above
+A term here that has a tooltip in the game can be reached from it: the
+pointer becomes the help cursor and a right-click opens the glossary at the
+term (D416, D419). The sections above
 and below define the game's own rules; where one of them already covers a term,
 the entry here points at it and does not repeat it.
 
@@ -593,6 +594,12 @@ only that its content is not legal advice. Nobody with legal training has
 checked this. A definition marked (ours) had no entry in that glossary and was
 written for this project in plain words.
 
+**Every heading is a word the game shows a player** (decisions.md D418). The
+one exception is Stock, which is there to say what a stalk is. Where the game's
+word is not the standard one (SYM for ticker, total worth for market
+capitalization), the entry is under the game's word and names the standard
+term first.
+
 No accounting body's definitions are used. Those of the FASB, the AICPA and the
 IFRS Foundation are their own copyrighted publications.
 
@@ -608,17 +615,17 @@ See **Stalk**.
 as one stalk. The screens say "shares" for a count ("How many shares you own")
 and "stalks" for the things themselves ("Your Stalks").
 
-**Shares outstanding** — all the shares of a company that exist, whoever holds
+**Shares (a company's)** — the standard term is *shares outstanding*: all the shares of a company that exist, whoever holds
 them. (ours) *In the game:* every StalkleHeads company has a fixed number, which
 doubles when it splits. Earnings per share, the company's total worth and its
 short interest percent are all worked out from it. See **Company**.
 
-**Ticker** — "Each publicly traded common stock in the U.S. receives a short
+**SYM** — the standard term is *ticker*: "Each publicly traded common stock in the U.S. receives a short
 abbreviation that identifies it, known as its stock symbol or stock ticker
 symbol." (SEC) *In the game:* the SYM column. See **Ticker** under StalkleHeads
 terms.
 
-**Stock market** — "A general term for the organized trading of stocks through
+**Exchange** — the standard term is *stock market*: "A general term for the organized trading of stocks through
 exchanges, over-the-counter, and computerized trading venues." (SEC) *In the
 game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
 
@@ -626,11 +633,7 @@ game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
 INVESTORS list on a company's page names the players who hold it. For a
 company whose investors are anonymous it says so and gives no names.
 
-**Portfolio** — "The combined holdings of stock, bond, commodity, real estate
-and other investments by an individual or institutional investor." (SEC) *In
-the game:* Your Stalks, and the HOLDINGS page of the side panel.
-
-**Market capitalization** — "Market capitalization is the value of a corporation
+**Total worth** — the standard term is *market capitalization*: "Market capitalization is the value of a corporation
 determined by multiplying the current public market price of one share of the
 corporation by the number of total outstanding shares." (SEC) *In the game:*
 the tooltips call it a company's "total worth (price times shares)". The index
@@ -729,25 +732,15 @@ moving that way for a while. (ours) *In the game:* the year in review's
 **Bond** — "A bond is a debt security, similar to an IOU. Borrowers issue bonds
 to raise money from investors willing to lend them money for a certain amount of
 time." (SEC) *In the game:* BERRY BONDS FROM DIE HARD. Its price never moves and
-it pays its holder every year. See **Static stalk** and **Bond rate**.
-
-**Risk-free rate** — what an investment with next to no risk of loss pays, in
-practice a government's own debt. (ours) Of United States Treasury securities
-the SEC says they "are considered one of the safest investments because they are
-backed by the full faith and credit of the U.S. government." *In the game:*
-BERRY BONDS' rate, which every company's earnings yield is shown against. See
-**Yardstick**.
+it pays its holder every year. Its rate is lower when the market is high and
+higher when the market is low. See **Static stalk**, **Bond rate** and
+**Yardstick**. Economists call such a rate the risk-free rate; the game does
+not use the phrase.
 
 **Interest** — "The price paid for borrowing money. It is expressed as a
 percentage rate over a period of time." (SEC) *In the game:* charged on a loan
-and on money owed on margin. See **Loan**.
-
-**Compound interest** — "Interest paid on principal and on accumulated
-interest." (SEC) *In the game:* a loan's 6% is compound.
-
-**Principal** — "The total amount of money being borrowed or lent; the initial
-amount of money invested." (SEC) *In the game:* the amount of a loan, before
-interest.
+and on money owed on margin. A loan's 6% is compound: charged on the interest
+already added too. See **Loan**.
 
 **Default** — "A failure by an issuer to pay principal or interest when due, or
 to fulfill other obligations, such as reporting requirements." (SEC) *In the

@@ -48,7 +48,7 @@ static func linked_terms() -> PackedStringArray:
 
 
 static func _build() -> void:
-	_link(TermTips.SYM, "Ticker")
+	_link(TermTips.SYM, "SYM")
 	_link(TermTips.HELD, "Share")
 	_link(TermTips.EPS, "Earnings per share (EPS)")
 	_link(TermTips.PE, "Price-earnings (P/E) ratio")
@@ -57,7 +57,7 @@ static func _build() -> void:
 	_link(TermTips.DIVIDEND, "Dividend")
 	_link(TermTips.INDEX_LEVEL, "Market index")
 	_link(TermTips.MOOD, "Bull market")
-	_link(TermTips.RISK_FREE, "Risk-free rate")
+	_link(TermTips.RISK_FREE, "Bond")
 	_link(TermTips.REVENUE, "Revenue")
 	_link(TermTips.EXPENSES, "Expenses")
 	_link(TermTips.PROFIT, "Profit")
@@ -70,7 +70,6 @@ static func _build() -> void:
 	_link(TermTips.EQUITY_PERCENT, "Margin call")
 	_link(TermTips.MARGIN_CALL, "Margin call")
 	_link(TermTips.margin_interest(), "Interest")
-	_link(TermTips.STALKS_VALUE, "Portfolio")
 	_link(TermTips.NET_WORTH, "Net worth")
 	_link(TermTips.short_interest(), "Short sale")
 

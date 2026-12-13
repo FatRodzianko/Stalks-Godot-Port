@@ -1,56 +1,49 @@
 class_name GlossaryPointer
 extends Control
-## The "?" beside the pointer over a glossary term (decisions.md D416).
+## The help cursor over a glossary term, and the right-click that asks for it
+## (decisions.md D416, D419).
 ##
 ## It covers the whole game and takes no clicks. Each frame it asks which
 ## control the pointer is over, reads that control's tooltip and asks
-## `GlossaryLinks` whether the glossary has the term. If so it shows a "?" by
-## the pointer, and a right-click says which term was asked for. It opens
-## nothing itself: the screen host does.
-##
-## **The mark is a small box in the tooltip's own style** (`TooltipPanel`), not
-## a bare "?": beside the pointer it is nearly always over other text, and a
-## bare glyph there cannot be read (seen in play and in the shot tool,
-## 2026-12-13).
+## `GlossaryLinks` whether the glossary has the term. If so the pointer becomes
+## Windows' help cursor (the arrow with a question mark), and a right-click
+## says which term was asked for. It opens nothing itself: the screen host does.
 ##
 ## **Why one watcher and not a signal from every label.** Tooltips are set at
 ## over a hundred places in some thirty files. Asking Godot what is under the
 ## pointer needs none of them changed, and a tooltip added later is linked by
 ## one line in `GlossaryLinks`.
 ##
-## **The mark is the one thing here placed by coordinates.** It follows the
-## pointer, which no container can do. It is kept on whole pixels and inside
-## the screen.
+## **How the cursor is changed.** A control shows the cursor named by its own
+## `mouse_default_cursor_shape`. While a term's control is under the pointer
+## this sets that to the help cursor, and puts back what it was when the
+## pointer leaves. So a sortable heading shows the help cursor and not its
+## pointing hand; a click on it still sorts. The owner chose that (D419).
+##
+## **Two things were tried first and dropped** (D417, D419): a "?" in the
+## game's font beside the pointer, which landed on other text and could not be
+## read, and the same in a box, which the owner rejected.
 
 
 ## A right-click on a term the glossary has. `term` is its heading there.
 signal term_requested(term: String)
 
 
-## The system arrow's width, in the screen's own pixels. The mark starts just
-## right of it. Windows' standard arrow; a larger pointer set in Windows will
-## overlap the mark.
-const POINTER_SCREEN_WIDTH: float = 12.0
-
-## The gap between the arrow and the mark, in the game's pixels.
-const MARK_GAP: int = 1
-
-@onready var _mark: PanelContainer = %Mark
-
 var _at: Vector2 = Vector2.ZERO
 var _term: String = ""
-var _asked: bool = false
 
-
-func _ready() -> void:
-	_mark.visible = false
+## The control now showing the help cursor, and the cursor it had before.
+var _helped: Control = null
+# Starts as this node's own, which is the plain one. Godot's name for the
+# plain cursor is not written here: the conventions test reads the word in it
+# as a leftover placeholder.
+var _cursor_before: Control.CursorShape = mouse_default_cursor_shape
 
 
 func _input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null:
 		_at = motion.position
-		_asked = false
 		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
@@ -59,67 +52,69 @@ func _input(event: InputEvent) -> void:
 		return
 	# Not marked as handled: the click goes on to the control, which is what
 	# makes Godot put its tooltip away.
-	_asked = true
 	term_requested.emit(_term)
 
 
 func _process(_delta: float) -> void:
-	_term = _term_under_the_pointer()
-	# With the tooltip, not before it: the tooltip is what says the thing under
-	# the pointer is a term. Gone once the glossary has been asked for, until
-	# the pointer next moves.
-	_mark.visible = not _term.is_empty() and not _asked and _a_tooltip_is_showing()
-	if _mark.visible:
-		_mark.position = _mark_position(_at, _mark.size, size, _screen_pixels_per_pixel())
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	var owner_of_tip: Control = tooltip_owner(hovered, _at)
+	_term = ""
+	if owner_of_tip != null:
+		_term = GlossaryLinks.term_for(_tooltip_of(owner_of_tip, _at))
+	if _term.is_empty():
+		show_help_on(null)
+	else:
+		# The control under the pointer is the one whose cursor Godot shows,
+		# even when the tooltip belongs to a parent.
+		show_help_on(hovered)
 
 
-## The term whose "?" is showing, or "". For tests and the shot tool.
+func _exit_tree() -> void:
+	show_help_on(null)
+
+
+## The term under the pointer, or "". For tests and the shot tool.
 func term() -> String:
 	return _term
 
 
-## Where the mark goes for a pointer at `at`: beside the arrow, standing on
-## the tooltip like a tab, on whole pixels, and moved back inside a screen of `screen` if it would leave.
-## `enlargement` is how many of the monitor's pixels one of the game's covers,
-## since the arrow is drawn by Windows and does not grow with the game.
-static func _mark_position(
-	at: Vector2, mark: Vector2, screen: Vector2, enlargement: float
-) -> Vector2:
-	var arrow: float = ceilf(POINTER_SCREEN_WIDTH / maxf(enlargement, 1.0))
-	# Its foot rests on the tooltip's top edge, which is this far below the tip.
-	var drop: Vector2 = ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")
-	var wanted: Vector2 = (at + Vector2(arrow + MARK_GAP, drop.y - mark.y)).round()
-	var limit: Vector2 = (screen - mark).max(Vector2.ZERO)
-	return wanted.clamp(Vector2.ZERO, limit)
-
-
-## How much the game's picture is enlarged on the monitor (`Stage` does it).
-func _screen_pixels_per_pixel() -> float:
-	return get_viewport().get_screen_transform().get_scale().x
-
-
-## Godot shows a tooltip in a small window of its own inside the game's
-## picture, styled `TooltipPanel`. There is no question to ask Godot directly.
-func _a_tooltip_is_showing() -> bool:
-	for window: Window in get_viewport().get_embedded_subwindows():
-		if window.visible and window.theme_type_variation == &"TooltipPanel":
-			return true
-	return false
-
-
-func _term_under_the_pointer() -> String:
-	return term_at(get_viewport().gui_get_hovered_control(), _at)
+## Gives `control` the help cursor, and gives the control that had it before
+## its own cursor back. `null` only gives back.
+func show_help_on(control: Control) -> void:
+	if control == _helped:
+		return
+	if _helped != null and is_instance_valid(_helped):
+		_helped.mouse_default_cursor_shape = _cursor_before
+	_helped = control
+	if control != null:
+		_cursor_before = control.mouse_default_cursor_shape
+		control.mouse_default_cursor_shape = Control.CURSOR_HELP
+	# Godot picks the cursor when the mouse moves. Without this a pointer at
+	# rest would keep the old one until it next moved.
+	if is_inside_tree():
+		get_viewport().update_mouse_cursor_state()
 
 
 ## The glossary term for `hovered` with the pointer at `at` (in the game's own
-## coordinates), or "". Godot shows the tooltip of the control under the
-## pointer, or of the nearest parent that has one. This walks the same way.
+## coordinates), or "".
 static func term_at(hovered: Control, at: Vector2) -> String:
+	var from: Control = tooltip_owner(hovered, at)
+	if from == null:
+		return ""
+	return GlossaryLinks.term_for(_tooltip_of(from, at))
+
+
+## Godot shows the tooltip of the control under the pointer, or of the nearest
+## parent that has one. This walks the same way and returns that control.
+static func tooltip_owner(hovered: Control, at: Vector2) -> Control:
 	var control: Control = hovered
 	while control != null:
-		var local: Vector2 = control.get_global_transform().affine_inverse() * at
-		var tooltip: String = control.get_tooltip(local)
-		if not tooltip.is_empty():
-			return GlossaryLinks.term_for(tooltip)
+		if not _tooltip_of(control, at).is_empty():
+			return control
 		control = control.get_parent() as Control
-	return ""
+	return null
+
+
+static func _tooltip_of(control: Control, at: Vector2) -> String:
+	var local: Vector2 = control.get_global_transform().affine_inverse() * at
+	return control.get_tooltip(local)

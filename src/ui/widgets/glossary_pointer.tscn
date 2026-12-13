@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://src/ui/widgets/glossary_pointer.gd" id="1_pointer"]
 
 [node name="GlossaryPointer" type="Control"]
-z_index = 100
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,15 +11,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_pointer")
-
-[node name="Mark" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-theme_type_variation = &"TooltipPanel"
-
-[node name="Text" type="Label" parent="Mark"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"TooltipLabel"
-text = "?"
