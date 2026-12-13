@@ -74,7 +74,7 @@ var _leave_prompt: ConfirmPanel
 ## The pause overlay, built the first time Escape is pressed during a match.
 var _pause_menu: PauseMenu
 
-## The "?" beside the pointer over a glossary term (D416, D420).
+## The "?" cursor over a glossary term (D416, D422).
 ## Always there; a right-click does something only in a match.
 var _glossary_pointer: GlossaryPointer
 

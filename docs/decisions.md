@@ -16225,6 +16225,8 @@ test of the swap, not seen on screen.
 
 ### D420 - The "?" is a bare glyph beside the pointer: a trial
 
+**Superseded the same day by D422.**
+
 **Date:** 2026-12-13. **Status: a trial**, built so the owner can judge it in
 a build. It replaces D419.
 
@@ -16249,6 +16251,9 @@ fault in what was asked for is the owner's to choose.
 
 ### D421 - The "?" stays where it appeared
 
+**Superseded the same day by D422:** the owner wanted it to move with the
+pointer, smoothly.
+
 **Date:** 2026-12-13. **Asked for by:** the owner, on trying D420: "this looks
 much better, but the ? looks very choppy when the mouse moves."
 
@@ -16264,3 +16269,48 @@ leaves it where it opened while the pointer moves over the same text.
 **Ruled out:** following more smoothly. The mark cannot be placed between the
 game's pixels, and the frame's delay cannot be removed.
 
+### D422 - The game has its own cursors, and the "?" is part of them: a trial
+
+**Date:** 2026-12-13. **Status: a trial with stand-in art.** Asked for by the
+owner: "use your examples in the game. Make it so a debug build can switch
+between green and white cursors with a button press".
+
+**The problem it answers.** The owner wanted the "?" to move with the pointer,
+smoothly (after D420), and did not want it still (D421). A "?" the game draws
+beside Windows' cursor cannot do that: it moves in the game's pixels, two or
+three of the monitor's at a time, and a frame after the cursor. And Windows
+has a help cursor only for the plain pointer, not for the pointing hand the
+sortable headings show (D419).
+
+**Decision.** The game hands Windows its own cursor pictures
+(`GameCursors`, `src/ui/game_cursors.gd`): the plain pointer, the pointing
+hand, and each with a "?". Windows draws them, so they move exactly with the
+mouse. Over a glossary term `GlossaryPointer` swaps a control's cursor for the
+"?" one that goes with it, and puts it back afterwards. Nothing is drawn by
+the game any more.
+
+- **Every cursor in the game changes,** menus included, not only the "?"
+  ones: a "?" cursor in the game's style beside Windows' own plain one would
+  not match.
+- **The pictures are enlarged with the game's picture** by the same whole
+  number, so their pixels are the size of the game's.
+- **Godot has no "hand with a question mark" shape.** That picture is put on
+  the cross shape, which nothing in the game uses. If something ever needs a
+  real cross cursor, move it.
+- **The cursors are given back on the way out** (`GameCursors.put_back`).
+  Without that Godot reports the pictures as leaked every time the game
+  closes.
+
+**The art is a stand-in.** The eight files in `assets/sprites/cursors/` were
+drawn by the builder as examples and the owner has said the pointer looks
+large and crooked. They are there so the approach can be judged in a build.
+The owner's own drawings replace them: same file names, and `POINTS` in
+`game_cursors.gd` if a picture's point has moved.
+
+**F2 in a debug build** switches between the green set and the white set
+(`Stage._input`). It is for choosing; it is not saved and a release build
+does not have it.
+
+**Not checked.** The cursors by eye, by anyone. The builder could not read
+the cursor from a real window either: the owner was using the mouse at the
+time and it overrode the test pointer.
