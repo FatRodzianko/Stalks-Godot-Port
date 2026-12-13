@@ -15982,18 +15982,18 @@ Three texts on the settings panel (`src/ui/widgets/settings_panel.tscn`),
 which the title screen's SETTINGS tab and the escape menu both show:
 
 - The note under the rows was "Kept between sessions. Resolution applies in a
-  window; fullscreen uses the whole screen." It is now "Fullscreen fills the
-  screen using your screen's current resolution. The resolution dropdown is
-  only used in Windowed mode when fullscreen is off." The owner does not want
-  a semicolon in a line like this.
+  window; fullscreen uses the whole screen." It is now "Resolution is for
+  windowed mode only. Fullscreen uses your screen's current resolution." The
+  owner does not want a semicolon in a line like this. (A longer wording, also
+  the owner's, stood for one commit and made the escape menu a line taller.)
 - The CRT box was "Scanlines and curved glass". It is now "Enable or disable
   the CRT screen shader".
 - The News box was "Show the year's news". It is now "Show the year's news
   pop-up".
 
-**What it moves.** On the title screen the note stays two lines. In the
-escape menu the note is three lines where it was two, and the CRT caption is
-longer, so the menu's box is one line taller and wider. Nothing else moves.
+**What it moves.** The note is two lines in both menus, as it was. In the
+escape menu the CRT caption is longer, so the menu's box is wider. Nothing
+else moves.
 
 **What it drops.** The note no longer says the settings are kept between
 sessions. They still are.

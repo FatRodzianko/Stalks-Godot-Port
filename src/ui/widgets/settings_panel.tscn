@@ -131,5 +131,5 @@ text = "Ask before a buy borrows on margin"
 [node name="SettingsNote" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"Faint"
-text = "Fullscreen fills the screen using your screen's current resolution. The resolution dropdown is only used in Windowed mode when fullscreen is off."
+text = "Resolution is for windowed mode only. Fullscreen uses your screen's current resolution."
 autowrap_mode = 3
