@@ -255,8 +255,10 @@ and sold last year. It persists (70% carries into the next year) and is clamped 
 5% of fair value either way.
 
 **The price identity** — StalkleHeads' whole price model:
-`price = int(fair_value + event_carry + flow)`. Nothing is hidden in it, which is what
-lets the ledger explain every move.
+`price = int(fair_value + event_carry + flow)`, plus a short squeeze's lift in
+whole dollars while a squeeze is in the price (`CompanyState.squeeze_premium`,
+decisions.md D213). Nothing is hidden in it, which is what lets the ledger explain
+every move.
 
 **The ledger** — the breakdown of a year's price move into its causes (earnings,
 sentiment, standing, the market tide, regime premium, valuation limits, this
