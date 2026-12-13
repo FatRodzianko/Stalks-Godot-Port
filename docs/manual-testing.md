@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs)
 
 ---
 
@@ -6433,6 +6433,46 @@ file `src/ui/glossary_links.gd` exists and `src/ui/game_cursors.gd` does not.
 26. Click **EXCHANGE**.
 27. Right-click a company's name.
 28. Check nothing opens.
+
+<a id="section-cs"></a>
+
+### CS - Clickable rows light under the mouse (decisions.md D424)
+
+One machine, no Steam, a real mouse. To check a checkout before exporting: the
+file `tests/unit/test_row_hover.gd` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Move the pointer onto a company's name in the table.
+6. Check the whole row lights up green.
+7. Check the pointer is the plain pointer, not the pointing hand.
+8. Move the pointer along the same row onto its price.
+9. Check the row is no longer lit.
+10. Move the pointer onto the row's **BUY** button.
+11. Check the row is not lit.
+12. Move the pointer back onto the company's symbol.
+13. Check the row lights up.
+14. Click.
+15. Check the company's page opens.
+16. Click **EXCHANGE**.
+17. Move the pointer onto an industry line such as **ENERGY**.
+18. Check the whole line lights up.
+19. Check the pointer is the plain pointer.
+20. Move the pointer down the table without stopping.
+21. Check only the row under the pointer is lit, and no row stays lit behind it.
+22. Click **INDUSTRIES**.
+23. Move the pointer onto an industry's row.
+24. Check the row lights up.
+25. Click the row.
+26. Check that row is now shown as selected.
+27. Move the pointer off it and back on.
+28. Check the selected row looks the same with the pointer on it.
+29. Move the pointer onto a different row, a striped one.
+30. Check it lights up.
+31. Move the pointer off it.
+32. Check it is striped again.
 
 
 

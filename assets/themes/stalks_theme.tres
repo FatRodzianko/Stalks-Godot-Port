@@ -656,6 +656,43 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.11764706, 0.16862746, 0.14117648, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tlhov"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trhov"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cardh"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16470589, 0.22745098, 0.19607843, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hcrdh"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.18431373, 0.41960785, 0.29803923, 1)
+border_width_bottom = 1
+border_color = Color(0.23529412, 0.3137255, 0.28235295, 1)
+
 [resource]
 default_font = ExtResource("1_pr7vg")
 default_font_size = 12
@@ -689,6 +726,8 @@ Button/styles/normal = SubResource("StyleBoxFlat_g55ww")
 Button/styles/pressed = SubResource("StyleBoxFlat_fws6u")
 Card/base_type = &"PanelContainer"
 Card/styles/panel = SubResource("StyleBoxFlat_jvsy5")
+CardHover/base_type = &"PanelContainer"
+CardHover/styles/panel = SubResource("StyleBoxFlat_cardh")
 Caution/base_type = &"Label"
 Caution/colors/font_color = Color(0.90588236, 0.8117647, 0.43137255, 1)
 Caution/font_sizes/font_size = 12
@@ -793,6 +832,8 @@ HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slfillhi")
 HSlider/styles/slider = SubResource("StyleBoxFlat_slider")
 HeaderCard/base_type = &"PanelContainer"
 HeaderCard/styles/panel = SubResource("StyleBoxFlat_ln4sa")
+HeaderCardHover/base_type = &"PanelContainer"
+HeaderCardHover/styles/panel = SubResource("StyleBoxFlat_hcrdh")
 HeaderCell/base_type = &"Label"
 HeaderCell/colors/font_color = Color(0.43137255, 0.5058824, 0.4627451, 1)
 HeaderCell/styles/normal = SubResource("StyleBoxFlat_hcell")
@@ -942,6 +983,8 @@ SuggestionItem/styles/normal = SubResource("StyleBoxEmpty_sugitem")
 SuggestionItem/styles/pressed = SubResource("StyleBoxFlat_suglit")
 TableLine/base_type = &"PanelContainer"
 TableLine/styles/panel = SubResource("StyleBoxFlat_tline")
+TableLineHover/base_type = &"PanelContainer"
+TableLineHover/styles/panel = SubResource("StyleBoxFlat_tlhov")
 TableLineSelected/base_type = &"PanelContainer"
 TableLineSelected/styles/panel = SubResource("StyleBoxFlat_tlsel")
 TableLineStripe/base_type = &"PanelContainer"
@@ -950,6 +993,8 @@ TableNote/base_type = &"Faint"
 TableNote/styles/normal = SubResource("StyleBoxEmpty_trow")
 TableRow/base_type = &"PanelContainer"
 TableRow/styles/panel = SubResource("StyleBoxEmpty_trow")
+TableRowHover/base_type = &"PanelContainer"
+TableRowHover/styles/panel = SubResource("StyleBoxFlat_trhov")
 TableRowSelected/base_type = &"PanelContainer"
 TableRowSelected/styles/panel = SubResource("StyleBoxFlat_trsel")
 TableText/base_type = &"Label"

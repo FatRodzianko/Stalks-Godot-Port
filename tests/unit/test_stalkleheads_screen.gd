@@ -538,6 +538,28 @@ func test_clicking_a_row_away_from_its_name_stays_on_the_exchange() -> void:
 	assert_eq(_tabs().current_tab(), MarketTabs.Tab.EXCHANGE)
 
 
+## A company's row lights, whole, while the mouse is on its symbol or name,
+## the two cells that open the company, and nowhere else on it (D424). It keeps
+## the plain cursor.
+func test_a_company_row_lights_only_over_its_symbol_and_name() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 3)
+	var row: CompanyRow = _exchange().row_for(_first_living_company().id)
+	assert_eq(row.mouse_default_cursor_shape, 0)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.global_position = row.name_cell().get_global_rect().get_center()
+	row._gui_input(motion)
+	assert_true(row.is_lit())
+	assert_eq(row.theme_type_variation, &"CardHover")
+	motion.global_position = row.get_global_rect().end - Vector2(60, 4)
+	row._gui_input(motion)
+	assert_false(row.is_lit())
+	assert_eq(row.theme_type_variation, &"Card")
+	motion.global_position = row.name_cell().get_global_rect().get_center()
+	row._gui_input(motion)
+	row.mouse_exited.emit()
+	assert_false(row.is_lit())
+
+
 ## Clicking a row on the board opens that company on the Company tab (D103's
 ## gesture), with its regime named (§14 q8).
 func test_clicking_a_row_opens_its_company_with_the_regime_named() -> void:

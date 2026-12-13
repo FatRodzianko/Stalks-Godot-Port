@@ -64,6 +64,12 @@ const HEADINGS: Dictionary[StringName, String] = {
 }
 
 ## An industry's marker, and its name: together the width of SYM and NAME.
+## What a row wears while the mouse is on what a click acts on, by what it
+## wears at rest (D424). A bankrupt company's red card is not here: it stays.
+const HOVER_LOOKS: Dictionary[StringName, StringName] = {
+	&"Card": &"CardHover",
+	&"HeaderCard": &"HeaderCardHover",
+}
 const MARKER_CHARS: int = 2
 const GROUP_NAME_CHARS: int = 20
 
@@ -83,6 +89,9 @@ enum Kind { COMPANY, GROUP, HEADER }
 var _kind: Kind = Kind.COMPANY
 var _stalk_id: StringName = &""
 var _group_id: StringName = &""
+## The mouse is on what a click acts on, and what the row wears when it is not.
+var _lit: bool = false
+var _rest_look: StringName = &""
 var _is_bankrupt: bool = false
 var _held: int = 0
 
@@ -105,6 +114,8 @@ var _heading_tips: Dictionary[StringName, String] = {}
 
 
 func _ready() -> void:
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 	_trade.buy_requested.connect(_on_trade_buy_requested)
 	_trade.sell_requested.connect(_on_trade_sell_requested)
 	_trade.amount_changed.connect(_on_trade_amount_changed)
@@ -198,14 +209,13 @@ func _heading_label(column: StringName) -> Label:
 func configure_as_group(group_id: StringName) -> void:
 	_kind = Kind.GROUP
 	_group_id = group_id
-	theme_type_variation = &"HeaderCard"
 	_marker.visible = true
 	_marker.custom_minimum_size.x = MARKER_CHARS * CellRow.CELL_WIDTH
 	_ticker.visible = false
 	_name.custom_minimum_size.x = GROUP_NAME_CHARS * CellRow.CELL_WIDTH
 	_name.theme_type_variation = &"SubHeading"
 	_hide_trade()
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_wear(&"HeaderCard")
 
 
 ## Fills an industry header. `performance` and `average_pe` are percent and
@@ -265,7 +275,7 @@ func display_row(
 		_held_label.tooltip_text = TermTips.fit("%d shares" % held)
 		_held_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
-	theme_type_variation = &"BankruptCard" if row.is_bankrupt else &"Card"
+	_wear(&"BankruptCard" if row.is_bankrupt else &"Card")
 	_change.visible = not row.is_bankrupt
 	_price.custom_minimum_size.x = PRICE_CHARS * CellRow.CELL_WIDTH
 	if row.is_bankrupt:
@@ -399,6 +409,11 @@ func press_sell() -> void:
 
 ## A click on the row itself, not on its controls, which take their own.
 func _gui_input(event: InputEvent) -> void:
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion != null and _kind == Kind.COMPANY:
+		# Lit only over the two cells a click opens the company from.
+		_set_lit(opens_company_at(motion.global_position))
+		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -424,6 +439,36 @@ func name_cell() -> Control:
 ## two cells that open the Company tab. Public for tests.
 func opens_company_at(point: Vector2) -> bool:
 	return _ticker.get_global_rect().has_point(point) or _name.get_global_rect().has_point(point)
+
+
+## Whether the row is lit because the mouse is on what a click acts on: an
+## industry's whole line, a company's symbol or name (D424). For tests.
+func is_lit() -> bool:
+	return _lit and HOVER_LOOKS.has(_rest_look)
+
+
+## Sets what the row wears at rest, and shows that or its hover look.
+func _wear(look: StringName) -> void:
+	_rest_look = look
+	if is_lit():
+		theme_type_variation = HOVER_LOOKS[look]
+	else:
+		theme_type_variation = look
+
+
+func _set_lit(lit: bool) -> void:
+	_lit = lit
+	if not _rest_look.is_empty():
+		_wear(_rest_look)
+
+
+func _on_mouse_entered() -> void:
+	if _kind == Kind.GROUP:
+		_set_lit(true)
+
+
+func _on_mouse_exited() -> void:
+	_set_lit(false)
 
 
 func _on_heading_mouse_entered(column: StringName) -> void:

@@ -16365,3 +16365,55 @@ panel, the music equalizer. None has a glossary term.
 
 **Not checked.** By eye. The builder read the help cursor from a real window
 once (D419); the headings' plain cursor is covered by tests only.
+
+### D424 - A clickable row lights under the mouse; the hand is for links only
+
+**Date:** 2026-12-13. **Asked for by:** the owner, who chose "rule A" (the
+pointing hand on links only), then from mockups in the real game: "go with
+look A. For the company row on exchange, highlight the whole row. Do not add
+underlines to the company name on the exchange page".
+
+**Decision.**
+
+- A row that takes a click lights while the mouse is on it: its background
+  becomes the fill a sortable heading has under the mouse. Its cursor is the
+  plain one.
+- This covers the table kit's clickable rows (Industries, the company picker,
+  the Desk's short list, trade lines), the Exchange's industry lines, and the
+  Exchange's company rows.
+- A company row lights whole, but only while the mouse is on its SYM or NAME,
+  the two cells a click opens the company from. Over its figures or its trade
+  box it does not light, because a click there does not open the company.
+- The pointing hand stays on underlined links (`CellRow.set_cell_link`).
+- Company names on the Exchange are not underlined.
+
+**Why.** D423 took the hand off sortable headings, so "hand on everything
+clickable" could no longer be kept without an exception. Before this, no row
+lit under the mouse: the hand was the only sign a row could be clicked, and
+it was on some clickable rows and not others (the Exchange's company rows had
+none). A row that lights also shows how big the click target is, which a
+cursor does not.
+
+**How.** Four Theme type variations, each its rest style with the fill added
+and the same padding, so nothing moves: `TableLineHover`, `TableRowHover`,
+`CardHover`, `HeaderCardHover`. `CellRow.HOVER_LOOKS` and
+`CompanyRow.HOVER_LOOKS` say which rest style takes which. A row keeps what it
+wears at rest, so a table that redraws its lines under the mouse leaves the
+line lit.
+
+**What does not light, on purpose.** A selected line (it already shows it is
+chosen) and a bankrupt company's red row (the fill would hide the red).
+
+**Known fault, accepted with the look.** Red and green figures are harder to
+read on the fill than on the row's own background.
+
+**Tried in mockups and not taken.** The selected line's dimmer band (look B),
+a bright edge with no fill (look C), lighting only the SYM and NAME cells
+("looks awful having the highlight cutoff after the name"), and underlining
+every company name ("Do not do this").
+
+**Not decided.** Three things still show the hand and are neither rows nor
+underlined links: a holding's symbol in the compact holdings list, the news
+panel on the classic screen, and the music equalizer.
+
+**Not checked.** By eye with a real mouse: manual-testing.md section CS.

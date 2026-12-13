@@ -115,6 +115,8 @@ func _process(_delta: float) -> void:
 	var tabs: MarketTabs = screen.market_tabs()
 	if tabs == null:
 		return
+	if _frames == 5 or _frames == 15:
+		_hover(tabs)
 	match _frames:
 		8:
 			tabs.select_tab(MarketTabs.Tab.MARKET)
@@ -176,3 +178,46 @@ func _process(_delta: float) -> void:
 		95:
 			var page: ScrollContainer = tabs.company_tab().get_node("Scroll")
 			page.scroll_vertical = 130
+
+
+## `-- --hover company|industry|industries|industries-stripe` puts the mouse on
+## one row, to show a clickable row lit (D424): frame 6 for the Exchange (the
+## second company's name, the second industry's line), frame 16 for Industries
+## (its third line, or its fourth, a striped one).
+func _hover(tabs: MarketTabs) -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var at: int = args.find("--hover")
+	if at < 0 or at + 1 >= args.size():
+		return
+	var where: String = args[at + 1]
+	var target: Control = null
+	if where.begins_with("industries") and _frames == 15:
+		var lines: Array[Control] = []
+		for node: Node in tabs.industries_tab().find_children("*", "PanelContainer", true, false):
+			if node is CellRow and (node as CellRow).mouse_filter == Control.MOUSE_FILTER_STOP:
+				lines.append(node as Control)
+		target = lines[3] if where.ends_with("stripe") else lines[2]
+	if not where.begins_with("industries") and _frames == 5:
+		var wanted: CompanyRow.Kind = CompanyRow.Kind.COMPANY
+		if where == "industry":
+			wanted = CompanyRow.Kind.GROUP
+		var seen: int = 0
+		for node: Node in tabs.exchange().find_children("*", "PanelContainer", true, false):
+			if not (node is CompanyRow) or node.get("_kind") != wanted:
+				continue
+			seen += 1
+			if seen == 2:
+				target = node as Control
+				if where == "company":
+					target = (node as CompanyRow).name_cell()
+				break
+	if target == null:
+		return
+	# Through the window, as tools/settings_shot.gd does: an event pushed
+	# straight into the game's viewport does not set which control is hovered.
+	var holder: Control = target.get_viewport().get_parent() as Control
+	var scale_up: Vector2 = holder.size / Vector2(target.get_viewport().get_visible_rect().size)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = holder.get_global_transform() * (target.get_global_rect().get_center().round() * scale_up)
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)

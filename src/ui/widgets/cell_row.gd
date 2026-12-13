@@ -63,6 +63,14 @@ const HEADER: StringName = &"HeaderCard"
 const HEADER_CELL: StringName = &"HeaderCell"
 const HEADER_CELL_LIT: StringName = &"HeaderCellLit"
 const HEADER_CELL_HOVER: StringName = &"HeaderCellHover"
+## What a clickable row wears while the mouse is on it, by what it wears at
+## rest (D424). A selected row is not here: it stays as it is. Each has its
+## rest style's padding, so nothing moves.
+const HOVER_LOOKS: Dictionary[StringName, StringName] = {
+	&"TableRow": &"TableRowHover",
+	&"TableLine": &"TableLineHover",
+	&"TableLineStripe": &"TableLineHover",
+}
 
 ## The ordinary pointer, Godot's cursor shape 0, for a row that is not
 ## clickable. Written as a number because the conventions check reserves the
@@ -75,6 +83,9 @@ const PLAIN_CURSOR: Control.CursorShape = 0 as Control.CursorShape
 var key: StringName = &""
 
 var _clickable: bool = false
+## The mouse is on this row, and what the row wears when it is not (D424).
+var _hovered: bool = false
+var _rest_look: StringName = &""
 var _labels: Array[Label] = []
 
 ## Each cell's width as configured, in characters, so a heading can span.
@@ -256,26 +267,28 @@ func set_row_variation(variation: StringName) -> void:
 
 ## Shows the row as a framed card (a header, a selected line) or bare.
 func set_framed(variation: StringName) -> void:
-	theme_type_variation = variation
+	_wear(variation)
 
 
 # ------------------------------------------------------------ the table kit
 
 ## A plain line of a table, or the selected one. Same padding either way.
 func show_as_row(selected: bool = false) -> void:
-	theme_type_variation = ROW
 	if selected:
-		theme_type_variation = ROW_SELECTED
+		_wear(ROW_SELECTED)
+	else:
+		_wear(ROW)
 
 
 ## A line with a rule under it, the `position`th in its table from 0: every
 ## other one is striped, and the selected one is a solid band.
 func show_as_line(position: int, selected: bool = false) -> void:
-	theme_type_variation = LINE
 	if selected:
-		theme_type_variation = LINE_SELECTED
+		_wear(LINE_SELECTED)
 	elif position % 2 == 1:
-		theme_type_variation = LINE_STRIPE
+		_wear(LINE_STRIPE)
+	else:
+		_wear(LINE)
 
 
 ## Makes this the table's heading line and sets its captions. A right-aligned
@@ -432,6 +445,25 @@ func _style_headings(hovered: int) -> void:
 		SortMark.show(label, caption_chars, mark)
 
 
+## Sets what the row wears at rest, and shows that or its hover look.
+func _wear(look: StringName) -> void:
+	_rest_look = look
+	if is_lit():
+		theme_type_variation = HOVER_LOOKS[look]
+	elif not look.is_empty():
+		theme_type_variation = look
+
+
+func _on_row_mouse_entered() -> void:
+	_hovered = true
+	_wear(_rest_look)
+
+
+func _on_row_mouse_exited() -> void:
+	_hovered = false
+	_wear(_rest_look)
+
+
 func _on_heading_mouse_entered(index: int) -> void:
 	_style_headings(index)
 
@@ -440,12 +472,21 @@ func _on_heading_mouse_exited(_index: int) -> void:
 	_style_headings(-1)
 
 
+## Makes the whole row take a click, or not. A clickable row lights under the
+## mouse and keeps the plain cursor: the pointing hand is for links
+## (`set_cell_link`) only (D424).
 func set_clickable(clickable: bool) -> void:
 	_clickable = clickable
 	mouse_filter = Control.MOUSE_FILTER_STOP if clickable else Control.MOUSE_FILTER_IGNORE
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if not clickable:
-		mouse_default_cursor_shape = PLAIN_CURSOR
+	if not mouse_entered.is_connected(_on_row_mouse_entered):
+		mouse_entered.connect(_on_row_mouse_entered)
+		mouse_exited.connect(_on_row_mouse_exited)
+	_wear(_rest_look)
+
+
+## Whether the row is lit because the mouse is on it. For tests.
+func is_lit() -> bool:
+	return _hovered and _clickable and HOVER_LOOKS.has(_rest_look)
 
 
 func cell_text(index: int) -> String:
