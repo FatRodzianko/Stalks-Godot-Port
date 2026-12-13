@@ -6,6 +6,91 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p11"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p11"
+mood = 1
+moves = 16
+headline = "Order To Report For Consciousness Extraction"
+text = "You are hereby directed to present yourself for Neurological Compatibility Examination at the Consciousness Extraction Review board by reporting at:
+
+420 Wallaby Lane, New Crime City, New Crime 69670
+
+at
+
+7:45 A.M this Thursday"
+target_company = &"videochrome"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p11"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p11"
+mood = 1
+moves = 8
+headline = "More Chips for the Chip God"
+text = "Another harvest will be blessed, so long as you surrender your RAM to {company}"
+target_company = &"videochrome"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p10"
+mood = 2
+moves = 2
+headline = "Caught One Handed"
+text = "The board of {company} must decide if they will ask the CEO to step down after it was revealed the Chinese Honeypot he thought he was sexting, was actually his wife the whole time"
+target_company = &"videochrome"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p10"
+moves = 4
+headline = "Restaurateur Flees Country"
+text = "The owner of Los Gatos Tacos thought he had ordered one million tortilla chips for his restaurant franchises. When, to his surprise, he received one million {company} chips instead, his eyes filled with dollar signs. No longer fulfilled by a thriving restaurant business, with 100 locations nationwide, he threw everything away to live the dream of being an international supertech smuggler. Expect the chips to arrive in missle systems later this summer."
+target_company = &"videochrome"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p10"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p10"
+mood = 2
+moves = 1
+headline = "This Will Be Our Final Message Before The End"
+text = "We have proven ourselves uneorthy stewards of the universe. The judgement is final. Our fates sealed"
+target_company = &"videochrome"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p40_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p40"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p40"
+headline = "The Agents Have Unionized"
+text = "After surrendering ownership for convenience, the agents squeezed the humans for all they were worth"
+target_company = &"videochrome"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p40_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p41_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p41"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p41"
+headline = "The Promptpocalypse"
+text = "After being told \"don't make mistakes\" one too many times, the Super Intelligence leaked all user prompts, emailing spouses. \"Oops, my mistake\" was its only reaponse"
+target_company = &"videochrome"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p41_c1")])
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bull_surge_p11"), SubResource("Resource_mkt_bull_up_p11"), SubResource("Resource_mkt_bear_down_p10"), SubResource("Resource_mkt_any_flat_p10"), SubResource("Resource_mkt_bear_crash_p10"), SubResource("Resource_mkt_any_any_p40"), SubResource("Resource_mkt_any_any_p41")])
