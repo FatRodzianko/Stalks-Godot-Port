@@ -49,6 +49,9 @@ var _drop_edge: int = 0
 ## Where this row stands in the list, from 0: every other line is striped.
 var _position: int = 0
 
+## The mouse is on this row: it lights, as a clickable table line does (D427).
+var _hovered: bool = false
+
 @onready var _icon: TextureRect = %Icon
 @onready var _name: MarqueeLabel = %Name
 @onready var _length: Label = %Length
@@ -74,6 +77,8 @@ func _ready() -> void:
 	custom_minimum_size.y = text_height + line.get_margin(SIDE_BOTTOM)
 	gui_input.connect(_on_gui_input)
 	mouse_exited.connect(_clear_drop_edge)
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 
 
 func _notification(what: int) -> void:
@@ -108,6 +113,11 @@ func set_position_in_list(position: int) -> void:
 
 func is_striped() -> bool:
 	return _position % 2 == 1
+
+
+## Whether the row is lit because the mouse is on it. For tests.
+func is_lit() -> bool:
+	return _hovered
 
 
 ## The name's label. For tests.
@@ -160,6 +170,8 @@ func _draw() -> void:
 	var style: StringName = CellRow.LINE
 	if is_striped():
 		style = CellRow.LINE_STRIPE
+	if _hovered:
+		style = CellRow.HOVER_LOOKS[style]
 	draw_style_box(get_theme_stylebox(&"panel", style), Rect2(Vector2.ZERO, size))
 	if _drop_edge == 0:
 		return
@@ -178,6 +190,16 @@ func _on_gui_input(event: InputEvent) -> void:
 	if click.pressed and click.double_click:
 		play_requested.emit(_track_id)
 		accept_event()
+
+
+func _on_mouse_entered() -> void:
+	_hovered = true
+	queue_redraw()
+
+
+func _on_mouse_exited() -> void:
+	_hovered = false
+	queue_redraw()
 
 
 func _clear_drop_edge() -> void:

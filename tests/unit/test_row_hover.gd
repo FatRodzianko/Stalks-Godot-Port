@@ -180,13 +180,21 @@ func _find_hands(folder: String, found: PackedStringArray) -> void:
 			found.append(folder.path_join(name))
 
 
-## TRIAL (D426): F2 switches every hover style between the green fill and the
-## selected line's band. The Theme is shared, so the test puts it back.
-func test_the_trial_key_switches_every_hover_style_and_back() -> void:
-	assert_false(HoverTrial.is_band(), "a run starts on the green fill")
-	HoverTrial.switch_look()
-	for style: StringName in HoverTrial.STYLES:
-		assert_eq((THEME.get_stylebox(&"panel", style) as StyleBoxFlat).bg_color, HoverTrial.BAND, String(style))
-	HoverTrial.switch_look()
-	for style: StringName in HoverTrial.STYLES:
-		assert_eq((THEME.get_stylebox(&"panel", style) as StyleBoxFlat).bg_color, HoverTrial.FILL, String(style))
+## Every hover style is the band a selected line has (D427), so one color
+## means "the mouse is here or this is chosen" across the game.
+func test_every_hover_style_is_the_selected_lines_band() -> void:
+	var band: Color = (THEME.get_stylebox(&"panel", &"TableLineSelected") as StyleBoxFlat).bg_color
+	for style: StringName in [&"TableLineHover", &"TableRowHover", &"CardHover", &"HeaderCardHover", &"PanelHover"]:
+		assert_eq((THEME.get_stylebox(&"panel", style) as StyleBoxFlat).bg_color, band, String(style))
+
+
+## A track in the MUSIC tab's list lights under the mouse, as a table line
+## does (D427). It draws its own line, so it says so itself.
+func test_a_music_track_lights_under_the_mouse() -> void:
+	var row: MusicTrackRow = (load("res://src/ui/widgets/music_track_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	assert_false(row.is_lit())
+	row.mouse_entered.emit()
+	assert_true(row.is_lit())
+	row.mouse_exited.emit()
+	assert_false(row.is_lit())

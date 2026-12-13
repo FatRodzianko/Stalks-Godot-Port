@@ -115,6 +115,18 @@ func _process(_delta: float) -> void:
 	var tabs: MarketTabs = screen.market_tabs()
 	if tabs == null:
 		return
+	if _shows_music():
+		# The MUSIC tab in place of INDUSTRIES, with a made-up track list:
+		# the soundtrack folder is not in every checkout.
+		if _frames == 4:
+			var catalog: SoundtrackCatalog = SoundtrackCatalog.new()
+			catalog.folder = "res://tests/fixtures/"
+			for number: int in 6:
+				catalog.track_ids.append("Track %d" % (number + 1))
+				catalog.lengths_msec.append(185000 + number * 7000)
+			_stage.game().session().call("use_soundtrack", catalog)
+		if _frames == 14:
+			tabs.select_tab(MarketTabs.Tab.MUSIC)
 	if _frames == 5 or _frames == 15:
 		_hover(tabs)
 	match _frames:
@@ -180,10 +192,11 @@ func _process(_delta: float) -> void:
 			page.scroll_vertical = 130
 
 
-## `-- --hover company|industry|holding|event|industries|industries-stripe` puts the mouse on
+## `-- --hover company|industry|holding|event|industries|industries-stripe|music|music-none` puts the mouse on
 ## one row, to show a clickable row lit (D424): frame 6 for the Exchange (the
 ## second company's name, the second industry's line), frame 16 for Industries
-## (its third line, or its fourth, a striped one).
+## (its third line, or its fourth, a striped one). `music` shows the MUSIC tab
+## at frame 16 with the mouse on its second track, `music-none` without.
 func _hover(tabs: MarketTabs) -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var at: int = args.find("--hover")
@@ -191,13 +204,17 @@ func _hover(tabs: MarketTabs) -> void:
 		return
 	var where: String = args[at + 1]
 	var target: Control = null
-	if where.begins_with("industries") and _frames == 15:
+	if where == "music" and _frames == 15:
+		target = tabs.music_tab().rows()[1]
+	elif where.begins_with("industries") and _frames == 15:
 		var lines: Array[Control] = []
 		for node: Node in tabs.industries_tab().find_children("*", "PanelContainer", true, false):
 			if node is CellRow and (node as CellRow).mouse_filter == Control.MOUSE_FILTER_STOP:
 				lines.append(node as Control)
 		target = lines[3] if where.ends_with("stripe") else lines[2]
-	if where == "event" and _frames == 5:
+	if where.begins_with("music"):
+		pass
+	elif where == "event" and _frames == 5:
 		target = _stage.game().current_screen().get_node("%EventPanel") as Control
 	elif where == "holding" and _frames == 5:
 		# The first line of YOUR STALKS, on its symbol.
@@ -221,9 +238,6 @@ func _hover(tabs: MarketTabs) -> void:
 				break
 	if target == null:
 		return
-	# `--band`: in the trial's other color (HoverTrial, D426).
-	if args.has("--band"):
-		HoverTrial.show_band(true)
 	# Through the window, as tools/settings_shot.gd does: an event pushed
 	# straight into the game's viewport does not set which control is hovered.
 	var holder: Control = target.get_viewport().get_parent() as Control
@@ -232,3 +246,9 @@ func _hover(tabs: MarketTabs) -> void:
 	motion.position = holder.get_global_transform() * (target.get_global_rect().get_center().round() * scale_up)
 	motion.global_position = motion.position
 	Input.parse_input_event(motion)
+
+
+func _shows_music() -> bool:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var at: int = args.find("--hover")
+	return at >= 0 and at + 1 < args.size() and args[at + 1].begins_with("music")

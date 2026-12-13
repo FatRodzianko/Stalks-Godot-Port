@@ -16454,7 +16454,7 @@ me before. The current one, and the lighter one I initially rejected".
   light in year 0, when a click opens nothing. With this, the pointing hand
   is set in the table kit's link cell only, and `test_row_hover.gd` fails if
   another file sets it.
-- **A trial, to be removed:** F2 switches the fill of every hover style
+- **A trial, removed in D427:** F2 switched the fill of every hover style
   between the green fill (look A, in the Theme) and the selected line's band
   (look B). `HoverTrial` (`src/ui/hover_trial.gd`) does it by changing the
   Theme's styles while the game runs; nothing is saved. `Stage` reads the
@@ -16472,3 +16472,31 @@ B wins, put its color in the five hover styles in the Theme.
 
 **Known fault of look A, seen in the mockup:** the event's orange text is
 harder to read on the green fill.
+
+### D427 - The hover color is the selected line's band; music tracks light too
+
+**Date:** 2026-12-13. **Asked for by:** the owner, after trying both colors
+with D426's key: "go with the full fill on the news header. Switch to the
+lighter colored row highlight", and "The music tracks don't have a row
+highlight. Can that be added?"
+
+**Decision.**
+
+- Every hover style (`TableLineHover`, `TableRowHover`, `CardHover`,
+  `HeaderCardHover`, `PanelHover`) is filled with the band a selected line
+  has (`TableLineSelected`), not the green of a heading under the mouse. The
+  event box is filled the same, whole.
+- A track in the MUSIC tab's list lights under the mouse. `MusicTrackRow`
+  draws its own line, so it draws the hover style itself.
+- D426's trial is removed: `HoverTrial`, the F2 key in `Stage`, its test and
+  the shot tool's `--band`.
+
+**Why this color.** Figures in red and green stay readable on it, which they
+did not on the green fill.
+
+**What follows from it, known and accepted.** In a table with a selected
+line (Industries, the company picker), a line under the mouse looks the same
+as the selected one. The owner saw this in play: "when the row is selected it
+is the same color as the row highlight. It makes more sense now in practice".
+
+**Sortable headings are unchanged:** green under the mouse, as before.

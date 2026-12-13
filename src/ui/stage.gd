@@ -45,14 +45,6 @@ func _ready() -> void:
 
 
 ## Sizes and centres the picture for the window it is in.
-## TRIAL (D426): F2 switches the color clickable rows light in. To be removed
-## with `HoverTrial` once the owner has chosen.
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == HoverTrial.SWITCH_KEY:
-		HoverTrial.switch_look()
-
-
 func fit_to_window() -> void:
 	fit_to(Vector2i(get_viewport_rect().size))
 
