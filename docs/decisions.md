@@ -16412,8 +16412,30 @@ a bright edge with no fill (look C), lighting only the SYM and NAME cells
 ("looks awful having the highlight cutoff after the name"), and underlining
 every company name ("Do not do this").
 
-**Not decided.** Three things still show the hand and are neither rows nor
-underlined links: a holding's symbol in the compact holdings list, the news
-panel on the classic screen, and the music equalizer.
+**Left for D425.** Three things still showed the hand and were neither rows
+nor underlined links: a holding's symbol in StalkleHeads' YOUR STALKS list,
+the event box at the top of the StalkleHeads screen, and the music
+equalizer's bands.
 
 **Not checked.** By eye with a real mouse: manual-testing.md section CS.
+
+### D425 - The hand comes off the holding's symbol and the equalizer
+
+**Date:** 2026-12-13. **Asked for by:** the owner, on being told three things
+still showed the hand against D424's rule: "For 1 and 3, go with your
+recommendation".
+
+**Decision.**
+
+- **A line in StalkleHeads' YOUR STALKS** (`SideHoldingRow`): no hand on its
+  symbol. The whole line lights while the mouse is on the symbol, which a
+  click opens the company from, in the Exchange row's style (`CardHover`).
+  The base game's holdings row never had the hand and does not light.
+- **The music equalizer's bands:** no hand, nothing in its place. The bands
+  are dragged, as a slider is, and a slider shows the plain cursor.
+
+**Still open: the event box** at the top of the StalkleHeads screen, where a
+click opens the year in review. It keeps the hand until the owner chooses
+from mockups whether it lights, and how.
+`test_row_hover.gd` lists the files that may set the hand, so a new one
+fails.

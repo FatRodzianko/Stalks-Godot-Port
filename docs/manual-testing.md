@@ -6473,6 +6473,19 @@ file `tests/unit/test_row_hover.gd` exists.
 30. Check it lights up.
 31. Move the pointer off it.
 32. Check it is striped again.
+33. Click **EXCHANGE**.
+34. Buy one share of any company.
+35. Move the pointer onto that company's symbol under **YOUR STALKS** at the right.
+36. Check the whole line lights up, with the plain pointer.
+37. Move the pointer onto the line's **SELL** button.
+38. Check the line is not lit.
+39. Click the symbol under **YOUR STALKS**.
+40. Check the company's page opens.
+41. Click **MUSIC**.
+42. Move the pointer onto the equalizer's bands.
+43. Check the pointer is the plain pointer.
+44. Drag a band up.
+45. Check the band moves.
 
 
 

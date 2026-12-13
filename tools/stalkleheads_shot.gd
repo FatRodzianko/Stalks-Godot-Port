@@ -180,7 +180,7 @@ func _process(_delta: float) -> void:
 			page.scroll_vertical = 130
 
 
-## `-- --hover company|industry|industries|industries-stripe` puts the mouse on
+## `-- --hover company|industry|holding|industries|industries-stripe` puts the mouse on
 ## one row, to show a clickable row lit (D424): frame 6 for the Exchange (the
 ## second company's name, the second industry's line), frame 16 for Industries
 ## (its third line, or its fourth, a striped one).
@@ -197,7 +197,13 @@ func _hover(tabs: MarketTabs) -> void:
 			if node is CellRow and (node as CellRow).mouse_filter == Control.MOUSE_FILTER_STOP:
 				lines.append(node as Control)
 		target = lines[3] if where.ends_with("stripe") else lines[2]
-	if not where.begins_with("industries") and _frames == 5:
+	if where == "holding" and _frames == 5:
+		# The first line of YOUR STALKS, on its symbol.
+		for node: Node in get_tree().root.find_children("*", "PanelContainer", true, false):
+			if node is SideHoldingRow and (node as Control).is_visible_in_tree():
+				target = node.get_node("%Name") as Control
+				break
+	elif not where.begins_with("industries") and _frames == 5:
 		var wanted: CompanyRow.Kind = CompanyRow.Kind.COMPANY
 		if where == "industry":
 			wanted = CompanyRow.Kind.GROUP

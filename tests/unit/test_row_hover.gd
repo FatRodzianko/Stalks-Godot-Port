@@ -130,3 +130,51 @@ func test_each_hover_style_has_its_rest_styles_padding() -> void:
 		var hover_box: StyleBox = THEME.get_stylebox(&"panel", pairs[rest])
 		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 			assert_eq(hover_box.get_margin(side), rest_box.get_margin(side), "%s side %d" % [rest, side])
+
+
+## The line in StalkleHeads' YOUR STALKS lights whole while the mouse is on its
+## symbol, which a click opens the company from, and keeps the plain cursor
+## (D425).
+func test_a_side_panel_holding_lights_over_its_symbol() -> void:
+	var row: SideHoldingRow = (load("res://src/ui/widgets/side_holding_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	var symbol: Label = row.get_node("%Name") as Label
+	assert_eq(symbol.mouse_default_cursor_shape, PLAIN)
+	symbol.mouse_entered.emit()
+	assert_true(row.is_lit())
+	symbol.mouse_exited.emit()
+	assert_false(row.is_lit())
+	assert_eq(row.theme_type_variation, &"Card")
+
+
+## The base game's holdings row has the full name and never had the hand; it
+## does not light.
+func test_the_base_games_holding_row_does_not_light() -> void:
+	var row: HoldingRow = (load("res://src/ui/widgets/holding_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	(row.get_node("%Name") as Label).mouse_entered.emit()
+	assert_false(row.is_lit())
+
+
+## Only links show the pointing hand (D424, D425): in `src/ui` it is set in
+## the table kit's link cell and its clickable heading cell (which a sortable
+## heading then clears), and on the event box, which is not decided yet.
+func test_the_pointing_hand_is_set_nowhere_else() -> void:
+	var found: PackedStringArray = []
+	_find_hands("res://src/ui", found)
+	found.sort()
+	assert_eq(found, PackedStringArray([
+		"res://src/ui/screens/gameplay/gameplay_screen.gd",
+		"res://src/ui/widgets/cell_row.gd",
+	]))
+
+
+func _find_hands(folder: String, found: PackedStringArray) -> void:
+	for name: String in DirAccess.get_directories_at(folder):
+		_find_hands(folder.path_join(name), found)
+	for name: String in DirAccess.get_files_at(folder):
+		if not (name.ends_with(".gd") or name.ends_with(".tscn")):
+			continue
+		var text: String = FileAccess.get_file_as_string(folder.path_join(name))
+		if text.contains("CURSOR_POINTING_HAND") or text.contains("mouse_default_cursor_shape = 2"):
+			found.append(folder.path_join(name))

@@ -42,6 +42,8 @@ func _ready() -> void:
 	_amount_field.text_changed.connect(_on_amount_changed)
 	_amount_field.text_submitted.connect(_on_amount_submitted)
 	_name_label.gui_input.connect(_on_name_input)
+	_name_label.mouse_entered.connect(_on_name_mouse_entered)
+	_name_label.mouse_exited.connect(_on_name_mouse_exited)
 
 
 ## The panel's version: ticker for name, HELD for OWNED, no ALL. Call before
@@ -82,7 +84,6 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 	# name and the year's move (D310).
 	if _compact:
 		_name_label.set_full_text(String(stalk.definition.ticker))
-		_name_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		_name_label.set_full_text(stalk.definition.display_name)
 	_full_name = stalk.definition.display_name
@@ -171,6 +172,24 @@ func stalk_id() -> StringName:
 func _on_sell_pressed() -> void:
 	if not _is_header:
 		sell_requested.emit(_stalk_id, shares_entered())
+
+
+## Whether the row is lit because the mouse is on its symbol. For tests.
+func is_lit() -> bool:
+	return theme_type_variation == &"CardHover"
+
+
+## The panel's row lights, whole, while the mouse is on its symbol, which a
+## click opens the company from: as the Exchange's rows do (D424, D425). It
+## keeps the plain cursor.
+func _on_name_mouse_entered() -> void:
+	if _compact and not _is_header:
+		theme_type_variation = &"CardHover"
+
+
+func _on_name_mouse_exited() -> void:
+	if _compact and not _is_header:
+		theme_type_variation = &"Card"
 
 
 func _on_name_input(event: InputEvent) -> void:
