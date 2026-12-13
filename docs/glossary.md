@@ -594,11 +594,10 @@ only that its content is not legal advice. Nobody with legal training has
 checked this. A definition marked (ours) had no entry in that glossary and was
 written for this project in plain words.
 
-**Every heading is a word the game shows a player** (decisions.md D418). The
-one exception is Stock, which is there to say what a stalk is. Where the game's
-word is not the standard one (SYM for ticker, total worth for market
-capitalization), the entry is under the game's word and names the standard
-term first.
+**Every heading is the standard term** (decisions.md D428). Where the game
+shows a different word for the same thing (SYM for ticker, total worth for
+market capitalization), the entry's "In the game" line says so. A term with
+nothing in the game behind it is not listed (D418).
 
 No accounting body's definitions are used. Those of the FASB, the AICPA and the
 IFRS Foundation are their own copyrighted publications.
@@ -615,17 +614,17 @@ See **Stalk**.
 as one stalk. The screens say "shares" for a count ("How many shares you own")
 and "stalks" for the things themselves ("Your Stalks").
 
-**Shares (a company's)** — the standard term is *shares outstanding*: all the shares of a company that exist, whoever holds
+**Shares outstanding** — all the shares of a company that exist, whoever holds
 them. (ours) *In the game:* every StalkleHeads company has a fixed number, which
 doubles when it splits. Earnings per share, the company's total worth and its
 short interest percent are all worked out from it. See **Company**.
 
-**SYM** — the standard term is *ticker*: "Each publicly traded common stock in the U.S. receives a short
+**Ticker** — "Each publicly traded common stock in the U.S. receives a short
 abbreviation that identifies it, known as its stock symbol or stock ticker
 symbol." (SEC) *In the game:* the SYM column. See **Ticker** under StalkleHeads
 terms.
 
-**Exchange** — the standard term is *stock market*: "A general term for the organized trading of stocks through
+**Stock market** — "A general term for the organized trading of stocks through
 exchanges, over-the-counter, and computerized trading venues." (SEC) *In the
 game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
 
@@ -633,7 +632,7 @@ game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
 INVESTORS list on a company's page names the players who hold it. For a
 company whose investors are anonymous it says so and gives no names.
 
-**Total worth** — the standard term is *market capitalization*: "Market capitalization is the value of a corporation
+**Market capitalization** — "Market capitalization is the value of a corporation
 determined by multiplying the current public market price of one share of the
 corporation by the number of total outstanding shares." (SEC) *In the game:*
 the tooltips call it a company's "total worth (price times shares)". The index

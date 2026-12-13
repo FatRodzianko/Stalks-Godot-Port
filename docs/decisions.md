@@ -16500,3 +16500,30 @@ as the selected one. The owner saw this in play: "when the row is selected it
 is the same color as the row highlight. It makes more sense now in practice".
 
 **Sortable headings are unchanged:** green under the mouse, as before.
+
+### D428 - Glossary headings are the standard terms again
+
+**Date:** 2026-12-13. **Asked for by:** the owner, on reading the in-game
+glossary: "some of these glossary entries are very strange. Why do some start
+with 'Standard term:'? Why isn't the standard term the entry?", then yes to
+restoring the four.
+
+**Decision.** Four headings D418 had renamed to the game's word go back:
+SYM to **Ticker**, Exchange to **Stock market**, Total worth to **Market
+capitalization**, Shares (a company's) to **Shares outstanding**. The
+"Standard term: ..." sentence the builder had put at the front of each
+definition is removed. The line under each definition says what the game
+calls it.
+
+**Why.** D418 answered "are these terms used in the game?" with two changes:
+removing four entries that had nothing in the game behind them, and renaming
+four that did. The removals stand. The renames went too far: a glossary's
+heading is the term being defined, three of the four definitions are copied
+from the SEC and define the standard term, and "Total worth" and "Exchange"
+are ordinary words nobody looks up.
+
+**The rule from here,** in place of D418's: a heading is the standard term,
+and an entry belongs only if something in the game is that thing, whatever
+the game calls it.
+
+A right-click on the SYM heading opens the glossary at Ticker.

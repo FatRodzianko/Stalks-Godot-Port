@@ -48,7 +48,7 @@ static func linked_terms() -> PackedStringArray:
 
 
 static func _build() -> void:
-	_link(TermTips.SYM, "SYM")
+	_link(TermTips.SYM, "Ticker")
 	_link(TermTips.HELD, "Share")
 	_link(TermTips.EPS, "Earnings per share (EPS)")
 	_link(TermTips.PE, "Price-earnings (P/E) ratio")

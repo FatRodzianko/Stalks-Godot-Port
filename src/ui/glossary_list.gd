@@ -9,9 +9,10 @@ extends RefCounted
 ## which is which. **Do not reword a copied definition**; change the game's
 ## line under it instead. A term added here is added there too.
 ##
-## **Every heading is a word the game shows a player** (decisions.md D418),
-## bar Stock, which is there to say what a stalk is. Where the game's word is
-## not the standard one, the definition starts "Standard term: ...".
+## **Every heading is the standard term** (decisions.md D428). Where the game
+## shows a different word for the same thing (SYM for ticker, total worth for
+## market capitalization), the game's line under the definition says so. A
+## term with nothing in the game behind it does not belong here (D418).
 ##
 ## Presentation only. No state. Every function is static, as `YearHistory`'s
 ## are, and it fills the list the same way.
@@ -30,11 +31,11 @@ const GROUPS: Array[Dictionary] = [
 		"entries": [
 			["Stock", "A share of stock is an instrument that signifies an ownership position (called equity) in a corporation, and a claim on its proportional share in the corporation's assets and profits.", "A stock is called a stalk. One stalk is one share of one company."],
 			["Share", "One unit of a company's stock.", "The same thing as one stalk."],
-			["Shares (a company's)", "Standard term: shares outstanding. All the shares of a company that exist, whoever holds them.", "Fixed for each company, and doubled when it splits."],
-			["SYM", "Standard term: ticker. Each publicly traded common stock in the U.S. receives a short abbreviation that identifies it, known as its stock symbol or stock ticker symbol.", "The SYM column: each company's short code."],
-			["Exchange", "Standard term: stock market. A general term for the organized trading of stocks through exchanges, over-the-counter, and computerized trading venues.", "The board of stalks. In StalkleHeads, the EXCHANGE tab."],
+			["Shares outstanding", "All the shares of a company that exist, whoever holds them.", "Fixed for each company, and doubled when it splits."],
+			["Ticker", "Each publicly traded common stock in the U.S. receives a short abbreviation that identifies it, known as its stock symbol or stock ticker symbol.", "The SYM column: each company's short code."],
+			["Stock market", "A general term for the organized trading of stocks through exchanges, over-the-counter, and computerized trading venues.", "The board of stalks. In StalkleHeads, the EXCHANGE tab."],
 			["Investor", "Someone who owns shares in a company.", "INVESTORS on a company's page lists the players who hold it."],
-			["Total worth", "Standard term: market capitalization. Market capitalization is the value of a corporation determined by multiplying the current public market price of one share of the corporation by the number of total outstanding shares.", "Price times shares. The index moves by the change in it across every company."],
+			["Market capitalization", "Market capitalization is the value of a corporation determined by multiplying the current public market price of one share of the corporation by the number of total outstanding shares.", "A company's total worth: price times shares. The index moves by the change in it across every company."],
 			["Stock split", "An increase in the number of shares of a corporation's stock without a change in the shareholders' equity. Companies often split shares of their stock to make them more affordable to investors.", "Two for one, when a price rises above 150 (above 300 in StalkleHeads). The price halves and your shares double."],
 			["Bankruptcy", "Being unable to pay what is owed. For a company, the point at which its shares may become worthless.", "A stalk whose price reaches 0 fails, and its holders lose their shares."],
 		],
