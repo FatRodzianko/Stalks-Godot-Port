@@ -16062,3 +16062,56 @@ group, searching, and a link from a tooltip to its term. None was asked for.
 
 **Not checked.** A real mouse wheel on the page; the page in a multiplayer
 match; a screen larger than 1280 by 720.
+
+### D416 - A "?" on glossary terms, and a right-click opens the glossary there
+
+**Date:** 2026-12-13. **Asked for by:** the owner: "If a player hovers over a
+'glossary term' in the game, a little '?' appears near their cursor. If they
+right click, the glossary opens with that term in view." Approved from a
+mockup the same day.
+
+**Decision.** While the pointer is over something whose tooltip has an entry
+in the glossary, a "?" in the game's font shows up and to the right of the
+pointer. A right-click then opens the pause menu on its glossary page, with
+that term as the first line. The tooltip says nothing about it: the owner
+chose "for now, just the '?'". The owner chose the game font's "?" over
+Windows' own help cursor, which is not pixel art.
+
+**How it is built.** Three small pieces, and no change where tooltips are set.
+
+- `GlossaryLinks` (`src/ui/glossary_links.gd`) is one table: which of
+  `TermTips`' texts leads to which glossary heading. 25 texts lead to 20 of
+  the 35 terms. Line breaks are ignored, since a tooltip is wrapped before it
+  is set.
+- `GlossaryPointer` (`src/ui/widgets/glossary_pointer.tscn`) covers the whole
+  game and takes no clicks. Each frame it asks Godot which control the pointer
+  is over (`Viewport.gui_get_hovered_control`), walks up to the nearest
+  tooltip as Godot does, and looks it up. It owns the "?" label and emits
+  `term_requested` on a right-click.
+- `Main` holds the pointer, and on `term_requested` opens the pause menu and
+  calls `PauseMenu.show_glossary_at`.
+
+**Why a watcher, not a signal from each label.** Tooltips are set at over a
+hundred places in about thirty files. A signal from each would have to be
+carried up through every table, row and tab to `Main`. One watcher needs none
+of them changed, and a tooltip added later is linked by one line.
+
+**The right-click is not swallowed.** It goes on to the control under it, which
+is what makes Godot put the tooltip away. Nothing linked acts on a right-click
+today. If a linked term is ever put where a right-click does something (the
+chat and messages lists use it), both will happen.
+
+**The "?" is placed by coordinates,** the one place in the interface that is.
+It follows the pointer, which no container can do. It is kept on whole pixels
+and inside the screen. It has no box behind it and can sit over other text.
+
+**In a match only.** The glossary is a page of the pause menu, which the title
+screen does not have. The "?" can show on the title screen if a linked tooltip
+is ever put there; a right-click would do nothing.
+
+**Which tooltip leads to which term** was chosen by the builder, not the
+owner, and is the owner's to change: `GlossaryLinks._build`.
+
+**Not checked.** A real mouse: the pictures and tests move the pointer by a
+made event or hand the control over directly. The "?" over a scrolling list.
+Multiplayer.

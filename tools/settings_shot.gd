@@ -10,11 +10,17 @@ extends Control
 ## `-- --tab=pause_menu` shows the escape menu's buttons, and `-- --tab=glossary`,
 ## `-- --tab=glossary_mid` and `-- --tab=glossary_end` its glossary page at the
 ## top, scrolled part way and at the end (D415).
+## `-- --tab=glossary_hover` and `-- --tab=glossary_jump` are the "?" over a
+## term and the right-click that opens the glossary at it (D416); see
+## `_play_the_glossary_pointer`.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
 var _stage: Stage
 var _frames: int = 0
+
+## Where the glossary frames put the pointer, in the window.
+var _pointer_at: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -37,6 +43,7 @@ func _process(_delta: float) -> void:
 		for child: Node in _stage.game().get_children():
 			if child is PauseMenu:
 				(child as PauseMenu).glossary_scroll().scroll_vertical = 100000
+	_play_the_glossary_pointer()
 	if _frames != 3:
 		return
 	# The studio splash is what is on screen at frame 3 in any run with a real
@@ -56,6 +63,13 @@ func _process(_delta: float) -> void:
 			if child is PauseMenu and not pause_args.has("--tab=pause_menu"):
 				(child as PauseMenu).show_glossary()
 		return
+	if pause_args.has("--tab=glossary_hover") or pause_args.has("--tab=glossary_jump"):
+		var stalkleheads: GameSettings = GameSettings.new()
+		stalkleheads.mode = GameMode.Value.STALKLEHEADS
+		stalkleheads.player_count = 1
+		stalkleheads.rng_seed = 777
+		_stage.game().start_match(stalkleheads)
+		return
 	if OS.get_cmdline_user_args().has("--tab=pause"):
 		var settings: GameSettings = GameSettings.new()
 		settings.player_count = 1
@@ -74,3 +88,44 @@ func _process(_delta: float) -> void:
 			mode = MainMenu.Mode.SINGLE
 		menu.show_mode(mode)
 
+
+## `-- --tab=glossary_hover`: the pointer rests on the first P/E heading, so
+## the "?" shows. `-- --tab=glossary_jump`: it then right-clicks, and the
+## glossary opens at that term. Run these with `--quit-after 20`.
+func _play_the_glossary_pointer() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if not args.has("--tab=glossary_hover") and not args.has("--tab=glossary_jump"):
+		return
+	var game: Main = _stage.game()
+	if _frames == 7:
+		var target: Control = _first_linked(game, "Price-earnings (P/E) ratio")
+		if target == null:
+			push_error("no control links to the P/E term")
+			return
+		# Through the window, as a real mouse goes: an event pushed straight
+		# into the game's viewport does not set which control is hovered.
+		var holder: Control = game.get_viewport().get_parent() as Control
+		var scale_up: Vector2 = holder.size / Vector2(game.get_viewport().get_visible_rect().size)
+		_pointer_at = holder.get_global_transform() * (target.get_global_rect().get_center().round() * scale_up)
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.position = _pointer_at
+		motion.global_position = _pointer_at
+		Input.parse_input_event(motion)
+	if _frames == 10 and args.has("--tab=glossary_jump"):
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_RIGHT
+		click.pressed = true
+		click.position = _pointer_at
+		click.global_position = _pointer_at
+		Input.parse_input_event(click)
+
+
+func _first_linked(node: Node, term: String) -> Control:
+	var control: Control = node as Control
+	if control != null and control.is_visible_in_tree() and GlossaryLinks.term_for(control.tooltip_text) == term:
+		return control
+	for child: Node in node.get_children():
+		var found: Control = _first_linked(child, term)
+		if found != null:
+			return found
+	return null

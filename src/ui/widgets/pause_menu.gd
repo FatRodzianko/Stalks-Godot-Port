@@ -146,6 +146,22 @@ func show_glossary() -> void:
 	_glossary_back_button.grab_focus()
 
 
+## The glossary with `term` as the first line of its window (D416): what a
+## right-click on a term in the game opens. A term the list does not have
+## leaves the page at its top. The list is laid out a frame after it is
+## filled, so the scroll waits for that.
+func show_glossary_at(term: String) -> void:
+	show_glossary()
+	await get_tree().process_frame
+	if not is_showing_glossary():
+		return
+	for row: Node in _glossary_list.get_children():
+		var label: Label = row as Label
+		if label != null and label.text == term:
+			_glossary_scroll.scroll_vertical = int(label.position.y)
+			return
+
+
 ## True when the glossary is the page on display.
 func is_showing_glossary() -> bool:
 	return _glossary_page.visible

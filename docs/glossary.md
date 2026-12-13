@@ -572,7 +572,9 @@ missed loan payment makes them now.
 The words of real finance that the game shows a player, each with a standard
 definition and then what it is in the game. This section is the source for the
 in-game glossary, the escape menu's GLOSSARY page (decisions.md D415), whose
-text in `src/ui/glossary_list.gd` repeats it by hand. Change one, change the other. The sections above
+text in `src/ui/glossary_list.gd` repeats it by hand. Change one, change the other.
+A term here that has a tooltip in the game can be reached from it: a "?"
+shows by the pointer and a right-click opens the glossary at the term (D416). The sections above
 and below define the game's own rules; where one of them already covers a term,
 the entry here points at it and does not repeat it.
 

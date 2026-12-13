@@ -93,6 +93,16 @@ static func term_count() -> int:
 	return count
 
 
+## True when `term` is the heading of an entry.
+static func has_term(term: String) -> bool:
+	for group: Dictionary in GROUPS:
+		var entries: Array = group["entries"]
+		for entry: Array in entries:
+			if entry[0] == term:
+				return true
+	return false
+
+
 ## Empties `list` and fills it with every group, its entries and the credit.
 static func fill(list: Container) -> void:
 	for child: Node in list.get_children():

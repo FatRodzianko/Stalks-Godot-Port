@@ -988,6 +988,13 @@ than parts of a screen:
   filler, like `YearHistory`: it puts the glossary of financial terms into a
   list. The `PauseMenu`'s GLOSSARY page is the only place that shows it
   (D415). Its words repeat `docs/glossary.md`, "Financial terms".
+- **`GlossaryPointer`** (`src/ui/widgets/glossary_pointer.tscn`) and
+  **`GlossaryLinks`** (`src/ui/glossary_links.gd`) — the "?" beside the
+  pointer over a glossary term (D416). `Main` owns the pointer, above every
+  screen. It finds the term by asking Godot which control is under the
+  pointer and looking that control's tooltip up in `GlossaryLinks`; a
+  right-click emits `term_requested`, and `Main` opens the pause menu's
+  glossary at the term. Nothing that sets a tooltip knows about either.
 - **`LobbyBrowser`** — the list of online games, inside the title screen's Join
   Game panel. It was a screen of its own until 2026-11-16 (D86).
 - **`ConfirmPanel`** — any yes/no question, including the display revert

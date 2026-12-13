@@ -372,8 +372,9 @@ func test_the_glossary_opens_at_its_top_each_time() -> void:
 	var menu: PauseMenu = _pause()
 	menu.open()
 	_press(menu, "GlossaryButton")
-	await wait_frames(2)
+	await wait_process_frames(2)
 	menu.glossary_scroll().scroll_vertical = 400
+	assert_eq(menu.glossary_scroll().scroll_vertical, 400, "it really was scrolled")
 	_press(menu, "GlossaryBackButton")
 
 	_press(menu, "GlossaryButton")

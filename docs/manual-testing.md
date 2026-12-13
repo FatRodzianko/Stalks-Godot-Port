@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr)
 
 ---
 
@@ -6397,6 +6397,40 @@ One machine, no Steam. To check a checkout before exporting: the file
 18. Check the menu's buttons are back, and the menu is still open.
 19. Press **Escape**.
 20. Check the menu is gone and the match is as it was.
+
+<a id="section-cr"></a>
+
+### CR - The "?" on glossary terms (decisions.md D416)
+
+One machine, no Steam, a real mouse. To check a checkout before exporting: the
+file `src/ui/glossary_links.gd` exists.
+
+1. Start the game.
+2. Click **SINGLE PLAYER**.
+3. Set **Game** to **StalkleHeads**.
+4. Click **START**.
+5. Rest the pointer on the **P/E** heading of the table.
+6. Check a **?** shows beside the pointer, up and to its right.
+7. Check the tooltip shows as it did before.
+8. Move the pointer onto a company's name.
+9. Check the **?** is gone.
+10. Rest the pointer on the **DIV** heading of the table.
+11. Check the **?** shows.
+12. Right-click.
+13. Check the glossary opens with **Dividend** as its first line.
+14. Check the tooltip and the **?** are gone.
+15. Click **BACK**.
+16. Click **BACK TO THE GAME**.
+17. Click the **P/E** heading.
+18. Check the table sorts as it did before.
+19. Rest the pointer on **NET** in the side panel, at the right edge of the screen.
+20. Check the **?** shows and is wholly inside the screen.
+21. Right-click.
+22. Check the glossary opens with **Net worth** as its first line.
+23. Press **Escape**.
+24. Press **Escape**.
+25. Right-click a company's name.
+26. Check nothing opens.
 
 
 

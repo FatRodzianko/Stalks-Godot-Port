@@ -16,6 +16,7 @@ const GameOverScene: PackedScene = preload("res://src/ui/screens/game_over/game_
 const LobbyScene: PackedScene = preload("res://src/ui/screens/lobby/lobby_screen.tscn")
 const ConfirmPanelScene: PackedScene = preload("res://src/ui/widgets/confirm_panel.tscn")
 const PauseMenuScene: PackedScene = preload("res://src/ui/widgets/pause_menu.tscn")
+const GlossaryPointerScene: PackedScene = preload("res://src/ui/widgets/glossary_pointer.tscn")
 const DevOverlayScene: PackedScene = preload("res://src/ui/widgets/dev_overlay.tscn")
 const SplashScene: PackedScene = preload("res://src/ui/screens/splash/splash_screen.tscn")
 const MigrationNoticeScene: PackedScene = preload("res://src/ui/widgets/migration_notice.tscn")
@@ -73,6 +74,10 @@ var _leave_prompt: ConfirmPanel
 ## The pause overlay, built the first time Escape is pressed during a match.
 var _pause_menu: PauseMenu
 
+## The "?" beside the pointer over a glossary term (D416). Always there; it
+## shows only over a term, and a right-click does something only in a match.
+var _glossary_pointer: GlossaryPointer
+
 ## The "quit to desktop?" overlay, built the first time that button is pressed
 ## during a match. Separate from `_leave_prompt` because the two yeses do
 ## different things.
@@ -102,6 +107,9 @@ func _ready() -> void:
 
 	apply_stored_display()
 	add_dev_overlay_if_wanted()
+	_glossary_pointer = GlossaryPointerScene.instantiate()
+	add_child(_glossary_pointer)
+	_glossary_pointer.term_requested.connect(_on_glossary_pointer_term_requested)
 	warm_up_steam()
 
 	# An invite accepted while the game was closed launches it with
@@ -294,6 +302,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		show_menu()
 		return
 	show_pause_menu()
+
+
+## A right-click on a term opens the glossary at it (D416). In a match only:
+## the glossary is a page of the pause menu, which needs a match under it.
+func _on_glossary_pointer_term_requested(term: String) -> void:
+	if _session == null:
+		return
+	show_pause_menu()
+	_pause_menu.show_glossary_at(term)
+
+
+## The "?" beside the pointer. For tests.
+func glossary_pointer() -> GlossaryPointer:
+	return _glossary_pointer
 
 
 ## Opens the pause overlay over a match.
