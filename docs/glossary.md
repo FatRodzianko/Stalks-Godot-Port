@@ -1,6 +1,6 @@
 # Glossary
 
-Terms used across the code and documentation. Game terms first, then StalkleHeads terms, then code terms.
+Terms used across the code and documentation. Game terms first, then StalkleHeads terms, then the financial terms a player meets, each with a standard definition, then code terms.
 
 ---
 
@@ -564,6 +564,218 @@ Everything is sold, the rest is written off, and the player is bankrupt, as a th
 missed loan payment makes them now.
 
 **Collateral** — what secures a loan. On margin, the holdings and cash in the account.
+
+---
+
+## Financial terms
+
+The words of real finance that the game shows a player, each with a standard
+definition and then what it is in the game. This section is the source for the
+in-game glossary the owner has asked for (not built yet). The sections above
+and below define the game's own rules; where one of them already covers a term,
+the entry here points at it and does not repeat it.
+
+**Where the definitions come from.** A definition in quotation marks marked
+(SEC) is copied word for word from the glossary of Investor.gov, the investor
+education site of the United States Securities and Exchange Commission
+(<https://www.investor.gov/introduction-investing/investing-basics/glossary>,
+read on 2026-12-13), except that quotation marks inside a definition are
+written as single ones. The SEC's own site says: "Information presented on sec.gov
+is considered public information and may be copied or further distributed by
+users of the web site without the SEC's permission", and asks for the SEC to be
+named as the source and for its seal and logos not to be used
+(<https://www.sec.gov/about/privacy-information>). That statement is about
+sec.gov; Investor.gov is the SEC's site too, but its own disclaimer page says
+only that its content is not legal advice. Nobody with legal training has
+checked this. A definition marked (ours) had no entry in that glossary and was
+written for this project in plain words.
+
+No accounting body's definitions are used. Those of the FASB, the AICPA and the
+IFRS Foundation are their own copyrighted publications.
+
+### Shares and companies
+
+**Stock** — "A share of stock is an instrument that signifies an ownership
+position (called equity) in a corporation, and a claim on its proportional share
+in the corporation's assets and profits." (SEC) *In the game:* a stock is called
+a **stalk**, the game's pun on the word. One stalk is one share of one company.
+See **Stalk**.
+
+**Share** — one unit of a company's stock. (ours) *In the game:* the same thing
+as one stalk. The screens say "shares" for a count ("How many shares you own")
+and "stalks" for the things themselves ("Your Stalks").
+
+**Shares outstanding** — all the shares of a company that exist, whoever holds
+them. (ours) *In the game:* every StalkleHeads company has a fixed number, which
+doubles when it splits. Earnings per share, the company's total worth and its
+short interest percent are all worked out from it. See **Company**.
+
+**Ticker** — "Each publicly traded common stock in the U.S. receives a short
+abbreviation that identifies it, known as its stock symbol or stock ticker
+symbol." (SEC) *In the game:* the SYM column. See **Ticker** under StalkleHeads
+terms.
+
+**Stock market** — "A general term for the organized trading of stocks through
+exchanges, over-the-counter, and computerized trading venues." (SEC) *In the
+game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
+
+**Investor** — someone who owns shares in a company. (ours) *In the game:* the
+INVESTORS list on a company's page names the players who hold it. For a
+company whose investors are anonymous it says so and gives no names.
+
+**Portfolio** — "The combined holdings of stock, bond, commodity, real estate
+and other investments by an individual or institutional investor." (SEC) *In
+the game:* Your Stalks, and the HOLDINGS page of the side panel.
+
+**Market capitalization** — "Market capitalization is the value of a corporation
+determined by multiplying the current public market price of one share of the
+corporation by the number of total outstanding shares." (SEC) *In the game:*
+the tooltips call it a company's "total worth (price times shares)". The index
+moves by the change in it across every company. See **Index move** and **Value
+(of a company, in a whisper)**.
+
+**Stock split** — "An increase in the number of shares of a corporation's stock
+without a change in the shareholders' equity. Companies often split shares of
+their stock to make them more affordable to investors." (SEC) *In the game:*
+automatic, two for one, when a price rises above 150 (above 300 in
+StalkleHeads). See **Split** and **Split-adjusted**.
+
+**Bankruptcy** — being unable to pay what is owed; for a company, the point at
+which its shares may become worthless. (ours) *In the game:* a stalk whose
+price reaches 0 fails and its holders lose their shares; a player can go
+bankrupt too. See **Bankrupt (a stalk)** and **Bankrupt (a player)**.
+
+### What a company earns
+
+**Revenue** — "The total amount of money, or gross income, generated by a
+company from selling its goods and services." (SEC) *In the game:* the Revenue
+line of a StalkleHeads company's EARNINGS grid.
+
+**Expenses** — what it costs a company to run. (ours) *In the game:* revenue
+less profit; the Expenses line of the grid.
+
+**Profit** — "Revenue minus cost; money made on a transaction." (SEC) The SEC's
+glossary files a company's profit under **net income**: "The profit earned by a
+company after all expenses and taxes have been deducted from revenue." *In the
+game:* the Profit line of the grid. There are no taxes.
+
+**Earnings** — another word for a company's profit. (ours) *In the game:* the
+EARNINGS grid, the EARNINGS report and the Earnings line of WHY THE PRICE MOVED
+all mean profit.
+
+**Profit margin** — profit as a share of revenue, in percent. (ours) *In the
+game:* the Margin line of the grid. Not the same thing as **trading on margin**.
+
+**Earnings per share (EPS)** — "A public company's net profit divided by the
+number of its common shares." (SEC) *In the game:* see **Earnings per share
+(EPS)** under StalkleHeads terms.
+
+**Price-earnings (P/E) ratio** — "A company's P/E ratio is a way of gauging
+whether the stock price is high or low compared to the past or to other
+companies. The ratio is calculated by dividing the current stock price by the
+current earnings per share." (SEC) *In the game:* the P/E columns and charts,
+the industry P/E and the Market P/E. A company with no earnings shows no figure.
+See **Multiple**.
+
+**Dividend** — "A portion of a company's profit paid to shareholders." (SEC)
+*In the game:* paid once a year for every share held. See **Dividend**,
+**Dividend in tenths** and **Payout policy**.
+
+**Yield** — "The annual percentage rate of return earned on a bond calculated
+by dividing the coupon interest rate by its purchase price." (SEC) More widely,
+what an investment pays in a year as a percentage of its price. *In the game:*
+BERRY BONDS' rate, and a company's **earnings yield**.
+
+### The market as a whole
+
+**Market index** — "A measurement of the performance of a specific 'basket' of
+stocks considered to represent a particular market or sector of the U. S.
+economy." (SEC) *In the game:* Index level and INDEX, BY YEAR on the Market
+tab. See **The index**.
+
+**Mutual fund** — "A mutual fund is an SEC-registered open-end investment
+company that pools money from many investors. It invests the money in stocks,
+bonds, short-term money-market instruments, other securities or assets, or some
+combination of these investments." (SEC) *In the game:* My Mutuals and Me Inc.
+is named for one.
+
+**Index fund** — "An index fund is a mutual fund, exchange-traded fund (ETF), or
+unit investment trust (UIT). These funds follow a passive investment strategy
+designed to achieve approximately the same return as a particular index before
+fees." (SEC) *In the game:* My Mutuals and Me Inc. in StalkleHeads. Buying it
+is buying the whole market. See **The fund**.
+
+**Bull market** — "A time when stock prices are rising and market sentiment is
+optimistic. Generally, a bull market occurs when there is a rise of 20% or more
+in a broad market index over at least a two-month period." (SEC) *In the game:*
+a single year is called bull or bear, with no 20% test. See **Mood**, **Bull
+year** and **Derived mood**.
+
+**Bear market** — "A time when stock prices are declining and market sentiment
+is pessimistic. Generally, a bear market occurs when a broad market index falls
+by 20% or more over at least a two-month period." (SEC) *In the game:* see
+**Bear year**.
+
+**Momentum** — the tendency of a price that has been moving one way to keep
+moving that way for a while. (ours) *In the game:* the year in review's
+"momentum" figure is last year's whole-market move carried into this year. See
+**Sentiment**.
+
+### Bonds, borrowing and interest
+
+**Bond** — "A bond is a debt security, similar to an IOU. Borrowers issue bonds
+to raise money from investors willing to lend them money for a certain amount of
+time." (SEC) *In the game:* BERRY BONDS FROM DIE HARD. Its price never moves and
+it pays its holder every year. See **Static stalk** and **Bond rate**.
+
+**Risk-free rate** — what an investment with next to no risk of loss pays, in
+practice a government's own debt. (ours) Of United States Treasury securities
+the SEC says they "are considered one of the safest investments because they are
+backed by the full faith and credit of the U.S. government." *In the game:*
+BERRY BONDS' rate, which every company's earnings yield is shown against. See
+**Yardstick**.
+
+**Interest** — "The price paid for borrowing money. It is expressed as a
+percentage rate over a period of time." (SEC) *In the game:* charged on a loan
+and on money owed on margin. See **Loan**.
+
+**Compound interest** — "Interest paid on principal and on accumulated
+interest." (SEC) *In the game:* a loan's 6% is compound.
+
+**Principal** — "The total amount of money being borrowed or lent; the initial
+amount of money invested." (SEC) *In the game:* the amount of a loan, before
+interest.
+
+**Default** — "A failure by an issuer to pay principal or interest when due, or
+to fulfill other obligations, such as reporting requirements." (SEC) *In the
+game:* a player's third missed loan payment. See **Missed payment** and
+**Default** under Game terms.
+
+**Net worth** — everything a person owns less everything they owe. (ours) *In
+the game:* the score. See **Net worth** under Game terms.
+
+### Margin and short selling
+
+**Margin account** — "A 'margin account' is a type of brokerage account in
+which the broker-dealer lends the investor cash, using the account as
+collateral, to purchase securities. Margin increases investors' purchasing
+power, but also exposes investors to the potential for larger losses." (SEC)
+*In the game:* see **Trading on margin** and the Margin terms above, which also
+define **equity**, **leverage**, **buying power**, **initial margin**,
+**maintenance margin**, **collateral** and **forced sale**. The SEC's glossary
+has no entry of its own for those.
+
+**Margin call** — "If you buy on margin and the value of your securities
+declines, your brokerage firm can require you to deposit cash or securities to
+your account immediately, or sell any of the securities in your account to cover
+any shortfall, without informing you in advance." (SEC) *In the game:* see
+**Margin call**.
+
+**Short sale** — "A short sale occurs when you sell stock you do not own.
+Investors who sell short believe the price of the stock will fall." (SEC) *In
+the game:* see **Selling short / a short**, **Short interest** and **Short
+squeeze**. The SEC's glossary has no entry for short interest or for a short
+squeeze.
 
 ---
 

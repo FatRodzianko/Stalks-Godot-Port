@@ -16000,3 +16000,30 @@ sessions. They still are.
 
 `tools/settings_shot.gd` gained `-- --tab=pause`, which starts a solo match
 and opens the escape menu's settings, because no shot tool reached them.
+
+### D414 - Financial terms are defined from the SEC's investor glossary
+
+**Date:** 2026-12-13. **Asked for by:** the owner, who wants a glossary of
+financial terms for players, opened from the escape menu, with definitions as
+near official as can be had and free to use.
+
+**Decision.** `docs/glossary.md` has a "Financial terms" section: every word
+of real finance the game shows a player, with a standard definition and then
+what it is in the game. Where the glossary of Investor.gov (the United States
+Securities and Exchange Commission's investor education site) has the term,
+its definition is quoted word for word and marked (SEC). Where it has none,
+the definition is written in plain words and marked (ours).
+
+**Why that source.** It is a regulator's own wording, written for ordinary
+investors, and the SEC says its site's content "may be copied or further
+distributed by users of the web site without the SEC's permission", asking
+only to be named and that its seal and logos not be used. The accounting
+bodies' definitions (FASB, AICPA, the IFRS Foundation) are their own
+copyrighted publications. Commercial finance sites' definitions are theirs
+too.
+
+**Not done.** The in-game glossary itself. It is a new screen and needs
+mockups in the real game first. This section is what it would be filled from.
+
+**Not checked.** No lawyer has read the reuse statement, and it was read on
+sec.gov, not on Investor.gov.
