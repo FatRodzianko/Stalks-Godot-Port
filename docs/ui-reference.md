@@ -288,9 +288,32 @@ characters. Three things are the same on all of them:
   in review, D372) ruled and striped: a dark line under each and every other one shaded, the
   Company tab's earnings grid colors. A selected line is a solid band.
 
+**Under the mouse** (D423 to D427). Two rules, for every screen:
+
+- **Anything that takes a click lights while the mouse is on it, and shows the
+  plain cursor.** A row, an industry line, a track in the MUSIC list, a line
+  under YOUR STALKS and the event box at the top fill with the band a selected
+  line has. A sortable heading lights green. The light covers the whole row or
+  box, and shows only while the mouse is on the part a click acts on: an
+  Exchange company row lights over its SYM and NAME, which open the company,
+  and not over its figures or its trade box.
+- **The pointing hand is for links only:** underlined text that opens
+  something, made with `CellRow.set_cell_link`. Nothing else sets it, and
+  `tests/unit/test_row_hover.gd` fails if another file does.
+
+Two things do not light, on purpose: a selected line, and a bankrupt company's
+red row. Over a term the glossary has, the cursor is the system's help cursor
+(D423).
+
+A new clickable row gets this by being a `CellRow` with `set_clickable(true)`.
+The hover styles are `TableLineHover`, `TableRowHover`, `CardHover`,
+`HeaderCardHover` and `PanelHover`; each is its rest style with the fill
+added and the same padding, so lighting a row moves nothing.
+
 To change how tables look, change the Theme's `TableRow`, `TableRowSelected`,
 `TableLine`, `TableLineStripe`, `TableLineSelected`, `HeaderCard` and
-`HeaderCell` variations, or `CellRow`; never one table.
+`HeaderCell` variations, the hover styles above, or `CellRow`; never one
+table.
 
 **The bars** (D371, and D381 for the base game). In both games the top and bottom bars are set out
 to the same three widths, so their dividers line up: the year box over the loan
