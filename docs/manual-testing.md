@@ -6410,8 +6410,8 @@ file `src/ui/glossary_links.gd` exists.
 3. Set **Game** to **StalkleHeads**.
 4. Click **START**.
 5. Rest the pointer on the **P/E** heading of the table.
-6. Check a **?** shows beside the pointer, up and to its right.
-7. Check the tooltip shows as it did before.
+6. Check the tooltip shows as it did before, and a boxed **?** shows with it, just right of the pointer and standing on the tooltip (D417).
+7. Check the **?** did not show before the tooltip did.
 8. Move the pointer onto a company's name.
 9. Check the **?** is gone.
 10. Rest the pointer on the **DIV** heading of the table.

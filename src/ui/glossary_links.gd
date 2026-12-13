@@ -18,12 +18,22 @@ static var _terms: Dictionary[String, String] = {}
 
 ## The glossary term for a control showing `tooltip`, or "" when it has none.
 ## Spaces and line breaks do not count: a tooltip is wrapped before it is set.
+##
+## **The tooltip only has to start with a linked text.** A sortable heading's
+## tooltip is its term's text with "Click to sort." after it, and some others
+## add a line of their own. Matching the whole tooltip missed every one of
+## those headings: found in play on 2026-12-13. The longest match wins.
 static func term_for(tooltip: String) -> String:
 	if tooltip.is_empty():
 		return ""
 	if _terms.is_empty():
 		_build()
-	return _terms.get(_squeezed(tooltip), "")
+	var shown: String = _squeezed(tooltip)
+	var best: String = ""
+	for linked: String in _terms:
+		if shown.begins_with(linked) and linked.length() > best.length():
+			best = linked
+	return _terms.get(best, "")
 
 
 ## Every term some tooltip leads to. For tests.

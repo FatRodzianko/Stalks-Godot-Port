@@ -16115,3 +16115,35 @@ owner, and is the owner's to change: `GlossaryLinks._build`.
 **Not checked.** A real mouse: the pictures and tests move the pointer by a
 made event or hand the control over directly. The "?" over a scrolling list.
 Multiplayer.
+
+### D417 - The "?" after its first play test: a trial, not yet approved
+
+**Date:** 2026-12-13. **Status: a trial.** The owner asked to try it in a
+build and said: "Right now I'm not enthusiastic about it." Windows' own help
+cursor is the alternative still open. Read this as what is in the code, not
+as a settled design.
+
+The owner played D416 and found three faults. What changed, and it replaces
+the matching parts of D416:
+
+- **No "?" on a sortable heading.** A sortable heading's tooltip is its term's
+  text with "Click to sort." after it, and `GlossaryLinks.term_for` matched
+  whole tooltips only. It now matches a tooltip that starts with a linked
+  text, longest first.
+- **The "?" came before the tooltip.** It now shows only while a tooltip is
+  up. Godot has no call for that; `GlossaryPointer` looks for an embedded
+  window styled `TooltipPanel`. A right-click still works before it shows.
+- **The "?" was up and to the right of the pointer.** It now sits just right
+  of the arrow, its foot on the tooltip's top edge. The arrow is Windows' and
+  does not grow with the game, so its width (12 screen pixels, the standard
+  arrow) is divided by how much the picture is enlarged.
+
+**Added by the builder, not asked for:** the "?" is in a small box in the
+tooltip's own style (`TooltipPanel`, `TooltipLabel`). A bare "?" beside the
+arrow lands on whatever text is there and cannot be read.
+
+**Known limits.** The box covers what is right of the pointer. A larger
+pointer set in Windows overlaps it.
+
+**If the help cursor is chosen instead:** a control shows one cursor, so the
+sortable headings would lose their pointing hand while they show it.

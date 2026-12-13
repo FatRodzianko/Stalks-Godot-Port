@@ -64,25 +64,70 @@ func test_the_pointer_finds_nothing_over_plain_controls() -> void:
 	assert_eq(GlossaryPointer.term_at(null, Vector2(2, 2)), "")
 
 
-func test_the_mark_sits_up_and_right_of_the_pointer_on_whole_pixels() -> void:
+## Found in play on 2026-12-13: the P/E heading showed no "?", because a
+## sortable heading's tooltip has "Click to sort." after the term's text.
+func test_a_sortable_headings_tooltip_gives_its_term() -> void:
+	var exchange: String = TermTips.fit("%s\nClick to sort, within each industry." % TermTips.PE)
+	assert_eq(GlossaryLinks.term_for(exchange), "Price-earnings (P/E) ratio")
+	var kit: String = TermTips.fit(TermTips.NET_WORTH + "\nClick to sort.")
+	assert_eq(GlossaryLinks.term_for(kit), "Net worth")
+
+
+func test_the_real_exchange_headings_are_linked() -> void:
+	var row: CompanyRow = (load("res://src/ui/widgets/company_row.tscn") as PackedScene).instantiate()
+	add_child_autofree(row)
+	row.configure_as_header()
+	var found: PackedStringArray = PackedStringArray()
+	for label: Node in row.find_children("*", "Label", true, false):
+		var at: Vector2 = (label as Label).size / 2.0
+		var term: String = GlossaryLinks.term_for((label as Label).get_tooltip(at))
+		if not term.is_empty() and not found.has(term):
+			found.append(term)
+	for term: String in ["Price-earnings (P/E) ratio", "Earnings per share (EPS)", "Dividend"]:
+		assert_true(found.has(term), "%s heading is linked" % term)
+
+
+func test_text_that_only_contains_a_linked_text_gives_no_term() -> void:
+	assert_eq(GlossaryLinks.term_for("Note: " + TermTips.PE), "")
+
+
+func test_the_mark_sits_beside_the_arrow_on_whole_pixels() -> void:
+	# At twice the size the 12-pixel arrow covers 6 of the game's pixels.
 	var at: Vector2 = GlossaryPointer._mark_position(
-		Vector2(100.4, 100.6), Vector2(6, 12), Vector2(640, 360)
+		Vector2(100.4, 100.6), Vector2(10, 14), Vector2(640, 360), 2.0
 	)
-	assert_eq(at, Vector2(109, 90))
+	assert_eq(at.x, 107.0)
+	assert_eq(at, at.round())
+
+
+func test_the_mark_keeps_clear_of_the_arrow_at_every_enlargement() -> void:
+	var screen: Vector2 = Vector2(640, 360)
+	var mark: Vector2 = Vector2(10, 14)
+	var at: Vector2 = Vector2(100, 100)
+	assert_eq(GlossaryPointer._mark_position(at, mark, screen, 1.0).x, 113.0)
+	assert_eq(GlossaryPointer._mark_position(at, mark, screen, 3.0).x, 105.0)
+
+
+func test_the_mark_stands_on_the_tooltips_top_edge() -> void:
+	var offset: Vector2 = ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")
+	var at: Vector2 = Vector2(100, 100)
+	var mark: Vector2 = Vector2(10, 14)
+	var top: float = GlossaryPointer._mark_position(at, mark, Vector2(640, 360), 3.0).y
+	assert_eq(top + mark.y, at.y + offset.y)
 
 
 func test_the_mark_stays_inside_the_screen() -> void:
 	var screen: Vector2 = Vector2(640, 360)
-	var mark: Vector2 = Vector2(6, 12)
-	assert_eq(GlossaryPointer._mark_position(Vector2(639, 2), mark, screen), Vector2(634, 0))
-	assert_eq(GlossaryPointer._mark_position(Vector2(0, 359), mark, screen), Vector2(9, 348))
+	var mark: Vector2 = Vector2(10, 14)
+	assert_eq(GlossaryPointer._mark_position(Vector2(639, 2), mark, screen, 2.0), Vector2(630, 0))
+	assert_eq(GlossaryPointer._mark_position(Vector2(0, 359), mark, screen, 2.0), Vector2(7, 346))
 
 
 func test_the_mark_is_hidden_until_a_term_is_under_the_pointer() -> void:
 	var host: Main = MainScene.instantiate()
 	add_child_autofree(host)
 	await wait_process_frames(2)
-	assert_false((host.glossary_pointer().get_node("%Mark") as Label).visible)
+	assert_false((host.glossary_pointer().get_node("%Mark") as Control).visible)
 	assert_eq(host.glossary_pointer().term(), "")
 
 
@@ -91,7 +136,7 @@ func test_the_pointer_takes_no_clicks() -> void:
 	add_child_autofree(host)
 	assert_eq(host.glossary_pointer().mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(
-		(host.glossary_pointer().get_node("%Mark") as Label).mouse_filter,
+		(host.glossary_pointer().get_node("%Mark") as Control).mouse_filter,
 		Control.MOUSE_FILTER_IGNORE,
 	)
 

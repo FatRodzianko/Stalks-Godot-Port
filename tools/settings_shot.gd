@@ -99,6 +99,8 @@ func _play_the_glossary_pointer() -> void:
 	var game: Main = _stage.game()
 	if _frames == 7:
 		var target: Control = _first_linked(game, "Price-earnings (P/E) ratio")
+		if args.has("--heading"):
+			target = _heading(game, "P/E")
 		if target == null:
 			push_error("no control links to the P/E term")
 			return
@@ -111,6 +113,15 @@ func _play_the_glossary_pointer() -> void:
 		motion.position = _pointer_at
 		motion.global_position = _pointer_at
 		Input.parse_input_event(motion)
+		# A red dot where the pointer's tip is: the system arrow is not in
+		# the pictures.
+		var tip: ColorRect = ColorRect.new()
+		tip.color = Color.RED
+		tip.size = Vector2.ONE
+		tip.position = target.get_global_rect().get_center().round()
+		tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Under the pointer's own overlay, which lays nothing out.
+		game.glossary_pointer().add_child(tip)
 	if _frames == 10 and args.has("--tab=glossary_jump"):
 		var click: InputEventMouseButton = InputEventMouseButton.new()
 		click.button_index = MOUSE_BUTTON_RIGHT
@@ -126,6 +137,19 @@ func _first_linked(node: Node, term: String) -> Control:
 		return control
 	for child: Node in node.get_children():
 		var found: Control = _first_linked(child, term)
+		if found != null:
+			return found
+	return null
+
+
+## The first visible label reading `caption`: with `-- --heading`, the pointer
+## rests on the Exchange's P/E heading and not on a figure.
+func _heading(node: Node, caption: String) -> Control:
+	var label: Label = node as Label
+	if label != null and label.is_visible_in_tree() and label.text.strip_edges() == caption:
+		return label
+	for child: Node in node.get_children():
+		var found: Control = _heading(child, caption)
 		if found != null:
 			return found
 	return null
