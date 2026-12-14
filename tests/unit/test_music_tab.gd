@@ -237,12 +237,49 @@ func _right_edge(control: Control) -> int:
 	return roundi(control.global_position.x + control.size.x)
 
 
+## The playing track's mark is the small triangle sprite turned to point
+## right (D430): every pixel of the sprite, none added, in the accent color.
+func test_the_play_mark_is_the_small_triangle_turned_right() -> void:
+	var mark: Image = MusicTrackRow.play_mark().get_image()
+	assert_eq(mark.get_size(), Vector2i(MusicIcon.SIZE, MusicTrackRow.PLAY_MARK_HEIGHT))
+	assert_eq(mark.get_used_rect(), Rect2i(MusicTrackRow.PLAY_MARK_LEFT, MusicTrackRow.PLAY_MARK_TOP, 3, 5), "3 wide, 5 high")
+	var lit: int = 0
+	for y: int in mark.get_height():
+		for x: int in mark.get_width():
+			if mark.get_pixel(x, y).a > 0.0:
+				lit += 1
+				assert_eq(mark.get_pixel(x, y), Palette.ACCENT)
+	assert_eq(lit, 9, "the sprite's nine pixels")
+	var top: int = MusicTrackRow.PLAY_MARK_TOP
+	assert_gt(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT, top).a, 0.0, "the flat back is at the left")
+	assert_gt(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT + 2, top + 2).a, 0.0, "the point is at the right")
+	assert_eq(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT + 2, top).a, 0.0)
+
+
+## The mark is centered in its rect, so the space left over must be even both
+## ways or it is drawn half a pixel off the grid, its slanted edges dim (D430).
+func test_the_play_mark_lies_on_whole_pixels() -> void:
+	_start()
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	_session.request_music(GameSession.MusicRequest.PLAY)
+	await wait_frames(2)
+	var rect: TextureRect = _music().row_for(LONG).marker()
+	var spare: Vector2i = Vector2i(rect.size) - Vector2i(rect.texture.get_size())
+	assert_eq(spare.x % 2, 0, "left to right")
+	assert_eq(spare.y % 2, 0, "top to bottom")
+	# The triangle, 3 wide, in the 12 pixel column: 5 before it, 4 after.
+	var column: int = MusicTrackRow.ICON_CHARS * CellRow.CELL_WIDTH
+	var before: int = spare.x / 2 + MusicTrackRow.PLAY_MARK_LEFT
+	assert_eq(before, 5)
+	assert_eq(column - before - 3, 4)
+
+
 func test_the_current_track_carries_its_symbol() -> void:
 	_start()
 	_tabs().select_tab(MarketTabs.Tab.MUSIC)
 	assert_null(_music().row_for(LONG).marker().texture, "nothing while stopped")
 	_session.request_music(GameSession.MusicRequest.PLAY)
-	assert_same(_music().row_for(LONG).marker().texture, MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.ACCENT))
+	assert_same(_music().row_for(LONG).marker().texture, MusicTrackRow.play_mark())
 	assert_null(_music().row_for(D).marker().texture)
 	_session.request_music(GameSession.MusicRequest.PAUSE)
 	assert_same(_music().row_for(LONG).marker().texture, MusicIcon.texture(MusicIcon.Shape.PAUSE, Palette.ACCENT))

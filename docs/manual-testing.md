@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct)
 
 ---
 
@@ -6515,6 +6515,28 @@ file `tests/unit/test_row_hover.gd` exists.
 - **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
 - **Step 36 not the difference**: write down both rates and the figure shown.
 - **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
+
+<a id="section-ct"></a>
+
+### CT - The playing track's mark (decisions.md D430)
+
+Needs the soundtrack, so use an exported build or the main folder.
+
+1. Start a StalkleHeads match.
+2. Click the **MUSIC** tab.
+3. Double-click any track in the list.
+4. Check a small green triangle shows at the left of that track's line,
+   pointing right.
+5. Check the triangle is the same shape as the small triangle beside a
+   holding under YOUR STALKS, turned on its side.
+6. Check every pixel of it is the same green, with none dimmer than the rest.
+7. Check it stands about level with the middle of the track's name.
+8. Click **PAUSE** under the list.
+9. Check the triangle is replaced by two upright bars.
+10. Click **PLAY** under the list.
+11. Check the triangle is back.
+12. Check the triangle on the **PLAY** button is unchanged: larger than the
+    one in the list.
 
 ### Known gaps, so they are not surprises
 

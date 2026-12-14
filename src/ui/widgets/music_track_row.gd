@@ -36,6 +36,21 @@ const WIDTHS: Array[int] = [ICON_CHARS, 0, LENGTH_CHARS]
 ## The current track's symbol, in pixels (`MusicIcon`'s textures).
 const ICON_WIDTH: int = 9
 
+## Where the play mark's triangle starts in its 7 pixel wide texture. The
+## texture sits 1 pixel into the 12 pixel column, so the triangle, 3 wide,
+## takes columns 5 to 7 of it: 5 pixels before, 4 after. The spare pixel is
+## on the side of its flat back, where a triangle's weight is.
+const PLAY_MARK_LEFT: int = 4
+
+## The play mark's texture is 8 pixels high, the height of a capital letter,
+## and its triangle, 5 high, starts 2 down: 2 clear rows above it and 1 below.
+## 8 and not `MusicIcon`'s 7, because the symbol's rect is a line of text, 12
+## high, and a texture is centered in it: 7 leaves 2.5 pixels above, half a
+## pixel off the grid, which is what made the old mark's slanted edges come
+## out dim and uneven. 8 leaves 2, and the texture lies on the capitals.
+const PLAY_MARK_HEIGHT: int = 8
+const PLAY_MARK_TOP: int = 2
+
 ## What a drag from a row carries, so a drop can tell it from anything else
 ## dragged in the game.
 const DRAG_KEY: String = "music_track"
@@ -51,6 +66,8 @@ var _position: int = 0
 
 ## The mouse is on this row: it lights, as a clickable table line does (D427).
 var _hovered: bool = false
+
+static var _play_mark: ImageTexture = null
 
 @onready var _icon: TextureRect = %Icon
 @onready var _name: MarqueeLabel = %Name
@@ -96,8 +113,34 @@ func show_track(track_id: StringName, length_msec: int, marker: int) -> void:
 		_icon.texture = null
 		_name.theme_type_variation = &""
 	else:
-		_icon.texture = MusicIcon.texture(marker as MusicIcon.Shape, Palette.ACCENT)
+		if marker == MusicIcon.Shape.PLAY:
+			_icon.texture = play_mark()
+		else:
+			_icon.texture = MusicIcon.texture(marker as MusicIcon.Shape, Palette.ACCENT)
 		_name.theme_type_variation = &"Bull"
+
+
+## The playing track's mark: the small triangle the holdings list and the
+## sort mark use (`SortMark.TEXTURE`, the owner's sprite), turned a quarter
+## turn to point right, in the accent color (decisions.md D430). The file is
+## not changed: each of its pixels is copied, turned, when the game first
+## needs the mark. A quarter turn moves whole pixels, so nothing is blurred.
+## Pointing up the triangle is 5 wide and 3 high; turned, 3 wide and 5 high.
+static func play_mark() -> ImageTexture:
+	if _play_mark == null:
+		var sprite: Image = SortMark.TEXTURE.get_image()
+		var bottom: int = sprite.get_used_rect().end.y - 1
+		var left: int = sprite.get_used_rect().position.x
+		var image: Image = Image.create_empty(MusicIcon.SIZE, PLAY_MARK_HEIGHT, false, Image.FORMAT_RGBA8)
+		image.fill(Color(0, 0, 0, 0))
+		for y: int in sprite.get_height():
+			for x: int in sprite.get_width():
+				if sprite.get_pixel(x, y).a > 0.0:
+					# The sprite's bottom row becomes the mark's left column
+					# and its top row the point, at the right.
+					image.set_pixel(PLAY_MARK_LEFT + bottom - y, PLAY_MARK_TOP + x - left, Palette.ACCENT)
+		_play_mark = ImageTexture.create_from_image(image)
+	return _play_mark
 
 
 func track_id() -> StringName:

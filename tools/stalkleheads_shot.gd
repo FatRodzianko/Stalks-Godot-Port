@@ -127,6 +127,12 @@ func _process(_delta: float) -> void:
 			_stage.game().session().call("use_soundtrack", catalog)
 		if _frames == 14:
 			tabs.select_tab(MarketTabs.Tab.MUSIC)
+		# `music-play` starts the first track, `music-pause` then pauses it, so
+		# the list shows the current track's mark.
+		if _frames == 14 and _hover_arg().begins_with("music-p"):
+			_stage.game().session().request_music(GameSession.MusicRequest.PLAY)
+		if _frames == 15 and _hover_arg() == "music-pause":
+			_stage.game().session().request_music(GameSession.MusicRequest.PAUSE)
 	if _frames == 5 or _frames == 15:
 		_hover(tabs)
 	match _frames:
@@ -197,6 +203,8 @@ func _process(_delta: float) -> void:
 ## second company's name, the second industry's line), frame 16 for Industries
 ## (its third line, or its fourth, a striped one). `music` shows the MUSIC tab
 ## at frame 16 with the mouse on its second track, `music-none` without.
+## `music-play` and `music-pause` show it with the first track playing or
+## paused and no mouse.
 func _hover(tabs: MarketTabs) -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var at: int = args.find("--hover")
@@ -246,6 +254,15 @@ func _hover(tabs: MarketTabs) -> void:
 	motion.position = holder.get_global_transform() * (target.get_global_rect().get_center().round() * scale_up)
 	motion.global_position = motion.position
 	Input.parse_input_event(motion)
+
+
+## The word after `--hover`, or "" without one.
+func _hover_arg() -> String:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var at: int = args.find("--hover")
+	if at < 0 or at + 1 >= args.size():
+		return ""
+	return args[at + 1]
 
 
 func _shows_music() -> bool:

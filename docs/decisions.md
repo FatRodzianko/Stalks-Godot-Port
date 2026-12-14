@@ -16595,3 +16595,41 @@ company news fitting the company's band), `test_move_conditions.gd`
 heights that show or not by which market news is drawn; no style, color or
 width changed. The StalkleHeads golden record is unchanged: its scratch
 news has no movement conditions.
+
+### D430 - The playing track's mark is the small triangle, turned right
+
+**Date:** 2026-12-14. **Asked for by:** the owner: "the current triangle used
+as the play indicator is a lopsided pixel triangle ... could it please use
+[the sprite used for the small price movement indicator], turned sideways
+(point facing to the right) and centered in its column?"
+
+**What it was.** No sprite. `MusicIcon` drew a 7 by 7 triangle in code, the
+same one the PLAY button carries, and the track row showed it in the accent
+color.
+
+**Why it looked lopsided.** The symbol's rect is a line of text, 12 pixels
+high, and the texture is centered in it. A texture 7 high leaves 2.5 pixels
+above it: half a pixel off the grid. The slanted edges came out as dim pixels
+on one side only. The PAUSE mark sits at the same half pixel and does not show
+it, because its bars are the same on every row.
+
+**Decision.** The playing track's mark is the owner's sprite
+`assets/sprites/holdings-panel/triangle-smaller_up_white.png`, the triangle
+the holdings list and the sort mark use, turned a quarter turn to point right
+(`MusicTrackRow.play_mark`). The file is not edited: its nine pixels are
+copied, turned, into a texture when the game first needs it. A quarter turn
+moves whole pixels. The texture is 8 high, not 7, so it centers on a whole
+pixel and lies on the capitals.
+
+**Where it sits.** The column is 12 pixels wide and the triangle 3, so it
+cannot be centered exactly: 5 pixels before it and 4 after. Top to bottom it
+is 5 high beside capitals 8 high: 2 rows above it and 1 below. Both spare
+pixels were the builder's choice.
+
+**Not changed.** The PAUSE mark in the list, the PLAY button and every other
+`MusicIcon` symbol. The PAUSE mark is still half a pixel off the grid; it
+does not show.
+
+**Test changed.** `test_the_current_track_carries_its_symbol` expected
+`MusicIcon`'s PLAY texture on the playing row. It now expects
+`MusicTrackRow.play_mark()`, which is the thing asked for.
