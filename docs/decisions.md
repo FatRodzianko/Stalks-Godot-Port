@@ -16677,3 +16677,35 @@ one row taller.
 code-drawn shapes: the paused row's texture, the muted button's texture, and
 the speaker's sound at column 8. They now name the sprites. `is_mark` is
 gone with the two-color drawing it described.
+
+### D432 - The playing track's mark has a sprite of its own
+
+**Date:** 2026-12-14. **Asked for by:** the owner: "can you update the play
+indicator in the track list to use the play_track-list.png sprite?"
+
+**Decision.** The playing track's mark is
+`assets/sprites/ui/music-player/play_track-list.png`, 7 by 8, used as drawn
+in the accent color. It replaces D430's mark, which was the holdings list's
+small triangle copied and turned when the game loaded. The paused mark has
+had its own sprite since D431; the two are now a pair, drawn to match.
+
+**Where it sits is the sprite's business.** The texture is centered in the
+symbol's rect, which puts its left edge 1 pixel into the 12 pixel column and
+its top on the capitals' top. Where the shape is drawn inside the 7 by 8
+canvas is where it shows. D430's two "spare pixel" choices are gone with the
+code that made them.
+
+**The owner also redrew four sprites** between D431 and this: `stop.png`
+(a 5 by 5 square again), `speaker.png`, `speaker-muted.png` and
+`pause_track-list.png` (bars 5 high, the triangle's height). They are
+committed with this.
+
+**Tests no longer name a pixel of the art.** Several assertions in
+`test_music_tab.gd` named pixels of a symbol ("the speaker's sound at column
+7"). The owner's redrawing moved two of them, and would have failed tests
+though nothing was wrong. They are replaced by checks that hold for any
+drawing: each symbol is its sprite with nothing added, each sprite has its
+canvas size, the muted speaker has more than one color, the left step arrow
+is PLAY mirrored. Removed outright: `test_the_symbols_are_the_shapes_they_say`
+and the pixel lines of `test_the_new_shapes_are_drawn` (now
+`test_the_wide_shapes_are_wide`).

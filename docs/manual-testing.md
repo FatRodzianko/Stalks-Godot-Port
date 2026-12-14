@@ -6527,8 +6527,8 @@ Needs the soundtrack, so use an exported build or the main folder.
 3. Double-click any track in the list.
 4. Check a small green triangle shows at the left of that track's line,
    pointing right.
-5. Check the triangle is the same shape as the small triangle beside a
-   holding under YOUR STALKS, turned on its side.
+5. Check the triangle is the one drawn in
+   `assets/sprites/ui/music-player/play_track-list.png` (D432).
 6. Check every pixel of it is the same green, with none dimmer than the rest.
 7. Check it stands about level with the middle of the track's name.
 8. Click **PAUSE** under the list.
@@ -6546,7 +6546,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 2. Click the **MUSIC** tab.
 3. Check the five buttons under the list show back, play, pause, stop and
    next, each as drawn in `assets/sprites/ui/music-player/`.
-4. Check the stop button's square is small: 3 pixels each way.
+4. Check the stop button's square is the one drawn in `stop.png`.
 5. Move the mouse onto the **back** button.
 6. Check the button turns bright and its symbol dark.
 7. Double-click any track.

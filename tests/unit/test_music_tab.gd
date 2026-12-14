@@ -96,17 +96,6 @@ func _click(target: Control, at: Vector2, double: bool = false) -> void:
 
 # ------------------------------------------------------------- the icons
 
-func test_the_symbols_are_the_shapes_they_say() -> void:
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 1, 3), "set one right, to look centered")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 2, 3), "a triangle's back")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 5, 3), "and its point")
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PLAY, 5, 0), "narrow at the top")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 1, 0))
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.PAUSE, 3, 3), "a gap between two bars")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STOP, 3, 3))
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.STOP, 0, 0), "a square inside a margin")
-
-
 func test_a_symbol_is_made_once_per_color() -> void:
 	var first: ImageTexture = MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT)
 	assert_same(MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT), first)
@@ -237,23 +226,25 @@ func _right_edge(control: Control) -> int:
 	return roundi(control.global_position.x + control.size.x)
 
 
-## The playing track's mark is the small triangle sprite turned to point
-## right (D430): every pixel of the sprite, none added, in the accent color.
-func test_the_play_mark_is_the_small_triangle_turned_right() -> void:
-	var mark: Image = MusicTrackRow.play_mark().get_image()
-	assert_eq(mark.get_size(), Vector2i(MusicIcon.SIZE, MusicTrackRow.PLAY_MARK_HEIGHT))
-	assert_eq(mark.get_used_rect(), Rect2i(MusicTrackRow.PLAY_MARK_LEFT, MusicTrackRow.PLAY_MARK_TOP, 3, 5), "3 wide, 5 high")
-	var lit: int = 0
-	for y: int in mark.get_height():
-		for x: int in mark.get_width():
-			if mark.get_pixel(x, y).a > 0.0:
-				lit += 1
-				assert_eq(mark.get_pixel(x, y), Palette.ACCENT)
-	assert_eq(lit, 9, "the sprite's nine pixels")
-	var top: int = MusicTrackRow.PLAY_MARK_TOP
-	assert_gt(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT, top).a, 0.0, "the flat back is at the left")
-	assert_gt(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT + 2, top + 2).a, 0.0, "the point is at the right")
-	assert_eq(mark.get_pixel(MusicTrackRow.PLAY_MARK_LEFT + 2, top).a, 0.0)
+## The track list's two marks are their sprites, in the accent color, with
+## nothing added (D431, D432). What the sprites show is the owner's to draw,
+## so no pixel of them is named here.
+func test_the_list_marks_are_their_sprites() -> void:
+	var pairs: Dictionary[ImageTexture, Texture2D] = {
+		MusicTrackRow.play_mark(): MusicTrackRow.PLAY_MARK,
+		MusicTrackRow.pause_mark(): MusicTrackRow.PAUSE_MARK,
+	}
+	for made: ImageTexture in pairs:
+		var mark: Image = made.get_image()
+		var sprite: Image = pairs[made].get_image()
+		assert_eq(mark.get_size(), Vector2i(MusicIcon.SIZE, MusicTrackRow.PLAY_MARK_HEIGHT), "7 by 8")
+		assert_eq(sprite.get_size(), mark.get_size())
+		for y: int in sprite.get_height():
+			for x: int in sprite.get_width():
+				if sprite.get_pixel(x, y).a > 0.0:
+					assert_eq(mark.get_pixel(x, y), Palette.ACCENT)
+				else:
+					assert_eq(mark.get_pixel(x, y).a, 0.0)
 
 
 ## The mark is centered in its rect, so the space left over must be even both
@@ -267,11 +258,6 @@ func test_the_play_mark_lies_on_whole_pixels() -> void:
 	var spare: Vector2i = Vector2i(rect.size) - Vector2i(rect.texture.get_size())
 	assert_eq(spare.x % 2, 0, "left to right")
 	assert_eq(spare.y % 2, 0, "top to bottom")
-	# The triangle, 3 wide, in the 12 pixel column: 5 before it, 4 after.
-	var column: int = MusicTrackRow.ICON_CHARS * CellRow.CELL_WIDTH
-	var before: int = spare.x / 2 + MusicTrackRow.PLAY_MARK_LEFT
-	assert_eq(before, 5)
-	assert_eq(column - before - 3, 4)
 
 
 func test_the_current_track_carries_its_symbol() -> void:
@@ -565,27 +551,24 @@ func test_the_left_step_arrow_is_play_turned_round() -> void:
 			)
 
 
-## The marks in the track list are 8 high, so they center on whole pixels in
-## a 12 pixel line (D430).
-func test_the_paused_mark_is_the_list_sprite() -> void:
-	var mark: Image = MusicTrackRow.pause_mark().get_image()
-	assert_eq(mark.get_size(), Vector2i(MusicIcon.SIZE, MusicTrackRow.PLAY_MARK_HEIGHT))
-	assert_eq(mark.get_pixel(1, 0), Palette.ACCENT)
-
-
-func test_the_new_shapes_are_drawn() -> void:
+func test_the_wide_shapes_are_wide() -> void:
 	assert_eq(MusicIcon.width_of(MusicIcon.Shape.SHUFFLE), MusicIcon.WIDE)
 	assert_eq(MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE).get_width(), MusicIcon.WIDE)
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SHUFFLE, 3, 3), "the arrows cross in the middle")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SPEAKER, 7, 3), "the speaker's sound")
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.MUTED, 7, 1), "silenced")
-	# MUTED is the one sprite drawn in its own colors (D431): the cross is not
-	# the speaker's color, and `as_drawn` hands both over unchanged.
+	assert_eq(MusicIcon.as_drawn(MusicIcon.Shape.MUTED).get_width(), MusicIcon.WIDE)
+
+
+## MUTED is the one sprite drawn in its own colors (D431): `as_drawn` hands
+## it over unchanged, and it is not all one color.
+func test_the_muted_speaker_keeps_its_own_colors() -> void:
+	var sprite: Image = MusicIcon.SPRITES[MusicIcon.Shape.MUTED].get_image()
 	var muted: Image = MusicIcon.as_drawn(MusicIcon.Shape.MUTED).get_image()
-	assert_gt(muted.get_pixel(5, 2).a, 0.0, "the cross")
-	assert_ne(muted.get_pixel(5, 2), muted.get_pixel(2, 3), "in a second color")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 2, 3), "a left-pointing triangle")
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 1, 0))
+	var colors: Dictionary[Color, bool] = {}
+	for y: int in sprite.get_height():
+		for x: int in sprite.get_width():
+			assert_eq(muted.get_pixel(x, y), sprite.get_pixel(x, y))
+			if sprite.get_pixel(x, y).a > 0.0:
+				colors[sprite.get_pixel(x, y)] = true
+	assert_gt(colors.size(), 1, "a speaker and a cross")
 
 
 func test_the_volume_slider_is_green_in_the_theme() -> void:
