@@ -1,0 +1,155 @@
+{
+  "request_id": "54bd97b7-2a53-4eac-abb1-50b31dc9d91b",
+  "ok": true,
+  "commit": "303793203bc38438a8437d03bc32e5fd6591ae8e",
+  "message": "Committed all 21 line(s).",
+  "lines": [
+    {
+      "key": "add:industry_news_company_move:mafia:4:4d102eb3",
+      "ok": true,
+      "id": "ind_financial_any_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:mafia:3:ecda6988",
+      "ok": true,
+      "id": "ind_financial_any_p7",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p7 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:mafia:2:8e72ccda",
+      "ok": true,
+      "id": "ind_financial_any_p8",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p8 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:mafia:0:29d0e843",
+      "ok": true,
+      "id": "ind_financial_any_p9",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p9 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:mafia:1:89691347",
+      "ok": true,
+      "id": "ind_financial_any_p10",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p10 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:landlords:4:49936589",
+      "ok": true,
+      "id": "mkt_any_any_p42",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p42 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:landlords:3:4743c4ad",
+      "ok": true,
+      "id": "mkt_any_any_p43",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p43 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:landlords:0:0f7510c1",
+      "ok": true,
+      "id": "mkt_any_any_p44",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p44 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:landlords:2:a8a83ae2",
+      "ok": true,
+      "id": "mkt_any_flat_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:landlords:1:b6d10ed4",
+      "ok": true,
+      "id": "mkt_bear_down_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:landlords:0:7c832f04",
+      "ok": true,
+      "id": "mkt_bear_crash_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:landlords:0:ff4aaac8",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:landlords:1:881a60b7",
+      "ok": true,
+      "id": "whisp_company_falls_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:landlords:3:f177cc8d",
+      "ok": true,
+      "id": "whisp_company_rises_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:landlords:4:bd655b49",
+      "ok": true,
+      "id": "mkt_bull_surge_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:landlords:4:61c4f08f",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:landlords:4:d2d75d3f",
+      "ok": true,
+      "id": "ind_financial_any_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:landlords:3:e2a5ce6f",
+      "ok": true,
+      "id": "ind_financial_any_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:landlords:2:a59e3661",
+      "ok": true,
+      "id": "ind_financial_any_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:landlords:1:c6580b67",
+      "ok": true,
+      "id": "ind_financial_any_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:landlords:0:ed9937ec",
+      "ok": true,
+      "id": "ind_financial_any_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_financial_any_p15 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
