@@ -594,7 +594,16 @@ func test_the_desks_trading_is_next_years_flow_input() -> void:
 	var state: GameState = _new_state()
 	var result: EarningsYearResult = _shipped_resolver().advance_year(state, StalksFixture.rng(11))
 	assert_false(result.desk.net_shares.is_empty(), "the desk traded")
-	assert_eq(state.market.net_shares_traded, result.desk.net_shares, "and that is the flow input")
+	# Company by company, a missing one counting as 0. The desk lists a company
+	# it bought and sold in equal amounts as 0; the flow input leaves zeros out
+	# (`EarningsMarket.record_trade`) and is read with 0 as the default. The two
+	# are the same input, and comparing the dictionaries whole failed on it the
+	# day the shipped news first produced a net of exactly 0 (2026-12-13).
+	var stored: Dictionary[StringName, int] = state.market.net_shares_traded
+	for stalk_id: StringName in result.desk.net_shares:
+		assert_eq(stored.get(stalk_id, 0), result.desk.net_shares[stalk_id], "%s is the flow input" % stalk_id)
+	for stalk_id: StringName in stored:
+		assert_true(result.desk.net_shares.has(stalk_id), "%s came from the desk" % stalk_id)
 
 
 func test_the_desks_buying_moves_next_years_price_through_flow_clamped() -> void:

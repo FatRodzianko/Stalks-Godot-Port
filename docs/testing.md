@@ -143,6 +143,14 @@ against three earlier versions of `src/data/news/` and with the shipped lines
 shuffled into another order. None of those failed; the failures that turned up
 were in tests moved onto their own content above.
 
+One did fail later. On 2026-12-13 seven new lines made the desk buy and sell one
+company in equal amounts, and `test_npc_desk.gd` compared the desk's trades with
+the stored flow input as whole dictionaries: the desk lists that company as 0,
+the flow input leaves zeros out. The game reads a missing company as 0, so
+nothing was wrong with it. The test now compares company by company. The
+lesson for a test left on the shipped news: compare values, not the shape of
+the container that holds them.
+
 **Pin ordering, not just outcomes.** Several rules only make sense as a sequence —
 dividends paid on post-split share counts, a negative event preventing a split, an
 event bankrupting a stalk the base move spared. Those tests exist specifically to
