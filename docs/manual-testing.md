@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu)
 
 ---
 
@@ -6537,6 +6537,34 @@ Needs the soundtrack, so use an exported build or the main folder.
 11. Check the triangle is back.
 12. Check the triangle on the **PLAY** button is unchanged: larger than the
     one in the list.
+
+<a id="section-cu"></a>
+
+### CU - The music player's symbols are sprites (decisions.md D431)
+
+1. Start a StalkleHeads match.
+2. Click the **MUSIC** tab.
+3. Check the five buttons under the list show back, play, pause, stop and
+   next, each as drawn in `assets/sprites/ui/music-player/`.
+4. Check the stop button's square is small: 3 pixels each way.
+5. Move the mouse onto the **back** button.
+6. Check the button turns bright and its symbol dark.
+7. Double-click any track.
+8. Check the **play** button is lit green with a green symbol.
+9. Check the **MUSIC** tab button shows a small play triangle after its name.
+10. Click **PAUSE**.
+11. Check the track's line shows two upright bars at its left, all one green.
+12. Check the **MUSIC** tab button shows two bars.
+13. Click **STOP**.
+14. Check the **MUSIC** tab button shows a small square.
+15. Check the mute button shows a gray speaker with a red cross.
+16. Click the mute button.
+17. Check it shows a light speaker with sound lines and no cross.
+18. Click the **shuffle** button.
+19. Check its crossed arrows turn green.
+20. Look at the arrows each side of **8 bit** and **8 kHz**.
+21. Check each left arrow points left, each right arrow points right, and
+    the two are the same triangle.
 
 ### Known gaps, so they are not surprises
 

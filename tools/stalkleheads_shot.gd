@@ -129,8 +129,13 @@ func _process(_delta: float) -> void:
 			tabs.select_tab(MarketTabs.Tab.MUSIC)
 		# `music-play` starts the first track, `music-pause` then pauses it, so
 		# the list shows the current track's mark.
-		if _frames == 14 and _hover_arg().begins_with("music-p"):
+		if _frames == 14 and (_hover_arg().begins_with("music-p") or _hover_arg() == "music-sound"):
 			_stage.game().session().request_music(GameSession.MusicRequest.PLAY)
+		# `music-sound` also takes the mute off, so the speaker shows uncrossed
+		# and shuffle is on: a match starts muted. Not saved anywhere.
+		if _frames == 14 and _hover_arg() == "music-sound":
+			Audio.set_music_muted(false)
+			tabs.music_tab().shuffle_button().button_pressed = true
 		if _frames == 15 and _hover_arg() == "music-pause":
 			_stage.game().session().request_music(GameSession.MusicRequest.PAUSE)
 	if _frames == 5 or _frames == 15:
@@ -205,6 +210,7 @@ func _process(_delta: float) -> void:
 ## at frame 16 with the mouse on its second track, `music-none` without.
 ## `music-play` and `music-pause` show it with the first track playing or
 ## paused and no mouse.
+## `music-sound` shows it playing with the mute off and shuffle on.
 func _hover(tabs: MarketTabs) -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var at: int = args.find("--hover")

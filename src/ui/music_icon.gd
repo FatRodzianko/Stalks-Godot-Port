@@ -1,20 +1,33 @@
 class_name MusicIcon
 extends RefCounted
 ## The music player's symbols - play, pause, stop, next, back, shuffle, the
-## speaker, and LO-FI's step arrows - as small
-## textures a `Button` or a `TextureRect` can carry, drawn here pixel by pixel
-## like `StatusDot` rather than shipped as images (docs/music-player-plan.md
-## §3.3, decisions.md D291).
+## speaker, and LO-FI's step arrows - as small textures a `Button` or a
+## `TextureRect` can carry (docs/music-player-plan.md §3.3).
 ##
-## 7 pixels high, a whole number of the game's pixels, so they stay sharp at
-## every enlargement; 7 wide, or 9 for shuffle and the speaker, which need the
-## room (D295). Made once per shape and color, and shared.
+## **They are sprites** (decisions.md D431), in
+## `assets/sprites/ui/music-player/`, used as drawn: one sprite pixel is one of
+## the game's pixels. Until D431 this file drew each one pixel by pixel in
+## code (D291).
 ##
-## **Colored by the button, mostly.** The transport, shuffle and step buttons
-## draw theirs in white, and the theme's `icon_*_color` tints them by state:
-## dark on the bright hover, green when pressed, faint when disabled, and
-## gray-or-green for shuffle (`MusicButton`, `ShuffleButton` in the theme).
-## MUTED alone carries two colors - a gray speaker, a red cross - via `mark`.
+## 7 pixels high; 7 wide, or 9 for shuffle and the speaker, which need the
+## room (D295). **A replacement sprite keeps its canvas size.** A button
+## centers its symbol, and these sizes land on whole pixels in the buttons as
+## they are; another size may land half a pixel off, where slanted edges come
+## out dim and uneven (D430).
+##
+## **White sprites, colored here or by the button.** Every sprite but MUTED is
+## white. `texture` gives a copy in one color, made once per shape and color
+## and shared. The transport, shuffle and step buttons ask for white, and the
+## theme's `icon_*_color` tints it by state: dark on the bright hover, green
+## when pressed, faint when disabled, and gray-or-green for shuffle
+## (`MusicButton`, `ShuffleButton` in the theme).
+##
+## **MUTED is drawn in its own two colors** - a gray speaker, a red cross -
+## and `as_drawn` gives it unchanged. The theme's `MuteButton` does not tint
+## it while the button is pressed, which is while the music is muted.
+##
+## **LO-FI's left arrow has no sprite:** it is PLAY, turned to point left
+## (the owner, D431). The right arrow is PLAY itself.
 
 
 ## New shapes go at the end: a track row stores its marker as the number.
@@ -25,91 +38,84 @@ const SIZE: int = 7
 ## The wide shapes' width.
 const WIDE: int = 9
 
+## STEP_DOWN is PLAY's sprite mirrored, and so is not listed.
+const SPRITES: Dictionary[Shape, Texture2D] = {
+	Shape.PLAY: preload("res://assets/sprites/ui/music-player/play.png"),
+	Shape.PAUSE: preload("res://assets/sprites/ui/music-player/pause.png"),
+	Shape.STOP: preload("res://assets/sprites/ui/music-player/stop.png"),
+	Shape.NEXT: preload("res://assets/sprites/ui/music-player/next.png"),
+	Shape.BACK: preload("res://assets/sprites/ui/music-player/back.png"),
+	Shape.SHUFFLE: preload("res://assets/sprites/ui/music-player/shuffle.png"),
+	Shape.SPEAKER: preload("res://assets/sprites/ui/music-player/speaker.png"),
+	Shape.MUTED: preload("res://assets/sprites/ui/music-player/speaker-muted.png"),
+}
+
 static var _made: Dictionary[String, ImageTexture] = {}
+static var _images: Dictionary[Shape, Image] = {}
 
 
-## `shape` in `color`; the pixels `is_mark` names, if any, in `mark`.
-static func texture(shape: Shape, color: Color, mark: Color = color) -> ImageTexture:
-	var key: String = "%d/%s/%s" % [shape, color.to_html(), mark.to_html()]
+## `shape` with every drawn pixel in `color`.
+static func texture(shape: Shape, color: Color) -> ImageTexture:
+	var key: String = "%d/%s" % [shape, color.to_html()]
 	if not _made.has(key):
-		var image: Image = Image.create_empty(width_of(shape), SIZE, false, Image.FORMAT_RGBA8)
-		image.fill(Color(0, 0, 0, 0))
-		for y: int in SIZE:
-			for x: int in width_of(shape):
-				if is_mark(shape, x, y):
-					image.set_pixel(x, y, mark)
-				elif is_lit(shape, x, y):
-					image.set_pixel(x, y, color)
-		_made[key] = ImageTexture.create_from_image(image)
+		_made[key] = tinted(image_of(shape), color)
 	return _made[key]
 
 
+## `shape` in the colors its sprite is drawn in. For MUTED.
+static func as_drawn(shape: Shape) -> ImageTexture:
+	var key: String = "%d/drawn" % shape
+	if not _made.has(key):
+		_made[key] = ImageTexture.create_from_image(image_of(shape))
+	return _made[key]
+
+
+## A copy of `image` with every drawn pixel in `color`. The image itself is
+## not changed.
+static func tinted(image: Image, color: Color) -> ImageTexture:
+	var copy: Image = Image.create_empty(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	copy.fill(Color(0, 0, 0, 0))
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			if image.get_pixel(x, y).a > 0.0:
+				copy.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(copy)
+
+
+## The sprite's pixels, read once. STEP_DOWN's are PLAY's, mirrored.
+static func image_of(shape: Shape) -> Image:
+	if not _images.has(shape):
+		if shape == Shape.STEP_DOWN:
+			_images[shape] = _step_down()
+		else:
+			_images[shape] = SPRITES[shape].get_image()
+	return _images[shape]
+
+
 static func width_of(shape: Shape) -> int:
-	match shape:
-		Shape.SHUFFLE, Shape.SPEAKER, Shape.MUTED:
-			return WIDE
-	return SIZE
+	return image_of(shape).get_width()
 
 
-## Whether pixel (x, y) is the second color: MUTED's cross.
-static func is_mark(shape: Shape, x: int, y: int) -> bool:
-	if shape != Shape.MUTED or x < 5 or y < 2 or y > 5:
-		return false
-	var across: int = x - 5
-	var down: int = y - 2
-	return across == down or across == 3 - down
-
-
-## Whether pixel (x, y) of `shape` is drawn. Public so a test can read the
-## shapes without decoding a texture.
+## Whether pixel (x, y) of `shape` is drawn. For tests.
 static func is_lit(shape: Shape, x: int, y: int) -> bool:
-	# Half a triangle's height from the middle row: 3 at the middle, 0 at the
-	# top and bottom rows, so a triangle is 4 pixels wide at its widest.
-	var reach: int = 3 - absi(y - 3)
-	match shape:
-		Shape.PLAY:
-			# Columns 2 to 5, one right of the box's middle: a triangle's
-			# weight sits at its flat back, so centered by its box it looks
-			# pushed left (the owner, on the first build).
-			return x >= 2 and x <= 2 + reach
-		Shape.PAUSE:
-			return x == 1 or x == 2 or x == 4 or x == 5
-		Shape.STOP:
-			return x >= 1 and x <= 5 and y >= 1 and y <= 5
-		Shape.NEXT:
-			return (x >= 0 and x <= reach) or x == 5 or x == 6
-		Shape.BACK:
-			return x == 0 or x == 1 or (x >= 6 - reach and x <= 6)
-		Shape.STEP_DOWN:
-			return x <= 5 and x >= 5 - reach
-		Shape.SHUFFLE:
-			return _shuffle_lit(x, y)
-		Shape.SPEAKER:
-			return _speaker_lit(x, y) or (x == 6 and y >= 2 and y <= 4) or (x == 8 and y >= 1 and y <= 5)
-		Shape.MUTED:
-			return _speaker_lit(x, y)
-	return false
+	var image: Image = image_of(shape)
+	if x < 0 or y < 0 or x >= image.get_width() or y >= image.get_height():
+		return false
+	return image.get_pixel(x, y).a > 0.0
 
 
-## Two arrows crossing, left to right: one from top-left to bottom-right, one
-## from bottom-left to top-right, each with a head at the right edge.
-static func _shuffle_lit(x: int, y: int) -> bool:
-	const PIXELS: Array[Vector2i] = [
-		Vector2i(7, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(5, 1), Vector2i(6, 1), Vector2i(7, 1), Vector2i(8, 1),
-		Vector2i(2, 2), Vector2i(4, 2), Vector2i(7, 2),
-		Vector2i(3, 3),
-		Vector2i(2, 4), Vector2i(4, 4), Vector2i(7, 4),
-		Vector2i(0, 5), Vector2i(1, 5), Vector2i(5, 5), Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5),
-		Vector2i(7, 6),
-	]
-	return PIXELS.has(Vector2i(x, y))
-
-
-## A speaker's box and cone, the left four columns.
-static func _speaker_lit(x: int, y: int) -> bool:
-	if x <= 1:
-		return y >= 2 and y <= 4
-	if x == 2:
-		return y >= 1 and y <= 5
-	return x == 3
+## PLAY pointing left. PLAY's triangle starts one pixel right of the middle
+## (its weight is at its flat back); the mirror is moved one pixel right, so
+## the left arrow takes the same columns as the right one, as it did when
+## both were drawn in code. A column pushed off the edge is dropped: PLAY's
+## first column is empty.
+static func _step_down() -> Image:
+	var play: Image = image_of(Shape.PLAY)
+	var image: Image = Image.create_empty(play.get_width(), play.get_height(), false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for y: int in play.get_height():
+		for x: int in play.get_width():
+			var mirrored: int = play.get_width() - x
+			if mirrored < play.get_width() and play.get_pixel(x, y).a > 0.0:
+				image.set_pixel(mirrored, y, play.get_pixel(x, y))
+	return image

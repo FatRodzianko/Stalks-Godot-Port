@@ -16633,3 +16633,47 @@ does not show.
 **Test changed.** `test_the_current_track_carries_its_symbol` expected
 `MusicIcon`'s PLAY texture on the playing row. It now expects
 `MusicTrackRow.play_mark()`, which is the thing asked for.
+
+### D431 - The music player's symbols are the owner's sprites
+
+**Date:** 2026-12-14. **Asked for by:** the owner, on learning the symbols
+were drawn in code: "I want to replace these with my own sprites", then nine
+sprites and "For the step left and step right, I think you can just re-use
+the play sprite".
+
+**Decision.** `MusicIcon` no longer draws anything. Each symbol is a sprite
+in `assets/sprites/ui/music-player/`, used as drawn:
+
+| Sprite | Size | Used for |
+|---|---|---|
+| `back.png`, `play.png`, `pause.png`, `stop.png`, `next.png` | 7 by 7 | the buttons under the track list; play, pause and stop also on the MUSIC tab button |
+| `shuffle.png`, `speaker.png`, `speaker-muted.png` | 9 by 7 | the shuffle and mute buttons |
+| `pause_track-list.png` | 7 by 8 | the paused track's mark in the list |
+
+LO-FI's right arrow is `play.png`. Its left arrow is `play.png` mirrored when
+the game loads, moved one pixel so it takes the same columns the right one
+does, as the two did when drawn in code.
+
+**The sprites are white,** and the game colors them: `MusicIcon.texture`
+gives a copy in one color, and the Theme tints a button's symbol by state.
+`speaker-muted.png` alone is drawn in its final colors, a gray speaker
+(64786C) and a red cross (D05948), the colors the code-drawn one showed on
+screen.
+
+**One Theme color changed for that:** `MuteButton`'s `icon_pressed_color`,
+from the text color to white. The mute button is pressed while muted, and a
+tint there would darken the sprite's own colors. Nothing else uses it.
+
+**A replacement keeps its canvas size.** A button centers its symbol. These
+sizes land on whole pixels in the buttons as they are; another size may land
+half a pixel off (D430). The list's paused mark is 8 high for that reason.
+
+**What looks different.** Stop is a 3 by 3 square (it was 5 by 5). Shuffle,
+the speaker and the muted cross are the owner's shapes. Back, play, pause and
+next are pixel for pixel what the code drew. The paused mark in the list is
+one row taller.
+
+**Tests changed.** Three assertions in `test_music_tab.gd` named the
+code-drawn shapes: the paused row's texture, the muted button's texture, and
+the speaker's sound at column 8. They now name the sprites. `is_mark` is
+gone with the two-color drawing it described.

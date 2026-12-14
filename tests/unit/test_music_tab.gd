@@ -282,7 +282,7 @@ func test_the_current_track_carries_its_symbol() -> void:
 	assert_same(_music().row_for(LONG).marker().texture, MusicTrackRow.play_mark())
 	assert_null(_music().row_for(D).marker().texture)
 	_session.request_music(GameSession.MusicRequest.PAUSE)
-	assert_same(_music().row_for(LONG).marker().texture, MusicIcon.texture(MusicIcon.Shape.PAUSE, Palette.ACCENT))
+	assert_same(_music().row_for(LONG).marker().texture, MusicTrackRow.pause_mark())
 
 
 func test_a_long_name_scrolls_on_hover_in_the_list_and_above_the_controls() -> void:
@@ -518,7 +518,7 @@ func test_the_speaker_is_crossed_out_while_muted() -> void:
 	var mute: Button = _music().mute_button()
 	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE))
 	mute.button_pressed = true
-	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.MUTED, Palette.TEXT_FAINT, Palette.DANGER))
+	assert_same(mute.icon, MusicIcon.as_drawn(MusicIcon.Shape.MUTED))
 	assert_lt(_music().volume_slider().modulate.a, 1.0, "the slider dims")
 	Audio.set_music_muted(false)
 	assert_same(mute.icon, MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE))
@@ -536,14 +536,54 @@ func test_the_speaker_is_outlined_bright_while_muted() -> void:
 	assert_true(muted.bg_color.is_equal_approx(normal.bg_color), "the fill is not lit")
 
 
+## Every symbol is a sprite, used as drawn (D431): each of its pixels is in
+## the texture, in the color asked for, and nothing is added.
+func test_each_symbol_is_its_sprite() -> void:
+	for shape: MusicIcon.Shape in MusicIcon.SPRITES:
+		var sprite: Image = MusicIcon.SPRITES[shape].get_image()
+		var made: Image = MusicIcon.texture(shape, Palette.TEXT).get_image()
+		assert_eq(made.get_size(), sprite.get_size(), "shape %d" % shape)
+		assert_eq(sprite.get_height(), MusicIcon.SIZE, "shape %d is 7 high" % shape)
+		for y: int in sprite.get_height():
+			for x: int in sprite.get_width():
+				var drawn: bool = sprite.get_pixel(x, y).a > 0.0
+				assert_eq(made.get_pixel(x, y).a > 0.0, drawn, "shape %d at %d, %d" % [shape, x, y])
+				if drawn and shape != MusicIcon.Shape.MUTED:
+					assert_eq(sprite.get_pixel(x, y), Color.WHITE, "shape %d is drawn white" % shape)
+
+
+## LO-FI's left arrow is PLAY mirrored, in the same columns as PLAY (D431).
+func test_the_left_step_arrow_is_play_turned_round() -> void:
+	var play: Rect2i = MusicIcon.image_of(MusicIcon.Shape.PLAY).get_used_rect()
+	var left: Rect2i = MusicIcon.image_of(MusicIcon.Shape.STEP_DOWN).get_used_rect()
+	assert_eq(left, play, "the same box")
+	for y: int in MusicIcon.SIZE:
+		for x: int in play.size.x:
+			assert_eq(
+				MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, play.position.x + x, y),
+				MusicIcon.is_lit(MusicIcon.Shape.PLAY, play.end.x - 1 - x, y),
+			)
+
+
+## The marks in the track list are 8 high, so they center on whole pixels in
+## a 12 pixel line (D430).
+func test_the_paused_mark_is_the_list_sprite() -> void:
+	var mark: Image = MusicTrackRow.pause_mark().get_image()
+	assert_eq(mark.get_size(), Vector2i(MusicIcon.SIZE, MusicTrackRow.PLAY_MARK_HEIGHT))
+	assert_eq(mark.get_pixel(1, 0), Palette.ACCENT)
+
+
 func test_the_new_shapes_are_drawn() -> void:
 	assert_eq(MusicIcon.width_of(MusicIcon.Shape.SHUFFLE), MusicIcon.WIDE)
 	assert_eq(MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE).get_width(), MusicIcon.WIDE)
 	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SHUFFLE, 3, 3), "the arrows cross in the middle")
-	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SPEAKER, 8, 3), "the speaker's sound")
-	assert_false(MusicIcon.is_lit(MusicIcon.Shape.MUTED, 8, 1), "silenced")
-	assert_true(MusicIcon.is_mark(MusicIcon.Shape.MUTED, 5, 2), "the cross")
-	assert_false(MusicIcon.is_mark(MusicIcon.Shape.SPEAKER, 5, 2))
+	assert_true(MusicIcon.is_lit(MusicIcon.Shape.SPEAKER, 7, 3), "the speaker's sound")
+	assert_false(MusicIcon.is_lit(MusicIcon.Shape.MUTED, 7, 1), "silenced")
+	# MUTED is the one sprite drawn in its own colors (D431): the cross is not
+	# the speaker's color, and `as_drawn` hands both over unchanged.
+	var muted: Image = MusicIcon.as_drawn(MusicIcon.Shape.MUTED).get_image()
+	assert_gt(muted.get_pixel(5, 2).a, 0.0, "the cross")
+	assert_ne(muted.get_pixel(5, 2), muted.get_pixel(2, 3), "in a second color")
 	assert_true(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 2, 3), "a left-pointing triangle")
 	assert_false(MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, 1, 0))
 

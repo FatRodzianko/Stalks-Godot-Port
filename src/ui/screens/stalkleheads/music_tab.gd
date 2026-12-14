@@ -360,6 +360,6 @@ func _show_mute(muted: bool) -> void:
 	_volume.modulate.a = 1.0
 	if muted:
 		_volume.modulate.a = MUTED_SLIDER_ALPHA
-		_mute.icon = MusicIcon.texture(MusicIcon.Shape.MUTED, Palette.TEXT_FAINT, Palette.DANGER)
+		_mute.icon = MusicIcon.as_drawn(MusicIcon.Shape.MUTED)
 	else:
 		_mute.icon = MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE)

@@ -67,7 +67,12 @@ var _position: int = 0
 ## The mouse is on this row: it lights, as a clickable table line does (D427).
 var _hovered: bool = false
 
+## The paused track's mark: the owner's sprite, 8 high for the reason the
+## play mark is (`PLAY_MARK_HEIGHT`), in the accent color (D431).
+const PAUSE_MARK: Texture2D = preload("res://assets/sprites/ui/music-player/pause_track-list.png")
+
 static var _play_mark: ImageTexture = null
+static var _pause_mark: ImageTexture = null
 
 @onready var _icon: TextureRect = %Icon
 @onready var _name: MarqueeLabel = %Name
@@ -116,7 +121,7 @@ func show_track(track_id: StringName, length_msec: int, marker: int) -> void:
 		if marker == MusicIcon.Shape.PLAY:
 			_icon.texture = play_mark()
 		else:
-			_icon.texture = MusicIcon.texture(marker as MusicIcon.Shape, Palette.ACCENT)
+			_icon.texture = pause_mark()
 		_name.theme_type_variation = &"Bull"
 
 
@@ -141,6 +146,12 @@ static func play_mark() -> ImageTexture:
 					image.set_pixel(PLAY_MARK_LEFT + bottom - y, PLAY_MARK_TOP + x - left, Palette.ACCENT)
 		_play_mark = ImageTexture.create_from_image(image)
 	return _play_mark
+
+
+static func pause_mark() -> ImageTexture:
+	if _pause_mark == null:
+		_pause_mark = MusicIcon.tinted(PAUSE_MARK.get_image(), Palette.ACCENT)
+	return _pause_mark
 
 
 func track_id() -> StringName:
