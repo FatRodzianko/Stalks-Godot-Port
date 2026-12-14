@@ -8,6 +8,41 @@
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 [ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
 
+[sub_resource type="Resource" id="Resource_cnews_landlords_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_landlords_surge_p1"
+company_id = &"landlords"
+moves = 16
+text = "Remember, if you don't acknowledge the pipes exist you don't need to fix them"
+
+[sub_resource type="Resource" id="Resource_cnews_landlords_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_landlords_up_p1"
+company_id = &"landlords"
+moves = 8
+text = "A new even greyer grey paint has just hit the market"
+
+[sub_resource type="Resource" id="Resource_cnews_landlords_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_landlords_flat_p1"
+company_id = &"landlords"
+moves = 4
+text = "When to call the pros: how far you can really get with duct tape and excessive caulk"
+
+[sub_resource type="Resource" id="Resource_cnews_landlords_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_landlords_down_p1"
+company_id = &"landlords"
+moves = 2
+text = "What to do when the black paint no longer hides the black mold"
+
+[sub_resource type="Resource" id="Resource_cnews_landlords_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_landlords_crash_p1"
+company_id = &"landlords"
+moves = 1
+text = "How to recognize when it's time to give up and let the cockroachea take over"
+
 [sub_resource type="Resource" id="Resource_ind_financial_any_p6_c1"]
 script = ExtResource("7_inbox")
 target = 1
@@ -334,4 +369,5 @@ text = "{company} is expecting a big Christmas bonus from their tenants"
 script = ExtResource("5_ho1wm")
 market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bull_surge_p11"), SubResource("Resource_mkt_bull_up_p11"), SubResource("Resource_mkt_bear_down_p10"), SubResource("Resource_mkt_any_flat_p10"), SubResource("Resource_mkt_bear_crash_p10"), SubResource("Resource_mkt_any_any_p40"), SubResource("Resource_mkt_any_any_p41"), SubResource("Resource_mkt_any_any_p42"), SubResource("Resource_mkt_any_any_p43"), SubResource("Resource_mkt_any_any_p44"), SubResource("Resource_mkt_any_flat_p11"), SubResource("Resource_mkt_bear_down_p11"), SubResource("Resource_mkt_bear_crash_p11"), SubResource("Resource_mkt_bull_surge_p12")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_financial_any_p6"), SubResource("Resource_ind_financial_any_p7"), SubResource("Resource_ind_financial_any_p8"), SubResource("Resource_ind_financial_any_p9"), SubResource("Resource_ind_financial_any_p10"), SubResource("Resource_ind_financial_any_p11"), SubResource("Resource_ind_financial_any_p12"), SubResource("Resource_ind_financial_any_p13"), SubResource("Resource_ind_financial_any_p14"), SubResource("Resource_ind_financial_any_p15")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_landlords_surge_p1"), SubResource("Resource_cnews_landlords_up_p1"), SubResource("Resource_cnews_landlords_flat_p1"), SubResource("Resource_cnews_landlords_down_p1"), SubResource("Resource_cnews_landlords_crash_p1")])
 whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_falls_sharply_p11"), SubResource("Resource_whisp_company_falls_p11"), SubResource("Resource_whisp_company_rises_p11"), SubResource("Resource_whisp_company_rises_sharply_p11")])
