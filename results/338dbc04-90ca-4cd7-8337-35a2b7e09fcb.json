@@ -1,0 +1,43 @@
+{
+  "request_id": "338dbc04-90ca-4cd7-8337-35a2b7e09fcb",
+  "ok": true,
+  "commit": "a96d09e5e6c49a5a8916a9ea2764318f6826a6b9",
+  "message": "Committed all 5 line(s).",
+  "lines": [
+    {
+      "key": "add:company_news_own_move:landlords:4:988ac25a",
+      "ok": true,
+      "id": "cnews_landlords_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_landlords_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:landlords:3:512b1d3f",
+      "ok": true,
+      "id": "cnews_landlords_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_landlords_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:landlords:2:72a60079",
+      "ok": true,
+      "id": "cnews_landlords_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_landlords_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:landlords:1:6b4a998f",
+      "ok": true,
+      "id": "cnews_landlords_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_landlords_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:landlords:0:0f7f1586",
+      "ok": true,
+      "id": "cnews_landlords_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_landlords_crash_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
