@@ -16527,3 +16527,71 @@ and an entry belongs only if something in the game is that thing, whatever
 the game calls it.
 
 A right-click on the SYM heading opens the glossary at Ticker.
+
+### D429 - A company crashes and surges at 35%
+
+**Date:** 2026-12-13. **Decided by:** the owner, from measured band shares at
+edges of 15 to 50%.
+
+**The problem.** A company's own price move picks its IN THE NEWS line and
+its mark in the holdings, at the same edges as everything else: CRASH at -15%
+or below, SURGE at +15% or above. One company moves far more than the
+market or an industry, so a crash or a surge was the most common outcome for
+a company: 68 company-years in 100 (crash 33.1, down 12.6, flat 7.0, up
+12.4, surge 34.9). A surge line and the large triangle meant little. The owner
+wants a surge to be rare against a good but ordinary year, as the market's
+is after D401.
+
+**The decision.** A company has its own CRASH and SURGE edges, -35% and +35%
+(`NewsSelector.COMPANY_CRASH_AT`, `COMPANY_SURGE_AT`, `company_move_band`).
+DOWN, FLAT and UP keep -3 and +3. Read by:
+
+- company news (`NewsSelector._select_company_news`);
+- every movement condition on a company, named or the line's own
+  (`NewsMoves.holds`), so a condition and the company's own news agree;
+- a company's mark in the HOLDINGS side panel (`SideHoldingRow.mark_band`).
+
+An industry keeps 15% (its performance is held within ±30, and at 15 it is
+a crash or surge in only 12.7 industry-years in 100), and so do movement
+conditions on an industry. The market index keeps its own 25% (D401).
+
+**Measured** (`tools/market_audit.gd`, its five-band tables; 1,000 matches of
+10 years, shipped news). A company's bands, company-years in 100:
+
+| Edge | Crash | Down | Flat | Up | Surge |
+|---|---|---|---|---|---|
+| 15% (before) | 33.1 | 12.6 | 7.0 | 12.4 | 34.9 |
+| 25% | 24.2 | 21.5 | 7.0 | 21.1 | 26.2 |
+| 30% | 20.4 | 25.3 | 7.0 | 25.0 | 22.4 |
+| **35%** | **17.0** | **28.6** | **7.0** | **28.4** | **18.9** |
+| 40% | 14.4 | 31.3 | 7.0 | 31.2 | 16.1 |
+| 50% | 10.0 | 35.7 | 7.0 | 35.6 | 11.7 |
+
+**What it changes in a match.** What the news says and the holdings mark,
+plus one indirect path: market news lines with a movement condition on a
+company are allowed in different years, and market news moves prices.
+`tools/balance_report.gd`, 1,000 matches of 10 years, at company edges 15,
+25, 30, 40 and 50: bull years 52.6 to 53.0%, TREND's share of wins 25.5 to
+26.3%, bankruptcies 1.10 to 1.13 a match, splits 3.01 to 3.04, years with
+market news 93.5 to 93.8%, median final price 60 at every edge. No
+difference beyond chance.
+
+**For whoever writes news.** A company news line ticked CRASH or SURGE, and a
+movement condition on a company ticked CRASH or SURGE, now mean a move of 35%
+or more. On an industry they still mean 15%; for market news, the index at
+25%.
+
+**What it rules out.** Reading a company's move with `move_band`. One edge for
+every subject: the market, an industry and a company move by very different
+amounts, and one number gives each a different rarity.
+
+**Tests.** `test_news.gd` (`test_company_move_bands_crash_and_surge_at_35`;
+company news fitting the company's band), `test_move_conditions.gd`
+(`test_a_company_condition_uses_the_company_edges`), `test_table_layout.gd`
+(the company mark at 35).
+`test_move_conditions.gd`'s market news check now crashes its company by
+40%, since 30% is DOWN for a company. The look lock record
+(`tests/fixtures/look_lock.txt`) changed in 15 lines, all labels and text
+heights that show or not by which market news is drawn; no style, color or
+width changed. The StalkleHeads golden record is unchanged: its scratch
+news has no movement conditions.

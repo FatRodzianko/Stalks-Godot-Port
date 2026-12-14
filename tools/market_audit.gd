@@ -22,6 +22,9 @@ const BalanceMatch := preload("res://tools/balance/balance_match.gd")
 const Levers := preload("res://tools/balance/levers.gd")
 const LeverYear := preload("res://tools/balance/lever_year.gd")
 
+## Crash and surge edges, in percent, at which the five-band tables are
+## counted (decisions.md D401). DOWN, FLAT and UP keep NewsSelector's +/-3.
+const BAND_EDGES: Array[int] = [15, 20, 25, 30, 35, 40, 50]
 const PRICE_BANDS: Array[int] = [5, 10, 25, 50, 100, 200, 1000000]
 const BAND_NAMES: Array[String] = ["1-5", "6-10", "11-25", "26-50", "51-100", "101-200", "201+"]
 
@@ -165,6 +168,11 @@ func _init() -> void:
 	# The band the year's index move falls in (NewsBands.Move), which is what
 	# market news is chosen by.
 	var index_bands: Dictionary[int, int] = {}
+	# Every move company news, industry reports and market news are chosen
+	# by, for the five-band tables at each edge in BAND_EDGES.
+	var index_moves: Array[float] = []
+	var company_moves: Array[float] = []
+	var industry_moves: Array[float] = []
 	# The EARNINGS line's phrase for a company in DISTRESS: as it is, and as
 	# it was before the expectation counted the year's loss (D391).
 	var distress_rows: int = 0
@@ -209,6 +217,11 @@ func _init() -> void:
 			all_years += 1
 			var index_band: int = int(NewsSelector.market_move_band(result.index_move_percent))
 			index_bands[index_band] = index_bands.get(index_band, 0) + 1
+			index_moves.append(result.index_move_percent)
+			for moved_id: StringName in result.regimes:
+				company_moves.append(NewsSelector.company_move_percent(result, moved_id))
+			for industry_id: StringName in result.industry_performance:
+				industry_moves.append(result.industry_performance[industry_id])
 			for company_id: StringName in result.regimes:
 				if result.regimes[company_id] != EarningsRegime.Value.DISTRESS:
 					continue
@@ -450,6 +463,9 @@ func _init() -> void:
 	for band: int in range(1, band_names.size()):
 		print("  %-6s %5.1f%%" % [band_names[band], 100.0 * index_bands.get(band, 0) / maxi(1, all_years)])
 	print("")
+	_print_five_bands("THE MARKET INDEX", index_moves)
+	_print_five_bands("A COMPANY (its own price move, as company news)", company_moves)
+	_print_five_bands("AN INDUSTRY (its performance, as its report)", industry_moves)
 	print("EARNINGS LINE OF A COMPANY IN DISTRESS (%d company-years, %d priced 10 or under)" % [
 		distress_rows, distress_cheap_rows,
 	])
@@ -619,3 +635,29 @@ func _median(values: Array[float]) -> float:
 	var sorted: Array[float] = values.duplicate()
 	sorted.sort()
 	return sorted[sorted.size() / 2]
+
+
+## The share of `moves` in each of the five news bands, with CRASH and SURGE
+## at each edge in BAND_EDGES and FLAT at NewsSelector's +/-3.
+func _print_five_bands(title: String, moves: Array[float]) -> void:
+	print("%s: FIVE BANDS BY CRASH/SURGE EDGE (%d moves)" % [title, moves.size()])
+	print("  edge    crash    down    flat      up   surge   crash+surge")
+	for edge: int in BAND_EDGES:
+		var counts: Array[int] = [0, 0, 0, 0, 0]
+		for move: float in moves:
+			if move <= -float(edge):
+				counts[0] += 1
+			elif move < NewsSelector.FLAT_FROM:
+				counts[1] += 1
+			elif move <= NewsSelector.FLAT_TO:
+				counts[2] += 1
+			elif move < float(edge):
+				counts[3] += 1
+			else:
+				counts[4] += 1
+		var total: float = float(maxi(1, moves.size()))
+		print("  %3d%%  %6.1f%%  %6.1f%%  %6.1f%%  %6.1f%%  %6.1f%%   %6.1f%%" % [
+			edge, 100.0 * counts[0] / total, 100.0 * counts[1] / total, 100.0 * counts[2] / total,
+			100.0 * counts[3] / total, 100.0 * counts[4] / total, 100.0 * (counts[0] + counts[4]) / total,
+		])
+	print("")

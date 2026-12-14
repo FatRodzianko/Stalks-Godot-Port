@@ -12,10 +12,12 @@ extends Resource
 ## them without its own dollars, D301), and the year just played for a whisper
 ## heard at its end.
 ##
-## **The edges of each move** are the ones every news line uses
-## (`NewsSelector.move_band`): Crash at -15% or below, Down below -3%, Flat
-## from -3% to +3%, Up below +15%, Surge at +15% or above. Never the market
-## index's own edges (D401): a condition reads a company or an industry.
+## **The edges of each move** are the ones the news uses for what it reads.
+## On an industry (`NewsSelector.move_band`): Crash at -15% or below, Down
+## below -3%, Flat from -3% to +3%, Up below +15%, Surge at +15% or above. On
+## a company (`NewsSelector.company_move_band`, D429): Crash at -35% or below
+## and Surge at +35% or above, the rest the same. Never the market index's
+## edges (D401): a condition reads a company or an industry.
 
 
 ## Whose move the condition reads.

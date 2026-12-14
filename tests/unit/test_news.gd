@@ -455,6 +455,20 @@ func test_market_move_bands_crash_and_surge_at_25() -> void:
 	assert_eq(NewsSelector.market_move_band(25.0), NewsBands.Move.SURGE)
 
 
+## A company's own CRASH and SURGE edges (D429); DOWN, FLAT and UP as
+## everything else's.
+func test_company_move_bands_crash_and_surge_at_35() -> void:
+	assert_eq(NewsSelector.company_move_band(-35.0), NewsBands.Move.CRASH)
+	assert_eq(NewsSelector.company_move_band(-34.9), NewsBands.Move.DOWN)
+	assert_eq(NewsSelector.company_move_band(-25.0), NewsBands.Move.DOWN)
+	assert_eq(NewsSelector.company_move_band(-3.0), NewsBands.Move.FLAT)
+	assert_eq(NewsSelector.company_move_band(3.0), NewsBands.Move.FLAT)
+	assert_eq(NewsSelector.company_move_band(25.0), NewsBands.Move.UP)
+	assert_eq(NewsSelector.company_move_band(34.9), NewsBands.Move.UP)
+	assert_eq(NewsSelector.company_move_band(35.0), NewsBands.Move.SURGE)
+	assert_eq(NewsSelector.company_move_band(-100.0), NewsBands.Move.CRASH, "a failed company crashed")
+
+
 ## Market news is chosen by the market's edges: a year the index falls 20%
 ## draws a DOWN line, not a CRASH one, though 20% is a crash for a company.
 func test_market_news_reads_a_fall_of_20_as_down() -> void:
@@ -1104,7 +1118,7 @@ func test_company_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 		var news: YearNews = NewsSelector.news_for(played.state, year)
 		var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
 		for company_id: StringName in news.company_news:
-			var move: NewsBands.Move = NewsSelector.move_band(NewsSelector.company_move_percent(result, company_id))
+			var move: NewsBands.Move = NewsSelector.company_move_band(NewsSelector.company_move_percent(result, company_id))
 			var falling_year: bool = move == NewsBands.Move.CRASH or move == NewsBands.Move.DOWN
 			if falling_year:
 				fell += 1

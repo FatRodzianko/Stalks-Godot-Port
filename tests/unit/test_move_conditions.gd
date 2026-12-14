@@ -51,7 +51,7 @@ func _fits(bits: int, percent: float) -> bool:
 func _moves() -> NewsMoves:
 	var moves: NewsMoves = NewsMoves.new()
 	moves.industry_moves = {&"energy": 20.0, &"tech": -5.0}
-	moves.company_moves = {&"oil": -20.0, &"chip": 1.0}
+	moves.company_moves = {&"oil": -40.0, &"chip": 1.0}
 	return moves
 
 
@@ -85,6 +85,22 @@ func test_each_target_reads_its_own_move() -> void:
 	assert_false(moves.holds(its_industry, &"", &""), "no subject: nothing to read")
 	assert_false(moves.holds(_condition(MoveCondition.Target.COMPANY, &"gone", crash), &"", &""),
 		"a company not trading has no move")
+
+
+## A condition on a company reads a company's edges, one on an industry an
+## industry's (D429): a 20% fall is DOWN for a company and CRASH for an
+## industry.
+func test_a_company_condition_uses_the_company_edges() -> void:
+	var moves: NewsMoves = NewsMoves.new()
+	moves.industry_moves = {&"energy": -20.0}
+	moves.company_moves = {&"oil": -20.0}
+	var crash: int = NewsBands.bit(NewsBands.Move.CRASH)
+	var down: int = NewsBands.bit(NewsBands.Move.DOWN)
+	assert_true(moves.holds(_condition(MoveCondition.Target.INDUSTRY, &"energy", crash), &"", &""))
+	assert_false(moves.holds(_condition(MoveCondition.Target.COMPANY, &"oil", crash), &"", &""))
+	assert_true(moves.holds(_condition(MoveCondition.Target.COMPANY, &"oil", down), &"", &""))
+	var its: MoveCondition = _condition(MoveCondition.Target.ITS_SUBJECT, &"", down)
+	assert_true(moves.holds(its, &"oil", &"energy"), "a company line's own subject reads the company's edges")
 
 
 # --------------------------------------------------------- the selection
@@ -185,7 +201,7 @@ func test_market_news_reads_this_years_moves_before_its_dollars() -> void:
 
 	var crashed: MovesBeforeNews = MovesBeforeNews.of_index_move(0.0)
 	crashed.industry_moves = {&"energy": 0.0}
-	crashed.company_moves = {company.id: -30.0}
+	crashed.company_moves = {company.id: -40.0}
 	assert_eq(MarketNewsRules.draw(state, shown, rng, crashed).id, &"needs_own_crash",
 		"its own subject is the company it hits")
 

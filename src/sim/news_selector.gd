@@ -66,8 +66,8 @@ const SQUEEZE_WHISPER_SOURCE: WhisperRules.Source = WhisperRules.Source.QUESTION
 const FIRST_WHISPER_YEAR: int = 1
 
 ## Move band edges, in percent (§8.1): CRASH at or below -15, DOWN below -3,
-## FLAT from -3 to +3, UP below +15, SURGE at or above +15. For a company, an
-## industry, and every movement condition.
+## FLAT from -3 to +3, UP below +15, SURGE at or above +15. For an industry,
+## and every movement condition on an industry.
 const CRASH_AT: float = -15.0
 const FLAT_FROM: float = -3.0
 const FLAT_TO: float = 3.0
@@ -81,6 +81,16 @@ const SURGE_AT: float = 15.0
 ## At 25 it is 19. Used by market news and the index's mark in the holdings.
 const MARKET_CRASH_AT: float = -25.0
 const MARKET_SURGE_AT: float = 25.0
+
+## A company's own CRASH and SURGE edges (decisions.md D429): -35 or below,
+## +35 or above; its DOWN, FLAT and UP edges are the ones above. One company
+## moves far more than an industry or the market: at 15, 68 company-years in
+## 100 were a crash or a surge, the most common outcome, so they meant little.
+## At 35 it is 36, and DOWN and UP are each more common than either. Used by
+## company news, every movement condition on a company, and a company's mark
+## in the holdings.
+const COMPANY_CRASH_AT: float = -35.0
+const COMPANY_SURGE_AT: float = 35.0
 
 ## Surprise band edges: revenue growth this many points from what the regime
 ## leads one to expect (`expected_growth`) is BETTER or WORSE; this many is
@@ -320,9 +330,16 @@ static func rng_for(result: EarningsYearResult) -> RandomNumberGenerator:
 
 # ------------------------------------------------------------------ bands
 
-## The band of a company's, an industry's or a condition's move.
+## The band of an industry's move, or of a condition's on an industry.
 static func move_band(percent: float) -> NewsBands.Move:
 	return _band_between(percent, CRASH_AT, SURGE_AT)
+
+
+## The band of a company's price move, which its company news, every movement
+## condition on it and its holdings mark read: its own CRASH and SURGE edges
+## (`COMPANY_CRASH_AT`, D429).
+static func company_move_band(percent: float) -> NewsBands.Move:
+	return _band_between(percent, COMPANY_CRASH_AT, COMPANY_SURGE_AT)
 
 
 ## The band of the market index's move, which market news is chosen by: its
@@ -484,7 +501,7 @@ static func _select_company_news(
 	for company: CompanyState in state.market.companies:
 		if not result.regimes.has(company.id):
 			continue
-		var move: NewsBands.Move = move_band(company_move_percent(result, company.id))
+		var move: NewsBands.Move = company_move_band(company_move_percent(result, company.id))
 		var own: Array[Resource] = []
 		var in_industry: Array[Resource] = []
 		var general: Array[Resource] = []

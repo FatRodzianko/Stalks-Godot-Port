@@ -422,19 +422,21 @@ func test_the_move_heading_shows_how_the_list_is_sorted() -> void:
 	assert_eq(header.sort_mark(SidePanel.HOLDING_MOVE), SortMark.Direction.NONE)
 
 
-## The mark for each of the news's five bands, at their edges.
+## The mark for each of a company's five bands, at their edges (D429).
 func test_the_move_mark_follows_the_news_bands() -> void:
 	var cases: Array[Array] = [
-		[15.0, SideHoldingRow.TRIANGLE, false, Palette.BULL],
-		[14.9, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
+		[35.0, SideHoldingRow.TRIANGLE, false, Palette.BULL],
+		[34.9, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
+		[25.0, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
 		[3.1, SideHoldingRow.TRIANGLE_SMALL, false, Palette.BULL_SLIGHT],
 		[3.0, SideHoldingRow.BAR, false, Palette.BULL_SLIGHT],
 		[0.4, SideHoldingRow.BAR, false, Palette.TEXT],
 		[-0.4, SideHoldingRow.BAR, false, Palette.TEXT],
 		[-3.0, SideHoldingRow.BAR, false, Palette.BEAR_SLIGHT],
 		[-3.1, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
-		[-14.9, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
-		[-15.0, SideHoldingRow.TRIANGLE, true, Palette.BEAR],
+		[-25.0, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
+		[-34.9, SideHoldingRow.TRIANGLE_SMALL, true, Palette.BEAR_SLIGHT],
+		[-35.0, SideHoldingRow.TRIANGLE, true, Palette.BEAR],
 	]
 	for case: Array in cases:
 		var move: float = case[0]

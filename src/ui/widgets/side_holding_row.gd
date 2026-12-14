@@ -21,7 +21,7 @@ extends HoldingRow
 ## gives it whole.
 ##
 ## **The mark** is the year's move in one of the news's five bands
-## (`NewsSelector.move_band`), drawn with the owner's sprites as they are:
+## (`NewsSelector.company_move_band`), drawn with the owner's sprites as they are:
 ## the large triangle for a surge or a crash, the small one for an ordinary
 ## move, the bar for a flat year; green and up, red and flipped for down. The
 ## index's row uses the market's own edges (`NewsSelector.market_move_band`,
@@ -105,11 +105,12 @@ func cell_edges() -> Array[Vector2]:
 # ------------------------------------------------------------- the mark
 
 ## The band a holding's mark is drawn for: the market's for the index
-## (`is_index`), the news's ordinary one for everything else.
+## (`is_index`), a company's for everything else (D429), so the mark agrees
+## with the holding's own news.
 static func mark_band(year_move: float, is_index: bool = false) -> NewsBands.Move:
 	if is_index:
 		return NewsSelector.market_move_band(year_move)
-	return NewsSelector.move_band(year_move)
+	return NewsSelector.company_move_band(year_move)
 
 
 static func mark_texture(year_move: float, is_index: bool = false) -> Texture2D:

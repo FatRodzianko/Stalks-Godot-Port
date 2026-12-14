@@ -22,7 +22,8 @@ enum Mood { ANY, BULL, BEAR }
 ## The edges are `NewsSelector.move_band`'s: CRASH at -15 or below, DOWN below
 ## -3, FLAT from -3 to +3, UP below +15, SURGE at +15 or above. Market news
 ## reads the index with its own CRASH and SURGE edges, -25 and +25
-## (`NewsSelector.market_move_band`, decisions.md D401).
+## (`NewsSelector.market_move_band`, decisions.md D401), and a company's move
+## has its own, -35 and +35 (`company_move_band`, D429).
 enum Move { ANY, CRASH, DOWN, FLAT, UP, SURGE }
 
 ## A company's earnings regime this year (design §3.3), or ANY.

@@ -65,17 +65,25 @@ func allows(line: Resource, own_company: StringName, own_industry: StringName) -
 ## True when `condition`'s target moved one of the ways it asks for.
 func holds(condition: MoveCondition, own_company: StringName, own_industry: StringName) -> bool:
 	var found: Dictionary[StringName, float] = industry_moves
+	var reads_company: bool = false
 	var id: StringName = condition.target_id
 	match condition.target:
 		MoveCondition.Target.COMPANY:
 			found = company_moves
+			reads_company = true
 		MoveCondition.Target.ITS_SUBJECT:
 			id = own_industry
 			if not own_company.is_empty():
 				found = company_moves
+				reads_company = true
 				id = own_company
 		MoveCondition.Target.ITS_INDUSTRY:
 			id = own_industry
 	if id.is_empty() or not found.has(id):
 		return false
-	return NewsBands.fits(condition.moves, NewsSelector.move_band(found[id]))
+	# A company's move is banded by a company's edges, an industry's by an
+	# industry's (D429).
+	var band: NewsBands.Move = NewsSelector.move_band(found[id])
+	if reads_company:
+		band = NewsSelector.company_move_band(found[id])
+	return NewsBands.fits(condition.moves, band)
