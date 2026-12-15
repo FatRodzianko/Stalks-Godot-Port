@@ -133,6 +133,136 @@ industry_id = &"financial"
 text = "A bloodbath worse than St. Valentine's Massacre"
 move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p5_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_financial_any_p6_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"mafia"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p6"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p6"
+industry_id = &"financial"
+text = "Is now the time time for the {industry} industry to get a little \"gangsta?\""
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p7_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"mafia"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p7"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p7"
+industry_id = &"financial"
+text = "The safest bet on the street. If their investors don't pay, they lose their knees"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p8_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"mafia"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p8"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p8"
+industry_id = &"financial"
+text = "How do you prove you're a man in a stagnant economy?"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p9_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"mafia"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p9"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p9"
+industry_id = &"financial"
+text = "American opinion on Italian Americans the worst it's been since World War 2."
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p10_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"mafia"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p10"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p10"
+industry_id = &"financial"
+text = "How fleecing the poor became unprofitable"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p10_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p11_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"landlords"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p11"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p11"
+industry_id = &"financial"
+text = "Mandatory summer rentals lift all jet skis"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p12_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"landlords"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p12"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p12"
+industry_id = &"financial"
+text = "Secret service considers extending protection to top level Landlords"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p13_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"landlords"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p13"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p13"
+industry_id = &"financial"
+text = "Rent freeze in effect. Is it time to turn the heat up?"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p14_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"landlords"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p14"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p14"
+industry_id = &"financial"
+text = "5 Common Mistakes Every Landlord makes in their first eviction trial"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p15_c1"]
+script = ExtResource("4_wrsyq")
+target = 1
+target_id = &"landlords"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_financial_any_p15"]
+script = ExtResource("4_5syx3")
+id = &"ind_financial_any_p15"
+industry_id = &"financial"
+text = "The evicted grandma that broke the camels back"
+move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p15_c1")])
+
 [resource]
 script = ExtResource("5_umhtt")
-industry_reports = Array[ExtResource("4_5syx3")]([SubResource("Resource_3sdgj"), SubResource("Resource_vm4xm"), SubResource("Resource_bpidn"), SubResource("Resource_aq61y"), SubResource("Resource_jvh8b"), SubResource("Resource_o2qpq"), SubResource("Resource_4ohan"), SubResource("Resource_y53mo"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5")])
+industry_reports = Array[ExtResource("4_5syx3")]([SubResource("Resource_3sdgj"), SubResource("Resource_vm4xm"), SubResource("Resource_bpidn"), SubResource("Resource_aq61y"), SubResource("Resource_jvh8b"), SubResource("Resource_o2qpq"), SubResource("Resource_4ohan"), SubResource("Resource_y53mo"), SubResource("Resource_ind_financial_any_p1"), SubResource("Resource_ind_financial_any_p2"), SubResource("Resource_ind_financial_any_p3"), SubResource("Resource_ind_financial_any_p4"), SubResource("Resource_ind_financial_any_p5"), SubResource("Resource_ind_financial_any_p6"), SubResource("Resource_ind_financial_any_p7"), SubResource("Resource_ind_financial_any_p8"), SubResource("Resource_ind_financial_any_p9"), SubResource("Resource_ind_financial_any_p10"), SubResource("Resource_ind_financial_any_p11"), SubResource("Resource_ind_financial_any_p12"), SubResource("Resource_ind_financial_any_p13"), SubResource("Resource_ind_financial_any_p14"), SubResource("Resource_ind_financial_any_p15")])

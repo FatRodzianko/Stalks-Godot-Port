@@ -220,6 +220,71 @@ industry_id = &"transport"
 text = "Customs Enforcement agents instructed to shoot Chinese cars on sight"
 move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_transport_any_p11_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"monorail"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p11"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p11"
+industry_id = &"transport"
+text = "All aboard the Choo Choo train! Whoopeee!"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p12_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"monorail"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p12"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p12"
+industry_id = &"transport"
+text = "All aboard! How one rail is going to revolutionize the {industry} industry"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p13_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"monorail"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p13"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p13"
+industry_id = &"transport"
+text = "When two trains meet, who moves first? After a year, we're still waiting to find out"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p14_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"monorail"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p14"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p14"
+industry_id = &"transport"
+text = "Single Rail of Failure"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p15_c1"]
+script = ExtResource("4_k8r6o")
+target = 1
+target_id = &"monorail"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p15"]
+script = ExtResource("4_wd3ii")
+id = &"ind_transport_any_p15"
+industry_id = &"transport"
+text = "A runaway disaster on the monorails"
+move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p15_c1")])
+
 [resource]
 script = ExtResource("5_8hyv7")
-industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk"), SubResource("Resource_2pk8y"), SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5"), SubResource("Resource_ind_transport_any_p6"), SubResource("Resource_ind_transport_any_p7"), SubResource("Resource_ind_transport_any_p8"), SubResource("Resource_ind_transport_any_p9"), SubResource("Resource_ind_transport_any_p10")])
+industry_reports = Array[ExtResource("4_wd3ii")]([SubResource("Resource_nhyto"), SubResource("Resource_5syx3"), SubResource("Resource_kcmhr"), SubResource("Resource_bgesv"), SubResource("Resource_7gvo8"), SubResource("Resource_twtjr"), SubResource("Resource_83ukl"), SubResource("Resource_wrsyq"), SubResource("Resource_pgq4s"), SubResource("Resource_606gk"), SubResource("Resource_2pk8y"), SubResource("Resource_ind_transport_any_p1"), SubResource("Resource_ind_transport_any_p2"), SubResource("Resource_ind_transport_any_p3"), SubResource("Resource_ind_transport_any_p4"), SubResource("Resource_ind_transport_any_p5"), SubResource("Resource_ind_transport_any_p6"), SubResource("Resource_ind_transport_any_p7"), SubResource("Resource_ind_transport_any_p8"), SubResource("Resource_ind_transport_any_p9"), SubResource("Resource_ind_transport_any_p10"), SubResource("Resource_ind_transport_any_p11"), SubResource("Resource_ind_transport_any_p12"), SubResource("Resource_ind_transport_any_p13"), SubResource("Resource_ind_transport_any_p14"), SubResource("Resource_ind_transport_any_p15")])
