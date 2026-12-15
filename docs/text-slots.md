@@ -99,7 +99,7 @@ npc-chat-feasibility.md §5.6.
 | `{industry}` | The company's industry | COMPANY, TIP |
 | `{price}` | The company's price, written as money (`$1,234`) | COMPANY |
 | `{mood}` | The last year's mood: `bull` or `bear` | MARKET |
-| `{move}` | How much the index (My Mutuals and Me Inc.) moved in the last year, signed: `+7%`, `-12%`, `0%` | MARKET |
+| `{move}` | How much the market index moved in the last year, signed: `+7%`, `-12%`, `0%` | MARKET |
 | `{gainer}` | The company whose price rose the most in the last year | MARKET |
 | `{gainer_move}` | How much it moved: `+38%` | MARKET |
 | `{loser}` | The company whose price fell the most in the last year | MARKET |
@@ -126,8 +126,9 @@ about. Added on 2026-12-01 (decisions.md D298).
 - **The moves are price moves** over the year, measured before any split that
   year, the same figure the company news is chosen by
   (`NewsSelector.company_move_percent`). Dividends are not included. `{move}`
-  is the index's move (`EarningsYearResult.index_move_percent`): the average
-  of those company moves, which is also what decides bull or bear.
+  is the index's move (`EarningsYearResult.index_move_percent`): the change
+  in the total value (price times shares) of those companies, before splits
+  (decisions.md D383), which is also what decides bull or bear.
 - **Before year 1 has been played there is no last year.** A player can still
   ask about the market, and the answer is a Bull line, as with the market news
   in year 1. In that case **any line using a year slot is skipped**, so the

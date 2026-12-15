@@ -264,7 +264,7 @@ hundreds of years.
 | Ready button | `Finish Year N` whenever `year >= max_years` | only when not continued |
 | Year label | `Year: y/N` | Q1 |
 | Result screen detail | "after N years" | years played |
-| Achievement checks | `game_over` once; per-year checks run every year | none. Behaviour unchanged |
+| Achievement checks | `game_over` once; per-year checks run every year | none. Behavior unchanged |
 | Snapshot size (multiplayer only) | carries the full history | grows linearly. Fine for hundreds of years; noted for §5 |
 | News flow chart | an editor tool reading authored content, not match years | none needed |
 
@@ -442,7 +442,7 @@ and **Request rematch**.
   them.
 - **Main menu is leaving.** The seat stays in the match as an away seat
   (D110): it keeps its money and holdings, collects dividends, keeps its place
-  in the standings with a grey dot, and no year waits for it. Taking a seat
+  in the standings with a gray dot, and no year waits for it. Taking a seat
   with holdings out mid-match would take shares off the market, which is an
   economy change.
 - **Coming back depends on when they left.**

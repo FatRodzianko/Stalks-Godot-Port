@@ -2,8 +2,9 @@
 
 An audit of how StalkleHeads prices are made and how they behave over many
 matches. It was run before adding anything new to the market, to find what is
-already wrong. **It changed no game code.** Nothing in it is decided; each
-finding is for the owner to accept, tune or dismiss.
+already wrong. **Status:** build plans 2 and 3 below were built (D383-D389);
+the rest was measured, not adopted. The audit's measurements themselves
+changed no game code.
 
 **The yardstick.** This is a casual game for friends. The market has to be
 *believable* and feel *fair*; it does not have to be a realistic simulation.
@@ -252,8 +253,8 @@ news). Known and unsolved; recorded in
 
 ## What the audit suggests
 
-Not decided, and not built. This is the order the findings pointed to before
-anything was measured; "The fixes, measured" below is what the measurements
+Since built in another form as build plan 2 (D383-D385). This is the order
+the findings pointed to before anything was measured; "The fixes, measured" below is what the measurements
 then said.
 
 1. **Deal with cheap stocks first.** Findings 1, 2 and 3 and most of the
@@ -541,7 +542,7 @@ then step 4. About 15-19 h in all.
 - Whispers and NPC chat lines were searched for dividend and news amounts
   and none quote one, but their tests were not run against the new rules.
 
-## Market growth (2026-12-09, measured, not adopted)
+## Market growth (2026-12-09, measured; +1 later adopted, D386)
 
 The owner asked whether the index should grow more: with the three planned
 rules it rises 9% in price over ten years. Counting dividends, its total
@@ -816,8 +817,8 @@ average of their percentage moves.
 `src/sim/earnings_year_resolver.gd`. Everything that needs the index move
 calls it (the year itself, the moves-before-news used to pick a headline,
 and the news selector), so they stay in step. The tool's
-`LeverYear.value_move_percent` is the arithmetic to copy, after which the
-tool's `--index-by-value` option goes.
+`LeverYear.value_move_percent` was the arithmetic to copy; it and the
+tool's `--index-by-value` option were removed once this was built.
 
 **What it changes besides the index's price.**
 
@@ -1100,11 +1101,11 @@ of growth to pay back the bull years the walk costs, and the bond's coupon
 moving with the walk so the walk has a face. All three were measured in the
 balance tool first: [stalkleheads-tuning.md](stalkleheads-tuning.md),
 "Market-wide swings, measured again", "The walk at 25 years, and with more
-growth" and "The bond's rate as the walk's face". The game has none of it
-yet.
+growth" and "The bond's rate as the walk's face". All three were then built
+(D387, D389).
 
-**Not decided:** the coupon's range (1 to 5 a share is the one suggested),
-and everything on screen.
+**Decided when built:** the coupon's range, 1 to 5 a share (D389), and what
+is shown on screen.
 
 ### What the walk is, in the game's terms
 
@@ -1251,7 +1252,8 @@ tide alone does.
 
 Market news is chosen by the band the year's index move falls in
 (`NewsSelector.move_band`: a crash is -15% or worse, a surge +15% or
-better). The table counts the year's final index move; the selector reads
+better, when this was measured; since D401 the index uses
+`NewsSelector.market_move_band`, at ±25%, below). The table counts the year's final index move; the selector reads
 the move before the year's own news dollars, so read it as close and not
 exact. Share of years:
 

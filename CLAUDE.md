@@ -7,15 +7,15 @@ Highest net worth after the final year wins. 1–10 players over Steam.
 This is a **port**, not a translation. The original Unity project is **read-only
 reference for game rules and feel only**, it is not part of this repository, and a
 successor will not have a copy of it. Its code structure is explicitly not a model
-to follow — it has 900-line god objects and heavy coupling. Reimplement behaviour,
+to follow — it has 900-line god objects and heavy coupling. Reimplement behavior,
 not architecture.
 
 Everything taken from the original is written down here instead: the rules in
 `docs/game-rules.md`, the feature-by-feature comparison in
 `docs/original-game-audit.md`. Keep it that way, so this repository stands alone.
 
-The authoritative rules reference is `docs/game-rules.md` (create and keep current
-as rules are confirmed).
+The authoritative rules reference is `docs/game-rules.md` (keep it current as rules
+are confirmed).
 
 **This file holds conventions of the codebase.** Anything about one machine or one
 person — where Godot is installed, how somebody prefers to be talked to — belongs
@@ -174,9 +174,10 @@ content should be addable by creating a resource file, with no code change.
 
 ### Autoloads
 
-Global services (game state, audio, settings, network session) are autoload
-singletons registered in `project.godot` under `[autoload]` and referenced by their
-singleton name. Never `get_node("/root/SomeManager")`.
+There is one autoload, `Audio` (`src/audio/audio_service.gd`), registered in
+`project.godot` under `[autoload]` and referenced by its singleton name. The network
+session and Steam are not autoloads: `Main` (`src/ui/screens/main/main.gd`) owns
+them. Never `get_node("/root/SomeManager")`.
 
 Keep autoloads few and thin. An autoload is a service locator, not a place to put
 game rules — rules belong in the simulation layer above.
@@ -208,7 +209,7 @@ nothing about the screen that holds them.
   connecting from the parent that owns both ends.
 - **Whatever is connected to a signal must have a name.** No inline `func`,
   no passing another signal's `.emit`. A reader must be able to search for the
-  name and find the behaviour. Checked by `tests/unit/test_conventions.gd`.
+  name and find the behavior. Checked by `tests/unit/test_conventions.gd`.
 - Callback naming: `_on_<emitter>_<signal>` (`_on_stalk_row_buy_requested`) for
   a handler that exists only to serve that signal. Connecting to an existing
   descriptive method (`show_menu`, `hide_panel`) is fine when the signal simply
@@ -226,12 +227,13 @@ nothing about the screen that holds them.
 ## Money and Determinism
 
 - **All currency is `int`.** Never `float` for cash, prices, dividends, loan
-  balances, or net worth. The original game's rounding behaviour (minimum loan
-  payments drifting by about ±1 per year) comes from integer maths and must be
+  balances, or net worth. The original game's rounding behavior (minimum loan
+  payments drifting by about ±1 per year) comes from integer math and must be
   reproducible.
 - **Money is dollars.** The game shows a dollar sign; never call a unit of
   money a "coin", in player text, comments or docs (decisions.md D388).
-  Checked by `tests/unit/test_conventions.gd`.
+  Checked in scripts (`src/` and the project's own addon) by
+  `tests/unit/test_conventions.gd`; docs and scenes are not scanned.
 - Prices are whole numbers. Splits halve with integer division; document the
   rounding direction wherever it matters.
 - **All randomness goes through an injected `RandomNumberGenerator`**, never global
@@ -273,8 +275,8 @@ visual here.
   coordinates.
 - Repeated rows (stalk listings, owned holdings, player rankings, lobby members) are
   one reusable scene instantiated into a container — not duplicated nodes.
-- All colours, fonts and styleboxes come from a shared `Theme` resource. No per-node
-  colour overrides in scene files.
+- All colors, fonts and styleboxes come from a shared `Theme` resource. No per-node
+  color overrides in scene files.
 - Format currency and numbers in one shared helper, not ad hoc per label.
 
 ### Before touching any UI, however small
@@ -364,7 +366,7 @@ Tests live in `tests/unit/` (scanned by GUT) with shared helpers in
   (10% / 15% / seizure), the max-loan 25% rule, net worth, tie-breaking.
 - Seed the RNG explicitly in every test involving randomness. A test that depends on
   unseeded randomness is a bug.
-- Scene-dependent behaviour is tested through GUT's scene-tree tests, not asserted
+- Scene-dependent behavior is tested through GUT's scene-tree tests, not asserted
   from a script running outside the tree.
 - Cold checkout order: `--headless --import` first, then the GUT CLI runner.
 - Add a regression test for every rule bug found during the port.
@@ -385,7 +387,7 @@ Practical consequences:
   decision was made will undo it. Every non-obvious choice goes in
   `docs/decisions.md` with its reasoning and what it rules out.
 - **No machine-specific paths** in documentation meant for a reader, except in
-  `docs/development.md`, where they are clearly labelled as one machine's setup.
+  `docs/development.md`, where they are clearly labeled as one machine's setup.
   Anything else must work on a fresh clone on an unfamiliar computer.
 - **No external dependency for understanding.** The original Unity project is *not*
   in this repository and a successor will not have it. Every value extracted from it
@@ -410,7 +412,7 @@ each phase completion updates:
 4. `docs/game-rules.md` — any rule confirmed, changed, or still open.
 5. `docs/testing.md` — the new coverage, and what is still untested.
 6. `docs/glossary.md` — any new term.
-7. `docs/README.md` — the index, if documents were added or reorganised.
+7. `docs/README.md` — the index, if documents were added or reorganized.
 
 A visual code map (the kind published as a shareable page) is also worth refreshing
 at each phase boundary, but the markdown in `docs/` is the authoritative copy — it is

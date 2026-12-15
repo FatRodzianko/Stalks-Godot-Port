@@ -158,7 +158,7 @@ forbids.
 
 | Step | Expected |
 |---|---|
-| Host presses **Can I Get a Yeehaw?** | Guest's button becomes **Give Yeehaw**. Host's goes grey. Both see a message naming the asker. |
+| Host presses **Can I Get a Yeehaw?** | Guest's button becomes **Give Yeehaw**. Host's goes gray. Both see a message naming the asker. |
 | Guest presses **Give Yeehaw** | Both see a message saying who gave it to whom. Both buttons return to asking. |
 
 **Failure signs:** the other player's button not changing; no message on the
@@ -173,7 +173,7 @@ Needs year 2 or later.
 | Step | Expected |
 |---|---|
 | Open **LOANS**, borrow the maximum | Panel closes. Message says how much, and that the first payment is next year. |
-| Open it again | "Pay minimum" is greyed, with a tooltip saying why. The warning says nothing is due yet. |
+| Open it again | "Pay minimum" is grayed, with a tooltip saying why. The warning says nothing is due yet. |
 | Try to borrow more than allowed | Panel stays open with the reason **inside** it. |
 | Next year, press **Ready** without paying | A confirmation appears naming the penalty. |
 | Choose **Pay first** | The loan panel opens. |
@@ -270,7 +270,7 @@ Nothing here has been seen running. These steps are the first look.
 17. Check the prompt closes and the display stays.
 18. Untick **Fullscreen**.
 19. Click **Keep it**.
-20. Check the game is now a 1280x720 window, centred.
+20. Check the game is now a 1280x720 window, centered.
 21. Try to drag the window's edge or corner to resize it.
 22. Check it cannot be resized.
 23. Drag the window by its title bar.
@@ -283,7 +283,7 @@ Nothing here has been seen running. These steps are the first look.
     window — changing the volume must not reset the display.
 30. Set the resolution back to the largest on the list and tick Fullscreen.
 
-27a. Tick **Fullscreen** and check the Resolution dropdown greys out.
+27a. Tick **Fullscreen** and check the Resolution dropdown grays out.
 27b. Untick it and check the dropdown becomes usable again.
 
 **Known broken as of 2026-11-16, left deliberately — do not re-report:**
@@ -364,7 +364,7 @@ see decisions.md D93.
 
 1. Start the game.
 2. Click SETTINGS.
-3. Check there is a row labelled CRT with an unticked box beside it.
+3. Check there is a row labeled CRT with an unticked box beside it.
 4. Tick the box.
 5. Check the picture changes the moment you tick it, with no confirmation
    prompt and no countdown.
@@ -397,7 +397,7 @@ right edges should be clean.
 **What to look at, not just click through:** the effect should be visible but
 should not make anything unreadable. If you cannot tell the difference between
 ticked and unticked at all, that is a fault and not subtlety — the first build
-had a scanline pattern that cancelled itself out exactly, and it looked like a
+had a scanline pattern that canceled itself out exactly, and it looked like a
 tasteful effect rather than like nothing. Tick and untick it twice while
 watching one line of text.
 
@@ -450,8 +450,8 @@ window before it shows up in the middle.
 4. On a 1920x1080, 2560x1440 or 3840x2160 monitor, check there are no bars.
 5. On a 16:10 monitor (1920x1200, 2560x1600, or a Steam Deck at 1280x800),
    check there are bars above and below and none at the sides.
-6. Check the picture is centred rather than pushed to one edge.
-7. Check the resolution dropdown is greyed out while fullscreen is ticked.
+6. Check the picture is centered rather than pushed to one edge.
+7. Check the resolution dropdown is grayed out while fullscreen is ticked.
 
 **Expected, not a fault:** bars on all four sides on a monitor whose width is
 not 1280, 1920, 2560 or 3840 — a 1366x768 laptop shows a 1280x720 picture with
@@ -469,7 +469,7 @@ a border. That is the price of every pixel being the same size square.
 7. Check the **QUIT TO DESKTOP** button does not move either.
 
 **7a to 7e check that the title screen does not move when it says something.**
-It used to: the message was a row inside the centred column, so showing one
+It used to: the message was a row inside the centered column, so showing one
 pushed the title up and the quit button down (D126). The hard part of checking
 it is that the message you normally see - "Creating a lobby..." while an online
 game is being made - is gone before you can look at it, because the lobby
@@ -517,7 +517,7 @@ so it stays up for as long as you like.
 27. Check it holds Sound, Resolution and Fullscreen.
 28. Change the resolution.
 29. Check the "Keep this display setting?" prompt is in the game's own font and
-    colours, not a plain white system dialog.
+    colors, not a plain white system dialog.
 
 **With a second Steam account hosting**, in Test B:
 
@@ -562,8 +562,8 @@ re-run it if anything touches readiness or the board's controls.
 2. As player one, buy some shares of anything.
 3. Press **Ready for New Year**.
 4. Check the button now reads **Waiting...**.
-5. Check every **BUY** button on the board is greyed out.
-6. Check every **SELL** and **SELL ALL** button under Your Stalks is greyed out.
+5. Check every **BUY** button on the board is grayed out.
+6. Check every **SELL** and **SELL ALL** button under Your Stalks is grayed out.
 7. Press the button again to un-ready.
 8. Check the buy and sell buttons come back.
 9. Press ready again, then have player two stay unready for a moment.
@@ -575,7 +575,7 @@ without this a player who has finished could sell everything by accident a
 heartbeat before the prices move. See decisions.md D97.
 
 **Also worth trying:** ready up, then un-ready, then trade, then ready again.
-The board should follow each press with no leftover greying.
+The board should follow each press with no leftover graying.
 
 ### A8m. A long special event reads in full
 
@@ -727,7 +727,7 @@ proven in Test A and does not change with the transport.
 
 - Steam running and signed in on both machines, with **different** accounts.
 - The second account must **own the game or be in the app's developer group**
-  in the Steamworks partner site. Steam refuses to initialise otherwise, and
+  in the Steamworks partner site. Steam refuses to initialize otherwise, and
   that is the likeliest first failure.
 - **No `steam_appid.txt` is needed**, on either machine, whether the build is
   launched through Steam or by double-clicking it. The game passes its App ID
@@ -795,6 +795,8 @@ does nothing — the fault this was written for. A game still listed after it
 started or after its host left.
 
 ### B3c. Invites
+
+**Needs the Steam beta build.** Steam's invites only reach a game Steam installed, so a local export cannot run this section.
 
 Phase 6 is not done until two accounts can meet this way as well as through
 the browser. See decisions.md D69.
@@ -909,8 +911,9 @@ In a match already under way:
 
 Coming back after the handover:
 
-27. With B hosting the match from step 17, invite A from B, or use the same
-    lobby A was in.
+27. Start the game on machine A.
+27a. Check **REJOIN GAME** is showing on the title screen.
+27b. On A, press **REJOIN GAME**.
 28. Check A lands on the playing screen rather than in a lobby.
 29. Check A's cash is the figure it had before A quit.
 30. Check A's holdings are the ones A had before quitting.
@@ -990,7 +993,7 @@ Call the machines **A** and **B** throughout. A hosts.
 20. On A, note B's net worth from the rankings.
 21. On B, press Escape, then **Leave Game**, then confirm.
 22. On A, check B's row is still in the rankings, tagged **(away)**.
-23. On A, check B's ready dot is grey rather than red.
+23. On A, check B's ready dot is gray rather than red.
 24. On A, check the waiting line does not name B.
 25. On A, press Ready.
 26. Check the year advances **without waiting for B**.
@@ -1149,6 +1152,8 @@ Steam-side sequence was not established and is not relied on: the game treats
 
 #### B6j. Coming back through Steam's friends list — **run on 2026-11-20**
 
+**Needs the Steam beta build.** A local export cannot run this section; coming back in a local test is REJOIN GAME, covered in B6 and B6i.
+
 **Needs a build Steam installed**, not one copied onto the machine, because
 Steam's friends list only offers "Join Game" for a game it owns the
 installation of. That became possible when the game went up as a beta branch,
@@ -1211,7 +1216,7 @@ cause - a match in progress is deliberately unlisted but still joinable (D106).
 - **B sits on "Rejoining..." and then reports it could not reach the host** -
   the 12-second join timeout (D67). The lobby was reachable and the host was
   not.
-- **"That game has already started."** - the host did not recognise B's Steam
+- **"That game has already started."** - the host did not recognize B's Steam
   ID on the roster. A different Steam account from the one that was playing, or
   a match the roster was rebuilt on.
 - **B lands on a lobby instead of the board** - `_on_rejoin_landed` was not
@@ -1305,7 +1310,7 @@ on the result screen now, the same one the host sees naming who asked (B8a step
 
 `test_rematch.gd` drives all of this over a real socket, so a failure in these
 steps is more likely to be Steam than the game's logic. What the suite cannot
-reach is a third player, so the one case left to judgement is a rematch where
+reach is a third player, so the one case left to judgment is a rematch where
 one of three declines.
 
 #### B8a. The client asks, the host offers
@@ -1699,7 +1704,7 @@ years ahead. What came back, and what was done about it (decisions.md D183):
   ... MORE showed "Don't show again" unticked when it was on.
 - **Asked for:** your holdings listed in a panel beside the board, with selling
   from it, alongside RANKINGS and the desk; buying from every place a single company
-  is shown; the trade box fixed in place with S greyed rather than hidden; a sort
+  is shown; the trade box fixed in place with S grayed rather than hidden; a sort
   direction marker; lines between the year in review's sections; tooltips on the
   financial terms; a year-on-year change on the Company tab.
 - **Asked about:** what the desk is, what breadth is, what "carried into year 9 as
@@ -1711,7 +1716,7 @@ The steps below are as run. Section F re-checks the changes.
 Built on 2026-11-22 (decisions.md D179-D182). The suite checks that every tab shows
 the right figures, that a client's tabs match the host's line for line, and that
 every tab fits the 640 x 360 picture. What it cannot judge is whether the screen
-reads well: colours, the text charts, how crowded it feels, whether the year in
+reads well: colors, the text charts, how crowded it feels, whether the year in
 review is useful. **This is the first time StalkleHeads is playable.**
 
 Run on a locally exported build containing S7. To check a checkout before
@@ -1736,7 +1741,7 @@ E1-E5 need one machine and no Steam. E6 needs two Steam accounts on two machines
 10. Check there are four tabs under the top bar: **EXCHANGE**, **MARKET**, **INDUSTRIES**, **COMPANY**, with **EXCHANGE** lit.
 11. Check the board shows industry headings (for example **CONSUMER GOODS**), each with its companies beneath it.
 12. Check each company row shows a short code (SYM) before its name.
-13. Check the B buttons are greyed (year 0, trading closed).
+13. Check the B buttons are grayed (year 0, trading closed).
 14. Press **Ready for New Year**.
 15. Check the year reads **1** and the mood line under it shows BULL!!! or BEAR!!! followed by a percentage.
 16. Click any industry heading.
@@ -1868,10 +1873,10 @@ file `src/ui/screens/stalkleheads/side_panel.tscn` exists.
 
 #### F2. The trade box and holdings
 
-25. On the Exchange tab, check every company row ends in a quantity box, **B**, and a greyed **S**.
+25. On the Exchange tab, check every company row ends in a quantity box, **B**, and a grayed **S**.
 26. In the first company row, type **5** in the quantity box.
 27. Click that row's **B**.
-28. Check the box and the **B** did not move, and the row's **S** is no longer greyed.
+28. Check the box and the **B** did not move, and the row's **S** is no longer grayed.
 29. Check **YOUR STALKS** on the right lists that company's short code with **5**.
 30. In that line on the right, type **2** in the quantity box.
 31. Click its **S**.
@@ -1881,7 +1886,7 @@ file `src/ui/screens/stalkleheads/side_panel.tscn` exists.
 35. Check the line under the name reads the code, the whole industry name, the regime phrase, then **you hold 3**.
 36. Type **3** in the Company tab's quantity box.
 37. Click its **S**.
-38. Check it reads **you hold 0** and its **S** is greyed.
+38. Check it reads **you hold 0** and its **S** is grayed.
 
 #### F3. Buying from Industries
 
@@ -1947,7 +1952,7 @@ file `src/ui/screens/stalkleheads/side_panel.tscn` exists.
 and what was done about it (decisions.md D185):
 
 - **G1:** the year in review had captions and phrases in lower case. Titles are now
-  capitalised, phrases start with a capital, on every StalkleHeads screen.
+  capitalized, phrases start with a capital, on every StalkleHeads screen.
 - **G2:** asked for the company list to sort by its headings (done), and for the
   Company tab's title line to stay on screen while scrolling (pinned).
 - **G3:** NPC ACTIVITY's columns were far apart; the trader column is now 30
@@ -1974,7 +1979,7 @@ file `src/ui/screens/stalkleheads/company_picker.tscn` exists.
 4. Click **START**.
 5. Check the panel on the right has a bright green border.
 6. Check the board's rows end to the left of that border, none under it.
-7. Check each company row ends in a quantity box, **BUY** and a greyed **SELL**.
+7. Check each company row ends in a quantity box, **BUY** and a grayed **SELL**.
 8. Press **Ready for New Year**, closing the news panel if it opens.
 9. In the first company row, type **5** in the quantity box.
 10. Click that row's **BUY**.
@@ -2174,7 +2179,7 @@ checkout before exporting: the file `src/ui/widgets/chart_widget.gd` contains
 6. Click **INDUSTRIES**.
 7. Click an industry that has both rising and falling years.
 8. Check the bars above the **0** line are green and the bars below it are red.
-9. Check the numbers, the axis line and the year numbers are not coloured.
+9. Check the numbers, the axis line and the year numbers are not colored.
 
 #### J2. Placeholder descriptions
 
@@ -2350,9 +2355,9 @@ called **A** (the host) and **B**.
 6. On B, click **READY**.
 7. On A, click **START**.
 8. On both, click **Close** on the news if it is showing.
-9. On A, check the **MESSAGES** tab button ends in a grey square.
+9. On A, check the **MESSAGES** tab button ends in a gray square.
 10. On A, click **MESSAGES**.
-11. Check the list on the right reads **A (you)** and **B**, each with a grey square.
+11. Check the list on the right reads **A (you)** and **B**, each with a gray square.
 12. On A, click **B** in the list.
 13. Check the header reads **Chat with B**.
 14. Click the message box.
@@ -2363,7 +2368,7 @@ called **A** (the host) and **B**.
 19. Check the square beside **A** is yellow.
 20. On B, click **A** in the list.
 21. Check the chat shows **A: hello <(' ')>**.
-22. Check the square beside **A** and the square on the **MESSAGES** button are grey.
+22. Check the square beside **A** and the square on the **MESSAGES** button are gray.
 23. On B, click the message box.
 24. Type `[url=https://example.com]x[/url] \\server\share` and press **Enter**.
 25. On A, check the line shows exactly those characters, square brackets and backslashes included.
@@ -2374,7 +2379,7 @@ called **A** (the host) and **B**.
 30. Click the notes' message box.
 31. Type `a note` and press **Enter**.
 32. Check the notes show **You: a note**.
-33. On A, check nothing new arrived in the chat with B, and every square is grey.
+33. On A, check nothing new arrived in the chat with B, and every square is gray.
 34. On B, click **A**'s message box.
 35. Type `1` and press **Enter**.
 36. Type `2` and press **Enter**.
@@ -2395,7 +2400,7 @@ called **A** (the host) and **B**.
 
 #### What a failure here means
 
-- A square that never turns yellow, or never goes grey: the book's `changed` signal
+- A square that never turns yellow, or never goes gray: the book's `changed` signal
   is not reaching the screen (`GameplayScreen._on_messages_changed`).
 - A message that arrives at the wrong copy, or twice: the relay
   (`HostSession._route_message`).
@@ -2434,7 +2439,7 @@ copies are called **A** (the host), **B** and **C**.
 22. On A, click **B**'s name.
 23. Click the message box, type `for B` and press **Enter**.
 24. On B, check the **MESSAGES** button's square is yellow.
-25. On C, check the **MESSAGES** button's square is grey.
+25. On C, check the **MESSAGES** button's square is gray.
 26. On C, click **MESSAGES**.
 27. On C, click **B**'s name.
 28. Click the message box, type `from C` and press **Enter**.
@@ -2442,7 +2447,7 @@ copies are called **A** (the host), **B** and **C**.
 30. Check the squares beside **A** and **C** are both yellow.
 31. On B, click **A**'s name, then **C**'s name.
 32. Check two chats are open: **for B** from A and **from C** from C.
-33. On A, check nothing from C arrived: every square is grey.
+33. On A, check nothing from C arrived: every square is gray.
 34. Close all three windows.
 
 <a id="section-q"></a>
@@ -2475,7 +2480,7 @@ build containing D195 and D196. To check a checkout before exporting: the file
 19. Click the message box, type `hello all` and press **Enter**.
 20. On B, check the square beside **ALL PLAYERS** is yellow.
 21. On C, check the square beside **ALL PLAYERS** is yellow.
-22. On A, check the square beside **ALL PLAYERS** is grey.
+22. On A, check the square beside **ALL PLAYERS** is gray.
 23. On B, click **ALL PLAYERS**.
 24. Check the chat shows **hello all** from A.
 25. On C, click **A**'s name.
@@ -2484,7 +2489,7 @@ build containing D195 and D196. To check a checkout before exporting: the file
 28. On C, click **BLOCK**.
 29. Check the button now reads **UNBLOCK**.
 30. Check the header ends **(blocked)**.
-31. Check A's name in C's list is grey and ends **(blocked)**.
+31. Check A's name in C's list is gray and ends **(blocked)**.
 32. On A, click **C**'s name.
 33. Click the message box, type `secret` and press **Enter**.
 34. Check A shows no **Not sent** line.
@@ -2493,7 +2498,7 @@ build containing D195 and D196. To check a checkout before exporting: the file
 37. On C, check nothing from A arrived: no square in C's list is yellow.
 38. On B, check **to the room** arrived in **ALL PLAYERS**.
 39. On C, click **UNBLOCK**.
-40. Check A's name in C's list is no longer grey and has no **(blocked)**.
+40. Check A's name in C's list is no longer gray and has no **(blocked)**.
 41. On A, type `again` in the chat with C and press **Enter**.
 42. On C, check **again** arrived from A, and **secret** did not.
 43. Close all three windows.
@@ -2529,7 +2534,7 @@ The players are **A** (the host), **B** and **C**.
 20. Check **ALL PLAYERS** still holds **room**.
 21. On the other of B or C, click **MESSAGES**.
 22. Check the same two things.
-23. On B, check **C**'s name is still grey and ends **(blocked)**.
+23. On B, check **C**'s name is still gray and ends **(blocked)**.
 24. On C, send B `after`.
 25. Check B shows nothing new from C.
 26. On B, click **C**'s name, then **UNBLOCK**.
@@ -2544,7 +2549,7 @@ The players are **A** (the host), **B** and **C**.
 **Run on 2026-11-23.** Every step passed. What came back:
 
 - **Step 13:** the tooltip read strangely; the owner gave its words, now in place.
-  Text added to the game is in American spelling (rumor, not rumour).
+  Text added to the game is in American spelling (rumor, not rumor).
 - **The whispers themselves:** they state facts about this year, which reads like a
   company spotlight, not a rumor. The owner wants them to foreshadow next year
   against expectations, from sources of named reliability. A design question, not a
@@ -4173,7 +4178,7 @@ checkout before exporting: `src/sim/npc_chat_suggestions.gd` exists.
 7. Click **A. Value** under **DESK**.
 8. Check the box at the bottom reads **Type here, or /? for ideas**, and a **?** button sits beside **SEND**.
 9. Click **?**.
-10. Check a list opens above the box, as grey-green text, the same color as the box's hint, on the dark box color, not as buttons: **hi**, **who are you**, **what is your strategy**, **what trades did you make**, **what do you own**, **what do you think of** followed by a ticker, **how is the market**, **any tips**, **what do you think of my trades**, **bye**.
+10. Check a list opens above the box, as gray-green text, the same color as the box's hint, on the dark box color, not as buttons: **hi**, **who are you**, **what is your strategy**, **what trades did you make**, **what do you own**, **what do you think of** followed by a ticker, **how is the market**, **any tips**, **what do you think of my trades**, **bye**.
 11. Click **what do you own**.
 12. Check the list closes, the box reads **what do you own**, and nothing was sent.
 13. Press Enter.
@@ -4250,7 +4255,7 @@ checkout before exporting: `src/ui/widgets/loan_panel.gd` has a function
 
 A margin call cannot be arranged by hand in a few steps; the call, READY's question
 in a call, READY's wipe-out warning below 40% (its wording and red words), the
-dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are covered by
+dialog's colors in every band, YOU WERE WIPED OUT and the forced sale are covered by
 `tests/unit/test_margin_screen.gd`.
 
 1. Start the game.
@@ -4279,13 +4284,13 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 24. On **EXCHANGE**, pick the company with the highest **PRICE**.
 25. Hover over its quantity box and note the number in the tooltip **Most you can afford**.
 26. Type that number plus one into its quantity box.
-27. Check its **BUY** button is greyed.
+27. Check its **BUY** button is grayed.
 28. Hover over that **BUY** button.
 29. Check its tooltip starts **This BUY costs** and ends **Tick the "Buy on margin" option in the MARGIN menu to enable buying on margin.**
 30. Click **MARGIN**.
 31. Tick **Buy on margin**.
 32. Click **Close**.
-33. Check the same **BUY** button is no longer greyed.
+33. Check the same **BUY** button is no longer grayed.
 34. Click **BUY**.
 35. Check a question appears starting **This buy costs**, naming how much you will need to borrow on margin at **8%** interest per year, and ending **to complete this purchase.**
 36. Check it has an unticked **Don't show again** box and the buttons **Go back** and **Buy on margin**.
@@ -4297,7 +4302,7 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 42. Check the company's **HELD** is the number you typed.
 43. Check **HOLDINGS** now shows **MARGIN OWED** in red, and **EQUITY %** under **BUYING POWER**.
 44. Check the line under the **MARGIN** button reads **Int.** and an amount.
-45. Check the same company's quantity box shows a number in a greyed red, where cash alone no longer buys a share.
+45. Check the same company's quantity box shows a number in a grayed red, where cash alone no longer buys a share.
 46. Hover over that quantity box.
 47. Check the tooltip reads **Most you can afford on margin:** and that number.
 48. Type `1` into the same quantity box.
@@ -4316,10 +4321,10 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 61. Type `100` into the box under **REPAY**.
 62. Click **Repay**.
 63. Check the dialog closes and the message line reads **Repaid.** and how much is still owed on margin.
-64. Check **HOLDINGS** shows a **REPAY** line under **EQUITY %**, with a greyed number in its box and a greyed **PAY**.
-65. Check the greyed number is your **CASH**, or **MARGIN OWED** if that is less.
+64. Check **HOLDINGS** shows a **REPAY** line under **EQUITY %**, with a grayed number in its box and a grayed **PAY**.
+65. Check the grayed number is your **CASH**, or **MARGIN OWED** if that is less.
 66. Type your **CASH** plus one into the box beside **REPAY**.
-67. Check the box turns red and **PAY** stays greyed.
+67. Check the box turns red and **PAY** stays grayed.
 68. Hover over **PAY**.
 69. Check its tooltip says the repayment is more than your cash.
 70. Clear the box beside **REPAY**.
@@ -4341,7 +4346,7 @@ dialog's colours in every band, YOU WERE WIPED OUT and the forced sale are cover
 86. Click **MARGIN**.
 87. Check **Buy on margin** is still ticked.
 88. Click **Close**.
-89. Type the greyed red number shown in the highest-priced company's box into that box.
+89. Type the grayed red number shown in the highest-priced company's box into that box.
 90. Click **BUY**.
 91. Check the question appears again.
 92. Click **Go back**.
@@ -4570,14 +4575,14 @@ are called **A** (the host) and **B**.
 12. On A, right-click B's name in the list on the right.
 13. Check the menu shows **Open Chat**, **Create Chat Room** and **Block**.
 14. Click **Block**.
-15. Check B's name in A's list is grey and ends **(blocked)**.
+15. Check B's name in A's list is gray and ends **(blocked)**.
 16. On B, click A's name in the list.
 17. On B, type `hi` and press Enter.
 18. On A, check B's name has no yellow dot.
 19. On A, right-click B's name.
 20. Check the menu shows **Unblock** in place of Block.
 21. Click **Unblock**.
-22. Check B's name in A's list is no longer grey and has no **(blocked)**.
+22. Check B's name in A's list is no longer gray and has no **(blocked)**.
 23. On A, right-click A's own name.
 24. Check the menu has no **Block**.
 25. On A, right-click **A. Value** under **DESK**.
@@ -5197,7 +5202,7 @@ will not show MARGIN CALL; the same checks are covered by
 
 <a id="section-bl"></a>
 
-### BL - Checkboxes in the game's colours (decisions.md D313, D314) — **passed 2026-12-03**
+### BL - Checkboxes in the game's colors (decisions.md D313, D314) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D313. To check a
 checkout before exporting: the file `assets/sprites/ui/checkbox_checked.png` exists.
@@ -5232,17 +5237,17 @@ a black tick.
 24. Click that row's **BUY**.
 25. Click **HOLDINGS** on the right.
 26. Hold the mouse over the ticker on the holding row.
-27. Check the tooltip shows the full name, and under it a percent: green if it starts with +, red if it starts with -, grey if it is 0%.
+27. Check the tooltip shows the full name, and under it a percent: green if it starts with +, red if it starts with -, gray if it is 0%.
 
 <a id="section-bm"></a>
 
-### BM - A dropdown's choice marks in the game's colours (decisions.md D315) — **passed 2026-12-03**
+### BM - A dropdown's choice marks in the game's colors (decisions.md D315) — **passed 2026-12-03**
 
 One machine, no Steam. Run on a locally exported build containing D315. To check a
 checkout before exporting: the file `assets/sprites/ui/radio_checked.png` exists.
 
 A themed mark is a small round ring with a thin frame. The chosen one is green with a
-green dot inside. Godot's own mark, which should appear nowhere, is a grey disc or a
+green dot inside. Godot's own mark, which should appear nowhere, is a gray disc or a
 white ring.
 
 1. Start the game.
@@ -5316,7 +5321,7 @@ REJOIN GAME after playing on.
 31. On B, press **Escape**.
 32. On B, click **LEAVE TO TITLE SCREEN**.
 32a. On B, click **Leave**.
-33. On A, check B's dot is grey.
+33. On A, check B's dot is gray.
 34. On A, click **Ready for New Year**.
 35. On A, check the board reads **Year: 5**.
 36. On B, check **REJOIN GAME** is on the title screen.
@@ -5527,7 +5532,7 @@ One machine, a locally exported build containing D343.
 22. Close the margin dialog.
 23. Under **YOUR STALKS**, type the stalk's **HELD** number into its box.
 24. Click its **SELL**.
-25. Type the number **REPAY**'s box offers greyed into that box.
+25. Type the number **REPAY**'s box offers grayed into that box.
 26. Click **PAY**.
 27. Check **MARGIN OWED** is gone.
 28. Check **STALKS** and **EQUITY %** are gone.
@@ -6109,7 +6114,7 @@ shows.
 30. Hover over **Multiple** under **WHY THE PRICE MOVED**.
 31. Check the tooltip lists "momentum" and "BERRY BONDS' rate" and says "each dollar of earnings".
 32. Click **MARKET**.
-33. Check the **Market P/E** line has a signed figure after the P/E, such as **-2.2**, or a grey dash.
+33. Check the **Market P/E** line has a signed figure after the P/E, such as **-2.2**, or a gray dash.
 34. Check that figure is green when it starts with **+** and red when it starts with **-**.
 35. Check the **BERRY BONDS** line has the same kind of figure after the percent.
 36. Check that figure is this year's **BERRY BONDS** less the **DIV** you wrote down for the year before (3.0 then 3.6% reads **+0.6**).
@@ -6164,6 +6169,14 @@ shows.
 85. Click **>** until the label does not start **DISTRESS**.
 86. Hover over that label.
 87. Check the tooltip ends "It can change once a year." and says nothing about distress.
+
+#### What a failure here means
+
+- **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
+- **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
+- **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
+- **Step 36 not the difference**: write down both rates and the figure shown.
+- **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
 
 <a id="section-ci"></a>
 
@@ -6436,7 +6449,7 @@ file `src/ui/glossary_links.gd` exists and `src/ui/game_cursors.gd` does not.
 
 <a id="section-cs"></a>
 
-### CS - Clickable rows light under the mouse (decisions.md D424)
+### CS - Clickable rows light under the mouse (decisions.md D424-D427)
 
 One machine, no Steam, a real mouse. To check a checkout before exporting: the
 file `tests/unit/test_row_hover.gd` exists.
@@ -6504,17 +6517,6 @@ file `tests/unit/test_row_hover.gd` exists.
 61. Check only that line is lit.
 62. Double-click it.
 63. Check the track plays.
-
-
-
-
-#### What a failure here means
-
-- **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
-- **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
-- **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
-- **Step 36 not the difference**: write down both rates and the figure shown.
-- **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
 
 <a id="section-ct"></a>
 

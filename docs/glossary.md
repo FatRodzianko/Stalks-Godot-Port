@@ -12,7 +12,7 @@ sell these. There are ten, listed with their statistics in
 
 **Mood** — whether a given year is **bull** or **bear**. Decided once per year and
 applied to the whole market. Bull years generally push prices up, bear years down.
-Weighted 7 to 5 in favour of bull. See [game-rules.md §4.2](game-rules.md).
+Weighted 7 to 5 in favor of bull. See [game-rules.md §4.2](game-rules.md).
 
 **Bull year** — a good year. Prices generally rise and bull dividends are paid.
 
@@ -26,6 +26,12 @@ stalk, independently. See [game-rules.md §4.3](game-rules.md).
 **Yearly change** — the price movement displayed to players on the stalk board.
 Important subtlety: this is the **normal move only** and deliberately **excludes** any
 special-event movement, matching the original game.
+
+**Settling year** — the year advance that runs after the players ready up on a
+match's last year. It is a full year, with prices, news, dividends and loans, in
+which nobody can buy or sell; net worth is then counted and the winner declared.
+The last year's whispers are about it (D219). See
+[game-rules.md §12](game-rules.md).
 
 **Continued match / playing on / "just one more turn"** — a finished match
 that the player (in a networked match, the host) chose to keep playing past its
@@ -57,8 +63,8 @@ hold. Arithmetic on wealth stops there instead of wrapping round to a huge
 negative number, which a 64-bit `int` otherwise does silently. See decisions.md
 D308.
 
-**Special event** — one flavoured price shock per year, aimed at a single named
-stalk, drawn from a mood-specific pool. Carries comedic flavour text and a price
+**Special event** — one flavored price shock per year, aimed at a single named
+stalk, drawn from a mood-specific pool. Carries comedic flavor text and a price
 delta. 45 bull and 45 bear events exist. See [game-rules.md §5](game-rules.md).
 
 **Split** — when a stalk's price rises above 150, the price halves (**rounding up** on
@@ -83,7 +89,8 @@ bankrupt, and carries no special events. In code this is the `is_price_static` f
 not a check on its name.
 
 **Net worth** — cash on hand, plus the market value of holdings, minus any
-outstanding loan. The score the game is won on.
+outstanding loan and anything owed on margin (`PlayerState.owes`). The score the
+game is won on.
 
 **Long-game softening** — price swings are scaled down in longer matches so prices do
 not run away: above 19 years and again above 49 years. Undocumented in the original's
@@ -96,7 +103,7 @@ player for the entire game**, even after repayment. See
 
 **Minimum payment** — the yearly amount due on a loan, calculated as
 `principal / a(n, 6%)` and truncated to an integer. It is recalculated every year and
-after every payment, which makes it drift by about ±1 — expected behaviour, not a
+after every payment, which makes it drift by about ±1 — expected behavior, not a
 bug.
 
 **Annuity factor** — written `a(n, i)`, the standard present-value figure that turns a
@@ -104,7 +111,7 @@ principal into a level yearly payment. For the 10-year term at 6% it is about
 7.360087. Dividing a balance by it gives the payment that clears the balance over n
 years.
 
-**Re-amortisation** — recalculating the minimum payment from the current balance over
+**Re-amortization** — recalculating the minimum payment from the current balance over
 the years remaining. Happens after every payment and after every penalty. It is what
 makes overpaying visibly reduce next year's minimum.
 
@@ -129,14 +136,20 @@ whatsoever. Impossible in a one-player game, since you cannot give yourself one.
 never the match's, and on a networked match the host sends the pick with the
 yeehaw so every player hears the same one (decisions.md D333).
 
-**Game settings** — the options chosen before a match: starting cash, number of
-years, number of players, whether loans are enabled. The original called these "lobby
+**Game settings** — the options chosen before a match: the game's name, the game
+mode (base game or StalkleHeads), starting cash, number of years, number of
+players, whether loans are enabled, and whether an online game is invite only. The original called these "lobby
 settings" because every match ran through a Steam lobby; renamed here because the
 port must support true offline single-player.
 
 ---
 
 ## StalkleHeads terms
+
+StalkleHeads is a second game mode, being built in phases, in which prices come from
+simulated company earnings rather than random rolls. Its design is
+[stalkleheads-design.md](stalkleheads-design.md). None of these terms means anything
+in the base game.
 
 **News Flow Chart / News Flow tab** — an editor plugin (`addons/news_flow_chart/`)
 that adds a **News Flow** tab to the Godot editor. It draws StalkleHeads' news
@@ -180,11 +193,6 @@ chain is called by its first root's id unless it has been given a name.
 **Retired id** — the id of a deleted news item, listed in
 `src/data/news_retired_ids.txt` so that no new item is ever given it (D223).
 
-StalkleHeads is a second game mode, being built in phases, in which prices come from
-simulated company earnings rather than random rolls. Its design is
-[stalkleheads-design.md](stalkleheads-design.md). None of these terms means anything
-in the base game.
-
 **Company** — in StalkleHeads, a stalk with accounts: revenue, a profit margin,
 profit, shares outstanding and earnings per share. Authored as a `CompanyProfile`;
 live as a `CompanyState`. Eighteen of them, three to an industry.
@@ -195,9 +203,9 @@ earns for each share of it. The model moves earnings; the price follows.
 **Regime** — which of five states a company's earnings are in this year: GROWTH,
 STEADY, SLOWING, DECLINE or DISTRESS. The regime sets how far revenue moves and which
 margin the company drifts toward. It changes once a year by a roll against a
-published table of odds, the **transition matrix**. See §3.3.
+published table of odds, the **transition matrix**. See stalkleheads-design.md §3.3.
 
-**Ageing and recovery** — the two ways time in a regime changes the odds of leaving
+**Aging and recovery** — the two ways time in a regime changes the odds of leaving
 it. Each year already spent in GROWTH or SLOWING makes a worse regime likelier next
 year (a good run cannot last); each year already spent in DISTRESS makes leaving it
 likelier (a rock-bottom run also ends).
@@ -221,8 +229,9 @@ member's multiple.
 
 **Bond rate** — on screen, the **BERRY BONDS** line of the Market tab (decisions.md D397). What BERRY BONDS pays a share for the year now open, in
 StalkleHeads: 3 with the market tide at rest, 1 to 5 against the tide
-(decisions.md D389). Also the **risk-free rate** the Market and Company tabs
-show, since the bond's price is always 100. It is the one place a player can
+(decisions.md D389). Since the bond's price is always 100, this is also its
+yield; economists call such a rate the **risk-free rate**, but the game's screens
+do not use the phrase. It is the one place a player can
 see the tide.
 
 **Market tide** — one figure for the whole market that every company's multiple
@@ -234,7 +243,7 @@ same thing as **sentiment**, which is last year's move carried over.
 
 **Sentiment** — last year's whole-market price move, in percent, clamped to +/-20. It
 nudges every multiple this year and leans slightly into every industry's roll. It is
-*last* year's on purpose, so nothing this year depends on itself (§3.1). The year in review
+*last* year's on purpose, so nothing this year depends on itself (stalkleheads-design.md §3.1). The year in review
 labels it **momentum** ("Year 7 momentum -2%"), since it is carried over, not a
 forecast (decisions.md D344).
 
@@ -242,13 +251,14 @@ forecast (decisions.md D344).
 `12.5 + sentiment x 0.02 + standing + market tide x 0.06 + regime premium`,
 clamped to 4-30. The
 **regime premium** is a small adjustment per regime, from +1.2 for GROWTH to -1.4 for
-DISTRESS. The base of 12.5 comes from BERRY BONDS' 3% yield (§3.4).
+DISTRESS. The base of 12.5 comes from BERRY BONDS' 3% yield (stalkleheads-design.md §3.4).
 
 **Fair value** — earnings per share times the multiple. What a company's earnings are
 worth this year, before events and trading.
 
-**Event carry** — the part of the price still owed to announced special events. This
-year's event lands in full; each year after, half of what is left fades away.
+**Event carry** — the part of the price still owed to market news that moved the
+company (StalkleHeads has no special events, decisions.md D209). This year's news
+lands in full; each year after, half of what is left fades away.
 
 **Flow** — the part of the price pushed by what traders, NPC and human alike, bought
 and sold last year. It persists (70% carries into the next year) and is clamped to
@@ -278,13 +288,15 @@ normal (STEADY) year, 0-100, authored per company. Its regime scales it (a growi
 company holds more back; a distressed one pays nothing), and the result is the
 **payout ratio**. Paying more slows the company's positive revenue growth, through
 the **retention factor** `1 + (35 - policy) / 100`, so a big payer is a different
-stock rather than a better one (§3.10a).
+stock rather than a better one (stalkleheads-design.md §3.10a).
 
 **Balance tool** — `tools/balance_report.gd`, a script that plays hundreds of seeded StalkleHeads matches with scripted player strategies and prints how often each finished first (its **win share**). How the design's balance properties P2-P4 are measured. See [development.md](development.md).
 
 **Stand-in year** — the balance tool's own minimal StalkleHeads year (`tools/balance/stand_in_year.gd`) in phase S2, which called the real simulation pieces in order. **Deleted in S3**, when the tool moved onto the real pipeline (decisions.md D161).
 
-**Derived mood** — in StalkleHeads the year's bull or bear label is not rolled. It is a report of what the index did: BULL when the index rose, BEAR otherwise, set after every price is final. It still chooses which bag next year's event comes from (§3.1, decisions.md D153).
+**Market audit tool** — `tools/market_audit.gd`, a script that plays many seeded StalkleHeads matches (300 by default, ten years each) with the shipped companies and desk and no players, and counts how prices behave: how far companies move, how many fail, and how often each move band comes up. Its figures are in [stalkleheads-market-audit.md](stalkleheads-market-audit.md). A tool, not part of the game; its options turn the audit's proposed rules on and off so they can be measured. See **Balance tool**.
+
+**Derived mood** — in StalkleHeads the year's bull or bear label is not rolled. It is a report of what the index did: BULL when the index rose, BEAR otherwise, set after every price is final. There are no event bags in StalkleHeads (D209); the mood instead helps choose this year's market news, read as it stands without the news's own dollars (stalkleheads-design.md §3.1, decisions.md D153, D301).
 
 **Index move** — the percentage change, before splits, in the total value (price times shares) of the companies alive at the start of the year; a company that went bankrupt that year is worth nothing. Until D383 it was the plain mean of their percentage moves, which let a company priced 2 swing it as far as one priced 200. It is what moves My Mutuals and Me Inc., what decides the mood, and, clamped, next year's sentiment.
 
@@ -340,6 +352,8 @@ stock rather than a better one (§3.10a).
 
 **Chatter** — a one-line remark a trader makes about what it did this year (bought, sold, switched, shorted, covered, covered and shorted, held). Shown under its name on the Company tab and on the side panel's DESK page (S8). Written on the trader's own file, or for a whole strategy in a news book; placeholders until the owner writes them.
 
+**NPC ACTIVITY** — the Company tab's table of the desk traders that traded the company shown last year: TRADER, LAST YEAR (bought, sold, shorted, covered, held) and NOW (shares held, "short" and the shares sold short, or "-"), with each trader's chatter faint under its line, and "None" when no trader did. Also filled on the pages of BERRY BONDS and My Mutuals and Me Inc., which the Panic and Indexer traders buy (decisions.md D184, D407). Code: `CompanyTab`.
+
 **Switched** — a desk trader's year when its pick changed: it sold everything it held and bought the new pick. Its chatter names both ("Sold VDEO, bought GNKO"). A short seller's version is **covered and shorted**: it bought back its old short and shorted the new pick (decisions.md D258).
 
 **FOLLOW** — the balance-tool strategy that copies whichever NPC trader is worth most, holding what it holds. It reads nothing about companies, only the desk.
@@ -348,7 +362,7 @@ stock rather than a better one (§3.10a).
 
 **Base game** — the faithful port of the original, as opposed to StalkleHeads. `GameMode.Value.BASE`, and the default everywhere.
 
-**Year pipeline** — the code that advances one year for a game mode: `YearResolver` for the base game, `EarningsYearResolver` for StalkleHeads. Both extend `YearPipeline`, which is what `MatchAuthority` holds.
+**Year pipeline** — the code that advances one year for a game mode, in a fixed order that matters: `YearResolver` for the base game, `EarningsYearResolver` for StalkleHeads. Both extend `YearPipeline`, which is what `MatchAuthority` holds. The back half of every year (loans, net worth and standings, the game-end check) is `YearSettlement`, which both share (decisions.md D152). See [architecture.md §3](architecture.md) and [game-rules.md §4.1](game-rules.md).
 
 **Inputs and readouts** — the two kinds of number in a StalkleHeads market (design §9.1). An *input* is drawn or carried and cannot be worked out from anything else: an industry's roll, a company's regime and growth roll, its revenue. A *readout* follows from the inputs: profit, EPS, the multiple, fair value, P/E. Inputs go over the network; a client works the readouts out itself with the same code (`CompanyState.derive_readouts`). Sending a readout would mean a second copy of the rule on the wire (decisions.md D176).
 
@@ -392,7 +406,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Company list (COMPANIES)** — the Company tab's list of every company, opened over the tab by its COMPANIES button; click one to show it. Its NPC column counts the desk's traders holding or short that company. Click a heading to sort by it. A `*` before a name means you own shares in it. Code: `CompanyPicker` (D184, D185, D191).
 
-**Trade box** — a quantity box with **BUY** and **SELL**, on every company shown on its own in StalkleHeads. SELL is greyed when you hold none. Code: `TradeBox`, checked through `TradeContext` (D183, D184).
+**Trade box** — a quantity box with **BUY** and **SELL**, on every company shown on its own in StalkleHeads. SELL is grayed when you hold none. Code: `TradeBox`, checked through `TradeContext` (D183, D184).
 
 **YoY (year on year)** — a change measured against the same figure a year earlier, as a percentage of the earlier one. The Company tab's ledger shows the price's.
 
@@ -407,7 +421,7 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **Breadth** — how many companies rose this year, out of those still trading ("11/17"). On the Market tab.
 
-**Earnings yield** — earnings per share divided by price, as a percentage: the inverse of P/E. The Company tab puts it beside BERRY BONDS' rate, the yardstick (§3.8): "Earnings yield 7.1%  against BERRY BONDS at 2.8%" (decisions.md D395).
+**Earnings yield** — earnings per share divided by price, as a percentage: the inverse of P/E. The Company tab puts it beside BERRY BONDS' rate, the yardstick (stalkleheads-design.md §3.8): "Earnings yield 7.1%  against BERRY BONDS at 2.8%" (decisions.md D395).
 
 **Market share (within an industry)** — a company's revenue as a share of its industry's revenue. On the Industries tab, with its change on last year.
 
@@ -443,7 +457,7 @@ variations are `GridCell`, `GridRow`, `GridRowStripe` and `GridHead`.
 
 **Squeeze whisper / crash whisper** — a whisper that a flagged company is about to be squeezed, or that a squeezed one's jump is about to come off. Both are from a Questionable source; the crash whisper is heard as often as the squeeze is likely to end next year, so more as its shorts cover, and can be wrong. Either comes on top of the two ordinary whispers; its outcome is whether it happened (decisions.md D214, D218, D219).
 
-**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether a company's value, or an industry's year, will fall sharply, fall, hold, rise or rise sharply (decisions.md D249; before it, against what everyone expected). Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
+**Whisper** — a rumor about a company or an industry, heard at the end of a year (from year 1; none in year 0) and about **the next year**: whether a company's value, or an industry's year, will fall sharply, fall, rise or rise sharply (decisions.md D249; before it, against what everyone expected). A whisper never says holds (D364). Two a round for each player, one **shared** and one **personal**, on the Market tab with their sources, and on the Company tab of a company they name or its industry. A whisper can be wrong, and how often depends on its **source** (decisions.md D205). Resting the mouse on its words says plainly what it claims (D239).
 
 **Source (of a whisper)** — who a whisper came from, which says how far to trust it, shown with the source's name (D252): Rock Solid, Credible, Hit-or-miss, Questionable or Gossip. Rock Solid is right 65% of the time and never far out; Gossip is right 10% of the time. The good sources are heard less often: Rock Solid 5%, Credible 10%, Hit-or-miss 25%, Questionable and Gossip 30% each (decisions.md D253). The table is in game-rules.md §5.1; the code is `WhisperRules`.
 
@@ -466,7 +480,7 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **Movement condition** — a news line's extra requirement that an industry or a company moved a certain way that year: a named one, or the line's own subject (**its own**) or that subject's industry. A line keeps a list; any one that holds is enough, and none asks for nothing. Shown in the News Flow tab as **Move Conditions** in the details panel and `Needs:` on a box. Market news reads this year's moves without its own dollars; a whisper reads the year just played (decisions.md D302). Code: `MoveCondition`, `NewsMoves`.
 
-**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Headlines use the index's move, with the market's own CRASH and SURGE edges at -25 and +25 (D401); company news a company's move, with its own edges at -35 and +35 (D429); industry reports the industry's, at 15. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of surprise bands.
+**Move band** — a move sorted into CRASH, DOWN, FLAT, UP or SURGE, at -15, -3, +3 and +15 percent. Market news uses the index's move, with the market's own CRASH and SURGE edges at -25 and +25 (D401); company news a company's move, with its own edges at -35 and +35 (D429); industry headlines and industry reports the industry's, at 15. A news line fits a **set** of move bands, its `moves`: one checkbox per band, none ticked for any (decisions.md D242). A whisper's `outcomes` is the same kind of set, of outlook bands: Falls sharply, Falls, Holds, Rises and Rises sharply (D249).
 
 **Any company of an industry** — company news or a company whisper written for every company of one industry and no other: "any Energy company". Its field is `industry_id` on company news and `subject_industry` on a whisper; its company is left empty. It is drawn after a line for the company itself and before one for any company (decisions.md D243).
 
@@ -511,9 +525,9 @@ are `MarginRules` (phase M1). Since phase M4 a StalkleHeads match created with
 secured by what you hold rather than repaid on a schedule. The loans were meant to
 stand in for it (study §1).
 
-**Margin account** — in the study's option (b), the one line of credit a StalkleHeads
-player would have instead of a loan: no term, no minimum payment, interest only, and
-a forced sale if prices fall too far.
+**Margin account** — the study's option (b), built: the one line of credit a
+StalkleHeads player has instead of a loan. No term, no minimum payment, interest only,
+and a forced sale if prices fall too far. Code: `MarginRules`.
 
 **Margin owed** — what a player has borrowed on margin, plus unpaid interest. One
 whole number. Real brokers call it the **debit balance**.
@@ -628,9 +642,8 @@ terms.
 exchanges, over-the-counter, and computerized trading venues." (SEC) *In the
 game:* the board of stalks; in StalkleHeads, the EXCHANGE tab.
 
-**Investor** — someone who owns shares in a company. (ours) *In the game:* the
-INVESTORS list on a company's page names the players who hold it. For a
-company whose investors are anonymous it says so and gives no names.
+**Investor** — someone who owns shares in a company. (ours) *In the game:*
+INVESTORS on a company's page lists the players who hold it.
 
 **Market capitalization** — "Market capitalization is the value of a corporation
 determined by multiplying the current public market price of one share of the
@@ -665,8 +678,7 @@ company after all expenses and taxes have been deducted from revenue." *In the
 game:* the Profit line of the grid. There are no taxes.
 
 **Earnings** — another word for a company's profit. (ours) *In the game:* the
-EARNINGS grid, the EARNINGS report and the Earnings line of WHY THE PRICE MOVED
-all mean profit.
+EARNINGS table and the Earnings line of WHY THE PRICE MOVED both mean profit.
 
 **Profit margin** — profit as a share of revenue, in percent. (ours) *In the
 game:* the Margin line of the grid. Not the same thing as **trading on margin**.
@@ -695,8 +707,8 @@ BERRY BONDS' rate, and a company's **earnings yield**.
 
 **Market index** — "A measurement of the performance of a specific 'basket' of
 stocks considered to represent a particular market or sector of the U. S.
-economy." (SEC) *In the game:* Index level and INDEX, BY YEAR on the Market
-tab. See **The index**.
+economy." (SEC) *In the game:* Index level on the MARKET tab: the whole market
+as one number. See **The index**.
 
 **Mutual fund** — "A mutual fund is an SEC-registered open-end investment
 company that pools money from many investors. It invests the money in stocks,
@@ -784,10 +796,6 @@ rule is that this layer never depends on anything above it.
 scene tree, the filesystem, the network, or global random state. All the economy rules
 are written this way so they can be tested headlessly.
 
-**The year pipeline** — the ten ordered steps that resolve one game year, implemented
-in `YearResolver.advance_year()`. The order matters; see
-[architecture.md §3](architecture.md) and [game-rules.md §4.1](game-rules.md).
-
 **Host migration** — carrying a match or lobby on when the host leaves, instead of
 sending everybody back to the title screen. Steam hands lobby ownership to another
 member by itself, so the game only has to ask Steam who the owner is now and act on
@@ -845,12 +853,15 @@ distinct from its seed. A match is reproducible from the seed *plus* the number 
 draws taken off it, so a new host adopts the position rather than reseeding, or it
 would deal the match's own past out a second time.
 
-**Price model** — a swappable strategy for how a price moves. The current one
-(`RandomRangePriceModel`) is the faithful port; the interface exists so an
-earnings-driven model can replace it later without touching the pipeline.
+**Price model** — a swappable strategy for how a base-game price moves. The current
+one (`RandomRangePriceModel`) is the faithful port. StalkleHeads did not swap in a
+model here: it replaced the whole year pipeline (`EarningsYearResolver`), so
+`PriceModel` is used by the base game only.
 
-**Content** — the authored game data: the ten stalks and their ninety events, stored
-as `.tres` resource files in `src/data/stalks/`. Distinct from code; a new stalk is
+**Content** — the authored game data, stored as `.tres` resource files: the ten
+stalks and their ninety events in `src/data/stalks/`, and StalkleHeads' companies,
+industries, desk traders, news books, trader chat lines and short squeeze in
+`src/data/companies/`, `industries/`, `traders/`, `news/`, `chat/` and `squeeze/`. Distinct from code; a new stalk is
 new content, not a new feature.
 
 **Content library** — `ContentLibrary`, the only thing that reads the content
@@ -871,13 +882,21 @@ every other event in its pool has been seen.
 tests assert on it, and the list of them is the match history.
 
 **Match history** — the list of every `YearResult` so far, recorded from Year 0. Kept
-because this information cannot be reconstructed later; it is what future charts and
-year-over-year figures will read.
+because this information cannot be reconstructed later; it is what the charts and
+year-over-year figures read.
 
 **Determinism** — the property that the same settings, the same seed and the same
 player actions always produce an identical match. Enforced by using integers for all
 money and taking all randomness from an injected generator. See
 [architecture.md §8](architecture.md).
+
+**Golden record** — a whole seeded match written down year by year as plain text
+and pinned by its sha256 hash, so that a change moving every match the same way,
+which a test comparing two runs cannot see, fails. There are two:
+`tests/unit/test_golden_history.gd` for the base game (a 99-year match, D127) and
+`tests/unit/test_stalkleheads_golden.gd` for StalkleHeads (a 10-year match with
+margin on, D323). **Re-pinning** one, recording a new hash, is a decision with its
+own decisions.md entry. See [testing.md](testing.md).
 
 **Injected RNG** — a `RandomNumberGenerator` passed in as an argument rather than
 created on the spot or taken from Godot's global functions. Non-negotiable: global
@@ -943,12 +962,12 @@ so a player never appears under a placeholder name.
 The host maps peer ids to slots, and derives *who is acting* from the sender's peer
 id rather than trusting anything in the packet.
 
-**Pre-check** — a `why_not_*` call on the session that the UI uses to grey out or
+**Pre-check** — a `why_not_*` call on the session that the UI uses to gray out or
 red-flag a control *before* anything is sent. It runs the same validation function
 the authority runs, so it can never disagree with enforcement. Presentation only: a
 client is never a second source of truth.
 
-**Palette** — `src/ui/palette.gd`, the single source of truth for colour. The shared
+**Palette** — `src/ui/palette.gd`, the single source of truth for color. The shared
 Theme is generated from it. Also holds the money and signed-change formatters, so
 every figure on screen is written the same way.
 
@@ -960,7 +979,26 @@ running off the screen. Every `tooltip_text` in `src/` goes through `fit`, and
 
 **Theme type variation** — Godot's mechanism for naming a look (`Heading`, `Numeric`,
 `Bull`, `Card`, `PrimaryButton`) that a control opts into. How this project styles
-things without per-node colour overrides.
+things without per-node color overrides.
+
+**Look lock** — `tests/unit/test_look_lock.gd`, the test that fails when the
+interface's look changes. For every control on every StalkleHeads tab, side panel
+page, the NEWS panel and the base game's board it records the control's place and
+Theme style, its position and size, and for headings and buttons the words and
+their color, and compares them with `tests/fixtures/look_lock.txt`. It plays two
+matches and keeps only what both show, and reads its own fixed copy of the news,
+companies and traders (`tests/fixtures/look_lock_content/`), so a match's figures
+and newly written content do not fail it. A difference nobody asked for is a fault
+in the change; the record is rewritten only when every difference was asked for
+(decisions.md D390, D402, D404).
+
+**Shot tool** — one of `tools/*_shot.tscn`: a scene that runs the real game from a
+seeded match and shows one screen after another, so a layout can be looked at
+rather than only asserted about. Most write each frame to a PNG with Godot's Movie
+Maker (`--write-movie`); `crt_screens_shot` saves its own pictures. Each script's
+header gives the PowerShell command and which frame shows what. Used to render a
+screen before and after a UI change, and for mockups; a new one is added only for
+a screen none of them reaches.
 
 **Widget** — a small reusable UI scene under `src/ui/widgets/`: one board row, one
 holdings row, one standings row, the loan panel. A widget displays what it is given
@@ -1001,7 +1039,7 @@ memory (`MessageBook`). See decisions.md D192.
 the MESSAGES tab. Kept on your machine and never sent.
 
 **Unread dot** — the small square on the MESSAGES tab and beside each name in its
-player list: grey when nothing is unread, yellow when something is. The same shape
+player list: gray when nothing is unread, yellow when something is. The same shape
 as the ready mark in the rankings (`StatusDot`).
 
 **ALL PLAYERS** (messages) — the room at the top of the MESSAGES tab's list:
@@ -1031,7 +1069,7 @@ for the admin, and CLOSE (decisions.md D282, D283).
 
 **Blocked** (messages) — a player whose messages this machine drops, set with
 BLOCK at the top of their chat. Silent: nobody else, the blocked player included,
-is told. Shown greyed in the list with "(blocked)". See decisions.md D196.
+is told. Shown grayed in the list with "(blocked)". See decisions.md D196.
 
 **Relay** (messages) — what the host does with a message from one client to
 another: works out who sent it from the connection, checks and cleans it, and hands
@@ -1051,7 +1089,8 @@ session layer so Steam is a swap rather than a rewrite.
 they can be hand-written and reviewed in a diff.
 
 **Resource** (`.tres`) — a saved data object. Used here for authored content: stalk
-definitions and special events.
+definitions and special events, and StalkleHeads' companies, industries, traders,
+news and chat lines (see **Content**).
 
 **Control node** — Godot's UI node type. This entire game is `Control` nodes; there is
 no 2D sprite work and no 3D.
@@ -1127,7 +1166,7 @@ read from.
 
 **Vignette** — the darkening towards the corners, where the frame shades the glass.
 
-**Colour bleed** — colour running horizontally away from a bright edge, because the
+**Colour bleed** — color running horizontally away from a bright edge, because the
 beam cannot change intensity instantly. It trails to the right, the direction the
 beam travels.
 

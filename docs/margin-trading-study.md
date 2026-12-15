@@ -144,7 +144,7 @@ The full rules are [game-rules.md §9](game-rules.md); the short version:
   BORROW half and a MAKE A PAYMENT half, a confirmation on READY with a payment due
   (D53), and a LOAN line in the StalkleHeads side panel.
 
-**The balance tool has never modelled them.** Every StalkleHeads balance figure,
+**The balance tool has never modeled them.** Every StalkleHeads balance figure,
 including the P4 baseline in [stalkleheads-tuning.md §1](stalkleheads-tuning.md), was
 measured with no borrowing at all ([stalkleheads-design.md Appendix A](stalkleheads-design.md)
 lists this as a known gap). §6 below is the first measurement of what borrowing does.
@@ -609,7 +609,7 @@ missed loan payment" line in game-rules.md §4.6 gains its StalkleHeads counterp
 
 | Class | Change |
 |---|---|
-| `MarginRules` (new) | All static and pure: equity, borrowing limit, buying power, the call test, the amount to fix it, `validate_borrow`, `borrow`, `validate_repay`, `repay`, `validate_buy_on_margin`, `year_end` (interest and wipe-out), `forced_sale_plan` (the deterministic order) |
+| `MarginRules` (new) | All static and pure: equity, borrowing limit, buying power, the call test, the amount to fix it, `validate_borrow`, `borrow`, `validate_repay`, `repay`, `validate_buy_on_margin` (built as `validate_buy`), `year_end` (interest and wipe-out), `forced_sale_plan` (the deterministic order) |
 | `MarginYearChange` (new) | What happened to one player's account in a year, for the year result and the digest |
 | `PlayerState` | `margin_owed: int = 0`; `owes()` adds it, so net worth subtracts it with no other change |
 | `GameSettings` | `margin_enabled: bool = false`, plus the three numbers if the owner wants them in the lobby |

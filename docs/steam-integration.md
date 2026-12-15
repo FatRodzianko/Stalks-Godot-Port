@@ -78,7 +78,7 @@ transport seam (D56), and it held.
   accepted, and `Main` joins that lobby (`_on_steam_invited_to`). Accepting an
   invite worked between two installs of the beta branch on 2026-11-20
   ([publishing.md](publishing.md) §5).
-- Achievements are catalogued (`src/data/achievements.gd`), decided by
+- Achievements are cataloged (`src/data/achievements.gd`), decided by
   `src/sim/achievement_rules.gd` and reported to Steam by
   `src/net/achievement_reporter.gd`. Unlocking is deliberately not tried by
   hand on a real account (publishing.md §5).
@@ -103,7 +103,7 @@ link and assume it is current.
 
 ### GDExtension, not the module build
 
-GodotSteam ships in two flavours and picking the wrong one costs days:
+GodotSteam ships in two flavors and picking the wrong one costs days:
 
 - **Module** — compiled *into* a custom Godot engine binary. Releases are
   version-specific (the current one names "Godot 4.7.2 and 4.5.2 variants").
@@ -175,7 +175,7 @@ redistributable and must never be committed anywhere.
 
 1. Go to **codeberg.org/GodotSteam/GodotSteam/releases**.
 2. Find the newest release whose title contains **GDExtension**. It looks like
-   `Godot 4.4+ - Steamworks 1.65 - GodotSteam GDExtension 4.24`. Both flavours
+   `Godot 4.4+ - Steamworks 1.65 - GodotSteam GDExtension 4.24`. Both flavors
    are in the list with nearly identical titles; the other one ("module")
    requires rebuilding Godot from source and is the wrong one.
 3. Download the plugin zip, e.g. `godotsteam-4.24-gdextension-plugin-4.4.zip`.
@@ -228,10 +228,20 @@ The SDK is needed only to upload a build, for the SteamPipe tools. That is
 ⚠️ **The SDK is not redistributable.** It must never be
 committed, even to a private repo.
 
-### 3.4 Tell me when it is in
+### 3.4 Check that it is in
 
-Paste the three lines from the check above. If anything says `false`, paste
-whatever the command printed instead — a failure says as much as a success.
+Run the check in 3.2, "How to tell whether it worked", once more. When the
+extension is in, the three lines read:
+
+```
+Steam class registered: true
+  steamInit available:  true
+  SteamMultiplayerPeer: true
+```
+
+If any line says `false`, the extension is not in. Read everything the command
+printed, not only the three lines: an error above them usually names the file
+that failed to load. Then follow the advice under the check in 3.2.
 
 
 ## 4. Achievements

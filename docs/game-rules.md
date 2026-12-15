@@ -12,7 +12,7 @@ you do not need it** — every value extracted from it is reproduced in this doc
 The citations are for provenance, not a dependency. Where it exists on the original
 author's machine, its location is noted in [development.md §2](development.md).
 
-The original is **reference for rules only**; the port reimplements behaviour, not
+The original is **reference for rules only**; the port reimplements behavior, not
 structure.
 
 Anything still open is marked **[OPEN]**.
@@ -106,7 +106,7 @@ It is excluded from price movement entirely by an explicit name check
 it has no special events. It cannot split and cannot go bankrupt.
 
 > **Port note:** do not reproduce this as a name comparison. Give the stalk
-> definition a flag (e.g. `is_price_static`) and drive behaviour from data.
+> definition a flag (e.g. `is_price_static`) and drive behavior from data.
 
 There is also an unused `StalkPrefab.prefab` template with all-zero stats — the
 original's "add a new stalk" starting point. The port replaces it with a documented
@@ -167,7 +167,8 @@ Confirmed exactly. `GameplayManager` holds a 12-element array of 5 `"bear..."` a
 - **Bear: 5/12 ≈ 41.7%**
 
 The owner recalled "60/40 favouring bull", which is nearly right. Use the exact
-7/12 to start, and make it a tunable setting rather than a hardcoded array.
+7/12 to start. It is a tunable setting, not a hardcoded array: `GameSettings.bull_weight`
+and `GameSettings.bear_weight` (7 and 5).
 
 ### 4.3 Base price change
 
@@ -201,7 +202,7 @@ to `int` by a C# cast.
 ### 4.5 ⚠️ Inclusive vs exclusive ranges — a trap in this port
 
 C# `Random.Next(min, max)` excludes `max`. Godot's `randi_range(min, max)`
-**includes** it. So a naive line-by-line port silently changes the maths: in the
+**includes** it. So a naive line-by-line port silently changes the math: in the
 original, `strYker!!!` could gain 13–41 in a bull year and **never 42**, despite its
 stat block saying 42.
 
@@ -259,14 +260,14 @@ decisions.md D110 and D111.
 One event per year, drawn from a mood-specific pool. The event names its target
 stalk, so an event is data about a stalk, not a free-floating market shock.
 
-Each event carries: **target stalk name**, **flavour text**, **price change**.
+Each event carries: **target stalk name**, **flavor text**, **price change**.
 
 - **45 bull events** and **45 bear events** — 5 per stalk, for the 9 stalks that
   aren't BERRY BONDS. Hardcoded in `StalkManager.CreateSpecialEvents()`.
 - Bull magnitudes run **+5 to +20**; bear magnitudes **−5 to −25**.
 - Applied **on top of** the base yearly change, and deliberately **excluded** from
   the *Yearly Change* figure shown to players.
-- Presentation: flavour text in red, then target stalk and delta in white.
+- Presentation: flavor text in red, then target stalk and delta in white.
 
 ### Known issues in the original's event handling
 
@@ -280,7 +281,7 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   refilled and reshuffled, so an event cannot recur until every other event in its
   pool has been seen. This matters because a 99-year game has roughly 58 bull years
   against only 45 bull events, so exhaustion is reachable and needs defined
-  behaviour.
+  behavior.
 - **Events can target dead stalks.** If the target went bankrupt and was removed, the
   event is announced but changes nothing. **Decided: skip it and draw another.** A
   skipped event returns to the bag rather than being consumed. If every candidate in
@@ -296,7 +297,8 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > **StalkleHeads has no special events (decisions.md D209).** Its year has
   > **market news** in their place (§5.1): a headline, optional words, and an
   > optional effect on one company or on every living member of one industry,
-  > drawn from **last year's** mood and index move. The base game's events are
+  > drawn from **this year's** mood and index move, as they stand without the
+  > news's own dollars (D301). The base game's events are
   > shown in StalkleHeads as **company news** with no effect (D211).
   >
   > **StalkleHeads: the short squeeze (decisions.md D213).** While some company's
@@ -400,8 +402,8 @@ decisions.md D199-D215):
   19 (measured, 1,000 matches of 10 years).
 - **A line may fit more than one band** (D242): a line ticked for CRASH and DOWN
   fits a year in either. A line with no move ticked fits every year, as does one
-  with all five. A whisper's outcomes work the same way: a line ticked for MUCH
-  WORSE and WORSE can be heard when the source tells either.
+  with all five. A whisper's outcomes work the same way: a line ticked for Falls
+  sharply and Falls can be heard when the source tells either.
 - **A line for any company of one industry** (D243): company news and company
   whispers can be written for any company of, say, Energy. For a company, its own
   lines are drawn from first, then its industry's, then those for any company.
@@ -600,10 +602,16 @@ if (price % 2 != 0) newPriceAfterSplit++;
 
 > The owner's instinct was that it *should* round up. It already does. Note that a
 > second, **dead** `SplitStalks()` function rounds *down*; it is commented out of the
-> call path. Use the round-up behaviour.
+> call path. Use the round-up behavior.
 
 There is no cap on how high a price can go before splitting, and no limit on the
 number of shares a player may hold.
+
+> **StalkleHeads splits above 300** (`PriceIdentity.SPLIT_ABOVE`), not 150, with the
+> same round-up on an odd price. A company and the fund, My Mutuals and Me Inc., both
+> split. **The market index never splits; the fund does** (D410): the index the
+> Market tab shows keeps going, and the fund's price is half the index after one
+> split, a quarter after two.
 
 ---
 
@@ -637,7 +645,8 @@ pay nothing, because the bankruptcy pass has already zeroed the share count.
 > and a holder is paid `shares x tenths / 10` in whole dollars, the fraction of a
 > dollar dropped once. Ten shares of a company paying 0.7 are paid 7; one share
 > is paid nothing. The index pays the average of its living companies'
-> dividends, and the bond pays 3.0 as before. Not in the original.
+> dividends, and the bond pays 1 to 5 a share against the market tide (§5,
+> D389). Not in the original.
 
 ---
 
@@ -672,12 +681,12 @@ turns it on for every match since S5 (D171); nothing in the base game turns it o
 | First payment due | the **following** year |
 | Loans per player | **One, for the whole game** |
 
-### 9.1.1 Two implementation details that change the maths
+### 9.1.1 Two implementation details that change the math
 
 Both come straight from `GamePlayer.CmdRequestLoan` and are easy to get wrong:
 
 - **The term counter starts at 11, not 10.** A new loan is created with
-  `yearsRemaining = 11`, while its opening minimum payment is amortised over **10**.
+  `yearsRemaining = 11`, while its opening minimum payment is amortized over **10**.
   The year-end pass decrements the counter before assessing anything, so the extra
   year is consumed immediately. Start it at 10 and every payment figure comes out
   wrong.
@@ -687,7 +696,7 @@ Both come straight from `GamePlayer.CmdRequestLoan` and are easy to get wrong:
   charges interest. A player *may* still pay in the year they borrow, which is legal
   but produces a different (longer, cheaper-per-payment) schedule.
 
-### 9.2 Minimum payment — standard annuity amortisation
+### 9.2 Minimum payment — standard annuity amortization
 
 `GamePlayer.LoanMinimumPayment(loanAmount, years)` computes:
 
@@ -697,7 +706,7 @@ minPayment  = (int)(loanAmount / denominator)
 ```
 
 That `denominator` is the **present-value annuity factor** at 6%. So this is the
-textbook amortising-loan payment, `principal / a(n, 6%)`, truncated to an integer.
+textbook amortizing-loan payment, `principal / a(n, 6%)`, truncated to an integer.
 
 For the standard 10-year term, `a(10, 6%) ≈ 7.360087`, so:
 
@@ -708,7 +717,7 @@ minPayment ≈ loanAmount / 7.360087
 A 2,500 loan (the max for a player worth 10,000) gives a minimum payment of **339**.
 
 This settles the open question: **interest is compound, and the scheme is a proper
-amortisation**, not simple interest.
+amortization**, not simple interest.
 
 ### 9.2.1 The canonical schedule
 
@@ -750,13 +759,13 @@ Four things this establishes:
 3. **Interest is charged before the player's first opportunity to pay**, taking the
    balance from 2,500 to 2,650. A borrower never owes less than they borrowed.
 4. **Total interest over the term is 892** on 2,500, which is what compound 6% over
-   ten amortised years should cost.
+   ten amortized years should cost.
 
 **Correction to a claim made earlier:** a previous version of this document asserted
-that holding the payment fixed instead of re-amortising would leave a residue, and
-the porting plan listed a guard test for it. That was an artefact of the wrong term
+that holding the payment fixed instead of re-amortizing would leave a residue, and
+the porting plan listed a guard test for it. That was an artifact of the wrong term
 counter. With the correct setup the minimum barely moves, so holding it fixed is
-nearly identical and no such guard test is meaningful. The re-amortisation still
+nearly identical and no such guard test is meaningful. The re-amortization still
 matters for *overpayment* (§9.4), where it visibly lowers the next minimum.
 
 Other verified minimum payments at the 10-year term: principal 100 → **13**,
@@ -782,16 +791,16 @@ Per loan, in this order:
 
 1. `yearsRemaining` decrements.
 2. If the player **did not pay** this year, `missedPayments` increments and:
-   - **1st miss** — balance × 1.10, then minimum payment re-amortised over the
+   - **1st miss** — balance × 1.10, then minimum payment re-amortized over the
      remaining years.
-   - **2nd miss** — balance × 1.15, then re-amortised.
+   - **2nd miss** — balance × 1.15, then re-amortized.
    - **3rd miss** — **player bankrupt**: cash set to 0, net worth set to 0, all
      holdings removed, loan destroyed.
 3. If the player **did** pay, the paid-this-year flag resets.
 4. **Balance × 1.06** — interest applied unconditionally, after the payment.
 
 Because the payment is deducted before interest is applied, and the payment is the
-annuity amount, the balance amortises to zero over the term. The maths is sound.
+annuity amount, the balance amortizes to zero over the term. The math is sound.
 
 ### 9.4 Making a payment (`CmdPayLoan`)
 
@@ -801,7 +810,7 @@ Validated server-side, in order:
 - Payment must be **≤ cash on hand**, else rejected with an error.
 - Payment is **clamped** down to the outstanding balance, so you cannot overpay into
   a negative balance.
-- Overpayment **is** allowed, and then the minimum is re-amortised over
+- Overpayment **is** allowed, and then the minimum is re-amortized over
   `yearsRemaining − 1`, which is why the owner saw a minimum drop from 657 to 631.
 - The ±1 year-to-year drift in the minimum is the `(int)` truncation in the annuity
   formula. It is expected, and the port should reproduce it rather than "fix" it.
@@ -812,7 +821,7 @@ Validated server-side, in order:
 A player with a loan is **prompted** to pay the minimum before ending their turn,
 but is **never forced to**. This is a deliberate design choice by the owner: the
 player may choose to miss a payment and eat the penalty, but the game must never
-penalise them for something it *hid* from them. The prompt must be clearly visible
+penalize them for something it *hid* from them. The prompt must be clearly visible
 and dismissible, never a silent default.
 
 ### 9.6 At game end
@@ -854,14 +863,14 @@ So holdings can reach 1.5 times equity: $150 of stalks for every $100 owned.
 2. A **BUY** that costs more than cash borrows the shortfall, within buying power, but
    **only when the player has switched on Buy on margin** in the dialog. The switch is
    off at the start of every match. With it off, a BUY over cash is refused as
-   without margin; when buying power would cover it, the greyed BUY's tooltip says
+   without margin; when buying power would cover it, the grayed BUY's tooltip says
    what it costs and what cash there is, and to tick "Buy on margin" in the MARGIN
    menu, so the player learns the switch exists. The first BUY that would borrow asks
    first, saying how much it borrows and at what rate; a **Don't show again** box, kept on this machine between
    matches, stops the question, and Settings turns it back on. A BUY within cash never
    borrows. The quantity box's most-affordable number is what cash buys; with the
    switch on and cash buying no shares of that company, it shows what buying power
-   buys instead, in a greyed red. While cash is shown, its tooltip adds the margin
+   buys instead, in a grayed red. While cash is shown, its tooltip adds the margin
    number.
 
 The host never borrows for a player who has not switched it on: the BUY request
@@ -919,7 +928,7 @@ call to wiped out. So:
   `wipe_out_fall_percent`) are rounded **down**, so "a fall of more than P%" is never
   safe when it says it is not. "None" when cash covers what will be owed, "Now" for the
   call line in a call, "--" when nothing is owed.
-- **Colours** (presentation only; no rule depends on them): Equity % is green at 55% or
+- **Colors** (presentation only; no rule depends on them): Equity % is green at 55% or
   more, yellow from 40% (where a call clears and READY starts warning) to 54%, red
   below 40% and always red in a call. A fall line is green when it is 40% or more
   away, yellow from 20% to 39%, red closer than 20%. Owing nothing is always green.
@@ -963,7 +972,7 @@ still shown only to that player, in YOUR MARGIN ACCOUNT, and after a forced sale
 **SOLD FOR THE MARGIN CALL** panel listing each sale (D312). The account itself travels in every snapshot like every other figure (D105),
 so a promoted host enforces the same sale.
 
-**Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3%),
+**Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3% at rest, at most 5% (D389)),
 or borrowing to hold the bond is free money.
 
 ---
@@ -1083,7 +1092,7 @@ on for centuries gets near it. See decisions.md D308 and
 (decisions.md D57), so these names must match what the Steam partner backend
 already holds — a name that disagrees does not error, it just never unlocks.
 
-The catalogue lives in `src/data/achievements.gd`, which is the single source of
+The catalog lives in `src/data/achievements.gd`, which is the single source of
 truth for the ids. The table below is the same information in prose, read out of
 the original's `SteamAchievementManager.cs` and its callers.
 
@@ -1146,7 +1155,7 @@ Carried here so the port fixes them deliberately rather than inheriting them.
 
 ## 15. Still open
 
-- Whether the long-game softening thresholds, already `GameSettings` fields, become
+- **[OPEN]** Whether the long-game softening thresholds, already `GameSettings` fields, become
   options a player can see (§4.4).
 
 Steam App ID reuse is settled: the port reuses 1821800 (decisions.md D57).

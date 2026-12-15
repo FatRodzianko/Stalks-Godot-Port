@@ -85,7 +85,7 @@ The window has three parts:
   one you want.
 
 If the left list is empty, the right side is blank and the bottom buttons are
-greyed out. Nothing is broken; there is just no recipe yet.
+grayed out. Nothing is broken; there is just no recipe yet.
 
 ### 2.2 The presets this project uses
 
@@ -253,7 +253,7 @@ Steam needs to be **running and signed in**, and that is all. Do not add a
 `steam_appid.txt` — the build does not need one.
 
 **Corrected 2026-11-16**, after this document had said for weeks that a build
-launched outside the Steam client could not initialise without that file. It
+launched outside the Steam client could not initialize without that file. It
 can. `SteamService.start()` calls `Steam.steamInitEx(APP_ID, ...)` with the
 App ID as an argument, and the plugin sets Steam's environment variables from
 it, so the game tells Steam which app it is at startup however it was
@@ -265,7 +265,7 @@ This is where it differs from the Unity original, whose `SteamAPI_Init()` takes
 no App ID and therefore has to read one off disk.
 
 ⚠️ **The second Steam account must be able to run the app.** Steam refuses to
-initialise for an account that neither owns the game nor is listed as a
+initialize for an account that neither owns the game nor is listed as a
 developer on it. If `steam_check` reports failure on the second machine and
 Steam is definitely running, add that account to the app's developer group in
 the Steamworks partner site.
@@ -298,7 +298,7 @@ Run `StalksStalksStalks.console.exe` rather than the plain one when you want to
 see output; it is a small wrapper around the same game.
 
 **Verified on the exported debug build:** it runs, hosts, accepts a joining
-client, and honours `--host` — the port really does get bound. That last check
+client, and honors `--host` — the port really does get bound. That last check
 matters because a *release* build would silently ignore the flag and show the
 menu instead, which looks like the flag not existing rather than being
 disabled.
@@ -312,7 +312,7 @@ set an icon.
 
 It lives at `icon.svg` in the project root and is three elements of hand-written
 SVG: a rounded dark panel, a polyline stepping up to a peak, and a dot on the
-peak. The stroke is `#6ee7a0`, which is **the theme's bull green** — the colour
+peak. The stroke is `#6ee7a0`, which is **the theme's bull green** — the color
 the board uses for a price that went up. It matches the game by construction
 rather than by luck, and anybody changing the palette should change it too.
 

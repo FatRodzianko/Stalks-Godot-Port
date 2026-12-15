@@ -70,8 +70,12 @@ generated fresh each time rather than committed.
    found its way in, lists exactly what will be uploaded, and prints the
    upload command. It does **not** upload unless you add `-Run`.
 
-3. Read the file list it printed. Four files: the `.exe`, the `.pck`, and two
-   DLLs. If anything else is there, stop and work out why.
+3. Read the file list it printed. Five files: `StalksStalksStalks.exe`,
+   `StalksStalksStalks.console.exe` (the Windows Release preset is a copy of
+   Windows Desktop, which has Export Console Wrapper on; see
+   [exporting.md](exporting.md) §2.6), `StalksStalksStalks.pck`, and two DLLs,
+   the GodotSteam library (`libgodotsteam...dll`) and `steam_api64.dll`. If
+   anything else is there, stop and work out why.
 
 4. Run the printed command from the SDK's
    `tools\ContentBuilder\builder` folder. You will be asked for your password

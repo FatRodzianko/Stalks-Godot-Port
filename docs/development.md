@@ -111,7 +111,9 @@ fail or behave oddly without it:
 <godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
 ```
 
-You should see roughly:
+You should see something shaped like this. The figures are an example from a
+run on 2026-12-04; yours will be higher, because the counts grow as tests are
+added:
 
 ```
 Totals
@@ -125,6 +127,9 @@ Time              527.98s
 
 ---- All tests passed! ----
 ```
+
+What matters is the last line, **All tests passed!**, and that Passing Tests
+equals Tests minus Risky/Pending.
 
 That is the whole verification. There is no build step.
 
@@ -182,6 +187,9 @@ addons/news_flow_chart/
                  editor/ hooks into the Godot editor (Inspector, smoke check).
 assets/
   themes/        Shared Theme resources. All colours and fonts belong here.
+  fonts/         Terminus, regular and bold, with its license (Terminus-OFL.txt).
+  palettes/      stalks_theme.gpl, the game's colors as a GIMP palette for
+                 drawing sprites. Copied from src/ui/palette.gd by hand.
   sprites/
   audio/
 docs/            All documentation. Start at docs/README.md.
@@ -203,6 +211,13 @@ tools/           Headless scripts a developer runs by hand: network checks,
                  with its pieces in tools/balance/), plus measure_loudness.gd
                  and level_sounds.gd, which measure and level the sounds in
                  assets/audio/ (run both before adding a sound, D221).
+                 Also: the *_shot.tscn render tools; news_inbox/ (the phone
+                 news editor and its workflow scripts) and content_coverage/
+                 (the coverage report); open_project.ps1 and .cmd (pull, then
+                 open the editor); steam_upload.ps1 (publishing.md);
+                 build_soundtrack_catalog.gd (rebuild the soundtrack list);
+                 look_lock_content_snapshot.gd (refresh the look lock's copy
+                 of the content). architecture.md §9 describes most of them.
                  Nothing in src/ uses them.
 project.godot    Engine configuration. Edited directly; see decisions.md D19.
 .gutconfig.json  Test runner configuration.
@@ -515,7 +530,7 @@ whatever the source told. So:
 - **Write each line as if it were certain.** How far to trust it is the source's
   job, and the game shows the source's name beside the line.
 - **Source names** (decisions.md D252, D304, D305) go in one book's **Whisper
-  Source Names** group in the Inspector: five boxes labelled **Rock Solid**,
+  Source Names** group in the Inspector: five boxes labeled **Rock Solid**,
   **Credible**, **Hit Or Miss**, **Questionable** and **Gossip**, each the name
   of the person who starts every match at that rating. A name is not a rating:
   the game shows the person's current rating under the name, and since D304 it
@@ -754,7 +769,7 @@ what the interface is for (decisions.md D6).
 1. Update [game-rules.md](game-rules.md) first, including *why*.
 2. Add an entry to [decisions.md](decisions.md) if it is a divergence or a reversal.
 3. Change the code.
-4. Add or update a test that pins the new behaviour.
+4. Add or update a test that pins the new behavior.
 
 ### Measure StalkleHeads balance
 
@@ -1063,7 +1078,7 @@ Each cell is one **slot**, which needs one line:
 | Squeeze / squeeze-ends whispers | five of each | Any squeeze (or squeeze-ends) whisper |
 | Chat replies | each desk role | One reply for each topic and case its role uses, 20 a role (19 for the short seller) |
 
-Three rows are shown greyed as **optional** and do not count:
+Three rows are shown grayed as **optional** and do not count:
 - company news paired with each market news line (see below);
 - company news paired with each own-move market news line;
 - company news with a movement condition on its industry.
@@ -1173,7 +1188,7 @@ again.
    company or industry.
 2. Tap a cell marked **missing**, **generic** or **placeholder**.
 3. Tap **Write this line**, or **Replace placeholder** for a placeholder.
-4. The grey pills say what the cell fixes. Type the words. The dashed buttons
+4. The gray pills say what the cell fixes. Type the words. The dashed buttons
    under the text put a `{company}` or `{industry}` token in at the cursor.
 5. Tap **Save to send later**. The cell turns blue: a line is waiting.
 6. Repeat for as many lines as you like. Each is kept on the phone, also if
@@ -1434,7 +1449,7 @@ the templates and the export presets.
 ### What the automated tests can and cannot cover
 
 The suite runs a real host and client over real ENet in a single process, so the
-handshake, the economy and the disconnect behaviour are all tested without any of
+handshake, the economy and the disconnect behavior are all tested without any of
 this (see [testing.md](testing.md)). What it cannot test is two *processes*:
 `Main` uses the scene tree's single default `MultiplayerAPI`, so two `Main`
 instances in one process overwrite each other's peer. Anything about the real
@@ -1496,7 +1511,7 @@ Full detail in [../CLAUDE.md](../CLAUDE.md). The ones that bite most often:
 - **Connect signals in code**, not in the editor's Signal panel, so connections appear
   in diffs.
 - **Nodes never reach into parents or siblings.** They emit; listeners decide.
-- **No per-node colour overrides.** Colours live in the shared `Theme`.
+- **No per-node color overrides.** Colors live in the shared `Theme`.
 
 ---
 
@@ -1537,7 +1552,7 @@ is already enabled in `project.godot`, so this is rarely needed.
 Delete the `.godot/` folder and re-run `--headless --path . --import`. It is a cache
 and is safe to discard.
 
-**`godot` not recognised**
+**`godot` not recognized**
 It is not on PATH by design. Use the full path to the console executable, or set up
 the alias in §2.
 

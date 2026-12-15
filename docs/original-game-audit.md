@@ -18,7 +18,7 @@ and the things that happen to you rather than by you.
 
 **What is out of scope:** the original's code structure. It is not a model to follow
 (see `CLAUDE.md`). Where this document names a C# file it is to record *where a
-behaviour came from*, never to suggest reproducing its shape.
+behavior came from*, never to suggest reproducing its shape.
 
 ### Where to look instead
 
@@ -80,7 +80,7 @@ What each original file is responsible for, so a claim here can be traced:
 | `Loan.cs` | One player's loan |
 | `EscMenuManager.cs` | The in-game pause menu |
 | `SoundManager.cs`, `Sound.cs` | The sound bank |
-| `FlexibleGridLayout.cs` | A layout helper, no game behaviour |
+| `FlexibleGridLayout.cs` | A layout helper, no game behavior |
 
 ---
 
@@ -163,12 +163,12 @@ player's display name when they join (§4).
 
 Note what is *not* published: **starting wealth and the player limit never reach the
 browser**, so a joiner cannot see how much money they will start with. That is
-original behaviour, not an oversight to fix silently — but it is worth a decision
+original behavior, not an oversight to fix silently — but it is worth a decision
 (§20).
 
 ### 3.3 Find A Game — the lobby browser
 
-| Control | Behaviour | Status |
+| Control | Behavior | Status |
 |---|---|---|
 | The list | One row per matching lobby | **Ported** |
 | `Search for Lobby by name...` + `Search` | Case-insensitive substring match on the lobby name, applied client-side after the list arrives | **Ported** (§17.6) |
@@ -187,7 +187,7 @@ original behaviour, not an oversight to fix silently — but it is worth a decis
 `Loans: N`. The port's row shows the name and `n/max`, with the year limit, starting
 cash and loans beneath them (§17.5).
 
-**Quirks worth knowing before reimplementing.** All three are original behaviour, and
+**Quirks worth knowing before reimplementing.** All three are original behavior, and
 all three are things the port is better off not copying:
 
 1. **The tab only fetches once.** `GetListOfLobbies` requests the list only when the
@@ -222,7 +222,7 @@ menu (§13), which is why both places offer the same three.
 |---|---|---|---|
 | Resolution | dropdown | Only **16:9** modes at the monitor's **current refresh rate** are listed. The shipped prefab's options are 2560×1440, 1920×1080, 1280×720, 852×480 | **Changed** (§17.3) |
 | Fullscreen | toggle | Sets `Screen.fullScreen` directly | **Ported** (§17.3) |
-| Volume | slider, **−35 to +5** | Writes the `volume` parameter on the audio mixer, in decibels. 0 is the default, so this is not a 0–100 scale and its default is not at the left | **Changed** — the port uses 0–100% with 100 as the default |
+| Volume | slider, **−35 to +5** | Writes the `volume` parameter on the audio mixer, in decibels. 0 is the default, so this is not a 0–100 scale and its default is not at the left | **Changed** — the port uses 0–100% with 50 as the default |
 | Save Settings | button | Writes all three, then reloads them | **Changed** — no button; the volume saves at once, resolution and fullscreen when kept (§17.3) |
 
 **Applied on change, saved on command.** Moving the slider or flipping the toggle
@@ -237,7 +237,7 @@ the way in and a fallback to 1920×1080 windowed at volume 0.
 **A detail worth keeping:** changing the volume plays the `bull2` clip, so the player
 hears the level they have chosen. The port keeps this and improves it — a drag plays
 the clip once on release instead of stacking one preview per slider step
-(`main_menu.gd`).
+(`settings_panel.gd`).
 
 ### 3.6 Quit to Desktop
 
@@ -259,7 +259,7 @@ port checks Steam DLC ownership rather than a file. See §17.8.
 `TabNavigation.cs` makes **Tab** move focus to the next selectable control and
 **Shift+Tab** to the previous one, across the create-game form.
 
-**Ported** for free: this is Godot's default focus-next and focus-previous behaviour,
+**Ported** for free: this is Godot's default focus-next and focus-previous behavior,
 so no code was needed. Recorded so nobody reimplements it.
 
 ---
@@ -268,7 +268,7 @@ so no code was needed. Recorded so nobody reimplements it.
 
 A list of who is here, a ready toggle, and the host's start button.
 
-| Element | Behaviour | Status |
+| Element | Behavior | Status |
 |---|---|---|
 | Heading | The lobby's name, read from Steam lobby data | **Ported** |
 | A player row | **Steam avatar**, display name, and `Ready` / `Not Ready` in green or red | **Ported** (§17.7) |
@@ -313,7 +313,7 @@ than in scene objects.
 ## 6. The playing screen
 
 Layout, columns and row contents are in [ui-reference.md](ui-reference.md) and are
-not repeated here. What follows is the **behaviour** of each piece.
+not repeated here. What follows is the **behavior** of each piece.
 
 ### 6.1 Year 0 — the opening state
 
@@ -340,7 +340,7 @@ The match opens before the first year, in a state the player sees exactly once:
 
 ### 6.3 The special event line
 
-Two lines in the top bar: the event's flavour text, then which stalk changed and by
+Two lines in the top bar: the event's flavor text, then which stalk changed and by
 how much (`<stalk> changed <n>`). Both are blank in a year with no event.
 
 **Ported.**
@@ -376,7 +376,7 @@ amounts (D105). See Phase 8 in `porting-plan.md`.
 
 ### 6.6 Player rankings
 
-A row per player: name, net worth, and a **coloured dot** for ready or not ready.
+A row per player: name, net worth, and a **colored dot** for ready or not ready.
 Re-sorted by net worth, descending, whenever any net worth changes.
 
 **Ported.**
@@ -506,7 +506,7 @@ year?"* with a `Yes, continue` button — which is **disabled in the scene and
 activated by no code anywhere in the project.** It was built and never wired up.
 
 The port implements it (decisions.md D53): readying up with a payment due asks first.
-So this is **Ported**, from an intention rather than from shipped behaviour — worth
+So this is **Ported**, from an intention rather than from shipped behavior — worth
 knowing if anybody ever compares the two builds and finds the original never asked.
 
 ### 9.6 Loan panels and the end of the game
@@ -628,15 +628,15 @@ a button.
 ## 15. Achievements and stats
 
 25 Steam achievements and four lifetime stats (`sss_wins`, `sss_loses`,
-`lifetime_networth`, `sss_yeehaws`). The full catalogue, the unlock conditions, and
+`lifetime_networth`, `sss_yeehaws`). The full catalog, the unlock conditions, and
 the resolved casing question are in `game-rules.md` §13. **Ported.**
 
 > **Achievements are finished. Never raise them with the owner.** They are implemented
 > in code and the subject is closed — no audit, no review, no "worth revisiting" note,
 > and no questions. If you need to know how one behaves, read
 > `src/data/achievements.gd`, `src/sim/achievement_rules.gd`,
-> `src/net/achievement_reporter.gd` and their tests, and verify it yourself. See the
-> rule in `CLAUDE.md`. This applies to everything below as much as to the catalogue.
+> `src/net/achievement_reporter.gd` and their tests, and verify it yourself. This applies
+> to everything below as much as to the catalog.
 
 Two audit findings not in that section:
 
@@ -674,12 +674,14 @@ would miss it.
 ### 17.1 No in-game pause menu — **Ported 2026-11-16**
 
 Escape during a match opens an overlay with **BACK TO THE GAME**, **SETTINGS**,
-**YEAR BY YEAR**, **LEAVE TO TITLE SCREEN** and **QUIT TO DESKTOP**, plus
+**YEAR BY YEAR**, **GLOSSARY** (D415), **LEAVE TO TITLE SCREEN** and
+**QUIT TO DESKTOP**, plus
 **RESULTS** in a match played on past its end (both added with D308). Escape backs out one step: from
 the settings page to the buttons, from the buttons to the game.
 
-**Settings is the same panel the title screen shows** - sound, resolution and
-fullscreen - as the original's pause menu reused the title screen's. A volume slider
+**Settings is the same panel the title screen shows** - sound, music, resolution,
+fullscreen, the CRT effect, the news pop-up and the margin question - as the original's pause menu reused the title
+screen's. A volume slider
 on the pause menu by itself was the first attempt and answered a third of the
 question.
 
@@ -693,7 +695,8 @@ because the session being abandoned lives there.
 - Quitting to desktop from here asks first, behind its own confirmation (D117). The
   title screen's button and the window's X do not.
 - It does not pause anything, and neither did the original's: a year only advances
-  when every player readies, so there is no clock to stop. The overlay says so.
+  when every player readies, so there is no clock to stop. The overlay's title says
+  only **PAUSED**.
 
 ### 17.2 No way to quit the game from inside it — **Ported 2026-11-16**
 
@@ -709,10 +712,10 @@ anywhere, Alt+F4 was the only way out of the game.
 The original's settings offered a resolution dropdown and a fullscreen toggle
 (§3.5). The port now has both, on the same Settings tab as the volume slider.
 
-**How it works** is in decisions.md D85. In short: the chosen resolution is the size
-of the image the game is drawn into, that image is stretched to fill the screen with
-black bars where the monitor is not 16:9, and the window cannot be dragged to resize
-(§17.10).
+**How it works** is in decisions.md D85 and D96. In short: the chosen resolution is
+the size of the window, the game is drawn at 640×360 and enlarged by the largest whole
+number that fits, with black bars around what is left, and the window cannot be
+dragged to resize (§17.10).
 
 **Differences from the original, all deliberate:**
 
@@ -732,7 +735,7 @@ black bars where the monitor is not 16:9, and the window cannot be dragged to re
 - **The resolution does nothing in fullscreen**, and will not. The monitor's own
   size is the window there. D96 states the position plainly: a pixel-art game
   drawn at 640×360 has one picture size, and the only question is how many times
-  it is enlarged. **The dropdown is greyed out in fullscreen**, which is now a
+  it is enlarged. **The dropdown is grayed out in fullscreen**, which is now a
   true statement about the design rather than a placeholder.
 
 **Known, and left alone:**
@@ -844,7 +847,7 @@ because **`true` is Godot's default and nothing ever turned it off.**
 
 `ui-reference.md` compounded this by listing resizability under "Where the port
 deliberately differs", describing an engine default as a design choice. That claim has
-been corrected; the behaviour has not been changed, because changing it is a decision
+been corrected; the behavior has not been changed, because changing it is a decision
 for the owner and this audit changes nothing.
 
 **Done 2026-11-16.** `window/size/resizable=false` in `project.godot`. The
@@ -853,7 +856,8 @@ resolution dropdown added with it (§17.3) is how a player changes the size now.
 **The reason, from play, and it is a bug rather than a preference.** Dragging a window
 by its title bar in Windows means passing close to the resize handle. Catch it and
 shrink the window by a single pixel below a whole multiple of 640×360, and
-`scale_mode = integer` has no choice but to drop a whole step — ×3 becomes ×2 — so the
+`Stage`'s whole-number enlargement (D96) has no choice but to drop a whole step —
+×3 becomes ×2 — so the
 game abruptly renders at two thirds the size inside a large border. A one-pixel slip
 produces a drastic, visible jump. The owner reported exactly this.
 
@@ -871,7 +875,7 @@ documentation as intentional.
 
 The original's slider was −35 to +5 decibels with 0 as the default, so the default sat
 most of the way to the right and the leftmost position was quiet but audible. The port
-uses 0–100% with 100 as the default. Recorded only so nobody "restores" the decibel
+uses 0–100% with 50 as the default. Recorded only so nobody "restores" the decibel
 scale thinking it was lost by accident.
 
 ---
@@ -908,9 +912,9 @@ description and the effect, dimming the board until it is closed. Added
 
 ---
 
-## 19. Original behaviour deliberately not reproduced
+## 19. Original behavior deliberately not reproduced
 
-| Behaviour | Why not |
+| Behavior | Why not |
 |---|---|
 | Silent rejection of invalid create-game input | Replaced by clamped inputs, so the state cannot be reached |
 | Silent rejection on a full or in-progress lobby | Replaced by not offering the join |
@@ -925,7 +929,7 @@ description and the effect, dimming the board until it is closed. Added
 
 ## 20. Questions this audit raised
 
-Decisions for the project owner, not a developer's judgement. All raised and answered
+Decisions for the project owner, not a developer's judgment. All raised and answered
 on 2026-11-16, recorded here so the answer travels with the finding.
 
 **Every item below is built** (§17.3–§17.10; decisions.md D85, D87, D88, D90, D91).

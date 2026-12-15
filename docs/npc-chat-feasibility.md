@@ -8,8 +8,8 @@
   OFF_TOPIC words (D262), suggested messages behind `/?` and a **?** button
   (D263), the traders' robot picture (D278), MARKET replies that name the last
   year's figures (D298). Manual section AQ passed 2026-11-29.
-- **Open:** writing the replies, the owner's job. On 2026-12-04, 26 of the
-  159 slots in `src/data/chat/` held written lines and 133 were still
+- **Open:** writing the replies, the owner's job. On 2026-12-14, 31 of the
+  159 slots in `src/data/chat/` held written lines and 128 were still
   placeholders.
 - **Not planned:** option C's yearly line (ruled out by the owner), desk
   traders in chat rooms (D286).
@@ -164,7 +164,7 @@ authored, nothing echoed.
   match, and is never repeated in a reply. A player who types abuse to a bot
   sees an authored NOT_UNDERSTOOD line on their own screen. No profanity filter
   is needed, and none is proposed.
-- **B is a cheap fallback, not a rewrite.** The content is organised by topic,
+- **B is a cheap fallback, not a rewrite.** The content is organized by topic,
   not by keyword, so if A's matching feels poor in play, buttons for the same
   topics can replace or join the text box with the same lines.
 - **C was ruled out by the owner on 2026-11-29**: for now a trader speaks
@@ -221,7 +221,7 @@ strategy needs at least one line for each case.
 | `TIP` | What to buy | — | `{company}` is what its own rule would pick now. If the rule picks nothing, a STRATEGY line is used instead |
 | `MY_TRADES` | What it thinks of the player's trades | `agrees`, `disagrees`, `no trades` | `agrees`: the player's last trade this year bought what the trader holds or sold what it is short. `disagrees`: the reverse. `no trades`: the player has not traded this year |
 | `SIGN_OFF` | Goodbye or thanks | — | |
-| `NOT_UNDERSTOOD` | Nothing recognised | — | Also what abuse and gibberish get |
+| `NOT_UNDERSTOOD` | Nothing recognized | — | Also what abuse and gibberish get |
 | `OFF_TOPIC` | About something outside the game | — | Asked by the words in §5.4: weather, food, sport, films, family and the like |
 
 Why two cases are missing: a SHORT trader never holds a company long, so it
@@ -548,7 +548,7 @@ game values in it.
 | `src/data/chat/keywords.tres` | New: one keyword list per topic (`NpcChatKeywords`, a resource with `topic` and `words`), filled from §5.4. Validated: lower-case words only, no word in two topics |
 | `NpcChatContent.validate` | Also refuses a line that is not plain printable ASCII (`MessageRules.clean(text) == text`), because `record_received` turns anything else into `?` on screen. Curly quotes or accented letters in a line would otherwise show as question marks |
 | `ContentLibrary` | Loads the chat with the rest of StalkleHeads' content and adds its problems to `validate()`. **Not** in `EarningsMarket.content_key_of`: the chat moves nothing, so two players with different chat files can still play together. A test pins that the key ignores it, and the golden hash must not move |
-| `GameSession` | Holds the responder and its generator beside the book. `send_message` to a trader takes the local path: the same cleaning and send limit, then the reply, with no relay. A trader is recognised by its id being on the desk; no trader id can look like a player's (`p0`-`p9`) or the room's (`*all`) |
+| `GameSession` | Holds the responder and its generator beside the book. `send_message` to a trader takes the local path: the same cleaning and send limit, then the reply, with no relay. A trader is recognized by its id being on the desk; no trader id can look like a player's (`p0`-`p9`) or the room's (`*all`) |
 | `MessagesTab` | Under the players, a heading and one button per desk trader, in desk order. A trader's chat has no BLOCK? button. The chat header gives the trader's name and its strategy, so the player knows which personality they are talking to. `ChatPanel` needs only the traders' names added to the names it is given |
 | `GameplayScreen` | Tells the chat about this player's confirmed buys and sells, and that a year was played |
 

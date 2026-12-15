@@ -1,8 +1,9 @@
 extends Control
 ## Renders the StalkleHeads tabs, one after another, so the layout can be looked
-## at rather than only asserted about: the Exchange (with two holdings), Market,
-## Industries and Company tabs (the last with the side panel opened), then the
-## year digest. A seeded solo match, six years in.
+## at rather than only asserted about: the Exchange (with two holdings), the
+## Market tab with the side panel's HOLDINGS page opened, Industries, and the
+## Company tab with its COMPANIES list opened, then the year digest. A seeded
+## solo match, six years in.
 ##
 ## Runs the real game with Movie Maker, as tools/loan_shot.gd explains. From
 ## the project root, in PowerShell:

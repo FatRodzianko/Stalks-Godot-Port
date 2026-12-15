@@ -106,7 +106,7 @@ display strings, which is why BERRY BONDS needed a hardcoded name check and why 
 event could silently fail to find its target. An `id` makes renaming safe and makes
 JSON-authored content possible.
 
-**Behaviour comes from flags, not special cases.** `is_price_static` replaces
+**Behavior comes from flags, not special cases.** `is_price_static` replaces
 `stalkName != "BERRY BONDS FROM DIE HARD"`.
 
 ```gdscript
@@ -122,6 +122,15 @@ class_name GameSettings extends Resource
 # abridged: also game_name, mode, invite_only, multiple_loans_enabled,
 # margin_enabled, contrarian_chance_percent and the long-game softening values
 ```
+
+Two smaller classes in `src/data/` are not content but sit beside it.
+`Achievements` (`src/data/achievements.gd`) lists every Steam achievement id and
+what unlocks it; the ids must match the Steam backend exactly (D57).
+`AchievementRules` (§3) decides when one is earned and
+`src/net/achievement_reporter.gd` tells Steam. `ConfigValues`
+(`src/data/config_values.gd`) reads one value from a `ConfigFile` as the type it
+should be, or a default, so a hand-edited settings or last-match file with a bad
+value costs only that setting (`UserSettings`, `LastMatch`; D352).
 
 ---
 
@@ -424,7 +433,7 @@ single-player is instant by construction.
 
 Verified by spike before any of Phase 5 was built, because the whole testing
 approach depended on it: **a host and a client can run in a single headless
-process and exchange RPCs both ways.** Networked behaviour is therefore testable
+process and exchange RPCs both ways.** Networked behavior is therefore testable
 in the normal suite, with no second process and no manual two-window dance.
 
 Three things make it work, and all three are easy to get wrong:
@@ -487,6 +496,44 @@ Consequences worth knowing:
   which stalks a player owns, never how many.
 - The rules are asserted in `tests/unit/test_state_sync.gd` and, end to end
   over a real connection, in `tests/unit/test_networked_session.gd`.
+
+### 5.4 Transport is a choice, not a migration
+
+A `Transport` answers one question: how is this match carried? It hands back a
+`MultiplayerPeer` and nothing above it knows which kind.
+
+```
+Transport                 abstract
+├── EnetTransport         direct IP; what the tests run on
+└── SteamTransport        Steam's relay, via a lobby
+```
+
+`HostSession.host()` and `ClientSession.join()` take one and never build one.
+Each transport is constructed with what *it* needs — a port for ENet, a lobby for
+Steam — because the two disagree about what "where" even means, so `open_server`
+and `open_client` take no arguments. Even the lobby screen stays ignorant: it
+asks for a `joining_hint()` and prints it, rather than branching on whether to
+show a port or an invite. See decisions.md D56 and
+[steam-integration.md](steam-integration.md).
+
+Steam needed one thing the interface does not provide: creating or joining a
+lobby is asynchronous. Rather than make every transport asynchronous for one
+implementation, the waiting lives in `SteamService` and the lobby browser — a
+UI flow, where a human is already waiting — and `SteamTransport` is built only
+once a lobby exists. Turning a lobby into a peer is immediate. See D59.
+
+### Transport is separate again
+
+`HostSession`/`ClientSession` talk through Godot's `MultiplayerAPI`. What carries it
+is swappable:
+
+- `ENetMultiplayerPeer` (`EnetTransport`) — works offline, two windows on one
+  machine, no Steam, no accounts, fully scriptable in tests.
+- GodotSteam's `SteamMultiplayerPeer` (`SteamTransport`) — lobbies, invites, relay.
+
+Because Godot's high-level multiplayer sits on top of a `MultiplayerPeer`, Steam is a
+transport swap plus a lobby UI, not a rewrite of game code. That is the whole reason
+Steam is deferred to a late phase.
 
 ### 5.5 When the host leaves
 
@@ -558,7 +605,7 @@ worth knowing:
   host who walked out is still first in it. Read `hosted_by` (D109).
 
 The flag travels in the snapshot, so a client can mark who is absent - the
-rankings show `(away)` and grey the ready dot - and so that a client promoted to
+rankings show `(away)` and gray the ready dot - and so that a client promoted to
 host inherits it. See D110 and docs/game-rules.md §4.6.
 
 ### 5.7 Getting back into a match you dropped out of
@@ -664,7 +711,7 @@ or the first other member's when the creator was the host who left. The screen: 
 `src/ui/widgets/chat_panel.gd` and `src/ui/status_dot.gd`.
 
 **Desk traders answer on the machine that asked** (trader chat C3, D260). A
-trader is recognised by its id being on the desk (`GameSession.is_trader`). The
+trader is recognized by its id being on the desk (`GameSession.is_trader`). The
 session makes an `NpcChatResponder` from its library's chat on the first such
 message, with its own randomly seeded generator, and the reply goes into the
 book as a received line. The responder lives as long as the session, so its
@@ -768,14 +815,21 @@ The page (D291):
 
 ```
 MarketTabs                  sixth tab MUSIC after MESSAGES; side panel open on
-                            it; the button's icon is the deck's status, gray
-                            when muted, and a click on it mutes
+                            it; the button's icon (a MusicIcon sprite) is the
+                            deck's status, gray when muted, and a click on it
+                            mutes
   MusicTab                  draws the deck; every control -> music_requested
-    MusicTrackRow (x N)     symbol, MarqueeLabel name, length; double-click
+    MusicTrackRow (x N)     mark sprite, MarqueeLabel name, length; double-click
                             -> play_requested; drag/drop -> dropped_on
 GameplayScreen              music_requested -> session.request_music;
                             session.music_changed -> MarketTabs.set_music
 ```
+
+**The symbols are the owner's sprites** (D431, D432), in
+`assets/sprites/ui/music-player/`, used as drawn. `MusicIcon`
+(`src/ui/music_icon.gd`) hands them to the buttons and the tab's icon as white
+textures tinted by the theme; a track row's play and pause marks are sprites of
+their own (`play_track-list.png`, `pause_track-list.png`).
 
 The middle column (D292, D293, D296, D297), this machine's only:
 
@@ -807,44 +861,6 @@ about something else does not jump it.
 
 **Who advances.** Only the host (or a solo game). A client whose track ends
 first goes quiet until the host's push arrives.
-
-### 5.4 Transport is a choice, not a migration
-
-A `Transport` answers one question: how is this match carried? It hands back a
-`MultiplayerPeer` and nothing above it knows which kind.
-
-```
-Transport                 abstract
-├── EnetTransport         direct IP; what the tests run on
-└── SteamTransport        Steam's relay, via a lobby
-```
-
-`HostSession.host()` and `ClientSession.join()` take one and never build one.
-Each transport is constructed with what *it* needs — a port for ENet, a lobby for
-Steam — because the two disagree about what "where" even means, so `open_server`
-and `open_client` take no arguments. Even the lobby screen stays ignorant: it
-asks for a `joining_hint()` and prints it, rather than branching on whether to
-show a port or an invite. See decisions.md D56 and
-[steam-integration.md](steam-integration.md).
-
-Steam needed one thing the interface does not provide: creating or joining a
-lobby is asynchronous. Rather than make every transport asynchronous for one
-implementation, the waiting lives in `SteamService` and the lobby browser — a
-UI flow, where a human is already waiting — and `SteamTransport` is built only
-once a lobby exists. Turning a lobby into a peer is immediate. See D59.
-
-### Transport is separate again
-
-`HostSession`/`ClientSession` talk through Godot's `MultiplayerAPI`. What carries it
-is swappable:
-
-- `ENetMultiplayerPeer` (`EnetTransport`) — works offline, two windows on one
-  machine, no Steam, no accounts, fully scriptable in tests.
-- GodotSteam's `SteamMultiplayerPeer` (`SteamTransport`) — lobbies, invites, relay.
-
-Because Godot's high-level multiplayer sits on top of a `MultiplayerPeer`, Steam is a
-transport swap plus a lobby UI, not a rewrite of game code. That is the whole reason
-Steam is deferred to a late phase.
 
 ---
 
@@ -948,13 +964,14 @@ top and bottom of the window.
   nothing about the screen holding it, or about the session.
 - A screen translates widget signals into `GameSession` calls, and `YearResult` into
   display updates.
-- All colours, fonts and styleboxes come from **one shared `Theme`** in
+- All colors, fonts and styleboxes come from **one shared `Theme`** in
   `assets/themes/`, applied once at the screen root and inherited. Components pick a
   look with `theme_type_variation` (`Heading`, `Numeric`, `Bull`, `Bear`, `Card`,
-  `PrimaryButton`, …) rather than setting their own colours.
-- `Palette` (`src/ui/palette.gd`) holds the colour constants and the Theme is
-  generated from them, so the two cannot drift. Scripts use `Palette` directly only
-  for genuinely **dynamic** colour — a price change is green or red depending on its
+  `PrimaryButton`, …) rather than setting their own colors.
+- `Palette` (`src/ui/palette.gd`) holds the color constants. Nothing generates
+  the Theme (`assets/themes/stalks_theme.tres`) from them: the two are kept in
+  step by hand, so a color changed in one must be changed in the other. Scripts use `Palette` directly only
+  for genuinely **dynamic** color — a price change is green or red depending on its
   sign, which no stylebox can express. That is not the same thing as a per-node
   override in a scene file, which stays banned.
 - Currency and signed-change formatting live in `Palette.format_money()` and
@@ -1009,6 +1026,14 @@ than parts of a screen:
   sale (D311). It has its own Don't show again, kept in `UserSettings.show_margin_sales`;
   the MARGIN dialog (`LoanPanel`) has the switch that turns it back on.
 
+Two development-only pieces belong to `Main` rather than to any screen.
+**`DevOverlay`** (`src/ui/widgets/dev_overlay.gd`) is a small panel pinned to the
+top-left corner for hosting and joining over a direct connection; `Main` adds it
+only when `OS.is_debug_build()` is true, and F1 hides it. **`LaunchArgs`**
+(`src/net/launch_args.gd`) reads command-line flags (`--host`, `--join`, `--seed`,
+...) that skip the menu and go straight into a match; it ignores everything in a
+release build. See [development.md](development.md) §6a.
+
 A widget knows nothing about the screen holding it: each emits what was asked
 for and the owner decides. `SettingsPanel` is the one exception, and knowingly
 so — it applies and saves its own settings, because nothing above it should
@@ -1037,7 +1062,7 @@ screen's Settings tab changes them.
 The game is always drawn at 640x360 and `Stage` enlarges it by a whole number,
 so every rung of the ladder fills its window exactly. In fullscreen the
 monitor's own size is the window, so the setting does nothing there and the
-panel greys it out rather than letting a player change a number and watch
+panel grays it out rather than letting a player change a number and watch
 nothing happen. See decisions.md D96, and D85 for the arrangement it replaced.
 
 ### The game is drawn into a viewport, and the window shows that picture
@@ -1045,7 +1070,7 @@ nothing happen. See decisions.md D96, and D85 for the arrangement it replaced.
 `Stage` (`src/ui/stage.gd`) is the root scene and the only thing that knows how
 big the monitor is. It holds a `SubViewport` of exactly 640x360 with `Main`
 inside it, and shows that picture through a `SubViewportContainer` enlarged by
-the largest whole number that fits the window, centred, with black around the
+the largest whole number that fits the window, centered, with black around the
 rest.
 
 ```
@@ -1067,7 +1092,7 @@ Three properties carry the whole design, and each is asserted in
 
 - **`stretch` on the container.** It is what makes the container do the
   enlargement, and it is also what makes Godot transform mouse coordinates into
-  the viewport for us. Without it the game would need its own pointer maths.
+  the viewport for us. Without it the game would need its own pointer math.
 - **`gui_embed_subwindows` on the viewport.** Dropdowns and tooltips are
   `Window`s, not `Control`s. Without this they are drawn in the window around
   the picture instead of in it.
@@ -1198,7 +1223,7 @@ Non-negotiable, and the thing most worth protecting:
 4. Integer rounding is specified, not incidental — splits round **up**, the loan
    minimum payment **truncates**. Both are tested.
 5. Range endpoints are **inclusive**, a deliberate divergence from the original's
-   max-exclusive C# behaviour. See `game-rules.md` §4.5.
+   max-exclusive C# behavior. See `game-rules.md` §4.5.
 6. **Money stops at a ceiling** (`MoneyRules.CEILING`, 4e18) rather than wrapping.
    - The products and sums that grow with wealth go through `MoneyRules.times`
      and `plus`: net worth, holdings value, trade costs and proceeds, and
@@ -1284,7 +1309,7 @@ special events in this mode, and the short squeeze became a meme stock (D209-D21
 | data | `news_bands.gd` | **S8.** `NewsBands`: the named conditions news is chosen by - mood, move, regime, surprise - and whether a whisper is about a company or an industry. Enums, `ANY` first (§8.1). Since D242 a line's `moves` and a whisper's `outcomes` are sets of bands, one bit each (`bit`, `fits`) |
 | data | `market_news.gd`, `industry_report.gd`, `company_news.gd`, `whisper.gd`, `npc_chatter.gd` | **S8.** One resource type per news category: an id, its conditions, its text and its `requires` (D199, D209-D212). Since D302 each also has `move_conditions` |
 | data | `move_condition.gd` | **D302.** `MoveCondition`: one movement condition on a news line - whose move (a named industry or company, or the line's own subject or its industry) and the moves that satisfy it. Kept inside its line in the book |
-| data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; eight ship, all placeholders (D199) |
+| data | `news_book.gd` + `news/*.tres` | **S8.** A file of news lines of any category. Every `.tres` in `src/data/news/` is loaded; nine ship, one per industry plus `market.tres`, `companies.tres` and `news_inbox.tres` (where lines written on the phone page wait, D356), and their lines are written, not placeholders |
 | data | `news_content.gd` | **S8.** Every news line, one sorted list per category, the traders' own chatter turned into `NpcChatter` lines. `ContentLibrary.news`, `EarningsMarket.news` |
 | data | `npc_chat_line.gd`, `npc_chat_keywords.gd`, `npc_chat_book.gd` + `chat/*.tres` | **Trader chat (D240, D256).** One reply a desk trader can give, by topic, strategy and case; the words that make a message one topic; a file holding either. Every `.tres` in `src/data/chat/` is loaded; all replies are placeholders |
 | data | `npc_chat_content.gd` | **C1-C2 (D256, D259).** Every chat reply and keyword list, and the check that they are fit to use. Loaded by `ContentLibrary.load_fundamentals` into `ContentLibrary.chat`, checked by its `validate()`. **Not** in `EarningsMarket` or its content key: the chat moves nothing |
@@ -1455,7 +1480,7 @@ sells everything except its target at the posted price, then spends
 `cash * conviction * appetite / 10000` on the target, rounding down to whole shares.
 SHORT keeps real short accounting: selling short adds the proceeds to its cash, its
 worth subtracts what buying back would cost, it pays dividends on what it is short,
-and a bankruptcy closes the short at zero in its favour (D164).
+and a bankruptcy closes the short at zero in its favor (D164).
 
 **Determinism (§5.4, D163).** Traders act in sorted id order. Each draws exactly
 twice a year, appetite then pick, before deciding anything. A decision reads only
@@ -1562,8 +1587,13 @@ GameplayScreen (base game's, unchanged around the boards)
                      the selected industry's report
     CompanyTab       pinned title line (COMPANIES < name >), then a scroll:
                      identity line with a TradeBox, CellRow earnings table,
-                     LedgerWidget, its news, investors, desk table with each
-                     trader's chatter under its line
+                     LedgerWidget, its news, investors, NPC ACTIVITY (the
+                     desk table) with each trader's chatter under its line.
+                     BERRY BONDS and My Mutuals and Me Inc. have pages of
+                     their own: the bond's rate, or the fund's price, move
+                     and dividend, by year, then NPC ACTIVITY; the fund's
+                     page also lists COMPANIES IN THE FUND, sortable
+                     (D403, D406-D409)
     MessagesTab      two ChatPanels side by side and the player list, each
                      name a Button with a StatusDot icon, then DESK and
                      CHAT ROOMS (§5.8, D192, D281)
@@ -1614,6 +1644,17 @@ the Company tab's write their axes as text characters, D338);
 `LedgerWidget` the price ledger, `YearDigestPanel` the year in review. Each
 emits signals with ids and knows nothing of the tab holding it.
 
+**Row hover** (D424-D427). A row that takes a click lights while the mouse is on
+it, and its cursor stays the plain one; the pointing hand is for underlined links
+(`CellRow.set_cell_link`) only. The lit look is a Theme type variation with the
+rest style's padding, so nothing moves: `TableLineHover`, `TableRowHover`,
+`CardHover`, `HeaderCardHover` and `PanelHover`, all filled with the selected
+line's band. `CellRow.HOVER_LOOKS` and `CompanyRow.HOVER_LOOKS` say which rest
+style takes which hover style; an Exchange company row lights whole, but only
+while the mouse is on its SYM or NAME. `MusicTrackRow` draws its own line, so it
+draws the hover style itself. A selected line and a bankrupt company's red row do
+not light. `tests/unit/test_row_hover.gd` covers it.
+
 **Trading** goes through the base game's handlers: `MarketTabs.buy_requested` is
 connected to the same `_on_buy_requested` as a base `StalkRow`. Every company shown
 on its own has a `TradeBox` (quantity, BUY, SELL): a board row, an industry's member
@@ -1655,8 +1696,18 @@ both (D345).
 **Dividers** between sections and between the items of a list are two theme type
 variations, `SectionRule` and `MinorRule`; a rule built in code comes from
 `src/ui/dividers.gd` (`Dividers.major()`, `Dividers.minor()`), so no tab sets a
-colour of its own (D254). The Industries tab is a `VBoxContainer` whose news column
+color of its own (D254). The Industries tab is a `VBoxContainer` whose news column
 alone is a `ScrollContainer`.
+
+**The look lock** (D390, D402, D404). `tests/unit/test_look_lock.gd` opens every
+StalkleHeads tab, each side panel page, the NEWS panel and the base game's board
+on the real playing screen, writes down each control's Theme style, place and
+size (and, for headings and buttons, their words and color), and compares that
+with the record in `tests/fixtures/look_lock.txt`. It reads two matches and keeps
+only what both give, and reads its own fixed copy of the news, companies and
+traders (`tests/fixtures/look_lock_content/`), so writing content does not fail
+it. A deliberate change to the look rewrites the record, as the test's header
+says. See [testing.md](testing.md) and `CLAUDE.md`, "Before touching any UI".
 
 **Collapse and sort** are held in `ExchangeTab` only (D182): the viewer's, not the
 match's.
@@ -1823,7 +1874,7 @@ strategy did (design §2.6, §12.1). It is a tool, not game code: everything is 
 | `tools/balance_report.gd` | The command-line entry point: reads arguments, runs the matches, prints the table |
 | `tools/balance/balance_match.gd` | One match: a real `GameState` from `EarningsMarket.new_game_state`, the ten strategies as real `PlayerState`s (FOLLOW copies the desk's richest trader since S4), their trading, the flow mode, net worth at the end |
 | `tools/balance/lever_year.gd` | `EarningsYearResolver` with the sweep's levers applied through its seams: `draw_company_earnings`, `valuation_performance`, `squeeze_chance_percent`, `squeeze_spike`, `flow_limit_fraction` (D161, D232) |
-| `tools/balance/levers.gd` | Balance overrides for a sweep (premium, GROWTH stay chance, ageing; since S4 the squeeze on or off, its chance and its size, and the SHORT traders' target; since S9 the income slope, the flow clamp and its long-match scale, the flag threshold, and the whisper count, odds, squeeze whisper and source weights), applied without touching `src/sim/` (D150, D166, D168, D232, D236, D237) |
+| `tools/balance/levers.gd` | Balance overrides for a sweep (premium, GROWTH stay chance, aging; since S4 the squeeze on or off, its chance and its size, and the SHORT traders' target; since S9 the income slope, the flow clamp and its long-match scale, the flag threshold, and the whisper count, odds, squeeze whisper and source weights), applied without touching `src/sim/` (D150, D166, D168, D232, D236, D237) |
 | `tools/balance/lever_desk.gd` | `NpcDesk` with the SHORT-target lever applied through its one seam, `choose_target`: the old slowest-grower rule, since the game's desk bets against the highest P/E (D168, D169); since S9 also the flag threshold, through `flagged_companies` (D232) |
 | `tests/unit/test_balance_smoke.gd` | 30 fixed-seed matches with loose bands, in the GUT suite |
 
@@ -1901,5 +1952,5 @@ How a save flows:
 | `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot has this project open or when a workflow commit holds anything but news |
 | `tools/news_inbox/godot_processes.ps1` | Which running Godot has this project open, read from each process's command line (D362) |
 | `tools/open_project.ps1`, `open_project.cmd` | The launcher: `pull.ps1`, then the editor on this folder. Where Godot is lives in the gitignored `tools/godot_path.local.txt` (D362) |
-| `.github/workflows/news-inbox.yml`, `news-page.yml` | The save workflow, and the one that publishes the page with the coverage report beside it |
+| `.github/workflows/news-inbox.yml`, `news-page.yml` | The save workflow, and the one that publishes the page; the coverage report is the page's Coverage tab (D366) |
 | `addons/news_flow_chart/core/news_book_editor.gd` | `file_away_inbox`, behind the News Flow tab's **File away inbox** button |

@@ -3,11 +3,13 @@
 Phased schedule for the port. Rules are in `game-rules.md`; structure is in
 `architecture.md`.
 
-**Status (updated 2026-12-04):**
+**Status (updated 2026-12-14):**
 
 - **Built:** Phases 0 to 7, every parity gap below, every Phase 8 follow-up
   except one, and the work under *Asked for after Phase 7* (StalkleHeads,
-  messages and chat rooms, trader chat, the music player, one more turn).
+  messages and chat rooms, trader chat, the music player, one more turn, the
+  News Flow Chart, writing news from a phone, the glossary, the market audit's
+  rules, the bond's and the fund's Company pages).
 - **Open:** the port is on a Steam beta branch; replacing the published game
   on the default branch is a separate decision
   ([publishing.md](publishing.md) §6).
@@ -18,7 +20,7 @@ specifies the economy exhaustively and says almost nothing about menus, settings
 lobby browser or the pause menu — all of which are functionality a player notices.
 `original-game-audit.md` inventories the whole of the shipped game and marks each
 piece ported, changed or missing; its **§17 gap list** is the outstanding parity work
-and is summarised below under *Parity gaps*.
+and is summarized below under *Parity gaps*.
 
 **Ordering principle:** the economy is built and fully tested *before* any UI exists,
 and networking comes *before* Steam. This is deliberate. The game is fundamentally a
@@ -123,7 +125,7 @@ year pipeline, with **41 new tests** (40 in `test_loan_rules.gd`, 1 added to
 `test_trade_rules.gd`) taking the suite to **108 tests / 12,754 asserts in about 2.8
 seconds**.
 
-Two details recovered from the original that changed the maths — the 11-year term
+Two details recovered from the original that changed the math — the 11-year term
 counter and the interest-only first year — are recorded in decisions.md D28, and the
 reference schedule in game-rules.md §9.2.1 was **corrected** as a result. One-loan-
 per-game is D27.
@@ -133,10 +135,10 @@ per-game is D27.
 - Annuity minimum payment: `principal / a(n, 6%)`, truncated to `int`
 - Max loan = 25% of net worth; minimum 100; one loan at a time; from Year 2
 - Yearly processing: years decrement → miss penalties (×1.10, ×1.15, bankruptcy on
-  third) → re-amortise → ×1.06 interest
+  third) → re-amortize → ×1.06 interest
 - Payment validation: ≥ minimum, ≤ cash, clamped to balance, overpay allowed,
   partial rejected
-- Re-amortisation after payment over `yearsRemaining − 1`
+- Re-amortization after payment over `yearsRemaining − 1`
 - Loan balance subtracted from net worth
 - Player bankruptcy: cash 0, net worth 0, holdings cleared
 
@@ -158,10 +160,10 @@ per-game is D27.
 - The pipeline processes loans, reports defaults, and skips loans entirely when
   disabled
 
-~~Holding the payment fixed instead of re-amortising leaves a residue — a guard test
-proving the annual re-amortisation is actually doing work~~ — **dropped.** This
+~~Holding the payment fixed instead of re-amortizing leaves a residue — a guard test
+proving the annual re-amortization is actually doing work~~ — **dropped.** This
 criterion was based on the incorrect schedule noted above. With the correct term
-counter the minimum barely moves, so the test would prove nothing. Re-amortisation
+counter the minimum barely moves, so the test would prove nothing. Re-amortization
 still matters for overpayment, which is covered.
 
 **Done when:** every loan rule in `game-rules.md` §9 has a passing test. ✅ Met.
@@ -177,7 +179,7 @@ still matters for overpayment, which is covered.
 - Ten `StalkDefinition` `.tres` files with the exact stat blocks from
   `game-rules.md` §3
 - 90 `SpecialEventDefinition` entries (45 bull, 45 bear), ported **verbatim**
-  including flavour text, bundled onto their stalks (decisions.md D29)
+  including flavor text, bundled onto their stalks (decisions.md D29)
 - `ContentLibrary` loads the directory in a deterministic order (D30) and validates
   it, collecting every problem rather than the first (D31)
 - Authoring instructions in `development.md` §6
@@ -208,7 +210,7 @@ seconds**.
 
 - `GameSession` (the interface the UI talks to) and `LocalSession` (offline,
   authoritative in-process) — `src/net/`
-- `Palette` and a generated shared `Theme` — all colour in one place
+- `Palette` and a generated shared `Theme` — all color in one place
 - Widgets: `StalkRow`, `HoldingRow`, `RankingRow`
 - The gameplay screen: market board, holdings, standings, header with cash and net
   worth, special-event panel, buy and sell with **live validation and visible
@@ -251,7 +253,7 @@ was misaligned from its rows by 20px, and by a further 8px whenever a scrollbar
 appeared. See D36.
 
 **Build:**
-- Shared `Theme` resource; all colours and fonts in one place
+- Shared `Theme` resource; all colors and fonts in one place
 - Widgets: stalk board row, holdings row, ranking row
 - Gameplay screen: available stalks, your stalks, cash, net worth, year, mood,
   rankings, special-event display
@@ -284,7 +286,7 @@ the penalty it will cost.
 
 This was **not** a change to the advisory rule in game-rules.md §9.5 — it is how
 that rule should have been implemented. The rule is that the game must never
-penalise a player for something it hid from them, while never taking the choice
+penalize a player for something it hid from them, while never taking the choice
 away. A confirmation does both: it guarantees the player saw the consequence, and
 they can still decline and take the penalty. The bottom-bar nag alone was easy to
 miss, which is exactly the failure the rule exists to prevent. See D53.
@@ -410,7 +412,7 @@ person on 2026-11-15, which is what the suite cannot prove (see the note on one
 
 ---
 
-## Phase 6 — Steam
+## Phase 6 — Steam ✅ Complete
 
 **Status: complete, on a Steam beta branch, not on the default branch.** Two Steam
 accounts on two machines have played full matches since 2026-11-15, including
@@ -431,7 +433,7 @@ Full detail, including the setup steps, is in
 - **Done:** researched which GodotSteam build to use. **GDExtension v4.24-gde**
   (Steamworks 1.65), from **Codeberg** — the GitHub repo is archived.
 - **Done:** App ID decided (1821800, D57), the GDExtension installed and
-  committed (D58), and the achievement catalogue pinned against the backend.
+  committed (D58), and the achievement catalog pinned against the backend.
 - **Done:** `SteamService`, `SteamTransport` and the lobby browser. Verified
   live on one machine — Steam starts, a real lobby is created, and the
   transport turns it into a working `SteamMultiplayerPeer`. Nothing in the
@@ -651,6 +653,26 @@ Kept here so the record of what exists stays in one place.
 - **Just one more turn** — a finished match can be played on. Solo **built
   2026-12-02** (D308), networked **built 2026-12-03** (D332, the host decides);
   manual tests BI and BN passed. Full record in one-more-turn-plan.md.
+- **The News Flow Chart** — **built 2026-11-27 to 2026-11-28** (D223,
+  D241-D244). A Godot editor tool for writing StalkleHeads news as chains of
+  news items joined by arrows, worked out from each item's `requires` list.
+  Full record in news-flow-chart.md.
+- **Writing news from a phone** — **built 2026-12-06 to 2026-12-07**
+  (D356-D369). A page on GitHub Pages shows the news coverage report and a
+  form; saving runs a workflow that builds and checks the line with the
+  game's own code in headless Godot and commits it. Full record in
+  plans/web-news-editor.md; setup in development.md.
+- **A glossary of financial terms** — **built 2026-12-13** (D414-D428). A
+  GLOSSARY page in the escape menu, with standard definitions from
+  Investor.gov where it has the term. Windows' help cursor shows over a
+  glossary term, and a right-click opens the glossary at that term.
+- **The market audit's rules** — **built 2026-12-10 to 2026-12-13**
+  (D383-D391, D400, D401, D410, D429). Changes to how StalkleHeads prices,
+  dividends, the index and the bond's rate move, from a measured audit of
+  many seeded matches. Full record in stalkleheads-market-audit.md.
+- **Company pages for BERRY BONDS and My Mutuals and Me Inc.** — **built
+  2026-12-12** (D403-D409). The bond's page shows its rate; the fund's shows
+  the companies in it. Both show NPC ACTIVITY.
 
 ---
 
@@ -1053,7 +1075,7 @@ Year 0, and `id`-based content identity.
 Not open questions for the port — settled for now, with the review scheduled:
 
 - **Should a player be able to take more than one loan per game?** The port
-  faithfully reproduces the original's one-loan-ever behaviour, which appears to be
+  faithfully reproduces the original's one-loan-ever behavior, which appears to be
   an oversight on its part. Repeat borrowing would let a player compound leverage
   across a long match, which suits a deeper financial model better than it suits the
   faithful port. If both are wanted it should become a `GameSettings` toggle rather

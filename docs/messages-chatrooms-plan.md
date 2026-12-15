@@ -112,7 +112,7 @@ after the avatar and BLOCK?. So the marquee is there for **room names** (up to
 24 characters, plus a count and a MEMBERS button, which does overflow: mockup 05)
 and as a safety net if the pane ever narrows.
 
-The behaviour is exactly the board's: cut at the edge, scroll to the end on
+The behavior is exactly the board's: cut at the edge, scroll to the end on
 mouse-over, hold, jump back. Clicks pass through.
 
 ### 2.3 Human players: Steam avatars, and a local build

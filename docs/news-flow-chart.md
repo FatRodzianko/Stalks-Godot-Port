@@ -6,8 +6,8 @@ D224, D225, D230).** §6 records the owner's answers that shaped the design.
 filters, more than one move, an industry as subject, and same-year links.
 **Added since, all built:** an editor smoke check (D300), movement conditions on
 every kind (D302) and scrolling a box into view (D303), in §3.2, §3.6 and §7.6.
-**Open:** nothing planned. Chain names (`src/data/news_chains.cfg`) are built but
-no chain has been renamed yet.
+**Open:** nothing planned. Chain names (`src/data/news_chains.cfg`) are built;
+one chain has a name so far (`mkt_any_any_2`, "war-on-whales").
 
 The News Flow Chart is an editor tool for writing StalkleHeads news as connected
 chains. Take a market headline that leads to an industry headline, which in turn
@@ -210,7 +210,7 @@ from left to right with `GraphEdit.arrange_nodes`. The **Arrange** button does i
 again. If you drag a box, it moves, but its position is not saved.
 
 **A chain is named automatically, and can be renamed.** By default, a chain is
-labelled with the id of its root, for example `mkt_bear_crash_1`. **Rename
+labeled with the id of its root, for example `mkt_bear_crash_1`. **Rename
 chain** gives it a name of your own, such as "Oil crisis". Names are the one
 thing the tool stores, in `src/data/news_chains.cfg`: a plain text file of
 `root id = name`. The file sits beside `src/data/news/`, not inside it, so the
@@ -349,6 +349,7 @@ addons/news_flow_chart/
     news_layout.gd            Arrange, top to bottom as a tree; where a new box goes (D226, D227)
     news_edit_history.gd      undo and redo outside the editor, in the tests (Phase 4, D230)
     news_filter.gd            what the Filter strip lets through (Phase 5, D241)
+    news_coverage_report.gd   Update report: runs the coverage page in its own process (D346, D363)
   check/
     write_news_problems.gd    the validator, run headless in a process of its own (Phase 2)
   ui/                         Control scenes, testable in GUT's scene tree
@@ -409,7 +410,8 @@ The plan as written:
   on the retired list. Add `src/data/news_retired_ids.txt`, empty.
 - The `core/` scripts: `news_graph.gd`, `news_id_maker.gd`,
   `news_book_router.gd`, `news_book_editor.gd`, `chain_names.gd` and
-  `field_choices.gd`.
+  `field_choices.gd` (built as `news_chain_names.gd` and
+  `news_field_choices.gd`).
 - A commit of its own that re-saves the eight books from the editor. The one-time
   reordering (§1.1) is then never mixed into later work.
 

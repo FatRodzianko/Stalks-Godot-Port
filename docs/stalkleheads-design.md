@@ -72,7 +72,7 @@ as five properties that can be, and the rest of this document is held to them.
 
 | # | Property | How it is checked |
 |---|---|---|
-| **P1** | **Every point of every price movement has a published cause.** Given a company's year, the movement decomposes into named terms that sum exactly to the realised change. | A test asserts the ledger sums to the delta, for every company, every year, over many seeds. [§3.5](#35-the-price-identity-and-the-movement-ledger) |
+| **P1** | **Every point of every price movement has a published cause.** Given a company's year, the movement decomposes into named terms that sum exactly to the realized change. | A test asserts the ledger sums to the delta, for every company, every year, over many seeds. [§3.5](#35-the-price-identity-and-the-movement-ledger) |
 | **P2** | **A player who reads the information wins more often than one who does not** — by enough to feel earned. | Measured: strategy win shares over 600 seeds. [§2.1](#21-what-was-measured) |
 | **P3** | **A player who reads nothing is still in the game.** Ignoring every tab must not be ruinous. | Measured: the no-reader's median net worth against the readers'. |
 | **P4** | **No single mechanical rule dominates a match of typical length.** If one column of the board decides a 10-year game, the mode is a lookup table, not a market. | Measured: the leading strategy's win share at the default length. Target: under 30% with nine contenders. |
@@ -197,7 +197,7 @@ bond's win share rises to 41%.
 This is not a criticism of the original — it is a party game of bets on a random
 number generator and it is enjoyable as exactly that. But it is a measured, concrete
 statement of **why this mode is worth building**: in the shipped game there is almost
-nothing to analyse, and the dominant strategy is to not play. Any version of
+nothing to analyze, and the dominant strategy is to not play. Any version of
 StalkleHeads that beats those numbers on P2 and P4 is an improvement, and the figures
 above are the baseline to beat.
 
@@ -264,7 +264,7 @@ Narrowing the premium spread to 40% of its first-draft width:
 
 So ×0.4 captures essentially all of the benefit while keeping some of the "market pays
 up for growth" character that makes P/E worth reading at all. Going all the way to zero
-buys nothing. **The lesson generalises: any bounded, mean-reverting quantity that
+buys nothing. **The lesson generalizes: any bounded, mean-reverting quantity that
 enters the price is an arbitrage, however deeply it is buried.** That is now three
 layers deep and worth checking against any future addition.
 
@@ -290,7 +290,7 @@ The consequences are the whole design:
   real skill with a real, bounded payoff, rather than a mechanical pump.
 - **Every point is accountable** (P1). The year's change decomposes into earnings,
   multiple, industry standing, event, and event decay, and those terms sum to the
-  realised number. That decomposition is a *screen* — see
+  realized number. That decomposition is a *screen* — see
   [§7.5](#75-tab-4--company).
 - **All the uncertainty is forward-looking.** What a player cannot know is next
   year's earnings regime, next year's industry roll, next year's mood and next year's
@@ -381,7 +381,7 @@ they do four jobs that nothing else does:
    positions and rules *are* information provided. Measured: `FOLLOW`, which does
    nothing but copy the best-performing trader, wins 16.8% of ten-year matches — the
    third-best strategy of nine.
-2. **It is reflexive, and reflexive in the player's favour. Still true, and now
+2. **It is reflexive, and reflexive in the player's favor. Still true, and now
    quantified rather than feared.** Net worth is computed from the posted price, so
    raising the posted price of something you hold flatters your own score. Two things
    contain it: the clamp (§3.10) bounds the effect at 5% of fair value, and the NPC
@@ -483,7 +483,7 @@ decision is how many decimal places to show. The answer is one.
 
 What makes P/E *useful* rather than merely present is that the board shows it next to
 its industry's average (§7.2). A company on 9.4 in an industry averaging 13.1 is
-cheap relative to its peers, and the player has made that judgement by looking at two
+cheap relative to its peers, and the player has made that judgment by looking at two
 adjacent numbers. That is the design target for how hard the analysis should be.
 
 ### 2.6 Re-measured on the approved roster
@@ -669,7 +669,7 @@ industry is on, and there is a simple test for it:
 
 | Set | Does code branch on each value? | So |
 |---|---|---|
-| Regimes | **Yes.** Each has its own row in the transition matrix, its own growth band, its own payout ratio, and ageing applies to two of them only | Enum. Adding a sixth regime *should* need code, because it needs new rules |
+| Regimes | **Yes.** Each has its own row in the transition matrix, its own growth band, its own payout ratio, and aging applies to two of them only | Enum. Adding a sixth regime *should* need code, because it needs new rules |
 | NPC strategies | **Yes.** Each is a different trading rule, written as code | Enum |
 | Industries | **No.** Every industry is handled identically: roll its performance, average its members, apply its beta. What differs is its name, its members and its news | Content |
 
@@ -678,7 +678,7 @@ usual line between *data-driven* and *code-driven* design, and the cost of getti
 wrong runs both ways. An enum for content means two places to keep in step: the enum
 entry, and a resource anyway, because an industry still needs a display name and news
 that do not belong in a script. A resource for a closed set means the code ends up
-matching on strings to decide behaviour, which is the typo risk with none of the
+matching on strings to decide behavior, which is the typo risk with none of the
 benefit.
 
 **So: keep `StringName`, and catch the typo where this project already catches typos.**
@@ -710,7 +710,7 @@ it:
 > thing they really share are the idea of buying/selling stalks, the stalk names and
 > the stalk descriptions.
 
-What that licence is spent on - each of these now a measured improvement rather than a
+What that license is spent on - each of these now a measured improvement rather than a
 compromise:
 
 | Freed | What this mode does instead | Why |
@@ -884,7 +884,7 @@ chain into something a player has to actually think about:
   good company toward the left-hand (better) columns. Range −10 to +10. A quality-25
   company like strYker!!! is five points likelier to fall out of `GROWTH` than a
   quality-60 one like Springfield.
-- **Ageing — a good run cannot last forever.** Each consecutive year in `GROWTH` or
+- **Aging — a good run cannot last forever.** Each consecutive year in `GROWTH` or
   `SLOWING` adds **10 points** to the roll, pushing it right. So `GROWTH`'s stay chance
   runs 42, 32, 22, 12 over a four-year run: a second year of growth is already less
   likely than not, and a fourth is rare. This is the brief's "a fast grower slows, then
@@ -1051,8 +1051,11 @@ WHY THE PRICE MOVED          year 7      112 -> 128      +16
   total                      +16
 ```
 
+Since D412 the "this year's event" line also counts a short squeeze's move, so a
+squeezed company's ledger still balances.
+
 **This must balance, and that is a test**, not a hope: for every company in every
-year of a many-seeded run, the terms sum to the realised delta. Any future change that
+year of a many-seeded run, the terms sum to the realized delta. Any future change that
 breaks the identity fails it loudly. The ledger is also what makes P1 real rather than
 rhetorical — the player is not told *that* prices mean something, they are shown the
 arithmetic.
@@ -1117,7 +1120,7 @@ after the event, and dividends are still paid after splits.
 ### 3.7 Money is int, ratios are float
 
 **The first draft got this wrong.** It stored every ratio as a fixed-point integer —
-the multiple in tenths, earnings per share in cents — to honour [D4](decisions.md).
+the multiple in tenths, earnings per share in cents — to honor [D4](decisions.md).
 The owner's note asked whether that was necessary, and it is not. The scheme is
 replaced.
 
@@ -1150,7 +1153,7 @@ and determinism was overstated, because **the shipped game already does this**:
 - [`loan_rules.gd:40`](../src/sim/loan_rules.gd) computes the annuity factor with
   `pow(1.0 + ANNUAL_RATE, years)` — a float, and a transcendental function at that —
   and truncates the resulting minimum payment to `int`. That ±1 truncation drift is a
-  *documented, tested* behaviour ([game-rules.md §9.2](game-rules.md)).
+  *documented, tested* behavior ([game-rules.md §9.2](game-rules.md)).
 - [`random_range_price_model.gd:60`](../src/sim/random_range_price_model.gd) multiplies
   a price delta by a float softening multiplier and truncates with `int()`.
 
@@ -1368,7 +1371,7 @@ slope is the tuning lever; halving it is the first thing to try in S9.
    personifies.
 2. **It removes the second place the mood mattered.** With the mood derived (§3.1) and
    dividends from earnings, nothing in the model needs to know whether the year was
-   labelled bull or bear. The label becomes purely a report.
+   labeled bull or bear. The label becomes purely a report.
 3. **It makes the regime visible in the cash.** A company cutting its dividend has
    changed regime, and a player who notices the cash stop arriving has learned
    something before they opened any tab. With policies, a cut means more: a company
@@ -1434,7 +1437,7 @@ why two bankruptcy passes exist; here there is one delta and it includes the eve
 **Step 13 is after everything.** NPC traders act on the published, settled state, so
 what a player sees of their positioning is a true record of decisions made on
 information the player also has. It also means their activity cannot influence the year
-it happened in, only the next — which is both the lag that makes their behaviour
+it happened in, only the next — which is both the lag that makes their behavior
 *readable* and the reason the `flow` term persists rather than reverting (§3.5).
 
 **An event whose target is already bankrupt.** [D24](decisions.md) skips it and leaves
@@ -1592,7 +1595,7 @@ conditions:
   draw in the match, which makes the stream depend on history in a way no test will
   catch until it is a bug in play. **Draw first, then decide whether to use it** — the
   per-trader appetite draw (§5.1) happens before the decision for exactly this reason,
-  not only to vary the behaviour.
+  not only to vary the behavior.
 - Their decisions are a pure function of `(GameState, NpcTraderState, rng)`. No wall
   clock, no node lookups, nothing from the UI.
 - Their positions travel in the snapshot ([§9](#9-reaching-the-client)) rather than
@@ -1612,7 +1615,7 @@ The brief is right that this is where the mode most plausibly dies. Four tabs of
 financials, once a year, with a ready-up gate and friends waiting, is a recipe for one
 person reading and five people bored.
 
-The three answers below are the design's actual defence, and the third is the
+The three answers below are the design's actual defense, and the third is the
 important one.
 
 ### 6.1 Four tiers of engagement
@@ -1636,7 +1639,7 @@ matches, which is a correct answer rather than an argument.
 
 **Tier 2 is still where the mode wants most players to live**, because it is the
 cheapest: two adjacent numbers on the main board, no tab switching, no arithmetic, no
-memorised table.
+memorized table.
 
 **Tier 3 draws level with tier 2 at ten years and does not pass it**: on the approved
 roster `TREND` and `LOWPE` win 22.0% and 22.2%, with `TREND` ahead on median (18,721
@@ -1824,7 +1827,7 @@ central number mean something, and it is why grouping beats a flat sorted list a
 default.
 
 **No verdict column.** No "cheap"/"expensive" marker, no arrow saying which way the
-model thinks the price will go. The comparison *is* the gameplay and labelling it would
+model thinks the price will go. The comparison *is* the gameplay and labeling it would
 hand the player the answer. A marker is specified in question 9 of
 [§14](#14-open-questions-for-the-owner) as a fallback if play shows tier 2 is too hard to
 reach, not as a default.
@@ -1960,7 +1963,7 @@ down?", this is the answer, and it is arithmetic rather than a story.
 **The regime is named on screen** ("SLOWING, 2nd year"), which is a choice worth
 flagging. The alternative is to make the player infer it from the earnings series, as
 Animal Crossing hides its price pattern. Naming it is recommended because the project
-has a standing rule against penalising a player for something the game hid from them
+has a standing rule against penalizing a player for something the game hid from them
 ([game-rules.md §9.5](game-rules.md)), and because the *useful* part — what the regime
 will do next, and how many years it has left to run — still has to be worked out from
 the published transition table. Question 8 in [§14](#14-open-questions-for-the-owner).
@@ -2023,7 +2026,7 @@ The owner will write the words. This section is the **structure** those words go
 what categories exist, what fields each carries, and how the game chooses one at
 runtime.
 
-**No flavour text has been written here.** Every example below reads
+**No flavor text has been written here.** Every example below reads
 `[… placeholder]`, deliberately. The owner writes all flavor text: taglines, jokes and
 anything whose job is tone belong to the owner, placeholders stay until the owner
 writes the words, and an empty label beats an invented one; the game's voice already exists in the original's events
@@ -2062,7 +2065,7 @@ one at load and a typo cannot produce content that never fires. The bands:
 | `mood` | `BULL`, `BEAR`, `ANY` |
 | `move_band` | `CRASH` (≤ −15%), `DOWN` (−15…−3), `FLAT` (−3…+3), `UP` (+3…+15), `SURGE` (≥ +15%), `ANY`. For the market index, CRASH and SURGE are at ±25% (decisions.md D401), and ±35% for a company (D429) |
 | `regime` | the five regimes of §3.3, or `ANY` |
-| `surprise_band` | `MUCH_WORSE`, `WORSE`, `AS_EXPECTED`, `BETTER`, `MUCH_BETTER` — actual growth against the regime's midpoint |
+| `surprise_band` | `MUCH_WORSE`, `WORSE`, `AS_EXPECTED`, `BETTER`, `MUCH_BETTER` — actual growth against the regime's midpoint, damped and retained as real growth is (D202), with a DISTRESS company's loss taken out too (D391); see `NewsSelector.expected_growth` |
 | `standing_band` | `CHEAP`, `FAIR`, `RICH` — the company's P/E against its industry average |
 
 **Whisper triggers are named state predicates**, each one a real condition on real
@@ -2071,7 +2074,7 @@ state, computed in `sim` and asserted in tests:
 | Trigger | True when |
 |---|---|
 | `HIGH_SHORT_INTEREST` | The `SHORT` trader's position exceeds the threshold (§5.3) |
-| `THIRD_GROWTH_YEAR` | A company has held `GROWTH` for three years — ageing is about to bite |
+| `THIRD_GROWTH_YEAR` | A company has held `GROWTH` for three years — aging is about to bite |
 | `MARGIN_SLIPPING` | Margin fell while revenue rose |
 | `PE_ABOVE_INDUSTRY` | P/E more than 20% above its industry average |
 | `PE_BELOW_INDUSTRY` | More than 20% below |
@@ -2240,25 +2243,29 @@ the price. Even a perfect source predicts earnings, not the chart.
 
 Each whisper comes from a **source**, rolled per whisper (not written into the line),
 and shown beside it. The source decides how far the band the whisper speaks for is
-from the true one. Names are the owner's; the numbers are a first proposal:
+from the true one. Names are the owner's; the numbers are D253's retune of a first
+proposal (85/60/40/30/20 true), as in `WhisperRules.ODDS`:
 
 | Source | Names the true band | One band off | Two or more off |
 |---|---|---|---|
-| Rock Solid | 85% | 15% | 0% |
-| Credible | 60% | 35% | 5% |
-| Hit-or-miss | 40% | 35% | 25% |
-| Questionable | 30% | 35% | 35% |
-| Gossip | 20% | 30% | 50% |
+| Rock Solid | 65% | 35% | 0% |
+| Credible | 40% | 35% | 25% |
+| Hit-or-miss | 30% | 35% | 35% |
+| Questionable | 20% | 35% | 45% |
+| Gossip | 10% | 30% | 60% |
 
 - **One band off** goes up or down with equal chance, or the only way there is at
   the edge (`MUCH_BETTER` can only be off to `BETTER`).
 - **Two or more off** picks evenly among the bands that far away.
-- So a Credible "much better" almost always means better or much better, and very
-  rarely a bad year; Gossip is a weak hint at best.
-- How often each source is rolled: Rock Solid 15%, Credible 15%, Hit-or-miss 25%,
-  Questionable 25%, Gossip 20% (D238; evenly before S9). The good sources are heard
-  less often, so reading the whispers is worth less, while each name keeps its
-  honesty.
+- So a Credible "much better" means better or much better three times in four (at
+  D253's odds); Gossip is a weak hint at best.
+- How often each source is rolled: Rock Solid 5%, Credible 10%, Hit-or-miss 25%,
+  Questionable 30%, Gossip 30% (D253, `WhisperRules.SOURCE_WEIGHTS`; 15/15/25/25/20
+  under D238, evenly before S9). The good sources are heard less often, so reading
+  the whispers is worth less, while each name keeps its honesty.
+- **Reputation shifts both (D304).** Each source's word rises or falls with how its
+  whispers turn out; a whisper is bent by the odds of the word its source has now,
+  and heard as often as that word's weight.
 
 #### How many, about whom
 
@@ -2951,7 +2958,7 @@ packet is smaller than the loans match's only because no player carries a loan.
 ### 9.3 Migration, rejoining, and a player who is away
 
 All three already work and all three constrain this design. Nothing below is new
-behaviour; it is the checklist this mode has to satisfy.
+behavior; it is the checklist this mode has to satisfy.
 
 **Satisfied in S6** ([D176](decisions.md)-[D178](decisions.md)), each row tested
 in `test_wire.gd` by comparing a client's copy with the host's field by field. One
@@ -2986,7 +2993,7 @@ A match is one mode or the other, chosen before it starts and never changed.
   **a lobby that did not publish something has that part left out.** Lobby data is
   strings read back with `to_int()`, which answers 0 for an absent value — which is
   exactly what a lobby from an older build looks like. So a lobby with no `mode` key
-  shows no mode, rather than being labelled as the base game and surprising a joiner.
+  shows no mode, rather than being labeled as the base game and surprising a joiner.
 - **A rejoin needs no change.** The remembered record is a lobby id and nothing else
   ([D111](decisions.md)), and the mode arrives with the settings in the welcome.
 
@@ -3062,7 +3069,7 @@ start, and nothing during the year ever asks which mode it is.
 draft's three. `PriceModel` is not changed and not reused: the earnings price is the
 identity of §3.5, computed once per company inside the new pipeline, and squeezing it
 through `next_change(stalk, mood, state, rng)` would mean passing a mood that does not
-exist yet. The seam [D6](decisions.md) built is honoured rather than used — it was a
+exist yet. The seam [D6](decisions.md) built is honored rather than used — it was a
 promise that the year pipeline would not need rewriting for a new price model, and that
 promise holds for the base game; StalkleHeads is a new year, not a new price.
 
@@ -3070,9 +3077,9 @@ promise holds for the base game; StalkleHeads is a new year, not a new price.
 takes the year's mood and draws from that mood's bag, and in StalkleHeads the event is
 drawn before the mood exists. The proposal is that it draws from the bag of **last
 year's reported mood**, which is the same one-year lag that keeps sentiment
-non-circular (§3.1), so a bull year tends to be followed by bull-flavoured news. Year 1,
+non-circular (§3.1), so a bull year tends to be followed by bull-flavored news. Year 1,
 having no previous year, draws from the bull bag. The alternative — one merged bag — is
-simpler and loses the flavour; it is a content question as much as a code one.
+simpler and loses the flavor; it is a content question as much as a code one.
 
 Everything else is new files: `src/sim/` gains the fundamentals, the regimes, the
 valuation, the index, the NPC desk, the news selector and `EarningsYearResolver`;
@@ -3110,21 +3117,22 @@ is now an input to every price through `flow`, so it cannot come last.
 | Phase | What | Rough size | Two Steam accounts? | Waits on §14 |
 |---|---|---|---|---|
 | **S0 — Guard the base game** ✅ **Done 2026-11-21** | The P5 golden-history test, written and passing **before any other change**: a seeded 99-year base match, hashed. **Delivered:** `tests/unit/test_golden_history.gd` — shipped content, three scripted players (a rotating trader, a borrower who defaults in year 5, a borrower who misses once and overpays), every year's prices, deltas, splits, bankruptcies, mood, event, dividends, loan assessments, cash, holdings, net worth, standings and game end written as sorted text and compared by sha256. Shown to fail on two deliberate perturbations. See [D127](decisions.md) | Small | No | — |
-| **S1 — Fundamentals** ✅ **Done 2026-11-21** | Regimes and the matrix, ageing, recovery, the long-match damping ladder; revenue, margin and earnings per share; `IndustryDefinition` and the validator check; sentiment and the multiple; the price identity with `event_carry` and `flow`; the ledger; payout-ratio dividends; the split at 300. Pure `sim`, headless. **Delivered:** `EarningsRegime`, `CompanyProfile` and `IndustryDefinition` in `src/data/`; `RegimeRules`, `CompanyState`, `IndustryState`, `ValuationRules`, `PriceIdentity`, `PriceLedger` and `DividendRules` in `src/sim/`; `ContentLibrary.load_fundamentals()` with the industry, ticker and range checks and a new `warnings` list; 18 company profiles and 6 industries as placeholder `.tres`; 75 tests in four new files. **Scope:** no year pipeline - the pieces are called in §4's order by a stand-in loop in `test_price_ledger.gd`, and S3 builds the real one; flow takes net shares as a plain input until S4. Decisions D128-D135 (including where this document contradicts itself), the §15 decisions recorded as D136-D143 | Largest single phase | No | 3 |
+| **S1 — Fundamentals** ✅ **Done 2026-11-21** | Regimes and the matrix, aging, recovery, the long-match damping ladder; revenue, margin and earnings per share; `IndustryDefinition` and the validator check; sentiment and the multiple; the price identity with `event_carry` and `flow`; the ledger; payout-ratio dividends; the split at 300. Pure `sim`, headless. **Delivered:** `EarningsRegime`, `CompanyProfile` and `IndustryDefinition` in `src/data/`; `RegimeRules`, `CompanyState`, `IndustryState`, `ValuationRules`, `PriceIdentity`, `PriceLedger` and `DividendRules` in `src/sim/`; `ContentLibrary.load_fundamentals()` with the industry, ticker and range checks and a new `warnings` list; 18 company profiles and 6 industries as placeholder `.tres`; 75 tests in four new files. **Scope:** no year pipeline - the pieces are called in §4's order by a stand-in loop in `test_price_ledger.gd`, and S3 builds the real one; flow takes net shares as a plain input until S4. Decisions D128-D135 (including where this document contradicts itself), the §15 decisions recorded as D136-D143 | Largest single phase | No | 3 |
 | **S2 — Balance tooling** ✅ **Done 2026-11-21** | The probe of Appendix A rebuilt as a `tools/` script over the **real** `sim` code, reporting the strategy table of §2.1. Its first job is to reproduce Appendix A's numbers; if it cannot, either the probe or the implementation is wrong, and that must be settled before tuning anything. **Delivered:** `tools/balance_report.gd` (arguments for years, seeds, first seed, strategies, player flow; 400 ten-year matches in about 4 s); `tools/balance/balance_match.gd`, the nine strategies and the trading loop; `tools/balance/stand_in_year.gd`, a §4-order year over the S1 classes that **S3 replaces**; `tests/unit/test_balance_smoke.gd`, 30 fixed-seed matches with loose bands, about 1 s. Nothing added to `src/`. **Finding: the probe's TREND strategy was mis-measured, and P4 failed at ten years** (TREND 48.5%) — see Appendix A and [D149](decisions.md). **Then swept and fixed** (2026-11-22): GROWTH's stay chance 58 → 42 and premium 0.6 → 1.2, leader about 28% ([D150](decisions.md), [D151](decisions.md)); the sweep's levers are tool arguments. No FOLLOW and no desk flow until S4. Decisions D144-D149 | Small to build, open-ended to use | No | — |
 | **S3 — The pipeline** ✅ **Done 2026-11-22** | `YearSettlement` extracted from `YearResolver` (P5 must stay green); `EarningsYearResolver` running §4 steps 1–10; the derived mood; the event drawn from last year's mood; Mutuals as an index; the bond as the yardstick. **Delivered:** `YearSettlement` (loans, net worth, standings, game end, closing the year) moved out of `YearResolver` by a pure move, `GOLDEN_HASH` unchanged ([D152](decisions.md)); `EarningsMarket` on `GameState.market`, building a twenty-row board (eighteen companies, the bond, the index) and an event pool without the index's events ([D160](decisions.md), [D154](decisions.md)); `EarningsYearResult`; `EarningsYearResolver`, §4 steps 1–10 then the settlement, with the mood derived from the index move and last year's move as sentiment ([D153](decisions.md)), the event from last year's bag and the bull bag in year 1, one bankruptcy pass ([D155](decisions.md)), the bond paying its coupon in every year with its yardstick readouts ([D156](decisions.md)), Mutuals as an index of all eighteen companies' pre-split moves paying their average dividend ([D157](decisions.md)), and Yearly Change including the event ([D158](decisions.md)); `GameSettings.multiple_loans_enabled`, off by default, one loan at a time, sent in the snapshot ([D159](decisions.md)); the balance tool moved onto the real pipeline and `stand_in_year.gd` deleted ([D161](decisions.md)); `test_earnings_year_resolver.gd`, 45 tests, plus loan and snapshot tests. **Measured:** TREND 29.6%, LOWPE 23.9% over 4,000 ten-year seeds, so P4 holds by 0.4 points. **Scope:** flow is still a plain input; nothing selects the mode or turns the loans toggle on (S5); nothing on screen (S7). Decisions D152-D161 | Medium | No | 2, 4, 7, 14 |
 | **S4 — The NPC desk** ✅ **Done 2026-11-22** | About twenty-four traders, the eight strategies, the per-trader appetite draw, sorted order and fixed draw count; recording net shares traded into `flow`; short interest and its event weighting. **Then re-run S2**: `flow` is clamped and measured as free only at 5%, so this is where that is confirmed or not. **Delivered:** `NpcStrategy` and `NpcTraderDefinition` in `src/data/`, with 24 trader files in `src/data/traders/` (three per strategy, 8,000 cash and conviction 45 as the probe had, names and chatter placeholders) and the squeeze template `src/data/squeeze/short_squeeze.tres`; `ContentLibrary.load_fundamentals()` loads and validates both ([D162](decisions.md)); `NpcDesk`, `NpcTraderState`, `NpcDeskYear` and `ShortInterestRules` in `src/sim/`; the desk on `EarningsMarket.desk`, acting at §4 step 13 after the settlement, in id order, two draws per trader, its net shares recorded through `EarningsMarket.record_trade` as next year's flow ([D163](decisions.md)); the SHORT trader with real short accounting and players unable to short ([D164](decisions.md)); short interest flagged at 10% of shares outstanding, and a squeeze in place of the bag draw one flagged year in four, the roll drawn every year ([D165](decisions.md)); the balance tool's FOLLOW, `--flow` modes and squeeze levers ([D166](decisions.md)); `test_npc_desk.gd`, 41 tests. **Measured: P4 fails as shipped, LOWPE 41.8%** over 4,000 ten-year seeds; it holds at 28.9% with the squeeze off. Nothing in `src/` was retuned ([D167](decisions.md), Appendix A). **Then** the owner moved SHORT's target to the highest P/E: P4 holds as shipped, `LOWPE` 27.7% ([D168](decisions.md), [D169](decisions.md)), and the squeeze ships with flow's cost accepted until S5 ([D170](decisions.md)). **Scope:** players' trades are not yet recorded into flow in the game, because `MatchAuthority` cannot run this mode until S5, which must call `record_trade` and pass the squeeze template; nothing sends the desk (S6) or shows it (S7); chatter is not chosen (S8). Decisions D162-D170 | Medium | No | 10, 11 |
 | **S5 — Mode and lobby** ✅ **Done 2026-11-22** | `GameSettings.mode`, picking the resolver at match start, mode selection on the title screen, the lobby key, the browser row. **Also:** record players' trades into `flow` through `MatchAuthority`, then re-run the balance tool at 4,000 ten-year seeds; if the leader passes 30%, tighten the flow clamp first ([D170](decisions.md)). **Delivered:** `GameMode` in `src/data/` and `GameSettings.mode`, the base game by default; `MatchSetup` in `src/sim/`, the one place the mode is read: content, board, pipeline, and `multiple_loans_enabled` on for StalkleHeads ([D159](decisions.md)); `YearPipeline`, the base class of both resolvers, which `MatchAuthority` holds and tells about every accepted trade, so a player's trade is next year's flow in this mode and nothing in the base game; the squeeze template passed to `EarningsYearResolver`; a **Game** row on the title screen inside the fixed card; the lobby key `mode` as a word and the browser row naming the mode first, nothing for a lobby that published none; `mode` in the snapshot, and a joining client loading the companies when the host's settings say StalkleHeads; a promoted host refusing a StalkleHeads match, since its market is not on the wire until S6 ([D171](decisions.md)); `test_game_mode.gd`, 33 tests. **Measured:** LOWPE 27.7% over 4,000 ten-year seeds, identical to D170, because the tool already recorded players' trades the same way; the clamp is not tightened ([D172](decisions.md)). **Scope:** the playing screen is the base game's, showing the twenty-row board (S7); no migration or rejoin of a StalkleHeads match (S6); the browser row, a two-account join and the take-over refusal were checked by hand on 2026-11-22, manual steps C1-C5 in [manual-testing.md](manual-testing.md), all passing. Decisions D171-D172 | Small | Yes, for the browser row | — |
 | **S6 — The wire** ✅ **Done 2026-11-22** | Inputs-travel encoding, packed history rows, the desk in the snapshot, derive-on-client; migration and rejoin in a StalkleHeads match; the payload measured rather than estimated. **Delivered:** `src/net/market_sync.gd`, called by `StateSync` only for a match with a market, so the base game's snapshot and year record are unchanged (a test pins their keys; the golden hash did not move). **The snapshot** carries the market's state as packed blocks - per company six reals and seven integers, per industry its performance and roll, the market's scalars, the flow input, the event bags, and every NPC trader's book, sparse - and a client rebuilds every readout with `CompanyState.derive_readouts`; a `content_key` fingerprint refuses a host running different content ([D176](decisions.md)). **The event bags** travel with the market, so a promoted host deals the departed host's next event ([D177](decisions.md)). **A year** travels as its draws - industry rolls, each company's regime, growth roll and net shares priced, the squeeze, the desk's record - and the client replays it through the resolver's own second half, `EarningsYearResolver.replay_year`, so host and client run one implementation; a welcome replays the whole history from year 0 in under 0.2 s ([D178](decisions.md)). `HostSession.take_over` now accepts a StalkleHeads match. Two changes to what the match computes, both proven harmless by a fingerprint of three 99-year matches: a failed company's valuation readouts are cleared, and the resolver records its draws. `test_wire.gd`, 24 tests: every snapshot and every live year of three 60-year matches identical to the host's to the bit, a welcomed history year for year, a rejoiner equal to a player who stayed, **a promoted host making the same thirty years the old host would have**, the same over ENet, the refusals, the payload under a ceiling. `tools/wire_report.gd` measures the payload. **Measured:** snapshot 11.1 KB, welcome 153 KB at ten players and 99 years; see §9.2. **Scope:** nothing on screen (S7); Steam itself not exercised, manual steps D1-D4 in [manual-testing.md](manual-testing.md), all passing on 2026-11-22, as did a rematch afterwards. Decisions D176-D178 | Medium | Yes | — |
-| **S7 — Interface** ✅ **Done 2026-11-22** | Tab host; the Exchange board with tickers, collapsible industry groups, in-group sorting and the HELD column; the Market, Industries and Company tabs; the chart widget; the ledger widget; the year digest. **Delivered:** `GameplayScreen` puts `MarketTabs` (`src/ui/screens/stalkleheads/`) in place of the three boards the first time its state has a market; the base game's screen is unchanged ([D180](decisions.md)). **EXCHANGE**: twenty rows under six industry headers plus INDEX & BOND, each header carrying its average P/E and year; tickers beside the scrolling names; clicking a header collapses it, clicking a column heading sorts every group by it and never across one; HELD with one quantity box and B/S per row, checked by the same rules the authority enforces; down the right CASH, NET, the rankings, THE DESK by strategy and SHORT INTEREST. **MARKET**: index level, market P/E, mood with bull years, breadth, risk-free rate, the index by year as a text chart, the year's news, the mood row. **INDUSTRIES**: the six industries' year, three-year and standing moves, average P/E and revenue share, a signed chart of the selected industry by year, its members' shares. **COMPANY**: walked with < and >; ticker, industry and the regime named ("SLOWING, 2nd year", q8); five years of earnings with splits marked; the ledger "why the price moved", every point attributed and the total equal to CHG (q7, D158); earnings yield against risk-free; investors by name and the desk's traders by name (q11). **The year in review** inside the base news panel. No cheap/expensive marker (q9), no flatten toggle (q12). **Underneath:** each year records every company as it left it, in the half a client replays, so the client builds the same history with nothing new on the wire; every figure on screen comes from `MarketReadouts` and `YearDigest` in `src/sim/` ([D179](decisions.md)); charts are text from the eighth-block ramp, tables are `CellRow`s measured in characters ([D181](decisions.md)); the remaining layout choices are [D182](decisions.md). `test_market_readouts.gd` (30 tests) and `test_stalkleheads_screen.gd` (31), including a client's four tabs equal to the host's and every tab fitting 640 x 360. The golden hash did not move. **Scope:** headlines, whispers and NPC chatter are S8; checked by hand as manual steps E1-E6 in [manual-testing.md](manual-testing.md), passed 2026-11-22 except step 49, with requests. **Then** ([D183](decisions.md)): the arrows walk the board's order, the identity line split into cells, the HOLDINGS / RANKINGS / DESK side panel, a fixed trade box with S greyed on every company shown on its own, a sort marker, tooltips on the financial terms, YoY on the Company tab, the year in review's dividers and sentiment line, the event clickable, the tick box showing the setting; re-checked as section F, passed with findings. **Then** ([D184](decisions.md)): the side panel over the tabs in a bright frame, holdings as the base game's row with SELL only, the arrows back to the match's order, a COMPANIES list with an NPC column, NPC activity as a table, HELD N, the sort marker after the caption, BUY and SELL in full, tooltips opaque and wrapped; re-checked as section G, passed with findings. **Then** ([D185](decisions.md)): captions capitalised, the Company tab's title pinned, NPC ACTIVITY in fixed columns, the company list sortable, the board's headings drawn as cells that never move; re-checked as section H, passed with findings. **Then** ([D186](decisions.md)): "The Market:", descriptions shown whole, headings padded with PRICE/CHG/DIV/HELD rebalanced; re-checked as section I, passed. **Then** ([D187](decisions.md)): lorem ipsum descriptions for the placeholder companies, the industry chart coloured by sign, no tooltip on a desk trader's name; re-checked as section J. **Then** ([D188](decisions.md)): drawn charts - the index as a line, and the Company tab's earnings area offering price candles, sales, margin, per-share and P/E charts beside the table; checked as section K. **Then** ([D189](decisions.md)), a trial: the Market tab in two halves, the right one scrolling with the news, the mood and the year in review; checked as section L, passed with findings. **Then** ([D190](decisions.md)): bright rules between the right half's sections, and more spacing; checked as section M. **Then** ([D191](decisions.md)): the company list stars the companies you own; checked as section N. **Then** ([D239](decisions.md)): a whisper's tooltip says its claim plainly; checked as section AE, passed. Decisions D179-D191, D239 | Largest UI phase | Partly | 1, 8, 9, 12 |
-| **S8 — Content** ✅ **Done 2026-11-23** | The roster to three per industry, the industry resources, the trader resources, the six news categories and their selector. **Placeholders until the owner writes them**. **Delivered:** the roster, industries and traders audited against §3.2.3, §3.2.4 and §5.1 and found complete; the validator now also checks the transition matrix and warns of a strategy no trader follows ([D204](decisions.md)). Five news resources (`MarketHeadline`, `IndustryReport`, `EarningsCommentary`, `Whisper`, `NpcChatter`) beside `SpecialEventDefinition`, with their bands in `NewsBands`, held in `NewsBook` files in `src/data/news/` - one folder of words rather than §8.3's bundling ([D199](decisions.md)); a trader's own chatter is read from its file. `NewsSelector` and `YearNews` in `src/sim/`: a pure function of the history with its own generator seeded from the year's draws, so every peer chooses the same lines, nothing goes on the wire and no price can move; least-drawn-first as the bag; specific lines first; an empty slot shows nothing ([D200](decisions.md)). Whispers drawn when their trigger can hold, then rolled against their truth chance ([D201](decisions.md)); the band edges, with the surprise measured against damped, retained growth and NEAR_SPLIT at 260 for this mode's split ([D202](decisions.md)). Shown on the Market tab (headline, WHISPERS), Industries (NEWS), Company (NEWS, whispers, chatter under NPC ACTIVITY) and the DESK page (CHATTER) ([D203](decisions.md)). Seven books of placeholders, each line its category and conditions; the authoring guide in [development.md](development.md). `test_news.gd` (23 tests) and five more in `test_stalkleheads_screen.gd`; the golden hash did not move. **Scope:** key personnel not built (§14); the five new tickers and all words are the owner's; checked by hand as section S of [manual-testing.md](manual-testing.md), passed. **Then** ([D205](decisions.md), [D206](decisions.md)): whispers rebuilt to foretell next year (§8.4) - next year's earnings drawn a year early and kept in the snapshot, each whisper's outcome bent by one of five sources, about a company or an industry, heard from the end of year 1 (D207), with a VIEW HISTORY panel showing what came of each; `test_news.gd` 26 tests, the screen tests 70; checked as section T. **Then** ([D208](decisions.md)-[D214](decisions.md)): market news (headline, event text, an effect on a company or an industry) in place of the headline and the special events; `requires` follow-ups; the EARNINGS line and IN THE NEWS, with the 80 base events of the eight shared companies ported; the INDUSTRY REPORT; the squeeze as a meme stock, shown as a percent with FLAGGED or SQUEEZED; squeeze and crash whispers; ticker-and-name clicks, an industry chart of every year that fits. 1,437 tests; P4 fails as shipped (§ "After market news and the meme-stock squeeze"); to be checked as section V. **Then** ([D215](decisions.md)): the EARNINGS and INDUSTRY REPORT written by code from the numbers, the 55 placeholder lines and the earnings commentary removed; 1,438 tests. **Then** ([D218](decisions.md)): the industry chart a text chart again with fixed-width bars growing to the right, squeeze and crash whispers on top of the two, no WHISPER: prefix; 1,442 tests. **Then** ([D219](decisions.md)): the chart three rows each side, whispers in the final year, the crash whisper only in a squeeze's last year and from a Rock Solid source. **Then** ([D220](decisions.md)): a squeeze of no fixed length - each year it ends or holds and drifts, by the shorts still open and the mood; the shorts cover an uneven part; the crash whisper Questionable again; 1,444 tests; P4 fails as shipped by 1.1 points (§ "After the squeeze of no fixed length"). **Then** ([D222](decisions.md)): a short interest entry opens its company. Decisions D199-D222 | Medium, mostly writing | No | 5, 6, 11 |
+| **S7 — Interface** ✅ **Done 2026-11-22** | Tab host; the Exchange board with tickers, collapsible industry groups, in-group sorting and the HELD column; the Market, Industries and Company tabs; the chart widget; the ledger widget; the year digest. **Delivered:** `GameplayScreen` puts `MarketTabs` (`src/ui/screens/stalkleheads/`) in place of the three boards the first time its state has a market; the base game's screen is unchanged ([D180](decisions.md)). **EXCHANGE**: twenty rows under six industry headers plus INDEX & BOND, each header carrying its average P/E and year; tickers beside the scrolling names; clicking a header collapses it, clicking a column heading sorts every group by it and never across one; HELD with one quantity box and B/S per row, checked by the same rules the authority enforces; down the right CASH, NET, the rankings, THE DESK by strategy and SHORT INTEREST. **MARKET**: index level, market P/E, mood with bull years, breadth, risk-free rate, the index by year as a text chart, the year's news, the mood row. **INDUSTRIES**: the six industries' year, three-year and standing moves, average P/E and revenue share, a signed chart of the selected industry by year, its members' shares. **COMPANY**: walked with < and >; ticker, industry and the regime named ("SLOWING, 2nd year", q8); five years of earnings with splits marked; the ledger "why the price moved", every point attributed and the total equal to CHG (q7, D158); earnings yield against risk-free; investors by name and the desk's traders by name (q11). **The year in review** inside the base news panel. No cheap/expensive marker (q9), no flatten toggle (q12). **Underneath:** each year records every company as it left it, in the half a client replays, so the client builds the same history with nothing new on the wire; every figure on screen comes from `MarketReadouts` and `YearDigest` in `src/sim/` ([D179](decisions.md)); charts are text from the eighth-block ramp, tables are `CellRow`s measured in characters ([D181](decisions.md)); the remaining layout choices are [D182](decisions.md). `test_market_readouts.gd` (30 tests) and `test_stalkleheads_screen.gd` (31), including a client's four tabs equal to the host's and every tab fitting 640 x 360. The golden hash did not move. **Scope:** headlines, whispers and NPC chatter are S8; checked by hand as manual steps E1-E6 in [manual-testing.md](manual-testing.md), passed 2026-11-22 except step 49, with requests. **Then** ([D183](decisions.md)): the arrows walk the board's order, the identity line split into cells, the HOLDINGS / RANKINGS / DESK side panel, a fixed trade box with S grayed on every company shown on its own, a sort marker, tooltips on the financial terms, YoY on the Company tab, the year in review's dividers and sentiment line, the event clickable, the tick box showing the setting; re-checked as section F, passed with findings. **Then** ([D184](decisions.md)): the side panel over the tabs in a bright frame, holdings as the base game's row with SELL only, the arrows back to the match's order, a COMPANIES list with an NPC column, NPC activity as a table, HELD N, the sort marker after the caption, BUY and SELL in full, tooltips opaque and wrapped; re-checked as section G, passed with findings. **Then** ([D185](decisions.md)): captions capitalized, the Company tab's title pinned, NPC ACTIVITY in fixed columns, the company list sortable, the board's headings drawn as cells that never move; re-checked as section H, passed with findings. **Then** ([D186](decisions.md)): "The Market:", descriptions shown whole, headings padded with PRICE/CHG/DIV/HELD rebalanced; re-checked as section I, passed. **Then** ([D187](decisions.md)): lorem ipsum descriptions for the placeholder companies, the industry chart colored by sign, no tooltip on a desk trader's name; re-checked as section J. **Then** ([D188](decisions.md)): drawn charts - the index as a line, and the Company tab's earnings area offering price candles, sales, margin, per-share and P/E charts beside the table; checked as section K. **Then** ([D189](decisions.md)), a trial: the Market tab in two halves, the right one scrolling with the news, the mood and the year in review; checked as section L, passed with findings. **Then** ([D190](decisions.md)): bright rules between the right half's sections, and more spacing; checked as section M. **Then** ([D191](decisions.md)): the company list stars the companies you own; checked as section N. **Then** ([D239](decisions.md)): a whisper's tooltip says its claim plainly; checked as section AE, passed. Decisions D179-D191, D239 | Largest UI phase | Partly | 1, 8, 9, 12 |
+| **S8 — Content** ✅ **Done 2026-11-23** | The roster to three per industry, the industry resources, the trader resources, the six news categories and their selector. **Placeholders until the owner writes them**. **Delivered:** the roster, industries and traders audited against §3.2.3, §3.2.4 and §5.1 and found complete; the validator now also checks the transition matrix and warns of a strategy no trader follows ([D204](decisions.md)). Five news resources (`MarketHeadline`, `IndustryReport`, `EarningsCommentary`, `Whisper`, `NpcChatter`; since D209-D215 the five are `MarketNews`, `IndustryReport`, `CompanyNews`, `Whisper`, `NpcChatter`) beside `SpecialEventDefinition`, with their bands in `NewsBands`, held in `NewsBook` files in `src/data/news/` - one folder of words rather than §8.3's bundling ([D199](decisions.md)); a trader's own chatter is read from its file. `NewsSelector` and `YearNews` in `src/sim/`: a pure function of the history with its own generator seeded from the year's draws, so every peer chooses the same lines, nothing goes on the wire and no price can move; least-drawn-first as the bag; specific lines first; an empty slot shows nothing ([D200](decisions.md)). Whispers drawn when their trigger can hold, then rolled against their truth chance ([D201](decisions.md)); the band edges, with the surprise measured against damped, retained growth and NEAR_SPLIT at 260 for this mode's split ([D202](decisions.md)). Shown on the Market tab (headline, WHISPERS), Industries (NEWS), Company (NEWS, whispers, chatter under NPC ACTIVITY) and the DESK page (CHATTER) ([D203](decisions.md)). Seven books of placeholders, each line its category and conditions; the authoring guide in [development.md](development.md). `test_news.gd` (23 tests) and five more in `test_stalkleheads_screen.gd`; the golden hash did not move. **Scope:** key personnel not built (§14); the five new tickers and all words are the owner's; checked by hand as section S of [manual-testing.md](manual-testing.md), passed. **Then** ([D205](decisions.md), [D206](decisions.md)): whispers rebuilt to foretell next year (§8.4) - next year's earnings drawn a year early and kept in the snapshot, each whisper's outcome bent by one of five sources, about a company or an industry, heard from the end of year 1 (D207), with a VIEW HISTORY panel showing what came of each; `test_news.gd` 26 tests, the screen tests 70; checked as section T. **Then** ([D208](decisions.md)-[D214](decisions.md)): market news (headline, event text, an effect on a company or an industry) in place of the headline and the special events; `requires` follow-ups; the EARNINGS line and IN THE NEWS, with the 80 base events of the eight shared companies ported; the INDUSTRY REPORT; the squeeze as a meme stock, shown as a percent with FLAGGED or SQUEEZED; squeeze and crash whispers; ticker-and-name clicks, an industry chart of every year that fits. 1,437 tests; P4 fails as shipped (§ "After market news and the meme-stock squeeze"); to be checked as section V. **Then** ([D215](decisions.md)): the EARNINGS and INDUSTRY REPORT written by code from the numbers, the 55 placeholder lines and the earnings commentary removed; 1,438 tests. **Then** ([D218](decisions.md)): the industry chart a text chart again with fixed-width bars growing to the right, squeeze and crash whispers on top of the two, no WHISPER: prefix; 1,442 tests. **Then** ([D219](decisions.md)): the chart three rows each side, whispers in the final year, the crash whisper only in a squeeze's last year and from a Rock Solid source. **Then** ([D220](decisions.md)): a squeeze of no fixed length - each year it ends or holds and drifts, by the shorts still open and the mood; the shorts cover an uneven part; the crash whisper Questionable again; 1,444 tests; P4 fails as shipped by 1.1 points (§ "After the squeeze of no fixed length"). **Then** ([D222](decisions.md)): a short interest entry opens its company. Decisions D199-D222 | Medium, mostly writing | No | 5, 6, 11 |
 | **S9 — Balance, properly** ✅ **Done 2026-11-28** | Play it. Tune. Repeat. **The working file is [stalkleheads-tuning.md](stalkleheads-tuning.md)**: the baseline, every open lever with its value, its measured figures and the tool argument that sweeps it, and the decisions waiting for the owner. **So far:** four levers added to the balance tool - the income slope, the flow clamp, the clamp scaled by match length, the flag threshold - with one seam for the clamp in `src/sim/`, no published value changed ([D232](decisions.md)); the baseline on `29ab7a9`, `TREND` 31.1%, P4 failing because of the squeeze; every lever swept; a playtest guide, section AD of [manual-testing.md](manual-testing.md). **Then** ([D233](decisions.md)): the squeeze at 4% a point instead of 5%, by the owner's rule; `TREND` 30.5%, P4 still failing by 0.5. **Then** ([D234](decisions.md)-[D238](decisions.md)): a WHISPER player and whisper levers in the tool; whisper sources heard 15/15/25/25/20 instead of evenly, WHISPER 35.5% from 38.2%. **Delivered:** the baseline and every lever measured, with the tool arguments to re-run them; two changes to the game, both the owner's (D233, D238); the rest kept as shipped by the owner's decision (D235). **Left as shipped:** P4 misses by half a point with the default ten (`TREND` 30.5%), and a player who reads every whisper wins 35.5% as an eleventh, both accepted by the owner. **Still open:** play reports, section AD of manual-testing.md, which can reopen any lever; shared and personal whispers, built as W1 below | Unbounded | Yes | 13 |
 | **W1 — Shared and personal whispers** ✅ **Done 2026-11-28** | §8.5. **Delivered:** `NewsSelector` hears one shared round (`shared_whispers_for`, the old first slot) and a personal round per player (`personal_whispers_for`, its own generator seeded with the player's id, about a subject the shared round does not name), and `whispers_for(state, year, player_id)` places the personal whisper before or after the shared one by that generator; the Market tab, VIEW HISTORY and the Company tab show the local player's, unlabeled; nothing new on the wire ([D245](decisions.md)-[D247](decisions.md)). The balance tool's WHISPER hears its own, WHISPER2 is a second reader, `--personal-whispers=N` a lever ([D248](decisions.md)). 1,630 tests; the golden hash did not move. **Measured:** WHISPER 37.2%, unchanged from the old two-whisper round on the same code (37.5%). **Scope:** named sources (W2) and reputation (W3) not built; checked by hand as section AJ of [manual-testing.md](manual-testing.md), passed 2026-11-28, a host's rejoin included. Decisions D245-D248 | Small | Yes | — |
 | **W1b — Whispers about how next year moves** ✅ **Done 2026-11-28** | §8.6. **Delivered:** a whisper's truth is next year's change in a company's value (fair value times shares, worked out by the real code on a copy) or an industry's whole performance, in five `NewsBands.Outlook` bands (falls sharply ... rises sharply, edges ±5/±20 and ±3/±10); tooltips "{name} will rise" and so on, history "Outcome: rose sharply (+24%)"; content bits, sources and odds unchanged ([D249](decisions.md)). 1,632 tests; the golden hash did not move. **Measured:** WHISPER 45.0% from 37.2%; not retuned, by the owner's word. **Scope:** checked by hand as section AK of [manual-testing.md](manual-testing.md), passed 2026-11-28; source weights to retune later | Small | No | — |
 | **M0-M5 — Trading on margin** ✅ **Done 2026-11-29** | A margin account in place of the loans, [margin-trading-study.md](margin-trading-study.md) §11. **Delivered:** M0 the balance tool's margin levers (the gate: TREND within noise of no borrowing); M1 `MarginRules` and `PlayerState.margin_owed` and `margin_call` ([D273](decisions.md)); M2 step 0 and step 11 in the year, borrow, repay and a BUY that borrows in `MatchAuthority`; M3 the wire, the requests and the bytes in §9.2; M4 the screens, `MatchSetup` turning it on for Loans ([D274](decisions.md)); M5 [game-rules.md §9.7](game-rules.md) and these sections. Tests: `test_margin_rules.gd`, `test_margin_year.gd`, `test_margin_screen.gd`, margin cases in `test_wire.gd`, `test_state_sync.gd` and `test_balance_smoke.gd`. Manual section AU. Decisions D265-D270, D273, D274 | Medium | No | — |
 | **W2 — Named sources and reputation** ↩ **Reversed 2026-11-28** | §8.7. **Delivered:** five named sources a match, one of each rating, hidden, dealt from year 1's draws; drift 10% a year, one step, not by the record; each whisper's claimed rating (true 60%, otherwise better); a SOURCES list in VIEW HISTORY, each player's own, scored +2/+1/-1/-2/-4 with the last three; placeholder names from the books' `source_names`; the balance tool's learning WHISPER, WHISPER_TOLD, WHISPER_BLIND, `--source-drift`, `--claim-honesty` ([D250](decisions.md)). The golden hash did not move. **Measured:** told 45.9%, learning 45.2%, blind 44.7%: hiding the rating does not move the balance. **Scope:** to be checked by hand as section AL of [manual-testing.md](manual-testing.md); names and the "says:" wording the owner's **Then** ([D251](decisions.md)): simplified on the owner's word - no claim, no SOURCES table; a whisper shows its source's name and the reputation word it has earned (Hit-or-miss to start, a step up when one comes true, down when not, two steps a word); the history says Came true or Wrong **Then** ([D252](decisions.md)): reversed on the owner's word; whispers show their source's rating again, and each rating keeps one fixed name (placeholders `A. Whisper` to `E. Whisper`), shown above it. Checked by hand as section AM, passed 2026-11-29 | Medium | No | — |
 | **W3 — Source reputation** ✅ **Done 2026-12-02** | **Delivered** ([D304](decisions.md)): each named source's word moves with its record - exact +2, right direction +1, the wrong way a cost by word, up at +4, down at -2 - and the word sets its odds and how often it is heard; one record for the match, worked out by the host and sent with the year; a change note in VIEW HISTORY; off switch `SourceReputation.ENABLED`; balance levers `--reputation`, `--rep-climb`, `--rep-drop`, `--rep-heard`. **Measured:** WHISPER 31.4% to 28.6%. Checked by hand as section BG of [manual-testing.md](manual-testing.md), passed 2026-12-02 | Medium | No | — |
-| **Later changes, outside the phases** ✅ **Built 2026-11-29 to 2026-12-04** | Not planned phases; each has its decision. **News:** News Flow Chart editor tool ([news-flow-chart.md](news-flow-chart.md), D223-D231, D241-D244, D300, D303); market news chosen by the year it is shown in (`MovesBeforeNews`, D301); movement conditions on every kind of news line (`NewsMoves`, `MoveCondition`, D302); an industry whisper need not name its industry (D319). **Whispers:** each source's display name and full name, one labelled box per starting rating in a `NewsBook` (D305, D306); a company named in a whisper links to its page (D299). **Trader chat:** desk traders answer messages (D256-D263); MARKET replies may name the last year's figures (D298; [text-slots.md](text-slots.md)). **Screens:** the Company tab's earnings table as a grid (D307); hovering a holding shows the company's full name and its year's move (D310, D314). **Margin:** READY's call question lists the sale (D311); a SOLD FOR THE MARGIN CALL panel after the year (D312). | — | — | — |
+| **Later changes, outside the phases** ✅ **Built 2026-11-29 to 2026-12-04** | Not planned phases; each has its decision. **News:** News Flow Chart editor tool ([news-flow-chart.md](news-flow-chart.md), D223-D231, D241-D244, D300, D303); market news chosen by the year it is shown in (`MovesBeforeNews`, D301); movement conditions on every kind of news line (`NewsMoves`, `MoveCondition`, D302); an industry whisper need not name its industry (D319). **Whispers:** each source's display name and full name, one labeled box per starting rating in a `NewsBook` (D305, D306); a company named in a whisper links to its page (D299). **Trader chat:** desk traders answer messages (D256-D263); MARKET replies may name the last year's figures (D298; [text-slots.md](text-slots.md)). **Screens:** the Company tab's earnings table as a grid (D307); hovering a holding shows the company's full name and its year's move (D310, D314). **Margin:** READY's call question lists the sale (D311); a SOLD FOR THE MARGIN CALL panel after the year (D312). | — | — | — |
+| **Later changes, from the market audit on** ✅ **Built 2026-12-10 to 2026-12-13** | Not planned phases; each has its decision. **Market** ([stalkleheads-market-audit.md](stalkleheads-market-audit.md)): the index moves by its companies' total value (D383); a year in DISTRESS costs a company 3 dollars of its price (D384); dividends kept in tenths and paid on the holding (D385); every growth band one point higher (D386); the market tide and a second point of growth (D387); money is dollars, never "coins" (D388); the bond's coupon follows the tide (D389); a DISTRESS company is expected to pay the year's loss (D391). **News:** the EARNINGS line shows the expected figure and what DISTRESS costs (D400); the index crashes and surges at 25% (D401), a company at 35% (D429). **Company pages:** BERRY BONDS has one (D403); a failed company's page says so and stops at its last year (D405); My Mutuals and Me Inc. has one (D406), with NPC ACTIVITY on the fund's and the bond's (D407), COMPANIES IN THE FUND sortable (D408) and its price and chart reading a split year as the rise it was (D409). **Index and fund:** the index never splits, only the fund does (D410); the stored level is named for the fund (D411). **Ledger:** a short squeeze is counted in "This event" (D412). **Look lock:** its fixed copy takes in the companies and traders (D404). | — | — | — |
 
 **S0 comes first because it is the cheapest insurance in the plan.** Every later phase
 claims not to touch the base game; S3 is the one that actually moves code inside
@@ -3135,7 +3143,7 @@ itself as it now is.
 this feel right?" into a number, and this document exists because a throwaway version
 of it overturned three designs. Building it late means tuning blind.
 
-**S4 is no longer optional polish.** In the first draft the desk was flavour and could
+**S4 is no longer optional polish.** In the first draft the desk was flavor and could
 have been cut. It is now how the crowd is read (§5.2), one of the four routes to winning
 that §2.1 measured, and an input to every price. A StalkleHeads match without it is a
 different game from the one the numbers describe.
@@ -3168,7 +3176,7 @@ The design is deliberately shaped so that almost all of it is. The five properti
 
 | Property | Test | Where it runs |
 |---|---|---|
-| **P1** the ledger balances | For every company in every year of a many-seeded run, the ledger's terms — fair-value change, event carry, flow — sum exactly to the realised price delta | GUT suite |
+| **P1** the ledger balances | For every company in every year of a many-seeded run, the ledger's terms — fair-value change, event carry, flow — sum exactly to the realized price delta | GUT suite |
 | **P2** reading pays | The strategy table of §2.1: the readers' win shares against `RANDOM`'s, asserted against a band rather than a number | Balance tool (S2) |
 | **P3** the no-reader survives | `RANDOM`'s median net worth within a stated fraction of the leader's | Balance tool |
 | **P4** no dominant rule | The leading strategy under 30% **at the default ten-year length**. The 25-, 50- and 99-year figures are recorded and reported, not asserted, because §1 scopes P4 to the default | Balance tool |
@@ -3191,7 +3199,7 @@ than in the first draft, because S3 moves code out of `YearResolver` (§10.2).
 Then the mode's own rules:
 
 - **Regimes** — every matrix row sums to 100; the stationary distribution sits in a
-  stated band; ageing fires after the stated number of years; quality biases the right
+  stated band; aging fires after the stated number of years; quality biases the right
   way; recovery lets a `DISTRESS` company out.
 - **Earnings** — revenue and margin move as specified; margin moves one third of the
   way; the long-match damping ladder applies above 19 and 49 years.
@@ -3341,7 +3349,7 @@ than growth rates as the cause.
 now a question of tuning a known gradient rather than of whether the model works at all.
 
 **2. Pace.** Four tabs of financials in a game played with friends, once a year, with
-a ready-up gate. §6 is the defence — the digest panel, the tiers, the guarantee that
+a ready-up gate. §6 is the defense — the digest panel, the tiers, the guarantee that
 nothing is time-critical — and I believe it, but it is a belief. The honest mitigation
 is that the mode is optional: a group that finds it slow plays the base game, which is
 the whole reason the brief's first constraint is additivity.
@@ -3560,7 +3568,7 @@ so that the entry can be copied rather than reconstructed.
 | B | **Earnings are the input, P/E is a readout** — and P/E is never stored at all, only computed where it is displayed | §2.5, §3.7 |
 | B2 | **Money is `int`, ratios are `float`, with two documented truncations, where a ratio becomes a price and a dividend.** The fixed-point scheme in the first draft is dropped; this is the pattern `LoanRules` already uses | §3.7 |
 | C | **The mood is derived, not rolled.** Bull or bear is a report of what the index did; last year's move is carried into this year's multiples as sentiment, which is what keeps it non-circular. The derived bull rate lands at 55.4% without being tuned toward the shipped 58.3% | §3.1 |
-| D | **Five earnings regimes with a published transition matrix**, plus ageing on good runs and recovery from the floor — the Animal Crossing turnip model in a suit | §3.3 |
+| D | **Five earnings regimes with a published transition matrix**, plus aging on good runs and recovery from the floor — the Animal Crossing turnip model in a suit | §3.3 |
 | D2 | **The valuation premium spread is 40% of what intuition suggests**, measured. It is the difference between a 64% dominant strategy and a 27% one over 25-year matches | §2.2, §3.3 |
 | E | **A split needs no new rule**, because doubling shares outstanding halves earnings per share and therefore halves fair value. The split is value-neutral by construction. The threshold is this mode's own, at 300 | §3.6 |
 | E2 | **StalkleHeads sets its own scale and inherits no base-game number** it does not need: not the starting price, not the split threshold, not the stat block, not the dividends, not the mood weighting. Only the names, the descriptions and the idea of buying stalks are shared | §3.2.2 |
@@ -3714,7 +3722,7 @@ change a number for one run and leave `src/sim/` alone:
 2. **Make GROWTH runs less predictable.** GROWTH's stay chance lowered from 58 to 50,
    42, 34 and 26, the removed weight spread over the other columns in proportion to the
    published row (D150): 42 is `[42, 19, 28, 8, 3]`, 34 is `[34, 22, 32, 9, 3]`. As a
-   variant, ageing raised from 10 to 15, 20 and 25 points a year.
+   variant, aging raised from 10 to 15, 20 and 25 points a year.
 
 Then combinations around the best single setting. No flow, as everywhere in S2.
 "Contenders" is how many of the nine strategies win at least 4%. P3 is RANDOM's
@@ -3733,15 +3741,15 @@ median net worth over the leader's.
 | stay 42 | 400 | TREND 35.8 | 35.8 | 21.5 | 6 | 0.524 | 1.45 | 0.73 | 0.53 | LOWPE 42.0 |
 | stay 34 | 4,000 | TREND 30.8 | 30.8 | 25.4 | 6 | 0.519 | 1.28 | 0.68 | 0.58 | LOWPE 47.5 |
 | stay 26 | 4,000 | LOWPE 27.1 | 25.6 | 27.1 | 6 | 0.508 | 1.10 | 0.70 | 0.79 | LOWPE 51.8 |
-| ageing 15 | 400 | TREND 43.3 | 43.3 | 19.8 | 6 | 0.531 | 1.66 | 0.72 | 0.51 | TREND 52.5 |
-| ageing 20 | 400 | TREND 39.0 | 39.0 | 24.3 | 6 | 0.518 | 1.46 | 0.81 | 0.50 | LOWPE 49.8 |
-| ageing 25 | 400 | TREND 36.0 | 36.0 | 24.3 | 6 | 0.512 | 1.27 | 0.84 | 0.53 | LOWPE 49.8 |
-| stay 42 + ageing 15 | 400 | TREND 34.0 | 34.0 | 24.0 | 6 | 0.507 | 1.22 | 0.80 | 0.57 | LOWPE 45.3 |
-| stay 42 + ageing 20 | 400 | TREND 32.3 | 32.3 | 25.8 | 6 | 0.496 | 1.10 | 0.86 | 0.57 | LOWPE 56.3 |
-| stay 34 + ageing 15 | 400 | TREND 30.0 | 30.0 | 27.3 | 6 | 0.498 | 1.06 | 0.79 | 0.60 | LOWPE 53.5 |
+| aging 15 | 400 | TREND 43.3 | 43.3 | 19.8 | 6 | 0.531 | 1.66 | 0.72 | 0.51 | TREND 52.5 |
+| aging 20 | 400 | TREND 39.0 | 39.0 | 24.3 | 6 | 0.518 | 1.46 | 0.81 | 0.50 | LOWPE 49.8 |
+| aging 25 | 400 | TREND 36.0 | 36.0 | 24.3 | 6 | 0.512 | 1.27 | 0.84 | 0.53 | LOWPE 49.8 |
+| stay 42 + aging 15 | 400 | TREND 34.0 | 34.0 | 24.0 | 6 | 0.507 | 1.22 | 0.80 | 0.57 | LOWPE 45.3 |
+| stay 42 + aging 20 | 400 | TREND 32.3 | 32.3 | 25.8 | 6 | 0.496 | 1.10 | 0.86 | 0.57 | LOWPE 56.3 |
+| stay 34 + aging 15 | 400 | TREND 30.0 | 30.0 | 27.3 | 6 | 0.498 | 1.06 | 0.79 | 0.60 | LOWPE 53.5 |
 | stay 42 + G0.9 | 400 | TREND 31.8 | 31.8 | 23.8 | 6 | 0.530 | 1.50 | 0.71 | 0.57 | LOWPE 47.3 |
 | stay 42 + x1.25 | 400 | TREND 34.0 | 34.0 | 22.8 | 6 | 0.539 | 1.49 | 0.71 | 0.58 | LOWPE 49.3 |
-| ageing 20 + G1.2 | 400 | TREND 32.5 | 32.5 | 24.5 | 6 | 0.534 | 1.62 | 0.78 | 0.57 | LOWPE 52.3 |
+| aging 20 + G1.2 | 400 | TREND 32.5 | 32.5 | 24.5 | 6 | 0.534 | 1.62 | 0.78 | 0.57 | LOWPE 52.3 |
 | stay 34 + G1.2 | 400 | LOWPE 26.8 | 22.8 | 26.8 | 6 | 0.526 | 1.33 | 0.74 | 0.69 | LOWPE 54.0 |
 | **stay 34 + G0.9** | 4,000 | TREND 27.3 | 27.3 | 26.6 | 6 | 0.526 | 1.33 | 0.66 | 0.63 | LOWPE 52.1 |
 | **stay 42 + G1.2** | 4,000 | TREND 27.9 | 27.9 | 25.4 | 6 | 0.544 | 1.63 | 0.64 | 0.62 | LOWPE 49.0 |
@@ -3757,7 +3765,7 @@ That is why `stay 34`, at 28.3% over 400 seeds, failed at 30.8% over 4,000.
 - **No single lever passes.** Widening the premium helps TREND only until LOWPE takes
   over. `x2.0` already puts LOWPE at 71% of 25-year matches, which is D2's original
   finding reproduced, and `x2.5` lets LOWPE lead even at ten years. Widening GROWTH's
-  premium alone is safer for LOWPE but does not get TREND under 37%. Stronger ageing on
+  premium alone is safer for LOWPE but does not get TREND under 37%. Stronger aging on
   its own bottoms out near 36%.
 - **Every passing setting hands the lead to LOWPE at 25 years**, at 49-52%, against
   TREND's 58% today. That is lower than today, not higher, and §1 scopes P4 to ten years.
@@ -3995,7 +4003,7 @@ of from the first few prices. The dressing is investor-grade; the machine undern
 turnip-grade, on purpose.
 
 **Capitalism Lab — the cautionary one.** It does generate financial statements players
-analyse, which is nominally what the brief asks for, and it is the best available
+analyze, which is nominally what the brief asks for, and it is the best available
 warning about what that costs. Its own educational material calls it hard to master
 "due to the complexity and many variables involved" and warns new players may go
 bankrupt learning; a reviewer describes the complexity as expanding the closer you
@@ -4034,7 +4042,7 @@ with stats, and reviews describe the core loop as reading market trends to buy c
 sell at the right moment, **while rival traders undercut you** and random events (an
 organ hauler's union striking) move things. Two things to take from it:
 
-- **Rivals are named, visible and have their own behaviour.** That is this design's NPC
+- **Rivals are named, visible and have their own behavior.** That is this design's NPC
   desk, and the fact that a commercial trading game built its whole mid-game around
   watching rivals is support for the owner's instinct, not for mine.
 - **It eases players in over several in-game days** rather than presenting the whole
@@ -4090,7 +4098,7 @@ The owner asked whether `github.com/ityes22/game-design-document` was worth inst
 **The answer is no**, and the reasons are worth recording so the question does not come
 back:
 
-- It produces 40–80 page publisher-pitch documents with mandatory monetisation
+- It produces 40–80 page publisher-pitch documents with mandatory monetization
   strategy, market sizing, competitive analysis and investor framing — none of which
   applies to a solo casual party game that is already on Steam.
 - It runs a compulsory multi-batch discovery interview before writing anything.
@@ -4108,7 +4116,7 @@ back:
 | A **risk register**, ordered by severity | §13.2. The most useful section in this document and the one most easily left out |
 | **Open questions** as a numbered list the owner answers | §14 |
 
-**What was deliberately left out**: monetisation, market sizing, competitive analysis,
+**What was deliberately left out**: monetization, market sizing, competitive analysis,
 target-demographic framing, art bible, audio bible, a marketing beat sheet, and page
 budgets. This document is in the house style of
 [game-rules.md](game-rules.md) and [architecture.md](architecture.md) instead: prose
