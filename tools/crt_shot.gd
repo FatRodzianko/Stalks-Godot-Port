@@ -38,6 +38,7 @@ extends Control
 ##   --crt-off   the CRT effect off, whatever `EFFECT_ON` says, to see the
 ##               wobble on its own material
 ##   --board     a match rather than the title screen, as `SHOW_THE_BOARD`
+##   --stalkleheads  the same, a StalkleHeads match
 ##   --click-at=X,Y   a real left click at that point of the 640x360 picture:
 ##               the pointer moves there at frame 8 and presses at frame 10,
 ##               so whatever is under it squiggles and the ripple starts
@@ -105,7 +106,7 @@ func _process(_delta: float) -> void:
 	if _frames != 3:
 		return
 	_skip_the_splash()
-	if SHOW_THE_BOARD or args.has("--board"):
+	if SHOW_THE_BOARD or args.has("--board") or args.has("--stalkleheads"):
 		_start_a_match()
 	_stage.crt_overlay().enable(EFFECT_ON and not args.has("--crt-off"))
 
@@ -118,6 +119,8 @@ func _start_a_match() -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = 555
+	if OS.get_cmdline_user_args().has("--stalkleheads"):
+		settings.mode = GameMode.Value.STALKLEHEADS
 	_stage.game().start_match(settings)
 
 
