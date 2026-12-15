@@ -37,6 +37,13 @@ extends Control
 ##               shows it a tenth of a second in
 ##   --crt-off   the CRT effect off, whatever `EFFECT_ON` says, to see the
 ##               wobble on its own material
+##   --board     a match rather than the title screen, as `SHOW_THE_BOARD`
+##   --click-at=X,Y   a real left click at that point of the 640x360 picture:
+##               the pointer moves there at frame 8 and presses at frame 10,
+##               so whatever is under it squiggles and the ripple starts
+##               there (D434)
+##   --scroll-at=X,Y  the same with the mouse wheel, which squiggles the list
+##               being scrolled
 ##
 ## This is a developer tool, not part of the game: `tools/` is excluded from
 ## the export (see `export_presets.cfg`) so none of it ships.
@@ -94,10 +101,11 @@ func _process(_delta: float) -> void:
 	if _frames == 10 and args.has("--jiggle"):
 		_stage.crt_overlay().enable_jiggle(true, 100)
 		_stage.crt_overlay().kick_jiggle()
+	_play_the_pointer(args)
 	if _frames != 3:
 		return
 	_skip_the_splash()
-	if SHOW_THE_BOARD:
+	if SHOW_THE_BOARD or args.has("--board"):
 		_start_a_match()
 	_stage.crt_overlay().enable(EFFECT_ON and not args.has("--crt-off"))
 
@@ -111,3 +119,35 @@ func _start_a_match() -> void:
 	settings.loans_enabled = true
 	settings.rng_seed = 555
 	_stage.game().start_match(settings)
+
+
+## `--click-at` and `--scroll-at`: a real pointer, through the window as a
+## mouse goes, so the game decides what is under it exactly as in play.
+func _play_the_pointer(args: PackedStringArray) -> void:
+	var at: Vector2 = Vector2(-1, -1)
+	var wheel: bool = false
+	for arg: String in args:
+		if arg.begins_with("--click-at=") or arg.begins_with("--scroll-at="):
+			var xy: PackedStringArray = arg.get_slice("=", 1).split(",")
+			at = Vector2(float(xy[0]), float(xy[1]))
+			wheel = arg.begins_with("--scroll-at=")
+	if at.x < 0.0:
+		return
+	if _frames == 3:
+		_stage.crt_overlay().enable_jiggle(true, UserSettings.DEFAULT_JIGGLE_AMOUNT)
+	var screen: Control = _stage.screen_control()
+	var in_window: Vector2 = screen.position + (at + Vector2(0.5, 0.5)) * float(_stage.picture_scale())
+	if _frames == 8:
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.position = in_window
+		motion.global_position = in_window
+		Input.parse_input_event(motion)
+	if _frames == 10:
+		var press: InputEventMouseButton = InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		if wheel:
+			press.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		press.pressed = true
+		press.position = in_window
+		press.global_position = in_window
+		Input.parse_input_event(press)

@@ -427,38 +427,42 @@ Change both files, so they keep agreeing.
 6. Check nothing wobbles.
 7. Tick the Jiggle Physics box.
 8. Check the slider is no longer greyed out.
-9. Check the picture wobbles sideways for a moment.
-10. Click an empty part of the screen.
-11. Check the picture wobbles again and settles within about half a second.
-12. Check the picture after it settles is exactly as it was before the click.
-13. Drag the Jiggle Physics slider to 100%.
-14. Click an empty part of the screen.
-15. Check the wobble is larger than before.
-16. Drag the slider to 0%.
-17. Click an empty part of the screen.
-18. Check nothing wobbles.
-19. Drag the slider back to 50%.
-20. Click SINGLE PLAYER and start a game.
-21. Scroll the mouse wheel over the stalk list.
-22. Check the picture wobbles.
-23. Press Escape.
-24. Click the pause menu's settings.
-25. Check the Jiggle Physics box is ticked and the slider shows 50%.
-26. Click an empty part of the pause menu.
-27. Check the picture wobbles while the game is paused.
-28. Tick the CRT box.
-29. Click an empty part of the screen.
-30. Check the picture wobbles inside the tube's curve.
-31. Untick the CRT box.
-32. Untick the Jiggle Physics box.
-33. Check the slider greys out.
-34. Quit the game and start it again.
-35. Open SETTINGS.
-36. Check the Jiggle Physics box is still unticked.
+9. Click the News caption.
+10. Check the News row sways sideways for a moment, and nothing far from it
+    moves.
+11. Click the News caption again, to tick it back.
+12. Check the rows just above and below the News row shift briefly too: that
+    is the ripple.
+13. Check everything settles within about half a second, exactly as it was.
+14. Drag the Jiggle Physics slider to 100%.
+15. Check the slider itself sways while it moves.
+16. Click the News caption twice, to tick and untick it.
+17. Check the sway is larger than before.
+18. Drag the slider to 0%.
+19. Click the News caption twice.
+20. Check nothing sways.
+21. Drag the slider back to 50%.
+22. Click SINGLE PLAYER and start a game.
+23. Scroll the mouse wheel over the stalk list.
+24. Check the whole stalk list sways, and the rest of the screen does not.
+25. Press Escape.
+26. Click the pause menu's settings.
+27. Check the Jiggle Physics box is ticked and the slider shows 50%.
+28. Click the News caption twice.
+29. Check the News row sways while the game is paused.
+30. Tick the CRT box.
+31. Check the CRT row sways inside the tube's curve.
+32. Untick the CRT box.
+33. Untick the Jiggle Physics box.
+34. Check the slider greys out.
+35. Quit the game and start it again.
+36. Open SETTINGS.
+37. Check the Jiggle Physics box is still unticked.
 
 **Known, and not a fault:** a second click made while the picture is still
 moving lands where the control really is, not where it appears. The wobble is
-the picture only (decisions.md D433). The development overlay in the top-left
+the picture only (decisions.md D433, D434). A click on a large panel or on
+empty space ripples without swaying anything; that is on purpose. The development overlay in the top-left
 corner does not wobble, for the same reason it is not drawn through the CRT
 effect.
 ### A8j. The window, the picture inside it, and where clicks land

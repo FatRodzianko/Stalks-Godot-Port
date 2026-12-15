@@ -37,6 +37,11 @@ extends Node
 ## again, so between wobbles the picture is exactly what it is with the
 ## setting off. Only the picture moves: the controls stay where they were laid
 ## out, and a click lands where the control really is.
+##
+## **What wobbles is the control that was clicked (D434)**: a button, a text
+## box, a row. A scroll wobbles the whole list being scrolled. A ripple spreads
+## from the click to whatever is near it. A click on empty space, or on
+## something as big as a whole panel, gets the ripple alone.
 
 
 ## How the settings panel finds this without knowing where it is.
@@ -56,6 +61,15 @@ const JIGGLE_SECONDS: float = 0.5
 ## slider at 100%. At 50% (the default) it is half that.
 const JIGGLE_MOST_PIXELS: float = 10.0
 
+## A clicked control bigger than this share of the picture is a panel or a
+## screen, not an element, and does not squiggle as one. A scrolled list is
+## exempt: scrolling it is the point.
+const LARGEST_ELEMENT_SHARE: float = 1.0 / 3.0
+
+## Where a click with no known position ripples from: well off the picture,
+## so nothing ripples.
+const NOWHERE: Vector2 = Vector2(-1000.0, -1000.0)
+
 
 ## What the effect is drawn on: the control showing the game's picture. Set by
 ## whoever builds this, before it enters the tree.
@@ -70,6 +84,11 @@ var source: Texture2D
 ## it to know how wide one screen pixel is in the picture's own terms.
 var enlargement: int = 1
 
+## The viewport the game is drawn in, for which control is under the pointer
+## and where the pointer is in picture pixels. Null in a test that builds this
+## on its own; then a click ripples from nowhere and squiggles nothing.
+var game_viewport: Viewport
+
 ## What was asked for, which is the truth even in a headless run where there is
 ## nothing to draw on.
 var _wanted: bool = false
@@ -81,6 +100,11 @@ var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
 ## How much of the current wobble is left: one just after a click, zero when
 ## the picture is still.
 var _jiggle_energy: float = 0.0
+
+## The control that squiggles, in picture pixels, or an empty rect; and where
+## the ripple starts.
+var _jiggle_rect: Rect2 = Rect2()
+var _jiggle_origin: Vector2 = NOWHERE
 
 
 ## **Runs while the game is paused, too.** The pause menu has the setting on
@@ -99,7 +123,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed:
-		kick_jiggle()
+		kick_at_pointer(_is_wheel(button))
 
 
 ## Lets the wobble run down. Only called while there is one.
@@ -137,7 +161,7 @@ static func apply_jiggle(tree: SceneTree, on: bool, percent: int) -> void:
 			continue
 		overlay.enable_jiggle(on, percent)
 		if on:
-			overlay.kick_jiggle()
+			overlay.kick_at_pointer(false)
 
 
 ## Switching it off stops a wobble that is under way, at once.
@@ -159,10 +183,51 @@ func jiggle_energy() -> float:
 	return _jiggle_energy
 
 
-## Starts a wobble, or starts the running one again at full strength.
-func kick_jiggle() -> void:
+## The control that squiggles, in picture pixels; empty when none does. For
+## tests.
+func jiggle_rect() -> Rect2:
+	return _jiggle_rect
+
+
+## Starts a wobble on whatever is under the pointer, rippling from the pointer.
+## `wheel` is true for a scroll, which squiggles the list being scrolled.
+func kick_at_pointer(wheel: bool) -> void:
+	if game_viewport == null:
+		kick_jiggle()
+		return
+	var picture: Vector2 = game_viewport.get_visible_rect().size
+	var hovered: Control = game_viewport.gui_get_hovered_control()
+	kick_jiggle(element_rect(hovered, wheel, picture), game_viewport.get_mouse_position())
+
+
+## What squiggles when `control` is clicked, or scrolled over if `wheel`: its
+## rectangle in picture pixels, or an empty one when nothing should.
+##
+## A scroll squiggles the nearest scrolling list around the pointer, at any
+## size. A click squiggles the control itself, unless it is bigger than
+## `LARGEST_ELEMENT_SHARE` of the picture: that is a panel or a whole screen,
+## and squiggling it would be the whole-screen wobble again.
+static func element_rect(control: Control, wheel: bool, picture: Vector2) -> Rect2:
+	if control == null:
+		return Rect2()
+	if wheel:
+		var list: ScrollContainer = _scroll_container_around(control)
+		if list != null:
+			return list.get_global_rect()
+	var rect: Rect2 = control.get_global_rect()
+	if rect.get_area() > picture.x * picture.y * LARGEST_ELEMENT_SHARE:
+		return Rect2()
+	return rect
+
+
+## Starts a wobble, or starts the running one again at full strength. `rect`
+## is what squiggles, in picture pixels (empty for nothing), and `origin` is
+## where the ripple starts.
+func kick_jiggle(rect: Rect2 = Rect2(), origin: Vector2 = NOWHERE) -> void:
 	if not _jiggle_wanted:
 		return
+	_jiggle_rect = rect
+	_jiggle_origin = origin
 	_jiggle_energy = 1.0
 	set_process(true)
 	_put_it_on_or_take_it_off()
@@ -204,9 +269,15 @@ func _put_it_on_or_take_it_off() -> void:
 		JIGGLE_MATERIAL.set_shader_parameter("picture", source)
 	MATERIAL.set_shader_parameter("enlargement", float(enlargement))
 	var pixels: float = JIGGLE_MOST_PIXELS * float(_jiggle_percent) / 100.0
+	var rect: Vector4 = Vector4(
+		_jiggle_rect.position.x, _jiggle_rect.position.y, _jiggle_rect.size.x, _jiggle_rect.size.y
+	)
 	for material: ShaderMaterial in [MATERIAL, JIGGLE_MATERIAL]:
 		material.set_shader_parameter("jiggle_pixels", pixels)
 		material.set_shader_parameter("jiggle_energy", _jiggle_energy)
+		material.set_shader_parameter("jiggle_age", (1.0 - _jiggle_energy) * JIGGLE_SECONDS)
+		material.set_shader_parameter("jiggle_rect", rect)
+		material.set_shader_parameter("jiggle_origin", _jiggle_origin)
 	target.material = _material_now()
 	target.texture_filter = _filter_for(_wanted)
 
@@ -226,3 +297,18 @@ func _filter_for(effect_on: bool) -> CanvasItem.TextureFilter:
 	if effect_on:
 		return CanvasItem.TEXTURE_FILTER_LINEAR
 	return CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+static func _scroll_container_around(control: Control) -> ScrollContainer:
+	var node: Node = control
+	while node != null:
+		if node is ScrollContainer:
+			return node as ScrollContainer
+		node = node.get_parent()
+	return null
+
+
+static func _is_wheel(button: InputEventMouseButton) -> bool:
+	return button.button_index in [
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT,
+	]
