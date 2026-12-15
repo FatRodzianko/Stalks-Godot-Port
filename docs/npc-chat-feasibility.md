@@ -8,8 +8,8 @@
   OFF_TOPIC words (D262), suggested messages behind `/?` and a **?** button
   (D263), the traders' robot picture (D278), MARKET replies that name the last
   year's figures (D298). Manual section AQ passed 2026-11-29.
-- **Open:** writing the replies, the owner's job. On 2026-12-04, 26 of the
-  159 slots in `src/data/chat/` held written lines and 133 were still
+- **Open:** writing the replies, the owner's job. On 2026-12-14, 31 of the
+  159 slots in `src/data/chat/` held written lines and 128 were still
   placeholders.
 - **Not planned:** option C's yearly line (ruled out by the owner), desk
   traders in chat rooms (D286).

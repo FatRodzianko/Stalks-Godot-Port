@@ -14,8 +14,8 @@ Everything taken from the original is written down here instead: the rules in
 `docs/game-rules.md`, the feature-by-feature comparison in
 `docs/original-game-audit.md`. Keep it that way, so this repository stands alone.
 
-The authoritative rules reference is `docs/game-rules.md` (create and keep current
-as rules are confirmed).
+The authoritative rules reference is `docs/game-rules.md` (keep it current as rules
+are confirmed).
 
 **This file holds conventions of the codebase.** Anything about one machine or one
 person — where Godot is installed, how somebody prefers to be talked to — belongs
@@ -174,9 +174,10 @@ content should be addable by creating a resource file, with no code change.
 
 ### Autoloads
 
-Global services (game state, audio, settings, network session) are autoload
-singletons registered in `project.godot` under `[autoload]` and referenced by their
-singleton name. Never `get_node("/root/SomeManager")`.
+There is one autoload, `Audio` (`src/audio/audio_service.gd`), registered in
+`project.godot` under `[autoload]` and referenced by its singleton name. The network
+session and Steam are not autoloads: `Main` (`src/ui/screens/main/main.gd`) owns
+them. Never `get_node("/root/SomeManager")`.
 
 Keep autoloads few and thin. An autoload is a service locator, not a place to put
 game rules — rules belong in the simulation layer above.
@@ -231,7 +232,8 @@ nothing about the screen that holds them.
   reproducible.
 - **Money is dollars.** The game shows a dollar sign; never call a unit of
   money a "coin", in player text, comments or docs (decisions.md D388).
-  Checked by `tests/unit/test_conventions.gd`.
+  Checked in scripts (`src/` and the project's own addon) by
+  `tests/unit/test_conventions.gd`; docs and scenes are not scanned.
 - Prices are whole numbers. Splits halve with integer division; document the
   rounding direction wherever it matters.
 - **All randomness goes through an injected `RandomNumberGenerator`**, never global

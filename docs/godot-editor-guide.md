@@ -151,7 +151,10 @@ The setting is saved automatically and persists, so you only do this once.
 
 Click **Run All** in the GUT panel.
 
-The panel fills with test names and ends with a summary:
+The panel fills with test names and ends with a summary shaped like this. The
+figures are an example from a run on 2026-12-04; yours will be higher, because
+the counts grow as tests are added. What matters is **All tests passed!** at the
+end, and that Passing Tests equals Tests minus Risky/Pending:
 
 ```
 Totals
@@ -167,8 +170,8 @@ Time              527.98s
 ```
 
 The one pending test compares the soundtrack list with its MP3s, which a fresh
-clone does not have ([development.md §3](development.md)). The counts grow as
-tests are added. Among other things they check: a stalk
+clone does not have ([development.md §3](development.md)). Among other things
+the tests check: a stalk
 at 153 splits to 77 and not 76; a stalk at exactly 150 does *not* split; BERRY BONDS
 never moves across a 99-year game; dividends are paid on the *doubled* share count
 after a split; and the same seed reproduces an entire 20-year match identically.

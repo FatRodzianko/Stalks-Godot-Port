@@ -1,10 +1,11 @@
 # MUSIC: a shared soundtrack player for StalkleHeads (plan)
 
-**Status (updated 2026-12-04): built.**
+**Status (updated 2026-12-14): built.**
 
 - **Built:** phases M0 to M7, 2026-12-01 to 2026-12-02 (decisions.md
   D287-D297), including both stretch goals, the level meter (M5, D292) and
-  the equalizer (M6, D293), plus LO-FI (D296, D297). Later fix: D331.
+  the equalizer (M6, D293), plus LO-FI (D296, D297). Later fix: D331. On 2026-12-14 the symbols
+  became the owner's sprites (D430-D432; see the notes in §3.3 and §3.4).
   Manual test BB passed 2026-12-02.
 - **Open:** nothing in the code. Content ID (§7) is the owner's to check in
   DistroKid before release.
@@ -157,6 +158,12 @@ message) when the folder is absent, as it will be in a worktree under option A.
   | Paused | ‖ white, or gray when muted |
   | Stopped | ■ gray, whether muted or not |
 
+  *As built (D431):* the symbols are not drawn in code any more. They are the
+  owner's sprites in `assets/sprites/ui/music-player/` (`play.png`,
+  `pause.png`, `stop.png` and the rest), 7 pixels high (`MusicIcon.SIZE`),
+  7 wide or 9 for shuffle and the speaker. `MusicIcon` tints each one to the
+  colors in the table.
+
 - **Clicking the icon mutes or unmutes**; clicking the caption opens the tab.
   A `Button` has one `pressed` for its whole area, so the button's `gui_input`
   is connected to a handler that, for a left click whose x is inside the
@@ -195,6 +202,9 @@ reusable scene instantiated per track.
 - Each row: an icon column (▷ on the current track while playing, ‖ while
   paused, blank otherwise), the full file name, its length right-aligned
   (`m:ss`, from the catalog).
+  *As built (D430-D432):* the marks are the owner's sprites
+  `play_track-list.png` and `pause_track-list.png`, 7 by 8 pixels, in the
+  accent color.
 - The current track's name is in the accent color.
 - **Default order is reversed**: `50 It's Hell Downtown.mp3` first,
   `01 Frail Noise.mp3` last.
@@ -211,7 +221,8 @@ reusable scene instantiated per track.
   times a second while the tab is open.
 - BACK, PLAY, PAUSE, STOP, NEXT, each with its symbol. PLAY or PAUSE is lit
   for the current state.
-- A **Shuffle** checkbox.
+- A **Shuffle** checkbox. *As built (D295):* a toggle button with two crossed
+  arrows, gray off and green on.
 - **Volume** slider and a **MUTE** toggle. Both are this machine's only.
 
 ### 3.5 Volume, mute and the setting
@@ -432,6 +443,9 @@ before its manual test steps are handed over.
   `stop_track`, `track_position_msec`, `track_finished` signal,
   `music_volume_percent` / `set_music_volume_percent`, `set_music_muted` /
   `is_music_muted`.
+  *As built:* the player calls are `follow_music(path, status, position_msec, gain_db)`,
+  `stop_music` and `music_position_sec` in `src/audio/audio_service.gd`;
+  there is no `track_finished` signal.
 - `UserSettings.music_volume_percent`.
 - "Music" row in `SettingsPanel`.
 - **Tests:** the setting saves, loads and clamps, and saving it does not reset

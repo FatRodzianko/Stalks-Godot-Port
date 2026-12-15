@@ -167,7 +167,8 @@ Confirmed exactly. `GameplayManager` holds a 12-element array of 5 `"bear..."` a
 - **Bear: 5/12 ≈ 41.7%**
 
 The owner recalled "60/40 favouring bull", which is nearly right. Use the exact
-7/12 to start, and make it a tunable setting rather than a hardcoded array.
+7/12 to start. It is a tunable setting, not a hardcoded array: `GameSettings.bull_weight`
+and `GameSettings.bear_weight` (7 and 5).
 
 ### 4.3 Base price change
 
@@ -296,7 +297,8 @@ Each event carries: **target stalk name**, **flavour text**, **price change**.
   > **StalkleHeads has no special events (decisions.md D209).** Its year has
   > **market news** in their place (§5.1): a headline, optional words, and an
   > optional effect on one company or on every living member of one industry,
-  > drawn from **last year's** mood and index move. The base game's events are
+  > drawn from **this year's** mood and index move, as they stand without the
+  > news's own dollars (D301). The base game's events are
   > shown in StalkleHeads as **company news** with no effect (D211).
   >
   > **StalkleHeads: the short squeeze (decisions.md D213).** While some company's
@@ -400,8 +402,8 @@ decisions.md D199-D215):
   19 (measured, 1,000 matches of 10 years).
 - **A line may fit more than one band** (D242): a line ticked for CRASH and DOWN
   fits a year in either. A line with no move ticked fits every year, as does one
-  with all five. A whisper's outcomes work the same way: a line ticked for MUCH
-  WORSE and WORSE can be heard when the source tells either.
+  with all five. A whisper's outcomes work the same way: a line ticked for Falls
+  sharply and Falls can be heard when the source tells either.
 - **A line for any company of one industry** (D243): company news and company
   whispers can be written for any company of, say, Energy. For a company, its own
   lines are drawn from first, then its industry's, then those for any company.
@@ -605,6 +607,12 @@ if (price % 2 != 0) newPriceAfterSplit++;
 There is no cap on how high a price can go before splitting, and no limit on the
 number of shares a player may hold.
 
+> **StalkleHeads splits above 300** (`PriceIdentity.SPLIT_ABOVE`), not 150, with the
+> same round-up on an odd price. A company and the fund, My Mutuals and Me Inc., both
+> split. **The market index never splits; the fund does** (D410): the index the
+> Market tab shows keeps going, and the fund's price is half the index after one
+> split, a quarter after two.
+
 ---
 
 ## 7. Bankruptcy of a stalk
@@ -637,7 +645,8 @@ pay nothing, because the bankruptcy pass has already zeroed the share count.
 > and a holder is paid `shares x tenths / 10` in whole dollars, the fraction of a
 > dollar dropped once. Ten shares of a company paying 0.7 are paid 7; one share
 > is paid nothing. The index pays the average of its living companies'
-> dividends, and the bond pays 3.0 as before. Not in the original.
+> dividends, and the bond pays 1 to 5 a share against the market tide (§5,
+> D389). Not in the original.
 
 ---
 
@@ -963,7 +972,7 @@ still shown only to that player, in YOUR MARGIN ACCOUNT, and after a forced sale
 **SOLD FOR THE MARGIN CALL** panel listing each sale (D312). The account itself travels in every snapshot like every other figure (D105),
 so a promoted host enforces the same sale.
 
-**Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3%),
+**Why the rate is 8%.** It must stay above the bond's yield (BERRY BONDS pays 3% at rest, at most 5% (D389)),
 or borrowing to hold the bond is free money.
 
 ---
@@ -1146,7 +1155,7 @@ Carried here so the port fixes them deliberately rather than inheriting them.
 
 ## 15. Still open
 
-- Whether the long-game softening thresholds, already `GameSettings` fields, become
+- **[OPEN]** Whether the long-game softening thresholds, already `GameSettings` fields, become
   options a player can see (§4.4).
 
 Steam App ID reuse is settled: the port reuses 1821800 (decisions.md D57).

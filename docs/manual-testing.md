@@ -796,6 +796,8 @@ started or after its host left.
 
 ### B3c. Invites
 
+**Needs the Steam beta build.** Steam's invites only reach a game Steam installed, so a local export cannot run this section.
+
 Phase 6 is not done until two accounts can meet this way as well as through
 the browser. See decisions.md D69.
 
@@ -909,8 +911,9 @@ In a match already under way:
 
 Coming back after the handover:
 
-27. With B hosting the match from step 17, invite A from B, or use the same
-    lobby A was in.
+27. Start the game on machine A.
+27a. Check **REJOIN GAME** is showing on the title screen.
+27b. On A, press **REJOIN GAME**.
 28. Check A lands on the playing screen rather than in a lobby.
 29. Check A's cash is the figure it had before A quit.
 30. Check A's holdings are the ones A had before quitting.
@@ -1148,6 +1151,8 @@ Steam-side sequence was not established and is not relied on: the game treats
 "the lobby is gone" the same whatever made it go.
 
 #### B6j. Coming back through Steam's friends list — **run on 2026-11-20**
+
+**Needs the Steam beta build.** A local export cannot run this section; coming back in a local test is REJOIN GAME, covered in B6 and B6i.
 
 **Needs a build Steam installed**, not one copied onto the machine, because
 Steam's friends list only offers "Join Game" for a game it owns the
@@ -6165,6 +6170,14 @@ shows.
 86. Hover over that label.
 87. Check the tooltip ends "It can change once a year." and says nothing about distress.
 
+#### What a failure here means
+
+- **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
+- **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
+- **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
+- **Step 36 not the difference**: write down both rates and the figure shown.
+- **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
+
 <a id="section-ci"></a>
 
 ### CI - The BERRY BONDS page (decisions.md D403)
@@ -6436,7 +6449,7 @@ file `src/ui/glossary_links.gd` exists and `src/ui/game_cursors.gd` does not.
 
 <a id="section-cs"></a>
 
-### CS - Clickable rows light under the mouse (decisions.md D424)
+### CS - Clickable rows light under the mouse (decisions.md D424-D427)
 
 One machine, no Steam, a real mouse. To check a checkout before exporting: the
 file `tests/unit/test_row_hover.gd` exists.
@@ -6504,17 +6517,6 @@ file `tests/unit/test_row_hover.gd` exists.
 61. Check only that line is lit.
 62. Double-click it.
 63. Check the track plays.
-
-
-
-
-#### What a failure here means
-
-- **Step 19 off by more than the dropped fraction**: the year paid a rate other than the one shown before it. Write down the two DIV figures and both cash figures.
-- **Step 22 or 29 disagreeing**: the three places are not reading the same rate.
-- **Step 25 never changing in six years**: possible but rare; play four more years before reporting it.
-- **Step 36 not the difference**: write down both rates and the figure shown.
-- **Step 26 going the wrong way**: write down the year and the top strip's bull or bear line. One year can mislead, since the rate follows the tide and not the index; report it only if it happens twice.
 
 <a id="section-ct"></a>
 

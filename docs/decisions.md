@@ -566,7 +566,7 @@ Better absent than present and unreachable. Flipping the flag is a one-line chan
 once the panel exists.
 
 ### D34 — The playing screen is the main scene, for now
-**2026-11-14 · Accepted**
+**2026-11-14 · Accepted · superseded in part by D35, the same day**
 
 `run/main_scene` points at `gameplay_screen.tscn`, which builds a default solo game
 if nothing injects a session.
@@ -658,7 +658,9 @@ Three places deliberately diverge: the layout is container-driven so it survives
 resizing, rejected actions always say why, and the UI holds no state of its own.
 
 ### D40 — A 640×360 pixel grid with Terminus
-**2026-11-14 · Accepted**
+**2026-11-14 · Accepted · superseded in part by D77 and D78, 2026-11-16**
+
+> The window size is now chosen from a resolution list (D77) and the window is fixed, not resizable (D78).
 
 Reference resolution **640×360**, `stretch/mode = viewport`, `scale_mode = integer`,
 and **Terminus TTF** at size 12 giving an exact 6×12 cell.
@@ -691,13 +693,8 @@ restriction.
 
 Not yet decided. Resolve one by replacing it with an entry above.
 
-- **Steam App ID** — reuse the original game's ID or register a new one.
-- **Achievement thresholds** — 25 achievement IDs exist; only two trigger conditions
-  are confirmed. See game-rules.md §13.
 - **Long-game softening tunability** — currently exposed in `GameSettings`; whether
   those thresholds should be player-visible options is undecided.
-- **GodotSteam vs Foundation for Steamworks** — two viable GDExtensions for Steam
-  integration. Decide in Phase 6.
 
 ---
 
@@ -923,6 +920,8 @@ Without that, a lobby of ready players would resolve year 1 before anybody saw
 the board.
 
 ---
+
+> D49 to D75 appear here in reverse order, newest first. D76 resumes ascending order.
 
 ### D75 — A separate release preset, and an upload script that does not upload
 **2026-11-16 · Accepted**
@@ -3516,6 +3515,10 @@ the description appears again.
 
 ### D102 - The news panel can be switched off, and a clipped description offers the rest
 
+**Superseded in part by D183, 2026-11-22.** The "Don't show again" box now
+shows the setting rather than being clear every time the panel opens. The rest
+stands.
+
 **Decision.** The news panel carries a **Don't show again** tick box. Ticking
 it is saved immediately and lasts beyond the match and beyond the session. The
 Settings panel carries the same setting the other way up, as **Show the year's
@@ -5596,7 +5599,7 @@ sweep of candidate fixes". In short:
   (LOWPE 27.1%). Each passes by two to three points.
 - **Every one is partly a design change.** A lower stay chance edits §3.3's matrix and
   its stated stationary mix, which `test_regime_rules.gd` asserts. A higher GROWTH
-  premium partly reverses D2. Stay 26 changes what GROWTH is.
+  premium partly reverses design §15 D2 (see D139). Stay 26 changes what GROWTH is.
 
 **Recommendation: GROWTH row `[42, 19, 28, 8, 3]` and GROWTH premium 1.2, other
 premiums unchanged.** It is the passing setting closest to the design's other
@@ -5685,8 +5688,9 @@ path (D150).
 
 **What it costs.** It is a design change, not only a parameter: §3.3's matrix and
 its stationary mix change, and GROWTH's stay chance is now below STEADY's 50, so a
-growth year is more often a spell than a state. It partly reverses D2, for GROWTH
-only. The market is a little flatter: fewer splits and a slightly lower bull rate.
+growth year is more often a spell than a state. It partly reverses design §15 D2
+(see D139), for GROWTH only. The market is a little flatter: fewer splits and a
+slightly lower bull rate.
 
 **Still to confirm.** The margin under P4's 30% ceiling is about two points, and the
 measurement has no NPC desk and no flow. §2.6 measured flow as costing about a point.
@@ -5796,7 +5800,9 @@ content, and a test pins that.
 which S7's Company tab will print.
 
 ### D157 - My Mutuals and Me Inc. is an index of pre-split moves (§15 H, §14 q4)
-**2026-11-22 · Accepted**
+**2026-11-22 · Accepted · superseded in part by D410, 2026-12-12**
+
+> The market index and the fund are now two things: the index never splits, and only the fund does. See D410.
 
 - **Constituents:** every company alive at the start of the year (eighteen on the
   shipped roster).
@@ -7194,7 +7200,7 @@ earnings area already lists the latest year's parts as text.
 split-adjusted; a charting library or plugin.
 
 ### D189 - The year in review on the Market tab too (a trial)
-**2026-11-22 · Accepted as a trial** (the owner, after D188)
+**2026-11-22 · Accepted as a trial** (the owner, after D188) · **kept by D190, 2026-11-23**
 
 The owner asked whether the year in review, shown in the "Breaking Market News!"
 panel when the year turns, could also live on the Market tab, and asked for it to
@@ -10651,7 +10657,7 @@ calls `Main` makes. Nothing is on screen until R3, so there is no manual
 section for R2.
 
 ### D281 - Chat rooms on screen: a right-click menu, two panels in place of the chats, and faint event lines
-**2026-12-01 · Accepted** (phase R3 of docs/messages-chatrooms-plan.md) · `src/ui/screens/stalkleheads/messages_tab.gd`, `src/ui/widgets/room_menu.gd`, `src/ui/widgets/room_create_panel.gd`, `src/ui/widgets/room_members_panel.gd`, `src/ui/widgets/room_member_row.gd`, `src/ui/widgets/chat_panel.gd`, `src/ui/screens/gameplay/gameplay_screen.gd`
+**2026-12-01 · Accepted · superseded in part by D282 the same day (points 1, 3 for MEMBERS, 6 and 7)** (phase R3 of docs/messages-chatrooms-plan.md) · `src/ui/screens/stalkleheads/messages_tab.gd`, `src/ui/widgets/room_menu.gd`, `src/ui/widgets/room_create_panel.gd`, `src/ui/widgets/room_members_panel.gd`, `src/ui/widgets/room_member_row.gd`, `src/ui/widgets/chat_panel.gd`, `src/ui/screens/gameplay/gameplay_screen.gd`
 
 R1 and R2 (D279, D280) built rooms with nothing to see. R3 puts them on the
 MESSAGES tab, in the owner's words (Q7, Q10). Choices:
@@ -16065,6 +16071,10 @@ match; a screen larger than 1280 by 720.
 
 ### D416 - A "?" on glossary terms, and a right-click opens the glossary there
 
+**Superseded in part the same day by D417 and D419:** the drawn "?" was
+replaced by Windows' help cursor. The right-click that opens the glossary at
+the term stands.
+
 **Date:** 2026-12-13. **Asked for by:** the owner: "If a player hovers over a
 'glossary term' in the game, a little '?' appears near their cursor. If they
 right click, the glossary opens with that term in view." Approved from a
@@ -16153,6 +16163,10 @@ sortable headings would lose their pointing hand while they show it.
 
 ### D418 - Every glossary heading is a word the game shows
 
+**Superseded in part the same day by D428:** the four renamed headings are the
+standard terms again, and D428's rule replaces the one below. The four
+removals stand.
+
 **Date:** 2026-12-13. **Asked for by:** the owner, on playing the glossary:
 "Why is there an entry for 'risk-free rate'? Is that term used in the game any
 more? ... Did you make sure all the terms in the glossary are actually used in
@@ -16185,6 +16199,10 @@ No test checks it: the game's text is spread over scenes, scripts and news
 files, and a word found in one is not proof a player sees it.
 
 ### D419 - A glossary term shows Windows' help cursor, not a drawn "?"
+
+**Superseded the same day by D420, then restored by D423:** Windows' help
+cursor is the current design, with sortable headings showing the plain
+cursor rather than the pointing hand.
 
 **Date:** 2026-12-13. **Asked for by:** the owner, after trying D417 in a
 build: "boxed question mark looks very bad. Why was the box added? Use the
@@ -16597,6 +16615,8 @@ width changed. The StalkleHeads golden record is unchanged: its scratch
 news has no movement conditions.
 
 ### D430 - The playing track's mark is the small triangle, turned right
+
+**Superseded the same day by D432:** the mark is now a sprite of its own.
 
 **Date:** 2026-12-14. **Asked for by:** the owner: "the current triangle used
 as the play indicator is a lopsided pixel triangle ... could it please use

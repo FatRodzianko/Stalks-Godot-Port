@@ -1,6 +1,6 @@
 # Test audit (2026-12-03)
 
-An audit of every test in `tests/unit/` (82 files, 2,245 tests) and every helper in `tests/fixtures/` (8 files). Each test was checked against four questions:
+An audit of every test in `tests/unit/` (82 files, 2,245 tests, counts as of 2026-12-03) and every helper in `tests/fixtures/` (8 files). Each test was checked against four questions:
 
 - **Q1 Target.** What does it guard: a rule, a decision (D-number) or a bug?
 - **Q2 Done correctly.** Does it really test that? This covers tautologies, asserting on a stub or copy, missing asserts, unseeded randomness, shared state, passing for the wrong reason, timing, and skips.

@@ -1019,14 +1019,16 @@ small and it moves with the content.
   each (four more that any year can draw, +10, +5, -5 and -10 or close to it).
   Not measured with nine.
 
-## Market-wide swings — a study (2026-12-09, not adopted)
+## Market-wide swings — a study (2026-12-09; the walk adopted by D387)
 
 **Why.** Companies move almost independently: in a typical year 62.6% of the
 ones that moved went the same way, where coin flips would give about 59%. The
 game announces a bull or bear year, but the board does not show one. This
 study asks whether a market-wide swing can be added without breaking the
 balance target or handing players a way to time the market. It is a
-balance-tool study only; the game has none of these levers.
+balance-tool study only; the game had none of these levers. The walk was
+later adopted as the market tide (D387, `ValuationRules.TIDE_SWING`,
+`TIDE_LIMIT`).
 
 **The levers** (`tools/balance/levers.gd`, options in
 [development.md](development.md)):
@@ -1086,8 +1088,8 @@ market audit ([stalkleheads-market-audit.md](stalkleheads-market-audit.md),
 finding 1). "Same way" and "broad years" count companies and are not
 affected. The index move, bull years and both timers are.
 
-**Status.** Not adopted. Measured again on the game as built after D383 to
-D386: see "Market-wide swings, measured again" at the end of this document,
+**Status.** Not adopted as measured here; the walk was adopted later (D387).
+Measured again on the game as built after D383 to D386: see "Market-wide swings, measured again" at the end of this document,
 which replaces the table above.
 
 ## The DISTRESS loss (2026-12-10, adopted at 3)
@@ -1290,7 +1292,7 @@ Shipped news, thirteen strategies.
 - **The index holder is still behind the bond** at both lengths.
 - **Long matches:** `TREND` wins 37 to 39% of 25-year matches, as before.
 
-## Market-wide swings, measured again (2026-12-10, not adopted)
+## Market-wide swings, measured again (2026-12-10; the walk adopted by D387)
 
 The study above, run again on the game as built after the index by value
 (D383), the DISTRESS loss (D384), dividends in tenths (D385) and growth +1
@@ -1338,8 +1340,9 @@ points of noise either way.
 **Not measured.** 25-year matches. The even news set. Whether a player would
 feel the difference. Any way of showing a tide on screen.
 
-**Status.** Not adopted. A study in the balance tool only; the game has none
-of these levers.
+**Status.** The walk ±50 (limit 120) was adopted with one more point of
+growth as the market tide (D387); the other variants were not. The tool's
+`--tide*` options now override the game's tide.
 
 ### The walk at 25 years, and with more growth (2026-12-10)
 
@@ -1385,18 +1388,20 @@ valuation with it and paying the bond more or less, is the same walk with a
 visible cause, and gives the bond a reason to be held in a bad stretch.
 Measured below.
 
-**Status.** Not adopted.
+**Status.** The walk with one more point of growth was adopted as the market
+tide (D387); the bond's rate below was adopted as D389.
 
-### The bond's rate as the walk's face (2026-12-10, measured, not adopted)
+### The bond's rate as the walk's face (2026-12-10; adopted by D389)
 
 **The lever** (`--bond-rate=F`, `Levers.bond_rate_swing`): the bond's coupon
 moves F dollars a share from its 3 when the tide is at its limit, down when
 the tide is up (valuations lifted) and up when it is down, in a straight
 line between and kept in tenths. At F = 2 the bond pays between 1 and 5. The
 coupon a year pays is the one the tide stood at while that year's trading
-was open, so a player sees it before buying. It is paid by the tool after
-the year (`LeverYear._pay_bond_rate`); the game has no such rule, and the
-NPC desk's own bond holding is still paid 3.
+was open, so a player sees it before buying. When measured it was paid by
+the tool, and the NPC desk's own bond holding was still paid 3. D389 then
+built it into the game at F = 2 (`EarningsMarket.bond_coupon_tenths_at`),
+the desk paid at the same rate; the lever now overrides the game's rate.
 
 **Two players who read the rate** (`tools/balance/balance_match.gd`):
 `SAVER` holds the bond when it pays more than 3 and the index otherwise;
@@ -1470,6 +1475,12 @@ so a figure in an earlier section given as "`--tide=50 --tide-limit=120
 --growth-shift=1`" is this game with no option at all.
 
 ## The baseline after build plan 3 (2026-12-10, D387 and D389)
+
+**Out of date.** This baseline predates D401 (the index's crash and surge
+bands, which re-pinned the StalkleHeads golden record), D412 (the squeeze in the ledger)
+and D429 (a company's crash and surge bands), and has not been re-measured
+since. By the rule at the top of this document, re-run it before comparing
+a change against it.
 
 The game as built with the market tide, the second growth point and the
 bond's rate following the tide (1 to 5). **This is the baseline to compare a

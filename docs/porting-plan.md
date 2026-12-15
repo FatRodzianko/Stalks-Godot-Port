@@ -3,11 +3,13 @@
 Phased schedule for the port. Rules are in `game-rules.md`; structure is in
 `architecture.md`.
 
-**Status (updated 2026-12-04):**
+**Status (updated 2026-12-14):**
 
 - **Built:** Phases 0 to 7, every parity gap below, every Phase 8 follow-up
   except one, and the work under *Asked for after Phase 7* (StalkleHeads,
-  messages and chat rooms, trader chat, the music player, one more turn).
+  messages and chat rooms, trader chat, the music player, one more turn, the
+  News Flow Chart, writing news from a phone, the glossary, the market audit's
+  rules, the bond's and the fund's Company pages).
 - **Open:** the port is on a Steam beta branch; replacing the published game
   on the default branch is a separate decision
   ([publishing.md](publishing.md) §6).
@@ -410,7 +412,7 @@ person on 2026-11-15, which is what the suite cannot prove (see the note on one
 
 ---
 
-## Phase 6 — Steam
+## Phase 6 — Steam ✅ Complete
 
 **Status: complete, on a Steam beta branch, not on the default branch.** Two Steam
 accounts on two machines have played full matches since 2026-11-15, including
@@ -651,6 +653,26 @@ Kept here so the record of what exists stays in one place.
 - **Just one more turn** — a finished match can be played on. Solo **built
   2026-12-02** (D308), networked **built 2026-12-03** (D332, the host decides);
   manual tests BI and BN passed. Full record in one-more-turn-plan.md.
+- **The News Flow Chart** — **built 2026-11-27 to 2026-11-28** (D223,
+  D241-D244). A Godot editor tool for writing StalkleHeads news as chains of
+  news items joined by arrows, worked out from each item's `requires` list.
+  Full record in news-flow-chart.md.
+- **Writing news from a phone** — **built 2026-12-06 to 2026-12-07**
+  (D356-D369). A page on GitHub Pages shows the news coverage report and a
+  form; saving runs a workflow that builds and checks the line with the
+  game's own code in headless Godot and commits it. Full record in
+  plans/web-news-editor.md; setup in development.md.
+- **A glossary of financial terms** — **built 2026-12-13** (D414-D428). A
+  GLOSSARY page in the escape menu, with standard definitions from
+  Investor.gov where it has the term. Windows' help cursor shows over a
+  glossary term, and a right-click opens the glossary at that term.
+- **The market audit's rules** — **built 2026-12-10 to 2026-12-13**
+  (D383-D391, D400, D401, D410, D429). Changes to how StalkleHeads prices,
+  dividends, the index and the bond's rate move, from a measured audit of
+  many seeded matches. Full record in stalkleheads-market-audit.md.
+- **Company pages for BERRY BONDS and My Mutuals and Me Inc.** — **built
+  2026-12-12** (D403-D409). The bond's page shows its rate; the fund's shows
+  the companies in it. Both show NPC ACTIVITY.
 
 ---
 

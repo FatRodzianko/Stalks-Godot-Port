@@ -228,10 +228,20 @@ The SDK is needed only to upload a build, for the SteamPipe tools. That is
 ⚠️ **The SDK is not redistributable.** It must never be
 committed, even to a private repo.
 
-### 3.4 Tell me when it is in
+### 3.4 Check that it is in
 
-Paste the three lines from the check above. If anything says `false`, paste
-whatever the command printed instead — a failure says as much as a success.
+Run the check in 3.2, "How to tell whether it worked", once more. When the
+extension is in, the three lines read:
+
+```
+Steam class registered: true
+  steamInit available:  true
+  SteamMultiplayerPeer: true
+```
+
+If any line says `false`, the extension is not in. Read everything the command
+printed, not only the three lines: an error above them usually names the file
+that failed to load. Then follow the advice under the check in 3.2.
 
 
 ## 4. Achievements

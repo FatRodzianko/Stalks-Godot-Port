@@ -222,7 +222,7 @@ menu (§13), which is why both places offer the same three.
 |---|---|---|---|
 | Resolution | dropdown | Only **16:9** modes at the monitor's **current refresh rate** are listed. The shipped prefab's options are 2560×1440, 1920×1080, 1280×720, 852×480 | **Changed** (§17.3) |
 | Fullscreen | toggle | Sets `Screen.fullScreen` directly | **Ported** (§17.3) |
-| Volume | slider, **−35 to +5** | Writes the `volume` parameter on the audio mixer, in decibels. 0 is the default, so this is not a 0–100 scale and its default is not at the left | **Changed** — the port uses 0–100% with 100 as the default |
+| Volume | slider, **−35 to +5** | Writes the `volume` parameter on the audio mixer, in decibels. 0 is the default, so this is not a 0–100 scale and its default is not at the left | **Changed** — the port uses 0–100% with 50 as the default |
 | Save Settings | button | Writes all three, then reloads them | **Changed** — no button; the volume saves at once, resolution and fullscreen when kept (§17.3) |
 
 **Applied on change, saved on command.** Moving the slider or flipping the toggle
@@ -237,7 +237,7 @@ the way in and a fallback to 1920×1080 windowed at volume 0.
 **A detail worth keeping:** changing the volume plays the `bull2` clip, so the player
 hears the level they have chosen. The port keeps this and improves it — a drag plays
 the clip once on release instead of stacking one preview per slider step
-(`main_menu.gd`).
+(`settings_panel.gd`).
 
 ### 3.6 Quit to Desktop
 
@@ -635,8 +635,8 @@ the resolved casing question are in `game-rules.md` §13. **Ported.**
 > in code and the subject is closed — no audit, no review, no "worth revisiting" note,
 > and no questions. If you need to know how one behaves, read
 > `src/data/achievements.gd`, `src/sim/achievement_rules.gd`,
-> `src/net/achievement_reporter.gd` and their tests, and verify it yourself. See the
-> rule in `CLAUDE.md`. This applies to everything below as much as to the catalogue.
+> `src/net/achievement_reporter.gd` and their tests, and verify it yourself. This applies
+> to everything below as much as to the catalogue.
 
 Two audit findings not in that section:
 
@@ -674,12 +674,14 @@ would miss it.
 ### 17.1 No in-game pause menu — **Ported 2026-11-16**
 
 Escape during a match opens an overlay with **BACK TO THE GAME**, **SETTINGS**,
-**YEAR BY YEAR**, **LEAVE TO TITLE SCREEN** and **QUIT TO DESKTOP**, plus
+**YEAR BY YEAR**, **GLOSSARY** (D415), **LEAVE TO TITLE SCREEN** and
+**QUIT TO DESKTOP**, plus
 **RESULTS** in a match played on past its end (both added with D308). Escape backs out one step: from
 the settings page to the buttons, from the buttons to the game.
 
-**Settings is the same panel the title screen shows** - sound, resolution and
-fullscreen - as the original's pause menu reused the title screen's. A volume slider
+**Settings is the same panel the title screen shows** - sound, music, resolution,
+fullscreen, the CRT effect, the news pop-up and the margin question - as the original's pause menu reused the title
+screen's. A volume slider
 on the pause menu by itself was the first attempt and answered a third of the
 question.
 
@@ -693,7 +695,8 @@ because the session being abandoned lives there.
 - Quitting to desktop from here asks first, behind its own confirmation (D117). The
   title screen's button and the window's X do not.
 - It does not pause anything, and neither did the original's: a year only advances
-  when every player readies, so there is no clock to stop. The overlay says so.
+  when every player readies, so there is no clock to stop. The overlay's title says
+  only **PAUSED**.
 
 ### 17.2 No way to quit the game from inside it — **Ported 2026-11-16**
 
@@ -709,10 +712,10 @@ anywhere, Alt+F4 was the only way out of the game.
 The original's settings offered a resolution dropdown and a fullscreen toggle
 (§3.5). The port now has both, on the same Settings tab as the volume slider.
 
-**How it works** is in decisions.md D85. In short: the chosen resolution is the size
-of the image the game is drawn into, that image is stretched to fill the screen with
-black bars where the monitor is not 16:9, and the window cannot be dragged to resize
-(§17.10).
+**How it works** is in decisions.md D85 and D96. In short: the chosen resolution is
+the size of the window, the game is drawn at 640×360 and enlarged by the largest whole
+number that fits, with black bars around what is left, and the window cannot be
+dragged to resize (§17.10).
 
 **Differences from the original, all deliberate:**
 
@@ -853,7 +856,8 @@ resolution dropdown added with it (§17.3) is how a player changes the size now.
 **The reason, from play, and it is a bug rather than a preference.** Dragging a window
 by its title bar in Windows means passing close to the resize handle. Catch it and
 shrink the window by a single pixel below a whole multiple of 640×360, and
-`scale_mode = integer` has no choice but to drop a whole step — ×3 becomes ×2 — so the
+`Stage`'s whole-number enlargement (D96) has no choice but to drop a whole step —
+×3 becomes ×2 — so the
 game abruptly renders at two thirds the size inside a large border. A one-pixel slip
 produces a drastic, visible jump. The owner reported exactly this.
 
@@ -871,7 +875,7 @@ documentation as intentional.
 
 The original's slider was −35 to +5 decibels with 0 as the default, so the default sat
 most of the way to the right and the leftmost position was quiet but audible. The port
-uses 0–100% with 100 as the default. Recorded only so nobody "restores" the decibel
+uses 0–100% with 50 as the default. Recorded only so nobody "restores" the decibel
 scale thinking it was lost by accident.
 
 ---

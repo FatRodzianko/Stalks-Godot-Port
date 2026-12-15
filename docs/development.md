@@ -111,7 +111,9 @@ fail or behave oddly without it:
 <godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
 ```
 
-You should see roughly:
+You should see something shaped like this. The figures are an example from a
+run on 2026-12-04; yours will be higher, because the counts grow as tests are
+added:
 
 ```
 Totals
@@ -125,6 +127,9 @@ Time              527.98s
 
 ---- All tests passed! ----
 ```
+
+What matters is the last line, **All tests passed!**, and that Passing Tests
+equals Tests minus Risky/Pending.
 
 That is the whole verification. There is no build step.
 
@@ -182,6 +187,9 @@ addons/news_flow_chart/
                  editor/ hooks into the Godot editor (Inspector, smoke check).
 assets/
   themes/        Shared Theme resources. All colours and fonts belong here.
+  fonts/         Terminus, regular and bold, with its license (Terminus-OFL.txt).
+  palettes/      stalks_theme.gpl, the game's colors as a GIMP palette for
+                 drawing sprites. Copied from src/ui/palette.gd by hand.
   sprites/
   audio/
 docs/            All documentation. Start at docs/README.md.
@@ -203,6 +211,13 @@ tools/           Headless scripts a developer runs by hand: network checks,
                  with its pieces in tools/balance/), plus measure_loudness.gd
                  and level_sounds.gd, which measure and level the sounds in
                  assets/audio/ (run both before adding a sound, D221).
+                 Also: the *_shot.tscn render tools; news_inbox/ (the phone
+                 news editor and its workflow scripts) and content_coverage/
+                 (the coverage report); open_project.ps1 and .cmd (pull, then
+                 open the editor); steam_upload.ps1 (publishing.md);
+                 build_soundtrack_catalog.gd (rebuild the soundtrack list);
+                 look_lock_content_snapshot.gd (refresh the look lock's copy
+                 of the content). architecture.md §9 describes most of them.
                  Nothing in src/ uses them.
 project.godot    Engine configuration. Edited directly; see decisions.md D19.
 .gutconfig.json  Test runner configuration.
