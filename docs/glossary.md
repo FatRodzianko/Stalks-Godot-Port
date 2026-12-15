@@ -12,7 +12,7 @@ sell these. There are ten, listed with their statistics in
 
 **Mood** — whether a given year is **bull** or **bear**. Decided once per year and
 applied to the whole market. Bull years generally push prices up, bear years down.
-Weighted 7 to 5 in favour of bull. See [game-rules.md §4.2](game-rules.md).
+Weighted 7 to 5 in favor of bull. See [game-rules.md §4.2](game-rules.md).
 
 **Bull year** — a good year. Prices generally rise and bull dividends are paid.
 
@@ -63,8 +63,8 @@ hold. Arithmetic on wealth stops there instead of wrapping round to a huge
 negative number, which a 64-bit `int` otherwise does silently. See decisions.md
 D308.
 
-**Special event** — one flavoured price shock per year, aimed at a single named
-stalk, drawn from a mood-specific pool. Carries comedic flavour text and a price
+**Special event** — one flavored price shock per year, aimed at a single named
+stalk, drawn from a mood-specific pool. Carries comedic flavor text and a price
 delta. 45 bull and 45 bear events exist. See [game-rules.md §5](game-rules.md).
 
 **Split** — when a stalk's price rises above 150, the price halves (**rounding up** on
@@ -103,7 +103,7 @@ player for the entire game**, even after repayment. See
 
 **Minimum payment** — the yearly amount due on a loan, calculated as
 `principal / a(n, 6%)` and truncated to an integer. It is recalculated every year and
-after every payment, which makes it drift by about ±1 — expected behaviour, not a
+after every payment, which makes it drift by about ±1 — expected behavior, not a
 bug.
 
 **Annuity factor** — written `a(n, i)`, the standard present-value figure that turns a
@@ -111,7 +111,7 @@ principal into a level yearly payment. For the 10-year term at 6% it is about
 7.360087. Dividing a balance by it gives the payment that clears the balance over n
 years.
 
-**Re-amortisation** — recalculating the minimum payment from the current balance over
+**Re-amortization** — recalculating the minimum payment from the current balance over
 the years remaining. Happens after every payment and after every penalty. It is what
 makes overpaying visibly reduce next year's minimum.
 
@@ -205,7 +205,7 @@ STEADY, SLOWING, DECLINE or DISTRESS. The regime sets how far revenue moves and 
 margin the company drifts toward. It changes once a year by a roll against a
 published table of odds, the **transition matrix**. See stalkleheads-design.md §3.3.
 
-**Ageing and recovery** — the two ways time in a regime changes the odds of leaving
+**Aging and recovery** — the two ways time in a regime changes the odds of leaving
 it. Each year already spent in GROWTH or SLOWING makes a worse regime likelier next
 year (a good run cannot last); each year already spent in DISTRESS makes leaving it
 likelier (a rock-bottom run also ends).
@@ -406,7 +406,7 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Company list (COMPANIES)** — the Company tab's list of every company, opened over the tab by its COMPANIES button; click one to show it. Its NPC column counts the desk's traders holding or short that company. Click a heading to sort by it. A `*` before a name means you own shares in it. Code: `CompanyPicker` (D184, D185, D191).
 
-**Trade box** — a quantity box with **BUY** and **SELL**, on every company shown on its own in StalkleHeads. SELL is greyed when you hold none. Code: `TradeBox`, checked through `TradeContext` (D183, D184).
+**Trade box** — a quantity box with **BUY** and **SELL**, on every company shown on its own in StalkleHeads. SELL is grayed when you hold none. Code: `TradeBox`, checked through `TradeContext` (D183, D184).
 
 **YoY (year on year)** — a change measured against the same figure a year earlier, as a percentage of the earlier one. The Company tab's ledger shows the price's.
 
@@ -962,12 +962,12 @@ so a player never appears under a placeholder name.
 The host maps peer ids to slots, and derives *who is acting* from the sender's peer
 id rather than trusting anything in the packet.
 
-**Pre-check** — a `why_not_*` call on the session that the UI uses to grey out or
+**Pre-check** — a `why_not_*` call on the session that the UI uses to gray out or
 red-flag a control *before* anything is sent. It runs the same validation function
 the authority runs, so it can never disagree with enforcement. Presentation only: a
 client is never a second source of truth.
 
-**Palette** — `src/ui/palette.gd`, the single source of truth for colour. The shared
+**Palette** — `src/ui/palette.gd`, the single source of truth for color. The shared
 Theme is generated from it. Also holds the money and signed-change formatters, so
 every figure on screen is written the same way.
 
@@ -979,7 +979,7 @@ running off the screen. Every `tooltip_text` in `src/` goes through `fit`, and
 
 **Theme type variation** — Godot's mechanism for naming a look (`Heading`, `Numeric`,
 `Bull`, `Card`, `PrimaryButton`) that a control opts into. How this project styles
-things without per-node colour overrides.
+things without per-node color overrides.
 
 **Look lock** — `tests/unit/test_look_lock.gd`, the test that fails when the
 interface's look changes. For every control on every StalkleHeads tab, side panel
@@ -1039,7 +1039,7 @@ memory (`MessageBook`). See decisions.md D192.
 the MESSAGES tab. Kept on your machine and never sent.
 
 **Unread dot** — the small square on the MESSAGES tab and beside each name in its
-player list: grey when nothing is unread, yellow when something is. The same shape
+player list: gray when nothing is unread, yellow when something is. The same shape
 as the ready mark in the rankings (`StatusDot`).
 
 **ALL PLAYERS** (messages) — the room at the top of the MESSAGES tab's list:
@@ -1069,7 +1069,7 @@ for the admin, and CLOSE (decisions.md D282, D283).
 
 **Blocked** (messages) — a player whose messages this machine drops, set with
 BLOCK at the top of their chat. Silent: nobody else, the blocked player included,
-is told. Shown greyed in the list with "(blocked)". See decisions.md D196.
+is told. Shown grayed in the list with "(blocked)". See decisions.md D196.
 
 **Relay** (messages) — what the host does with a message from one client to
 another: works out who sent it from the connection, checks and cleans it, and hands
@@ -1166,7 +1166,7 @@ read from.
 
 **Vignette** — the darkening towards the corners, where the frame shades the glass.
 
-**Colour bleed** — colour running horizontally away from a bright edge, because the
+**Colour bleed** — color running horizontally away from a bright edge, because the
 beam cannot change intensity instantly. It trails to the right, the direction the
 beam travels.
 

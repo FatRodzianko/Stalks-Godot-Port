@@ -40,7 +40,7 @@ The window is divided into docks. Four matter right now:
 |---|---|---|
 | Bottom-left | **FileSystem** | The project's files. This is the file tree. |
 | Left | **Scene** | The node tree of whichever scene is open. |
-| Centre | **Viewport** / **Script** | Either the visual canvas or the code editor. Tabs at the top switch between **2D**, **3D**, **Script** and **AssetLib**. |
+| Center | **Viewport** / **Script** | Either the visual canvas or the code editor. Tabs at the top switch between **2D**, **3D**, **Script** and **AssetLib**. |
 | Bottom | **Output / Debugger / GUT** | Tabs along the very bottom edge. |
 
 In the **FileSystem** dock you should see:
@@ -133,7 +133,7 @@ To set it:
 3. Click the **Settings** button in the panel's own row of buttons (top-right area of
    the panel, next to *Output* and *Run Results*).
 4. Scroll down the settings list to the **Test Directories** heading.
-5. In the first directory row — labelled **`0`** — type:
+5. In the first directory row — labeled **`0`** — type:
 
    ```
    res://tests/unit
@@ -205,7 +205,7 @@ The best single file to look at is the one that runs a game year.
 
 1. In **FileSystem**, open `src` → `sim`.
 2. Double-click **`year_resolver.gd`**.
-3. The centre panel switches to the **Script** editor.
+3. The center panel switches to the **Script** editor.
 
 Scroll to `advance_year()`. It is the numbered steps of an end-of-year sequence,
 in order, with a comment on each. Steps 1 to 7 are written out there; steps 8 to 10
@@ -275,9 +275,9 @@ anything you have not overridden.
 | **Enlargement** | **Leave alone.** The game sets it from the window size and overwrites anything typed here |
 | **Curvature** | A divisor, so *larger is flatter*. 0 switches the bend off entirely |
 | **Vignette width** | How far the darkening reaches in from the edges, in game pixels out of 640x360 |
-| **Bleed amount** | How far colour runs rightwards from a bright edge. The single biggest cost to how readable text is |
+| **Bleed amount** | How far color runs rightwards from a bright edge. The single biggest cost to how readable text is |
 | **Bleed falloff** | How far that run reaches, in game pixels |
-| **Bleed luma keep** | 1 lets only the colour run and keeps edges sharp; 0 lets brightness smear too |
+| **Bleed luma keep** | 1 lets only the color run and keeps edges sharp; 0 lets brightness smear too |
 | **Scanline count** | Lines down the picture. 360 is one per row of the game's own image. Values above a third of the monitor's height are clamped |
 | **Scanline strength** | How dark the gaps between lines are |
 | **Line noise** / **speed** | How much the line brightness flickers, and how fast |
@@ -298,7 +298,7 @@ way to make text harder to read, which is why it was lowered in the first place
 - **Don't create scenes or nodes by hand.** Scenes get written as text files where
   the structure is simple, so they show up in git diffs. You will be given
   click-by-click steps when something genuinely needs doing by hand — mostly theme
-  colours and fiddly layout, in Phase 4.
+  colors and fiddly layout, in Phase 4.
 - **Don't worry about the 2D/3D viewport.** This game is entirely `Control` nodes
   (Godot's UI nodes). The 3D tab will never be used.
 - **Don't install anything from AssetLib.** The addons the project uses (GUT,

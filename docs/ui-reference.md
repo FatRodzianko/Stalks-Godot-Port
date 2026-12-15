@@ -11,7 +11,7 @@
 > down what it shows rather than committing the file.
 
 The interface is a **pixel-art Bloomberg terminal**: dense monospace text on dark
-panels, colour-coded fields, everything on a character grid.
+panels, color-coded fields, everything on a character grid.
 
 That is not a decoration choice, it is what makes the layout tractable. On a fixed
 grid every layout question is *"how many characters wide?"* rather than *"how many
@@ -132,7 +132,7 @@ No price column — the price is on the Available Stalks board.
 |---|---|
 | `PlayerRankingsName` | Player name |
 | `PlayerRankingsNetworthText` | Net worth |
-| `PlayerReadyStatusImage` | A coloured dot: ready or not |
+| `PlayerReadyStatusImage` | A colored dot: ready or not |
 
 **Port addition (D336):** hovering a ranking row's name or net worth shows the
 name and tags, then which stalks the player owns - full names in the base game,
@@ -166,7 +166,7 @@ the two mirror each other (D371, "The bars" below).
 SYM 6, NAME 16 (scrolls on hover), PRICE 7, CHG 5, EPS 7, P/E 6, DIV 5, HELD 6, then
 the trade box: quantity 5, BUY 5, SELL 6. An industry heading starts with a marker,
 2 characters, `-` open or `+` closed; a company line has no marker column (D371).
-SELL is greyed, not hidden, when nothing is held. HELD shortens a count too long
+SELL is grayed, not hidden, when nothing is held. HELD shortens a count too long
 for it ("12.3K") and its hover gives the whole number. The sorted column heading
 carries the sort mark, a small white triangle, after its caption, in a space a
 right-aligned heading always keeps, so nothing moves. Each heading is drawn as a cell
@@ -323,13 +323,13 @@ READY (128 px). The year is written at 16 px and its box is sized for "Year:
 because the bottom bar reserves room for the loan box (D63). In a match with
 no loans and no margin the bottom-left box is empty.
 
-**Dividers** (D254) are two `HSeparator` theme type variations, never a colour on a
+**Dividers** (D254) are two `HSeparator` theme type variations, never a color on a
 node: `SectionRule`, bright green, 13 px tall, between sections; `MinorRule`, dark
 green, 2 px, between the items of one list. A rule built in code comes from
 `src/ui/dividers.gd`.
 
 **MESSAGES** (decisions.md D192): private messages between the players. The tab's
-button ends in a 6 x 6 square, the rankings' ready-dot shape: grey with nothing
+button ends in a 6 x 6 square, the rankings' ready-dot shape: gray with nothing
 unread, yellow while any conversation has an unread line. On the right, 128 px
 wide so it stands over the READY box (D372), PLAYERS: every player including you ("(you)" after your name,
 "(away)" after a player who has dropped), each a button ending in the same square
@@ -351,7 +351,7 @@ chat whose every message goes to everybody else, with its own square and the
 name "All players" on its bar. **Blocking** (D196, D284): a chat with one other
 player has **BLOCK** on its bar, and **UNBLOCK** once pressed; a right-click on the
 player's name offers Block or Unblock too. A blocked player's name in the list is
-grey (theme variation `BlockedName`) with "(blocked)" after it, and their chat's
+gray (theme variation `BlockedName`) with "(blocked)" after it, and their chat's
 bar says "(blocked)". Notes, traders and rooms have no BLOCK; a room's bar has
 LEAVE instead. **Chat rooms** are made and managed from a right-click menu on the
 list (Create Chat Room, Members..., Leave Room); offline there are none.

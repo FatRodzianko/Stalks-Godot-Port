@@ -292,7 +292,7 @@ an explanation, worded from the rules, and the words that carry tone are the own
 |---|---|---|
 | MARGIN menu, the switch | "Allow short selling": what SHORT and COVER do, off at the start of every game | Tooltip (`TermTips.SHORT_SWITCH`) |
 | SHORT button | Sells shares you do not own; you buy them back later; win if the price falls | Tooltip |
-| SHORT, greyed | Why not: over the short limit, in a call, you hold it, squeezed, the switch is off ("Tick Allow short selling in the MARGIN menu", the D268 wording pattern) | Tooltip |
+| SHORT, grayed | Why not: over the short limit, in a call, you hold it, squeezed, the switch is off ("Tick Allow short selling in the MARGIN menu", the D268 wording pattern) | Tooltip |
 | COVER button | Buys back a short; what it costs now; what you gain or lose | Tooltip |
 | SHORTS list headings | SOLD FOR, BUY BACK, MOST (the cap) | TermTips |
 | SHORT INTEREST, Company tab line | Now includes players; "desk" and "players" | `TermTips.short_interest()` rewritten |
@@ -466,7 +466,7 @@ lunch, and the money would come from nowhere.
 - `test_match_authority.gd`: accepted short and cover recorded as flow; refusals.
 - State sync round trip with shorts and a `ShortYearChange`; a client's board equal to
   the host's.
-- `test_stalkleheads_screen.gd`: SHORT/COVER labels, HELD sign, SHORTS list, greyed
+- `test_stalkleheads_screen.gd`: SHORT/COVER labels, HELD sign, SHORTS list, grayed
   tooltips.
 - The golden history hash does not move (base game untouched).
 - The balance tool gets a short side (`Levers`, a SHORTER strategy, WHISPER shorting).

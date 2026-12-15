@@ -210,7 +210,7 @@ from left to right with `GraphEdit.arrange_nodes`. The **Arrange** button does i
 again. If you drag a box, it moves, but its position is not saved.
 
 **A chain is named automatically, and can be renamed.** By default, a chain is
-labelled with the id of its root, for example `mkt_bear_crash_1`. **Rename
+labeled with the id of its root, for example `mkt_bear_crash_1`. **Rename
 chain** gives it a name of your own, such as "Oil crisis". Names are the one
 thing the tool stores, in `src/data/news_chains.cfg`: a plain text file of
 `root id = name`. The file sits beside `src/data/news/`, not inside it, so the

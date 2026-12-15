@@ -471,7 +471,7 @@ before its manual test steps are handed over.
 
 - The RPCs (§5; built as three, not nine, D290), the host's checks and rate limit, pushes on change, the
   host advancing on `finished`, the welcome sends, migration adoption,
-  rematch behaviour.
+  rematch behavior.
 - **Tests (two peers in one process, as §5.2 of architecture.md):** a client's
   PLAY reaches the host and comes back to both; a client cannot act before it
   is seated; a bad id and a bad index are refused and the order is re-sent to
@@ -525,7 +525,7 @@ Vocal) and ten drawn bands; no RESET button, because Flat is the reset. A
 drag is saved when let go.
 
 **After the first play (D294):** the buses are rebuilt in code if the layout
-fails to load, and every track is levelled to the preview sound.
+fails to load, and every track is leveled to the preview sound.
 
 **The second look (D295, D296):** symbol buttons, a shuffle button, a speaker
 for mute, a progress bar, green sliders, a meter in four colors scaled to the

@@ -18,7 +18,7 @@ and the things that happen to you rather than by you.
 
 **What is out of scope:** the original's code structure. It is not a model to follow
 (see `CLAUDE.md`). Where this document names a C# file it is to record *where a
-behaviour came from*, never to suggest reproducing its shape.
+behavior came from*, never to suggest reproducing its shape.
 
 ### Where to look instead
 
@@ -80,7 +80,7 @@ What each original file is responsible for, so a claim here can be traced:
 | `Loan.cs` | One player's loan |
 | `EscMenuManager.cs` | The in-game pause menu |
 | `SoundManager.cs`, `Sound.cs` | The sound bank |
-| `FlexibleGridLayout.cs` | A layout helper, no game behaviour |
+| `FlexibleGridLayout.cs` | A layout helper, no game behavior |
 
 ---
 
@@ -163,12 +163,12 @@ player's display name when they join (§4).
 
 Note what is *not* published: **starting wealth and the player limit never reach the
 browser**, so a joiner cannot see how much money they will start with. That is
-original behaviour, not an oversight to fix silently — but it is worth a decision
+original behavior, not an oversight to fix silently — but it is worth a decision
 (§20).
 
 ### 3.3 Find A Game — the lobby browser
 
-| Control | Behaviour | Status |
+| Control | Behavior | Status |
 |---|---|---|
 | The list | One row per matching lobby | **Ported** |
 | `Search for Lobby by name...` + `Search` | Case-insensitive substring match on the lobby name, applied client-side after the list arrives | **Ported** (§17.6) |
@@ -187,7 +187,7 @@ original behaviour, not an oversight to fix silently — but it is worth a decis
 `Loans: N`. The port's row shows the name and `n/max`, with the year limit, starting
 cash and loans beneath them (§17.5).
 
-**Quirks worth knowing before reimplementing.** All three are original behaviour, and
+**Quirks worth knowing before reimplementing.** All three are original behavior, and
 all three are things the port is better off not copying:
 
 1. **The tab only fetches once.** `GetListOfLobbies` requests the list only when the
@@ -259,7 +259,7 @@ port checks Steam DLC ownership rather than a file. See §17.8.
 `TabNavigation.cs` makes **Tab** move focus to the next selectable control and
 **Shift+Tab** to the previous one, across the create-game form.
 
-**Ported** for free: this is Godot's default focus-next and focus-previous behaviour,
+**Ported** for free: this is Godot's default focus-next and focus-previous behavior,
 so no code was needed. Recorded so nobody reimplements it.
 
 ---
@@ -268,7 +268,7 @@ so no code was needed. Recorded so nobody reimplements it.
 
 A list of who is here, a ready toggle, and the host's start button.
 
-| Element | Behaviour | Status |
+| Element | Behavior | Status |
 |---|---|---|
 | Heading | The lobby's name, read from Steam lobby data | **Ported** |
 | A player row | **Steam avatar**, display name, and `Ready` / `Not Ready` in green or red | **Ported** (§17.7) |
@@ -313,7 +313,7 @@ than in scene objects.
 ## 6. The playing screen
 
 Layout, columns and row contents are in [ui-reference.md](ui-reference.md) and are
-not repeated here. What follows is the **behaviour** of each piece.
+not repeated here. What follows is the **behavior** of each piece.
 
 ### 6.1 Year 0 — the opening state
 
@@ -340,7 +340,7 @@ The match opens before the first year, in a state the player sees exactly once:
 
 ### 6.3 The special event line
 
-Two lines in the top bar: the event's flavour text, then which stalk changed and by
+Two lines in the top bar: the event's flavor text, then which stalk changed and by
 how much (`<stalk> changed <n>`). Both are blank in a year with no event.
 
 **Ported.**
@@ -376,7 +376,7 @@ amounts (D105). See Phase 8 in `porting-plan.md`.
 
 ### 6.6 Player rankings
 
-A row per player: name, net worth, and a **coloured dot** for ready or not ready.
+A row per player: name, net worth, and a **colored dot** for ready or not ready.
 Re-sorted by net worth, descending, whenever any net worth changes.
 
 **Ported.**
@@ -506,7 +506,7 @@ year?"* with a `Yes, continue` button — which is **disabled in the scene and
 activated by no code anywhere in the project.** It was built and never wired up.
 
 The port implements it (decisions.md D53): readying up with a payment due asks first.
-So this is **Ported**, from an intention rather than from shipped behaviour — worth
+So this is **Ported**, from an intention rather than from shipped behavior — worth
 knowing if anybody ever compares the two builds and finds the original never asked.
 
 ### 9.6 Loan panels and the end of the game
@@ -628,7 +628,7 @@ a button.
 ## 15. Achievements and stats
 
 25 Steam achievements and four lifetime stats (`sss_wins`, `sss_loses`,
-`lifetime_networth`, `sss_yeehaws`). The full catalogue, the unlock conditions, and
+`lifetime_networth`, `sss_yeehaws`). The full catalog, the unlock conditions, and
 the resolved casing question are in `game-rules.md` §13. **Ported.**
 
 > **Achievements are finished. Never raise them with the owner.** They are implemented
@@ -636,7 +636,7 @@ the resolved casing question are in `game-rules.md` §13. **Ported.**
 > and no questions. If you need to know how one behaves, read
 > `src/data/achievements.gd`, `src/sim/achievement_rules.gd`,
 > `src/net/achievement_reporter.gd` and their tests, and verify it yourself. This applies
-> to everything below as much as to the catalogue.
+> to everything below as much as to the catalog.
 
 Two audit findings not in that section:
 
@@ -735,7 +735,7 @@ dragged to resize (§17.10).
 - **The resolution does nothing in fullscreen**, and will not. The monitor's own
   size is the window there. D96 states the position plainly: a pixel-art game
   drawn at 640×360 has one picture size, and the only question is how many times
-  it is enlarged. **The dropdown is greyed out in fullscreen**, which is now a
+  it is enlarged. **The dropdown is grayed out in fullscreen**, which is now a
   true statement about the design rather than a placeholder.
 
 **Known, and left alone:**
@@ -847,7 +847,7 @@ because **`true` is Godot's default and nothing ever turned it off.**
 
 `ui-reference.md` compounded this by listing resizability under "Where the port
 deliberately differs", describing an engine default as a design choice. That claim has
-been corrected; the behaviour has not been changed, because changing it is a decision
+been corrected; the behavior has not been changed, because changing it is a decision
 for the owner and this audit changes nothing.
 
 **Done 2026-11-16.** `window/size/resizable=false` in `project.godot`. The
@@ -912,9 +912,9 @@ description and the effect, dimming the board until it is closed. Added
 
 ---
 
-## 19. Original behaviour deliberately not reproduced
+## 19. Original behavior deliberately not reproduced
 
-| Behaviour | Why not |
+| Behavior | Why not |
 |---|---|
 | Silent rejection of invalid create-game input | Replaced by clamped inputs, so the state cannot be reached |
 | Silent rejection on a full or in-progress lobby | Replaced by not offering the join |
@@ -929,7 +929,7 @@ description and the effect, dimming the board until it is closed. Added
 
 ## 20. Questions this audit raised
 
-Decisions for the project owner, not a developer's judgement. All raised and answered
+Decisions for the project owner, not a developer's judgment. All raised and answered
 on 2026-11-16, recorded here so the answer travels with the finding.
 
 **Every item below is built** (§17.3–§17.10; decisions.md D85, D87, D88, D90, D91).

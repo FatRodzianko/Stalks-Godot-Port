@@ -18,9 +18,9 @@ fixing.
 
 1. **[game-rules.md](game-rules.md)** — what the game actually is. Start here even if
    you only care about the code; the rules explain why the code is shaped as it is.
-2. **[architecture.md](architecture.md)** — how the code is organised, and the one
+2. **[architecture.md](architecture.md)** — how the code is organized, and the one
    rule that everything else follows from.
-3. **[decisions.md](decisions.md)** — *why* it is organised that way. Read this
+3. **[decisions.md](decisions.md)** — *why* it is organized that way. Read this
    before changing anything structural, or you will undo a deliberate choice.
 4. **[development.md](development.md)** — get the toolchain working and run the
    tests.
@@ -56,7 +56,7 @@ measurements, and the networked design, all built.
 | [publishing.md](publishing.md) | Uploading a release build to a Steam branch with SteamPipe, and the two tests that needs | You are putting a build on Steam |
 | [steam-integration.md](steam-integration.md) | The Phase 6 plan, which GodotSteam build to use and why, and the owner's setup steps | You are working on Steam, or about to download anything for it |
 | [manual-testing.md](manual-testing.md) | What a person has to check by hand, in order, with expected outcomes and failure signs | You are about to test a build, or two machines |
-| [testing.md](testing.md) | How to run the suite, how it is organised, testing conventions, and current coverage | You are writing or running tests |
+| [testing.md](testing.md) | How to run the suite, how it is organized, testing conventions, and current coverage | You are writing or running tests |
 | [test-audit.md](test-audit.md) | **Audit of 2026-12-03; all eight fix categories applied (D316-D326), follow-ups in D327-D331.** Every test in `tests/unit/` and `tests/fixtures/` checked for what it guards, whether it can fail, whether it still targets shipped code, and whether it duplicates another; findings by area with evidence and severity, and the untested behavior ranked by risk | You are about to trust a green suite, fix a test, or decide what to test next |
 | [porting-plan.md](porting-plan.md) | The seven phases, what each delivers, and the pass/fail criteria for each | You want to know status, or what to do next |
 | [godot-editor-guide.md](godot-editor-guide.md) | A first-time walkthrough of the Godot editor for this project, written for a complete beginner | You have never opened Godot |

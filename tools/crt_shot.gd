@@ -29,7 +29,7 @@ extends Control
 ## Set `SHOW_THE_BOARD` to render the playing screen instead of the title
 ## screen. The board is the better subject for anything about text: it is a
 ## table of evenly spaced rows, so a fault that varies down the screen shows up
-## as some rows looking different from their neighbours.
+## as some rows looking different from their neighbors.
 ##
 ## This is a developer tool, not part of the game: `tools/` is excluded from
 ## the export (see `export_presets.cfg`) so none of it ships.

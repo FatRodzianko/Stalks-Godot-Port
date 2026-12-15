@@ -47,7 +47,7 @@ and ten players, once a year.
 
 Target `4.7.2.stable.official`, not "4.x" or "latest".
 
-**Why.** Godot minor releases change behaviour and break addon compatibility. GUT's
+**Why.** Godot minor releases change behavior and break addon compatibility. GUT's
 compatibility is pinned to a specific Godot minor (see D17), and Godot 4.7 renamed an
 internal header that broke existing GodotSteam builds. "4.3+" in a style guide is not
 specific enough to reproduce a working environment.
@@ -83,7 +83,7 @@ load no scenes at all.
 
 Cash, prices, dividends, loan balances and net worth are integers throughout.
 
-**Why.** The original's observable behaviour depends on integer truncation — minimum
+**Why.** The original's observable behavior depends on integer truncation — minimum
 loan payments drift by about ±1 a year purely because of it, and the split rounding
 rule is an integer operation. Floats would make those outcomes irreproducible and
 introduce accumulating error over a 99-year match. Reproducibility is required by D5.
@@ -166,10 +166,10 @@ needed a hardcoded `stalkName != "BERRY BONDS FROM DIE HARD"` check, and why an 
 could silently fail to find its target. Ids make renaming safe, make validation
 possible, and are a precondition for the planned JSON-authored custom stalks.
 
-**Rules out.** Any logic branching on a display name. Behaviour that varies per stalk
+**Rules out.** Any logic branching on a display name. Behavior that varies per stalk
 is a flag on the definition (see `is_price_static`).
 
-### D10 — Behaviour comes from data flags, not special cases
+### D10 — Behavior comes from data flags, not special cases
 **2026-11-14 · Accepted**
 
 `is_price_static` marks BERRY BONDS as immovable, rather than a name check.
@@ -339,7 +339,7 @@ A stalk's stated price range includes both ends.
 **Why.** The original used C# `Random.Next(min, max)`, which excludes `max`, so its
 own stat blocks were wrong: *strYker!!!* could never actually gain 42 in a bull year
 despite the board saying 42. Godot's `randi_range()` is inclusive, so a naive port
-would have changed the maths silently in one direction or the other. The displayed
+would have changed the math silently in one direction or the other. The displayed
 numbers clearly *intend* inclusive ranges, so the port is inclusive — but as a
 documented, tested choice rather than an accident.
 
@@ -352,7 +352,7 @@ An odd price halves upward: 153 becomes 77.
 
 **Why.** This is what the original's *live* code path does. A second, dead
 `SplitStalks()` function in the original rounds down; it is commented out of the call
-chain. The live behaviour is what players experienced, and it matches the author's
+chain. The live behavior is what players experienced, and it matches the author's
 stated preference.
 
 ### D23 — Special events do not repeat
@@ -403,7 +403,7 @@ string for "allowed" or a reason string.
 
 ## Phase 2 — loans
 
-These reproduce surprising original behaviour rather than diverging from it. They are
+These reproduce surprising original behavior rather than diverging from it. They are
 recorded because each one looks like a bug and a future maintainer would otherwise
 "fix" it.
 
@@ -428,7 +428,7 @@ of a `LoanState` on a player means "has ever borrowed", so `PlayerState.owes()`
 exists separately to answer "currently owes money".
 
 **Status: kept for the faithful port, with the review deferred.** The owner's
-decision (2026-11-14) is to keep this behaviour as it shipped and to decide whether
+decision (2026-11-14) is to keep this behavior as it shipped and to decide whether
 to change it **when the advanced "StalkleHeads" mode is designed** — not before. So
 this is not an open question for the port; it is a settled choice with a scheduled
 review point.
@@ -440,7 +440,7 @@ When that review happens, the things to weigh:
   change, not a tidy-up.
 - The advanced mode already intends more financial depth (earnings, industries,
   indices), so repeat borrowing may fit it better than it fits the faithful port.
-- If both behaviours are wanted, it belongs in `GameSettings` as a toggle rather than
+- If both behaviors are wanted, it belongs in `GameSettings` as a toggle rather than
   a code change, so the original mode stays faithful.
 
 The change itself is one condition in `LoanRules.validate_take_loan` — the
@@ -451,7 +451,7 @@ from "owes money", so nothing downstream assumes a single loan.
 **2026-11-14 · Accepted**
 
 A new loan is created with `years_remaining = 11` while its opening minimum payment
-is amortised over **10** years, and with `paid_this_year = true`.
+is amortized over **10** years, and with `paid_this_year = true`.
 
 **Why.** Both are the original's values. The year-end pass decrements the counter
 before assessing anything, so the extra year is consumed immediately; and the
@@ -529,7 +529,7 @@ adding a stalk sees everything wrong with it in one run.
 **What it checks.** Duplicate stalk and event ids, missing ids, missing display names,
 non-positive starting prices, inverted or negative ranges, events whose target does
 not match the stalk they live on, events in the wrong mood list, zero-change events,
-missing flavour text, and events attached to a static-price stalk.
+missing flavor text, and events attached to a static-price stalk.
 
 ---
 
@@ -559,7 +559,7 @@ The default solo game sets `loans_enabled = false`.
 make a payment, or see the minimum due. A player given a game with loans enabled and
 no way to interact with them would simply accumulate missed payments and be
 bankrupted by a mechanic they never saw — the exact kind of thing the owner called
-out in the rules: the game must never penalise a player for something it hid from
+out in the rules: the game must never penalize a player for something it hid from
 them (game-rules.md §9.5).
 
 Better absent than present and unreachable. Flipping the flag is a one-line change
@@ -679,11 +679,11 @@ buildable; a proportional layout at arbitrary pixel widths is what made the earl
 attempts churn.
 
 **Rules out.** Fractional sizes anywhere in the UI, and proportional fonts. Godot
-needs no addon for any of this — `scale_mode = integer` plus nearest-neighbour
+needs no addon for any of this — `scale_mode = integer` plus nearest-neighbor
 filtering and the font import settings (antialiasing, hinting and subpixel
 positioning all off) is the whole setup.
 
-**Note on the earlier font.** Quadlet was considered and rejected on licence grounds:
+**Note on the earlier font.** Quadlet was considered and rejected on license grounds:
 it forbids placing the font files in a public repository. Terminus has no such
 restriction.
 
@@ -979,7 +979,7 @@ The volume had existed, persisted and applied itself at startup since D71,
 with nothing on screen able to change it. This is the control that was
 missing.
 
-**Moving the slider plays a clip**, which is the original's behaviour: its
+**Moving the slider plays a clip**, which is the original's behavior: its
 settings screen played `bull2` on every change. Bearable here because the
 slider steps in fives, so a full drag is twenty sounds rather than one per
 frame — the same step is why saving on every change is a handful of writes
@@ -1440,7 +1440,7 @@ somebody made for you.
 The fix is not a better fallback. It is that **the field has no say at all**
 in an online game, so `host_online_requested` no longer carries a name and
 `browse_online_requested` carries nothing. A value that is only sometimes
-honoured is worse than one that is never sent: the first is confusing, the
+honored is worse than one that is never sent: the first is confusing, the
 second is explainable. The field's placeholder now says where it applies.
 
 **2. There was no way to name a game.** A lobby was always
@@ -1480,7 +1480,7 @@ the width saving actually comes from.
 
 **What it rules out.** Playing online under a name of your choosing. That is a
 real thing some games offer, and if it is ever wanted it belongs next to the
-online controls and labelled as an alias — not as a field that silently
+online controls and labeled as an alias — not as a field that silently
 overrides your Steam identity, which is what it had become.
 
 ---
@@ -1640,7 +1640,7 @@ part that was actually missing: the old screen was silent, so there was nothing
 to notice.
 
 **Why a summary and not just the carry-over.** The carry-over alone would have
-fixed the behaviour and left the screen just as opaque. The owner's words were
+fixed the behavior and left the screen just as opaque. The owner's words were
 "there was no way to enable loans" — the complaint is as much about not being
 able to see the settings as about their not being applied.
 
@@ -1716,7 +1716,7 @@ _kick_button.pressed.connect(func() -> void: kick_requested.emit(_player_id))
 ```
 
 Three things wrong at once, and all of them invisible to someone learning the
-engine: the behaviour is buried inside the wiring, the function has no name to
+engine: the behavior is buried inside the wiring, the function has no name to
 search for, and `_ready()` — Godot's "this node now exists" callback — sits
 right above it, colliding with the game's own idea of a player "readying up".
 
@@ -1733,7 +1733,7 @@ check is a rule that will be broken. Add both or neither.
 ### D59 — Steam's waiting happens in the UI, not in the Transport interface
 **2026-11-15 · Accepted**
 
-`SteamService` (a Node) does everything asynchronous: initialising Steam,
+`SteamService` (a Node) does everything asynchronous: initializing Steam,
 creating a lobby, joining one, listing them. `SteamTransport` is constructed
 only once a lobby exists, and turning that lobby into a `MultiplayerPeer` is
 immediate. The `Transport` interface did not change.
@@ -1755,12 +1755,12 @@ and `create_client()` are both synchronous. The asynchronous part really does
 belong before the transport, not inside it.
 
 **Why `SteamService` is created on demand and is not an autoload.** An autoload
-would initialise Steam for every run, including offline play and every test.
+would initialize Steam for every run, including offline play and every test.
 The port's whole point is that it works with Steam closed (D14), and the suite
 must pass on a machine with no Steam client and no plugin.
 
 **Amended 2026-11-16: it is now started at launch, and still is not an
-autoload.** Initialising Steam takes long enough to see, and it was happening
+autoload.** Initializing Steam takes long enough to see, and it was happening
 on the click that opens the lobby list, so Join Game visibly stalled the first
 time it was opened in a session. Reported from play. `Main.warm_up_steam()`
 does it in `_ready` instead, where the pause hides inside the time the window
@@ -1837,7 +1837,7 @@ in code about this. A new App ID would not have had this problem, which is a
 cost of this decision nobody foresaw when it was taken.
 
 **Achievements are the opposite case**, and the difference is worth knowing.
-They do not go through Steam's launcher: a locally run build that initialises
+They do not go through Steam's launcher: a locally run build that initializes
 as 1821800 *is* that app as far as the API is concerned, so `setAchievement`
 would unlock on the real account, for the published game, permanently. That
 makes them testable here and unpleasant to test here. See D70.
@@ -1859,7 +1859,7 @@ what the backend holds. The lose pair sets **both** on consecutive lines, so one
 is a no-op and the source cannot say which. That is the single remaining
 unknown, recorded in `Achievements.UNCONFIRMED_CASING`.
 
-**Where it lives.** `src/data/achievements.gd` is the catalogue, with every
+**Where it lives.** `src/data/achievements.gd` is the catalog, with every
 trigger condition written down; `tests/unit/test_achievements.gd` fails if two
 ids ever differ only by case again.
 
@@ -2121,7 +2121,7 @@ respect. An audit on 2026-11-16 found the gap.
 
 **What it forbids.**
 
-- Any rendering path that resamples the game image unevenly — a nearest-neighbour
+- Any rendering path that resamples the game image unevenly — a nearest-neighbor
   upscale at a non-integer factor, where one source pixel becomes two columns and
   the next becomes three.
 - Fonts with antialiasing, hinting or subpixel positioning on; texture filtering
@@ -2403,7 +2403,7 @@ resized — the image inside is still 640×360 stretched to fit.
 logical layout size *is* the render size. "Lay out on 640×360, render at
 2560×1440" needs a `SubViewport` at the chosen size displayed by a `TextureRect`
 filling the window, with the filter set explicitly. The owner chose on
-2026-11-16 to leave the built-in behaviour in place rather than have that
+2026-11-16 to leave the built-in behavior in place rather than have that
 rebuilt here. **Anyone picking this up should start from that paragraph, not
 from the three steps below**, which describe the intended design rather than the
 shipped one.
@@ -2432,10 +2432,10 @@ render resolution has opted into a stretch, and at a fractional one (720p on a
 1080p screen is 1.5×) the pixels of that image cannot all be the same size on
 screen. That is the ordinary cost of a lower render resolution in any game, it
 is the player's choice to pay it, and it is not a reason to shorten the list.
-**The resolution dropdown is greyed out in fullscreen** (added 2026-11-16).
+**The resolution dropdown is grayed out in fullscreen** (added 2026-11-16).
 It does nothing there, and a live control that does nothing invites a player to
 pick a size, watch the screen not change, and conclude the game is broken. The
-greying is a true statement about what the setting currently does, so **it
+graying is a true statement about what the setting currently does, so **it
 should be removed the day the resolution works in fullscreen and not before.**
 
 **The filter on that stretch has never been established.**
@@ -2528,7 +2528,7 @@ day and all now asserted in `test_title_screen_shape.gd`:
 - **The development overlay lives on a `CanvasLayer` of its own, layer 128, and
   only on the title screen.** The first version was an ordinary child of `Main`
   and could not be used at all: `Main` is a `MarginContainer`, so it stretched
-  the panel to fill the screen instead of honouring its offsets, and every
+  the panel to fill the screen instead of honoring its offsets, and every
   screen swap added the new screen *after* it, so the screen drew on top and
   took the clicks. A `CanvasLayer` is not a `Control`, so no container lays it
   out, and a high layer number draws above everything whatever the child order.
@@ -2675,7 +2675,7 @@ exactly the confusion worth recording.
 `support-dlc.txt` sat next to the executable - a stand-in anybody could satisfy
 by making a file. Ownership is the real test.
 
-**`isDLCInstalled`, not `isDlcInstalled`.** GodotSteam capitalises the acronym,
+**`isDLCInstalled`, not `isDlcInstalled`.** GodotSteam capitalizes the acronym,
 and the wrong spelling is a **parse** error rather than a runtime one, so it
 takes the whole script down and 86 tests with it. The correct name was read out
 of the plugin binary rather than guessed; do the same for any other Steam call
@@ -2742,7 +2742,7 @@ theirs, which is cheaper than tracking requests for a list of at most ten.
 The game opens on the Glacial Lake Studios logo: it fades in, holds, and fades
 out, **four and a half seconds** end to end - 1.4 in, 2.0 held, 1.1 out.
 **Nothing moves.** It sits at an exact **2x** - 512x288 of the 256x144
-original - centred on a black screen.
+original - centered on a black screen.
 
 It ran for two and a half seconds at first, with a 0.7 fade in, which read as
 the logo being flashed at you rather than presented. The opening fade is now
@@ -2782,7 +2782,7 @@ record, because it was tried here and looked wrong.
 ### D94 - A CRT effect, optional and off by default, drawn over the whole game
 
 **Decision.** The game can be drawn through a CRT shader: barrel-warped,
-scanlined, with colour bleeding rightwards and bright areas glowing. It is a
+scanlined, with color bleeding rightwards and bright areas glowing. It is a
 tick box in Settings, it is off until a player turns it on, and it is kept
 between sessions like the volume and the resolution.
 
@@ -2795,8 +2795,8 @@ exists.
 **It is ported from a Unity URP shader** used on another of the owner's
 projects (`RetroCRT/CRT Screen`). The physics transferred almost line for
 line - the gamma handling, the one-sided exponential bleed kernel, the
-bright-pass glow, the normalised sin-squared scanline weight, the barrel warp
-where each axis is bent by the other's distance from the centre. What follows
+bright-pass glow, the normalized sin-squared scanline weight, the barrel warp
+where each axis is bent by the other's distance from the center. What follows
 is only what had to change.
 
 **No phosphor mask, and this is the one real loss.** The original anchors its
@@ -2806,7 +2806,7 @@ Godot stretches that to the window afterwards (`window/stretch/mode="viewport"`
 in `project.godot`), so a fragment shader here is shaded in 640x360 space and
 `FRAGCOORD` counts game pixels, not monitor pixels. A three-pixel triad would
 come out three *game* pixels wide and then be stretched two or four times
-larger: coloured stripes across the picture, not a mask. Left out rather than
+larger: colored stripes across the picture, not a mask. Left out rather than
 left in badly.
 
 Getting it would mean rendering the game into a `SubViewport` and displaying
@@ -2822,7 +2822,7 @@ If those are ever done, they should be done together.
 **Three rows per scanline, not two, and this was measured.** The original
 clamps the line count to half the rows, reasoning that a line needs one dark
 row and one light row. That is right about the pixels and wrong about where
-they are sampled. A fragment is shaded at the centre of its row, so at exactly
+they are sampled. A fragment is shaded at the center of its row, so at exactly
 two rows per line the samples land on phases 0.25 and 0.75 of the sine, and
 sin squared is equal at both - every row comes out at exactly the mean and the
 pattern is invisible. The first build had 180 lines over 360 rows and rendered
@@ -2883,7 +2883,7 @@ The effect was not darkening anything: **99.4%** of the picture's light
 survived it, and 100.2% in the middle half where the vignette has no say.
 Block contrast was at 97.7%. Both of the obvious measurements said nothing was
 wrong. What had fallen was **horizontal stroke definition - 87.9%** - measured
-as the mean absolute difference between neighbouring pixels, which is almost
+as the mean absolute difference between neighboring pixels, which is almost
 the definition of a stroke one pixel wide. This game's text has strokes one and
 two pixels wide, so that is the number readability lives on.
 
@@ -2941,9 +2941,9 @@ definition one row at a time:
 | Warp off | 80.6% to 102.6% - 22.0 points |
 
 **The barrel warp is the whole of it and the scanlines contribute nothing.** A
-barrel bends each axis by the other axis's distance from the centre, so every
+barrel bends each axis by the other axis's distance from the center, so every
 row gets its own fractional shift. A row displaced by a whole pixel stays
-sharp; a row displaced by half a pixel is blended with its neighbour by the
+sharp; a row displaced by half a pixel is blended with its neighbor by the
 linear filter. Sharpness also peaks in the middle of the screen, where the
 displacement is zero.
 
@@ -3010,7 +3010,7 @@ the free input routing: then the coordinate transform really would have to be
 written and maintained. **Integer scaling is what buys the free input.**
 
 **What this appendix rules out:** repeating the claim that the restructure
-needs hand-written input maths, or that it would mean reworking the UI. It
+needs hand-written input math, or that it would mean reworking the UI. It
 rules in one open question of taste - bars or fill. The one unchecked detail it
 left, the tooltips, was confirmed correct by hand on 2026-11-17.
 
@@ -3074,7 +3074,7 @@ name and email in the commit history.
 **Decision.** Godot's own stretch setting is switched off. The game renders
 into a `SubViewport` of exactly 640x360, and `Stage` - the new root scene -
 shows that picture through a `SubViewportContainer` enlarged by **the largest
-whole number that fits the window**, centred, with black around whatever is
+whole number that fits the window**, centered, with black around whatever is
 left. `Main` and every screen under it are unchanged and know nothing about any
 of it.
 
@@ -3083,11 +3083,11 @@ of it.
 The first was reported from play: under the CRT effect, some rows of text were
 noticeably blurrier than the rows right next to them. D94a has the measurement
 - the barrel warp is the whole of it, the scanlines contribute nothing, and a
-row displaced by half a pixel is blended with its neighbour. At 640x360 a
+row displaced by half a pixel is blended with its neighbor. At 640x360 a
 stroke is one pixel wide, so a half-pixel error halves it.
 
 The second is older. D85 recorded that the resolution dropdown did nothing,
-because `content_scale_size` and `content_scale_factor` cancelled out exactly.
+because `content_scale_size` and `content_scale_factor` canceled out exactly.
 Both faults come from the same place: **a stretch happens after everything is
 drawn, where nothing can reach it.** Put the picture in a viewport and it is an
 ordinary texture, which an effect can read.
@@ -3158,7 +3158,7 @@ worth recording because the choice looks like a detail and is not:
 
 | Sampling | What it does |
 |---|---|
-| Plain linear | Every sample blends with its neighbours by whatever fraction the warp lands on, so rows of text get different amounts of blur. The original fault. |
+| Plain linear | Every sample blends with its neighbors by whatever fraction the warp lands on, so rows of text get different amounts of blur. The original fault. |
 | Nearest | Whole source pixels, so no blur at all - and a stair-step in every straight line, because a row jumps a whole pixel at once. Reported the day it shipped. |
 | **Sharpened** | A source pixel is flat across its whole area, and the interpolation is squeezed into a band at its edge. Flat inside, so no blur; a ramp at the boundary, so no step. |
 
@@ -3183,8 +3183,8 @@ three attempts rather than one.
 1. **`fwidth` returns zero under the Compatibility renderer.** The filter needs
    to know how many source pixels one screen pixel covers, and a screen-space
    derivative is the obvious way to ask. Getting zero collapses the ramp to
-   nothing, so the shader samples each source pixel's exact centre - plain
-   nearest-neighbour, steps and all - while appearing to do something clever.
+   nothing, so the shader samples each source pixel's exact center - plain
+   nearest-neighbor, steps and all - while appearing to do something clever.
    The enlargement is handed in from `Stage` instead, which it already knows.
 2. **A `CanvasItem`'s `texture_filter` overrides the `filter_linear` hint on a
    shader's own sampler.** With the container left on nearest, the shader
@@ -3201,12 +3201,12 @@ scanline noise. A control that does nothing is the cheapest possible test that
 a shader is actually running, and it should have been the first thing checked.
 
 **The seam is the whole trick, and the first version anchored on the pixel's
-centre instead.** One term, and it inverts the filter: it then ramps across the
+center instead.** One term, and it inverts the filter: it then ramps across the
 middle of every source pixel and snaps at the edges, so nothing is ever flat.
 The result looks precisely like pixel art scaled by a fraction - letters with
 strokes of different weights, pixels of different apparent sizes - and that is
 how it was reported. `floor(x + 0.5)` is the seam; `floor(x) + 0.5` is the
-centre. Anyone changing this should render a screen of text and look at it
+center. Anyone changing this should render a screen of text and look at it
 before believing the arithmetic. It degrades gracefully: enlarged many times the
 ramp is a sliver and the picture is crisp, and as the enlargement approaches 1
 it widens into ordinary bilinear rather than into aliasing.
@@ -3237,7 +3237,7 @@ debug-only tool in a debug-only build and this was not worth a second viewport.
 
 **What has NOT changed, and is worth saying plainly:** the resolution setting
 still does nothing in fullscreen, because the monitor's size is the window.
-D85's greying-out of the control stays. The honest position is that a
+D85's graying-out of the control stays. The honest position is that a
 pixel-art game drawn at 640x360 has one picture size, and the only question
 was ever how many times it is enlarged.
 
@@ -3269,7 +3269,7 @@ responding, and `test_the_refusal_says_how_to_undo_it` is what keeps that true.
 **The original allowed it** (audit 7, step 1: "players buy and sell freely, in
 any order, at the same time"), so this is a deliberate divergence and is listed
 as one in audit 19. It is the kind of divergence this project accepts: the
-original's behaviour is not a rule anybody chose, it is what falls out of not
+original's behavior is not a rule anybody chose, it is what falls out of not
 having thought about the case.
 
 **Confirmed in a two-player game on 2026-11-17**, by the owner, the day it was
@@ -3280,7 +3280,7 @@ other through the real screen.
 **Enforced in `TradeRules`, not in the screen.** The validators are the single
 implementation behind the host's enforcement and a client's instant pre-check,
 so one edit covers a client being refused, a host refusing a forged request,
-and an offline game. The screen greys the controls out as well, which is a
+and an offline game. The screen grays the controls out as well, which is a
 courtesy rather than the rule - a player should not be invited to press
 something that will be refused.
 
@@ -3301,7 +3301,7 @@ reasonable because taking it back is one press.
 ### D98 - Two corners of the playing screen keep their size
 
 **Decision.** The yeehaw panel has a fixed width, and the LOANS button is
-centred in the bottom bar when nothing is under it. Both were reported from
+centered in the bottom bar when nothing is under it. Both were reported from
 play on 2026-11-17 as looking wrong, and both were measured before and after
 rather than eyeballed.
 
@@ -3328,7 +3328,7 @@ keeps its full 372 and nothing moves.
 (`_reserve_yeehaw_note_height`), or the top bar grows by two pixels the moment
 somebody asks - the same fault in the other axis.
 
-**The LOANS button rode half a line high.** Its box is centred in the bar, but
+**The LOANS button rode half a line high.** Its box is centered in the bar, but
 the blank minimum-payment label underneath still took a line, so the button sat
 seven pixels above the middle. The label is now hidden rather than blank when
 nothing is owed.
@@ -3393,7 +3393,7 @@ the row went on offering five thousand shares of a company that no longer
 existed. `set_affordable_hint` already declined to run on a bankrupt row, which
 is why it looked right in code and wrong on screen.
 
-**Hidden, not disabled.** A greyed-out buy button still says there is something
+**Hidden, not disabled.** A grayed-out buy button still says there is something
 here to buy. The original made the row inert and unmistakable, which is the
 better answer for a thing that will sit on the board for the rest of the match.
 
@@ -3626,7 +3626,7 @@ that recommendation is settled rather than outstanding.
 ### D104 - Steam picks the new host; every client only asks who it is
 
 When the host left a Steam game, everybody else was sent back to the title
-screen. That is the behaviour `_on_steam_lobby_member_left` was written for and
+screen. That is the behavior `_on_steam_lobby_member_left` was written for and
 its own comment admitted it: "this game has no host migration, so their
 departure ends the match for everybody."
 
@@ -3725,7 +3725,7 @@ a fresh lobby with the same settings, which the others rejoin as they would any
 new game. A match in progress goes through `HostSession.take_over`, which wraps
 the client's own `GameState` in a `MatchAuthority` and closes the lobby.
 
-**Returning players are recognised by Steam, not by what they say.** This is
+**Returning players are recognized by Steam, not by what they say.** This is
 the rejoin D47 deferred, and it was deferred for exactly the reason it is now
 possible: handing a slot back hands over its cash, holdings and loan, so "is
 this the same person" must be answered by something the arriving client does
@@ -3808,7 +3808,7 @@ which one it is depends on whether anybody else is still in the lobby.
 **Not covered by the suite.** All three calls are Steam calls, and the suite
 must not reach for Steam (testing.md). Only the guards in front of them are
 tested - that a local game or a client with no lobby calls them harmlessly.
-The behaviour is manual-testing.md A9.
+The behavior is manual-testing.md A9.
 
 
 ### D107 - Migration needs two waits, and the Unity game already knew both
@@ -3953,7 +3953,7 @@ orchestration can be driven without Steam:
 `test_main_migration.gd` then drives the whole sequence: the host leaving,
 Steam not having decided, Steam still naming the leaver, being made the owner,
 standing down and hosting a turn later, following somebody else and retrying,
-giving up after twenty seconds, and the dying connection not cancelling any of
+giving up after twenty seconds, and the dying connection not canceling any of
 it. **It was checked by reinstating the fault**: six of its thirteen tests
 failed, including the one named for it. A test that has never failed is not
 evidence (testing.md says this already).
@@ -4086,7 +4086,7 @@ something anybody wrote.
 **Where it lives.** `PlayerState.is_away`, `GameState.players_present()` and
 `all_players_ready()`, `HostSession._on_peer_disconnected`, `_reclaim_slot`,
 `take_over` and `waiting_on()`, `StateSync.encode_player`/`apply_player`,
-`YeehawRules.validate_request`, and the `(away)` tag and grey dot in
+`YeehawRules.validate_request`, and the `(away)` tag and gray dot in
 `RankingRow`. Tested in `test_away_players.gd` (20 tests),
 `test_networked_session.gd` and `test_host_migration.gd`.
 
@@ -4329,7 +4329,7 @@ one assumed.
   unfortunate - there is nothing it could do - and the record is kept, so it
   comes back when Steam does.
 - **Whether Steam reports `success = 0` for a lobby that no longer exists** is
-  assumed, not verified. If instead it simply never answers, the behaviour is
+  assumed, not verified. If instead it simply never answers, the behavior is
   still right: no button, and the record lingers harmlessly on disk. The design
   is correct under either, which is why it was built this way rather than
   waiting for a two-machine run to settle it.
@@ -4563,7 +4563,7 @@ anything like it again:
 **Where it is.** Commits `042a40a` (the feature) and `15d5ab6` (the attack and
 its fixes), reverted together by `bbc58a5`. Reverting that commit restores
 both, hardened, in one step. Everything else - the shipped companies and their
-descriptions, host migration, rejoining, and the year history travelling with
+descriptions, host migration, rejoining, and the year history traveling with
 the welcome (D118) - was untouched, and the tree after the revert is
 byte-identical to the commit before the feature.
 
@@ -4575,8 +4575,8 @@ the file format, which was the easy half.
 ### D120 - A broadcast does not reach the host, so the host has to be told separately
 
 Reported from play, 2026-11-20. A player drops out mid-match and their rankings
-dot goes grey, which is right. They rejoin, and **on the host's screen they stay
-grey** - with nothing to say they are back - until something unrelated redraws
+dot goes gray, which is right. They rejoin, and **on the host's screen they stay
+gray** - with nothing to say they are back - until something unrelated redraws
 the board, in practice another player pressing Ready.
 
 **The state was never wrong; the view was.** `_reclaim_slot` clears `is_away`
@@ -4862,7 +4862,7 @@ test.
 **A new seed every time**, for the reason D38 gives: `build_authority` writes the
 chosen seed back into the settings, so a finished match's settings carry a
 concrete number and reusing them would deal the same years out again. A typed
-seed is not distinguishable from a generated one in `GameSettings`, so honouring
+seed is not distinguishable from a generated one in `GameSettings`, so honoring
 one is not an option the data supports.
 
 **The result screen reacts to `match_started` by putting its own controls away,
@@ -4899,7 +4899,7 @@ itself lives in `RematchNotice` rather than in either screen, because two copies
 of it would mean two places to keep in step - and the board falling quietly
 behind the result screen is exactly what D120 and D121 both were.
 
-**What it rules out.** Any shared, synchronised record of who wants a rematch.
+**What it rules out.** Any shared, synchronized record of who wants a rematch.
 The moment such a thing exists it has to survive a disconnect and a migration,
 and it has to decide what an away player's silence means - which is the question
 that sank both rejected designs. Here the asks are host-local and advisory, the
@@ -4934,9 +4934,9 @@ and the bottom of the panel against the bottom of QUIT TO DESKTOP. The title
 screen runs 213 to 507 at 1280x720, so the lobby card is 296 tall, which lands
 its heading at 214 and its bottom at 508.
 
-One pixel out on each, and it cannot be better: the card is centred vertically,
+One pixel out on each, and it cannot be better: the card is centered vertically,
 the panel draws two pixels of padding above its heading, and that puts the two
-marks a pixel either side of centre. One pixel is a sixth of a character here.
+marks a pixel either side of center. One pixel is a sixth of a character here.
 
 **That leaves a window on the roster rather than room for everybody.** How many
 players fit is not a fixed number - a row grows once its Steam avatar arrives -
@@ -4980,8 +4980,8 @@ guaranteed to say something, which is why that is the press that showed it.
 
 **The cause is the same one as D125, one level up.** The message label was the
 last row of `Centre/Shell`, between the panel and the quit button. `Shell` is
-what `CenterContainer` centres, so a row appearing made the column taller and
-the centring pushed everything outwards from the middle - the title and the
+what `CenterContainer` centers, so a row appearing made the column taller and
+the centering pushed everything outwards from the middle - the title and the
 panel up, the quit button down. Clearing the message moved it all back. Nothing
 was the wrong size; the column was simply a different size with a message in it.
 
@@ -5008,7 +5008,7 @@ first attempt put the message at the foot of a screen with twice the room the
 game really has, the tests agreed with it, and in play it sat across QUIT TO
 DESKTOP. Reported from play the same day, with a screenshot.
 
-The real numbers: the centred column runs 33 to 327 of 360, so the gap below
+The real numbers: the centered column runs 33 to 327 of 360, so the gap below
 the quit button is **33 pixels**. That is the whole budget.
 
 **So the message is not held to two lines by `ReservedLines`** (D125), which is
@@ -5025,7 +5025,7 @@ error message is worse than a tight fit on a rare one.
 **Everything in `test_panel_sizes.gd` is laid out at 640x360 now**, which also
 corrects the numbers D125 quoted: the lobby card is 296 tall from 32 to 328,
 and the title screen's column runs 33 to 327. The alignment D125 describes was
-right - both cards are centred in the same rectangle, so matching them holds
+right - both cards are centered in the same rectangle, so matching them holds
 whatever that rectangle is - but it was measured in a space the game never
 uses, and a test that measures in the wrong space will agree with a layout the
 player cannot live with.
@@ -5076,7 +5076,7 @@ a lobby..." is still too brief to read. That is a different complaint about a
 different thing (how long a transient message lives) and it is not what this
 decision is about.
 
-**What it rules out.** Putting anything in the centred column that appears and
+**What it rules out.** Putting anything in the centered column that appears and
 disappears while the player is looking at it.
 
 ## StalkleHeads
@@ -5105,7 +5105,7 @@ could only prove the base game matches itself as it then is.
   worth as stored on the player and as reported in the `YearResult`, bankruptcy,
   the whole loan state and the holdings. Loans, net worth, standings and the
   game end are exactly what S3 moves, so they are recorded in full rather than
-  summarised.
+  summarized.
 - **Standings and the end:** the ranking order, whether the match is over, whether
   this was the final year, and the winners.
 - **The scripted players' own actions**, and whether each was allowed. Legality
@@ -5125,9 +5125,9 @@ loudly rather than leaving the hash guarding less.
 **What is deliberately left out.**
 
 - **Display text.** The mood is written as the fixed word `BULL` or `BEAR`, not
-  `MarketMood.label()`; event flavour text and stalk names are not recorded.
+  `MarketMood.label()`; event flavor text and stalk names are not recorded.
   Rewording what a player reads is not a rule change and must not break this.
-- **Floats.** None are written. The loan maths uses floats internally but every
+- **Floats.** None are written. The loan math uses floats internally but every
   value that leaves it is an `int`, and only those are recorded.
 - **Dictionary order.** Stalks, players and holdings are all written in sorted-id
   order, never in the order a `Dictionary` happens to iterate.
@@ -5394,7 +5394,7 @@ contradiction in the design and won.
 
 GROWTH, STEADY, SLOWING, DECLINE and DISTRESS, an enum (`EarningsRegime`) because
 code branches on each. The matrix, the growth bands and margin targets, the quality
-bias, ageing on GROWTH and SLOWING, recovery from DISTRESS and the long-match damping
+bias, aging on GROWTH and SLOWING, recovery from DISTRESS and the long-match damping
 ladder are in `RegimeRules`, all copied from §3.3. The model is Animal Crossing's
 turnip market: named patterns and a published table of which follows which
 (Appendix B). **D2:** the regime premiums are 40% of the first draft's spread
@@ -5580,14 +5580,14 @@ in published earnings, and TREND reads it directly. That is an explanation, not 
 measurement; S9 should confirm it before acting on it.
 
 **Not tuned.** S2's brief forbids closing a gap by tuning, and the levers (GROWTH's
-stay chance, ageing, the growth premium, the band widths) are balance decisions for S9
+stay chance, aging, the growth premium, the band widths) are balance decisions for S9
 and the owner. Recorded so nobody quotes §2.6's 22% again; §1, §2.6 and Appendix A of
 the design carry a note pointing here.
 
 **Swept, 2026-11-22 (still open).** At the owner's request two levers were swept with
 the tool's overrides (D150): pricing expected growth into the multiple (a wider
 regime premium) and making GROWTH runs less predictable (a lower stay chance, and
-stronger ageing as a variant). The full table is in the design's Appendix A, "The
+stronger aging as a variant). The full table is in the design's Appendix A, "The
 sweep of candidate fixes". In short:
 
 - **No single lever passes P4 over 4,000 seeds.** Widening the whole premium spread
@@ -5625,7 +5625,7 @@ the real code in two ways:
   performance times that gain, so the multiple comes out exactly as if the premium
   table held the override, and its clamp sees the same sum. Only the company's
   `industry_standing` readout is wrong, and the tool never reads it.
-- **The regime roll** is done in the tool with the overridden matrix and ageing,
+- **The regime roll** is done in the tool with the overridden matrix and aging,
   using `RegimeRules.quality_bias` and `age_shift` for everything not overridden;
   the accounts then move by the real `CompanyState.move_accounts`. The draws are the
   real ones in the real order.
@@ -5641,8 +5641,8 @@ the stay column goes to the other four in proportion to the published row's
 `[42, 19, 28, 8, 3]` and the override respreads in its proportions), in whole points
 by largest remainder, ties to the better regime.
 So 50 gives `[50, 17, 24, 7, 2]`, 42 `[42, 19, 28, 8, 3]`, 34 `[34, 22, 32, 9, 3]`:
-the row keeps the published lean toward SLOWING and STEADY. Ageing overrides apply
-to GROWTH and SLOWING together, as §3.3's ageing does.
+the row keeps the published lean toward SLOWING and STEADY. Aging overrides apply
+to GROWTH and SLOWING together, as §3.3's aging does.
 
 **When the owner picks a fix**, it is made in `src/sim/` as an ordinary change with
 its tests, and these overrides stay for the next sweep.
@@ -5658,7 +5658,7 @@ The fix for D149, chosen from the balance sweep in Appendix A of
 
 - **`RegimeRules.TRANSITION`, GROWTH's row:** `[58, 14, 20, 6, 2]` becomes
   `[42, 19, 28, 8, 3]`. The 16 points taken off the stay column are respread across
-  the other four in the published row's proportions (D150). With ageing, GROWTH's stay
+  the other four in the published row's proportions (D150). With aging, GROWTH's stay
   chance over a four-year run is 42, 32, 22, 12. The stationary mix moves from
   19.8 / 27.3 / 21.5 / 21.7 / 9.8 to 15.1 / 28.8 / 22.8 / 22.9 / 10.4.
 - **`RegimeRules.PREMIUM`, GROWTH:** 0.6 becomes 1.2. The other four premiums are D2's,
@@ -5698,7 +5698,7 @@ measurement has no NPC desk and no flow. §2.6 measured flow as costing about a 
 LOWPE leads at 49%, which §1 records rather than asserts.
 
 **Code:** `src/sim/regime_rules.gd`. Tests updated to the new values:
-`test_regime_rules.gd` (the row, the stationary mix, the ageing run, the premium),
+`test_regime_rules.gd` (the row, the stationary mix, the aging run, the premium),
 `test_company_fundamentals.gd` (the multiple's four terms), `test_price_ledger.gd`
 (the regime-premium line). The base game is untouched; `test_golden_history.gd` passes
 unchanged.
@@ -5711,7 +5711,7 @@ The year is two pipelines that share one class:
 
 | Class | What it is |
 |---|---|
-| `YearResolver` | The base game's year, unchanged in behaviour |
+| `YearResolver` | The base game's year, unchanged in behavior |
 | `EarningsYearResolver` | StalkleHeads' year: [stalkleheads-design.md](stalkleheads-design.md) §4 steps 1-10 |
 | `YearSettlement` | What both share: loans, net worth and standings, game end, then closing the year (ready flags, history) |
 
@@ -6041,7 +6041,7 @@ a player anything that changes. Here a short is a real position:
   cash, so sizing on cash would grow without limit.
 - **Moving target.** Any short not on this year's target is bought back first.
 - **Dividends.** A short seller pays the dividend on what it is short.
-- **Bankruptcy** closes the short at zero, in the short seller's favour. **A split**
+- **Bankruptcy** closes the short at zero, in the short seller's favor. **A split**
   doubles the shares short, as it doubles shares held.
 - **Its cash can go below zero** if a shorted price soars. A trader is not a player,
   cannot go bankrupt, and is not ranked, so nothing needs to stop it.
@@ -6226,7 +6226,7 @@ the lever's default path is the game's.
 
 - **With the highpe target, P4 holds at every squeeze setting**, the published one
   included: 27.7%, the best of all eight, and 2.3 points of margin.
-- **The squeeze stops favouring anyone.** On the dearest company, a squeeze lands on
+- **The squeeze stops favoring anyone.** On the dearest company, a squeeze lands on
   stock that LOWPE never holds and that HIGHPE holds only briefly (HIGHPE wins 1-2%
   in every row). The published squeeze now costs nothing; it is 1.7 points *better*
   than having no squeeze at all.
@@ -6310,7 +6310,7 @@ It replaces the slowest grower of D164.
   grower was usually cheap and on a low multiple, which is what LOWPE and the VALUE
   traders hold, so every squeeze paid the leader. The dearest company is what LOWPE
   never holds.
-- **The squeeze stops favouring anyone**: with this target, the published squeeze
+- **The squeeze stops favoring anyone**: with this target, the published squeeze
   measures 1.7 points better for P4 than no squeeze at all.
 - **At 25 years**, LOWPE leads at 50.8% against 64.8%. Still above P4, which is scoped
   to ten years (§1).
@@ -6392,7 +6392,7 @@ built:
 - **The lobby** publishes `mode` as a word, `base` or `stalkleheads`, and the browser
   row puts the mode's name first. **A word, not a number**, because lobby data read
   with `to_int()` gives 0 for a missing key, and 0 is `BASE`: an older build's lobby
-  would be labelled as the base game. A missing or unknown word shows nothing
+  would be labeled as the base game. A missing or unknown word shows nothing
   (design §9.4, D88).
 - **The snapshot** carries `mode` with the settings. A snapshot without it is the
   base game.
@@ -6477,7 +6477,7 @@ tabs meet, which is where the owner asked for them, on both tabs.
 the seam, and that no label is wider than the column.
 
 **The scroll bar.** Every list already showed a permanent vertical bar (D36), but
-the Theme drew it 2px wide, dark grey (`BORDER_STRONG`) on the background colour, so
+the Theme drew it 2px wide, dark gray (`BORDER_STRONG`) on the background color, so
 a twenty-row StalkleHeads board looked cut off rather than scrollable. The Theme's
 `VScrollBar` now has a 4px grabber in `TEXT_FAINT`, `TEXT_MUTED` under the pointer
 and `ACCENT` while dragged, in a `SURFACE_RAISED` track. One change in the shared
@@ -6523,11 +6523,11 @@ trying them in a build.
 **The bottom bar's message sat at no sensible height.** The message column is
 four reserved lines (reminder, two message lines, refusal), stacked from the top,
 so a one-line message ("Dividends $375") always landed on line 2 of 4, above the
-middle, while the buttons either side were centred. And the LOANS button jumped
+middle, while the buttons either side were centered. And the LOANS button jumped
 half a line up whenever "Min $191" appeared under it, because the two were one
-centred box. Now:
+centered box. Now:
 
-- `InfoLabel` centres its text in its two lines (`vertical_alignment = 1`). The
+- `InfoLabel` centers its text in its two lines (`vertical_alignment = 1`). The
   reminder and refusal lines are one each, so the middle of `InfoLabel` is the
   middle of the bar.
 - The loan button is the middle of three fixed lines: a blank `LoanTopSpacer`
@@ -6559,7 +6559,7 @@ before it jumped back. `ScrollingLabel` now:
 
 **Rules out.** Moving a whole page at a time: tried and turned down, because a
 three-line description showed its third line alone above a blank row. Showing
-and hiding lines to centre the bottom bar: that is what made the loan button
+and hiding lines to center the bottom bar: that is what made the loan button
 move in the first place. Sharing one line between the loan reminder and a
 refusal to make the bar a neat grid.
 
@@ -6821,8 +6821,8 @@ eighth-block ramp, ` ▁▂▃▄▅▆▇█`: one character an eighth of a cel
 Signed charts draw below the axis with `▀`. A chart is a `Label` with the `Chart`
 theme variation (line spacing 0, so the blocks touch). **Why:** the game is a
 106 x 30 grid of 6 x 12 cells, so a chart made of characters sits on that grid
-exactly, takes its colour from the theme, and is tested by comparing strings.
-A drawn chart would need its own scaling, colours and screenshot tests.
+exactly, takes its color from the theme, and is tested by comparing strings.
+A drawn chart would need its own scaling, colors and screenshot tests.
 
 `CellRow` is one line of a text table: labels a whole number of characters wide,
 edge to edge (`TightHBox`, separation 0), so two tables built with the same widths
@@ -6848,7 +6848,7 @@ Choices made while building S7 that the design left open:
 - **One quantity box per row with B and S**, the base game's holdings list folded
   into the board. S is hidden, not removed, when nothing is held, so columns do not
   move. A bankrupt row hides its CHG column and gives the width to "BANKRUPT".
-  *S is greyed instead of hidden since D183.*
+  *S is grayed instead of hidden since D183.*
 - **The ledger has six lines and a total**: earnings, multiple (sentiment, regime
   premium and valuation limits summed), industry, this event, last event faded, flow,
   total. Flow is shown because order flow is published (design §15 Q). Every line is
@@ -6910,7 +6910,7 @@ prepares and checks every box, so all four ask the same questions the host will.
 chances to disagree.
 
 **The trade box is fixed**: `TradeBox` is a quantity box six characters wide, then
-**B** and **S**, four each. **S is greyed, never hidden**, when nothing is held, so
+**B** and **S**, four each. **S is grayed, never hidden**, when nothing is held, so
 the box and B never move. **Why not BUY and SELL in full:** with the side panel,
 the board row is 18 px short for the longer captions. *Reversed by D184: BUY and
 SELL in full, NAME two characters narrower.*
@@ -6944,7 +6944,7 @@ the changes.
 
 **The side panel lies over the tab.** On MARKET, INDUSTRIES and COMPANY it opens
 over the tab's right-hand side, like a window, in a bright frame (`OverlayFrame`:
-the theme's bright green, the colour of a selected button, around an opaque
+the theme's bright green, the color of a selected button, around an opaque
 panel). D183 put it beside the page instead, which pushed the tab across.
 **How:** `MarketTabs`' body is a `MarginContainer`, which lays each child over the
 same rectangle. The row of pages comes first, then a layer for the company list,
@@ -7013,7 +7013,7 @@ the arrows following the board's sort.
 The owner ran section G. It mostly passed; these are the changes.
 
 **Captions and phrases start with a capital.** The owner's rule: a title of
-something is capitalised like a title; a phrase or sentence starts with a capital
+something is capitalized like a title; a phrase or sentence starts with a capital
 letter; anything already all capitals (buttons, section headings) stays that way.
 It applies to every StalkleHeads screen, not only the year in review where it was
 noticed:
@@ -7025,8 +7025,8 @@ noticed:
   "Year 2"), the ledger ("Earnings", "This event", "Total"), the desk's
   strategies, and NPC ACTIVITY's values ("Bought", "Short 239").
 
-`Palette.sentence_case` capitalises the first letter of text that is built from
-lower-case parts. Godot's own `capitalize()` would capitalise every word.
+`Palette.sentence_case` capitalizes the first letter of text that is built from
+lower-case parts. Godot's own `capitalize()` would capitalize every word.
 **Not changed:** the mood words `BULL!!!` and `bear...`. They are the original
 game's words, shown the same way in the top bar, and the case is part of their
 voice.
@@ -7096,7 +7096,7 @@ CHG and DIV give a character each: a year's move in price and a dividend are who
 numbers that need at most five. EPS keeps 7 (`-123.45`). A bankrupt row's
 BANKRUPT still spans PRICE and CHG, 12 characters either way.
 
-### D187 - After the fifth play of S7: placeholder descriptions, a coloured industry chart, no name tooltip
+### D187 - After the fifth play of S7: placeholder descriptions, a colored industry chart, no name tooltip
 **2026-11-22 · Accepted** (manual steps I, passed)
 
 The owner ran section I and it passed. Three small changes came with it.
@@ -7110,14 +7110,14 @@ description still comes from its stalk resource. The real text is the owner's to
 write; this is placeholder, exactly as the base game's lorem ipsum was (D103, on
 its descriptions). **Rules out:** inventing descriptions.
 
-**The industry chart's bars are coloured**: green above the zero line, red below,
-in the board's gain and loss colours (`Palette.BULL`, `Palette.BEAR`). A `Label`
-draws in one colour, so the chart is now a `RichTextLabel` (`ChartRich`), and
-`ChartWidget.coloured_signed` wraps each run of bar characters in a colour tag.
+**The industry chart's bars are colored**: green above the zero line, red below,
+in the board's gain and loss colors (`Palette.BULL`, `Palette.BEAR`). A `Label`
+draws in one color, so the chart is now a `RichTextLabel` (`ChartRich`), and
+`ChartWidget.coloured_signed` wraps each run of bar characters in a color tag.
 The scale, the axis and the year captions stay uncoloured. `TextChart` still
 returns plain text, so the charts are still tested by comparing strings
 (`chart_text()` returns the plain text). The index chart is unchanged: the index
-level is always positive, so it has no sign to colour.
+level is always positive, so it has no sign to color.
 
 **A desk trader's name has no tooltip.** It repeated the name. The longest name is
 29 characters and the column is 30, so a name is never cut. NPC thoughts, a stretch
@@ -7142,7 +7142,7 @@ two points or a candle's body between two prices. `DrawnChart`
 `draw_line`, `draw_polyline` and `draw_rect`: no art and no plugin. It keeps what
 mattered about text charts:
 
-- colours and font from the Theme (the `DrawnChart` type), so it looks like
+- colors and font from the Theme (the `DrawnChart` type), so it looks like
   everything else;
 - whole-pixel positions, so one-pixel lines stay sharp on the 640 x 360 picture
   under the CRT effect;
@@ -7150,7 +7150,7 @@ mattered about text charts:
   all the placing - the scale, each year's slot, each candle and bar - as pure
   static functions, and the widget only draws what it decides.
 
-The industry chart stays a text chart (coloured in D187). It is signed bars,
+The industry chart stays a text chart (colored in D187). It is signed bars,
 which text does well.
 
 **The index is a line.** A level is read for its path, up and down over the years,
@@ -7248,7 +7248,7 @@ sections.
 - **Ordinary line spacing instead of tight** in both halves of the tab, and in the
   narrow year in review.
 
-**Rules out.** Section dividers in the faint line colour, which the year in review
+**Rules out.** Section dividers in the faint line color, which the year in review
 already uses for its sub-sections.
 
 ### D191 - The company list marks what you own
@@ -7296,7 +7296,7 @@ it. The networking and the book live on `GameSession`, so the base game needs on
 a screen to get the feature. Recorded as open in stalkleheads-design.md §14.
 
 **The tab.** Its button carries the rankings' ready-dot look - a 6 x 6 square,
-`StatusDot` - grey (`Palette.TEXT_FAINT`, the away colour) with nothing unread and
+`StatusDot` - gray (`Palette.TEXT_FAINT`, the away color) with nothing unread and
 yellow (`Palette.UNREAD`, new) with something unread. On the right, every player
 including you, each with the same dot; clicking a name opens the chat, with a
 header saying who it is with, the history scrolling above, and a box and SEND
@@ -7431,13 +7431,13 @@ message that could leak it - not a refused send, not a flag in a snapshot. The c
 is the host delivering what will be thrown away, which at 8 messages per 10 seconds
 per sender is nothing.
 
-**How a blocked player looks in the list:** greyed (theme type variation
-`BlockedName`: `TEXT_FAINT`, the away colour) and with "(blocked)" after the name,
+**How a blocked player looks in the list:** grayed (theme type variation
+`BlockedName`: `TEXT_FAINT`, the away color) and with "(blocked)" after the name,
 as "(away)" is written. The chat header says "Chat with Bob (blocked)". The owner
 suggested italics or a strikethrough. Neither is available with this font:
 Terminus is drawn from bitmaps, and Godot's synthetic slant (a `FontVariation`
 transform) leaves bitmap glyphs upright - it was tried, and a screenshot showed no
-slant. A `Button` has no strikethrough. Grey plus the word reads without either.
+slant. A `Button` has no strikethrough. Gray plus the word reads without either.
 
 **Known limit:** blocks last as long as the book. A rejoin or a rematch starts a
 new book, and the player is unblocked (a host migration keeps the book: D197). Keeping blocks would mean
@@ -7651,7 +7651,7 @@ panel already has the year's event. Not in the base game's news panel either, wh
 is shared.
 
 **Not built:** key personnel (design §14, not scheduled); special events for the
-eight companies the base game does not ship (they would need flavour text and price
+eight companies the base game does not ship (they would need flavor text and price
 changes, which are the owner's words and S9's balance); messages from NPCs.
 
 **Rules out:** a placeholder or "no news" line in an empty slot; news on the
@@ -8048,7 +8048,7 @@ commentary slot beside the EARNINGS report.
 
 The repository went public on 2026-11-27 and is licensed **GPL version 3 or
 later**, with an additional permission under section 7 to link with Valve's
-Steamworks libraries. `LICENSE` is the unmodified GPL text, so GitHub recognises
+Steamworks libraries. `LICENSE` is the unmodified GPL text, so GitHub recognizes
 it; the exception, the exclusions and the third-party table are in `NOTICE.md`.
 
 **Why the exception.** The game links `steam_api64.dll`, which is proprietary.
@@ -8102,7 +8102,7 @@ be faded mid-scream to be short. DC offset is removed. Every clip's loudest
 300 ms is brought to the same RMS. They are 16-bit mono WAV.
 
 That shared level was first set at -11.3 dBFS, which was nearly 30 dB louder
-than every other effect and painful in play. **D221 corrects it, levelling every sound to the volume preview.**
+than every other effect and painful in play. **D221 corrects it, leveling every sound to the volume preview.**
 
 **Rules out:** relicensing any scream under the project's code license.
 
@@ -8219,7 +8219,7 @@ can end in its own year; a certain crash whisper; a fixed maximum length.
 ### D221 - Every sound at the loudness of the volume preview
 **2026-11-27 · Accepted** (the owner, after reports from play) · **amends** D217
 
-D217 levelled the seven screams against **each other**, at the loudest level
+D217 leveled the seven screams against **each other**, at the loudest level
 that fit (-11.3 dBFS over their loudest 300 ms). Nobody measured them against
 the other effects. The carried-over MP3s are mastered very quietly, so the
 screams came out about 28 dB louder than the glass played under them, and the
@@ -8237,7 +8237,7 @@ Measured in Godot, after import (`tools/measure_loudness.gd`, loudest 300 ms):
 | yeehaw | -19.0 | -37.7 |
 | (the old wilhelm-scream.mp3, for comparison) | -38.9 | removed in D217 |
 
-**Every clip is levelled to `bull2`**, because that is the clip the volume
+**Every clip is leveled to `bull2`**, because that is the clip the volume
 slider previews (`play_volume_preview`). A player sets the volume by ear
 against it, so every other sound should arrive at that volume. The yeehaw,
 19 dB above the rest as it came from the original, is turned down with
@@ -8254,7 +8254,7 @@ RMS of the loudest 300 ms, the measure both tools share. Peaks end up between
 room to turn the whole game up later.
 
 **A mood is still louder than a single clip**, about 3 dB, because it plays two
-clips at once, as the original did (see the top of `audio_service.gd`). The levelling is
+clips at once, as the original did (see the top of `audio_service.gd`). The leveling is
 per clip, not per moment.
 
 **Checked by a test:** every clip must be within 1 dB of `bull2`
@@ -8265,7 +8265,7 @@ D217 scream put back.
 loudness: a scream is mostly in the frequencies the ear hears best, so it may
 still seem louder than a bull at the same number.
 
-**Rules out:** adding a sound without levelling it; levelling by peak, which
+**Rules out:** adding a sound without leveling it; leveling by peak, which
 let a short scream through at full volume; per-clip volume settings in code.
 
 ### D222 - A short interest entry opens its company
@@ -8516,7 +8516,7 @@ in the line that follows the mouse while an arrow is drawn (D227).
   Godot hands `_get_connection_line` a finished arrow's ends as
   `(box offset + side dot) * zoom`, but the line being dragged as that minus
   the scroll offset. The canvas only knew the first, so on a scrolled chart it
-  did not recognise the box the drag started on, and drew Godot's own line
+  did not recognize the box the drag started on, and drew Godot's own line
   between the side dots. `NewsChartCanvas._dragged_line` now tries both, finds
   the box pressed by name (it is noted when the drag starts), and draws from
   the dot pressed. When the mouse is over a dot Godot would join, Godot puts
@@ -9482,8 +9482,8 @@ and on the desk it was hard to tell where one trader's chatter ended. Two lines 
 break them up, both from the shared theme, and on INDUSTRIES only the news scrolls.
 
 - **Two styles, defined once.** `SectionRule` (bright green, the overlay frame's
-  colour, 13 px tall with the line in the middle) divides the sections of a tab.
-  `MinorRule` (dark green, the faint line colour, 2 px) divides the items of one
+  color, 13 px tall with the line in the middle) divides the sections of a tab.
+  `MinorRule` (dark green, the faint line color, 2 px) divides the items of one
   list. Both are `HSeparator` theme type variations in
   `assets/themes/stalks_theme.tres`. `SectionRule` already existed (D190); `MinorRule`
   is new and has the same line as a plain `HSeparator`, but its own name, so a
@@ -9491,7 +9491,7 @@ break them up, both from the shared theme, and on INDUSTRIES only the news scrol
   change these, and a reader can search for it. A rule in a `.tscn` names its
   variation; one built in code comes from `src/ui/dividers.gd`
   (`Dividers.major()`, `Dividers.minor()`), which the Market tab's whispers now
-  use too. No colour is set on any node.
+  use too. No color is set on any node.
 - **Where.** DESK page: bright over SHORT INTEREST and over CHATTER, dark between
   two traders' chatter. MARKET: bright between THE MARKET's figures and INDEX, BY
   YEAR (the right half's rules are D190's). INDUSTRIES: bright between the table
@@ -9512,7 +9512,7 @@ break them up, both from the shared theme, and on INDUSTRIES only the news scrol
 - **Base game unchanged.** No base screen uses either variation; the golden hash
   does not move.
 
-**Rules out:** colour overrides per node; a rule above a hidden section; scrolling
+**Rules out:** color overrides per node; a rule above a hidden section; scrolling
 the whole Industries tab, which carried the chart away with the news.
 
 **How to revert.** This decision is a single commit. `git revert` of that commit
@@ -9844,7 +9844,7 @@ Escape closes the list and clears the `/?`. The box's placeholder says
 - **The list is plain Buttons in the chat panel**, not a popup, so it is laid
   out by the panel's containers and keeps the focus in the box. They are
   styled not to look like buttons, at the owner's word after seeing the first
-  build: grey-green text in the color of the box's own hint, on the input
+  build: gray-green text in the color of the box's own hint, on the input
   box's dark panel (theme variations `SuggestionBox` and `SuggestionItem`),
   with the reached or hovered one on a dim green bar in white.
 - **Not slanted.** An italic made by slanting Terminus was tried and dropped
@@ -9996,8 +9996,8 @@ survives a wipe-out as negative net worth.
 **2026-11-29 · Accepted, amended twice the same day; the second amendment is the rule, built in M2 and M4 (D274)** · margin-trading-study.md §5 (b), §10
 
 **Added after M5 (the owner asked: is the player told the switch exists?).** With the
-switch off, a BUY over cash greys the button, so it cannot ask a question when clicked.
-Instead the greyed button's tooltip names the switch whenever buying power would cover
+switch off, a BUY over cash grays the button, so it cannot ask a question when clicked.
+Instead the grayed button's tooltip names the switch whenever buying power would cover
 the buy. In the owner's words (second manual run): 'This BUY costs $X, but you only
 have $Y in cash. Tick the "Buy on margin" option in the MARGIN menu to enable buying
 on margin.' ("buying on margin" is the usual term for buying with borrowed money, so it
@@ -10012,10 +10012,10 @@ with the switch on.** The owner found it hard to tell how many shares could stil
 bought once cash was spent: the box's number and its tooltip both said 0. Now, with the
 Buy on margin switch on, a box whose most-affordable number is larger with buying power
 than with cash shows the larger one (`MarginRules.max_affordable_on_margin`: buying
-power divided by the price), drawn in a greyed red (`Palette.MARGIN_HINT`, the theme's
+power divided by the price), drawn in a grayed red (`Palette.MARGIN_HINT`, the theme's
 `MarginLineEdit`) so it reads as "on margin", and its tooltip says "Most you can afford
 on margin". With the switch off, or where cash buys as many, the number is what cash
-buys, in the ordinary grey, as before. Showing it whenever it is larger, not only once
+buys, in the ordinary gray, as before. Showing it whenever it is larger, not only once
 cash is down to nothing, means the number on the box is always the most a BUY can take
 right then. This reverses the line above that kept Max at cash: that line was there so
 nobody borrowed without knowing, and the switch and the first-BUY question now do that.
@@ -10024,7 +10024,7 @@ nobody borrowed without knowing, and the switch and the first-BUY question now d
 none.** The owner did not want the red number whenever margin buys more: "If you have
 cash, it should show the max you can buy in cash. If you have no cash, then the max with
 your margin." So, with the switch on, a box shows what cash buys while cash buys at
-least one share of that company, in the ordinary grey; only where cash buys none does it
+least one share of that company, in the ordinary gray; only where cash buys none does it
 show what buying power buys, in red. "No cash" is per company: $50 left buys none of a
 $118 stalk, so that box turns red while a $42 one still shows 1. The owner asked whether
 holding Shift or Ctrl should reveal the margin number while cash remains. Not built: a
@@ -10253,7 +10253,7 @@ the flag would carry nothing a readout does not.
 words on any of the new lines (the study's §12 words are labels and can be changed).
 
 **Changed after the first manual run of section AU (2026-11-29).**
-- **Refusal tooltips are wrapped.** A greyed BUY or SELL's tooltip is the refusal
+- **Refusal tooltips are wrapped.** A grayed BUY or SELL's tooltip is the refusal
   passed through `TermTips.fit`, on the StalkleHeads trade boxes and the base board's
   rows alike, so a long reason (the Buy on margin hint) stays beside the pointer like
   every other tooltip (D184).
@@ -10261,7 +10261,7 @@ words on any of the new lines (the study's §12 words are labels and can be chan
   The owner asked whether it should be "Int." or "Interest:" over two lines. Two lines
   would make the bottom bar taller, which its fixed lines exist to prevent (D175); the
   box is 84 px wide, too narrow for the word in full.
-- **The dialog's figures are labelled**: "Owed: $X · Equity: $X · Stalks: $X · Equity %:
+- **The dialog's figures are labeled**: "Owed: $X · Equity: $X · Stalks: $X · Equity %:
   N%", then "Buying power: $X · Max you can borrow: $X" in place of "you may borrow $X
   more".
 - **The scroll wheel no longer closes the news.** Godot sends each wheel notch as a
@@ -10289,7 +10289,7 @@ are the owner's wording requests.
   `MatchSetup.loans_switch_means_margin`, since only MatchSetup may test the mode. This
   settles the first point under "Revisit if" above.
 - **The Buy on margin switch's tooltip** puts "Off:" on its own line.
-- **The greyed BUY's tooltip** is the owner's sentence (D268 addendum).
+- **The grayed BUY's tooltip** is the owner's sentence (D268 addendum).
 - **The question before a borrowing BUY:** "This buy costs $X, but you only have $Y in
   cash. You will need to borrow $Z on margin, at 8% interest per year, to complete this
   purchase." The owner asked "buy" or "purchase": "purchase" is the usual word for the
@@ -10349,14 +10349,14 @@ The owner: the middle of the dialog was "just another block of text". So:
 - **The sentence "Your stalks can fall to ..." is gone**; its two figures are the last
   two rows, each with the fall in percent. `MarginRules.call_fall_percent` was added
   beside `wipe_out_fall_percent` for it; both share `_fall_percent`.
-- **Colours, asked for by the owner** ("Green = good equity. yellow = medium. red = in
+- **Colors, asked for by the owner** ("Green = good equity. yellow = medium. red = in
   danger"). The bands are mine; the owner may change them, and they are constants at
   the top of `loan_panel.gd`. Equity %: red below 40%, because that is where READY
   starts warning (above); green from 55%, because borrowing the most possible with
   everything in stalks leaves about two thirds, and that should read as safe. Fall lines: green at
   40% or more away, yellow from 20%, red below. A new theme label `Caution` (yellow,
-  `Palette.CAUTION`, the same colour as the unread dot) joins `Bull` and `Danger`.
-- **Rules out:** colouring Owed, Equity or Stalks (they are amounts, not measures of
+  `Palette.CAUTION`, the same color as the unread dot) joins `Bull` and `Danger`.
+- **Rules out:** coloring Owed, Equity or Stalks (they are amounts, not measures of
   danger), and rows that appear only when owing (the list keeps its shape; "--"
   stands in).
 
@@ -10364,7 +10364,7 @@ The owner: the middle of the dialog was "just another block of text". So:
 afterwards.** The owner reworded READY's wipe-out question and asked for a prompt
 after a wipe-out, saying "the user is kind of blind to it still".
 - **READY's question is the owner's wording**, with "You will be wiped out" in red.
-  The game's pixel font has no bold, so colour is the emphasis: `ConfirmPanel` gained
+  The game's pixel font has no bold, so color is the emphasis: `ConfirmPanel` gained
   `ask_with_emphasis`, which shows the question in a `RichTextLabel` (theme
   `MessageRich`) with that phrase in `Palette.DANGER`. The plain text stays in the
   hidden `Message` label so the question is read back from one place.
@@ -10396,7 +10396,7 @@ after a wipe-out, saying "the user is kind of blind to it still".
 **Changed after the owner's look at both (2026-11-30).**
 - **The wipe-out's percent and value are red too**, after "You will be wiped out".
   `ask_with_emphasis` takes a list of phrases, each found after the one before, so a
-  figure that also appears earlier in the question is not the one coloured.
+  figure that also appears earlier in the question is not the one colored.
 - **The call line is named even when no fall is needed.** The owner asked where it had
   gone. It had not been removed: with equity at 35% and no cash, this year's interest
   alone puts the call line above today's value, so "fall by more than" had nothing to
@@ -10408,18 +10408,18 @@ after a wipe-out, saying "the user is kind of blind to it still".
   for whoever lends on margin ("broker-dealer" is the legal term). The forgiveness is
   the game's, not the real world's: a real broker would pursue the shortfall.
 - **The figures are a table**: the row's name column no longer stretches, the table is
-  centred at its own width, and a `MinorRule` line runs between rows, so the eye can
+  centered at its own width, and a `MinorRule` line runs between rows, so the eye can
   follow a row across. The owner: "Everything is spread so far apart horizontally it
   can be hard to track what row you are looking at."
 
 **Added after the owner asked (2026-11-30): REPAY on HOLDINGS.** A line under EQUITY %,
 shown only while something is owed: REPAY, an amount box and PAY, from the owner's
-mockup. The empty box offers, greyed, the most that can be repaid now
+mockup. The empty box offers, grayed, the most that can be repaid now
 (`MarginRules.most_repayable`, now also used by the dialog's Repay Max). PAY, or Enter
 in the box, sends the same request as the dialog's Repay, so the host checks it the
 same way and the message line says "Repaid." The box turns red and PAY's tooltip says
 why when the amount is more than cash.
-- **Rules out:** a Max button (the greyed number already says the most, and the panel
+- **Rules out:** a Max button (the grayed number already says the most, and the panel
   is 26 characters wide) and borrowing from HOLDINGS (that stays in MARGIN, where the
   terms are).
 
@@ -10998,7 +10998,7 @@ gains outside plus or minus 12.
 **Not covered.** Whether a change is audible; manual-testing.md section BB.
 
 
-### D294 - The buses are made in code if the layout fails, and the music is levelled to the effects
+### D294 - The buses are made in code if the layout fails, and the music is leveled to the effects
 **2026-12-01 · Accepted** (found in the first play of manual test BB) · `src/audio/audio_service.gd`, `src/data/soundtrack_catalog.gd`, `tools/build_soundtrack_catalog.gd`, `assets/audio/soundtrack_catalog.tres`, `src/ui/screens/main/main.gd`
 
 **What was seen.** In an exported build every volume slider did nothing and
@@ -11036,7 +11036,7 @@ is the open editor's stale state rather than the file.
 and are the released masters); boosting quiet tracks, which could clip.
 
 **Not covered.** Nothing left: manual test BB, which listens to the
-levelled music next to the effects, passed on 2026-12-02.
+leveled music next to the effects, passed on 2026-12-02.
 
 
 ### D295 - The MUSIC tab's second look: symbols, a progress bar, green sliders, and a meter scaled to the soundtrack
@@ -11333,7 +11333,7 @@ lines move a price, and only by 5 to 20 dollars.
 
 **Tests reseeded.** Two tests leaned on what particular seeds did and were
 loosened, not weakened: the desk's per-trader record may now hold a net of 0
-for a stalk two traders cancelled out on (`test_each_traders_trades_add_up_to_the_desks_net`
+for a stalk two traders canceled out on (`test_each_traders_trades_add_up_to_the_desks_net`
 treats 0 as no trade), and the margin hand-over test counts only seeds whose
 call ends in a forced sale, with three more seeds so at least two do.
 
@@ -11487,7 +11487,7 @@ players); clients working the record out (D247); a miss being any whisper not
 exactly right (Rock Solid would drop on a third of its whispers); drift not driven
 by the record (D250).
 
-### D305 - Whisper source names: one labelled box per starting rating
+### D305 - Whisper source names: one labeled box per starting rating
 **2026-12-02 · Accepted** (the owner: numbered slots are "not a very good system") · **changes** D252's `source_names`
 
 D252 put the five names in one list, `NewsBook.source_names`, Rock Solid first.
@@ -11541,15 +11541,15 @@ cell. Each "Year 13" is seven characters in a column seven wide, so two
 right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
 
 - **Lines.** Every cell is a `GridCell` label: a dark line on its right and
-  bottom, the faint line colour `MinorRule` uses (D254). Each line of the table
+  bottom, the faint line color `MinorRule` uses (D254). Each line of the table
   is a `GridRow` panel with the same line on its left; the year line is
   `GridHead`, which adds one on top. Together they close the grid on all four
   sides. `GridCellFaint` and `GridCellHeading` are `GridCell` with the `Faint`
-  and `SubHeading` colours, because a label has one variation and the cells
-  need both the lines and a colour.
+  and `SubHeading` colors, because a label has one variation and the cells
+  need both the lines and a color.
 - **Stripes.** Every second figure line (Expenses, Margin, Price) is
   `GridRowStripe`: `GridRow` filled with the button fill, the next step up
-  from the background in the existing palette. The panel colour one step
+  from the background in the existing palette. The panel color one step
   darker was tried first and was barely visible through the CRT overlay.
 - **Padding.** A grid cell has one character (6 px) of room inside each side,
   so text never touches a line (asked for by the owner). The leading space the
@@ -11578,7 +11578,7 @@ right-aligned headings touched with no gap. It is now drawn as a spreadsheet.
 - **Base game unchanged.** Only this table uses the new variations; the golden
   hash does not move.
 
-**Rules out:** colour overrides on nodes; empty columns waiting for years
+**Rules out:** color overrides on nodes; empty columns waiting for years
 not yet played; a `GridContainer` in place of
 `CellRow`s, which would lose the shared row widget the other text tables use;
 column widths that fit only this match's numbers.
@@ -11789,7 +11789,7 @@ It lists each sale in D311's wording, then the total, and has a
 `WipeOutRow`'s before-and-after columns (a forced sale has no "after");
 remembering the choice per match.
 
-### D313 - Checkboxes are drawn in the game's colours, from one theme entry
+### D313 - Checkboxes are drawn in the game's colors, from one theme entry
 
 Godot's own checkbox is a white box with a black tick. Beside the game's dark
 green panels it looked like it came from another program, and in Settings the
@@ -11799,7 +11799,7 @@ boxes also took the Button look, filling the row with a green bar when ticked.
   frame on `SURFACE`), ticked (an `ACCENT` frame with a 4 by 4 `ACCENT` square
   inside, like a terminal's `[■]`), and both again disabled (`BORDER` frame on
   `BACKGROUND`, the square in `TEXT_FAINT`).
-- **Drawn by `tools/checkbox_icons.gd`**, from `Palette` by name, so a colour
+- **Drawn by `tools/checkbox_icons.gd`**, from `Palette` by name, so a color
   change is a re-run rather than repainting by eye. Run it, then
   `--headless --import`.
 - **One `CheckBox` entry in `stalks_theme.tres`**: the icons (radio variants
@@ -11807,7 +11807,7 @@ boxes also took the Button look, filling the row with a green bar when ticked.
   focus, and the label in `TEXT` that turns `ACCENT` on hover. Every checkbox
   in the game reads it: Settings, the single-player and host setup, the MARGIN
   dialog, and the Don't show again boxes on the confirm, news and margin sale
-  panels. None of them sets a colour of its own.
+  panels. None of them sets a color of its own.
 
 **Rules out:** per-scene styling of each box; drawing the box in code with
 `_draw` (the theme already has a slot for exactly this). The News Flow editor
@@ -11815,13 +11815,13 @@ tool (`addons/`) is the editor's, not the game's, and keeps Godot's look.
 
 ### D314 - The holding hover's move is green, red or faint
 
-The hover from D310 shows the year's move on its own line. It is now coloured
+The hover from D310 shows the year's move on its own line. It is now colored
 as the board's CHG column is: `Palette.for_percent`, so a move printed as 0%
 is faint, not green.
 
-- **A built tooltip.** Godot's plain tooltip cannot colour part of its text, so
+- **A built tooltip.** Godot's plain tooltip cannot color part of its text, so
   `HoldingRow._make_custom_tooltip` builds two labels in the theme's
-  `TooltipLabel` style, the second coloured. `tooltip_text` still holds the
+  `TooltipLabel` style, the second colored. `tooltip_text` still holds the
   plain text, which is what Godot checks to decide there is a tooltip at all,
   and what the tests read.
 - **The name passes the hover to the row.** The ticker (a `MarqueeLabel`)
@@ -11832,18 +11832,18 @@ is faint, not green.
   alone) is used.
 
 **Rules out:** a `RichTextLabel` with BBCode (more moving parts for one
-coloured line); ": " between name and move, which was only wanted if the move
+colored line); ": " between name and move, which was only wanted if the move
 could share the name's line - it never does.
 
-### D315 - A dropdown's list marks its choice with a round box in the game's colours
+### D315 - A dropdown's list marks its choice with a round box in the game's colors
 
 After D313 the checkboxes matched the game, but an open dropdown still marked
-its choice with Godot's own grey disc and white ring. Three dropdowns show
+its choice with Godot's own gray disc and white ring. Three dropdowns show
 these: **Game** on the setup screens, **Resolution** in Settings, and the
 equalizer's preset list on StalkleHeads' MUSIC tab.
 
 - **Four round icons** in `assets/sprites/ui/` (`radio_*.png`), the same
-  colours as D313's square ones: a one-pixel ring, and a dot inside when
+  colors as D313's square ones: a one-pixel ring, and a dot inside when
   chosen. Drawn by the same `tools/checkbox_icons.gd`.
 - **Round, not square**, because a round mark is what says "one of these",
   where a square one says "any of these". The square icons stay on checkboxes.
@@ -12430,7 +12430,7 @@ D308 let a finished solo match be played on. This extends it to a networked one.
   replace the original's one. Every time a yeehaw is given, one of the four is
   picked at random. The original's `assets/audio/yeehaw.wav` is no longer
   played; the file is kept.
-- **Levelled to `bull2` like every other clip (D221).** `bull2` is confirmed in
+- **Leveled to `bull2` like every other clip (D221).** `bull2` is confirmed in
   code as the clip the volume slider previews (`play_volume_preview` plays
   `BULL[1]`). The files themselves were re-saved by `tools/level_sounds.gd`
   (16-bit WAV, 44.1 kHz), not given a volume offset in data, so the existing
@@ -12459,7 +12459,7 @@ D308 let a finished solo match be played on. This extends it to a networked one.
   `test_golden_history.gd` with them. A test checks the match generator's
   state is unchanged across a yeehaw.
 
-**Rules out:** a per-clip volume offset in data (the files are levelled
+**Rules out:** a per-clip volume offset in data (the files are leveled
 instead); a client picking its own clip; the clip drawn from the match's
 seeded generator.
 
@@ -12645,7 +12645,7 @@ nearly touched.
 
 - `|` on each 12 px text row down the side;
 - `+` where the bottom line meets the side, then `-` to the end of the latest year
-  (D264). When the scale crosses zero, that line is the zero line, labelled `0`;
+  (D264). When the scale crosses zero, that line is the zero line, labeled `0`;
 - the top and bottom values left of the axis, on its top and bottom rows.
 
 The plotted lines, candles, bars, colors, legend and year numbers are unchanged
@@ -12798,7 +12798,7 @@ COMPANY with the panel opened. The look: manual-testing.md BR, **passed 2026-12-
 
 **The scanlines.** Until now every scanline darkened the picture by the same
 amount, over bright text and black background alike. Now each line is a beam,
-modelled on crt-geom (libretro's slang-shaders, by cgwg): a generalised
+modeled on crt-geom (libretro's slang-shaders, by cgwg): a generalized
 Gaussian whose exponent runs from 2 for a dim channel to 4 for a full one, so a
 bright beam is flatter and wider and fills the gap to the next line. Each
 point takes light from its own line and the nearer neighbor, each sampled in
@@ -13503,8 +13503,8 @@ checked. (This first retried up to three times; D358 split checking from
 committing, and a retry would have to run the check job again.)
 
 - **One batch at a time.** The page will not send while a batch is being
-  written, so a waiting run is never cancelled. A run that ends with no result
-  (cancelled, or the machine failed) puts its lines back on the ready list.
+  written, so a waiting run is never canceled. A run that ends with no result
+  (canceled, or the machine failed) puts its lines back on the ready list.
 - **Up to 60 lines a batch**, and the batch must fit GitHub's 65,535-character
   limit on a workflow input; the page sends what fits and keeps the rest ready.
 - **Drafts never leave the phone until sent.** A half-written form, the ready
@@ -13627,7 +13627,7 @@ those fields' lines in the book; every D356 and D358 check holds unchanged.
 
 What this costs: an edit touches a book the PC may also be editing. Git
 merges different lines of one book by itself, so a clash needs the **same
-or neighbouring lines** changed on both sides between two pulls. Made rarer
+or neighboring lines** changed on both sides between two pulls. Made rarer
 or easier by design:
 
 - **No silent overwrite.** An edit carries `seen`, the values the page
@@ -15041,7 +15041,7 @@ what a player pays on a loan or on margin, and at 13 characters it does not
 fit the table's 12-character caption column.
 
 **What did not change:** the column widths (12, 7, 6 characters, then the
-rest), the grey notes and their two-space lead, the container's style, the
+rest), the gray notes and their two-space lead, the container's style, the
 figures, the tooltips. Compared by script against renders of the screen
 before, at year 1, year 6 and with the largest values: only the words in the
 table's cells differ, and no control moved or changed size. The look lock
@@ -15072,7 +15072,7 @@ Index level has always shown its change.
 - Bond rate: `MarketReadouts.bond_rate_change_tenths`, in points of the rate:
   5.0% after 4.4% reads "+0.6".
 - Both are written and colored by the rule the index's change already
-  follows: a sign and the figure, green above zero, red below, and a grey
+  follows: a sign and the figure, green above zero, red below, and a gray
   dash when it did not move, which is also what year 0 shows.
   `Palette.format_change_tenths` writes them; `Palette.for_change` colors
   them.
@@ -15106,7 +15106,7 @@ like following the table standards in the project", and approved the render.
 the StalkleHeads tabs that D371 never reached. Its lines had no line style
 (the kit's unstyled default, `BareRow`), so they had none of the 2 px padding
 every other table line has. And the gap between the change figure and the
-grey note was made by typing two spaces at the start of each note's text.
+gray note was made by typing two spaces at the start of each note's text.
 Both dated from the tab's first version (2026-11-22); no decision recorded
 either.
 
@@ -15222,7 +15222,7 @@ the note and the tooltip's sentence are the owner's choices.
 **Decision.** On THE MARKET table's last line:
 
 - The caption is "BERRY BONDS". It was "Bond rate" (D392).
-- The grey note is "FROM DIE HARD": the rest of the bond's name, so the line
+- The gray note is "FROM DIE HARD": the rest of the bond's name, so the line
   does not name the bond twice. The code takes the caption off the front of
   the bond's `display_name`, so a renamed bond still shows the rest of its
   name.

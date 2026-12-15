@@ -342,7 +342,7 @@ Ranked by risk.
 1. **The static-stalk guards in `YearResolver`: none is tested.** (src/sim/year_resolver.gd:62, :78, :105, :126) — risk medium. BERRY BONDS is held only by the stub's own static check and a price that never reaches 0 or 151 (FS1). An event aimed at a static stalk, or a static stalk priced above 150, is never set up.
 2. **`EventPool.bag_state` / `restore_bags` / `event_ids` have no tests and no callers anywhere in src/** (event_pool.gd:65-101; grep finds no references outside the file) — risk medium. Their comments cite D177 and `EarningsMarket.content_key`, which no longer use them. Either this is dead code, or base-game event bags are meant to survive a snapshot or host change and are not; this audit did not check which.
 3. **Softened bear moves and unsoftened contrarian moves** (random_range_price_model.gd:170-195) — risk low-med. Only the golden hash covers them. The docs claim "truncation direction" is covered, but that test checks engine `int()` (FS9).
-4. **The rest of the missed-payment year** (loan_rules.gd:192-204): `interest_added` on the penalised balance, and `min_payment` re-amortised over `years_remaining` after a miss. The miss tests assert only `penalty_added`; only the golden hash covers the rest — risk low.
+4. **The rest of the missed-payment year** (loan_rules.gd:192-204): `interest_added` on the penalized balance, and `min_payment` re-amortized over `years_remaining` after a miss. The miss tests assert only `penalty_added`; only the golden hash covers the rest — risk low.
 5. **`StalkState.did_split` cleared at the start of the next year** (year_resolver.gd:40-41). The UI reads this flag, and no test sees a split one year and checks the flag is false the next — risk low.
 6. **`TradeRules.validate_buy` refusing a bankrupt player** (trade_rules.gd:59) **and `validate_sell` on a bankrupt stalk** (:97-98) — no direct test. Both are mostly unreachable in play: the player's cash is 0 and their holdings are wiped — risk low.
 7. **The default weights 7:5 and the default contrarian 10%** (game_settings.gd:87-92) — only the golden hash and the contrarian test's use of defaults cover them (FS10) — risk low.
@@ -404,7 +404,7 @@ Findings:
   Recommendation: fix — reword the header.
 
 ### test_regime_rules.gd  (16 tests)
-Target: transition matrix, quality bias, ageing, recovery, damping, published tables (§3.3, D131, D151).
+Target: transition matrix, quality bias, aging, recovery, damping, published tables (§3.3, D131, D151).
 Verdict: clean
 All 16 tests answer all four questions; no findings. (`PAYOUT_SCALE` is pinned in test_company_fundamentals.gd instead.)
 
@@ -840,7 +840,7 @@ Findings:
 - FM11 (see test_host_migration) | `test_the_year_does_not_wait_for_a_player_who_is_away` | Q4 | low — keep; this file is the canonical home for the rule.
 
 ### test_audio_service.gd  (15 tests)
-Target: sound effects: a mood is two layered clips, a bankruptcy is glass plus one scream cycling round-robin, loudness levelled to the preview (D221), volume clamp and silence, the SFX bus, and the volume preview's own voice.
+Target: sound effects: a mood is two layered clips, a bankruptcy is glass plus one scream cycling round-robin, loudness leveled to the preview (D221), volume clamp and silence, the SFX bus, and the volume preview's own voice.
 Verdict: has findings
 Findings:
 - FM5 | `test_volume_survives_being_set_and_read_back`, `test_zero_is_silence_rather_than_quiet`, `test_a_volume_outside_the_range_is_clamped` | Q2 shared state | medium
@@ -885,7 +885,7 @@ Findings:
 `await wait_process_frames(2)` waits on frames, not real time; acceptable for layout.
 
 ### test_music_lofi.gd  (25 tests)
-Target: D296/D297 LO-FI: the steps, the crusher maths, playing through the generator (including swapping mid-track), the saved setting and the widget.
+Target: D296/D297 LO-FI: the steps, the crusher math, playing through the generator (including swapping mid-track), the saved setting and the widget.
 Verdict: has findings
 Findings:
 - FM5 (see test_audio_service) | file-wide | low here — snapshot and restore in after_each, scratch files removed inline.
@@ -934,7 +934,7 @@ Evidence run: `-gtest=test_gameplay_screen.gd -gunit_test_name=test_a_bankrupt_s
 Root viewport in tests is 1280x720 (`project.godot:38-39`); the game lays out at 640x360 (D96, D126).
 
 ### test_gameplay_screen.gd  (66 tests)
-Target: the real gameplay screen driven through its controls: buy/sell, live validation, ready greying (D97), news panel (D101, D183), event strip and marker (D100, D107a, D175), investors (D103), bar heights (D63, D175), scroll bars (D173, D174), UI-equals-headless seed check.
+Target: the real gameplay screen driven through its controls: buy/sell, live validation, ready graying (D97), news panel (D101, D183), event strip and marker (D100, D107a, D175), investors (D103), bar heights (D63, D175), scroll bars (D173, D174), UI-equals-headless seed check.
 Verdict: has findings
 Findings:
 - FU1 | `test_clicking_a_row_asks_for_its_details` | Q2 | high
@@ -1015,7 +1015,7 @@ Findings:
   Recommendation: fix — save and restore `Audio.volume_percent()`, and null `preview_voice().stream` before acting.
 
 ### test_title_screen_shape.gd  (25 tests)
-Target: one card size across tabs, title/quit fixed, start/quit placement, themed confirm, dev overlay (canvas layer, title-only, F1, host/join, game choice D194), lobby browser search, pause settings page, resolution greyed in fullscreen (D85), settings column (D173).
+Target: one card size across tabs, title/quit fixed, start/quit placement, themed confirm, dev overlay (canvas layer, title-only, F1, host/join, game choice D194), lobby browser search, pause settings page, resolution grayed in fullscreen (D85), settings column (D173).
 Verdict: has findings
 Findings:
 - FU18 | `test_the_panel_is_the_same_size_on_every_tab`, `test_the_title_and_the_quit_button_do_not_move`, `test_the_start_button_is_not_as_wide_as_the_panel`, `test_the_quit_button_is_clear_of_the_panel`, `test_the_settings_start_*` | Q3 | low
@@ -1324,7 +1324,7 @@ Method: each file's `class_name` (whole word) or its `src/`-relative path, grepp
 | Rank | File | Lines | Risk | Why |
 |---|---|---|---|---|
 | 1 | src/ui/year_event_text.gd (YearEventText) | 158 | medium | The squeeze wording ("Short squeeze over: ...", "Short squeeze holds: ...", the template with the company token filled, D213/D220) is shown in 4 places. `grep 'Short squeeze\|squeeze_text\|squeeze_effects' tests` finds 0. |
-| 2 | src/ui/screens/stalkleheads/trade_context.gd (TradeContext) | 102 | low-med | Pre-check wiring for every StalkleHeads trade box and holding row. Covered only indirectly (greyed B in test_stalkleheads_screen, refusals in test_margin_screen). |
+| 2 | src/ui/screens/stalkleheads/trade_context.gd (TradeContext) | 102 | low-med | Pre-check wiring for every StalkleHeads trade box and holding row. Covered only indirectly (grayed B in test_stalkleheads_screen, refusals in test_margin_screen). |
 | 3 | src/ui/year_history.gd + widgets/history_row.gd | 90+47 | low | The year-by-year list. Indirectly covered by test_screens "a row per year". |
 | 4 | src/ui/widgets/ledger_widget.gd | 99 | low | Indirectly covered by test_stalkleheads_screen "the ledger's total is the board's change" (:589). |
 | 5 | src/ui/widgets/room_menu.gd | 104 | low | Indirectly covered by test_messages chat-room screen tests. |

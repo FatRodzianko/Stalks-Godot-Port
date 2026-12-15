@@ -144,7 +144,7 @@ The full rules are [game-rules.md §9](game-rules.md); the short version:
   BORROW half and a MAKE A PAYMENT half, a confirmation on READY with a payment due
   (D53), and a LOAN line in the StalkleHeads side panel.
 
-**The balance tool has never modelled them.** Every StalkleHeads balance figure,
+**The balance tool has never modeled them.** Every StalkleHeads balance figure,
 including the P4 baseline in [stalkleheads-tuning.md §1](stalkleheads-tuning.md), was
 measured with no borrowing at all ([stalkleheads-design.md Appendix A](stalkleheads-design.md)
 lists this as a known gap). §6 below is the first measurement of what borrowing does.

@@ -106,7 +106,7 @@ display strings, which is why BERRY BONDS needed a hardcoded name check and why 
 event could silently fail to find its target. An `id` makes renaming safe and makes
 JSON-authored content possible.
 
-**Behaviour comes from flags, not special cases.** `is_price_static` replaces
+**Behavior comes from flags, not special cases.** `is_price_static` replaces
 `stalkName != "BERRY BONDS FROM DIE HARD"`.
 
 ```gdscript
@@ -433,7 +433,7 @@ single-player is instant by construction.
 
 Verified by spike before any of Phase 5 was built, because the whole testing
 approach depended on it: **a host and a client can run in a single headless
-process and exchange RPCs both ways.** Networked behaviour is therefore testable
+process and exchange RPCs both ways.** Networked behavior is therefore testable
 in the normal suite, with no second process and no manual two-window dance.
 
 Three things make it work, and all three are easy to get wrong:
@@ -605,7 +605,7 @@ worth knowing:
   host who walked out is still first in it. Read `hosted_by` (D109).
 
 The flag travels in the snapshot, so a client can mark who is absent - the
-rankings show `(away)` and grey the ready dot - and so that a client promoted to
+rankings show `(away)` and gray the ready dot - and so that a client promoted to
 host inherits it. See D110 and docs/game-rules.md §4.6.
 
 ### 5.7 Getting back into a match you dropped out of
@@ -711,7 +711,7 @@ or the first other member's when the creator was the host who left. The screen: 
 `src/ui/widgets/chat_panel.gd` and `src/ui/status_dot.gd`.
 
 **Desk traders answer on the machine that asked** (trader chat C3, D260). A
-trader is recognised by its id being on the desk (`GameSession.is_trader`). The
+trader is recognized by its id being on the desk (`GameSession.is_trader`). The
 session makes an `NpcChatResponder` from its library's chat on the first such
 message, with its own randomly seeded generator, and the reply goes into the
 book as a received line. The responder lives as long as the session, so its
@@ -964,14 +964,14 @@ top and bottom of the window.
   nothing about the screen holding it, or about the session.
 - A screen translates widget signals into `GameSession` calls, and `YearResult` into
   display updates.
-- All colours, fonts and styleboxes come from **one shared `Theme`** in
+- All colors, fonts and styleboxes come from **one shared `Theme`** in
   `assets/themes/`, applied once at the screen root and inherited. Components pick a
   look with `theme_type_variation` (`Heading`, `Numeric`, `Bull`, `Bear`, `Card`,
-  `PrimaryButton`, …) rather than setting their own colours.
-- `Palette` (`src/ui/palette.gd`) holds the colour constants. Nothing generates
+  `PrimaryButton`, …) rather than setting their own colors.
+- `Palette` (`src/ui/palette.gd`) holds the color constants. Nothing generates
   the Theme (`assets/themes/stalks_theme.tres`) from them: the two are kept in
   step by hand, so a color changed in one must be changed in the other. Scripts use `Palette` directly only
-  for genuinely **dynamic** colour — a price change is green or red depending on its
+  for genuinely **dynamic** color — a price change is green or red depending on its
   sign, which no stylebox can express. That is not the same thing as a per-node
   override in a scene file, which stays banned.
 - Currency and signed-change formatting live in `Palette.format_money()` and
@@ -1062,7 +1062,7 @@ screen's Settings tab changes them.
 The game is always drawn at 640x360 and `Stage` enlarges it by a whole number,
 so every rung of the ladder fills its window exactly. In fullscreen the
 monitor's own size is the window, so the setting does nothing there and the
-panel greys it out rather than letting a player change a number and watch
+panel grays it out rather than letting a player change a number and watch
 nothing happen. See decisions.md D96, and D85 for the arrangement it replaced.
 
 ### The game is drawn into a viewport, and the window shows that picture
@@ -1070,7 +1070,7 @@ nothing happen. See decisions.md D96, and D85 for the arrangement it replaced.
 `Stage` (`src/ui/stage.gd`) is the root scene and the only thing that knows how
 big the monitor is. It holds a `SubViewport` of exactly 640x360 with `Main`
 inside it, and shows that picture through a `SubViewportContainer` enlarged by
-the largest whole number that fits the window, centred, with black around the
+the largest whole number that fits the window, centered, with black around the
 rest.
 
 ```
@@ -1092,7 +1092,7 @@ Three properties carry the whole design, and each is asserted in
 
 - **`stretch` on the container.** It is what makes the container do the
   enlargement, and it is also what makes Godot transform mouse coordinates into
-  the viewport for us. Without it the game would need its own pointer maths.
+  the viewport for us. Without it the game would need its own pointer math.
 - **`gui_embed_subwindows` on the viewport.** Dropdowns and tooltips are
   `Window`s, not `Control`s. Without this they are drawn in the window around
   the picture instead of in it.
@@ -1223,7 +1223,7 @@ Non-negotiable, and the thing most worth protecting:
 4. Integer rounding is specified, not incidental — splits round **up**, the loan
    minimum payment **truncates**. Both are tested.
 5. Range endpoints are **inclusive**, a deliberate divergence from the original's
-   max-exclusive C# behaviour. See `game-rules.md` §4.5.
+   max-exclusive C# behavior. See `game-rules.md` §4.5.
 6. **Money stops at a ceiling** (`MoneyRules.CEILING`, 4e18) rather than wrapping.
    - The products and sums that grow with wealth go through `MoneyRules.times`
      and `plus`: net worth, holdings value, trade costs and proceeds, and
@@ -1480,7 +1480,7 @@ sells everything except its target at the posted price, then spends
 `cash * conviction * appetite / 10000` on the target, rounding down to whole shares.
 SHORT keeps real short accounting: selling short adds the proceeds to its cash, its
 worth subtracts what buying back would cost, it pays dividends on what it is short,
-and a bankruptcy closes the short at zero in its favour (D164).
+and a bankruptcy closes the short at zero in its favor (D164).
 
 **Determinism (§5.4, D163).** Traders act in sorted id order. Each draws exactly
 twice a year, appetite then pick, before deciding anything. A decision reads only
@@ -1696,7 +1696,7 @@ both (D345).
 **Dividers** between sections and between the items of a list are two theme type
 variations, `SectionRule` and `MinorRule`; a rule built in code comes from
 `src/ui/dividers.gd` (`Dividers.major()`, `Dividers.minor()`), so no tab sets a
-colour of its own (D254). The Industries tab is a `VBoxContainer` whose news column
+color of its own (D254). The Industries tab is a `VBoxContainer` whose news column
 alone is a `ScrollContainer`.
 
 **The look lock** (D390, D402, D404). `tests/unit/test_look_lock.gd` opens every
@@ -1874,7 +1874,7 @@ strategy did (design §2.6, §12.1). It is a tool, not game code: everything is 
 | `tools/balance_report.gd` | The command-line entry point: reads arguments, runs the matches, prints the table |
 | `tools/balance/balance_match.gd` | One match: a real `GameState` from `EarningsMarket.new_game_state`, the ten strategies as real `PlayerState`s (FOLLOW copies the desk's richest trader since S4), their trading, the flow mode, net worth at the end |
 | `tools/balance/lever_year.gd` | `EarningsYearResolver` with the sweep's levers applied through its seams: `draw_company_earnings`, `valuation_performance`, `squeeze_chance_percent`, `squeeze_spike`, `flow_limit_fraction` (D161, D232) |
-| `tools/balance/levers.gd` | Balance overrides for a sweep (premium, GROWTH stay chance, ageing; since S4 the squeeze on or off, its chance and its size, and the SHORT traders' target; since S9 the income slope, the flow clamp and its long-match scale, the flag threshold, and the whisper count, odds, squeeze whisper and source weights), applied without touching `src/sim/` (D150, D166, D168, D232, D236, D237) |
+| `tools/balance/levers.gd` | Balance overrides for a sweep (premium, GROWTH stay chance, aging; since S4 the squeeze on or off, its chance and its size, and the SHORT traders' target; since S9 the income slope, the flow clamp and its long-match scale, the flag threshold, and the whisper count, odds, squeeze whisper and source weights), applied without touching `src/sim/` (D150, D166, D168, D232, D236, D237) |
 | `tools/balance/lever_desk.gd` | `NpcDesk` with the SHORT-target lever applied through its one seam, `choose_target`: the old slowest-grower rule, since the game's desk bets against the highest P/E (D168, D169); since S9 also the flag threshold, through `flagged_companies` (D232) |
 | `tests/unit/test_balance_smoke.gd` | 30 fixed-seed matches with loose bands, in the GUT suite |
 
