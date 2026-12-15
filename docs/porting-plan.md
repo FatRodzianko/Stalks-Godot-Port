@@ -608,8 +608,9 @@ Kept here so the record of what exists stays in one place.
 
 - **"Jiggle Physics", a gag setting** — **done 2026-12-14** (D433). One
   Settings row after CRT: a tick box and a strength slider, greyed while
-  unticked. A click or a scroll wobbles the picture for half a second; the
-  controls never move. Off by default and free when off.
+  unticked. A click or a scroll sways what was clicked and ripples to its
+  neighbors for half a second (D434); the controls never move. Off by default
+  and free when off.
 - **The display path rebuilt** — **done 2026-11-17** (D96). The game is drawn
   into a `SubViewport` at 640x360 and enlarged by a whole number to fit the
   window. This is what let the CRT effect run at the monitor's resolution,

@@ -16800,3 +16800,58 @@ first guesses, not tuned from play.
 offsets on containers). That would fight every container's layout, every
 table's widths and the look lock, and is the version of this that "breaks how
 the UI works".
+
+### D434 - Jiggle Physics wobbles what was clicked, and ripples to its neighbors
+
+**Date:** 2026-12-14. **Amends D433. Asked for by:** the owner, after trying
+D433: "Ideally, instead of the whole screen wobbling, it would just be the
+individual UI element you were interacting with, And maybe it causing a
+"ripple" that causes nearby elements to wobble". The strength was fine ("I
+think the amount of wobble is fine"), so `JIGGLE_MOST_PIXELS` is unchanged.
+
+**Decision.** Two parts, both started by one click or scroll:
+
+- **The element.** The control under the pointer (`gui_get_hovered_control`
+  on the game's viewport) sways side to side like jelly: the whole element
+  moves together, its bottom rows a little behind its top
+  (`JIGGLE_LAG`). A scroll sways the scrolling list around the pointer, at
+  any size. A click on something larger than a third of the picture
+  (`LARGEST_ELEMENT_SHARE`) is a panel or a screen, and does not sway: that
+  would be D433's whole-screen wobble again.
+- **The ripple.** A ring spreads from the click at 360 source pixels a
+  second, pushing the picture outwards by up to the element's strength as it
+  passes, fading to nothing 160 pixels out. Things near the click wobble a
+  moment later; things far away do not move.
+
+**Still the picture, not the controls.** The game's viewport draws at 640x360
+with no transform, so a control's global rect is already in picture pixels and
+goes to the shader as it is. Everything D433 said about layout, clicks, whole
+pixels, the one material slot and the filter still holds.
+
+**Nothing is behind an element.** The picture is one flat image. Where an
+element sways off its own spot, the shader fills the gap with the background
+just beside it; at the default 5 pixels this reads as a smear of the border,
+not a hole. Rendered and looked at: a BUY button, a stalk row, the stalk list
+scrolled, the name box on the title screen, a click on empty space beside the
+rankings, and a BUY with the CRT effect on.
+
+**Tried and dropped, on the renders:**
+
+- **A full wave down the element** (a wave every 12 rows, D433's shape on a
+  smaller scale). On a button 12 rows tall it shredded BUY into chevrons. The
+  sway keeps the text readable while it moves.
+- **A ripple that faded with the element's wobble** and had a sine inside its
+  ring. It peaked at about one pixel and was spent before it reached the next
+  row; on the render nothing near the click moved. It now fades with distance
+  only.
+
+**What counts as the element** is whatever Godot says is under the pointer,
+so it is as precise as each widget's mouse filter: a table row whose cells
+ignore the mouse sways as one row; an empty part of a list sways the list.
+Dropdown lists are windows of their own inside the game and are not seen;
+their clicks ripple only, from wherever the pointer is in the game's picture.
+
+**Tuning** is in `src/ui/jiggle.gdshaderinc`: `JIGGLE_SPEED`, `JIGGLE_LAG`,
+`RIPPLE_SHARE`, `RIPPLE_SPEED`, `RIPPLE_REACH`, `RIPPLE_WIDTH`.
+`tools/crt_shot.gd` gained `--board`, `--click-at=X,Y` and `--scroll-at=X,Y`,
+which move a real pointer and press, so what is under it is decided as in play.

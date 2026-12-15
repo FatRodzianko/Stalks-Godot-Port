@@ -109,6 +109,7 @@ func _build_the_crt_effect() -> void:
 	_crt = CrtOverlay.new()
 	_crt.target = _screen
 	_crt.source = _game.get_texture()
+	_crt.game_viewport = _game
 	add_child(_crt)
 	var stored: UserSettings = UserSettings.load_from()
 	_crt.enable(stored.crt_effect)

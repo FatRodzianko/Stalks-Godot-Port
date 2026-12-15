@@ -389,3 +389,81 @@ func test_the_strength_slider_is_saved_and_applied() -> void:
 		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_pixels"),
 		CrtOverlay.JIGGLE_MOST_PIXELS * 0.8,
 	)
+
+# ------------------------------------------------- what squiggles (D434)
+
+const PICTURE: Vector2 = Vector2(640, 360)
+
+
+func _control_at(rect: Rect2, parent: Node = null) -> Control:
+	var control: Control = Control.new()
+	if parent == null:
+		add_child_autofree(control)
+	else:
+		parent.add_child(control)
+	control.position = rect.position
+	control.size = rect.size
+	return control
+
+
+func test_a_clicked_button_is_what_squiggles() -> void:
+	var button: Control = _control_at(Rect2(100, 50, 80, 16))
+
+	assert_eq(CrtOverlay.element_rect(button, false, PICTURE), Rect2(100, 50, 80, 16))
+
+
+func test_a_click_on_nothing_squiggles_nothing() -> void:
+	assert_eq(CrtOverlay.element_rect(null, false, PICTURE), Rect2())
+
+
+func test_a_click_on_a_whole_panel_squiggles_nothing() -> void:
+	# That would be the whole-screen wobble again; the ripple plays instead.
+	var panel: Control = _control_at(Rect2(0, 0, 600, 300))
+
+	assert_eq(CrtOverlay.element_rect(panel, false, PICTURE), Rect2())
+
+
+func test_a_scroll_squiggles_the_list_being_scrolled() -> void:
+	var list: ScrollContainer = ScrollContainer.new()
+	add_child_autofree(list)
+	list.position = Vector2(10, 20)
+	list.size = Vector2(600, 300)
+	var row: Control = _control_at(Rect2(0, 0, 300, 12), list)
+
+	assert_eq(
+		CrtOverlay.element_rect(row, true, PICTURE),
+		Rect2(10, 20, 600, 300),
+		"the whole list, however big",
+	)
+	assert_eq(
+		CrtOverlay.element_rect(row, false, PICTURE),
+		Rect2(10, 20, 300, 12),
+		"a click is still the row",
+	)
+
+
+func test_the_element_and_the_ripple_reach_the_shader() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+
+	overlay.kick_jiggle(Rect2(100, 50, 80, 16), Vector2(140, 58))
+
+	assert_eq(overlay.jiggle_rect(), Rect2(100, 50, 80, 16))
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_rect"), Vector4(100, 50, 80, 16))
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_origin"), Vector2(140, 58))
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age"), 0.0)
+
+	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 0.5)
+	assert_almost_eq(
+		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age") as float,
+		CrtOverlay.JIGGLE_SECONDS * 0.5,
+		0.001,
+		"the ripple's age follows the wobble",
+	)
+
+
+func test_the_game_hands_the_overlay_its_viewport() -> void:
+	var stage: Stage = _stage()
+
+	assert_eq(stage.crt_overlay().game_viewport, stage.game_viewport())
