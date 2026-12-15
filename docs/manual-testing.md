@@ -417,6 +417,50 @@ strength. **The value that counts is the one in `src/ui/crt_screen.tres`**, the
 material, which lists every knob and overrides the shader's defaults (D341).
 Change both files, so they keep agreeing.
 
+### A8p. Jiggle Physics
+
+1. Start the game.
+2. Click SETTINGS.
+3. Check there is a row labeled Jiggle Physics, after the CRT row.
+4. Check its box is unticked and its slider is greyed out.
+5. Click anywhere on the screen.
+6. Check nothing wobbles.
+7. Tick the Jiggle Physics box.
+8. Check the slider is no longer greyed out.
+9. Check the picture wobbles sideways for a moment.
+10. Click an empty part of the screen.
+11. Check the picture wobbles again and settles within about half a second.
+12. Check the picture after it settles is exactly as it was before the click.
+13. Drag the Jiggle Physics slider to 100%.
+14. Click an empty part of the screen.
+15. Check the wobble is larger than before.
+16. Drag the slider to 0%.
+17. Click an empty part of the screen.
+18. Check nothing wobbles.
+19. Drag the slider back to 50%.
+20. Click SINGLE PLAYER and start a game.
+21. Scroll the mouse wheel over the stalk list.
+22. Check the picture wobbles.
+23. Press Escape.
+24. Click the pause menu's settings.
+25. Check the Jiggle Physics box is ticked and the slider shows 50%.
+26. Click an empty part of the pause menu.
+27. Check the picture wobbles while the game is paused.
+28. Tick the CRT box.
+29. Click an empty part of the screen.
+30. Check the picture wobbles inside the tube's curve.
+31. Untick the CRT box.
+32. Untick the Jiggle Physics box.
+33. Check the slider greys out.
+34. Quit the game and start it again.
+35. Open SETTINGS.
+36. Check the Jiggle Physics box is still unticked.
+
+**Known, and not a fault:** a second click made while the picture is still
+moving lands where the control really is, not where it appears. The wobble is
+the picture only (decisions.md D433). The development overlay in the top-left
+corner does not wobble, for the same reason it is not drawn through the CRT
+effect.
 ### A8j. The window, the picture inside it, and where clicks land
 
 The game is drawn at 640x360 and enlarged by a whole number to fit the window

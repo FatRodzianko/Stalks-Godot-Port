@@ -16729,3 +16729,74 @@ canvas size, the muted speaker has more than one color, the left step arrow
 is PLAY mirrored. Removed outright: `test_the_symbols_are_the_shapes_they_say`
 and the pixel lines of `test_the_new_shapes_are_drawn` (now
 `test_the_wide_shapes_are_wide`).
+
+
+### D433 - "Jiggle Physics": a gag setting that wobbles the picture
+
+**Date:** 2026-12-14. **Asked for by:** the owner: "Jiggle physics gag
+setting. Makes the UI squiggle when you scroll or click on it. Can set a
+"jiggle amount" in the settings as well", meant as "a silly gag setting not
+something to always keep on", to be skipped if it "proves to be a big
+undertaking or breaks how the UI works".
+
+**Decision.** A click or a scroll sets the game's picture wobbling: each row of
+the 640x360 picture is pushed sideways by a wave, and the wave dies away in
+half a second (`CrtOverlay.JIGGLE_SECONDS`). Off by default. Settings has one
+row for it, after CRT: the label "Jiggle Physics", a tick box with no caption,
+and a strength slider from 0 to 100% (default 50) with its value. The slider is
+greyed out while the box is unticked, as the resolution is in fullscreen. The
+label, the single row, the greying and the place were the owner's choices,
+from mockups rendered in the real game.
+
+**The picture moves, the controls do not.** The wobble is a shader on the
+control that shows the game (`Screen`, D96), the same place the CRT effect
+hangs. It runs after layout is finished, so no container, table or widget is
+touched; this is what keeps it from breaking how the UI works. The cost is that
+during a wobble a control can appear up to its shift away from where it really
+is, and a click lands where it really is. At the default strength that is 5
+source pixels at most, for half a second after a click. For a gag, accepted.
+
+**Whole pixels.** Each source row moves by a whole number of source pixels
+(`floor(x + 0.5)` in `src/ui/jiggle.gdshaderinc`), so every pixel of the game
+stays a square of the same size (D76). Rows pushed past an edge show black
+rather than a smeared edge column. Measured on a render: every row with a
+unique match moved by a whole source pixel, and both screen rows of each
+source row by the same amount.
+
+**One material slot, one owner.** The `Screen` control has one material, and
+`CrtOverlay` already owned it, so it owns the wobble too:
+
+- CRT on: the CRT material, always. The wobble is part of `crt_screen.gdshader`,
+  applied to the reading position before the barrel warp, so the tube bends the
+  wobbled picture.
+- CRT off: `jiggle_screen.tres` goes on when a wobble starts and comes off when
+  it reaches zero. Between wobbles there is no material at all, which is the
+  picture exactly as it is with the setting off, at no cost.
+- The filter is never changed by the wobble: nearest without CRT, the CRT's
+  own linear with it (D94).
+
+The two shaders share the wave through `src/ui/jiggle.gdshaderinc`, so it is
+written once.
+
+**Clicks are watched, never taken.** `CrtOverlay._input` starts a wobble on
+any mouse button press, the wheel included, and does not mark the event
+handled; the click goes on to whatever was under it. Keys do not wobble. The
+overlay runs while the game is paused, because the pause menu has the setting
+on it.
+
+**Ticking the box, or moving the slider, starts a wobble**, so the strength can
+be seen as it is chosen. Both save at once, like the CRT box.
+
+**`tools/settings_shot.gd` switches it off** whatever the machine's settings
+file says, because its glossary frames click. `tools/crt_shot.gd` gained
+`--jiggle` and `--crt-off` to render a wobble with and without the CRT effect.
+
+**Tuning.** `JIGGLE_MOST_PIXELS` (10 source pixels at 100%) and
+`JIGGLE_SECONDS` (0.5) in `src/ui/crt_overlay.gd`; the wave's length and speed
+are `JIGGLE_ROWS_PER_WAVE` and `JIGGLE_SPEED` in the shader include. They are
+first guesses, not tuned from play.
+
+**Rules it out:** moving the controls themselves (tweening positions, or
+offsets on containers). That would fight every container's layout, every
+table's widths and the look lock, and is the version of this that "breaks how
+the UI works".

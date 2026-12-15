@@ -103,10 +103,13 @@ func crt_overlay() -> CrtOverlay:
 
 
 ## Built whether or not the effect is wanted, because the settings panel
-## toggles it live and needs something already there to toggle.
+## toggles it live and needs something already there to toggle. It carries the
+## "Jiggle Physics" setting too (D433).
 func _build_the_crt_effect() -> void:
 	_crt = CrtOverlay.new()
 	_crt.target = _screen
 	_crt.source = _game.get_texture()
 	add_child(_crt)
-	_crt.enable(UserSettings.load_from().crt_effect)
+	var stored: UserSettings = UserSettings.load_from()
+	_crt.enable(stored.crt_effect)
+	_crt.enable_jiggle(stored.jiggle_physics, stored.jiggle_amount)

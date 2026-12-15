@@ -1149,6 +1149,15 @@ the effect on it is warped and scanlined like everything else. It is a
 debug-only panel in a debug-only build and a second viewport to keep it crisp
 was not worth it.
 
+**It carries "Jiggle Physics" too** (decisions.md D433), because the control
+has one material slot and `CrtOverlay` already owns it. A mouse press or a
+scroll, watched in `_input` and never taken, starts a wobble that dies away in
+half a second. With the CRT effect on, the wobble is part of the CRT shader;
+with it off, a small jiggle-only material goes on for the wobble and comes off
+after it, so between wobbles there is no material and no cost. The wave lives
+once, in `src/ui/jiggle.gdshaderinc`, included by both shaders. Like the CRT,
+it moves the finished picture and never a control, so layout is untouched.
+
 ### A Godot gotcha worth knowing
 
 `queue_free()` is **deferred to the end of the frame**. Emptying a container with it

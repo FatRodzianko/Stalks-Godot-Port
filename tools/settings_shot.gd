@@ -29,6 +29,10 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stage = StageScene.instantiate()
 	add_child(_stage)
+	# This reads the machine's own settings file, and the glossary frames click.
+	# With "Jiggle Physics" on there, the click would set the picture wobbling
+	# (D433), so it is switched off here whatever the file says.
+	_stage.crt_overlay().enable_jiggle(false, 0)
 
 
 func _process(_delta: float) -> void:
