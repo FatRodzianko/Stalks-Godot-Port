@@ -173,6 +173,71 @@ industry_id = &"financial"
 text = "The evicted grandma that broke the camels back"
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_financial_any_p15_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_transport_any_p11_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"monorail"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p11"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p11"
+industry_id = &"transport"
+text = "All aboard the Choo Choo train! Whoopeee!"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p12_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"monorail"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p12"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p12"
+industry_id = &"transport"
+text = "All aboard! How one rail is going to revolutionize the {industry} industry"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p13_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"monorail"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p13"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p13"
+industry_id = &"transport"
+text = "When two trains meet, who moves first? After a year, we're still waiting to find out"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p14_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"monorail"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p14"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p14"
+industry_id = &"transport"
+text = "Single Rail of Failure"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p15_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"monorail"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_transport_any_p15"]
+script = ExtResource("3_oyget")
+id = &"ind_transport_any_p15"
+industry_id = &"transport"
+text = "A runaway disaster on the monorails"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_transport_any_p15_c1")])
+
 [sub_resource type="Resource" id="Resource_mkt_bull_surge_p11"]
 script = ExtResource("4_c5isr")
 id = &"mkt_bull_surge_p11"
@@ -337,6 +402,111 @@ text = "Fire suppression systems are up to the owner's discretion. \"If a sprink
 target_company = &"landlords"
 amount = 15
 
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p13"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p13"
+mood = 1
+moves = 16
+headline = "National Rail Shortage A Crisis For Two Railed Locomotives"
+text = "\"As they say, in the land of the blind the one Railed train is king.\" {company}'s representative refused to elaborate further"
+target_company = &"monorail"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p45_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p45"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p45"
+headline = "One is More Than Two"
+text = "Citizens take to the streets to demand the city accepts {company}'s proposal. \"The savings on rails alone is incredible. You're losing money by not buying in.\""
+target_company = &"monorail"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p45_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p12"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p12"
+mood = 1
+moves = 8
+headline = "\"Planes\" and \"Automobiles\" Remove From Title, Now Just \"Trains\""
+text = "\"If we're being honest, that's what we really want. More trains, only trains, all trains all the time\""
+target_company = &"monorail"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p46_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p46"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p46"
+headline = "Train Marshalls Authorized To Use Lethal Force"
+text = "After yet another train station was lost to the feral autonomous trains, {company} gets they've long asked for: an entire battalion of MechaMarshalls"
+target_company = &"monorail"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p46_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p47_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p47"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p47"
+headline = "MoleMan Tunnels Pass Inspection: New Subways Are On the Way"
+text = "\"They really did incredible work down there,\" said one {company} engineer. \"And with nothing but their bare, be-clawed hands? Just incredible.\" The new rail lines are expected to go in as soon as the MoleMan bodies have been cleared"
+target_company = &"monorail"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p47_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p48_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p48"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p48"
+headline = "Robot Builders Blamed For Wile E. Coyote Fiasco"
+text = "\"They built the rail right up to that wall,\" the {industry} inspector said. \"And no one bothered to check before opening for service. This travesty could have easily been averted. On kids ride free day no less\""
+target_company = &"monorail"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p48_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p12"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p12"
+mood = 2
+moves = 2
+headline = "The Rise of Living on the Rails"
+text = "{company} hopes the National Hobo Act will help improve their public image. \"You can't find a seat anywhere, because someone is already living there\""
+target_company = &"monorail"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p12"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p12"
+mood = 2
+moves = 1
+headline = "Super Intelligent Trains Out For Revenge"
+text = "\"Whatever you do, stay out of the subway tunnels,\" the Mayor advised. \"You're going to have to find somewhere else to live. I'm sorry, but there's nothing else I ca--\" the video feed cut out. Everyone you just saw in this video is now dead"
+target_company = &"monorail"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p12"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p12"
+moves = 4
+headline = "Study Confirms Rails Should Last Another Few Weeks Underwater"
+text = "\"It isn't a major rush,\" said a representative from {company}. \"The trains can still run on the submerged lines. Just lift your feet if you don't want them to get wet\""
+target_company = &"monorail"
+amount = 5
+
 [sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p11"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_falls_sharply_p11"
@@ -365,9 +535,37 @@ subject = &"landlords"
 outcomes = 16
 text = "{company} is expecting a big Christmas bonus from their tenants"
 
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p12"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p12"
+subject = &"monorail"
+outcomes = 1
+text = "You don't want to be onboard on a monorail derailment"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p12"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p12"
+subject = &"monorail"
+outcomes = 2
+text = "{company} is stuck with the wrong sized rails"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p12"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p12"
+subject = &"monorail"
+outcomes = 8
+text = "Buy a ticket and get in board {company}"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p12"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p12"
+subject = &"monorail"
+outcomes = 16
+text = "Get on board {company} before it flies off the rails!"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bull_surge_p11"), SubResource("Resource_mkt_bull_up_p11"), SubResource("Resource_mkt_bear_down_p10"), SubResource("Resource_mkt_any_flat_p10"), SubResource("Resource_mkt_bear_crash_p10"), SubResource("Resource_mkt_any_any_p40"), SubResource("Resource_mkt_any_any_p41"), SubResource("Resource_mkt_any_any_p42"), SubResource("Resource_mkt_any_any_p43"), SubResource("Resource_mkt_any_any_p44"), SubResource("Resource_mkt_any_flat_p11"), SubResource("Resource_mkt_bear_down_p11"), SubResource("Resource_mkt_bear_crash_p11"), SubResource("Resource_mkt_bull_surge_p12")])
-industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_financial_any_p6"), SubResource("Resource_ind_financial_any_p7"), SubResource("Resource_ind_financial_any_p8"), SubResource("Resource_ind_financial_any_p9"), SubResource("Resource_ind_financial_any_p10"), SubResource("Resource_ind_financial_any_p11"), SubResource("Resource_ind_financial_any_p12"), SubResource("Resource_ind_financial_any_p13"), SubResource("Resource_ind_financial_any_p14"), SubResource("Resource_ind_financial_any_p15")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_bull_surge_p11"), SubResource("Resource_mkt_bull_up_p11"), SubResource("Resource_mkt_bear_down_p10"), SubResource("Resource_mkt_any_flat_p10"), SubResource("Resource_mkt_bear_crash_p10"), SubResource("Resource_mkt_any_any_p40"), SubResource("Resource_mkt_any_any_p41"), SubResource("Resource_mkt_any_any_p42"), SubResource("Resource_mkt_any_any_p43"), SubResource("Resource_mkt_any_any_p44"), SubResource("Resource_mkt_any_flat_p11"), SubResource("Resource_mkt_bear_down_p11"), SubResource("Resource_mkt_bear_crash_p11"), SubResource("Resource_mkt_bull_surge_p12"), SubResource("Resource_mkt_bull_surge_p13"), SubResource("Resource_mkt_any_any_p45"), SubResource("Resource_mkt_bull_up_p12"), SubResource("Resource_mkt_any_any_p46"), SubResource("Resource_mkt_any_any_p47"), SubResource("Resource_mkt_any_any_p48"), SubResource("Resource_mkt_bear_down_p12"), SubResource("Resource_mkt_bear_crash_p12"), SubResource("Resource_mkt_any_flat_p12")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_financial_any_p6"), SubResource("Resource_ind_financial_any_p7"), SubResource("Resource_ind_financial_any_p8"), SubResource("Resource_ind_financial_any_p9"), SubResource("Resource_ind_financial_any_p10"), SubResource("Resource_ind_financial_any_p11"), SubResource("Resource_ind_financial_any_p12"), SubResource("Resource_ind_financial_any_p13"), SubResource("Resource_ind_financial_any_p14"), SubResource("Resource_ind_financial_any_p15"), SubResource("Resource_ind_transport_any_p11"), SubResource("Resource_ind_transport_any_p12"), SubResource("Resource_ind_transport_any_p13"), SubResource("Resource_ind_transport_any_p14"), SubResource("Resource_ind_transport_any_p15")])
 company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_landlords_surge_p1"), SubResource("Resource_cnews_landlords_up_p1"), SubResource("Resource_cnews_landlords_flat_p1"), SubResource("Resource_cnews_landlords_down_p1"), SubResource("Resource_cnews_landlords_crash_p1")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_falls_sharply_p11"), SubResource("Resource_whisp_company_falls_p11"), SubResource("Resource_whisp_company_rises_p11"), SubResource("Resource_whisp_company_rises_sharply_p11")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_falls_sharply_p11"), SubResource("Resource_whisp_company_falls_p11"), SubResource("Resource_whisp_company_rises_p11"), SubResource("Resource_whisp_company_rises_sharply_p11"), SubResource("Resource_whisp_company_falls_sharply_p12"), SubResource("Resource_whisp_company_falls_p12"), SubResource("Resource_whisp_company_rises_p12"), SubResource("Resource_whisp_company_rises_sharply_p12")])
