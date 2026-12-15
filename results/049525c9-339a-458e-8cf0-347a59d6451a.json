@@ -1,0 +1,127 @@
+{
+  "request_id": "049525c9-339a-458e-8cf0-347a59d6451a",
+  "ok": true,
+  "commit": "cd0f33116345edf2c3df2bbaebec42e6d5dfb955",
+  "message": "Committed all 17 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:submissives:4:490bfb6b",
+      "ok": true,
+      "id": "mkt_any_any_p51",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p51 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:submissives:3:84cab43a",
+      "ok": true,
+      "id": "mkt_any_any_p52",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p52 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:submissives:4:17f0ff6c",
+      "ok": true,
+      "id": "mkt_bull_surge_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:submissives:2:48ce9aa0",
+      "ok": true,
+      "id": "mkt_any_flat_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:submissives:1:d873e571",
+      "ok": true,
+      "id": "mkt_bear_down_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:submissives:4:fa23cf9a",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:submissives:3:d3d70c90",
+      "ok": true,
+      "id": "whisp_company_rises_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:submissives:1:1189539a",
+      "ok": true,
+      "id": "whisp_company_falls_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:submissives:0:4bd78d6c",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:submissives:0:36498e55",
+      "ok": true,
+      "id": "mkt_bear_crash_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:submissives:1:31aaf182",
+      "ok": true,
+      "id": "mkt_any_any_p53",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p53 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:submissives:0:a36589b6",
+      "ok": true,
+      "id": "mkt_any_any_p54",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p54 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:submissives:4:03a20336",
+      "ok": true,
+      "id": "ind_consumer_any_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:submissives:3:1cd0c01e",
+      "ok": true,
+      "id": "ind_consumer_any_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:submissives:2:0a40d07a",
+      "ok": true,
+      "id": "ind_consumer_any_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:submissives:1:99ce394a",
+      "ok": true,
+      "id": "ind_consumer_any_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:submissives:0:26b7ecd2",
+      "ok": true,
+      "id": "ind_consumer_any_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_consumer_any_p15 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
