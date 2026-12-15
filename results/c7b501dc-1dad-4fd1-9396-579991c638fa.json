@@ -1,0 +1,120 @@
+{
+  "request_id": "c7b501dc-1dad-4fd1-9396-579991c638fa",
+  "ok": true,
+  "commit": "00bb15e7df40872fa8ac0d160e0f12fae3dbbd84",
+  "message": "Committed all 16 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:videochrome:0:03be6b53",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:videochrome:3:87ed6513",
+      "ok": true,
+      "id": "mkt_any_any_p49",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p49 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:videochrome:4:85476f50",
+      "ok": true,
+      "id": "mkt_any_any_p50",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p50 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:videochrome:0:190d09e7",
+      "ok": true,
+      "id": "cnews_videochrome_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_videochrome_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:videochrome:1:579b1582",
+      "ok": true,
+      "id": "cnews_videochrome_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_videochrome_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:videochrome:2:39425d53",
+      "ok": true,
+      "id": "cnews_videochrome_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_videochrome_flat_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:videochrome:3:5fd48d5b",
+      "ok": true,
+      "id": "cnews_videochrome_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_videochrome_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:videochrome:4:8974767c",
+      "ok": true,
+      "id": "cnews_videochrome_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_videochrome_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:videochrome:4:9ed3d73f",
+      "ok": true,
+      "id": "ind_tech_any_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:videochrome:3:ecf31801",
+      "ok": true,
+      "id": "ind_tech_any_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:videochrome:0:81dbc1d3",
+      "ok": true,
+      "id": "ind_tech_any_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:videochrome:1:44200937",
+      "ok": true,
+      "id": "ind_tech_any_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:videochrome:2:d2f30207",
+      "ok": true,
+      "id": "ind_tech_any_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_tech_any_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:videochrome:1:74ffe8bf",
+      "ok": true,
+      "id": "whisp_company_falls_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:videochrome:3:1a111c2d",
+      "ok": true,
+      "id": "whisp_company_rises_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:videochrome:4:9d03e0ed",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p13 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
