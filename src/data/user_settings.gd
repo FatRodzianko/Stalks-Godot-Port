@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## **Only things a player sets once and expects to stay set.** Right now that
 ## is the effect volume, the music volume and equalizer, the display size and
-## mode, whether the CRT effect is on, whether the year's news panel appears,
+## mode, whether the CRT effect is on, the "Jiggle Physics" gag and its
+## strength, whether the year's news panel appears,
 ## and whether a BUY that borrows on margin asks first. The bar for adding
 ## anything else is high.
 ##
@@ -58,6 +59,14 @@ const DEFAULT_FULLSCREEN: bool = true
 ## it was drawn. See docs/decisions.md D94.
 const DEFAULT_CRT_EFFECT: bool = false
 
+## **Off until it is asked for.** "Jiggle Physics" is a gag: the picture
+## wobbles for a moment after every click and scroll. See docs/decisions.md
+## D433.
+const DEFAULT_JIGGLE_PHYSICS: bool = false
+
+## How hard it wobbles, 0 to 100, when it is on.
+const DEFAULT_JIGGLE_AMOUNT: int = 50
+
 ## Section for things about how the game is played rather than how it looks.
 const SECTION_GAME: String = "game"
 
@@ -105,6 +114,10 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 
 ## Whether to draw the game through the CRT shader.
 var crt_effect: bool = DEFAULT_CRT_EFFECT
+
+## Whether the picture wobbles after a click or a scroll, and how hard.
+var jiggle_physics: bool = DEFAULT_JIGGLE_PHYSICS
+var jiggle_amount: int = DEFAULT_JIGGLE_AMOUNT
 
 ## Whether the year's news comes up in a panel when the year turns.
 var show_news: bool = DEFAULT_SHOW_NEWS
@@ -158,6 +171,12 @@ static func load_from(path: String = "") -> UserSettings:
 	settings.crt_effect = ConfigValues.read_bool(
 		file, SECTION_DISPLAY, "crt_effect", DEFAULT_CRT_EFFECT
 	)
+	settings.jiggle_physics = ConfigValues.read_bool(
+		file, SECTION_DISPLAY, "jiggle_physics", DEFAULT_JIGGLE_PHYSICS
+	)
+	settings.jiggle_amount = clampi(
+		ConfigValues.read_int(file, SECTION_DISPLAY, "jiggle_amount", DEFAULT_JIGGLE_AMOUNT), 0, 100
+	)
 	settings.show_news = ConfigValues.read_bool(file, SECTION_GAME, "show_news", DEFAULT_SHOW_NEWS)
 	settings.confirm_margin_buys = ConfigValues.read_bool(
 		file, SECTION_GAME, "confirm_margin_buys", DEFAULT_CONFIRM_MARGIN_BUYS
@@ -188,6 +207,8 @@ func save_to(path: String = "") -> void:
 	file.set_value(SECTION_AUDIO, "music_lofi_rate_khz", music_lofi_rate_khz)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
+	file.set_value(SECTION_DISPLAY, "jiggle_physics", jiggle_physics)
+	file.set_value(SECTION_DISPLAY, "jiggle_amount", jiggle_amount)
 	file.set_value(SECTION_GAME, "show_news", show_news)
 	file.set_value(SECTION_GAME, "confirm_margin_buys", confirm_margin_buys)
 	file.set_value(SECTION_GAME, "show_margin_sales", show_margin_sales)

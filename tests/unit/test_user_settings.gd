@@ -183,6 +183,32 @@ func test_the_crt_effect_survives_a_round_trip() -> void:
 	assert_true(UserSettings.load_from(TEST_PATH).crt_effect)
 
 
+func test_jiggle_physics_is_off_until_somebody_asks_for_it() -> void:
+	# A gag, not a default (D433).
+	var fresh: UserSettings = UserSettings.load_from("user://no_such_file.cfg")
+	assert_false(fresh.jiggle_physics)
+	assert_eq(fresh.jiggle_amount, UserSettings.DEFAULT_JIGGLE_AMOUNT)
+
+
+func test_jiggle_physics_and_its_strength_survive_a_round_trip() -> void:
+	var settings: UserSettings = UserSettings.new()
+	settings.jiggle_physics = true
+	settings.jiggle_amount = 85
+	settings.save_to(TEST_PATH)
+
+	var read_back: UserSettings = UserSettings.load_from(TEST_PATH)
+	assert_true(read_back.jiggle_physics)
+	assert_eq(read_back.jiggle_amount, 85)
+
+
+func test_a_nonsense_jiggle_strength_is_clamped() -> void:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(UserSettings.SECTION_DISPLAY, "jiggle_amount", 9000)
+	file.save(TEST_PATH)
+
+	assert_eq(UserSettings.load_from(TEST_PATH).jiggle_amount, 100)
+
+
 ## Changing the volume must not quietly reset the display.
 ##
 ## It did. `Audio.set_volume_percent` built a fresh `UserSettings`, set the

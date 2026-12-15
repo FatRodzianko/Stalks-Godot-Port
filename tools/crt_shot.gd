@@ -31,6 +31,13 @@ extends Control
 ## table of evenly spaced rows, so a fault that varies down the screen shows up
 ## as some rows looking different from their neighbors.
 ##
+## Arguments after `--`, for "Jiggle Physics" (D433):
+##
+##   --jiggle    starts a full-strength wobble at frame 10, so the last frame
+##               shows it a tenth of a second in
+##   --crt-off   the CRT effect off, whatever `EFFECT_ON` says, to see the
+##               wobble on its own material
+##
 ## This is a developer tool, not part of the game: `tools/` is excluded from
 ## the export (see `export_presets.cfg`) so none of it ships.
 
@@ -83,12 +90,16 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if _frames == 10 and args.has("--jiggle"):
+		_stage.crt_overlay().enable_jiggle(true, 100)
+		_stage.crt_overlay().kick_jiggle()
 	if _frames != 3:
 		return
 	_skip_the_splash()
 	if SHOW_THE_BOARD:
 		_start_a_match()
-	_stage.crt_overlay().enable(EFFECT_ON)
+	_stage.crt_overlay().enable(EFFECT_ON and not args.has("--crt-off"))
 
 
 ## A fixed seed, so the board says the same thing in both renders. Comparing

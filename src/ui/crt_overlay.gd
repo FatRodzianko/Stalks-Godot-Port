@@ -28,6 +28,15 @@ extends Node
 ## root from each of them would mean two new signals and two new handlers in
 ## scenes with no other reason to know. Volume goes to the `Audio` autoload and
 ## resolution goes to `DisplayMode`; this is the same idea.
+##
+## **It also runs the "Jiggle Physics" gag setting (D433)**, because the
+## target has one material slot and this already owns it. A click or a scroll
+## sets the picture wobbling; the wobble dies away in `JIGGLE_SECONDS`. With
+## the CRT effect on, the wobble is part of the CRT shader. With it off, the
+## small `JIGGLE_MATERIAL` goes on for the length of the wobble and comes off
+## again, so between wobbles the picture is exactly what it is with the
+## setting off. Only the picture moves: the controls stay where they were laid
+## out, and a click lands where the control really is.
 
 
 ## How the settings panel finds this without knowing where it is.
@@ -36,6 +45,16 @@ const GROUP: String = "crt_overlay"
 ## The effect itself. A resource rather than a material built in code, so the
 ## shader it points at is visible in a diff.
 const MATERIAL: ShaderMaterial = preload("res://src/ui/crt_screen.tres")
+
+## The wobble on its own, for while the CRT effect is off.
+const JIGGLE_MATERIAL: ShaderMaterial = preload("res://src/ui/jiggle_screen.tres")
+
+## How long one wobble takes to die away, in seconds.
+const JIGGLE_SECONDS: float = 0.5
+
+## How far, in source pixels, the wobble pushes a row at its peak with the
+## slider at 100%. At 50% (the default) it is half that.
+const JIGGLE_MOST_PIXELS: float = 10.0
 
 
 ## What the effect is drawn on: the control showing the game's picture. Set by
@@ -55,10 +74,37 @@ var enlargement: int = 1
 ## nothing to draw on.
 var _wanted: bool = false
 
+## Whether "Jiggle Physics" is ticked, and its slider, 0 to 100.
+var _jiggle_wanted: bool = UserSettings.DEFAULT_JIGGLE_PHYSICS
+var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
 
+## How much of the current wobble is left: one just after a click, zero when
+## the picture is still.
+var _jiggle_energy: float = 0.0
+
+
+## **Runs while the game is paused, too.** The pause menu has the setting on
+## it, and a wobble that froze half-way when the game paused would look broken.
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group(GROUP)
+	set_process(false)
 	_put_it_on_or_take_it_off()
+
+
+## **Watched, never taken.** The event goes on to whatever was clicked exactly
+## as if this were not here; it only starts a wobble.
+func _input(event: InputEvent) -> void:
+	if not _jiggle_wanted:
+		return
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.pressed:
+		kick_jiggle()
+
+
+## Lets the wobble run down. Only called while there is one.
+func _process(delta: float) -> void:
+	advance_jiggle(delta)
 
 
 ## Turns the effect on or off wherever it is in this tree.
@@ -81,6 +127,59 @@ func is_enabled() -> bool:
 	return _wanted
 
 
+## Switches "Jiggle Physics" on or off, at a strength of 0 to 100, wherever it
+## is in this tree. Starts a wobble when it is on, so a player moving the
+## slider sees what the new strength looks like.
+static func apply_jiggle(tree: SceneTree, on: bool, percent: int) -> void:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var overlay: CrtOverlay = node as CrtOverlay
+		if overlay == null:
+			continue
+		overlay.enable_jiggle(on, percent)
+		if on:
+			overlay.kick_jiggle()
+
+
+## Switching it off stops a wobble that is under way, at once.
+func enable_jiggle(on: bool, percent: int) -> void:
+	_jiggle_wanted = on
+	_jiggle_percent = clampi(percent, 0, 100)
+	if not on:
+		_jiggle_energy = 0.0
+		set_process(false)
+	_put_it_on_or_take_it_off()
+
+
+func is_jiggle_enabled() -> bool:
+	return _jiggle_wanted
+
+
+## How much of the current wobble is left, 0 to 1. For tests.
+func jiggle_energy() -> float:
+	return _jiggle_energy
+
+
+## Starts a wobble, or starts the running one again at full strength.
+func kick_jiggle() -> void:
+	if not _jiggle_wanted:
+		return
+	_jiggle_energy = 1.0
+	set_process(true)
+	_put_it_on_or_take_it_off()
+
+
+## Moves the wobble on by `delta` seconds. When it reaches zero the jiggle
+## material comes off, and nothing runs again until the next click.
+func advance_jiggle(delta: float) -> void:
+	if _jiggle_energy <= 0.0:
+		set_process(false)
+		return
+	_jiggle_energy = maxf(_jiggle_energy - delta / JIGGLE_SECONDS, 0.0)
+	if _jiggle_energy <= 0.0:
+		set_process(false)
+	_put_it_on_or_take_it_off()
+
+
 ## **The filter is switched with the effect, and that is not optional.**
 ##
 ## A `CanvasItem`'s `texture_filter` overrides the `filter_linear` hint on the
@@ -93,14 +192,34 @@ func is_enabled() -> bool:
 ## It is the opposite with the effect off: there the target draws the picture
 ## itself at a whole multiple, where nearest is the only right answer and
 ## linear would soften every letter for nothing.
+##
+## **The jiggle never changes the filter.** Its shift is whole source pixels,
+## so nearest is still right with the CRT effect off, and with it on the CRT
+## shader does its own sampling as before.
 func _put_it_on_or_take_it_off() -> void:
 	if target == null:
 		return
 	if source != null:
 		MATERIAL.set_shader_parameter("picture", source)
+		JIGGLE_MATERIAL.set_shader_parameter("picture", source)
 	MATERIAL.set_shader_parameter("enlargement", float(enlargement))
-	target.material = MATERIAL if _wanted else null
+	var pixels: float = JIGGLE_MOST_PIXELS * float(_jiggle_percent) / 100.0
+	for material: ShaderMaterial in [MATERIAL, JIGGLE_MATERIAL]:
+		material.set_shader_parameter("jiggle_pixels", pixels)
+		material.set_shader_parameter("jiggle_energy", _jiggle_energy)
+	target.material = _material_now()
 	target.texture_filter = _filter_for(_wanted)
+
+
+## The CRT material whenever the CRT effect is on, wobbling or not; the jiggle
+## material while a wobble runs without it; otherwise none at all, which is the
+## picture exactly as it is with both settings off.
+func _material_now() -> ShaderMaterial:
+	if _wanted:
+		return MATERIAL
+	if _jiggle_energy > 0.0:
+		return JIGGLE_MATERIAL
+	return null
 
 
 func _filter_for(effect_on: bool) -> CanvasItem.TextureFilter:

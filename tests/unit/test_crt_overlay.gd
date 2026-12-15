@@ -39,6 +39,8 @@ func before_each() -> void:
 
 	var known: UserSettings = UserSettings.load_from()
 	known.crt_effect = false
+	known.jiggle_physics = false
+	known.jiggle_amount = UserSettings.DEFAULT_JIGGLE_AMOUNT
 	known.save_to()
 
 
@@ -217,3 +219,173 @@ func test_the_tick_box_shows_the_saved_state_when_the_panel_reopens() -> void:
 	panel.refresh()
 
 	assert_true(box.button_pressed)
+
+
+# ------------------------------------------------------------ jiggle physics
+# The gag setting (D433). The wobble itself is a shader and is not checked
+# here; what is checked is that the material goes on for a wobble and comes
+# off after it, that the filter is never touched, and that the row saves.
+
+
+func _click() -> InputEventMouseButton:
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	return press
+
+
+func test_with_jiggle_off_a_click_changes_nothing() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+
+	overlay._input(_click())
+
+	assert_null(rect.material, "no material: the picture exactly as it was")
+	assert_eq(overlay.jiggle_energy(), 0.0)
+
+
+func test_a_click_puts_the_jiggle_material_on_while_it_wobbles() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+
+	overlay._input(_click())
+
+	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL)
+	assert_eq(rect.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "pixel art stays nearest")
+
+
+func test_a_scroll_wobbles_too() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+	var wheel: InputEventMouseButton = InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+
+	overlay._input(wheel)
+
+	assert_eq(overlay.jiggle_energy(), 1.0)
+
+
+func test_a_key_does_not_wobble() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+
+	overlay._input(key)
+
+	assert_null(rect.material)
+
+
+func test_the_wobble_dies_away_and_takes_its_material_with_it() -> void:
+	# Between wobbles a player with the setting on pays nothing for it.
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+	overlay.kick_jiggle()
+
+	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 0.5)
+	assert_almost_eq(overlay.jiggle_energy(), 0.5, 0.001, "half way down")
+	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "still wobbling")
+
+	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS)
+	assert_eq(overlay.jiggle_energy(), 0.0)
+	assert_null(rect.material, "gone once it is still")
+
+
+func test_with_the_crt_effect_on_the_wobble_rides_on_the_crt_material() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable(true)
+	overlay.enable_jiggle(true, 100)
+
+	overlay.kick_jiggle()
+
+	assert_eq(rect.material, CrtOverlay.MATERIAL, "one material slot, and CRT keeps it")
+	assert_eq(rect.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR, "the CRT's own filter")
+	assert_eq(CrtOverlay.MATERIAL.get_shader_parameter("jiggle_energy"), 1.0)
+	assert_eq(CrtOverlay.MATERIAL.get_shader_parameter("jiggle_pixels"), CrtOverlay.JIGGLE_MOST_PIXELS)
+
+	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 2.0)
+	assert_eq(rect.material, CrtOverlay.MATERIAL, "and keeps it after the wobble")
+
+
+func test_turning_it_off_mid_wobble_stops_it_at_once() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enable_jiggle(true, 50)
+	overlay.kick_jiggle()
+
+	overlay.enable_jiggle(false, 50)
+
+	assert_eq(overlay.jiggle_energy(), 0.0)
+	assert_null(rect.material)
+
+
+func test_the_strength_sets_how_far_a_row_moves() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+
+	overlay.enable_jiggle(true, 50)
+
+	assert_eq(
+		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_pixels"),
+		CrtOverlay.JIGGLE_MOST_PIXELS * 0.5,
+	)
+
+
+func test_the_game_switches_jiggle_to_whatever_was_saved() -> void:
+	var asked_for: UserSettings = UserSettings.load_from()
+	asked_for.jiggle_physics = true
+	asked_for.save_to()
+
+	assert_true(_stage().crt_overlay().is_jiggle_enabled())
+
+
+func test_the_jiggle_box_turns_it_on_and_remembers() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	var panel: SettingsPanel = PanelScene.instantiate()
+	add_child_autofree(panel)
+
+	var box: CheckBox = panel.get_node("%JiggleCheck")
+	box.button_pressed = true
+
+	assert_true(overlay.is_jiggle_enabled(), "on at once")
+	assert_eq(overlay.jiggle_energy(), 1.0, "and shows itself with a wobble")
+	assert_true(UserSettings.load_from().jiggle_physics, "and written down")
+
+
+func test_the_strength_is_greyed_out_while_the_box_is_unticked() -> void:
+	var panel: SettingsPanel = PanelScene.instantiate()
+	add_child_autofree(panel)
+	var box: CheckBox = panel.get_node("%JiggleCheck")
+	var slider: HSlider = panel.get_node("%JiggleSlider")
+
+	assert_false(slider.editable, "unticked: greyed out")
+	box.button_pressed = true
+	assert_true(slider.editable, "ticked: live")
+	box.button_pressed = false
+	assert_false(slider.editable, "unticked again")
+
+
+func test_the_strength_slider_is_saved_and_applied() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_on(rect)
+	var panel: SettingsPanel = PanelScene.instantiate()
+	add_child_autofree(panel)
+	(panel.get_node("%JiggleCheck") as CheckBox).button_pressed = true
+	var slider: HSlider = panel.get_node("%JiggleSlider")
+
+	slider.value = 80
+
+	assert_eq(UserSettings.load_from().jiggle_amount, 80, "written down")
+	assert_eq((panel.get_node("%JiggleValue") as Label).text, "80%")
+	assert_eq(
+		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_pixels"),
+		CrtOverlay.JIGGLE_MOST_PIXELS * 0.8,
+	)

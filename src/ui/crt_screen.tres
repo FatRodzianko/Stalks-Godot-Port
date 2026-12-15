@@ -19,3 +19,5 @@ shader_parameter/line_noise_speed = 1.0
 shader_parameter/glow_threshold = 0.6
 shader_parameter/glow_strength = 0.330000015675
 shader_parameter/glow_radius = 1.00000002375
+shader_parameter/jiggle_pixels = 0.0
+shader_parameter/jiggle_energy = 0.0

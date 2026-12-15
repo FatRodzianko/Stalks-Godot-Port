@@ -1154,6 +1154,12 @@ cathode-ray tube televisions it imitates. None of these are Godot terms.
 **CRT effect** — the whole thing: the tick box in Settings that draws the game as
 though it were on an old television. Off unless a player asks for it.
 
+**Jiggle Physics** — a gag setting, off unless a player ticks it: the picture
+wobbles sideways for half a second after every click and scroll, by a strength
+set on the slider beside the box. Only the picture moves; every control stays
+where it is (decisions.md D433). Not a CRT term, but drawn by the same
+material slot, which is why it is here.
+
 **Scanline** — one horizontal sweep of the electron beam. On a real tube the lines
 have gaps between them, which is the faint horizontal banding the effect draws.
 Here each line is a **beam** whose width depends on its brightness (D341): a dim

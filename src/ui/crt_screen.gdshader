@@ -41,6 +41,10 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+// The "Jiggle Physics" gag setting's wobble (D433). Still until a click sets
+// it moving, and applied before the warp so the tube bends the wobbled picture.
+#include "res://src/ui/jiggle.gdshaderinc"
+
 const float PI_ = 3.14159265359;
 const float TAU_ = 6.28318530718;
 
@@ -362,7 +366,7 @@ void fragment() {
 	// clamp needs and the one place window pixels are still the right unit.
 	vec2 size = 1.0 / SCREEN_PIXEL_SIZE;
 
-	vec2 uv = barrel_warp(UV, curvature);
+	vec2 uv = barrel_warp(jiggled(UV, source_size, TIME), curvature);
 
 	// How many source pixels one screen pixel covers. A whole-number
 	// enlargement makes this the same in both axes and the same everywhere,

@@ -100,6 +100,37 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Enable or disable the CRT screen shader"
 
+[node name="JiggleRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="JiggleLabel" type="Label" parent="JiggleRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Jiggle Physics"
+
+[node name="JiggleCheck" type="CheckBox" parent="JiggleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="JiggleSlider" type="HSlider" parent="JiggleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 50.0
+editable = false
+
+[node name="JiggleValue" type="Label" parent="JiggleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_type_variation = &"Numeric"
+text = "50%"
+horizontal_alignment = 2
+
 [node name="NewsRow" type="HBoxContainer" parent="."]
 layout_mode = 2
 
