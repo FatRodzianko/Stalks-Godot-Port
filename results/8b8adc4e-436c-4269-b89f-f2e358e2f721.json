@@ -1,0 +1,15 @@
+{
+  "request_id": "8b8adc4e-436c-4269-b89f-f2e358e2f721",
+  "ok": true,
+  "commit": "8c5d74c812b1a6a88a6c2e6922a8894046764177",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:easy-breezy-air:0:cfdb6bc4",
+      "ok": true,
+      "id": "mkt_any_any_p55",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p55 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
