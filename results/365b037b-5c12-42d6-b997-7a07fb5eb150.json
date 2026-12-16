@@ -1,0 +1,141 @@
+{
+  "request_id": "365b037b-5c12-42d6-b997-7a07fb5eb150",
+  "ok": true,
+  "commit": "4357b921abe17d0d3f14cc088d7b083b5a0fe7c1",
+  "message": "Committed all 19 line(s).",
+  "lines": [
+    {
+      "key": "chatedit:chat_panic_who_are_you_1",
+      "ok": true,
+      "id": "chat_panic_who_are_you_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_who_are_you_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_strategy_1",
+      "ok": true,
+      "id": "chat_panic_strategy_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_strategy_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_last_move_bought_1",
+      "ok": true,
+      "id": "chat_panic_last_move_bought_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_last_move_bought_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_last_move_sold_1",
+      "ok": true,
+      "id": "chat_panic_last_move_sold_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_last_move_sold_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_last_move_held_1",
+      "ok": true,
+      "id": "chat_panic_last_move_held_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_last_move_held_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_holdings_holds_some_1",
+      "ok": true,
+      "id": "chat_panic_holdings_holds_some_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_holdings_holds_some_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_holdings_holds_none_1",
+      "ok": true,
+      "id": "chat_panic_holdings_holds_none_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_holdings_holds_none_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_company_likes_1",
+      "ok": true,
+      "id": "chat_panic_company_likes_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_company_likes_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_company_neutral_1",
+      "ok": true,
+      "id": "chat_panic_company_neutral_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_company_neutral_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_company_dislikes_1",
+      "ok": true,
+      "id": "chat_panic_company_dislikes_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_company_dislikes_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_market_bull_1",
+      "ok": true,
+      "id": "chat_panic_market_bull_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_market_bull_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_market_bear_1",
+      "ok": true,
+      "id": "chat_panic_market_bear_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_market_bear_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_tip_1",
+      "ok": true,
+      "id": "chat_panic_tip_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_tip_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_my_trades_agrees_1",
+      "ok": true,
+      "id": "chat_panic_my_trades_agrees_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_my_trades_agrees_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_my_trades_disagrees_1",
+      "ok": true,
+      "id": "chat_panic_my_trades_disagrees_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_my_trades_disagrees_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_my_trades_no_trades_1",
+      "ok": true,
+      "id": "chat_panic_my_trades_no_trades_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_my_trades_no_trades_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_sign_off_1",
+      "ok": true,
+      "id": "chat_panic_sign_off_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_sign_off_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_not_understood_1",
+      "ok": true,
+      "id": "chat_panic_not_understood_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_not_understood_1 is in panic.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_panic_off_topic_1",
+      "ok": true,
+      "id": "chat_panic_off_topic_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_off_topic_1 is in panic.tres and fills its slot."
+    }
+  ]
+}
