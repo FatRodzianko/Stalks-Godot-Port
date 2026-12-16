@@ -1,0 +1,148 @@
+{
+  "request_id": "749af5fb-be41-4f49-a387-611d357dbdea",
+  "ok": true,
+  "commit": "a748105fb8843af6586c8b55eb7959aaa26714e3",
+  "message": "Committed all 20 line(s).",
+  "lines": [
+    {
+      "key": "chatedit:chat_indexer_greeting_1",
+      "ok": true,
+      "id": "chat_indexer_greeting_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_greeting_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_who_are_you_1",
+      "ok": true,
+      "id": "chat_indexer_who_are_you_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_who_are_you_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_strategy_1",
+      "ok": true,
+      "id": "chat_indexer_strategy_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_strategy_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_last_move_bought_1",
+      "ok": true,
+      "id": "chat_indexer_last_move_bought_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_last_move_bought_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_last_move_sold_1",
+      "ok": true,
+      "id": "chat_indexer_last_move_sold_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_last_move_sold_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_last_move_held_1",
+      "ok": true,
+      "id": "chat_indexer_last_move_held_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_last_move_held_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_holdings_holds_some_1",
+      "ok": true,
+      "id": "chat_indexer_holdings_holds_some_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_holdings_holds_some_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_holdings_holds_none_1",
+      "ok": true,
+      "id": "chat_indexer_holdings_holds_none_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_holdings_holds_none_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_company_likes_1",
+      "ok": true,
+      "id": "chat_indexer_company_likes_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_company_likes_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_company_neutral_1",
+      "ok": true,
+      "id": "chat_indexer_company_neutral_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_company_neutral_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_company_dislikes_1",
+      "ok": true,
+      "id": "chat_indexer_company_dislikes_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_company_dislikes_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_market_bull_1",
+      "ok": true,
+      "id": "chat_indexer_market_bull_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_market_bull_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_market_bear_1",
+      "ok": true,
+      "id": "chat_indexer_market_bear_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_market_bear_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_tip_1",
+      "ok": true,
+      "id": "chat_indexer_tip_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_tip_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_my_trades_agrees_1",
+      "ok": true,
+      "id": "chat_indexer_my_trades_agrees_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_my_trades_agrees_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_my_trades_disagrees_1",
+      "ok": true,
+      "id": "chat_indexer_my_trades_disagrees_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_my_trades_disagrees_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_my_trades_no_trades_1",
+      "ok": true,
+      "id": "chat_indexer_my_trades_no_trades_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_my_trades_no_trades_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_sign_off_1",
+      "ok": true,
+      "id": "chat_indexer_sign_off_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_sign_off_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_not_understood_1",
+      "ok": true,
+      "id": "chat_indexer_not_understood_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_not_understood_1 is in indexer.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_indexer_off_topic_1",
+      "ok": true,
+      "id": "chat_indexer_off_topic_1",
+      "book": "indexer.tres",
+      "message": "Checked: chat_indexer_off_topic_1 is in indexer.tres and fills its slot."
+    }
+  ]
+}
