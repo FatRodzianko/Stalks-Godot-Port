@@ -867,7 +867,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_videochrome_down_p1"
 company_id = &"videochrome"
 moves = 2
-text = "A group of activist gamers found our secret horse of chips we keep off the market to inflate prices"
+text = "A group of activist gamers found our secret hoard of chips we keep off the market to inflate prices"
 
 [sub_resource type="Resource" id="Resource_cnews_videochrome_flat_p1"]
 script = ExtResource("1_cnews")
@@ -888,7 +888,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_videochrome_surge_p1"
 company_id = &"videochrome"
 moves = 16
-text = "First 100 employees to arrive at the all hands meeting will received an authentic {company} leather jacket, signed by the CEO AND his mistress"
+text = "First 100 employees to arrive at the all hands meeting will receive an authentic {company} leather jacket, signed by the CEO AND his mistress"
 
 [resource]
 script = ExtResource("2_book")
