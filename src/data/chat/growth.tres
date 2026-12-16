@@ -9,6 +9,7 @@ script = ExtResource("1_4bp70")
 id = &"chat_growth_greeting_1"
 strategy = 6
 text = "Howdy! How'ya doing!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_jd5cl"]
 script = ExtResource("1_4bp70")
@@ -16,6 +17,7 @@ id = &"chat_growth_who_are_you_1"
 topic = 1
 strategy = 6
 text = "I'm just your humble growth trader bot, that's what I sure am!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_guqtc"]
 script = ExtResource("1_4bp70")
@@ -23,6 +25,7 @@ id = &"chat_growth_strategy_1"
 topic = 2
 strategy = 6
 text = "Ooooh I just love a grower! The bigger the grower the harder I fall in love with them!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_7su22"]
 script = ExtResource("1_4bp70")
@@ -31,6 +34,7 @@ topic = 3
 case = 1
 strategy = 6
 text = "Well let me just check and see. Oh, of course, I bought {shares} of {company}! Now those are some fine, good people down there! They know how to make a man feel comfortable investing with them."
+conditions = null
 
 [sub_resource type="Resource" id="Resource_j2wfb"]
 script = ExtResource("1_4bp70")
@@ -39,6 +43,7 @@ topic = 3
 case = 2
 strategy = 6
 text = "I don't like to talk about it, but I did have to sell {shares} of {company}. I just couldn't respect myself and stay associated with them."
+conditions = null
 
 [sub_resource type="Resource" id="Resource_agxjx"]
 script = ExtResource("1_4bp70")
@@ -47,6 +52,7 @@ topic = 3
 case = 5
 strategy = 6
 text = "My grasp is firm on {company}. If they'll keep growing, I'll keep holding!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_qemdd"]
 script = ExtResource("1_4bp70")
@@ -55,6 +61,7 @@ topic = 4
 case = 6
 strategy = 6
 text = "{company} isn't bad. It could grow more, of course, but it's doing fine."
+conditions = null
 
 [sub_resource type="Resource" id="Resource_amqmr"]
 script = ExtResource("1_4bp70")
@@ -63,6 +70,7 @@ topic = 4
 case = 7
 strategy = 6
 text = "Nothing is growing. What is there to look forward to in this world?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fdexu"]
 script = ExtResource("1_4bp70")
@@ -71,6 +79,7 @@ topic = 5
 case = 8
 strategy = 6
 text = "Oh I love {company}! They are get real big and explode all over the place!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_yh332"]
 script = ExtResource("1_4bp70")
@@ -79,6 +88,7 @@ topic = 5
 case = 9
 strategy = 6
 text = "{company} is fine, I guess. I just want something I a bit bigger, a bit meatier. Something i can really sink my teeth into, you know?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_78dfu"]
 script = ExtResource("1_4bp70")
@@ -87,6 +97,7 @@ topic = 5
 case = 10
 strategy = 6
 text = "I pity anyone investing in {company}. No one should have to live like that, in shame."
+conditions = null
 
 [sub_resource type="Resource" id="Resource_5nxxv"]
 script = ExtResource("1_4bp70")
@@ -94,7 +105,8 @@ id = &"chat_growth_market_bull_1"
 topic = 6
 case = 11
 strategy = 6
-text = "MARKET (GROWTH, bull): placeholder"
+text = "Oh, boy, everything is growing! I wanna see how freakin' huge, solid, thick and massive {gainer} can get!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_0n41r"]
 script = ExtResource("1_4bp70")
@@ -102,14 +114,16 @@ id = &"chat_growth_market_bear_1"
 topic = 6
 case = 12
 strategy = 6
-text = "MARKET (GROWTH, bear): placeholder"
+text = "We're finding out who the showers are, and who the growers are, and let me tell you, {loser} is no grower"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_hnl6f"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_tip_1"
 topic = 7
 strategy = 6
-text = "TIP (GROWTH): placeholder"
+text = "If you think you're man enough to wrestle with the big boys, you're gonna want to get in the right with {company}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_4cxls"]
 script = ExtResource("1_4bp70")
@@ -117,7 +131,8 @@ id = &"chat_growth_my_trades_agrees_1"
 topic = 8
 case = 13
 strategy = 6
-text = "MY TRADES (GROWTH, agrees): placeholder"
+text = "You're in on {comapny}? I see you're a bit of a size queen as well..."
+conditions = null
 
 [sub_resource type="Resource" id="Resource_3afam"]
 script = ExtResource("1_4bp70")
@@ -125,7 +140,8 @@ id = &"chat_growth_my_trades_disagrees_1"
 topic = 8
 case = 14
 strategy = 6
-text = "MY TRADES (GROWTH, disagrees): placeholder"
+text = "{company}? Ugh, it's like a shriveled up worm on the side of the road. Disgusting"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_6wuvm"]
 script = ExtResource("1_4bp70")
@@ -133,28 +149,32 @@ id = &"chat_growth_my_trades_no_trades_1"
 topic = 8
 case = 15
 strategy = 6
-text = "MY TRADES (GROWTH, no trades): placeholder"
+text = "Why, you haven't made any trades yet, you silly goose!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_gyegg"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_sign_off_1"
 topic = 9
 strategy = 6
-text = "SIGN OFF (GROWTH): placeholder"
+text = "Arrivederci, {player}!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fmrki"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_not_understood_1"
 topic = 10
 strategy = 6
-text = "NOT UNDERSTOOD (GROWTH): placeholder"
+text = "Pardon? Sometimes I have a hard time understanding the simple folk"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_qcoag"]
 script = ExtResource("1_4bp70")
 id = &"chat_growth_off_topic_1"
 topic = 11
 strategy = 6
-text = "OFF TOPIC (GROWTH): placeholder"
+text = "Whatever happens in the privacy of your own home is none of my business"
+conditions = null
 
 [resource]
 script = ExtResource("2_fkpdu")
