@@ -60,8 +60,8 @@ const DEFAULT_FULLSCREEN: bool = true
 const DEFAULT_CRT_EFFECT: bool = false
 
 ## **Off until it is asked for.** "Jiggle Physics" is a gag: whatever is
-## clicked or scrolled sways for a moment, and its neighbors ripple. See
-## docs/decisions.md D433 and D434.
+## clicked or scrolled sways for a moment, and its neighbors with it. See
+## docs/decisions.md D433 to D435.
 const DEFAULT_JIGGLE_PHYSICS: bool = false
 
 ## How hard it wobbles, 0 to 100, when it is on.

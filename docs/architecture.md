@@ -1153,8 +1153,9 @@ was not worth it.
 has one material slot and `CrtOverlay` already owns it. A mouse press or a
 scroll, watched in `_input` and never taken, starts a wobble that dies away in
 half a second. What sways is the control under the pointer, asked of the
-game's viewport, whose rect goes to the shader in picture pixels; a ring
-ripples out from the click to its neighbors (D434). With the CRT effect on, the wobble is part of the CRT shader;
+game's viewport, whose rect goes to the shader in picture pixels; the
+elements near the click sway too, each as one piece, picked by
+`JiggleNeighbors` (D434, D435). With the CRT effect on, the wobble is part of the CRT shader;
 with it off, a small jiggle-only material goes on for the wobble and comes off
 after it, so between wobbles there is no material and no cost. The wave lives
 once, in `src/ui/jiggle.gdshaderinc`, included by both shaders. Like the CRT,

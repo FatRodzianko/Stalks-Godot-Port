@@ -16803,6 +16803,8 @@ the UI works".
 
 ### D434 - Jiggle Physics wobbles what was clicked, and ripples to its neighbors
 
+**Amended by D435: the ripple described here is gone.**
+
 **Date:** 2026-12-14. **Amends D433. Asked for by:** the owner, after trying
 D433: "Ideally, instead of the whole screen wobbling, it would just be the
 individual UI element you were interacting with, And maybe it causing a
@@ -16855,3 +16857,48 @@ their clicks ripple only, from wherever the pointer is in the game's picture.
 `RIPPLE_SHARE`, `RIPPLE_SPEED`, `RIPPLE_REACH`, `RIPPLE_WIDTH`.
 `tools/crt_shot.gd` gained `--board`, `--click-at=X,Y` and `--scroll-at=X,Y`,
 which move a real pointer and press, so what is under it is decided as in play.
+
+
+### D435 - Jiggle Physics' neighbors sway by themselves; the ring is gone
+
+**Date:** 2026-12-15. **Amends D434. Asked for by:** the owner: "I like the way
+everything looks when clicked on, but don't really like the circular thing you
+see spreading from the mouse click. Is it possible to make the UI elements
+"jiggle" without that circular effect?" Asked whether nearby elements should
+still jiggle, the answer was yes.
+
+**Decision.** The ring is removed. Each element near the click sways exactly as
+the clicked one does, as one whole piece, and nothing between them moves.
+
+- **Weaker and later with distance:** at most 0.8 of the clicked element's
+  strength right beside the click, nothing at 90 picture pixels, starting later
+  by the distance at 400 pixels a second. The nearest 12 move.
+- **The clicked element's own sway, the strength, the slider and the settings
+  row are unchanged.**
+
+**What counts as one piece** is `src/ui/jiggle_neighbors.gd`'s job: going down
+the tree, the first control no taller than a table row, or a button or text up
+to twice that. So a stalk row sways whole, and a panel is passed over for the
+rows in it. The row that holds the clicked control is looked into instead, so
+the amount box beside a clicked BUY sways on its own. It goes by size and not
+by widget type because the base game's rows and StalkleHeads' are different
+widgets. Anything hidden, scrolled out of sight, or under a later panel is left
+out, so the board does not sway through the pause menu.
+
+**Known and accepted:** what sways is picked at the press. If that click opens
+a pop-up, the rows behind it finish their half second and bend the pop-up where
+they cross it.
+
+**A drag keeps one clock.** Dragging a slider starts the same wobble again at
+every step. Neighbors wait their turn, so restarting their clock each time
+would hold them still for the whole drag.
+
+**The click's own position, not `get_mouse_position`.** That call answers with
+the machine's real pointer. In play the two agree; for the clicks
+`tools/crt_shot.gd` sends they do not, so D434's renders had their ring centered
+on wherever the mouse was lying.
+
+Rendered and looked at: a BUY, the name box on the title screen, the stalk list
+scrolled, a row that opens its pop-up, the empty holdings list, a BUY with the
+CRT effect on, and a StalkleHeads Exchange row. Picking took about half a
+millisecond there.

@@ -417,7 +417,7 @@ func test_a_click_on_nothing_squiggles_nothing() -> void:
 
 
 func test_a_click_on_a_whole_panel_squiggles_nothing() -> void:
-	# That would be the whole-screen wobble again; the ripple plays instead.
+	# That would be the whole-screen wobble again; only its neighbors move.
 	var panel: Control = _control_at(Rect2(0, 0, 600, 300))
 
 	assert_eq(CrtOverlay.element_rect(panel, false, PICTURE), Rect2())
@@ -442,16 +442,19 @@ func test_a_scroll_squiggles_the_list_being_scrolled() -> void:
 	)
 
 
-func test_the_element_and_the_ripple_reach_the_shader() -> void:
+func test_the_element_and_its_neighbors_reach_the_shader() -> void:
 	var rect: ColorRect = _something_to_draw_on()
 	var overlay: CrtOverlay = _overlay_on(rect)
 	overlay.enable_jiggle(true, 50)
 
-	overlay.kick_jiggle(Rect2(100, 50, 80, 16), Vector2(140, 58))
+	overlay.kick_jiggle(Rect2(100, 50, 80, 16), Vector2(140, 58), [Rect2(100, 70, 80, 16)])
 
 	assert_eq(overlay.jiggle_rect(), Rect2(100, 50, 80, 16))
 	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_rect"), Vector4(100, 50, 80, 16))
-	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_origin"), Vector2(140, 58))
+	var rects: PackedVector4Array = CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_neighbor_rects")
+	assert_eq(rects.size(), JiggleNeighbors.MOST, "padded to the shader's array")
+	assert_eq(rects[0], Vector4(100, 70, 80, 16))
+	assert_eq(rects[1], Vector4.ZERO, "a spare place is empty")
 	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age"), 0.0)
 
 	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 0.5)
@@ -459,7 +462,7 @@ func test_the_element_and_the_ripple_reach_the_shader() -> void:
 		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age") as float,
 		CrtOverlay.JIGGLE_SECONDS * 0.5,
 		0.001,
-		"the ripple's age follows the wobble",
+		"the neighbors' clock follows the wobble",
 	)
 
 
@@ -467,3 +470,119 @@ func test_the_game_hands_the_overlay_its_viewport() -> void:
 	var stage: Stage = _stage()
 
 	assert_eq(stage.crt_overlay().game_viewport, stage.game_viewport())
+
+
+func test_a_drag_does_not_hold_the_neighbors_still() -> void:
+	# Dragging a slider starts the same wobble over and over. Each start used
+	# as time zero would mean a neighbor that waits its turn never moves.
+	var overlay: CrtOverlay = _overlay_on(_something_to_draw_on())
+	overlay.enable_jiggle(true, 50)
+	overlay.kick_jiggle(Rect2(100, 50, 80, 16))
+	overlay.advance_jiggle(0.1)
+
+	overlay.kick_jiggle(Rect2(100, 50, 80, 16))
+	assert_almost_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age") as float, 0.1, 0.001)
+
+	overlay.kick_jiggle(Rect2(300, 50, 80, 16))
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age"), 0.0, "another element starts afresh")
+
+
+func test_the_click_itself_says_where_it_was() -> void:
+	# Not the machine's real pointer, which is somewhere else for a click the
+	# shot tools send.
+	var rect: ColorRect = _something_to_draw_on()
+	rect.position = Vector2(100, 40)
+	var overlay: CrtOverlay = _overlay_on(rect)
+	overlay.enlargement = 2
+	var press: InputEventMouseButton = _click()
+	press.position = Vector2(300, 100)
+
+	overlay._input(press)
+
+	assert_eq(overlay._pointer, Vector2(100, 30), "in picture pixels, past the black bars")
+
+
+# ------------------------------------------------- which neighbors (D435)
+
+func _button_at(rect: Rect2, parent: Node) -> Button:
+	var button: Button = Button.new()
+	parent.add_child(button)
+	button.position = rect.position
+	button.size = rect.size
+	return button
+
+
+func _board() -> Control:
+	return _control_at(Rect2(Vector2.ZERO, PICTURE))
+
+
+func test_the_nearest_come_first_and_the_far_stay_still() -> void:
+	var board: Control = _board()
+	var clicked: Button = _button_at(Rect2(100, 100, 80, 40), board)
+	var further: Button = _button_at(Rect2(100, 180, 80, 40), board)
+	var nearer: Button = _button_at(Rect2(190, 100, 80, 40), board)
+	_button_at(Rect2(500, 300, 80, 40), board)
+
+	var found: Array[Rect2] = JiggleNeighbors.near(board, clicked, Vector2(140, 120))
+
+	assert_eq(found, [nearer.get_global_rect(), further.get_global_rect()] as Array[Rect2])
+
+
+func test_a_neighbor_is_weaker_and_later_the_further_it_is() -> void:
+	var near_by: Vector2 = JiggleNeighbors.sway(Rect2(0, 10, 50, 10), Vector2.ZERO)
+	var far_off: Vector2 = JiggleNeighbors.sway(Rect2(0, 60, 50, 10), Vector2.ZERO)
+
+	assert_gt(near_by.x, far_off.x, "weaker")
+	assert_lt(near_by.y, far_off.y, "later")
+	assert_lt(near_by.x, 1.0, "never as hard as the clicked element")
+
+
+func test_a_row_jiggles_whole_but_the_clicked_one_by_its_parts() -> void:
+	var board: Control = _board()
+	var rows: Array[PanelContainer] = []
+	for index: int in 2:
+		var row: PanelContainer = PanelContainer.new()
+		board.add_child(row)
+		row.position = Vector2(0, 100 + index * 20)
+		row.size = Vector2(200, 18)
+		rows.append(row)
+	# A container has not laid its children out yet at this point, so the
+	# clicked row is a plain control with its parts placed by hand.
+	var parts: Control = _control_at(Rect2(0, 60, 200, 18), board)
+	var label: Label = Label.new()
+	label.text = "100"
+	parts.add_child(label)
+	label.position = Vector2(100, 0)
+	label.size = Vector2(40, 16)
+	var buy: Control = _control_at(Rect2(150, 0, 40, 18), parts)
+
+	var found: Array[Rect2] = JiggleNeighbors.near(board, buy, Vector2(170, 69))
+
+	assert_has(found, rows[0].get_global_rect(), "the next row, whole")
+	assert_has(found, rows[1].get_global_rect())
+	assert_has(found, label.get_global_rect(), "the clicked row's other part")
+	assert_does_not_have(found, parts.get_global_rect(), "not the row around the click")
+	assert_does_not_have(found, buy.get_global_rect(), "nor the clicked element again")
+
+
+func test_what_is_hidden_or_behind_a_panel_stays_still() -> void:
+	# The board behind the pause menu would otherwise jiggle through it.
+	var board: Control = _board()
+	_button_at(Rect2(100, 100, 80, 40), board)
+	var menu: Control = _control_at(Rect2(Vector2.ZERO, PICTURE), board)
+	var shown: Button = _button_at(Rect2(200, 100, 80, 40), menu)
+	_button_at(Rect2(200, 150, 80, 40), menu).hide()
+
+	assert_eq(JiggleNeighbors.near(board, null, Vector2(190, 120)), [shown.get_global_rect()] as Array[Rect2])
+
+
+func test_a_row_scrolled_out_of_sight_stays_still() -> void:
+	var board: Control = _board()
+	var list: Control = _control_at(Rect2(0, 100, 200, 50), board)
+	list.clip_contents = true
+	_button_at(Rect2(0, 60, 200, 40), list)
+	_button_at(Rect2(0, 30, 200, 40), list)
+
+	var found: Array[Rect2] = JiggleNeighbors.near(board, null, Vector2(100, 140))
+
+	assert_eq(found, [Rect2(0, 130, 200, 20)] as Array[Rect2], "only the part of a row that shows")

@@ -39,9 +39,10 @@ extends Node
 ## out, and a click lands where the control really is.
 ##
 ## **What wobbles is the control that was clicked (D434)**: a button, a text
-## box, a row. A scroll wobbles the whole list being scrolled. A ripple spreads
-## from the click to whatever is near it. A click on empty space, or on
-## something as big as a whole panel, gets the ripple alone.
+## box, a row. A scroll wobbles the whole list being scrolled. The elements
+## near the click wobble too, each as one piece, weaker and a little later the
+## further away they are (D435, `JiggleNeighbors`). A click on empty space, or
+## on something as big as a whole panel, wobbles only what is near it.
 
 
 ## How the settings panel finds this without knowing where it is.
@@ -66,10 +67,6 @@ const JIGGLE_MOST_PIXELS: float = 10.0
 ## exempt: scrolling it is the point.
 const LARGEST_ELEMENT_SHARE: float = 1.0 / 3.0
 
-## Where a click with no known position ripples from: well off the picture,
-## so nothing ripples.
-const NOWHERE: Vector2 = Vector2(-1000.0, -1000.0)
-
 
 ## What the effect is drawn on: the control showing the game's picture. Set by
 ## whoever builds this, before it enters the tree.
@@ -86,7 +83,7 @@ var enlargement: int = 1
 
 ## The viewport the game is drawn in, for which control is under the pointer
 ## and where the pointer is in picture pixels. Null in a test that builds this
-## on its own; then a click ripples from nowhere and squiggles nothing.
+## on its own; then a click squiggles nothing.
 var game_viewport: Viewport
 
 ## What was asked for, which is the truth even in a headless run where there is
@@ -101,10 +98,26 @@ var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
 ## the picture is still.
 var _jiggle_energy: float = 0.0
 
-## The control that squiggles, in picture pixels, or an empty rect; and where
-## the ripple starts.
+## Where the mouse last was, in picture pixels, from its own events. **Not
+## `Viewport.get_mouse_position`**, which answers with the machine's real
+## pointer: the shot tools send clicks of their own, and their neighbors were
+## picked around wherever the mouse happened to be lying.
+var _pointer: Vector2 = Vector2.ZERO
+
+## Seconds since the wobble started, for when each neighbor joins in. Not
+## simply what is left of the energy: a drag or a spinning wheel starts the
+## same wobble over and over, and neighbors that waited from zero each time
+## would never move.
+var _jiggle_age: float = 0.0
+
+## The control that squiggles, in picture pixels, or an empty rect.
 var _jiggle_rect: Rect2 = Rect2()
-var _jiggle_origin: Vector2 = NOWHERE
+
+## The elements near the click that squiggle too, and for each its share of the
+## strength and its delay (`JiggleNeighbors.sway`). Always `MOST` long, as the
+## shader's arrays are; the spare places are empty.
+var _neighbor_rects: PackedVector4Array = _empty_rects()
+var _neighbor_sways: PackedVector2Array = _empty_sways()
 
 
 ## **Runs while the game is paused, too.** The pause menu has the setting on
@@ -119,6 +132,9 @@ func _ready() -> void:
 ## **Watched, never taken.** The event goes on to whatever was clicked exactly
 ## as if this were not here; it only starts a wobble.
 func _input(event: InputEvent) -> void:
+	var mouse: InputEventMouse = event as InputEventMouse
+	if mouse != null:
+		_pointer = _in_the_picture(mouse.position)
 	if not _jiggle_wanted:
 		return
 	var button: InputEventMouseButton = event as InputEventMouseButton
@@ -189,7 +205,7 @@ func jiggle_rect() -> Rect2:
 	return _jiggle_rect
 
 
-## Starts a wobble on whatever is under the pointer, rippling from the pointer.
+## Starts a wobble on whatever is under the pointer and what is near it.
 ## `wheel` is true for a scroll, which squiggles the list being scrolled.
 func kick_at_pointer(wheel: bool) -> void:
 	if game_viewport == null:
@@ -197,7 +213,12 @@ func kick_at_pointer(wheel: bool) -> void:
 		return
 	var picture: Vector2 = game_viewport.get_visible_rect().size
 	var hovered: Control = game_viewport.gui_get_hovered_control()
-	kick_jiggle(element_rect(hovered, wheel, picture), game_viewport.get_mouse_position())
+
+	var rect: Rect2 = element_rect(hovered, wheel, picture)
+	var element: Control = null
+	if rect.has_area():
+		element = _element(hovered, wheel)
+	kick_jiggle(rect, _pointer, JiggleNeighbors.near(game_viewport, element, _pointer))
 
 
 ## What squiggles when `control` is clicked, or scrolled over if `wheel`: its
@@ -210,24 +231,31 @@ func kick_at_pointer(wheel: bool) -> void:
 static func element_rect(control: Control, wheel: bool, picture: Vector2) -> Rect2:
 	if control == null:
 		return Rect2()
-	if wheel:
-		var list: ScrollContainer = _scroll_container_around(control)
-		if list != null:
-			return list.get_global_rect()
-	var rect: Rect2 = control.get_global_rect()
+	var element: Control = _element(control, wheel)
+	var rect: Rect2 = element.get_global_rect()
+	if wheel and element is ScrollContainer:
+		return rect
 	if rect.get_area() > picture.x * picture.y * LARGEST_ELEMENT_SHARE:
 		return Rect2()
 	return rect
 
 
 ## Starts a wobble, or starts the running one again at full strength. `rect`
-## is what squiggles, in picture pixels (empty for nothing), and `origin` is
-## where the ripple starts.
-func kick_jiggle(rect: Rect2 = Rect2(), origin: Vector2 = NOWHERE) -> void:
+## is what squiggles, in picture pixels (empty for nothing), `origin` is where
+## the click was, and `neighbors` are the elements near it that join in.
+func kick_jiggle(
+	rect: Rect2 = Rect2(), origin: Vector2 = Vector2.ZERO, neighbors: Array[Rect2] = []
+) -> void:
 	if not _jiggle_wanted:
 		return
+	if _jiggle_energy <= 0.0 or rect != _jiggle_rect:
+		_jiggle_age = 0.0
 	_jiggle_rect = rect
-	_jiggle_origin = origin
+	_neighbor_rects = _empty_rects()
+	_neighbor_sways = _empty_sways()
+	for index: int in mini(neighbors.size(), JiggleNeighbors.MOST):
+		_neighbor_rects[index] = _as_vector(neighbors[index])
+		_neighbor_sways[index] = JiggleNeighbors.sway(neighbors[index], origin)
 	_jiggle_energy = 1.0
 	set_process(true)
 	_put_it_on_or_take_it_off()
@@ -239,6 +267,7 @@ func advance_jiggle(delta: float) -> void:
 	if _jiggle_energy <= 0.0:
 		set_process(false)
 		return
+	_jiggle_age += delta
 	_jiggle_energy = maxf(_jiggle_energy - delta / JIGGLE_SECONDS, 0.0)
 	if _jiggle_energy <= 0.0:
 		set_process(false)
@@ -269,15 +298,14 @@ func _put_it_on_or_take_it_off() -> void:
 		JIGGLE_MATERIAL.set_shader_parameter("picture", source)
 	MATERIAL.set_shader_parameter("enlargement", float(enlargement))
 	var pixels: float = JIGGLE_MOST_PIXELS * float(_jiggle_percent) / 100.0
-	var rect: Vector4 = Vector4(
-		_jiggle_rect.position.x, _jiggle_rect.position.y, _jiggle_rect.size.x, _jiggle_rect.size.y
-	)
+
 	for material: ShaderMaterial in [MATERIAL, JIGGLE_MATERIAL]:
 		material.set_shader_parameter("jiggle_pixels", pixels)
 		material.set_shader_parameter("jiggle_energy", _jiggle_energy)
-		material.set_shader_parameter("jiggle_age", (1.0 - _jiggle_energy) * JIGGLE_SECONDS)
-		material.set_shader_parameter("jiggle_rect", rect)
-		material.set_shader_parameter("jiggle_origin", _jiggle_origin)
+		material.set_shader_parameter("jiggle_age", _jiggle_age)
+		material.set_shader_parameter("jiggle_rect", _as_vector(_jiggle_rect))
+		material.set_shader_parameter("jiggle_neighbor_rects", _neighbor_rects)
+		material.set_shader_parameter("jiggle_neighbor_sways", _neighbor_sways)
 	target.material = _material_now()
 	target.texture_filter = _filter_for(_wanted)
 
@@ -297,6 +325,39 @@ func _filter_for(effect_on: bool) -> CanvasItem.TextureFilter:
 	if effect_on:
 		return CanvasItem.TEXTURE_FILTER_LINEAR
 	return CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## A point in the window as a point in the 640x360 picture.
+func _in_the_picture(at: Vector2) -> Vector2:
+	if target == null:
+		return at
+	return target.get_global_transform_with_canvas().affine_inverse() * at / float(enlargement)
+
+
+static func _as_vector(rect: Rect2) -> Vector4:
+	return Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y)
+
+
+static func _empty_rects() -> PackedVector4Array:
+	var rects: PackedVector4Array = PackedVector4Array()
+	rects.resize(JiggleNeighbors.MOST)
+	return rects
+
+
+static func _empty_sways() -> PackedVector2Array:
+	var sways: PackedVector2Array = PackedVector2Array()
+	sways.resize(JiggleNeighbors.MOST)
+	return sways
+
+
+## The control a click or a scroll on `control` is really about: the list
+## around it for a scroll, if there is one, and otherwise itself.
+static func _element(control: Control, wheel: bool) -> Control:
+	if wheel:
+		var list: ScrollContainer = _scroll_container_around(control)
+		if list != null:
+			return list
+	return control
 
 
 static func _scroll_container_around(control: Control) -> ScrollContainer:
