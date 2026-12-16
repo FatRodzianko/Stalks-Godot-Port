@@ -7,7 +7,7 @@
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_greeting_1"
 strategy = 5
-text = "GREETING (PANIC): placeholder"
+text = "Who's there? What? Ahh! Oh, it's you, {player}, hi"
 
 [sub_resource type="Resource" id="Resource_gjd0l"]
 script = ExtResource("1_ec3qo")
