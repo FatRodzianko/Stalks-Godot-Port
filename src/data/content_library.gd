@@ -88,6 +88,13 @@ var errors: Array[String] = []
 ## industry below its target of three members. Does not affect `is_valid()`.
 var warnings: Array[String] = []
 
+## Every problem with the traders' chat (`NpcChatContent.validate`, and chat
+## files that would not load). Kept apart from `errors`, so a mistake in a chat
+## line does not stop a match from starting (D439): `NpcChatResponder` never
+## says a line it cannot fill. The tests and the content pages still report
+## them (`all_problems`).
+var chat_problems: Array[String] = []
+
 ## Files that could not be loaded, or were the wrong kind of resource, kept
 ## apart from `errors` so that `validate()`, which starts `errors` again,
 ## puts them back each time. One list per loader, each replaced when its
@@ -96,6 +103,7 @@ var warnings: Array[String] = []
 ## and the library still said it was valid (code audit 2026-12-05, D353).
 var _stalk_load_errors: Array[String] = []
 var _fundamentals_load_errors: Array[String] = []
+var _chat_load_errors: Array[String] = []
 
 
 ## Loads and validates every stalk resource in `dir_path`.
@@ -189,11 +197,12 @@ func load_fundamentals(
 			continue
 		books.append(book)
 
+	var chat_load_errors: Array[String] = []
 	var chat_books: Array[NpcChatBook] = []
-	for resource: Resource in load_all(chat_dir, load_errors):
+	for resource: Resource in load_all(chat_dir, chat_load_errors):
 		var chat_book: NpcChatBook = resource as NpcChatBook
 		if chat_book == null:
-			load_errors.append("%s is not an NpcChatBook" % resource.resource_path)
+			chat_load_errors.append("%s is not an NpcChatBook" % resource.resource_path)
 			continue
 		chat_books.append(chat_book)
 	chat = NpcChatContent.from_books(chat_books)
@@ -204,11 +213,20 @@ func load_fundamentals(
 	news = NewsContent.build(books, traders)
 	retired_news_ids = read_retired_news_ids(retired_news_ids_path)
 	_fundamentals_load_errors = load_errors
+	_chat_load_errors = chat_load_errors
 	validate()
 
 
 func is_valid() -> bool:
 	return errors.is_empty()
+
+
+## `errors` and `chat_problems` together: everything an author has to fix,
+## for the pages that list it.
+func all_problems() -> Array[String]:
+	var problems: Array[String] = errors.duplicate()
+	problems.append_array(chat_problems)
+	return problems
 
 
 ## Re-runs validation, replacing `errors`. Returns the error list.
@@ -220,6 +238,8 @@ func validate() -> Array[String]:
 	errors = []
 	errors.append_array(_stalk_load_errors)
 	errors.append_array(_fundamentals_load_errors)
+	chat_problems = []
+	chat_problems.append_array(_chat_load_errors)
 	warnings = []
 	_validate_fundamentals()
 
@@ -362,7 +382,8 @@ func _validate_fundamentals() -> void:
 				% short_squeeze.target_stalk_id)
 
 
-## The traders' chat (D259): `NpcChatContent.validate`'s problems, as errors.
+## The traders' chat (D259): `NpcChatContent.validate`'s problems, into
+## `chat_problems`, which refuse nothing (D439).
 ## Skipped with no traders, as `_validate_traders` skips its desk checks:
 ## there is nobody to talk to. Not part of the content key
 ## (`EarningsMarket.content_key_of`): the chat moves nothing, so players whose
@@ -373,7 +394,7 @@ func _validate_chat() -> void:
 	var trader_ids: Array[StringName] = []
 	for trader: NpcTraderDefinition in traders:
 		trader_ids.append(trader.id)
-	errors.append_array(chat.validate(trader_ids))
+	chat_problems.append_array(chat.validate(trader_ids))
 
 
 ## The NPC desk's content (docs/stalkleheads-design.md §5.1). Duplicate ids

@@ -171,6 +171,76 @@ func test_last_move_names_the_company_and_shares_traded() -> void:
 	assert_gt(checked, 0, "somebody bought in the latest year")
 
 
+func test_a_held_line_names_the_largest_holding() -> void:
+	# D439. The desk record is changed so that every trader traded nothing.
+	var played: WireMatch = WireMatch.start(SEED, 3, 10)
+	played.play(3)
+	var desk: NpcDeskYear = (played.state.latest_result() as EarningsYearResult).desk
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.case == NpcChatLine.Case.HELD or line.case == NpcChatLine.Case.HOLDS_SOME:
+			line.text = "{company}/{shares}"
+	var responder: NpcChatResponder = _responder(content)
+	var named: int = 0
+	for trader: NpcTraderState in played.state.market.desk.traders:
+		desk.actions[trader.id] = NpcTraderDefinition.Situation.HELD
+		var reply: String = responder.reply(trader.id, "what did you do", played.state, &"p0")
+		if trader.held_ids().is_empty() and trader.shorted_ids().is_empty():
+			assert_eq(reply, _label(NpcChatLine.Topic.STRATEGY, NpcChatLine.Case.ANY, trader.strategy))
+			continue
+		assert_eq(reply, responder.reply(trader.id, "what do you own", played.state, &"p0"))
+		named += 1
+	assert_gt(named, 0, "somebody holds something")
+
+
+func test_before_year_one_a_held_line_naming_a_company_gets_the_strategy() -> void:
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines:
+		if line.case == NpcChatLine.Case.HELD:
+			line.text = "Kept {company}."
+	var trader: NpcTraderState = fresh.state.market.desk.traders[0]
+	assert_eq(
+		_responder(content).reply(trader.id, "what did you do", fresh.state, &"p0"),
+		_label(NpcChatLine.Topic.STRATEGY, NpcChatLine.Case.ANY, trader.strategy),
+	)
+
+
+func test_a_line_with_a_mistake_is_never_said() -> void:
+	# D439: a misspelled slot, a slot never closed, and no text. With a good
+	# line beside it, that one is said; with none, the STRATEGY line.
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.VALUE)
+	for mistake: String in ["Hi {plyer}", "Hi {player", " "]:
+		var content: NpcChatContent = _labelled()
+		var greeting: NpcChatLine = null
+		for line: NpcChatLine in content.lines:
+			if line.topic == NpcChatLine.Topic.GREETING and line.strategy == trader.strategy:
+				greeting = line
+		greeting.text = mistake
+		assert_eq(
+			_responder(content).reply(trader.id, "hi", _state(), &"p0"),
+			_label(NpcChatLine.Topic.STRATEGY, NpcChatLine.Case.ANY, trader.strategy), mistake,
+		)
+		var good: NpcChatLine = greeting.duplicate()
+		good.text = "good"
+		content.lines.append(good)
+		var responder: NpcChatResponder = _responder(content)
+		for attempt: int in 4:
+			assert_eq(responder.reply(trader.id, "hi", _state(), &"p0"), "good", mistake)
+
+
+func test_lines_sharing_an_id_still_answer_their_own_question() -> void:
+	var trader: NpcTraderState = _trader(NpcStrategy.Value.VALUE)
+	var content: NpcChatContent = _labelled()
+	for line: NpcChatLine in content.lines.duplicate():
+		line.id = &""
+		content.lines.append(line.duplicate())
+	var responder: NpcChatResponder = _responder(content)
+	for attempt: int in 3:
+		assert_string_starts_with(responder.reply(trader.id, "hi", _state(), &"p0"), "GREETING|")
+		assert_string_starts_with(responder.reply(trader.id, "bye", _state(), &"p0"), "SIGN OFF|")
+
+
 func test_holdings_say_whether_anything_is_held() -> void:
 	var responder: NpcChatResponder = _responder()
 	for trader: NpcTraderState in _state().market.desk.traders:
@@ -461,6 +531,7 @@ func test_nothing_the_player_typed_is_ever_repeated() -> void:
 		var reply: String = responder.reply(trader.id, " ".join(words), _state(), &"p0")
 		assert_false(reply.is_empty(), "the shipped content answers everything")
 		assert_false(reply.to_lower().contains("zqxjv"), reply)
+		assert_false(reply.contains("{"), reply)
 
 
 func test_asking_never_moves_the_match() -> void:

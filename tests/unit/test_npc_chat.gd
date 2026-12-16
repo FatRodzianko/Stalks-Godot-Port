@@ -157,6 +157,37 @@ func test_every_market_line_may_use_year_slots() -> void:
 	assert_eq(content.validate(_trader_ids()), [] as Array[String])
 
 
+func test_a_slot_the_case_never_has_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = null
+	for each: NpcChatLine in content.lines:
+		if each.case == NpcChatLine.Case.HOLDS_NONE:
+			line = each
+	line.text = "Not even {company}."
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat %s: {company} is never filled for case holds none, so the line is never said" % line.id] as Array[String],
+	)
+
+
+func test_a_held_line_may_name_what_is_held() -> void:
+	var content: NpcChatContent = _complete()
+	for line: NpcChatLine in content.lines:
+		if line.case == NpcChatLine.Case.HELD:
+			line.text = "Kept {shares} of {company}."
+	assert_eq(content.validate(_trader_ids()), [] as Array[String])
+
+
+func test_a_brace_outside_a_slot_is_reported() -> void:
+	var content: NpcChatContent = _complete()
+	var line: NpcChatLine = _line(content, NpcChatLine.Topic.TIP)
+	line.text = "Buy {company"
+	assert_eq(
+		content.validate(_trader_ids()),
+		["chat %s: a { or } is not part of a {slot}" % line.id] as Array[String],
+	)
+
+
 func test_an_unknown_trader_duplicate_id_and_empty_text_are_reported() -> void:
 	var content: NpcChatContent = _complete()
 	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
@@ -253,7 +284,8 @@ func _stalkleheads_library() -> ContentLibrary:
 
 func test_the_library_loads_the_chat_with_the_stalkleheads_content() -> void:
 	var library: ContentLibrary = _stalkleheads_library()
-	assert_eq(library.errors, [] as Array[String], "the shipped chat is clean")
+	assert_eq(library.errors, [] as Array[String])
+	assert_eq(library.chat_problems, [] as Array[String], "the shipped chat is clean")
 	assert_eq(library.chat.lines.size(), _shipped().lines.size())
 	assert_gt(library.chat.lines.size(), 0)
 	assert_eq(library.chat.keywords.size(), NpcChatKeywords.ORDER.size(), "one keyword list per topic that has them")
@@ -266,12 +298,19 @@ func test_the_base_game_loads_no_chat() -> void:
 	assert_eq(library.chat.keywords.size(), 0)
 
 
-func test_a_chat_problem_is_a_library_error() -> void:
+func test_a_chat_problem_is_listed_but_does_not_refuse_the_content() -> void:
+	# D439: one mistake in one line once stopped every StalkleHeads match.
 	var library: ContentLibrary = _stalkleheads_library()
 	var twin: NpcChatLine = library.chat.lines[0].duplicate()
 	library.chat.lines.append(twin)
 	library.validate()
-	assert_has(library.errors, "chat %s: id used twice" % twin.id)
+	var problem: String = "chat %s: id used twice" % twin.id
+	assert_eq(library.chat_problems, [problem] as Array[String])
+	assert_has(library.all_problems(), problem, "the content pages still list it")
+	assert_true(library.is_valid())
+	library.chat.lines.erase(twin)
+	library.validate()
+	assert_eq(library.chat_problems, [] as Array[String], "checked afresh each time")
 
 
 func test_a_file_in_the_chat_folder_that_is_not_a_chat_book_is_reported() -> void:
@@ -285,7 +324,8 @@ func test_a_file_in_the_chat_folder_that_is_not_a_chat_book_is_reported() -> voi
 		ContentLibrary.RETIRED_NEWS_IDS_PATH,
 		ContentLibrary.TRADERS_DIR,
 	)
-	assert_has(library.errors, "%s/value_1.tres is not an NpcChatBook" % ContentLibrary.TRADERS_DIR)
+	assert_has(library.chat_problems, "%s/value_1.tres is not an NpcChatBook" % ContentLibrary.TRADERS_DIR)
+	assert_true(library.is_valid(), "and the match still starts (D439)")
 
 
 func test_the_content_key_ignores_the_chat() -> void:

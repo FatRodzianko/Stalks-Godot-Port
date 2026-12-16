@@ -17008,3 +17008,38 @@ be invented text.
 **Rules out.** Counting on a MARKET line being said before year 1. A bull line
 without year slots is also said after any bull year, so it cannot be written
 only for the opening; `stage=opening` in its conditions (D368) does that.
+
+### D439 - A mistake in a chat line does not stop the game
+
+**Date:** 2026-12-16. **Asked for by:** the owner, after a misspelled slot in one
+chat line stopped every StalkleHeads match from starting. Changes D259; widens
+D438.
+
+**What was wrong.** The chat's problems went into `ContentLibrary.errors`, and
+`Main` starts nothing while that list has anything in it. The chat moves no
+price and is not in the content key, so refusing the match protected nothing.
+Single player gave no message at all.
+
+**Decision.**
+
+- **Chat problems have their own list**, `ContentLibrary.chat_problems`, which
+  does not make the content invalid. A chat file that will not load goes there
+  too. `Main` writes each one as a warning when a match starts. The tests still
+  fail on them, and the news editor page and the coverage page still list them
+  (`all_problems`).
+- **A line that cannot be filled is never said.** `NpcChatResponder` leaves out
+  a line with any slot that has no value at that moment, a stray brace or no
+  text. One rule covers a misspelled slot, last year's figures before year 1
+  (D298) and a company when there is none. With no line left, the trader
+  answers with a STRATEGY line, on any topic.
+- **LAST MOVE / held names the largest holding.** It had no company, so a line
+  using `{company}` showed the braces; the docs wrongly said it came out empty.
+- A line using a company where its case never has one, and a brace outside a
+  slot, are now reported.
+
+**Rules out.** Trusting that shipped chat is clean because the game starts: only
+the tests and the pages say so.
+
+**Not covered.** News, company, industry and trader files still refuse the
+match on any error. A reply over 200 characters once filled is cut, and nothing
+reports it. A MY TRADES line cannot tell buying from selling.

@@ -145,8 +145,10 @@ Examples:
 
 ### The other chat slots
 
-- **LAST MOVE with case Held** has no company: `{company}` and `{shares}` come
-  out empty.
+- **A slot with no value is never shown as written.** The line is left out, and
+  the trader uses another, or its STRATEGY line if there is none (D439).
+- **LAST MOVE with case Held**: `{company}` and `{shares}` are its largest
+  holding, long or short. When it holds nothing they have no value.
 - **A trader that switched** (sold one company and bought another) is given a
   Bought line, with `{company}` the one it bought. A short seller that covered
   one and shorted another is given a Shorted line (D258).

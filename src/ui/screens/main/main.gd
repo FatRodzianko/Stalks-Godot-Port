@@ -1935,6 +1935,9 @@ const BROKEN_CONTENT: String = (
 func _loaded_library(mode: GameMode.Value = GameMode.Value.BASE) -> ContentLibrary:
 	var library: ContentLibrary = MatchSetup.load_library(mode)
 	if library.is_valid():
+		# A chat mistake does not stop the match (D439), but the author sees it.
+		for problem: String in library.chat_problems:
+			push_warning("Chat problem: %s" % problem)
 		return library
 	for error: String in library.errors:
 		push_error("Content error: %s" % error)

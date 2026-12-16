@@ -87,8 +87,9 @@ func _init(
 ## already been cleaned as any message is (`MessageRules.clean`).
 ## `last_trade_id` and `last_trade_shares` are the asker's most recent trade this
 ## year, shares negative for a sale; an empty id when they have not traded.
-## Empty only when the trader is not on the desk or its slot has no line,
-## which the validator does not allow in shipped content.
+## Empty only when the trader is not on the desk, or neither its slot nor
+## STRATEGY has a line that can be said, which the tests do not allow in
+## shipped content.
 func reply(
 	trader_id: StringName,
 	text: String,
@@ -128,14 +129,14 @@ func reply(
 		NpcChatLine.Topic.MY_TRADES:
 			value = _my_trades(state, trader, last_trade_id, last_trade_shares, slots)
 	var known: Dictionary[String, String] = facts(state, trader_id, asker_id, topic, _subject)
-	var year_played: bool = state.latest_result() != null
-	var line: NpcChatLine = _draw(trader, topic, value, year_played, known)
-	# Before year 1, every MARKET line may name last year's figures, which do
-	# not exist yet. It answers with how it trades, as TIP does (D438).
-	if line == null and topic == NpcChatLine.Topic.MARKET and not year_played:
+	var line: NpcChatLine = _draw(trader, topic, value, slots, known)
+	# No line can be said: each names something this moment does not have, such
+	# as last year's figures before year 1 (D438), or has a mistake in it
+	# (D439). It answers with how it trades, as TIP does.
+	if line == null and topic != NpcChatLine.Topic.STRATEGY:
 		topic = NpcChatLine.Topic.STRATEGY
 		known = facts(state, trader_id, asker_id, topic, _subject)
-		line = _draw(trader, topic, NpcChatLine.Case.ANY, year_played, known)
+		line = _draw(trader, topic, NpcChatLine.Case.ANY, slots, known)
 	if line == null:
 		return ""
 	_asked[_asked_key(asker_id, trader_id, topic)] = true
@@ -304,6 +305,7 @@ static func words_of(text: String) -> PackedStringArray:
 func _last_move(state: GameState, trader: NpcTraderState, slots: Dictionary[String, String]) -> NpcChatLine.Case:
 	var desk: NpcDeskYear = _latest_desk(state)
 	if desk == null:
+		_holdings(state, trader, slots)
 		return NpcChatLine.Case.HELD
 	var action: NpcTraderDefinition.Situation = _as_single_move(desk.actions.get(trader.id, NpcTraderDefinition.Situation.HELD))
 	var traded: Array[StringName] = []
@@ -326,6 +328,9 @@ func _last_move(state: GameState, trader: NpcTraderState, slots: Dictionary[Stri
 			return NpcChatLine.Case.SHORTED
 		NpcTraderDefinition.Situation.COVERED:
 			return NpcChatLine.Case.COVERED
+	# It traded nothing, so the line may name what it kept (D439). With nothing
+	# held the slots stay unset, and a line using them is not said.
+	_holdings(state, trader, slots)
 	return NpcChatLine.Case.HELD
 
 
@@ -396,9 +401,12 @@ func _my_trades(
 ## The next line of the slot for `trader`. Only lines whose `conditions` all
 ## hold in `known` can be said; of those, its own lines if any, else its
 ## strategy's; and of those, the ones with the most conditions (D368). Each is
-## said once before any of the same set is said again. Until a year has been
-## played (`year_played` false), lines using a year slot are left out
-## (`NpcChatLine.uses_year_slots`).
+## said once before any of the same set is said again.
+##
+## **A line with a slot missing from `slots` is left out**, as is an empty one,
+## so a `{slot}` never reaches the screen as written (D439). That covers last
+## year's figures before year 1 (D298), a company when there is none, and a
+## misspelled slot alike.
 ##
 ## A bag is kept per set of lines that could be said, so a line with
 ## conditions, or one left out before year 1, never empties the bag of the
@@ -407,7 +415,7 @@ func _draw(
 	trader: NpcTraderState,
 	topic: NpcChatLine.Topic,
 	value: NpcChatLine.Case,
-	year_played: bool,
+	slots: Dictionary[String, String],
 	known: Dictionary[String, String],
 ) -> NpcChatLine:
 	var own: Array[NpcChatLine] = []
@@ -415,7 +423,7 @@ func _draw(
 	for line: NpcChatLine in _content.lines:
 		if line.topic != topic or line.case != value:
 			continue
-		if not year_played and NpcChatLine.uses_year_slots(line.text):
+		if line.text.strip_edges().is_empty() or not _can_fill(line.text, slots):
 			continue
 		if not line.conditions_hold(known):
 			continue
@@ -430,7 +438,9 @@ func _draw(
 		return null
 	var ids: PackedStringArray = []
 	for line: NpcChatLine in chosen:
-		ids.append(String(line.id))
+		# Not `line.id`: one left empty, or used twice, would share a bag with
+		# another slot's lines.
+		ids.append(str(line.get_instance_id()))
 	var key: String = "%s|%s" % [trader.id, ",".join(ids)]
 	var bag: Array = _bags.get(key, [])
 	if bag.is_empty():
@@ -513,6 +523,17 @@ func _year_slots(state: GameState, slots: Dictionary[String, String]) -> void:
 	slots["{gainer_move}"] = str(_format_percent.call(best))
 	slots["{loser}"] = _stalk_name(state, loser)
 	slots["{loser_move}"] = str(_format_percent.call(worst))
+
+
+## True when every slot in `text` has a value in `slots`, and no brace is left
+## over.
+static func _can_fill(text: String, slots: Dictionary[String, String]) -> bool:
+	if NpcChatLine.has_stray_brace(text):
+		return false
+	for slot: String in NpcChatLine.slots_in(text):
+		if not slots.has(slot):
+			return false
+	return true
 
 
 static func _fill(text: String, slots: Dictionary[String, String]) -> String:

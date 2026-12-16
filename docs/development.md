@@ -601,7 +601,8 @@ These are what a desk trader says when a player messages it on the MESSAGES
 tab (game-rules.md §5.2, decisions.md D240, D256-D262). Every one ships as a
 placeholder. They are loaded and checked with the rest of StalkleHeads'
 content (D259), so a broken reply is reported the same way a broken news line
-is, and the game will not start with one. To see a reply in the game, start a
+is. A chat mistake does not stop the game: the line is left out (decisions.md
+D439). To see a reply in the game, start a
 StalkleHeads match, click **MESSAGES**, click a trader's name under **DESK**,
 and type a message. What each kind of reply is
 for, and how many are worth writing, is in
@@ -642,9 +643,20 @@ Inspector does not suggest them. The code's copy of this table is
 Example, for LAST MOVE with case Bought: `Bought {shares} shares of {company}.`
 
 - **A slot the topic does not fill** (say `{price}` in a LAST MOVE line) is
-  reported by the tests, and the game will not start with it.
-- **LAST MOVE lines with case Held** have no company: `{company}` comes out
-  empty, so write them without it.
+  reported by the tests and the news editor page, and the line is never said:
+  the trader uses another line for that question, or its STRATEGY line if there
+  is none (decisions.md D439). The same goes for a misspelled slot and a `{`
+  with no `}`.
+- **LAST MOVE lines with case Held** (it traded nothing) may use `{company}`
+  and `{shares}`: its largest holding. When it holds nothing, as before year 1,
+  such a line is left out.
+- **HOLDINGS / Holds None and MY TRADES / No Trades** have no company. A line
+  there using `{company}` or `{shares}` is never said, and the tests report it.
+- **MY TRADES / Agrees and Disagrees cover selling as well as buying.** Agrees
+  is also a player who sold what the trader is against; Disagrees is also one
+  who sold what the trader holds.
+- **A reply is cut at 200 characters** once its slots are filled
+  (`MessageRules.MAX_LENGTH`). The longest company name is 42.
 - **A trader that switched** (sold one company and bought another) is given a
   Bought line, with `{company}` the one it bought.
 - **`{price}` is already written as money** ("$1,234"); do not add a `$`.

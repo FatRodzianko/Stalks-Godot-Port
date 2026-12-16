@@ -35,7 +35,7 @@ func _run() -> int:
 		library.companies, library.industries, library.news, library.chat, required,
 	)
 	var generated: String = Time.get_datetime_string_from_system(false, true)
-	var page_data: Dictionary = CoveragePage.data(coverage, library.industries, library.errors, generated)
+	var page_data: Dictionary = CoveragePage.data(coverage, library.industries, library.all_problems(), generated)
 	var template: String = FileAccess.get_file_as_string(CoveragePage.TEMPLATE_PATH)
 	var page: String = CoveragePage.render(template, page_data)
 	if page.is_empty():
@@ -57,8 +57,9 @@ func _run() -> int:
 	print("Content coverage: %d of %d required slots written, %d pending." % [
 		totals[0], totals[1], totals[1] - totals[0],
 	])
-	if not library.errors.is_empty():
-		print("The content has %d problem(s); the page lists them." % library.errors.size())
+	var problems: Array[String] = library.all_problems()
+	if not problems.is_empty():
+		print("The content has %d problem(s); the page lists them." % problems.size())
 	print("Page: %s" % ProjectSettings.globalize_path(output_path))
 	return 0
 

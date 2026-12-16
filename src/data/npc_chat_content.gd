@@ -6,9 +6,10 @@ extends RefCounted
 ##
 ## **Loaded with the rest of StalkleHeads' content** (phase C2, decisions.md
 ## D259): `ContentLibrary.load_fundamentals` reads the books into
-## `ContentLibrary.chat` with `from_books`, and its `validate()` adds this
-## check's problems to its own. The base game never loads it. `load_dir` is the
-## same thing on its own, for the tests.
+## `ContentLibrary.chat` with `from_books`, and its `validate()` puts this
+## check's problems in `chat_problems`, which do not stop a match (D439).
+## The base game never loads it. `load_dir` is the same thing on its own, for
+## the tests.
 ##
 ## The check follows D31: it collects every problem rather than stopping at
 ## the first, so one run lists everything an author has to fix.
@@ -60,8 +61,9 @@ static func from_books(books: Array[NpcChatBook]) -> NpcChatContent:
 ##
 ## Checked: every id present and unique; every `case` one its topic uses for
 ## that strategy (`NpcChatLine.cases_for`); every `npc_id` a real trader; no
-## empty text; no slot its topic does not fill (it would reach the screen as
-## written); and **every topic, strategy and case has at least one general
+## empty text; no slot its topic does not fill, or its case never has (a line
+## with one is never said, D439); no brace outside a slot, such as a `{company`
+## never closed; and **every topic, strategy and case has at least one general
 ## line**, because a trader with nothing to say for a question it was asked is
 ## a gap the player would see. A line must also be **plain printable ASCII**:
 ## a reply goes into the message book, which turns anything else into `?`
@@ -99,11 +101,17 @@ func validate(trader_ids: Array[StringName]) -> Array[String]:
 		var outside: String = _first_outside_ascii(line.text)
 		if not outside.is_empty():
 			problems.append("%s: %s is not plain ASCII and would show as ?" % [label, outside])
-		for slot: String in _slots_in(line.text):
+		for slot: String in NpcChatLine.slots_in(line.text):
 			if not NpcChatLine.slots_for(line.topic).has(slot):
 				problems.append("%s: %s is not a slot of %s" % [
 					label, slot, NpcChatLine.topic_label(line.topic),
 				])
+			elif NpcChatLine.CASES_WITHOUT_COMPANY.has(line.case) and NpcChatLine.COMPANY_SLOTS.has(slot):
+				problems.append("%s: %s is never filled for case %s, so the line is never said" % [
+					label, slot, NpcChatLine.case_label(line.case),
+				])
+		if NpcChatLine.has_stray_brace(line.text):
+			problems.append("%s: a { or } is not part of a {slot}" % label)
 		var tested: Dictionary[String, bool] = {}
 		for condition: String in line.conditions:
 			var problem: String = NpcChatLine.condition_problem(condition, line.topic)
@@ -175,15 +183,6 @@ func lines_for(
 
 static func _slot_key(topic: int, strategy: int, value: int) -> String:
 	return "%d/%d/%d" % [topic, strategy, value]
-
-
-## Every `{word}` in `text`, braces included.
-static func _slots_in(text: String) -> Array[String]:
-	var found: Array[String] = []
-	var pattern := RegEx.create_from_string("\\{[^{}]*\\}")
-	for result: RegExMatch in pattern.search_all(text):
-		found.append(result.get_string())
-	return found
 
 
 ## The first character of `text` outside printable ASCII (0x20 to 0x7E), or

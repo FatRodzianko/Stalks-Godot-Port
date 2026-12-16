@@ -72,7 +72,7 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 	var totals: Array[int] = coverage.totals()
 	return {
 		"generated": generated,
-		"errors": library.errors,
+		"errors": library.all_problems(),
 		"done": totals[0],
 		"required": totals[1],
 		# The coverage report's own sections, shown in the Coverage tab (D366).

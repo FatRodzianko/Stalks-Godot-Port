@@ -101,11 +101,17 @@ const COMMON_SLOTS: Array[String] = ["{trader}", "{player}"]
 ## are the companies whose price rose most and fell most, by name, with
 ## `{gainer_move}` and `{loser_move}` their moves. Before year 1 has been played
 ## there is no year to fill them from, so a line using any of them is skipped
-## until then (`uses_year_slots`), and a trader with no other MARKET line
-## answers with a STRATEGY line (D438).
+## until then, and a trader with no other MARKET line answers with a STRATEGY
+## line (D438).
 const YEAR_SLOTS: Array[String] = [
 	"{mood}", "{move}", "{gainer}", "{gainer_move}", "{loser}", "{loser_move}",
 ]
+
+## The slots that need a company, and the cases that never have one: a line
+## using one there can never be said. LAST_MOVE / held is not among them, since
+## it names the trader's largest position when it has one (D439).
+const COMPANY_SLOTS: Array[String] = ["{company}", "{shares}"]
+const CASES_WITHOUT_COMPANY: Array[Case] = [Case.HOLDS_NONE, Case.NO_TRADES]
 
 ## The facts a condition can test, and the values each can have
 ## (`NpcChatResponder.facts` works them out):
@@ -123,7 +129,7 @@ const YEAR_SLOTS: Array[String] = [
 ## - `company_move`: how the company a reply is about moved in the latest
 ##   year: `up`, `down` or `flat`. Only for topics with a `{company}`
 ##   (`COMPANY_FACT_TOPICS`); not known when the reply has no company, such as
-##   LAST MOVE / held, or before year 1.
+##   HOLDINGS / holds none, or before year 1.
 ##
 ## A fact that is not known makes any condition on it fail, so the reply falls
 ## back to a less specific line.
@@ -201,7 +207,8 @@ static func cases_for(topic: Topic, strategy: NpcStrategy.Value) -> Array[Case]:
 
 
 ## The slots a topic's lines may contain, the common two included. A slot not
-## listed would reach the screen as written, so the validator refuses it.
+## listed is never filled, so the validator reports it and the line is never
+## said (D439).
 static func slots_for(topic: Topic) -> Array[String]:
 	var slots: Array[String] = COMMON_SLOTS.duplicate()
 	match topic:
@@ -218,13 +225,22 @@ static func slots_for(topic: Topic) -> Array[String]:
 	return slots
 
 
-## True when `text` uses any of `YEAR_SLOTS`, so it cannot be said before
-## year 1 has been played.
-static func uses_year_slots(text: String) -> bool:
-	for slot: String in YEAR_SLOTS:
-		if text.contains(slot):
-			return true
-	return false
+## Every `{word}` in `text`, braces included.
+static func slots_in(text: String) -> Array[String]:
+	var found: Array[String] = []
+	var pattern := RegEx.create_from_string("\\{[^{}]*\\}")
+	for result: RegExMatch in pattern.search_all(text):
+		found.append(result.get_string())
+	return found
+
+
+## True when `text` has a `{` or `}` that is not part of a slot, such as a
+## `{company` never closed.
+static func has_stray_brace(text: String) -> bool:
+	var rest: String = text
+	for slot: String in slots_in(text):
+		rest = rest.replace(slot, "")
+	return rest.contains("{") or rest.contains("}")
 
 
 ## True when every one of `conditions` holds in `facts` (fact name to value).

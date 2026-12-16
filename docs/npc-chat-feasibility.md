@@ -249,7 +249,7 @@ refused by the validator, so it can never reach the screen as written.
 |---|---|---|
 | `{trader}` | The trader's display name | all |
 | `{player}` | The display name of the player talking to it | all |
-| `{company}` | A company's display name: the one it traded (LAST_MOVE; empty for `held`), its largest position (HOLDINGS), the one asked about (COMPANY), its rule's pick (TIP), the player's last trade (MY_TRADES) | LAST_MOVE, HOLDINGS, COMPANY, TIP, MY_TRADES |
+| `{company}` | A company's display name: the one it traded (LAST_MOVE; for `held`, its largest position), its largest position (HOLDINGS), the one asked about (COMPANY), its rule's pick (TIP), the player's last trade (MY_TRADES) | LAST_MOVE, HOLDINGS, COMPANY, TIP, MY_TRADES |
 | `{shares}` | A share count, as the game formats numbers | LAST_MOVE, HOLDINGS |
 | `{industry}` | The company's industry name | COMPANY, TIP |
 | `{price}` | The company's price, as the game formats money | COMPANY |
@@ -359,7 +359,9 @@ Dead (Elan Ruskin, GDC 2012), here on top of the topic and case.
 
 1. Take the lines for the topic, the case and the trader (its own) or its
    strategy (general), leaving out any whose conditions do not all hold, and
-   before year 1 any with a year slot.
+   any naming something this moment does not have (last year's figures before
+   year 1, a company when there is none) or with a mistake in it (D439). If
+   none is left, the trader answers with a STRATEGY line.
 2. If any of the trader's own lines are left, keep only those; otherwise the
    general ones.
 3. Keep the lines with the most conditions.
