@@ -16902,3 +16902,38 @@ Rendered and looked at: a BUY, the name box on the title screen, the stalk list
 scrolled, a row that opens its pop-up, the empty holdings list, a BUY with the
 CRT effect on, and a StalkleHeads Exchange row. Picking took about half a
 millisecond there.
+
+
+### D436 - Jiggle Physics is drawn once at launch, so the first wobble does not freeze
+
+**Date:** 2026-12-16. **Asked for by:** the owner, who asked whether the effect
+had been checked for framerate drops, "when it is first activated or anything
+like that". It had not been. It was measured, and there was one.
+
+**What was wrong.** The graphics driver compiles a shader the first time it is
+drawn. The jiggle shader was first drawn at the player's first wobble, and that
+one frame took 45 to 55 ms: about three dropped frames at 60 a second. Once per
+machine, because the compiled shader is then kept on disk.
+
+**Decision.** `CrtOverlay.warm_up`, called by `Stage` at launch, draws the
+shader for one frame with no wobble in it, which looks the same as the picture
+without it. It happens whether or not the setting is ticked, because ticking it
+starts a wobble. With the CRT effect on it waits until that is switched off; the
+CRT shader has the wobble inside it and was compiled with it.
+
+**Measured** in the real game at 1920x1080 with no frame cap, on a GTX 1080 Ti
+and an i7-7700K, strength 100%. A 60 fps frame is 16.7 ms.
+
+| | Jiggle off | Jiggle on |
+|---|---|---|
+| Typical frame, base game | 0.74 to 0.81 ms | 0.77 to 0.84 ms |
+| Typical frame, StalkleHeads | 1.19 ms | 1.22 to 1.23 ms |
+| Worst frame, first click, shader never compiled | 1.9 ms | 45 to 55 ms before, 2.3 to 5.2 ms after |
+| Graphics card time a frame | 0.08 ms | 0.2 ms while wobbling |
+
+Finding the neighbors takes 0.3 ms a click in the base game and 0.5 ms in
+StalkleHeads. The wobble itself takes under 0.01 ms of processor time a frame.
+The CRT effect costs the graphics card more than the wobble: 0.42 ms against
+0.2.
+
+**Not measured:** a slow or integrated graphics card.
