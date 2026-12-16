@@ -94,6 +94,10 @@ var _wanted: bool = false
 var _jiggle_wanted: bool = UserSettings.DEFAULT_JIGGLE_PHYSICS
 var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
 
+## Whether the jiggle material still has to be drawn once, still, so that the
+## graphics driver compiles it at launch. See `warm_up`.
+var _warming: bool = false
+
 ## How much of the current wobble is left: one just after a click, zero when
 ## the picture is still.
 var _jiggle_energy: float = 0.0
@@ -165,6 +169,18 @@ func enable(on: bool) -> void:
 
 func is_enabled() -> bool:
 	return _wanted
+
+
+## Draws the jiggle material for one frame with no wobble in it, which looks
+## exactly like the picture without it.
+##
+## **The driver compiles a shader the first time it is drawn**, and for this
+## one that froze the game for about 50 ms at a player's very first wobble.
+## Called by `Stage` at launch, where nobody sees it. With the CRT effect on,
+## it waits until that is switched off: until then this material is not used.
+func warm_up() -> void:
+	_warming = true
+	_put_it_on_or_take_it_off()
 
 
 ## Switches "Jiggle Physics" on or off, at a strength of 0 to 100, wherever it
@@ -308,15 +324,26 @@ func _put_it_on_or_take_it_off() -> void:
 		material.set_shader_parameter("jiggle_neighbor_sways", _neighbor_sways)
 	target.material = _material_now()
 	target.texture_filter = _filter_for(_wanted)
+	if _warming and not _wanted and not RenderingServer.frame_post_draw.is_connected(_on_warm_up_drawn):
+		RenderingServer.frame_post_draw.connect(_on_warm_up_drawn, CONNECT_ONE_SHOT)
+
+
+func _on_warm_up_drawn() -> void:
+	# The CRT effect may have gone on since: then this frame did not draw it.
+	if _wanted:
+		return
+	_warming = false
+	_put_it_on_or_take_it_off()
 
 
 ## The CRT material whenever the CRT effect is on, wobbling or not; the jiggle
-## material while a wobble runs without it; otherwise none at all, which is the
+## material while a wobble runs without it (and for the one frame of
+## `warm_up`); otherwise none at all, which is the
 ## picture exactly as it is with both settings off.
 func _material_now() -> ShaderMaterial:
 	if _wanted:
 		return MATERIAL
-	if _jiggle_energy > 0.0:
+	if _jiggle_energy > 0.0 or _warming:
 		return JIGGLE_MATERIAL
 	return null
 
