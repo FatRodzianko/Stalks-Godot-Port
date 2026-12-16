@@ -14,14 +14,14 @@ script = ExtResource("1_ec3qo")
 id = &"chat_panic_who_are_you_1"
 topic = 1
 strategy = 5
-text = "WHO ARE YOU (PANIC): placeholder"
+text = "I'm just your friendly Panic Trader Bot. Buy high sell low! That's what they always say, right?"
 
 [sub_resource type="Resource" id="Resource_m4pv8"]
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_strategy_1"
 topic = 2
 strategy = 5
-text = "STRATEGY (PANIC): placeholder"
+text = "Well, uh, I sell everything in a down year. When it's up? Well, uh, I just kinda, you know, pick something? If I sold something before, might as well buy back in, right?"
 
 [sub_resource type="Resource" id="Resource_q6bmq"]
 script = ExtResource("1_ec3qo")
@@ -29,7 +29,7 @@ id = &"chat_panic_last_move_bought_1"
 topic = 3
 case = 1
 strategy = 5
-text = "LAST MOVE (PANIC, bought): placeholder"
+text = "I bought {shares} of {company}. I don't know, man. Stop pestering me!"
 
 [sub_resource type="Resource" id="Resource_5j1l3"]
 script = ExtResource("1_ec3qo")
@@ -37,7 +37,7 @@ id = &"chat_panic_last_move_sold_1"
 topic = 3
 case = 2
 strategy = 5
-text = "LAST MOVE (PANIC, sold): placeholder"
+text = "I sold {company}! It was down! Or something else was down? I don't know, man! I can't keep track of this stuff. I just sold, ok!"
 
 [sub_resource type="Resource" id="Resource_3e2dl"]
 script = ExtResource("1_ec3qo")
@@ -45,7 +45,7 @@ id = &"chat_panic_last_move_held_1"
 topic = 3
 case = 5
 strategy = 5
-text = "LAST MOVE (PANIC, held): placeholder"
+text = "I just held, man. Held into {company} for dear life"
 
 [sub_resource type="Resource" id="Resource_gbuw2"]
 script = ExtResource("1_ec3qo")
@@ -53,7 +53,7 @@ id = &"chat_panic_holdings_holds_some_1"
 topic = 4
 case = 6
 strategy = 5
-text = "HOLDINGS (PANIC, holds some): placeholder"
+text = "I got a little bit of {company}. Is {shares} too much? I never know how much I should have."
 
 [sub_resource type="Resource" id="Resource_jsev0"]
 script = ExtResource("1_ec3qo")
@@ -61,7 +61,7 @@ id = &"chat_panic_holdings_holds_none_1"
 topic = 4
 case = 7
 strategy = 5
-text = "HOLDINGS (PANIC, holds none): placeholder"
+text = "I've got nothing! It's all gone! Sold for cash!"
 
 [sub_resource type="Resource" id="Resource_42vqw"]
 script = ExtResource("1_ec3qo")
@@ -69,7 +69,7 @@ id = &"chat_panic_company_likes_1"
 topic = 5
 case = 8
 strategy = 5
-text = "COMPANY (PANIC, likes): placeholder"
+text = "{company} makes me feel easy. Calm. Almost serene. Yeah, I like {company}, man"
 
 [sub_resource type="Resource" id="Resource_17qsa"]
 script = ExtResource("1_ec3qo")
@@ -77,7 +77,7 @@ id = &"chat_panic_company_neutral_1"
 topic = 5
 case = 9
 strategy = 5
-text = "COMPANY (PANIC, neutral): placeholder"
+text = "{company} is neither helping nor hurting my situation right now, man"
 
 [sub_resource type="Resource" id="Resource_khrsw"]
 script = ExtResource("1_ec3qo")
@@ -85,7 +85,7 @@ id = &"chat_panic_company_dislikes_1"
 topic = 5
 case = 10
 strategy = 5
-text = "COMPANY (PANIC, dislikes): placeholder"
+text = "Please, no, get {company} away from me, man. I can't handle that kinda s#&* right now!"
 
 [sub_resource type="Resource" id="Resource_ix3h3"]
 script = ExtResource("1_ec3qo")
@@ -93,7 +93,7 @@ id = &"chat_panic_market_bull_1"
 topic = 6
 case = 11
 strategy = 5
-text = "MARKET (PANIC, bull): placeholder"
+text = "It's fine, I guess. Buy something if you want. Whatever"
 
 [sub_resource type="Resource" id="Resource_nw3et"]
 script = ExtResource("1_ec3qo")
@@ -101,14 +101,14 @@ id = &"chat_panic_market_bear_1"
 topic = 6
 case = 12
 strategy = 5
-text = "MARKET (PANIC, bear): placeholder"
+text = "Oh man it's all gone to shit get out of everything it's only going to keep going down it's over, man, it's so over"
 
 [sub_resource type="Resource" id="Resource_t0s2x"]
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_tip_1"
 topic = 7
 strategy = 5
-text = "TIP (PANIC): placeholder"
+text = "I don't know, man, maybe {company}? Or something else? Who knows man I don't even know what they're laying me for here"
 
 [sub_resource type="Resource" id="Resource_ddkaf"]
 script = ExtResource("1_ec3qo")
@@ -116,7 +116,7 @@ id = &"chat_panic_my_trades_agrees_1"
 topic = 8
 case = 13
 strategy = 5
-text = "MY TRADES (PANIC, agrees): placeholder"
+text = "Oh yeah man {company} is looking real smooth right now"
 
 [sub_resource type="Resource" id="Resource_ltiv5"]
 script = ExtResource("1_ec3qo")
@@ -124,7 +124,7 @@ id = &"chat_panic_my_trades_disagrees_1"
 topic = 8
 case = 14
 strategy = 5
-text = "MY TRADES (PANIC, disagrees): placeholder"
+text = "Stop, man, I'm serious get that {company} s&#* away from me"
 
 [sub_resource type="Resource" id="Resource_e20k5"]
 script = ExtResource("1_ec3qo")
@@ -132,28 +132,28 @@ id = &"chat_panic_my_trades_no_trades_1"
 topic = 8
 case = 15
 strategy = 5
-text = "MY TRADES (PANIC, no trades): placeholder"
+text = "You don't have anything for me to look at, man"
 
 [sub_resource type="Resource" id="Resource_ql08m"]
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_sign_off_1"
 topic = 9
 strategy = 5
-text = "SIGN OFF (PANIC): placeholder"
+text = "Sayonara, {player}"
 
 [sub_resource type="Resource" id="Resource_1bw2v"]
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_not_understood_1"
 topic = 10
 strategy = 5
-text = "NOT UNDERSTOOD (PANIC): placeholder"
+text = "What the hell, man? Don't put that s&*! on me, man. I can't handle that right now"
 
 [sub_resource type="Resource" id="Resource_nrgxb"]
 script = ExtResource("1_ec3qo")
 id = &"chat_panic_off_topic_1"
 topic = 11
 strategy = 5
-text = "OFF TOPIC (PANIC): placeholder"
+text = "What in the world are you talking about? You're scaring me, man"
 
 [resource]
 script = ExtResource("2_mcmfr")
