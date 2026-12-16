@@ -94,9 +94,9 @@ var _wanted: bool = false
 var _jiggle_wanted: bool = UserSettings.DEFAULT_JIGGLE_PHYSICS
 var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
 
-## Whether the jiggle material still has to be drawn once, still, so that the
-## graphics driver compiles it at launch. See `warm_up`.
-var _warming: bool = false
+## The materials that still have to be drawn once, so that the graphics driver
+## compiles them at launch. One a frame, first in the list first. See `warm_up`.
+var _to_warm: Array[ShaderMaterial] = []
 
 ## How much of the current wobble is left: one just after a click, zero when
 ## the picture is still.
@@ -171,15 +171,17 @@ func is_enabled() -> bool:
 	return _wanted
 
 
-## Draws the jiggle material for one frame with no wobble in it, which looks
-## exactly like the picture without it.
+## Draws the CRT material for one frame, then the jiggle material for one frame
+## with no wobble in it.
 ##
-## **The driver compiles a shader the first time it is drawn**, and for this
-## one that froze the game for about 50 ms at a player's very first wobble.
-## Called by `Stage` at launch, where nobody sees it. With the CRT effect on,
-## it waits until that is switched off: until then this material is not used.
+## **The driver compiles a shader the first time it is drawn**, and that froze
+## the game for about 130 ms when a player first ticked the CRT box (D437), and
+## about 50 ms at the first wobble (D436). Called by `Stage` at launch, where
+## nobody sees it: the splash has only begun to fade in, and black through the
+## CRT shader is black. With the CRT effect on, the jiggle material waits until that
+## is switched off: until then it is not used.
 func warm_up() -> void:
-	_warming = true
+	_to_warm = [MATERIAL, JIGGLE_MATERIAL]
 	_put_it_on_or_take_it_off()
 
 
@@ -322,29 +324,31 @@ func _put_it_on_or_take_it_off() -> void:
 		material.set_shader_parameter("jiggle_rect", _as_vector(_jiggle_rect))
 		material.set_shader_parameter("jiggle_neighbor_rects", _neighbor_rects)
 		material.set_shader_parameter("jiggle_neighbor_sways", _neighbor_sways)
-	target.material = _material_now()
+	var now: ShaderMaterial = _material_now()
+	target.material = now
 	target.texture_filter = _filter_for(_wanted)
-	if _warming and not _wanted and not RenderingServer.frame_post_draw.is_connected(_on_warm_up_drawn):
+	if _to_warm.has(now) and not RenderingServer.frame_post_draw.is_connected(_on_warm_up_drawn):
 		RenderingServer.frame_post_draw.connect(_on_warm_up_drawn, CONNECT_ONE_SHOT)
 
 
+## Crosses off whichever material the frame really drew, which is not always the
+## one it was connected for: a setting may have changed in between.
 func _on_warm_up_drawn() -> void:
-	# The CRT effect may have gone on since: then this frame did not draw it.
-	if _wanted:
-		return
-	_warming = false
+	_to_warm.erase(_material_now())
 	_put_it_on_or_take_it_off()
 
 
 ## The CRT material whenever the CRT effect is on, wobbling or not; the jiggle
-## material while a wobble runs without it (and for the one frame of
-## `warm_up`); otherwise none at all, which is the
-## picture exactly as it is with both settings off.
+## material while a wobble runs without it; at launch, whatever `warm_up` still
+## has to draw; otherwise none at all, which is the picture exactly as it is
+## with both settings off.
 func _material_now() -> ShaderMaterial:
 	if _wanted:
 		return MATERIAL
-	if _jiggle_energy > 0.0 or _warming:
+	if _jiggle_energy > 0.0:
 		return JIGGLE_MATERIAL
+	if not _to_warm.is_empty():
+		return _to_warm[0]
 	return null
 
 

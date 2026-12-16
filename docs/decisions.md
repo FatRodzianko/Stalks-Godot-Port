@@ -16937,3 +16937,48 @@ The CRT effect costs the graphics card more than the wobble: 0.42 ms against
 0.2.
 
 **Not measured:** a slow or integrated graphics card.
+
+### D437 - The CRT effect is drawn once at launch too, so ticking its box does not freeze
+
+**Date:** 2026-12-16. **Asked for by:** the owner, who asked for the CRT shader
+to be checked the way Jiggle Physics was (D436).
+
+**What was wrong.** The same fault as D436, and worse: the CRT shader is longer,
+so the first time a player ticked the CRT box the game froze for about 130 ms,
+about eight frames at 60 a second. Once per machine, because the compiled shader
+is then kept on disk.
+
+**Decision.** `CrtOverlay.warm_up` now draws the CRT material for one frame at
+launch, then the jiggle material for one, whether or not either is ticked. Both
+frames fall at the very start of the splash, which is black to the eye (the
+brightest value in the rendered frames was 6 of 255), so there is nothing to see. The wait has not gone away: it has
+moved to the first launch, onto that black screen.
+
+**Measured** in the real game at 1920x1080 with no frame cap, on a GTX 1080 Ti
+and an i7-7700K, forcing a fresh compile each time.
+
+| | Before | After |
+|---|---|---|
+| First tick of the CRT box, never compiled | 125 to 130 ms | 1.4 to 2.7 ms |
+| Longest frame of a launch with CRT off, never compiled | 14 ms | 151 to 187 ms |
+| Longest frame of a launch with CRT off, compiled before | 14 ms | 15 to 16 ms |
+
+**What the effect costs while it is on**, in graphics card time a frame:
+
+| Window | Off | On |
+|---|---|---|
+| 1280x720 | 0.08 ms | 0.23 ms |
+| 1920x1080 | 0.09 ms | 0.48 ms |
+| 2560x1440 | 0.15 ms | 0.82 to 0.94 ms |
+
+Processor time does not change. At 1920x1080, leaving out the second beam (D341)
+saves 0.20 ms, the glow 0.19 and the bleed 0.11; the noise is free.
+
+**A cheaper shader was prototyped and not built.** The glow, the bleed and the
+two beams read many of the same pixels. Reading each once takes 28 texture reads
+down to 18 and saves 0.13 ms at 1920x1080, with the picture the same to within
+one step in 255 on a handful of values. Not worth it as things stand: it needs
+`glow_radius` to be exactly 1, saves only 0.03 ms at 1280x720, and takes longer
+to compile. It is where to start if a weak graphics card turns out to struggle.
+
+**Not measured:** a slow or integrated graphics card, or AMD and Intel drivers.

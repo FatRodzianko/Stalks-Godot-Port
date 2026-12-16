@@ -502,17 +502,21 @@ func test_the_click_itself_says_where_it_was() -> void:
 	assert_eq(overlay._pointer, Vector2(100, 30), "in picture pixels, past the black bars")
 
 
-func test_the_wobble_is_drawn_once_at_launch_so_the_first_click_does_not_freeze() -> void:
+func test_both_effects_are_drawn_once_at_launch_so_their_first_use_does_not_freeze() -> void:
 	var rect: ColorRect = _something_to_draw_on()
 	var overlay: CrtOverlay = _overlay_on(rect)
 	overlay.enable(false)
 
 	overlay.warm_up()
-	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "drawn, so it gets compiled")
+	assert_eq(rect.material, CrtOverlay.MATERIAL, "the tube drawn, so it gets compiled")
+	assert_false(overlay.is_enabled(), "without switching the setting on")
+
+	overlay._on_warm_up_drawn()
+	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "then the wobble")
 	assert_eq(overlay.jiggle_energy(), 0.0, "and still")
 
 	overlay._on_warm_up_drawn()
-	assert_null(rect.material, "gone after one frame")
+	assert_null(rect.material, "gone after one frame each")
 
 
 func test_with_the_crt_effect_on_the_launch_draw_waits_until_it_is_off() -> void:
@@ -522,9 +526,11 @@ func test_with_the_crt_effect_on_the_launch_draw_waits_until_it_is_off() -> void
 
 	overlay.warm_up()
 	assert_eq(rect.material, CrtOverlay.MATERIAL, "the tube stays on")
+	overlay._on_warm_up_drawn()
+	assert_eq(rect.material, CrtOverlay.MATERIAL, "and after its first frame")
 
 	overlay.enable(false)
-	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "its turn now")
+	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "the wobble's turn now")
 	overlay._on_warm_up_drawn()
 	assert_null(rect.material)
 
