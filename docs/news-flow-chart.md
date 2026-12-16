@@ -168,8 +168,8 @@ needs the width, and a side panel would be too narrow.
   a chain of its own. Deleting the item from its book is **Delete resource** on
   the box's right-click menu, which always asks first (D231).
 - **Problems.** After every save, the strip at the bottom shows the content
-  validator's messages about news. A mistake then shows up at once, rather than
-  at the next test run.
+  validator's messages about news (`ContentLibrary.news_problems`). A mistake
+  then shows up at once, rather than at the next match or test run.
 - **Update report.** Writes the content coverage page again (what is written
   and what is left to write for each company and industry; development.md,
   "Checking what is left to write") and shows its totals in the status line. It

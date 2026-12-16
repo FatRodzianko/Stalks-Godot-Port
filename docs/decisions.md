@@ -17040,6 +17040,43 @@ Single player gave no message at all.
 **Rules out.** Trusting that shipped chat is clean because the game starts: only
 the tests and the pages say so.
 
-**Not covered.** News, company, industry and trader files still refuse the
+**Not covered.** News (until D440), company, industry and trader files still refuse the
 match on any error. A reply over 200 characters once filled is cut, and nothing
 reports it. A MY TRADES line cannot tell buying from selling.
+
+### D440 - A bad news line is left out of a match, and listed on screen
+
+**Date:** 2026-12-16. **Asked for by:** the owner: one bad news line should not
+stop the game, but whoever wrote it has to find out. Extends D439 to the news.
+
+**Decision.**
+
+- **News problems have their own list**, `ContentLibrary.news_problems`, which
+  does not make the content invalid. A news book that will not load goes there
+  too. This covers every kind of news, market news included.
+- **A match reads `ContentLibrary.playable_news()`**: the news without the lines
+  that have a problem, and without any line that requires one of those, however
+  long the chain. `ContentLibrary.news` is still every line as written, because
+  the coverage page, the phone's save check and the News Flow tab have to see
+  the bad ones.
+- **Of two lines with one id, the first is kept.**
+- **The mistakes are listed on screen.** `ContentProblemsPanel` opens over the
+  match, or over the lobby when hosting, with the news' and the chat's problems.
+  Development builds only, as the direct-connection panel is. Without it,
+  leaving a line out would hide the mistake from the person who made it: a line
+  edited in the Inspector is checked by nothing when it is saved.
+- **The phone's check is as strict as before.** It compares `all_problems()`, so
+  a line with a mistake is still refused, not saved and then left out.
+- An unclosed `{` in a news line is now reported too.
+
+**Market news too.** It moves prices and is in the content key, so it was first
+meant to keep stopping the match. Leaving the line out is enough: two machines
+with the same files leave out the same line and get the same key, and two with
+different files get different keys and are refused as before.
+
+**Rules out.** Playing a match from `ContentLibrary.news`.
+
+**Not covered.** A client that joins is not shown the list. A line that is valid
+but hardly ever fits a year is not a problem to the checker. Company, industry,
+trader and stalk files still stop the match, and single player still gives no
+message when they do.

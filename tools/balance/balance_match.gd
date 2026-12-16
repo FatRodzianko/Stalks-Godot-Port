@@ -518,12 +518,12 @@ static func _count_flow(
 ## library's own lists. Sorted by id, as `NewsContent.build` leaves them.
 static func _news_with(library: ContentLibrary, mode: StringName) -> NewsContent:
 	var content: NewsContent = NewsContent.new()
-	content.industry_reports = library.news.industry_reports
-	content.company_news = library.news.company_news
-	content.whispers = library.news.whispers
-	content.chatter = library.news.chatter
-	content.source_names = library.news.source_names
-	content.source_full_names = library.news.source_full_names
+	content.industry_reports = library.playable_news().industry_reports
+	content.company_news = library.playable_news().company_news
+	content.whispers = library.playable_news().whispers
+	content.chatter = library.playable_news().chatter
+	content.source_names = library.playable_news().source_names
+	content.source_full_names = library.playable_news().source_full_names
 	if mode != &"even":
 		return content
 	var ids: Array[String] = []

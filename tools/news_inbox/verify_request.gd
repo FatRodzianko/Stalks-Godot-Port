@@ -48,7 +48,7 @@ func _check(work: String) -> String:
 	library.load_fundamentals()
 
 	var errors_before: Array = state["errors"]
-	for error: String in library.errors:
+	for error: String in library.all_problems():
 		if not errors_before.has(error):
 			return error
 

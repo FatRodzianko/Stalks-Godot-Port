@@ -477,7 +477,7 @@ func test_the_page_data_carries_the_report() -> void:
 		library.companies, library.industries, library.news, library.chat, required,
 	)
 	var page: Dictionary = exporter.data(coverage, library, "now")
-	var report: Dictionary = CoveragePage.data(coverage, library.industries, library.errors, "now")
+	var report: Dictionary = CoveragePage.data(coverage, library.industries, library.all_problems(), "now")
 	assert_eq(page["kinds"], report["kinds"])
 	assert_eq(page["chat"], report["chat"])
 	assert_eq(page["chained"], report["chained"])

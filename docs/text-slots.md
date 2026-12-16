@@ -16,8 +16,9 @@ text has no slots.
   `{compnay}` or `{ company }` is not a slot.
 - **Use only the slots that kind of text fills** (the tables below). A slot it
   does not fill would reach the screen as written, braces and all, so the
-  tests refuse it and name the line. For the chat and the news, a library
-  that fails these checks also stops a StalkleHeads match from starting.
+  tests refuse it and name the line. A StalkleHeads match leaves out a news or
+  chat line with this mistake, and when the game is run from Godot it lists the
+  line on screen as the match starts (decisions.md D439, D440).
 - **A slot with nothing to fill it comes out empty.** For example, chatter's
   `{bought}` in a year the trader bought nothing. The notes under each table
   say when that happens. Write those lines so they still read well, or avoid

@@ -416,16 +416,6 @@ func test_the_problems_strip_shows_what_it_is_given_or_none() -> void:
 	assert_eq(chart.problems_text(), "Problems (1):\n%s" % problems[0])
 
 
-func test_only_the_validators_news_errors_are_problems() -> void:
-	var errors: Array[String] = [
-		"News e requires no_such_item, which is not a news line.",
-		"Duplicate news id: a",
-		"res://src/data/news/x.tres is not a NewsBook",
-		"Stalk spud has a bear_change out of range.",
-	]
-	assert_eq(NewsProblems.of(errors), errors.slice(0, 3))
-
-
 func test_the_problems_file_reads_back_what_was_written() -> void:
 	var path: String = _scratch_dir.path_join("problems.json")
 	var problems: Array[String] = ["one", "two"]

@@ -120,7 +120,7 @@ static func from_library(library: ContentLibrary) -> EarningsMarket:
 	for profile: CompanyProfile in library.companies:
 		market.companies.append(CompanyState.new(profile))
 	market.desk = NpcDesk.from_definitions(library.traders)
-	market.news = library.news
+	market.news = library.playable_news()
 	market.squeeze_words = library.short_squeeze
 	var index_definition: StalkDefinition = library.stalk_by_id(INDEX_ID)
 	if index_definition != null:

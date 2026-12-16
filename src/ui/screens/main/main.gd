@@ -19,6 +19,7 @@ const PauseMenuScene: PackedScene = preload("res://src/ui/widgets/pause_menu.tsc
 const GlossaryPointerScene: PackedScene = preload("res://src/ui/widgets/glossary_pointer.tscn")
 const DevOverlayScene: PackedScene = preload("res://src/ui/widgets/dev_overlay.tscn")
 const SplashScene: PackedScene = preload("res://src/ui/screens/splash/splash_screen.tscn")
+const ContentProblemsPanelScene: PackedScene = preload("res://src/ui/widgets/content_problems_panel.tscn")
 const MigrationNoticeScene: PackedScene = preload("res://src/ui/widgets/migration_notice.tscn")
 
 ## Well above anything the game draws, so the development overlay is never
@@ -97,6 +98,11 @@ var _dev_layer: CanvasLayer
 ## The words over the frozen screen while a match moves to a new host, built
 ## the first time a host walks out. Null until then. See docs/decisions.md D337.
 var _migration_notice: MigrationNotice
+
+## The news and chat lines with a mistake, as last loaded, and the panel that
+## lists them (D440). The panel is null until there is something to list.
+var _line_problems: Array[String] = []
+var _content_problems: ContentProblemsPanel
 
 
 func _ready() -> void:
@@ -463,6 +469,7 @@ func start_match(settings: GameSettings) -> void:
 
 	_mount_session(LocalSession.create(settings, library))
 	_show_gameplay()
+	_show_content_problems()
 
 
 func current_screen() -> Control:
@@ -500,6 +507,7 @@ func host_match(settings: GameSettings, player_name: String, port: int) -> Strin
 	_mount_session(session)
 	session.attach_peer(result["peer"])
 	_show_lobby()
+	_show_content_problems()
 	return ""
 
 
@@ -598,6 +606,7 @@ func host_steam_match(lobby_id: int, settings: GameSettings, player_name: String
 	_mount_session(session)
 	session.attach_peer(result["peer"])
 	_show_lobby()
+	_show_content_problems()
 	return ""
 
 
@@ -1912,6 +1921,9 @@ func _swap(next: Control) -> void:
 		_screen.queue_free()
 	_screen = next
 	add_child(next)
+	# Still open when a lobby becomes a match: it stays until it is closed.
+	if _content_problems != null:
+		move_child(_content_problems, -1)
 
 
 ## What to tell a player whose install is damaged.
@@ -1935,13 +1947,33 @@ const BROKEN_CONTENT: String = (
 func _loaded_library(mode: GameMode.Value = GameMode.Value.BASE) -> ContentLibrary:
 	var library: ContentLibrary = MatchSetup.load_library(mode)
 	if library.is_valid():
-		# A chat mistake does not stop the match (D439), but the author sees it.
-		for problem: String in library.chat_problems:
-			push_warning("Chat problem: %s" % problem)
+		# A mistake in a line does not stop the match (D439, D440), but the
+		# author sees it: here, and in `_show_content_problems`.
+		_line_problems = library.line_problems()
+		for problem: String in _line_problems:
+			push_warning("News or chat problem: %s" % problem)
 		return library
 	for error: String in library.errors:
 		push_error("Content error: %s" % error)
 	return null
+
+
+## Lists the news and chat lines with a mistake over the match being started,
+## so whoever wrote one finds out (D440). **Development builds only**, as the
+## direct-connection panel is: a player can do nothing about it.
+func _show_content_problems() -> void:
+	if _line_problems.is_empty() or not OS.is_debug_build():
+		return
+	if _content_problems == null:
+		_content_problems = ContentProblemsPanelScene.instantiate()
+		add_child(_content_problems)
+	move_child(_content_problems, -1)
+	_content_problems.show_problems(_line_problems)
+
+
+## The list of lines with a mistake, or null if there has been none. For tests.
+func content_problems_panel() -> ContentProblemsPanel:
+	return _content_problems
 
 
 ## Closes any transport before freeing the session, so a lobby left behind does

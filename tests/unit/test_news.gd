@@ -80,7 +80,7 @@ func _energy_headline(id: String) -> IndustryReport:
 
 
 func _has_error(library: ContentLibrary, fragment: String) -> bool:
-	for error: String in library.errors:
+	for error: String in library.news_problems:
 		if error.contains(fragment):
 			return true
 	return false
@@ -140,6 +140,8 @@ func _played_on(news: NewsContent, seed_value: int = SEED, years: int = YEARS) -
 func test_the_shipped_news_loads_and_validates_clean() -> void:
 	var library: ContentLibrary = _library()
 	assert_eq(library.errors, [] as Array[String])
+	assert_eq(library.news_problems, [] as Array[String])
+	assert_same(library.playable_news(), library.news, "nothing is left out")
 	assert_eq(library.warnings, [] as Array[String])
 	# No count of lines: news is written all the time, and a count here only
 	# ever failed because somebody added some. It was D209's check that the
@@ -269,7 +271,8 @@ func test_the_validator_reports_every_kind_of_mistake() -> void:
 	_with_news(library, book)
 	library.validate()
 
-	assert_false(library.is_valid())
+	assert_true(library.is_valid(), "a bad line does not refuse the content (D440)")
+	assert_eq(library.playable_news().size(), 0, "and no match uses one")
 	assert_true(_has_error(library, "names industry energee"), "an industry that does not exist")
 	assert_true(_has_error(library, "names company nobody"), "a company that does not exist")
 	assert_true(_has_error(library, "uses {compnay}"), "a misspelt token")
@@ -303,7 +306,7 @@ func test_the_validator_refuses_a_loop_of_requires() -> void:
 
 	assert_true(_has_error(library, "loop (a requires c, c requires b, b requires a)"), "the three-line loop, named once")
 	var loops: int = 0
-	for error: String in library.errors:
+	for error: String in library.news_problems:
 		if error.contains("loop"):
 			loops += 1
 	assert_eq(loops, 1, "d only follows the loop; it is not in it")
@@ -323,6 +326,62 @@ func test_requires_loops_finds_each_loop_once_and_skips_a_line_that_requires_its
 	assert_eq(str(loops), str([[&"p", &"q"], [&"x", &"y"]]), "two loops, each from its smallest id, in id order")
 
 
+func test_a_bad_line_and_what_requires_it_are_left_out_of_a_match() -> void:
+	var library: ContentLibrary = _library()
+	var book: NewsBook = NewsBook.new()
+	for id: String in ["bad", "follows", "follows_that", "fine"]:
+		book.industry_reports.append(_energy_headline(id))
+	book.industry_reports[0].text = "{comapny}"
+	book.industry_reports[1].requires = [&"bad"] as Array[StringName]
+	book.industry_reports[2].requires = [&"follows"] as Array[StringName]
+	var bad_market: MarketNews = StalksFixture.make_market_news(&"bad_market", &"nobody_inc", 5)
+	book.market_news.append(bad_market)
+	var unclosed: MarketNews = StalksFixture.make_market_news(&"unclosed", &"", 0)
+	unclosed.headline = "{company"
+	book.market_news.append(unclosed)
+	_with_news(library, book)
+	library.validate()
+
+	assert_true(library.is_valid())
+	var left: Array[StringName] = []
+	for line: Resource in library.playable_news().all_lines():
+		left.append(line.get("id"))
+	assert_eq(left, [&"fine"] as Array[StringName])
+	assert_eq(library.news.size(), 6, "the tools still see every line")
+	assert_true(_has_error(library, "follows is skipped because it requires bad"))
+	assert_true(_has_error(library, "follows_that is skipped because it requires follows"))
+	assert_true(_has_error(library, "unclosed has a { or }"))
+	assert_eq(library.all_problems(), library.news_problems, "the page and the phone's check still list them")
+
+
+func test_of_two_lines_with_one_id_the_first_is_kept() -> void:
+	var library: ContentLibrary = _library()
+	var book: NewsBook = NewsBook.new()
+	book.industry_reports.append(_energy_headline("twin"))
+	book.industry_reports.append(_energy_headline("twin"))
+	_with_news(library, book)
+	library.validate()
+	assert_eq(library.playable_news().size(), 1)
+
+
+func test_two_machines_with_the_same_bad_line_have_the_same_content_key() -> void:
+	var keys: Array[int] = []
+	for machine: int in 2:
+		var library: ContentLibrary = _library()
+		var book: NewsBook = _own_book()
+		var bad: MarketNews = StalksFixture.make_market_news(&"bad_market", &"nobody_inc", 5)
+		book.market_news.append(bad)
+		_with_news(library, book)
+		library.validate()
+		var played: WireMatch = WireMatch.start(SEED, 2, 10, false, library.playable_news())
+		played.play(10)
+		keys.append(played.state.market.content_key)
+		for result: YearResult in played.state.history:
+			var news: MarketNews = (result as EarningsYearResult).market_news
+			assert_true(news == null or news.id != &"bad_market", "never drawn")
+	assert_eq(keys[0], keys[1])
+
+
 func test_the_validator_refuses_a_retired_id() -> void:
 	var library: ContentLibrary = _library()
 	var book: NewsBook = NewsBook.new()
@@ -337,7 +396,7 @@ func test_the_validator_refuses_a_retired_id() -> void:
 
 func test_the_retired_ids_file_ships_and_skips_comments() -> void:
 	assert_true(FileAccess.file_exists(ContentLibrary.RETIRED_NEWS_IDS_PATH), "the list is in the repository")
-	assert_true(_library().is_valid(), "the shipped news uses no retired id")
+	assert_eq(_library().news_problems, [] as Array[String], "the shipped news uses no retired id")
 	var path: String = "user://test_retired_ids.txt"
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("# a comment

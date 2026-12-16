@@ -18,18 +18,8 @@ const CHECK_SCRIPT: String = "res://addons/news_flow_chart/check/write_news_prob
 const RESULT_PATH: String = "user://news_flow_chart/problems.json"
 
 
-## The validator's errors that are about news: every message naming news, a
-## news line or the news folder.
-static func of(errors: Array[String]) -> Array[String]:
-	var found: Array[String] = []
-	for error: String in errors:
-		if error.to_lower().contains("news"):
-			found.append(error)
-	return found
-
-
-## Runs the validator in a headless Godot process and returns its news
-## errors. If the check itself could not run, says so as the one problem.
+## Runs the validator in a headless Godot process and returns the news'
+## problems (`ContentLibrary.news_problems`). If the check itself could not run, says so as the one problem.
 static func run_check() -> Array[String]:
 	var result_path: String = ProjectSettings.globalize_path(RESULT_PATH)
 	DirAccess.make_dir_recursive_absolute(result_path.get_base_dir())

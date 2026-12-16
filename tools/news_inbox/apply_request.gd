@@ -97,7 +97,7 @@ func _run(work: String) -> Dictionary:
 		return NewsInboxResult.failed(result, unsafe)
 
 	var state: Dictionary = {
-		"errors": library.errors,
+		"errors": library.all_problems(),
 		"lines": NewsSnapshot.of(library.news),
 		"id": String(line.get("id")),
 		"expected": NewsSnapshot.line_text(line),

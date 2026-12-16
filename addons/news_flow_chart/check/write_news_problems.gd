@@ -16,5 +16,5 @@ func _initialize() -> void:
 		return
 	var library: ContentLibrary = ContentLibrary.load_from()
 	library.load_fundamentals()
-	var problems: Array[String] = NewsProblems.of(library.errors)
+	var problems: Array[String] = library.news_problems
 	quit(NewsProblems.write_result(problems, arguments[0]))

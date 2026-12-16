@@ -1115,6 +1115,28 @@ row. Anything more joined than that is a chain.
 not exist, the page says so in red at the top. The numbers may then be wrong.
 Fix the problem first; the test suite names it too.
 
+### Finding a news or chat line with a mistake
+
+A line with a mistake (a misspelled slot, a company that does not exist, no
+text, an id used twice) does not stop a StalkleHeads match. The match leaves it
+out, and any news line that requires it (decisions.md D439, D440). To see
+whether there is one:
+
+1. In Godot, press **F5**, or click the **Play** button (the triangle) at the
+   top right.
+2. Start a single player StalkleHeads match, or host one.
+3. If any line has a mistake, a box titled **NEWS AND CHAT PROBLEMS** opens over
+   the match. It gives each line's id and what is wrong with it.
+4. If no box opens, no line has a mistake.
+
+The box is in development builds only, so a player never sees it. Joining
+somebody else's match does not show it. The same list is on the news editor's
+page after a push, and the news half is in the **News Flow** tab's **Problems**
+strip after a save. None of them reports a line that is right but is hardly
+ever shown, because its conditions are rare.
+
+A mistake in a company, industry, trader or stalk file still stops the match.
+
 ### Writing news from a phone
 
 The **remote news editor** is a web page that shows the same grid as the

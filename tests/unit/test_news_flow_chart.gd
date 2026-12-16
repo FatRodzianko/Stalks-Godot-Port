@@ -399,7 +399,7 @@ func test_saved_books_reload_with_the_edits_and_pass_the_validator() -> void:
 	var library: ContentLibrary = _library()
 	library.news = NewsContent.build(books, library.traders)
 	library.validate()
-	assert_eq(library.errors, [] as Array[String])
+	assert_eq(library.news_problems, [] as Array[String])
 	var saved: CompanyNews = NewsBookEditor.new(reloaded).find(company.id) as CompanyNews
 	assert_not_null(saved, "the new item was saved")
 	assert_eq(saved.requires, [leader_id] as Array[StringName], "with its arrow")

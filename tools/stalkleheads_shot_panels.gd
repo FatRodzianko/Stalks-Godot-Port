@@ -130,6 +130,19 @@ func run() -> void:
 		await _shot("8_you_were_wiped_out")
 	else:
 		print("panels: no wipe-out to show")
+
+	# A match started with mistakes in the news and chat (D440): in memory
+	# only, in the loaded files every new match reads.
+	var news: NewsBook = load("res://src/data/news/market.tres")
+	var chat: NpcChatBook = load("res://src/data/chat/growth.tres")
+	var mistakes: int = 1
+	if stress:
+		mistakes = 8
+	for index: int in mistakes:
+		news.market_news[index].headline = "{comapny} is up"
+		chat.lines[index].text = "Hi {plyer}"
+	game.start_match(_session.state().settings)
+	await _shot("9_news_and_chat_problems")
 	get_tree().quit()
 
 

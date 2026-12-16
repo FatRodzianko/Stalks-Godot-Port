@@ -455,7 +455,7 @@ static func decode_year_into(
 	# above are all a replay reads.
 	var news_id: StringName = StringName(data.get("news_id", ""))
 	if not news_id.is_empty():
-		result.market_news = library.news.market_news_by_id(news_id)
+		result.market_news = library.playable_news().market_news_by_id(news_id)
 		if result.market_news == null:
 			return MISMATCH
 

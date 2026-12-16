@@ -88,6 +88,11 @@ var errors: Array[String] = []
 ## industry below its target of three members. Does not affect `is_valid()`.
 var warnings: Array[String] = []
 
+## Every problem with the news: its lines, and books that would not load. Kept
+## apart from `errors` for the same reason as `chat_problems`: a match starts
+## without the lines that have one (`playable_news`, D440).
+var news_problems: Array[String] = []
+
 ## Every problem with the traders' chat (`NpcChatContent.validate`, and chat
 ## files that would not load). Kept apart from `errors`, so a mistake in a chat
 ## line does not stop a match from starting (D439): `NpcChatResponder` never
@@ -103,7 +108,12 @@ var chat_problems: Array[String] = []
 ## and the library still said it was valid (code audit 2026-12-05, D353).
 var _stalk_load_errors: Array[String] = []
 var _fundamentals_load_errors: Array[String] = []
+var _news_load_errors: Array[String] = []
 var _chat_load_errors: Array[String] = []
+
+## The news lines no match may use: those with a problem, and those that
+## require one of them. Filled by `validate()`.
+var _skipped_news: Dictionary[Resource, bool] = {}
 
 
 ## Loads and validates every stalk resource in `dir_path`.
@@ -189,11 +199,12 @@ func load_fundamentals(
 	if short_squeeze == null:
 		load_errors.append("No short-squeeze event at %s" % short_squeeze_path)
 
+	var news_load_errors: Array[String] = []
 	var books: Array[NewsBook] = []
-	for resource: Resource in load_all(news_dir, load_errors):
+	for resource: Resource in load_all(news_dir, news_load_errors):
 		var book: NewsBook = resource as NewsBook
 		if book == null:
-			load_errors.append("%s is not a NewsBook" % resource.resource_path)
+			news_load_errors.append("%s is not a NewsBook" % resource.resource_path)
 			continue
 		books.append(book)
 
@@ -213,6 +224,7 @@ func load_fundamentals(
 	news = NewsContent.build(books, traders)
 	retired_news_ids = read_retired_news_ids(retired_news_ids_path)
 	_fundamentals_load_errors = load_errors
+	_news_load_errors = news_load_errors
 	_chat_load_errors = chat_load_errors
 	validate()
 
@@ -221,12 +233,28 @@ func is_valid() -> bool:
 	return errors.is_empty()
 
 
-## `errors` and `chat_problems` together: everything an author has to fix,
-## for the pages that list it.
+## `errors`, `news_problems` and `chat_problems` together: everything an
+## author has to fix, for the pages and tools that list it.
 func all_problems() -> Array[String]:
 	var problems: Array[String] = errors.duplicate()
+	problems.append_array(line_problems())
+	return problems
+
+
+## The problems that do not stop a match: the news' and the chat's.
+func line_problems() -> Array[String]:
+	var problems: Array[String] = news_problems.duplicate()
 	problems.append_array(chat_problems)
 	return problems
+
+
+## The news a match may use: `news` without the lines `validate()` found a
+## problem with (D440). **Anything that plays a match reads this; `news` is
+## every line as written,** for the tools that count, check and edit them.
+func playable_news() -> NewsContent:
+	if _skipped_news.is_empty():
+		return news
+	return news.without(_skipped_news)
 
 
 ## Re-runs validation, replacing `errors`. Returns the error list.
@@ -238,6 +266,9 @@ func validate() -> Array[String]:
 	errors = []
 	errors.append_array(_stalk_load_errors)
 	errors.append_array(_fundamentals_load_errors)
+	news_problems = []
+	news_problems.append_array(_news_load_errors)
+	_skipped_news = {}
 	chat_problems = []
 	chat_problems.append_array(_chat_load_errors)
 	warnings = []
@@ -478,64 +509,64 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 
 	for line: MarketNews in news.market_news:
 		var label: String = _news_label(line, "market news", seen)
-		_check_text(line.headline, label, [])
+		_check_text(line, line.headline, label, [])
 		if not line.text.strip_edges().is_empty():
-			_check_text(line.text, label, company_tokens)
-		_check_band(line.mood, NewsBands.Mood.values(), label, "mood")
-		_check_bits(line.moves, label, "moves")
+			_check_text(line, line.text, label, company_tokens)
+		_check_band(line, line.mood, NewsBands.Mood.values(), label, "mood")
+		_check_bits(line, line.moves, label, "moves")
 		if not line.target_company.is_empty() and not line.target_industry.is_empty():
-			errors.append("News %s names both a company and an industry; it may hit one." % label)
+			_news_problem(line, "News %s names both a company and an industry; it may hit one." % label)
 		if not line.target_company.is_empty() and not company_ids.has(line.target_company):
-			errors.append("News %s names company %s, which does not exist." % [label, line.target_company])
+			_news_problem(line, "News %s names company %s, which does not exist." % [label, line.target_company])
 		if not line.target_industry.is_empty() and not industry_ids.has(line.target_industry):
-			errors.append("News %s names industry %s, which does not exist." % [label, line.target_industry])
+			_news_problem(line, "News %s names industry %s, which does not exist." % [label, line.target_industry])
 		if line.amount != 0 and not line.has_target():
-			errors.append("News %s has an amount but nothing for it to hit." % label)
+			_news_problem(line, "News %s has an amount but nothing for it to hit." % label)
 
 	for line: IndustryReport in news.industry_reports:
 		var label: String = _news_label(line, "industry report", seen)
-		_check_text(line.text, label, industry_tokens)
-		_check_band(line.mood, NewsBands.Mood.values(), label, "mood")
-		_check_bits(line.moves, label, "moves")
-		_check_industry(line.industry_id, industry_ids, label)
+		_check_text(line, line.text, label, industry_tokens)
+		_check_band(line, line.mood, NewsBands.Mood.values(), label, "mood")
+		_check_bits(line, line.moves, label, "moves")
+		_check_industry(line, line.industry_id, industry_ids, label)
 
 	for line: CompanyNews in news.company_news:
 		var label: String = _news_label(line, "company news", seen)
-		_check_text(line.text, label, company_tokens)
-		_check_bits(line.moves, label, "moves")
-		_check_company(line.company_id, company_ids, label)
-		_check_any_company_of(line.company_id, line.industry_id, industry_ids, label)
+		_check_text(line, line.text, label, company_tokens)
+		_check_bits(line, line.moves, label, "moves")
+		_check_company(line, line.company_id, company_ids, label)
+		_check_any_company_of(line, line.company_id, line.industry_id, industry_ids, label)
 
 	for line: Whisper in news.whispers:
 		var label: String = _news_label(line, "whisper", seen)
-		_check_band(line.about, NewsBands.Subject.values(), label, "subject kind")
-		_check_bits(line.outcomes, label, "outcomes")
+		_check_band(line, line.about, NewsBands.Subject.values(), label, "subject kind")
+		_check_bits(line, line.outcomes, label, "outcomes")
 		var about_industry: bool = line.about == NewsBands.Subject.INDUSTRY
 		var about_earnings: bool = about_industry or line.about == NewsBands.Subject.COMPANY
 		if about_earnings and line.outcomes == 0:
-			errors.append("News %s has no outcome; a whisper must foretell one." % label)
+			_news_problem(line, "News %s has no outcome; a whisper must foretell one." % label)
 		if about_industry:
-			_check_text(line.text, label, industry_tokens)
+			_check_text(line, line.text, label, industry_tokens)
 			if not line.subject_industry.is_empty():
-				errors.append("News %s is an industry whisper, so it cannot be for any company of %s." % [label, line.subject_industry])
+				_news_problem(line, "News %s is an industry whisper, so it cannot be for any company of %s." % [label, line.subject_industry])
 		else:
-			_check_text(line.text, label, company_tokens)
-			_check_any_company_of(line.subject, line.subject_industry, industry_ids, label)
+			_check_text(line, line.text, label, company_tokens)
+			_check_any_company_of(line, line.subject, line.subject_industry, industry_ids, label)
 		if line.subject.is_empty():
 			continue
 		if about_industry and not industry_ids.has(line.subject):
-			errors.append("News %s is about %s, which is not an industry." % [label, line.subject])
+			_news_problem(line, "News %s is about %s, which is not an industry." % [label, line.subject])
 		elif not about_industry and not company_ids.has(line.subject):
-			errors.append("News %s is about %s, which is not a company." % [label, line.subject])
+			_news_problem(line, "News %s is about %s, which is not a company." % [label, line.subject])
 
 	for line: NpcChatter in news.chatter:
 		var label: String = _news_label(line, "chatter", seen)
-		_check_text(line.text, label, NewsSelector.CHATTER_TOKENS)
-		_check_band(line.situation, NpcTraderDefinition.Situation.values(), label, "situation")
+		_check_text(line, line.text, label, NewsSelector.CHATTER_TOKENS)
+		_check_band(line, line.situation, NpcTraderDefinition.Situation.values(), label, "situation")
 		if line.npc_id.is_empty():
-			_check_band(line.strategy, NpcStrategy.ALL, label, "strategy")
+			_check_band(line, line.strategy, NpcStrategy.ALL, label, "strategy")
 		elif not trader_ids.has(line.npc_id):
-			errors.append("News %s names trader %s, which does not exist." % [label, line.npc_id])
+			_news_problem(line, "News %s names trader %s, which does not exist." % [label, line.npc_id])
 
 	for line: Resource in news.all_lines():
 		_check_move_conditions(line, industry_ids, company_ids)
@@ -544,9 +575,9 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 		var required: Array[StringName] = line.get("requires")
 		for id: StringName in required:
 			if not seen.has(id):
-				errors.append("News %s requires %s, which is not a news line." % [line.get("id"), id])
+				_news_problem(line, "News %s requires %s, which is not a news line." % [line.get("id"), id])
 			elif id == line.get("id"):
-				errors.append("News %s requires itself, so it could never be shown." % id)
+				_news_problem(line, "News %s requires itself, so it could never be shown." % id)
 
 	_validate_same_year(seen)
 
@@ -554,12 +585,49 @@ func _validate_news(industry_ids: Array, company_ids: Array) -> void:
 		var steps: PackedStringArray = []
 		for index: int in loop.size():
 			steps.append("%s requires %s" % [loop[index], loop[(index + 1) % loop.size()]])
-		errors.append("News lines wait for each other in a loop (%s), so none of them could ever be shown."
-			% ", ".join(steps))
+		var problem: String = "News lines wait for each other in a loop (%s), so none of them could ever be shown." % ", ".join(steps)
+		news_problems.append(problem)
+		for line: Resource in news.all_lines():
+			if loop.has(line.get("id")):
+				_skipped_news[line] = true
 
-	for id: StringName in retired_news_ids:
-		if seen.has(id):
-			errors.append("News %s has a retired id: a deleted line had it, so it may not be used again." % id)
+	for line: Resource in news.all_lines():
+		if retired_news_ids.has(line.get("id")):
+			_news_problem(line, "News %s has a retired id: a deleted line had it, so it may not be used again." % line.get("id"))
+
+	_skip_followers()
+
+
+## Records a problem with one news line, which no match then uses (D440).
+func _news_problem(line: Resource, problem: String) -> void:
+	news_problems.append(problem)
+	_skipped_news[line] = true
+
+
+## A line that requires a skipped line is skipped too: what it follows would
+## never be shown, so neither could it. Goes round again until nothing more is
+## skipped, since a chain can be any length.
+func _skip_followers() -> void:
+	var usable: Dictionary[StringName, bool] = {}
+	for line: Resource in news.all_lines():
+		if not _skipped_news.has(line):
+			usable[line.get("id")] = true
+	var found_one: bool = true
+	while found_one:
+		found_one = false
+		for line: Resource in news.all_lines():
+			if _skipped_news.has(line):
+				continue
+			var required: Array[StringName] = []
+			required.assign(line.get("requires"))
+			required.append_array(SameYearRules.leaders_of(line))
+			for id: StringName in required:
+				if usable.has(id):
+					continue
+				_news_problem(line, "News %s is skipped because it requires %s, which is skipped." % [line.get("id"), id])
+				usable.erase(line.get("id"))
+				found_one = true
+				break
 
 
 ## "Required same year" (D244, `SameYearRules`): every id is a news line and
@@ -580,32 +648,32 @@ func _validate_same_year(seen: Dictionary[StringName, bool]) -> void:
 		var id: StringName = line.get("id")
 		for leader: StringName in leaders:
 			if not seen.has(leader):
-				errors.append("News %s requires %s in the same year, which is not a news line." % [id, leader])
+				_news_problem(line, "News %s requires %s in the same year, which is not a news line." % [id, leader])
 			elif leader == id:
-				errors.append("News %s requires itself in the same year, so it could never be shown." % id)
+				_news_problem(line, "News %s requires itself in the same year, so it could never be shown." % id)
 			elif not SameYearRules.may_lead(line_by_id[leader], line):
-				errors.append("News %s requires %s in the same year, but that is not drawn before it in a year: market news, then headlines, then company news, then chatter." % [id, leader])
+				_news_problem(line, "News %s requires %s in the same year, but that is not drawn before it in a year: market news, then headlines, then company news, then chatter." % [id, leader])
 		if not SameYearRules.needs_target(line):
 			continue
 		var targets: Array[StringName] = SameYearRules.leader_targets(line, line_by_id)
 		if targets.is_empty():
-			errors.append("News %s names no subject, and nothing it requires in the same year names one for it, so it would have nowhere to go." % id)
+			_news_problem(line, "News %s names no subject, and nothing it requires in the same year names one for it, so it would have nowhere to go." % id)
 		elif targets.size() > 1:
-			errors.append("News %s requires lines in the same year that name different targets (%s); it can go to only one." % [id, ", ".join(targets)])
+			_news_problem(line, "News %s requires lines in the same year that name different targets (%s); it can go to only one." % [id, ", ".join(targets)])
 		elif line is CompanyNews and not (line as CompanyNews).industry_id.is_empty():
 			var industry: StringName = (line as CompanyNews).industry_id
 			if industry_of.get(targets[0], &"") != industry:
-				errors.append("News %s is for any company of %s, but %s, which it would go to, is not one." % [id, industry, targets[0]])
+				_news_problem(line, "News %s is for any company of %s, but %s, which it would go to, is not one." % [id, industry, targets[0]])
 
 
-func _check_industry(industry_id: StringName, industry_ids: Array, label: String) -> void:
+func _check_industry(line: Resource, industry_id: StringName, industry_ids: Array, label: String) -> void:
 	if not industry_id.is_empty() and not industry_ids.has(industry_id):
-		errors.append("News %s names industry %s, which does not exist." % [label, industry_id])
+		_news_problem(line, "News %s names industry %s, which does not exist." % [label, industry_id])
 
 
-func _check_company(company_id: StringName, company_ids: Array, label: String) -> void:
+func _check_company(line: Resource, company_id: StringName, company_ids: Array, label: String) -> void:
 	if not company_id.is_empty() and not company_ids.has(company_id):
-		errors.append("News %s names company %s, which does not exist." % [label, company_id])
+		_news_problem(line, "News %s names company %s, which does not exist." % [label, company_id])
 
 
 ## A news line's id for messages, recording it and reporting a missing or
@@ -613,28 +681,28 @@ func _check_company(company_id: StringName, company_ids: Array, label: String) -
 func _news_label(line: Resource, category: String, seen: Dictionary[StringName, bool]) -> String:
 	var id: StringName = line.get("id")
 	if id == &"":
-		errors.append("A %s has no id (text %s)." % [category, line.get("text")])
+		_news_problem(line, "A %s has no id (text %s)." % [category, line.get("text")])
 		return "<missing id>"
 	if seen.has(id):
-		errors.append("Duplicate news id: %s" % id)
+		_news_problem(line, "Duplicate news id: %s" % id)
 	seen[id] = true
 	return str(id)
 
 
-func _check_band(value: int, allowed: Array, label: String, field: String) -> void:
+func _check_band(line: Resource, value: int, allowed: Array, label: String, field: String) -> void:
 	if not allowed.has(value):
-		errors.append("News %s has an unknown %s (%d)." % [label, field, value])
+		_news_problem(line, "News %s has an unknown %s (%d)." % [label, field, value])
 
 
 ## A line for any company of one industry (D243): that industry exists, and
 ## the line does not also name one company.
-func _check_any_company_of(company_id: StringName, industry_id: StringName, industry_ids: Array, label: String) -> void:
+func _check_any_company_of(line: Resource, company_id: StringName, industry_id: StringName, industry_ids: Array, label: String) -> void:
 	if industry_id.is_empty():
 		return
 	if not company_id.is_empty():
-		errors.append("News %s names company %s and any company of %s; it may name one." % [label, company_id, industry_id])
+		_news_problem(line, "News %s names company %s and any company of %s; it may name one." % [label, company_id, industry_id])
 	if not industry_ids.has(industry_id):
-		errors.append("News %s is for any company of %s, which is not an industry." % [label, industry_id])
+		_news_problem(line, "News %s is for any company of %s, which is not an industry." % [label, industry_id])
 
 
 ## A set of bands (`NewsBands.bit`, D242): only the five bits a band can have.
@@ -650,40 +718,42 @@ func _check_move_conditions(line: Resource, industry_ids: Array, company_ids: Ar
 	for entry: Variant in stored:
 		var condition: MoveCondition = entry as MoveCondition
 		if condition == null:
-			errors.append("News %s has an empty movement condition." % label)
+			_news_problem(line, "News %s has an empty movement condition." % label)
 			continue
-		_check_bits(condition.moves, label, "movement condition moves")
+		_check_bits(line, condition.moves, label, "movement condition moves")
 		if condition.moves == 0:
-			errors.append("News %s has a movement condition with no move ticked, so it asks for nothing." % label)
+			_news_problem(line, "News %s has a movement condition with no move ticked, so it asks for nothing." % label)
 		match condition.target:
 			MoveCondition.Target.INDUSTRY:
 				if not industry_ids.has(condition.target_id):
-					errors.append("News %s has a movement condition on industry %s, which does not exist." % [label, condition.target_id])
+					_news_problem(line, "News %s has a movement condition on industry %s, which does not exist." % [label, condition.target_id])
 			MoveCondition.Target.COMPANY:
 				if not company_ids.has(condition.target_id):
-					errors.append("News %s has a movement condition on company %s, which does not exist." % [label, condition.target_id])
+					_news_problem(line, "News %s has a movement condition on company %s, which does not exist." % [label, condition.target_id])
 			MoveCondition.Target.ITS_SUBJECT, MoveCondition.Target.ITS_INDUSTRY:
 				if not condition.target_id.is_empty():
-					errors.append("News %s has a movement condition on its own subject that also names %s; leave the name empty." % [label, condition.target_id])
+					_news_problem(line, "News %s has a movement condition on its own subject that also names %s; leave the name empty." % [label, condition.target_id])
 				if not has_subject:
-					errors.append("News %s has a movement condition on its own subject, but it hits nothing, so it has no subject." % label)
+					_news_problem(line, "News %s has a movement condition on its own subject, but it hits nothing, so it has no subject." % label)
 			_:
-				errors.append("News %s has a movement condition with an unknown target (%d)." % [label, condition.target])
+				_news_problem(line, "News %s has a movement condition with an unknown target (%d)." % [label, condition.target])
 
 
-func _check_bits(value: int, label: String, field: String) -> void:
+func _check_bits(line: Resource, value: int, label: String, field: String) -> void:
 	if value < 0 or value >= NewsBands.bit(NewsBands.Move.SURGE) * 2:
-		errors.append("News %s has unknown %s (%d)." % [label, field, value])
+		_news_problem(line, "News %s has unknown %s (%d)." % [label, field, value])
 
 
-func _check_text(text: String, label: String, tokens: Array[String]) -> void:
+func _check_text(line: Resource, text: String, label: String, tokens: Array[String]) -> void:
 	if text.strip_edges().is_empty():
-		errors.append("News %s has no text." % label)
+		_news_problem(line, "News %s has no text." % label)
 		return
+	if NpcChatLine.has_stray_brace(text):
+		_news_problem(line, "News %s has a { or } that is not part of a {slot}." % label)
 	var pattern: RegEx = RegEx.create_from_string("\\{[^}]*\\}")
 	for found: RegExMatch in pattern.search_all(text):
 		if not tokens.has(found.get_string()):
-			errors.append("News %s uses %s, which this kind of line does not fill in." % [label, found.get_string()])
+			_news_problem(line, "News %s uses %s, which this kind of line does not fill in." % [label, found.get_string()])
 
 
 func _validate_company(

@@ -83,6 +83,28 @@ static func build(books: Array[NewsBook], traders: Array[NpcTraderDefinition]) -
 	return content
 
 
+## A copy without the lines in `skipped` (`ContentLibrary.playable_news`,
+## D440). The lines themselves are shared, not copied.
+func without(skipped: Dictionary[Resource, bool]) -> NewsContent:
+	var kept: NewsContent = NewsContent.new()
+	for line: Resource in all_lines():
+		if skipped.has(line):
+			continue
+		if line is MarketNews:
+			kept.market_news.append(line)
+		elif line is IndustryReport:
+			kept.industry_reports.append(line)
+		elif line is CompanyNews:
+			kept.company_news.append(line)
+		elif line is Whisper:
+			kept.whispers.append(line)
+		elif line is NpcChatter:
+			kept.chatter.append(line)
+	kept.source_names = source_names
+	kept.source_full_names = source_full_names
+	return kept
+
+
 ## How many lines there are, all categories together.
 func size() -> int:
 	return all_lines().size()

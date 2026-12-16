@@ -303,7 +303,6 @@ func test_the_validator_refuses_each_kind_of_mistake() -> void:
 	fine.move_conditions.append(_condition(MoveCondition.Target.INDUSTRY, &"energy", UP_OR_SURGE))
 	book.company_news.append(fine)
 	library.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
-	library.errors.clear()
 	library.validate()
 	var expected: Array[String] = [
 		"bad_conditions has a movement condition on industry no_such_industry",
@@ -314,8 +313,8 @@ func test_the_validator_refuses_each_kind_of_mistake() -> void:
 		"no_subject has a movement condition on its own subject, but it hits nothing",
 	]
 	for fragment: String in expected:
-		assert_true(library.errors.any(_contains.bind(fragment)), fragment)
-	assert_false(library.errors.any(_contains.bind("News fine ")), "a good line is not reported")
+		assert_true(library.news_problems.any(_contains.bind(fragment)), fragment)
+	assert_false(library.news_problems.any(_contains.bind("News fine ")), "a good line is not reported")
 
 
 func _contains(error: String, fragment: String) -> bool:
