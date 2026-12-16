@@ -42,7 +42,7 @@ id = &"chat_income_last_move_sold_1"
 topic = 3
 case = 2
 strategy = 3
-text = "Well {comapny} decided to stop paying me income so I sold {shares} stalks. Pay me if you want my money!"
+text = "Well {company} decided to stop paying me income so I sold {shares} stalks. Pay me if you want my money!"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_kwsdn"]

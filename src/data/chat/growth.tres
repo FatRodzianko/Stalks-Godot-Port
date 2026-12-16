@@ -131,7 +131,7 @@ id = &"chat_growth_my_trades_agrees_1"
 topic = 8
 case = 13
 strategy = 6
-text = "You're in on {comapny}? I see you're a bit of a size queen as well..."
+text = "You're in on {company}? I see you're a bit of a size queen as well..."
 conditions = null
 
 [sub_resource type="Resource" id="Resource_3afam"]
