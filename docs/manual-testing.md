@@ -431,8 +431,8 @@ Change both files, so they keep agreeing.
 10. Check the News row sways sideways for a moment, and nothing far from it
     moves.
 11. Click the News caption again, to tick it back.
-12. Check the rows just above and below the News row shift briefly too: that
-    is the ripple.
+12. Check the rows just above and below the News row sway a little too: that
+    is the neighbors swaying.
 13. Check everything settles within about half a second, exactly as it was.
 14. Drag the Jiggle Physics slider to 100%.
 15. Check the slider itself sways while it moves.
@@ -444,7 +444,8 @@ Change both files, so they keep agreeing.
 21. Drag the slider back to 50%.
 22. Click SINGLE PLAYER and start a game.
 23. Scroll the mouse wheel over the stalk list.
-24. Check the whole stalk list sways, and the rest of the screen does not.
+24. Check the whole stalk list sways, and anything far from the pointer does
+    not.
 25. Press Escape.
 26. Click the pause menu's settings.
 27. Check the Jiggle Physics box is ticked and the slider shows 50%.
@@ -462,7 +463,9 @@ Change both files, so they keep agreeing.
 **Known, and not a fault:** a second click made while the picture is still
 moving lands where the control really is, not where it appears. The wobble is
 the picture only (decisions.md D433, D434). A click on a large panel or on
-empty space ripples without swaying anything; that is on purpose. The development overlay in the top-left
+empty space sways only the elements near it, if any; that is on purpose. When
+a click opens a pop-up, the elements behind it finish their sway and bend the
+pop-up's edge for that half second. The development overlay in the top-left
 corner does not wobble, for the same reason it is not drawn through the CRT
 effect.
 ### A8j. The window, the picture inside it, and where clicks land

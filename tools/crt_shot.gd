@@ -41,8 +41,8 @@ extends Control
 ##   --stalkleheads  the same, a StalkleHeads match
 ##   --click-at=X,Y   a real left click at that point of the 640x360 picture:
 ##               the pointer moves there at frame 8 and presses at frame 10,
-##               so whatever is under it squiggles and the ripple starts
-##               there (D434)
+##               so whatever is under it squiggles, and what is near it
+##               too (D434, D435)
 ##   --scroll-at=X,Y  the same with the mouse wheel, which squiggles the list
 ##               being scrolled
 ##
