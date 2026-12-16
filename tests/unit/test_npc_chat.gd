@@ -148,32 +148,12 @@ func test_no_other_topic_fills_a_year_slot() -> void:
 			assert_false(NpcChatLine.slots_for(topic).has(slot), "%s %s" % [NpcChatLine.topic_label(topic), slot])
 
 
-func test_a_bull_market_needs_a_line_without_a_year_slot() -> void:
-	# Before year 1 the market is bull and there are no figures yet, so a line
-	# naming them is skipped; a strategy whose every bull line names them would
-	# have nothing to say.
-	var content: NpcChatContent = _complete()
-	var bull: NpcChatLine = null
-	for line: NpcChatLine in content.lines:
-		if line.topic == NpcChatLine.Topic.MARKET and line.case == NpcChatLine.Case.BULL and line.strategy == NpcStrategy.Value.VALUE:
-			bull = line
-	bull.text = "Up {move}."
-	assert_eq(
-		content.validate(_trader_ids()),
-		["chat: no line for MARKET (VALUE, bull) without a year slot, to say before year 1"] as Array[String],
-	)
-	var spare: NpcChatLine = bull.duplicate()
-	spare.id = &"spare"
-	spare.text = "Up."
-	content.lines.append(spare)
-	assert_eq(content.validate(_trader_ids()), [] as Array[String])
-
-
-func test_a_bear_market_may_use_year_slots_in_every_line() -> void:
+func test_every_market_line_may_use_year_slots() -> void:
+	# Bull lines too: before year 1 the trader answers with STRATEGY (D438).
 	var content: NpcChatContent = _complete()
 	for line: NpcChatLine in content.lines:
-		if line.topic == NpcChatLine.Topic.MARKET and line.case == NpcChatLine.Case.BEAR:
-			line.text = "Down {move}."
+		if line.topic == NpcChatLine.Topic.MARKET:
+			line.text = "Moved {move}."
 	assert_eq(content.validate(_trader_ids()), [] as Array[String])
 
 

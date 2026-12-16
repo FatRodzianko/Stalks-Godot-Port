@@ -101,7 +101,8 @@ const COMMON_SLOTS: Array[String] = ["{trader}", "{player}"]
 ## are the companies whose price rose most and fell most, by name, with
 ## `{gainer_move}` and `{loser_move}` their moves. Before year 1 has been played
 ## there is no year to fill them from, so a line using any of them is skipped
-## until then (`uses_year_slots`).
+## until then (`uses_year_slots`), and a trader with no other MARKET line
+## answers with a STRATEGY line (D438).
 const YEAR_SLOTS: Array[String] = [
 	"{mood}", "{move}", "{gainer}", "{gainer_move}", "{loser}", "{loser_move}",
 ]

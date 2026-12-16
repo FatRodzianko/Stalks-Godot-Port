@@ -649,10 +649,10 @@ Example, for LAST MOVE with case Bought: `Bought {shares} shares of {company}.`
   Bought line, with `{company}` the one it bought.
 - **`{price}` is already written as money** ("$1,234"); do not add a `$`.
   The MARKET moves already have their `%` and sign ("+7%").
-- **MARKET / Bull needs one line with no year slot** for each strategy.
-  Before year 1 is played there is no last year to describe, so a line using
-  `{move}`, `{gainer}` and the rest is skipped then, and the tests report a
-  strategy whose every Bull line uses one.
+- **MARKET lines may all use the year slots.** Before year 1 is played there
+  is no last year to describe, so a line using `{move}`, `{gainer}` and the
+  rest is skipped then. A trader with no other Bull line answers with its
+  STRATEGY line instead (decisions.md D438).
 - **Npc ID** left empty makes a line apply to every trader of its strategy.
   Fill it in (for example `contrarian_1`) only for a line one trader alone
   should say.

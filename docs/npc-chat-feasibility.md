@@ -217,7 +217,7 @@ strategy needs at least one line for each case.
 | `LAST_MOVE` | What it did last year | `bought`, `sold`, `held`; for SHORT `shorted`, `covered`, `held` | The trader's action in the last year, as the desk records it (`NpcDeskYear.actions`) |
 | `HOLDINGS` | What it owns | `holds some`, `holds none` | Whether it has any position, long or short |
 | `COMPANY` | About a named company | `likes`, `neutral`, `dislikes` (no `likes` for SHORT) | `likes`: holds it long. `dislikes`: is short it, or sold all of it last year. `neutral`: neither |
-| `MARKET` | How the market is | `bull`, `bear` | The mood of the last year |
+| `MARKET` | How the market is | `bull`, `bear` | The mood of the last year. Before year 1, if every bull line names last year's figures, a STRATEGY line is used instead (D438) |
 | `TIP` | What to buy | — | `{company}` is what its own rule would pick now. If the rule picks nothing, a STRATEGY line is used instead |
 | `MY_TRADES` | What it thinks of the player's trades | `agrees`, `disagrees`, `no trades` | `agrees`: the player's last trade this year bought what the trader holds or sold what it is short. `disagrees`: the reverse. `no trades`: the player has not traded this year |
 | `SIGN_OFF` | Goodbye or thanks | — | |
@@ -260,7 +260,7 @@ refused by the validator, so it can never reach the screen as written.
 
 The MARKET slots were added on 2026-12-01 (decisions.md D298). Before year 1
 is played they have nothing to describe, so a line using one is skipped then,
-and every strategy must keep a MARKET / bull line without one. Every slot in
+and a trader left with no MARKET line answers with STRATEGY (D438). Every slot in
 every kind of text, with the traps, is in text-slots.md.
 
 **How many lines.** "Slots" is topics × cases × eight strategies; one
@@ -515,7 +515,7 @@ own:
 | LAST_MOVE | `latest.desk.actions[trader_id]` (HELD before the desk has acted) |
 | HOLDINGS | the trader's `held_ids()` and `shorted_ids()` |
 | COMPANY | the trader's shares and short in that company, and last year's action and target |
-| MARKET | the mood of the latest year; before any year is played there is none, and BULL is used, as market news does in year 1, with only lines that use no year slot (D298) |
+| MARKET | the mood of the latest year; before any year is played there is none, and BULL is used, as market news does in year 1, with only lines that use no year slot (D298), and a STRATEGY line if there are none (D438) |
 | MY_TRADES | this player's trades this year (below) against the trader's positions |
 
 **This player's trades this year.** Nothing in `GameState` records them per
@@ -532,6 +532,8 @@ if there are any, else its strategy's. Chosen by the news's bag rule (design
 three have been said, kept per trader and slot. TIP has one extra rule: when
 the trader's own rule picks nothing, or picks by a random draw the chat cannot
 repeat (PANIC in a bull year), it answers with a STRATEGY line instead.
+MARKET does the same before year 1 when every bull line names last year's
+figures (D438).
 
 **4. Slots, filled.** From the state, by the table in §5.3. `{player}` is
 this player's display name. Money must go through the game's one formatting

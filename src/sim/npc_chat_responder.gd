@@ -128,7 +128,14 @@ func reply(
 		NpcChatLine.Topic.MY_TRADES:
 			value = _my_trades(state, trader, last_trade_id, last_trade_shares, slots)
 	var known: Dictionary[String, String] = facts(state, trader_id, asker_id, topic, _subject)
-	var line: NpcChatLine = _draw(trader, topic, value, state.latest_result() != null, known)
+	var year_played: bool = state.latest_result() != null
+	var line: NpcChatLine = _draw(trader, topic, value, year_played, known)
+	# Before year 1, every MARKET line may name last year's figures, which do
+	# not exist yet. It answers with how it trades, as TIP does (D438).
+	if line == null and topic == NpcChatLine.Topic.MARKET and not year_played:
+		topic = NpcChatLine.Topic.STRATEGY
+		known = facts(state, trader_id, asker_id, topic, _subject)
+		line = _draw(trader, topic, NpcChatLine.Case.ANY, year_played, known)
 	if line == null:
 		return ""
 	_asked[_asked_key(asker_id, trader_id, topic)] = true
@@ -474,7 +481,8 @@ func _company_slots(state: GameState, stalk_id: StringName, slots: Dictionary[St
 
 
 ## MARKET's year slots (`NpcChatLine.YEAR_SLOTS`), from the latest year
-## played. Left unset before year 1, when no line using them is drawn.
+## played. Left unset before year 1, when no line using them is drawn (`reply`
+## falls back to STRATEGY if that leaves none).
 ## Gainer and loser are among the companies alive at the start of the year (a
 ## company that went bankrupt in it is a -100% move); ties go to the company
 ## higher on the board. In a year where everything fell, the gainer is the one

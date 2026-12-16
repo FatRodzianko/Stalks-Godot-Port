@@ -11185,6 +11185,7 @@ the full bag is untouched once a year is in. To keep the question from going
 unanswered, the validator now requires **every strategy to have a MARKET /
 bull line with no year slot**. Bear lines are never said before a year, so
 they may all use them. The shipped placeholders have no slots, so they pass.
+*(Withdrawn by D438: without one, the trader answers with a STRATEGY line.)*
 
 **Also.** `docs/text-slots.md` is new: every slot in every kind of written text
 (news, whispers, chatter, the short squeeze, chat), what it becomes, and when it
@@ -16982,3 +16983,28 @@ one step in 255 on a handful of values. Not worth it as things stand: it needs
 to compile. It is where to start if a weak graphics card turns out to struggle.
 
 **Not measured:** a slow or integrated graphics card, or AMD and Intel drivers.
+
+### D438 - Trader chat: asked about the market before year 1, a trader may say how it trades
+
+**Date:** 2026-12-16. **Asked for by:** the owner, who asked why a bull line had
+to be written for a moment when no bull year had happened. Changes D298.
+
+**What was wrong.** Before year 1 there is no last year, so MARKET is answered as
+bull and any line naming last year's figures is skipped. D298 therefore required
+every strategy to have a bull line without them. The owner wrote bull lines that
+all name `{gainer}`, for three strategies, and the content check refused them.
+A content error stops a StalkleHeads match from starting, so the mode could not
+be played.
+
+**Decision.** If no MARKET line can be said before year 1, the trader answers
+with a STRATEGY line (how it trades). TIP already does this when a trader has
+nothing to recommend. The content check no longer asks for a bull line without
+year slots; a strategy that has one still says it.
+
+**Why not the other ways.** A case of its own for "no year yet" is eight more
+slots to write for one turn (D298). Silence looks broken. A stand-in word would
+be invented text.
+
+**Rules out.** Counting on a MARKET line being said before year 1. A bull line
+without year slots is also said after any bull year, so it cannot be written
+only for the opening; `stage=opening` in its conditions (D368) does that.

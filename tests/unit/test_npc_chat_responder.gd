@@ -300,6 +300,30 @@ func test_before_year_one_a_market_line_with_a_year_slot_is_never_said() -> void
 		assert_eq(responder.reply(trader.id, "market?", fresh.state, &"p0"), "Nothing yet.")
 
 
+func test_before_year_one_with_only_year_slot_lines_the_market_gets_the_strategy() -> void:
+	# D438. Every trader, so every strategy; and once a year is in, the same
+	# question gets the MARKET line again.
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
+	var responder: NpcChatResponder = _responder(_market_lines("Moved {move}."))
+	for trader: NpcTraderState in fresh.state.market.desk.traders:
+		assert_eq(
+			responder.reply(trader.id, "market?", fresh.state, &"p0"),
+			_label(NpcChatLine.Topic.STRATEGY, NpcChatLine.Case.ANY, trader.strategy),
+		)
+	fresh.play(1)
+	for trader: NpcTraderState in fresh.state.market.desk.traders:
+		assert_string_starts_with(responder.reply(trader.id, "market?", fresh.state, &"p0"), "Moved ")
+
+
+func test_every_shipped_trader_answers_about_the_market_before_year_one() -> void:
+	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
+	var responder: NpcChatResponder = _responder(NpcChatContent.load_dir())
+	for trader: NpcTraderState in fresh.state.market.desk.traders:
+		var reply: String = responder.reply(trader.id, "market?", fresh.state, &"p0")
+		assert_ne(reply, "", String(trader.id))
+		assert_false(reply.contains("{"), reply)
+
+
 func test_a_tip_is_what_the_traders_rule_picks_now() -> void:
 	var content: NpcChatContent = _labelled()
 	for line: NpcChatLine in content.lines:

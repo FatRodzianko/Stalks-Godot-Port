@@ -572,7 +572,8 @@ screen lists in full; traders may say it (D240).
 - **Asked about the market**, a trader may name the last year's figures: the
   mood, the index's move, and the companies that rose and fell most
   (D298; the slots are in text-slots.md). Before year 1 is played it answers
-  as in a bull year, with a line that names none of them.
+  as in a bull year, with a line that names none of them; if it has no such
+  line, it says how it trades instead (D438).
 - **Answered on the player's own machine.** Nothing is sent to the host, so the
   same message can get a different line on another machine. The same limit as
   any message applies: five in ten seconds.

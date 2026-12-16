@@ -132,17 +132,16 @@ about. Added on 2026-12-01 (decisions.md D298).
 - **Before year 1 has been played there is no last year.** A player can still
   ask about the market, and the answer is a Bull line, as with the market news
   in year 1. In that case **any line using a year slot is skipped**, so the
-  trader says one of its Bull lines that has none. That is why **every
-  strategy needs at least one MARKET / Bull line with no year slot**: the
-  tests report one that has none
-  (`no line for MARKET (VALUE, bull) without a year slot`). Bear lines may all
-  use them, because a bear year has always been played.
+  trader says one of its Bull lines that has none. **If it has no such line,
+  it answers with a STRATEGY line** (how it trades) instead (decisions.md
+  D438), so every MARKET line, Bull or Bear, may use year slots.
 
 Examples:
 
 - MARKET, Bull: `Index up {move}. {gainer} led at {gainer_move}.`
 - MARKET, Bear: `Down {move}. Stay away from {loser}.`
-- MARKET, Bull, with no year slot, for before year 1: `Early days. Looks good.`
+- MARKET, Bull, with no year slot: `Early days. Looks good.` Optional. It can
+  be said before year 1, and also after any bull year.
 
 ### The other chat slots
 
