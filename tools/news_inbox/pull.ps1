@@ -58,21 +58,21 @@ if ($incoming.Count -eq 0) {
 }
 
 # The workflow's commits are checked before anything is merged (D358): each
-# may change news books only, and add no section but a news block or a script
+# may change news and chat books only, and add no section but a news block or a script
 # from src/data/. Godot loads these files when the project opens, and a
 # GDScript section in one would run. Commits of your own are not checked.
 $safeHeader = '^\+\[(sub_resource type="Resource" id="[A-Za-z0-9_-]+"|ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+")\]$'
 $suspect = @()
 foreach ($sha in @(git log --format='%H' --author='github-actions\[bot\]' HEAD..origin/main)) {
     foreach ($file in @(git diff-tree --no-commit-id --name-only -r $sha)) {
-        if ($file -notmatch '^src/data/news/[a-z_]+\.tres$') { $suspect += "$($sha.Substring(0, 7)) changes $file" }
+        if ($file -notmatch '^src/data/(news|chat)/[a-z_]+\.tres$') { $suspect += "$($sha.Substring(0, 7)) changes $file" }
     }
     foreach ($line in @(git show --format= -U0 $sha)) {
         if ($line -match '^\+\[' -and $line -notmatch $safeHeader) { $suspect += "$($sha.Substring(0, 7)) adds $line" }
     }
 }
 if ($suspect.Count -gt 0) {
-    Write-Host 'Stopped: a commit from the news workflow holds something that is not news:' -ForegroundColor Red
+    Write-Host 'Stopped: a commit from the news workflow holds something that is not news or chat:' -ForegroundColor Red
     $suspect | ForEach-Object { Write-Host "  $_" }
     Write-Host 'Nothing was changed. Do not open the project until this is understood (docs/development.md, "Writing news from a phone").'
     exit 1
@@ -112,5 +112,5 @@ foreach ($sha in @(git log --format='%H' "$before..HEAD" --no-merges)) {
     git log -1 --format='%b' $sha | Where-Object { $_ } | ForEach-Object { Write-Host "    $_" }
 }
 if (-not $Opening) { Write-Host 'Open the project in Godot again.' }
-Write-Host 'New lines are in src/data/news/news_inbox.tres until you File away; edited lines are changed in their own books.'
+Write-Host 'New news lines are in src/data/news/news_inbox.tres until you File away; chat replies and edited lines are in their own books.'
 exit 0

@@ -33,7 +33,13 @@ extends RefCounted
 ## committed, so it numbers its own apart and cannot collide with them
 ## (decisions.md D356). Marked and unmarked ids are counted separately.
 static func next_id(line: Resource, taken: Array[StringName], marker: String = "") -> StringName:
-	var prefix: String = "%s_%s" % [prefix_for(line), marker]
+	return next_id_after(prefix_for(line), taken, marker)
+
+
+## `next_id` for a prefix already worked out, such as that of a desk trader's
+## chat reply (`ChatRequest.make_line`), which is not a news item.
+static func next_id_after(stem: String, taken: Array[StringName], marker: String = "") -> StringName:
+	var prefix: String = "%s_%s" % [stem, marker]
 	# A plain prefix match, not a regex: an id may hold characters a regex
 	# would read as syntax (D358).
 	var highest: int = 0

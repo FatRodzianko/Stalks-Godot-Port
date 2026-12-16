@@ -13,6 +13,9 @@ extends SceneTree
 ## The rules come from the game's own classes: the slot's fields from
 ## `SlotTemplates`, the id from `NewsIdMaker`, the text from
 ## `NewsBookTextWriter`. Nothing here decides a rule of its own.
+##
+## A desk trader's chat reply (`ChatRequest`, D441) goes through `_run_chat`
+## instead, and is written and checked the same way.
 
 
 func _initialize() -> void:
@@ -33,6 +36,8 @@ func _run(work: String) -> Dictionary:
 	DirAccess.remove_absolute(work.path_join("state.json"))
 	var json: String = FileAccess.get_file_as_string(work.path_join("request.json"))
 	var result: Dictionary = NewsInboxResult.start(json, "apply")
+	if ChatRequest.is_chat(json):
+		return _run_chat(work, json, result)
 	var request: NewsRequest = NewsRequest.parse(json)
 	if not request.error.is_empty():
 		return NewsInboxResult.failed(result, request.error)
@@ -77,7 +82,6 @@ func _run(work: String) -> Dictionary:
 		if not refusal.is_empty():
 			return NewsInboxResult.failed(result, refusal)
 
-	var file_path: String = ProjectSettings.globalize_path(book_path)
 	var before: String = FileAccess.get_file_as_string(book_path)
 	var written: Dictionary
 	if request.action == NewsRequest.ADD:
@@ -87,6 +91,75 @@ func _run(work: String) -> Dictionary:
 		for field: StringName in changed:
 			values[field] = line.get(field)
 		written = NewsBookTextWriter.set_fields(before, request.id, values, line)
+	var state: Dictionary = {
+		"key": String(line.get("id")),
+		"lines": NewsSnapshot.of_library(library),
+		"action": request.action,
+		"row": String(request.row),
+		"subject": String(request.subject),
+		"subject_is_industry": request.subject_is_industry,
+		"cell": request.cell,
+	}
+	return _write(work, result, library, line, book_path, written, state)
+
+
+## `_run` for a chat reply. A new one goes into its strategy's own book: there
+## is no inbox for chat (D441).
+func _run_chat(work: String, json: String, result: Dictionary) -> Dictionary:
+	var request: ChatRequest = ChatRequest.parse(json)
+	if not request.error.is_empty():
+		return NewsInboxResult.failed(result, request.error)
+	var library: ContentLibrary = ContentLibrary.load_from()
+	library.load_fundamentals()
+	var lines: Dictionary[String, String] = NewsSnapshot.of_library(library)
+	var line: NpcChatLine = null
+	var book_path: String = ""
+	var written: Dictionary
+	if request.action == NewsRequest.ADD:
+		var taken: Array[StringName] = []
+		for each: NpcChatLine in library.chat.lines:
+			taken.append(each.id)
+		line = request.make_line(taken)
+		book_path = ChatRequest.book_path(request.strategy)
+		written = NewsBookTextWriter.append_line(FileAccess.get_file_as_string(book_path), line)
+	else:
+		for each: NpcChatLine in library.chat.lines:
+			if each.id == request.id:
+				line = each
+		book_path = _chat_book_of(request.id)
+		if line == null or book_path.is_empty():
+			return NewsInboxResult.failed(result, "There is no chat reply %s." % request.id)
+		var stale: String = request.stale_reason(line)
+		if not stale.is_empty():
+			return NewsInboxResult.failed(result, stale)
+		line.text = request.text
+		written = NewsBookTextWriter.set_fields(
+			FileAccess.get_file_as_string(book_path), line.id, {ChatRequest.TEXT: line.text}, line,
+		)
+	var state: Dictionary = {
+		"key": NewsSnapshot.chat_key(line.id),
+		"lines": lines,
+		"action": request.action,
+		"chat": true,
+	}
+	return _write(work, result, library, line, book_path, written, state)
+
+
+## The chat book holding the line `id`, or empty.
+func _chat_book_of(id: StringName) -> String:
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		var path: String = ChatRequest.book_path(strategy)
+		if not NewsBookTextWriter.find_item(FileAccess.get_file_as_string(path), id).is_empty():
+			return path
+	return ""
+
+
+## Checks `written`, the book's new text, then writes the state file and the
+## book. `state` holds what only the caller knows; the rest is added here.
+func _write(
+	work: String, result: Dictionary, library: ContentLibrary, line: Resource, book_path: String,
+	written: Dictionary, state: Dictionary,
+) -> Dictionary:
 	if not String(written[NewsBookTextWriter.ERROR]).is_empty():
 		return NewsInboxResult.failed(result, written[NewsBookTextWriter.ERROR])
 	# The last check before anything is written: whatever went wrong above, a
@@ -96,23 +169,15 @@ func _run(work: String) -> Dictionary:
 	if not unsafe.is_empty():
 		return NewsInboxResult.failed(result, unsafe)
 
-	var state: Dictionary = {
-		"errors": library.all_problems(),
-		"lines": NewsSnapshot.of(library.news),
-		"id": String(line.get("id")),
-		"expected": NewsSnapshot.line_text(line),
-		"book": book_path,
-		"action": request.action,
-		"row": String(request.row),
-		"subject": String(request.subject),
-		"subject_is_industry": request.subject_is_industry,
-		"cell": request.cell,
-	}
+	state["errors"] = library.all_problems()
+	state["id"] = String(line.get("id"))
+	state["expected"] = NewsSnapshot.line_text(line)
+	state["book"] = book_path
 	var state_file: FileAccess = FileAccess.open(work.path_join("state.json"), FileAccess.WRITE)
 	state_file.store_string(JSON.stringify(state, "\t"))
 	state_file.close()
 
-	var book_file: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
+	var book_file: FileAccess = FileAccess.open(ProjectSettings.globalize_path(book_path), FileAccess.WRITE)
 	if book_file == null:
 		return NewsInboxResult.failed(result, "Could not write %s." % book_path)
 	book_file.store_string(written[NewsBookTextWriter.TEXT])

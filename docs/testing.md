@@ -195,6 +195,7 @@ A full run takes under ten minutes (D325). The networked tests account for most 
 | `test_news_filter.gd` | **The News Flow tab's filter (D241)**, news-flow-chart.md §7.1: an empty filter letting everything through; a kind alone; an industry's market news, headlines and whispers; a company's market news, company news and whispers; Include (any) adding what could be about the subject, and not untargeted market news; a mood only for the kinds that have one; a move taking in company news; every part at once; a chain matching when any member does; an item with two moves matching either, all five only with (any) (D242); lines for any company of an industry matching it, and its companies only with (any) (D243); a line with a movement condition naming a company or industry matching that subject, of any kind, chatter included, and a condition on its own subject or industry adding nothing (D365) | 15 |
 | `test_content_coverage.gd` | **The content coverage tool** (D346): how each slot of the owner's list is decided from the lines that exist, mostly on a tiny world built in memory, the last few on the real content and requirements file; see "What `test_content_coverage.gd` covers" below | 29 |
 | `test_news_inbox.gd` | **The remote news editor's Godot side** (D356, D357, D360): the line made for each coverage cell, the text writer, the request checks, the `p` ids and File away, writing only in the run's own folder; see "The remote news editor" below | 20 |
+| `test_news_inbox_chat.gd` | **The news page's Chat tab, Godot's side** (D441): help for every kind of reply, the request checks, writing into a copy of a chat book; see "The remote news editor" below | 13 |
 | `test_move_conditions.gd` | **Movement conditions on news lines (D302).** The check on hand-made moves: no conditions always allowed, any one enough, each target reading its own move (a named industry or company, its own subject, its own industry), a company not trading never satisfying one. Each kind drawn only when its conditions hold in a played match: an industry headline on Energy's move, company news on its own and its industry's move, chatter on the company its trader picked, a whisper on the year just played; market news read from this year's moves before its dollars, its own subject being its target. The validator's six refusals; a condition saved in a book and read back; the tool's target dropdown and the `Needs:` text. Also one scene-tree test in `test_news_flow_chart_ui.gd`: **Move Conditions** rows added, ticked, retargeted, undone and removed. **D429:** a condition on a company read on a company's move bands and one on an industry on an industry's, so a 20% fall is DOWN for a company and CRASH for an industry | 14 |
 | `test_chain_rules.gd` | **Chained news plays once per run (D347).** The owner's two cases: a follower not running ahead of what it requires, a start not restarting before its follower; a second run; a follower never shown needing its start; a start waiting for every link further down and for every branch; a follower of two waiting for both and holding both; no time limit; a line that plays once, a start that plays once making the story play once, a spent follower and a link cut off by one not holding their start; the bag letting a freed start join the fewest drawn at equal odds, unchanged outside chains and plain for a pool of only starts; a chain line at most once a year; `shown_through` holding the last year shown; a made-up chain taking turns over a 20-year match; the shipped chains never running ahead or restarting early over 20 seeds of 20 years | 19 |
 | `test_editor_smoke_check.gd` | **The News Flow tool in a real editor (D300).** Starts the Godot editor headless on this project with `-- --news-flow-smoke-check`; the plugin then opens every news item in the Inspector and the News Flow tab, prints a pass line and quits. Fails if the editor crashes. The only test that sees news items as the editor holds them (placeholders, D224); about 30 seconds | 1 |
@@ -1214,6 +1215,21 @@ hand (manual-testing.md, BX).
   `chained` as the local report, the required kinds adding up to the page's
   own total.
 
+**What `test_news_inbox_chat.gd` covers** (D441):
+- every kind of reply (159) has help, an example, and a meaning and a sample for
+  each slot; the states add up to the coverage report's;
+- every slot offered, and every example reply, passes the game's own check;
+  every example question really asks its topic (`NpcChatResponder.understand`);
+- requests refused for a kind of reply that does not exist, a name that could
+  break out of the book, an empty or placeholder text, one too long, any field
+  but the words, and an edit of a line that changed since;
+- every shipped chat book passes the section check; a reply added to or changed
+  in a copy of one loads back, and every other reply is as it was.
+
+It does not check that the explanations are true: they are prose that follows
+`NpcDesk.target_for` and `NpcChatResponder`. Read `chat_help.gd` again when
+either changes.
+
 **What was checked by hand, not by the suite** (2026-12-06):
 - **The editor leaves written text alone.** A mixed inbox of eight lines of
   every kind, and an edited placeholder in `market.tres`, written by the
@@ -1251,6 +1267,16 @@ hand (manual-testing.md, BX).
   commit message listed `<id> (<book>)` for both. `pull.ps1` against a local
   bare repository: a clash in `market.tres` named the phone's line under the
   file and changed nothing; a clean pull listed the line under its commit.
+- **D441 on Linux**, the check and commit jobs as before (2026-12-16): a batch of
+  eight with a placeholder replaced, a second reply for the same kind and a news
+  edit (all three committed), a slot the kind cannot use, a curly quote, a stale
+  edit, a `.tres` injection in the trader type and one in the words (each refused
+  with a reason); a patch touching a script and one adding a GDScript section to
+  a chat book, both refused by the commit job. In the browser, at phone and
+  desktop width with GitHub's API replaced by a stand-in: writing, slot buttons,
+  each mistake named, a second line, editing, changing a ready line, Send all,
+  and a refused line coming back. Not checked: opening and saving a phone-written
+  chat book in the editor.
 - **D361 on Linux**, the same way: a paired line for BoobTube's Crash cell
   with `mkt_bear_crash_3` (committed, written with `requires_same_year` as the
   editor writes it, and the cell read DONE in the published data), a second

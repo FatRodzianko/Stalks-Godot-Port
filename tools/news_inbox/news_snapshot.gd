@@ -15,6 +15,19 @@ static func of(news: NewsContent) -> Dictionary[String, String]:
 	return found
 
 
+## `of`, with every desk-trader chat reply beside the news (D441). A reply's
+## key is marked (`chat_key`), because a chatter line's id can look the same.
+static func of_library(library: ContentLibrary) -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = of(library.news)
+	for line: NpcChatLine in library.chat.lines:
+		found[chat_key(line.id)] = line_text(line)
+	return found
+
+
+static func chat_key(id: StringName) -> String:
+	return "Chat reply %s" % id
+
+
 ## One line's fields, in its script's order, as `name=value` lines. Movement
 ## conditions are written out field by field, not as objects.
 static func line_text(line: Resource) -> String:

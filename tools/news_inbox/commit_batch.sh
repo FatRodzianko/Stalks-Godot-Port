@@ -42,19 +42,19 @@ if [ ! -s "$IN/batch.patch" ]; then
 	exit 1
 fi
 
-# The patch must change existing news books and nothing else: no new, deleted
+# The patch must change existing news or chat books and nothing else: no new, deleted
 # or renamed file, no mode change, no section that is not news.
 if [ -n "$(git apply --summary "$IN/batch.patch")" ]; then
 	fail "Refused: the change adds, removes or renames a file."
 fi
-if git apply --numstat "$IN/batch.patch" | cut -f3 | grep -vqE '^src/data/news/[a-z_]+\.tres$'; then
-	fail "Refused: the change touches a file that is not a news book."
+if git apply --numstat "$IN/batch.patch" | cut -f3 | grep -vqE '^src/data/(news|chat)/[a-z_]+\.tres$'; then
+	fail "Refused: the change touches a file that is not a news or chat book."
 fi
 if grep -E '^\+\[' "$IN/batch.patch" | grep -vE \
 	-e '^\+\[sub_resource type="Resource" id="[A-Za-z0-9_-]+"\]$' \
 	-e '^\+\[ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+"\]$' \
 	| grep -q .; then
-	fail "Refused: the change adds a section that is not news."
+	fail "Refused: the change adds a section that is not news or chat."
 fi
 
 # Committed only on the main it was checked on, so what is committed is what

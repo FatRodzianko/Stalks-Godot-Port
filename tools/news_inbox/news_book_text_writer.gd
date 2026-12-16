@@ -1,6 +1,6 @@
 class_name NewsBookTextWriter
 extends RefCounted
-## Changes a news book's `.tres` file **as text**, exactly as the Godot editor
+## Changes a news or chat book's `.tres` file **as text**, exactly as the Godot editor
 ## would have written it, touching nothing else in the file (decisions.md D356).
 ##
 ## **Why text and not `ResourceSaver`.** A save from a headless script (not the
@@ -40,12 +40,15 @@ const BLOCK_ORDER: Array[StringName] = [
 
 const MOVE_CONDITION_SCRIPT: String = "res://src/data/move_condition.gd"
 
-## The section headers a news book may hold (D358). Anything else, above all a
+## The list a chat book keeps its replies in (D441).
+const CHAT_LIST: StringName = &"lines"
+
+## The section headers a news or chat book may hold (D358). Anything else, above all a
 ## `GDScript` sub-resource, whose code Godot would run on loading the book, is
-## refused by `unsafe_reason`.
+## refused by `unsafe_reason`. A book the editor has never saved has no uids.
 const SAFE_HEADERS: Array[String] = [
-	r'^\[gd_resource type="Resource" script_class="NewsBook" format=3 uid="uid://[a-z0-9]+"\]$',
-	r'^\[ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+"\]$',
+	r'^\[gd_resource type="Resource" script_class="(NewsBook|NpcChatBook)" format=3( uid="uid://[a-z0-9]+")?\]$',
+	r'^\[ext_resource type="Script"( uid="uid://[a-z0-9]+")? path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+"\]$',
 	r'^\[sub_resource type="Resource" id="[A-Za-z0-9_-]+"\]$',
 	r'^\[resource\]$',
 ]
@@ -58,9 +61,9 @@ const ID_PATTERN: String = "^[a-z0-9_-]+$"
 ## `text` with `line` added as a new item of its kind. `line` has its id. The
 ## result's `TEXT` is the new file, or its `ERROR` says why not.
 static func append_line(text: String, line: Resource) -> Dictionary:
-	var kind: int = NewsKind.of(line)
-	if kind < 0:
-		return _failed("That is not a news item.")
+	var list_name: StringName = _list_of(line)
+	if list_name.is_empty():
+		return _failed("That is not a news item or a chat reply.")
 	var news_id: String = String(line.get("id"))
 	if RegEx.create_from_string(ID_PATTERN).search(news_id) == null:
 		return _failed("The new line's id is not safe to write.")
@@ -99,14 +102,13 @@ static func append_line(text: String, line: Resource) -> Dictionary:
 		blocks += _block(condition_id, conditions[index], ext_ids, [] as Array[String])
 	var item_id: String = "Resource_%s" % news_id
 	blocks += _block(item_id, line, ext_ids, condition_ids)
-	edits.append({&"at": _block_position(text, all, resource, kind), &"cut": 0, &"put": blocks})
+	edits.append({&"at": _block_position(text, all, resource, list_name), &"cut": 0, &"put": blocks})
 
-	var list_name: StringName = NewsKind.list_name(kind)
 	var props: Array[Dictionary] = properties(text, resource)
 	var existing: Dictionary = _prop_named(props, list_name)
 	if existing.is_empty():
 		var value: String = 'Array[ExtResource("%s")]([SubResource("%s")])' % [ext_ids[line_script], item_id]
-		edits.append({&"at": _list_line_position(props, kind), &"cut": 0, &"put": "%s = %s\n" % [list_name, value]})
+		edits.append({&"at": _list_line_position(props, list_name), &"cut": 0, &"put": "%s = %s\n" % [list_name, value]})
 	else:
 		var close: int = existing[&"value_end"] - 2
 		if text.substr(close, 2) != "])":
@@ -128,7 +130,7 @@ static func set_fields(text: String, id: StringName, values: Dictionary, templat
 	var edits: Array[Dictionary] = []
 	for field: StringName in values:
 		if not order.has(field):
-			return _failed("A %s has no field %s." % [NewsKind.display_name(NewsKind.of(template)), field])
+			return _failed("The line has no field %s." % field)
 		var value: Variant = values[field]
 		var is_default: bool = value == script.get_property_default_value(field)
 		var existing: Dictionary = _prop_named(props, field)
@@ -170,7 +172,7 @@ static func unsafe_reason(text: String) -> String:
 			if regex.search(header) != null:
 				safe = true
 		if not safe:
-			return "Refused: the book would hold a section that is not news (%s)." % header.left(60).c_escape()
+			return "Refused: the book would hold a section that is not news or chat (%s)." % header.left(60).c_escape()
 	return ""
 
 
@@ -267,6 +269,16 @@ static func _field_order(item: Resource) -> Array[StringName]:
 	return order
 
 
+## The book's list `line` belongs in, or empty when it is no book's item.
+static func _list_of(line: Resource) -> StringName:
+	if line is NpcChatLine:
+		return CHAT_LIST
+	var kind: int = NewsKind.of(line)
+	if kind < 0:
+		return &""
+	return NewsKind.list_name(kind)
+
+
 static func _conditions_of(line: Resource) -> Array:
 	var stored: Variant = line.get(&"move_conditions")
 	if stored is Array:
@@ -276,22 +288,22 @@ static func _conditions_of(line: Resource) -> Array:
 
 # --------------------------------------------------------------- positions
 
-## Where a new item of `kind` goes: after the last item of its list; with
+## Where a new item of the list `own_list` goes: after the last item of its list; with
 ## none, before the first block of a later list's first item; with none of
 ## those either, before `[resource]`.
-static func _block_position(text: String, all: Array[Dictionary], resource: Dictionary, kind: int) -> int:
+static func _block_position(text: String, all: Array[Dictionary], resource: Dictionary, own_list: StringName) -> int:
 	var props: Array[Dictionary] = properties(text, resource)
 	var starts: Dictionary[String, Dictionary] = {}
 	for section: Dictionary in all:
 		var header: String = section[&"header"]
 		if header.begins_with("[sub_resource"):
 			starts[_attribute(header, "id")] = section
-	var own: Array[String] = _refs(_value_of(text, _prop_named(props, NewsKind.list_name(kind))))
+	var own: Array[String] = _refs(_value_of(text, _prop_named(props, own_list)))
 	if not own.is_empty() and starts.has(own[-1]):
 		return starts[own[-1]][&"end"]
 	var after: bool = false
 	for list_name: StringName in BLOCK_ORDER:
-		if list_name == NewsKind.list_name(kind):
+		if list_name == own_list:
 			after = true
 			continue
 		if not after:
@@ -310,9 +322,9 @@ static func _block_position(text: String, all: Array[Dictionary], resource: Dict
 
 ## Where a new list line goes in `[resource]`: after `script` and the lists
 ## written before it.
-static func _list_line_position(props: Array[Dictionary], kind: int) -> int:
+static func _list_line_position(props: Array[Dictionary], own_list: StringName) -> int:
 	var position: int = -1
-	var own_index: int = LIST_ORDER.find(NewsKind.list_name(kind))
+	var own_index: int = LIST_ORDER.find(own_list)
 	for prop: Dictionary in props:
 		var key: StringName = prop[&"key"]
 		if key == &"script" or (LIST_ORDER.has(key) and LIST_ORDER.find(key) < own_index):

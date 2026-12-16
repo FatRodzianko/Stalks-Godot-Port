@@ -89,6 +89,15 @@ table.report tr.ind td { background:var(--raised); font-weight:600; }
 .mini.part { background:#3a2e12; color:var(--warn); }
 .mini.none { background:#3a1d1a; color:var(--miss); }
 .chatrole { width:110px; font-size:13px; }
+.chatrow { display:flex; gap:10px; align-items:center; text-align:left; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+.chatrow .grow { display:flex; flex-direction:column; gap:2px; }
+.chatrow .chip { flex:none; width:84px; }
+.help > * + * { margin-top:6px; }
+.notes, ol.sub { margin:6px 0 0; padding-left:20px; }
+.say { padding:8px 11px; border-radius:10px; background:var(--raised); overflow-wrap:anywhere; width:fit-content; max-width:92%; }
+.say.bot { background:#18263d; margin-left:auto; }
+.slots > div { display:flex; gap:10px; align-items:center; padding:4px 0; }
+.slots .tok { flex:none; }
 .overlay { position:fixed; inset:0; z-index:4; background:var(--bg); display:flex; flex-direction:column; }
 
 /* Desktop: the form and the save steps sit in a right-hand column instead
@@ -96,7 +105,7 @@ table.report tr.ind td { background:var(--raised); font-weight:600; }
 @media (min-width: 900px) {
   .main { max-width:none; }
   .side { display:flex; flex-direction:column; width:440px; flex:none; border-left:1px solid var(--line); overflow:auto; }
-  .side:empty::before { content:"Pick a cell to write its line."; color:var(--soft); padding:20px; }
+  .side:empty::before { content:"Pick a cell or a kind of reply to write its line."; color:var(--soft); padding:20px; }
   .overlay.docked { position:static; inset:auto; z-index:auto; }
   .overlay.docked .backbtn { display:none; }
 }

@@ -1922,7 +1922,8 @@ nothing in `src/` refers to it. It reads the content through
 
 ### The remote news editor (D356, D357, D358)
 
-A phone page that writes news lines for coverage cells, and the GitHub
+A phone page that writes news lines for coverage cells, and the desk traders'
+chat replies (D441, straight into `src/data/chat/`), and the GitHub
 workflow behind it. Like the coverage page it is a tool beside the game:
 nothing in `src/` refers to it. Its one mark on the content is a book of its
 own, `src/data/news/news_inbox.tres`, where its new lines wait until **File
@@ -1956,6 +1957,9 @@ How a save flows:
 | `tools/news_inbox/news_inbox.gd` | `NewsInbox`: the inbox book's path, the `p` id marker, the longest text accepted |
 | `tools/news_inbox/slot_templates.gd` | `SlotTemplates`: for one coverage cell, the new line that fills it, with every field but the words. The inverse of `ContentCoverage`'s rules. Pure |
 | `tools/news_inbox/news_request.gd` | `NewsRequest`: one request from the page, parsed and checked; sets only the owner's fields. Pure |
+| `tools/news_inbox/chat_request.gd` | `ChatRequest`: the same for a desk trader's chat reply from the Chat tab; sets only the words (D441). Pure |
+| `tools/news_inbox/chat_help.gd` | `ChatHelp`: what each kind of chat reply is for, when it is said, an example and its slots (D441). Prose following `NpcDesk.target_for` and `NpcChatResponder`: read it again when they change. Pure |
+| `tools/news_inbox/chat_page_data.gd` | `ChatPageData`: the Chat tab's part of `coverage.json` (D441) |
 | `tools/news_inbox/news_book_text_writer.gd` | `NewsBookTextWriter`: adds a line to, or changes fields in, a book's `.tres` text, laid out as the editor writes it. Pure: text in, text out |
 | `tools/news_inbox/news_snapshot.gd` | `NewsSnapshot`: every news line as text, so the check can say a line changed |
 | `tools/news_inbox/news_inbox_result.gd` | `NewsInboxResult`: one line's result file |

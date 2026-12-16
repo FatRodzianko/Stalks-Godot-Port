@@ -78,6 +78,8 @@ static func data(coverage: ContentCoverage, library: ContentLibrary, generated: 
 		# The coverage report's own sections, shown in the Coverage tab (D366).
 		"kinds": CoveragePage.kinds(coverage, library.industries),
 		"chat": coverage.chat_roles(),
+		# Every kind of chat reply with its help, for the Chat tab (D441).
+		"chat_page": ChatPageData.data(coverage, library),
 		"chained": coverage.chained_count(),
 		"companies": companies,
 		"industries": industries,

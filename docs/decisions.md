@@ -17080,3 +17080,34 @@ different files get different keys and are refused as before.
 but hardly ever fits a year is not a problem to the checker. Company, industry,
 trader and stalk files still stop the match, and single player still gives no
 message when they do.
+
+### D441 - Chat replies are written on the news page, beside what each is for
+
+**Date:** 2026-12-16. **Asked for by:** the owner. Extends D356-D361.
+
+**Decision.**
+
+- **The news page has a Chat tab.** It lists every kind of desk-trader reply per
+  trader type. Opening one shows what the player asked, when the reply is said,
+  an example exchange, and each slot it can use with what that becomes.
+- **The kinds, slots and keywords come from the game's code; the explanations
+  are prose** in `tools/news_inbox/chat_help.gd`. The slots are the ones the
+  game's check accepts, less `{industry}` where it would always be empty (what an
+  INDEXER holds, what a PANIC trader tips). A test ties every example to the
+  game: the question asks its topic, the reply uses only offered slots.
+- **The examples are labeled as not being proposed wording.** The words of the
+  game's replies are the owner's.
+- **A mistake is named while typing**, and saving is off until it is fixed. The
+  workflow checks again with the game's own code, which is what decides.
+- **Only the words can be set.** A request names a trader type, topic and case by
+  the game's own enum names, or an id; `conditions` and `npc_id` stay as they are.
+- **Replies go into their strategy's own book, with no inbox.** Nearly every
+  first reply replaces a placeholder, which is already in that book, so an inbox
+  would only cover the extras. The cost: a pull stops if that book has
+  uncommitted changes on the PC.
+- The workflow's file checks allow `src/data/chat/` as well as `src/data/news/`,
+  with the same rule on what a book may hold (D358).
+
+**Rules out.** Giving a slot list or a count of kinds on the page by hand.
+
+**Not covered.** Conditions and a trader's own lines are still written on the PC.

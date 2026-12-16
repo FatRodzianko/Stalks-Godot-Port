@@ -614,6 +614,10 @@ The replies are in `src/data/chat/`, one file per strategy (`value.tres`,
 what it did, in a year it sold. Search the folder for `: placeholder` to find
 every one still to write.
 
+The easiest way to write them is the news page's **Chat** tab, on a phone or a
+PC: it says what each kind is for, with an example and its slots ("Writing chat
+replies", under "Writing news from a phone" below; decisions.md D441).
+
 To rewrite one in a text editor:
 
 1. Open the strategy's file, for example `src/data/chat/panic.tres`.
@@ -1157,8 +1161,9 @@ news, company news or a whisper. The cell fixes every field except the words
 line's amount starts at the cell's move: Crash -10, Down -5, Flat 5, Up 10,
 Surge 15; change it before saving if you want another (D369). It can also
 change the words of any line already written (D360), and write the paired
-company news rows (D361). Anything else, such as chains and chat replies, is
-done in the editor's News Flow tab.
+company news rows (D361). Its **Chat** tab writes the desk traders' chat
+replies (D441; "Writing chat replies" below). Anything else, such as chains and
+chatter, is done in the editor's News Flow tab.
 
 **Who can save.** Only somebody whose GitHub account can push to this
 repository, with a token made for it. The page is public but holds no data and
@@ -1258,6 +1263,41 @@ written. GitHub keeps only one waiting run of a workflow and cancels an older
 waiting one, so the page never queues a second (D357). Up to 60 lines go in one
 batch; any more stay ready for the next.
 
+#### Writing chat replies
+
+1. Tap **Chat** (bottom).
+2. Pick a trader type in the list at the top. Under it is what that trader does
+   each year. **How a reply is picked** opens the rules for matching a message
+   to a reply.
+3. Tap a kind of reply, for example **LAST MOVE · bought**. Untick **Pending
+   only** to see the kinds already written too.
+4. Read **What it is for**, **When** and the **Example**. The example shows what
+   kind of answer fits; it is not proposed wording.
+5. Type the reply. Under **Slots you can use here** is every slot this kind can
+   use, with what it becomes; tap one to put it in at the cursor.
+6. The line under the box shows how the reply reads in the game. A mistake, such
+   as a slot this kind cannot use, is named there and **Save to send later**
+   stays off until it is fixed. A warning about length can be ignored: the game
+   cuts a reply at 200 characters, and the warning assumes the longest names.
+7. Tap **Save to send later**, then send it from **Sync** as a news line.
+
+The first reply for a kind takes the placeholder's place. Open the same kind
+again to add another; several lines for one kind take turns. **Lines here** lists
+what is written, each with **Edit**.
+
+Curly quotes, long dashes and the one-character "..." a phone keyboard types are
+turned into plain ones, because the game cannot show them.
+
+The page cannot give a reply `conditions` or make it one trader's own
+(`npc_id`): do that in the editor. Editing such a line from the phone keeps both.
+
+Chat replies go straight into `src/data/chat/<type>.tres`, not into an inbox.
+If that file has changes on the PC that are not committed, the pull stops and
+names it; commit them and pull again.
+
+The page's explanations and examples are in `tools/news_inbox/chat_help.gd`. The
+kinds, the slots and the keywords come from the game's own code.
+
 #### Bringing the lines to the PC
 
 The lines are committed to `main` on GitHub. The easy way to have them in the
@@ -1282,7 +1322,8 @@ steps 1 to 3 below for you. By hand:
    commits it brought in.
 
    It also stops if a commit from the workflow changes a file that is not a
-   news book, or adds a section to a book that is not a news block. Godot
+   news or chat book, or adds a section to a book that is not a news or chat
+   block. Godot
    reads those files the moment the project opens, and a script section in one
    would run (D358). If it says **Do not open the project until this is
    understood**, don't: look at the commit it names on GitHub, and revert it

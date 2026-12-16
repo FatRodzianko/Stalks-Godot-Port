@@ -9,9 +9,10 @@ extends SceneTree
 ## otherwise:
 ## 1. the content validator reports no error it did not report before;
 ## 2. the line reloads with exactly the fields that were meant;
-## 3. every other news line is exactly as it was, and no other line appeared;
+## 3. every other news line and chat reply is exactly as it was, and no other line appeared;
 ## 4. for an add, the coverage cell it was written for now reads DONE; for an
-##    edit, the line no longer holds placeholder text.
+##    edit, the line no longer holds placeholder text. For a chat reply, its
+##    kind of reply now counts as written (D441).
 ## Updates `<work dir>/result.json`. Exits 0 when all hold, 1 when not.
 
 
@@ -52,9 +53,10 @@ func _check(work: String) -> String:
 		if not errors_before.has(error):
 			return error
 
-	var target: String = state["id"]
+	# The line's name in the snapshot: its id, marked for a chat reply.
+	var target: String = state["key"]
 	var before: Dictionary = state["lines"]
-	var after: Dictionary[String, String] = NewsSnapshot.of(library.news)
+	var after: Dictionary[String, String] = NewsSnapshot.of_library(library)
 	if not after.has(target):
 		return "%s did not load back from %s." % [target, String(state["book"]).get_file()]
 	if after[target] != state["expected"]:
@@ -70,6 +72,8 @@ func _check(work: String) -> String:
 		if not after.has(id):
 			return "%s disappeared." % id
 
+	if state.has("chat"):
+		return _chat_problem(library, state["id"])
 	var line: Resource = null
 	for each: Resource in library.news.all_lines():
 		if String(each.get("id")) == target:
@@ -79,6 +83,24 @@ func _check(work: String) -> String:
 	if state["action"] != NewsRequest.ADD:
 		return ""
 	return _cell_problem(library, state, target)
+
+
+## Empty when the chat reply `id` holds the owner's words and its kind of reply
+## counts as written. A reply with conditions is an extra that fills no slot
+## (D368), so only its words are checked.
+func _chat_problem(library: ContentLibrary, id: String) -> String:
+	var coverage: ContentCoverage = ContentCoverage.new(
+		library.companies, library.industries, library.news, library.chat,
+	)
+	for line: NpcChatLine in library.chat.lines:
+		if String(line.id) != id:
+			continue
+		if ContentCoverage.is_placeholder(line.text):
+			return "%s still reads as a placeholder." % id
+		if line.conditions.is_empty() and not coverage.is_chat_written(line.topic, line.strategy, line.case):
+			return "%s was written, but the coverage page does not count it." % id
+		return ""
+	return "%s did not load back." % id
 
 
 ## Empty when the cell the line was written for now reads DONE.

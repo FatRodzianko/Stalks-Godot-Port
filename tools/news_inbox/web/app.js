@@ -59,7 +59,7 @@ const store = {
 };
 
 let DATA = null;
-let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false, descriptionOpen: true, companySort: null };
+let view = { tab: "coverage", mode: "company", subject: "", pendingOnly: true, kindsOpen: false, companiesOpen: false, descriptionOpen: true, companySort: null, strategy: "", chatPendingOnly: true, chatRulesOpen: false };
 
 // Makes an element. Text is always set as text, never parsed as HTML.
 function el(tag, props = {}, ...children) {
@@ -192,6 +192,7 @@ function waitingByCell() {
   const counts = { edits: new Set() };
   const sending = store.batches.filter((batch) => batch.state === "sent").flatMap((batch) => batch.lines);
   for (const line of [...store.ready, ...sending]) {
+    if (line.request.kind === "chat") continue;
     if (line.request.action === "edit") counts.edits.add(line.request.id);
     const slot = line.request.slot;
     if (!slot) continue;
@@ -355,8 +356,7 @@ function companiesView() {
     el("div", { class: "tag", text: "Tap a row to open it above. Tap a column's name to sort by it: most written first, then fewest, then back by industry. Greyed columns are optional and not counted." }));
 }
 
-// Desk-trader chat replies, under Other. They are written in the traders'
-// own files on the PC, so the page counts them and writes none.
+// Desk-trader chat replies, counted under Other and written on the Chat tab.
 function chatView() {
   if (!DATA.chat) return null;
   return el("div", { class: "card" }, el("h3", { text: "Desk-trader chat replies" }),
@@ -364,7 +364,7 @@ function chatView() {
       el("span", { class: "chatrole", text: role.role }),
       el("div", { class: "grow bar" }, el("i", { style: `width:${role.slots ? 100 * role.done / role.slots : 0}%` })),
       mini(role.done, role.slots))),
-    el("div", { class: "tag", text: "Written in the traders' files on the PC." }));
+    el("button", { class: "btn", text: "Write chat replies", onclick: showChat }));
 }
 
 function rowView(row, waiting) {
@@ -495,6 +495,8 @@ function cellHelp(cell) {
 // - {action: "edit", id}: any written line (D360);
 // - {ready: key}: a line already ready to send, opened again to change it.
 function openForm(target) {
+  const reopened = target.ready && store.ready.find((each) => each.key === target.ready);
+  if (reopened && reopened.request.kind === "chat") { openChatForm(target); return; }
   let request, kind, fixed, tokens, values, draftKey, title;
   if (target.ready) {
     const line = store.ready.find((each) => each.key === target.ready);
@@ -584,7 +586,7 @@ function openForm(target) {
   const save = el("button", { class: "btn primary", text: target.ready ? "Save changes" : "Save to send later", onclick: () => {
     keepReady(draftKey, title, { ...request, fields: readFields() }, !!target.ready);
     closePanel();
-    view.tab === "sync" ? showSync() : showCoverage();
+    showTab();
   } });
   const remove = target.ready ? el("button", { class: "btn", text: "Remove from ready", onclick: () => {
     store.ready = store.ready.filter((each) => each.key !== draftKey);
@@ -663,6 +665,260 @@ function openPanel(title, children) {
 function closePanel() {
   const panel = $("panel");
   if (panel) panel.remove();
+}
+
+// ------------------------------------------------------------ chat
+// Desk-trader chat replies (decisions.md D441). Every kind of reply, with what
+// it is for, an example and the slots it can use, comes from the data
+// (chat_page_data.gd, chat_help.gd); the page only lays it out.
+
+function chatStrategy(key) {
+  return DATA.chat_page.strategies.find((each) => each.key === key) || DATA.chat_page.strategies[0];
+}
+
+function chatType(strategyKey, topic, kase) {
+  return chatStrategy(strategyKey).types.find((each) => each.topic === topic && each.case === kase);
+}
+
+// Which trader type, topic and case a chat request is for, or null when its
+// line is gone from the data.
+function chatPlace(request) {
+  return request.action === "add" ? request.chat_slot : DATA.chat_page.lines[request.id] || null;
+}
+
+// The ready and sending lines for one kind of reply.
+function chatWaiting(strategyKey, type) {
+  const sending = store.batches.filter((batch) => batch.state === "sent").flatMap((batch) => batch.lines);
+  const here = (line) => {
+    if (line.request.kind !== "chat") return false;
+    const place = chatPlace(line.request);
+    return place && place.strategy === strategyKey && place.topic === type.topic && place.case === type.case;
+  };
+  return { ready: store.ready.filter(here), sending: sending.filter(here) };
+}
+
+function showChat() {
+  view.tab = "chat";
+  markNav();
+  if (!DATA.chat_page) {
+    fill($("main"), el("div", { class: "card" }, el("div", { class: "sub", text: "Chat replies appear here after the News inbox workflow next runs." })));
+    return;
+  }
+  const strategy = chatStrategy(view.strategy);
+  view.strategy = strategy.key;
+  const picker = el("select", { onchange: (event) => { view.strategy = event.target.value; closePanel(); showChat(); } },
+    DATA.chat_page.strategies.map((each) => el("option", {
+      value: each.key, selected: each.key === strategy.key,
+      text: `${each.key} (${each.types.filter((type) => type.state === "done").length}/${each.types.length})`,
+    })));
+  const done = strategy.types.filter((type) => type.state === "done").length;
+  const total = strategy.types.length;
+  const pending = el("label", { class: "sub" },
+    el("input", { type: "checkbox", checked: view.chatPendingOnly, onchange: (event) => { view.chatPendingOnly = event.target.checked; showChat(); } }),
+    " Pending only");
+  const shown = strategy.types.filter((type) => !view.chatPendingOnly || type.state !== "done");
+  const readyCount = store.ready.length;
+  fill($("main"),
+    DATA.errors.length ? el("div", { class: "errors", text: "The content has problems: " + DATA.errors.join(" | ") }) : null,
+    readyCount ? el("button", { class: "btn", text: `${readyCount} line(s) ready to send`, onclick: showSync }) : null,
+    el("div", { class: "sub", text: "What a StalkleHeads desk trader answers when a player messages it. Pick a kind of trader, then tap a kind of reply." }),
+    picker,
+    el("div", { class: "card" },
+      el("b", { text: `${strategy.key} traders` }),
+      el("div", { class: "sub", text: strategy.rule }),
+      el("div", { class: "tag", text: `Said by ${strategy.traders.join(", ")}.` })),
+    chatRulesView(),
+    el("div", { class: "row" }, el("div", { class: "grow bar" }, el("i", { style: `width:${total ? 100 * done / total : 0}%` })), el("span", { class: "sub", text: `${done} / ${total}` })),
+    pending,
+    shown.length ? shown.map((type) => chatRow(strategy, type)) : el("div", { class: "sub", text: "Every kind of reply here is written." }),
+    el("div", { class: "tag", text: `Data from ${DATA.generated}.` }));
+}
+
+// How a message gets its reply, the same for every trader.
+function chatRulesView() {
+  return el("details", { class: "card", open: view.chatRulesOpen, ontoggle: (event) => { view.chatRulesOpen = event.currentTarget.open; } },
+    el("summary", {}, el("b", { text: "How a reply is picked" })),
+    el("ol", { class: "sub" },
+      el("li", { text: "A message that names a company gets a COMPANY reply." }),
+      el("li", { text: `Otherwise the first topic with a keyword in the message wins, tried in this order: ${DATA.chat_page.topic_order.join(", ")}.` }),
+      el("li", { text: "With neither, it gets a NOT UNDERSTOOD reply." }),
+      el("li", { text: "The second part of a kind, such as \"bought\", comes from what happened in the game, not from the player's words." }),
+      el("li", { text: "Several lines for one kind take turns: each is said once before any is said again." })));
+}
+
+function chatRow(strategy, type) {
+  const waiting = chatWaiting(strategy.key, type);
+  const count = waiting.ready.length + waiting.sending.length;
+  let state = STATE_LABELS[type.state];
+  if (type.state === "done") state = `✓ ${type.ids.length}`;
+  if (count) state = type.state === "done" ? `${state} +${count}` : `${count} ready`;
+  return el("button", { class: "chatrow", onclick: () => openChatForm({ strategy: strategy.key, type }) },
+    el("span", { class: "grow" }, el("b", { text: type.label }), el("span", { class: "sub", text: type.when || type.asked })),
+    el("span", { class: `chip s-${type.state}` + (count ? " s-queued" : ""), text: state }));
+}
+
+// What a kind of reply is for, when it is said, and an example.
+function chatHelp(type) {
+  return [
+    el("div", { class: "card help" }, el("h3", { text: "What it is for" }),
+      el("div", { text: type.asked }),
+      type.when ? el("div", {}, el("b", { text: "When: " }), type.when) : null,
+      type.notes.length ? el("ul", { class: "notes" }, type.notes.map((note) => el("li", { text: note }))) : null,
+      type.keywords.length ? el("details", {}, el("summary", { class: "sub", text: `Words that ask it (${type.keywords.length}) ▾` }), el("div", { class: "tag", text: type.keywords.join(", ") })) : null),
+    el("div", { class: "card help" }, el("h3", { text: "Example" }),
+      el("div", { class: "say", text: `Player: ${type.example.player}` }),
+      el("div", { class: "say bot", text: `Trader: ${type.example.reply}` }),
+      el("div", { class: "sub", text: `In the game: ${withSamples(type, type.example.reply)}` }),
+      el("div", { class: "tag", text: "It shows what kind of answer fits. It is not proposed wording." })),
+  ];
+}
+
+function withSamples(type, text) {
+  return type.slots.reduce((filled, each) => filled.split(each.slot).join(each.sample), text);
+}
+
+// What a phone keyboard types for plain quotes, dots and dashes, put back: the
+// game shows only plain characters, and one line.
+function plainText(text) {
+  return text.replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...")
+    .replace(/[–—]/g, "-").replace(/[ \s]+/g, " ").trim();
+}
+
+// Why the words cannot be saved, or "". GitHub checks them again with the
+// game's own code, which decides.
+function chatProblem(type, text) {
+  if (!text) return "Write the reply first.";
+  const strange = [...text].find((letter) => letter < " " || letter > "~");
+  if (strange) return `The game cannot show "${strange}".`;
+  const allowed = type.slots.map((each) => each.slot);
+  const used = text.match(/\{[^{}]*\}/g) || [];
+  const wrong = used.find((slot) => !allowed.includes(slot));
+  if (wrong) return `${wrong} is not a slot this kind of reply can use.`;
+  const bare = used.reduce((rest, slot) => rest.replace(slot, ""), text);
+  if (/[{}]/.test(bare)) return "A { or } is not part of a slot.";
+  if (bare.length > DATA.chat_page.max_length) return `The reply is too long: the game cuts it at ${DATA.chat_page.max_length} characters.`;
+  return "";
+}
+
+// The most characters the words can become once the slots are filled.
+function longestChat(text) {
+  return (text.match(/\{[^{}]*\}/g) || []).reduce((length, slot) => length - slot.length + (DATA.chat_page.longest[slot] || slot.length), text.length);
+}
+
+// The lines a kind of reply has, and those ready or sending, each to change.
+function chatLines(strategyKey, type) {
+  const waiting = chatWaiting(strategyKey, type);
+  const edited = new Set([...waiting.ready, ...waiting.sending].map((line) => line.request.id).filter(Boolean));
+  const written = type.ids.filter((id) => !DATA.chat_page.lines[id].placeholder && !edited.has(id));
+  if (!written.length && !waiting.ready.length && !waiting.sending.length) return null;
+  return el("div", { class: "card help" }, el("h3", { text: "Lines here" }), el("div", { class: "list" },
+    written.map((id) => {
+      const line = DATA.chat_page.lines[id];
+      const extras = [];
+      if (line.trader) extras.push(`only ${line.trader}`);
+      if (line.conditions.length) extras.push(`only when ${line.conditions.join(", ")}`);
+      return el("div", {}, el("div", { class: "grow" }, el("div", { class: "linetext", text: line.text }), el("div", { class: "tag", text: [id, ...extras].join(" · ") })),
+        el("button", { class: "btn", text: "Edit", onclick: () => openChatForm({ id }) }));
+    }),
+    waiting.ready.map((line) => el("div", {}, el("div", { class: "grow" }, el("div", { class: "linetext", text: line.request.fields.text }), el("div", { class: "tag", text: "Ready to send" })),
+      el("button", { class: "btn", text: "Change", onclick: () => openChatForm({ ready: line.key }) }))),
+    waiting.sending.map((line) => el("div", {}, el("div", { class: "grow" }, el("div", { class: "linetext", text: line.request.fields.text }), el("div", { class: "tag", text: "Being sent" }))))));
+}
+
+// target is one of:
+// - {strategy, type}: a kind of reply. It writes over the placeholder while
+//   there is one, and adds another line after that;
+// - {id}: a written line, to change;
+// - {ready: key}: a line already ready to send, opened again.
+function openChatForm(target) {
+  let request, draftKey, title, text = "", strategyKey, type;
+  if (target.ready) {
+    const line = store.ready.find((each) => each.key === target.ready);
+    const place = line && chatPlace(line.request);
+    if (!place) return;
+    request = line.request;
+    strategyKey = place.strategy;
+    type = chatType(place.strategy, place.topic, place.case);
+    text = request.fields.text;
+    draftKey = line.key;
+  } else {
+    let id = target.id;
+    if (!id) {
+      const waiting = chatWaiting(target.strategy, target.type);
+      const taken = [...waiting.ready, ...waiting.sending].map((line) => line.request.id);
+      id = target.type.ids.find((each) => DATA.chat_page.lines[each].placeholder && !taken.includes(each));
+    }
+    if (id) {
+      const line = DATA.chat_page.lines[id];
+      strategyKey = line.strategy;
+      type = chatType(line.strategy, line.topic, line.case);
+      // What the page showed: the line is refused if it changed since.
+      request = { kind: "chat", action: "edit", id, seen: { text: line.text } };
+      if (!line.placeholder) text = line.text;
+      draftKey = `chatedit:${id}`;
+    } else {
+      strategyKey = target.strategy;
+      type = target.type;
+      request = { kind: "chat", action: "add", chat_slot: { strategy: strategyKey, topic: type.topic, case: type.case } };
+      draftKey = `chat:${strategyKey}:${type.topic}:${type.case}`.toLowerCase();
+    }
+  }
+  if (!type) return;
+  title = `${strategyKey} · ${type.label}`;
+  const draft = store.draft(draftKey);
+  if (draft && draft.text !== undefined) text = draft.text;
+  const replaces = request.action === "edit" && DATA.chat_page.lines[request.id].placeholder;
+  let heading = "Another line";
+  if (target.ready) heading = "Change the line ready to send";
+  else if (replaces) heading = "Your reply";
+  else if (request.action === "edit") heading = `Edit ${request.id}`;
+
+  const input = el("textarea", { id: "chatText", oninput: () => { store.setDraft(draftKey, { text: input.value }); check(); } });
+  input.value = text;
+  const reads = el("div", { class: "sub linetext" });
+  const length = el("div", { class: "tag" });
+  const problem = el("div", { class: "errors", hidden: true });
+  const save = el("button", { class: "btn primary", text: target.ready ? "Save changes" : "Save to send later", onclick: () => {
+    const words = plainText(input.value);
+    if (chatProblem(type, words)) return;
+    keepReady(draftKey, title, { ...request, fields: { text: words } }, !!target.ready);
+    closePanel();
+    showTab();
+  } });
+  const remove = target.ready ? el("button", { class: "btn", text: "Remove from ready", onclick: () => {
+    store.ready = store.ready.filter((each) => each.key !== draftKey);
+    store.clearDraft(draftKey);
+    closePanel();
+    showTab();
+  } }) : null;
+  function check() {
+    const words = plainText(input.value);
+    const wrong = chatProblem(type, words);
+    const most = longestChat(words);
+    const limit = DATA.chat_page.max_length;
+    save.disabled = !!wrong;
+    problem.hidden = !wrong || !words;
+    problem.textContent = wrong;
+    reads.textContent = words && !wrong ? `In the game: ${withSamples(type, words)}` : "";
+    length.className = most > limit ? "warnbox" : "tag";
+    length.textContent = most > limit
+      ? `With the longest names this could reach about ${most} characters. The game cuts a reply at ${limit}.`
+      : `About ${most} of ${limit} characters at the longest.`;
+  }
+  const slots = el("div", { class: "slots" }, type.slots.map((each) => el("div", {},
+    el("button", { class: "tok", text: each.slot, onmousedown: (event) => event.preventDefault(),
+      onclick: () => insertToken(input, each.slot, () => { store.setDraft(draftKey, { text: input.value }); check(); }) }),
+    el("span", { class: "sub", text: each.meaning }))));
+  openPanel(title, [
+    ...chatHelp(type),
+    target.ready || target.id ? null : chatLines(strategyKey, type),
+    el("div", { class: "field" }, el("label", { for: "chatText", text: heading }), input, reads, problem, length),
+    el("div", { class: "card help" }, el("h3", { text: "Slots you can use here" }), slots,
+      el("div", { class: "tag", text: "The game swaps each one for the real thing. Tap one to put it in your reply." })),
+    save, remove,
+    el("div", { class: "tag", text: `Goes in ${chatStrategy(strategyKey).book}. Saved lines wait on this device until Send all on the Sync tab.` }),
+  ]);
+  check();
 }
 
 // ------------------------------------------------------------ sending
@@ -806,7 +1062,7 @@ async function showSync() {
           el("div", { text: line.label }),
           el("div", { class: "sub", text: line.request.fields.headline || line.request.fields.text || "" }),
           line.message ? el("div", { class: "errors", text: line.message }) : null),
-        el("button", { class: "btn", text: "Change", onclick: () => openForm({ ready: line.key }) })))) : el("div", { class: "sub", text: "Nothing yet. Save lines from the Coverage tab." }),
+        el("button", { class: "btn", text: "Change", onclick: () => openForm({ ready: line.key }) })))) : el("div", { class: "sub", text: "Nothing yet. Save lines from the Coverage or Chat tab." }),
       el("div", { style: "height:10px" }), send, message,
       inFlight ? el("div", { class: "tag", text: "A batch is still being written; Send all waits for it." }) : null),
     el("div", { class: "card" }, el("h2", { text: "Sent from this device" }),
@@ -833,7 +1089,15 @@ async function showSync() {
 
 function markNav() {
   $("navCoverage").classList.toggle("on", view.tab === "coverage");
+  $("navChat").classList.toggle("on", view.tab === "chat");
   $("navSync").classList.toggle("on", view.tab === "sync");
+}
+
+// Draws the tab the owner is on again.
+function showTab() {
+  if (view.tab === "sync") showSync();
+  else if (view.tab === "chat") showChat();
+  else showCoverage();
 }
 
 async function start() {
@@ -848,8 +1112,9 @@ async function start() {
 }
 
 $("navCoverage").onclick = () => { closePanel(); showCoverage(); };
+$("navChat").onclick = () => { closePanel(); showChat(); };
 $("navSync").onclick = () => { closePanel(); showSync(); };
-$("refreshBtn").onclick = async () => { await loadData().catch(() => {}); view.tab === "sync" ? showSync() : showCoverage(); };
+$("refreshBtn").onclick = async () => { await loadData().catch(() => {}); showTab(); };
 
 // Never inside another site's frame, where it could be overlaid and tapped
 // through. A frame-ancestors policy would do this, but GitHub Pages cannot send

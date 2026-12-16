@@ -20,7 +20,8 @@ WORK=/tmp/work
 OUT="$WORK/out"
 LINES="$WORK/lines.json"
 MAX_LINES=60
-# The page's keys: add:<row>:<subject>:<cell>:<random>, or edit:<id>.
+# The page's keys: add:<row>:<subject>:<cell>:<random> or edit:<id>, and for a
+# chat reply chat:<strategy>:<topic>:<case>:<random> or chatedit:<id>.
 KEY_PATTERN='^[a-z0-9:_-]{1,160}$'
 mkdir -p "$OUT"
 echo '[]' > "$LINES"
@@ -56,7 +57,7 @@ record_result() { # key, ok
 	fi
 }
 
-# Every section header the change adds must be a plain news block or a script
+# Every section header the change adds must be a plain news or chat block or a script
 # from src/data/. Checked here as well as in NewsBookTextWriter, before the
 # check step loads the book: Godot runs a GDScript section's code on load.
 unsafe_headers() {
@@ -96,7 +97,7 @@ for ((i = 0; i < count; i++)); do
 	fi
 	if [ -n "$(unsafe_headers)" ]; then
 		git checkout --quiet -- .
-		record "$key" false "" "" "Refused: writing this line added a section that is not news."
+		record "$key" false "" "" "Refused: writing this line added a section that is not news or chat."
 		continue
 	fi
 	if ! "$GODOT" --headless --path . --script res://tools/news_inbox/verify_request.gd -- "$WORK"; then
@@ -104,15 +105,15 @@ for ((i = 0; i < count; i++)); do
 		record_result "$key" false
 		continue
 	fi
-	# Exactly one news book may have changed since the lines before, and no
+	# Exactly one news or chat book may have changed since the lines before, and no
 	# file may have appeared.
 	changed=$(git diff --name-only)
 	appeared=$(git ls-files --others --exclude-standard)
 	if [ -n "$appeared" ] || [ "$(printf '%s\n' "$changed" | grep -c .)" -ne 1 ] \
-		|| ! printf '%s' "$changed" | grep -qE '^src/data/news/[a-z_]+\.tres$'; then
+		|| ! printf '%s' "$changed" | grep -qE '^src/data/(news|chat)/[a-z_]+\.tres$'; then
 		git checkout --quiet -- .
 		git clean --quiet -fd
-		record "$key" false "" "" "Writing this line changed something other than one news book."
+		record "$key" false "" "" "Writing this line changed something other than one news or chat book."
 		continue
 	fi
 	git add -- "$changed"

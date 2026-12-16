@@ -221,7 +221,7 @@ func chat_roles() -> Array[Dictionary]:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
 			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
 				slots += 1
-				if _chat_written(topic, strategy, value):
+				if is_chat_written(topic, strategy, value):
 					done += 1
 		roles.append({
 			"role": NpcStrategy.Value.keys()[strategy],
@@ -566,7 +566,7 @@ static func _condition_on_self(
 	return false
 
 
-func _chat_written(topic: NpcChatLine.Topic, strategy: NpcStrategy.Value, value: NpcChatLine.Case) -> bool:
+func is_chat_written(topic: NpcChatLine.Topic, strategy: NpcStrategy.Value, value: NpcChatLine.Case) -> bool:
 	for line: NpcChatLine in _chat.lines:
 		if line.topic == topic and line.strategy == strategy and line.case == value:
 			# A line with conditions is an optional extra, never the slot's

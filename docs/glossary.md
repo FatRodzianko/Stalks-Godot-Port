@@ -492,7 +492,7 @@ on the short one. Both are content, in a news book's Whisper Source Names.
 
 **News inbox** — `src/data/news/news_inbox.tres`, the book where lines written from the phone page wait until **File away inbox** in the News Flow tab moves each to its own book (decisions.md D356).
 
-**Remote news editor / news page** — the web page, on GitHub Pages, that writes news lines for coverage cells from a phone. Lines are saved on the phone and sent in batches; GitHub writes and checks them with the game's code (development.md, "Writing news from a phone"; D356, D357).
+**Remote news editor / news page** — the web page, on GitHub Pages, that writes news lines for coverage cells, and the desk traders' chat replies (D441), from a phone. Lines are saved on the phone and sent in batches; GitHub writes and checks them with the game's code (development.md, "Writing news from a phone"; D356, D357).
 
 **Ready line** — a line saved on the phone page and not yet sent. **Send all** sends the ready lines as one batch (D357).
 
