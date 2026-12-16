@@ -1,0 +1,15 @@
+{
+  "request_id": "2cd3ba40-fa0c-4105-840a-c07b6164f319",
+  "ok": true,
+  "commit": "97ffb5183c10b0abafe692ef30987afb5d8bef02",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "chatedit:chat_panic_greeting_1",
+      "ok": true,
+      "id": "chat_panic_greeting_1",
+      "book": "panic.tres",
+      "message": "Checked: chat_panic_greeting_1 is in panic.tres and fills its slot."
+    }
+  ]
+}
