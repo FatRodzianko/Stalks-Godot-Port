@@ -52,15 +52,21 @@ func test_the_shipped_lines_load_and_validate_clean() -> void:
 	assert_gt(content.lines.size(), 0)
 
 
-func test_every_slot_ships_with_exactly_one_placeholder_until_written() -> void:
+func test_every_slot_ships_with_at_least_one_general_line() -> void:
 	# The count the feasibility document gives the owner: 20 slots a strategy,
-	# 19 for SHORT, which cannot hold a company long.
+	# 19 for SHORT, which cannot hold a company long. Slots are counted, not
+	# lines: a slot may have as many lines as the owner writes.
 	var content: NpcChatContent = _shipped()
-	assert_eq(content.lines.size(), 7 * 20 + 19)
+	var slots: int = 0
 	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
 			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
-				assert_gt(content.lines_for(topic, strategy, value).size(), 0)
+				slots += 1
+				assert_gt(
+					content.lines_for(topic, strategy, value).size(), 0,
+					NpcChatLine.placeholder_for(topic, strategy, value),
+				)
+	assert_eq(slots, 7 * 20 + 19)
 
 
 func test_a_placeholder_names_its_topic_strategy_and_case() -> void:

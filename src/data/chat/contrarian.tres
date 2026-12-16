@@ -178,6 +178,7 @@ conditions = null
 
 [sub_resource type="Resource" id="Resource_qiucj"]
 script = ExtResource("1_q50jk")
+id = &"chat_contrarian_sign_off_2"
 topic = 9
 strategy = 2
 text = "f%& off, {player}"
