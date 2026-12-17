@@ -1,0 +1,169 @@
+{
+  "request_id": "6f8f8c8d-1653-48c5-a665-631f822d73b5",
+  "ok": true,
+  "commit": "008f5dc25c0d3faf68f7f7ec3961e6f21f7be661",
+  "message": "Committed all 23 line(s).",
+  "lines": [
+    {
+      "key": "chatedit:chat_momentum_greeting_1",
+      "ok": true,
+      "id": "chat_momentum_greeting_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_greeting_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_who_are_you_1",
+      "ok": true,
+      "id": "chat_momentum_who_are_you_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_who_are_you_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_strategy_1",
+      "ok": true,
+      "id": "chat_momentum_strategy_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_strategy_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_last_move_bought_1",
+      "ok": true,
+      "id": "chat_momentum_last_move_bought_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_last_move_bought_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_last_move_sold_1",
+      "ok": true,
+      "id": "chat_momentum_last_move_sold_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_last_move_sold_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_last_move_held_1",
+      "ok": true,
+      "id": "chat_momentum_last_move_held_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_last_move_held_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_holdings_holds_some_1",
+      "ok": true,
+      "id": "chat_momentum_holdings_holds_some_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_holdings_holds_some_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_holdings_holds_none_1",
+      "ok": true,
+      "id": "chat_momentum_holdings_holds_none_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_holdings_holds_none_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_company_likes_1",
+      "ok": true,
+      "id": "chat_momentum_company_likes_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_company_likes_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_company_neutral_1",
+      "ok": true,
+      "id": "chat_momentum_company_neutral_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_company_neutral_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_company_dislikes_1",
+      "ok": true,
+      "id": "chat_momentum_company_dislikes_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_company_dislikes_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_market_bull_1",
+      "ok": true,
+      "id": "chat_momentum_market_bull_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_market_bull_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_market_bear_1",
+      "ok": true,
+      "id": "chat_momentum_market_bear_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_market_bear_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_tip_1",
+      "ok": true,
+      "id": "chat_momentum_tip_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_tip_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chat:momentum:tip:any:696ca104",
+      "ok": true,
+      "id": "chat_momentum_tip_p1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_tip_p1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_my_trades_agrees_1",
+      "ok": true,
+      "id": "chat_momentum_my_trades_agrees_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_my_trades_agrees_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chat:momentum:my_trades:agrees:1d366e46",
+      "ok": true,
+      "id": "chat_momentum_my_trades_agrees_p1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_my_trades_agrees_p1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_my_trades_disagrees_1",
+      "ok": true,
+      "id": "chat_momentum_my_trades_disagrees_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_my_trades_disagrees_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_my_trades_no_trades_1",
+      "ok": true,
+      "id": "chat_momentum_my_trades_no_trades_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_my_trades_no_trades_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_sign_off_1",
+      "ok": true,
+      "id": "chat_momentum_sign_off_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_sign_off_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_not_understood_1",
+      "ok": true,
+      "id": "chat_momentum_not_understood_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_not_understood_1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chat:momentum:not_understood:any:ccb38893",
+      "ok": true,
+      "id": "chat_momentum_not_understood_p1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_not_understood_p1 is in momentum.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_momentum_off_topic_1",
+      "ok": true,
+      "id": "chat_momentum_off_topic_1",
+      "book": "momentum.tres",
+      "message": "Checked: chat_momentum_off_topic_1 is in momentum.tres and fills its slot."
+    }
+  ]
+}
