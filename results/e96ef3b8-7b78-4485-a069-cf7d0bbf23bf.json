@@ -1,0 +1,155 @@
+{
+  "request_id": "e96ef3b8-7b78-4485-a069-cf7d0bbf23bf",
+  "ok": true,
+  "commit": "56c6f3a86daf447d94b25f090b25094f2faddf9b",
+  "message": "Committed all 21 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:tech:1:334b073f",
+      "ok": true,
+      "id": "mkt_any_any_p56",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p56 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_greeting_1",
+      "ok": true,
+      "id": "chat_value_greeting_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_greeting_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_who_are_you_1",
+      "ok": true,
+      "id": "chat_value_who_are_you_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_who_are_you_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_strategy_1",
+      "ok": true,
+      "id": "chat_value_strategy_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_strategy_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_last_move_bought_1",
+      "ok": true,
+      "id": "chat_value_last_move_bought_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_last_move_bought_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_last_move_sold_1",
+      "ok": true,
+      "id": "chat_value_last_move_sold_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_last_move_sold_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_last_move_held_1",
+      "ok": true,
+      "id": "chat_value_last_move_held_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_last_move_held_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_holdings_holds_some_1",
+      "ok": true,
+      "id": "chat_value_holdings_holds_some_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_holdings_holds_some_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_holdings_holds_none_1",
+      "ok": true,
+      "id": "chat_value_holdings_holds_none_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_holdings_holds_none_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_company_likes_1",
+      "ok": true,
+      "id": "chat_value_company_likes_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_company_likes_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_company_neutral_1",
+      "ok": true,
+      "id": "chat_value_company_neutral_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_company_neutral_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_company_dislikes_1",
+      "ok": true,
+      "id": "chat_value_company_dislikes_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_company_dislikes_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_market_bull_1",
+      "ok": true,
+      "id": "chat_value_market_bull_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_market_bull_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_market_bear_1",
+      "ok": true,
+      "id": "chat_value_market_bear_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_market_bear_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_tip_1",
+      "ok": true,
+      "id": "chat_value_tip_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_tip_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_my_trades_agrees_1",
+      "ok": true,
+      "id": "chat_value_my_trades_agrees_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_my_trades_agrees_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_my_trades_disagrees_1",
+      "ok": true,
+      "id": "chat_value_my_trades_disagrees_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_my_trades_disagrees_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_my_trades_no_trades_1",
+      "ok": true,
+      "id": "chat_value_my_trades_no_trades_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_my_trades_no_trades_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_sign_off_1",
+      "ok": true,
+      "id": "chat_value_sign_off_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_sign_off_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_not_understood_1",
+      "ok": true,
+      "id": "chat_value_not_understood_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_not_understood_1 is in value.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_value_off_topic_1",
+      "ok": true,
+      "id": "chat_value_off_topic_1",
+      "book": "value.tres",
+      "message": "Checked: chat_value_off_topic_1 is in value.tres and fills its slot."
+    }
+  ]
+}
