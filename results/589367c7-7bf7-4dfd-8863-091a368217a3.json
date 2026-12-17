@@ -1,0 +1,141 @@
+{
+  "request_id": "589367c7-7bf7-4dfd-8863-091a368217a3",
+  "ok": true,
+  "commit": "085049ec5ba82ba52fbd886fa8f9e6a1e728cd31",
+  "message": "Committed all 19 line(s).",
+  "lines": [
+    {
+      "key": "chatedit:chat_short_greeting_1",
+      "ok": true,
+      "id": "chat_short_greeting_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_greeting_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_who_are_you_1",
+      "ok": true,
+      "id": "chat_short_who_are_you_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_who_are_you_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_strategy_1",
+      "ok": true,
+      "id": "chat_short_strategy_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_strategy_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_last_move_shorted_1",
+      "ok": true,
+      "id": "chat_short_last_move_shorted_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_last_move_shorted_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_last_move_covered_1",
+      "ok": true,
+      "id": "chat_short_last_move_covered_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_last_move_covered_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_last_move_held_1",
+      "ok": true,
+      "id": "chat_short_last_move_held_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_last_move_held_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_holdings_holds_some_1",
+      "ok": true,
+      "id": "chat_short_holdings_holds_some_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_holdings_holds_some_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_holdings_holds_none_1",
+      "ok": true,
+      "id": "chat_short_holdings_holds_none_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_holdings_holds_none_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_company_neutral_1",
+      "ok": true,
+      "id": "chat_short_company_neutral_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_company_neutral_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_company_dislikes_1",
+      "ok": true,
+      "id": "chat_short_company_dislikes_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_company_dislikes_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_market_bull_1",
+      "ok": true,
+      "id": "chat_short_market_bull_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_market_bull_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_market_bear_1",
+      "ok": true,
+      "id": "chat_short_market_bear_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_market_bear_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_tip_1",
+      "ok": true,
+      "id": "chat_short_tip_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_tip_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_my_trades_agrees_1",
+      "ok": true,
+      "id": "chat_short_my_trades_agrees_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_my_trades_agrees_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_my_trades_disagrees_1",
+      "ok": true,
+      "id": "chat_short_my_trades_disagrees_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_my_trades_disagrees_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_my_trades_no_trades_1",
+      "ok": true,
+      "id": "chat_short_my_trades_no_trades_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_my_trades_no_trades_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_sign_off_1",
+      "ok": true,
+      "id": "chat_short_sign_off_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_sign_off_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_not_understood_1",
+      "ok": true,
+      "id": "chat_short_not_understood_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_not_understood_1 is in short.tres and fills its slot."
+    },
+    {
+      "key": "chatedit:chat_short_off_topic_1",
+      "ok": true,
+      "id": "chat_short_off_topic_1",
+      "book": "short.tres",
+      "message": "Checked: chat_short_off_topic_1 is in short.tres and fills its slot."
+    }
+  ]
+}
