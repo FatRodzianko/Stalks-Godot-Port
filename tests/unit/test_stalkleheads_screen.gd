@@ -2545,6 +2545,8 @@ func test_a_ticker_in_the_chatter_opens_its_page() -> void:
 			linked += 1
 			assert_string_contains(line.words(), _state().stalk_by_id(stalk_id).definition.board_symbol())
 	assert_gt(linked, 0, "the desk traded something by year 5")
+	for index: int in lines.size():
+		assert_eq(lines[index].keeps_bottom_gap, index == lines.size() - 1, "only the last line keeps its gap")
 	for line: ChatterLine in lines:
 		var ids: Array[StringName] = line.linked_ids()
 		if ids.is_empty():

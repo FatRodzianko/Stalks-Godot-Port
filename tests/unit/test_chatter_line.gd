@@ -81,3 +81,24 @@ func test_it_stands_as_tall_as_a_table_text_label() -> void:
 		var line: ChatterLine = pair[1]
 		assert_eq(line.size.y, label.size.y, label.text)
 	assert_gt((pairs[1][0] as Label).get_line_count(), 1, "the second one wraps")
+
+
+## The last line of a list keeps the gap, so its underline stays clear of
+## what comes after it, the panel's frame on the DESK page (D442).
+func test_the_last_line_keeps_the_gap_under_it() -> void:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.theme = load(THEME_PATH) as Theme
+	add_child_autofree(box)
+	var label: Label = Label.new()
+	label.theme_type_variation = &"TableText"
+	label.custom_minimum_size.x = WIDTH
+	label.text = "Bought FARM"
+	box.add_child(label)
+	var line: ChatterLine = ChatterLine.new()
+	box.add_child(line)
+	line.show_line("Bought FARM", _links({"FARM": &"farm"}), WIDTH)
+	line.keeps_bottom_gap = true
+	for _frame: int in 3:
+		await wait_process_frames(1)
+	assert_eq(line.size.y, label.size.y + float(line.get_theme_constant(&"line_separation")))
+	assert_gt(line.get_theme_constant(&"line_separation"), 0)

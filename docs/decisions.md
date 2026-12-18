@@ -17156,6 +17156,11 @@ a bull year each PANIC trader picks its own company on purpose. Only 271 of the
   the first mockup. No Theme setting does this in Godot 4.7.2, so it is code. It
   measures only while it can be seen: a hidden page does not lay its text out
   again, and a line measured there came out hundreds of pixels tall.
+- **The last line keeps that gap** (`ChatterLine.keeps_bottom_gap`). The
+  underline is drawn in it: between entries a divider follows, but under the
+  last line the panel's frame came next, and the owner saw the underline
+  sitting on the frame in play. Keeping the 3 px there leaves the underline
+  clear of it; the page ends 3 px lower.
 
 **Rules out.** Folding a desk whose traders did the same trades but said
 different words; showing amounts in the chatter; a link that is not underlined

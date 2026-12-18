@@ -578,6 +578,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 15
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13
@@ -1767,6 +1768,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 15
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13
@@ -2111,6 +2113,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 15
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13

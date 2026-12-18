@@ -543,6 +543,11 @@ func _refresh_chatter(state: GameState) -> void:
 				if news.chatter.has(trader_id):
 					var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
 					_add_chatter_entry(state, trader_caption(trader.definition), trader_id, news, latest)
+	var lines: Array[ChatterLine] = chatter_line_nodes()
+	if not lines.is_empty():
+		# Room under the last line, so its underlined tickers stay clear of
+		# the panel's frame (D442).
+		lines[-1].keeps_bottom_gap = true
 	var any: bool = _chatter_list.get_child_count() > 0
 	_chatter_rule.visible = any
 	_chatter_title.visible = any

@@ -10,7 +10,9 @@ extends RichTextLabel
 ## color and padding. One difference is left for code: a `RichTextLabel` adds
 ## its line gap under the last line too, where a `Label` adds it only between
 ## lines, so each entry would stand 3 px taller. `_fit_height` takes that gap
-## off.
+## off, except under the last line of a list (`keeps_bottom_gap`): there its
+## links' underline would sit on whatever comes next, the panel's frame on the
+## DESK page, and the gap keeps it clear.
 ##
 ## A widget: it shows the words and the links it is given and knows nothing
 ## about the panel holding it.
@@ -18,6 +20,13 @@ extends RichTextLabel
 
 ## A ticker in the line was clicked.
 signal company_requested(stalk_id: StringName)
+
+
+## Keeps the gap under its last line, for the last line of a list.
+var keeps_bottom_gap: bool = false:
+	set(value):
+		keeps_bottom_gap = value
+		_queue_fit()
 
 
 func _init() -> void:
@@ -130,11 +139,14 @@ func _queue_fit() -> void:
 
 
 ## Its height is its lines and the gaps between them, as a `Label`'s is; the
-## gap a `RichTextLabel` puts under its last line is left out.
+## gap a `RichTextLabel` puts under its last line is left out, unless
+## `keeps_bottom_gap`.
 func _fit_height() -> void:
 	if not is_inside_tree() or not is_visible_in_tree() or size.x < custom_minimum_size.x:
 		return
-	var height: float = maxf(0.0, get_content_height() - get_theme_constant(&"line_separation"))
+	var height: float = get_content_height()
+	if not keeps_bottom_gap:
+		height = maxf(0.0, height - get_theme_constant(&"line_separation"))
 	if custom_minimum_size.y != height:
 		custom_minimum_size.y = height
 
