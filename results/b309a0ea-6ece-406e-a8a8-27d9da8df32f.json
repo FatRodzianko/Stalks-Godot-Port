@@ -1,0 +1,239 @@
+{
+  "request_id": "b309a0ea-6ece-406e-a8a8-27d9da8df32f",
+  "ok": true,
+  "commit": "15d1f925fbff7cc127e50e2ff5ac746473f17f2a",
+  "message": "Committed all 33 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:tech:4:66e8ed67",
+      "ok": true,
+      "id": "mkt_bull_surge_p16",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p16 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:tech:3:27c22673",
+      "ok": true,
+      "id": "mkt_bull_up_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:tech:2:10af40b8",
+      "ok": true,
+      "id": "mkt_any_flat_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:tech:1:43fa6d12",
+      "ok": true,
+      "id": "mkt_bear_down_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:tech:0:f2239008",
+      "ok": true,
+      "id": "mkt_bear_crash_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:food:4:bd26bbf8",
+      "ok": true,
+      "id": "whisp_industry_rises_sharply_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_sharply_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:food:3:bff30818",
+      "ok": true,
+      "id": "whisp_industry_rises_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:food:0:dcb7cb28",
+      "ok": true,
+      "id": "whisp_industry_falls_sharply_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_sharply_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:food:1:81ece203",
+      "ok": true,
+      "id": "whisp_industry_falls_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:food:4:b1c3a801",
+      "ok": true,
+      "id": "mkt_any_any_p64",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p64 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:seed_genes:4:06c77896",
+      "ok": true,
+      "id": "mkt_any_any_p65",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p65 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:seed_genes:4:28c318f8",
+      "ok": true,
+      "id": "whisp_company_rises_sharply_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_sharply_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:seed_genes:3:544108e0",
+      "ok": true,
+      "id": "whisp_company_rises_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_rises_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:seed_genes:1:3a5c301f",
+      "ok": true,
+      "id": "whisp_company_falls_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:seed_genes:0:bcf88bac",
+      "ok": true,
+      "id": "whisp_company_falls_sharply_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_company_falls_sharply_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:seed_genes:3:55fb24d5",
+      "ok": true,
+      "id": "mkt_any_any_p66",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p66 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:seed_genes:0:b28a2a6f",
+      "ok": true,
+      "id": "mkt_any_any_p67",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p67 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:seed_genes:1:c1714519",
+      "ok": true,
+      "id": "mkt_any_any_p68",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p68 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:seed_genes:4:fc75f974",
+      "ok": true,
+      "id": "mkt_bull_surge_p17",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p17 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:seed_genes:3:03a874a2",
+      "ok": true,
+      "id": "mkt_bull_up_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:seed_genes:2:039199d0",
+      "ok": true,
+      "id": "mkt_any_flat_p16",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p16 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:seed_genes:1:17d489ab",
+      "ok": true,
+      "id": "mkt_bear_down_p16",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p16 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:seed_genes:0:2f362b20",
+      "ok": true,
+      "id": "mkt_bear_crash_p16",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p16 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:seed_genes:4:66d700c4",
+      "ok": true,
+      "id": "ind_food_any_p11",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p11 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:seed_genes:3:b2aa4ab8",
+      "ok": true,
+      "id": "ind_food_any_p12",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p12 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:seed_genes:2:abbb5b1c",
+      "ok": true,
+      "id": "ind_food_any_p13",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p13 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:seed_genes:0:0424ebff",
+      "ok": true,
+      "id": "ind_food_any_p14",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p14 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:industry_news_company_move:seed_genes:1:b6d342d9",
+      "ok": true,
+      "id": "ind_food_any_p15",
+      "book": "news_inbox.tres",
+      "message": "Checked: ind_food_any_p15 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:seed_genes:4:df022367",
+      "ok": true,
+      "id": "cnews_seed_genes_surge_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_seed_genes_surge_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:seed_genes:0:52e334df",
+      "ok": true,
+      "id": "cnews_seed_genes_crash_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_seed_genes_crash_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:seed_genes:1:26ddea25",
+      "ok": true,
+      "id": "cnews_seed_genes_down_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_seed_genes_down_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:seed_genes:3:6263a59e",
+      "ok": true,
+      "id": "cnews_seed_genes_up_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_seed_genes_up_p1 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:company_news_own_move:seed_genes:2:08480b03",
+      "ok": true,
+      "id": "cnews_seed_genes_flat_p1",
+      "book": "news_inbox.tres",
+      "message": "Checked: cnews_seed_genes_flat_p1 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
