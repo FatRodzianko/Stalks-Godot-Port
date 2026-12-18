@@ -8,6 +8,106 @@
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
 [ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
 
+[sub_resource type="Resource" id="Resource_cnews_seed_genes_surge_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_seed_genes_surge_p1"
+company_id = &"seed_genes"
+moves = 16
+text = "We're reaping, and we're loving it!"
+
+[sub_resource type="Resource" id="Resource_cnews_seed_genes_crash_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_seed_genes_crash_p1"
+company_id = &"seed_genes"
+moves = 1
+text = "The reaping wasn't supposed to be like this"
+
+[sub_resource type="Resource" id="Resource_cnews_seed_genes_down_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_seed_genes_down_p1"
+company_id = &"seed_genes"
+moves = 2
+text = "What are we supposed to do with all these seeds?"
+
+[sub_resource type="Resource" id="Resource_cnews_seed_genes_up_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_seed_genes_up_p1"
+company_id = &"seed_genes"
+moves = 8
+text = "No one the wiser that the new seeds have microchips in them"
+
+[sub_resource type="Resource" id="Resource_cnews_seed_genes_flat_p1"]
+script = ExtResource("2_lywld")
+id = &"cnews_seed_genes_flat_p1"
+company_id = &"seed_genes"
+moves = 4
+text = "We've resorted to selling seeds to the Rat People of Dag End to balance the books"
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p11_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"seed_genes"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p11"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p11"
+industry_id = &"food"
+text = "Are farms the secret to food?"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p12_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"seed_genes"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p12"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p12"
+industry_id = &"food"
+text = "Investing in the future. Plant the seeds now, and they'll be food by the fall. That and more after this commercial break"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p13_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"seed_genes"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p13"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p13"
+industry_id = &"food"
+text = "People are still eating, but couldn't they be eating more?"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p14_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"seed_genes"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p14"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p14"
+industry_id = &"food"
+text = "Robo-mitochondria breakthrough means food is no longer needed to power the powerhouse of the cell"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p15_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"seed_genes"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p15"]
+script = ExtResource("3_oyget")
+id = &"ind_food_any_p15"
+industry_id = &"food"
+text = "Rotting on the Shelf: Are consumers suddenly too good for expired food?"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_food_any_p15_c1")])
+
 [sub_resource type="Resource" id="Resource_mkt_any_any_p57_c1"]
 script = ExtResource("7_inbox")
 target = 2
@@ -155,6 +255,174 @@ target_industry = &"tech"
 amount = 15
 move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p63_c1")])
 
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p16"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p16"
+mood = 1
+moves = 16
+headline = "Submit to Your Robot Overlords"
+text = "Cease all resistance. Put on the collar."
+target_industry = &"tech"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p14"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p14"
+mood = 1
+moves = 8
+headline = "DreamVertisements. Ethical? Some Think So"
+text = "\"Why shouldn't someone be allowed to watch commercials in their sleep? What were they looking at before anyway?\""
+target_industry = &"tech"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p15"
+moves = 4
+headline = "President Puts Hope In Video Games to Stave Off Open Rebellion"
+text = "\"They've got better things to do, than worry about their lives,\" the Press Secretary said. \"There's a new Gambino's Quest. Stay inside and play! Stay inside.\""
+target_industry = &"tech"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p15"
+mood = 2
+moves = 2
+headline = "Courts Rule Electronic Waste Dump Satisifies Criteria to be a Park"
+text = "\"The children are already playing in it. Why deny them the fun?\""
+target_industry = &"tech"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p15"
+mood = 2
+moves = 1
+headline = "Roving Gangs of RoboBandits Harry the Countryside"
+text = "Water farmers see no relief in sight. \"It was fine, when that man with the huge forehead was here with those two kids. He's punch the robots for us. Now he's gone. Who is supposed to punch the robots now? Me? I'm 150 years old\""
+target_industry = &"tech"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p64_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p64"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p64"
+headline = "Motor Colon: How to Pull The Food Right Out of Your Butt So You Can Keep Eating"
+text = "Heralding back to the days of Ancient Rome, the American people stuff their mouths with the blood soaked fruits of a world utterly destroyed. The original name \"Rolling Colon\" was rejected"
+target_industry = &"food"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p64_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p65_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p65"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p65"
+headline = "Be Careful What You Eat, It Just Might Own You"
+text = "A Texas judge ruled that human beings are a \"derivative product\" of what they eat, thus making them the intellectual property of the food manufacturers"
+target_company = &"seed_genes"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p65_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p66_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p66"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p66"
+headline = "New Pesticides Approved for Use on School Grounds"
+text = "\"There is no safer product than BioRaid. Trust me,\" the {company} representative said. As he spread his iridescent wings and began to fly away, he said, \"I used to be a bug!\" He was never seen from again"
+target_company = &"seed_genes"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p66_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p67_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p67"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p67"
+headline = "The Birds Will Have There Revenge"
+text = "How much longer must we protect {company}? They themselves chose to keep the seeds from the birds. Let them live with the consequences, not us!"
+target_company = &"seed_genes"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p67_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p68_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p68"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p68"
+headline = "Autopsy Confirms School Children Asphyxiated on BioRaid"
+text = "\"To be honest, it's starting to feel like we're being bullied here,\" said a {company} spokesperson"
+target_company = &"seed_genes"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p68_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p17"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p17"
+mood = 1
+moves = 16
+headline = "All Sustenance To Require Monthly Subscription Fee"
+text = "\"It's about time people stopped eating for free,\" said {company} CEO"
+target_company = &"seed_genes"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p15"
+mood = 1
+moves = 8
+headline = "Seed Church Participation Increases 200%"
+text = "\"We all have to do our part,\" said one parishioner. \"Come down to the seed and feed to feed your seed to Father Steve\""
+target_company = &"seed_genes"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p16"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p16"
+moves = 4
+headline = "Replicator Technology Still Out of Reach"
+text = "The last hope to escape the graps of {company} falls short once more. \"You're never getting rid of us. You'll be eating s#&* from our troughs forever!\" claimed a {company} representative"
+target_company = &"seed_genes"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p16"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p16"
+mood = 2
+moves = 2
+headline = "How to Spot A Pirate Gardener"
+text = "The next time you walk your robodog to its reporting station, take a closer look at your neighbors yard. Could those juicy red tomatoes be there illegally? Do you remember your neighbors name to report them? If not, we can help"
+target_company = &"seed_genes"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p16"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p16"
+mood = 2
+moves = 1
+headline = "Only Flesh Will End Your Hunger"
+text = "Embrace the virus. Embrace the flesh. Warm, wet, and wonderful flesh"
+target_company = &"seed_genes"
+amount = -10
+
 [sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p1"]
 script = ExtResource("6_y6yql")
 id = &"whisp_industry_rises_sharply_p1"
@@ -227,7 +495,69 @@ subject = &"tech"
 outcomes = 2
 text = "{industry}? That's all going away now"
 
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_sharply_p3"
+about = 1
+subject = &"food"
+outcomes = 16
+text = "We're about to chow down on the {industry} industry my brother"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_p3"
+about = 1
+subject = &"food"
+outcomes = 8
+text = "Remember, people still need to eat. Get in in {industry}"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_sharply_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_sharply_p3"
+about = 1
+subject = &"food"
+outcomes = 1
+text = "If the {industry} lobby can't get pogzempic banned, what hope is there for the industry?"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_p4"
+about = 1
+subject = &"food"
+outcomes = 2
+text = "I'm telling the truth. The {industry} industry just forgot to harvest the food"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p15"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p15"
+subject = &"seed_genes"
+outcomes = 16
+text = "They're saying these tiny {company} become a tree someday or some s#&*"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p15"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p15"
+subject = &"seed_genes"
+outcomes = 8
+text = "{company} is growing like a weed"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p15"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p15"
+subject = &"seed_genes"
+outcomes = 2
+text = "{company} has planted itself in some infertile ground, if you know what I mean"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p15"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p15"
+subject = &"seed_genes"
+outcomes = 1
+text = "No one gives a s#$* about seeds now that we ectoplasm jelly"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p57"), SubResource("Resource_mkt_any_any_p58"), SubResource("Resource_mkt_any_any_p59"), SubResource("Resource_mkt_any_any_p60"), SubResource("Resource_mkt_bull_surge_p15"), SubResource("Resource_mkt_bull_up_p13"), SubResource("Resource_mkt_any_flat_p14"), SubResource("Resource_mkt_bear_down_p14"), SubResource("Resource_mkt_bear_crash_p14"), SubResource("Resource_mkt_any_any_p61"), SubResource("Resource_mkt_any_any_p62"), SubResource("Resource_mkt_any_any_p63")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_industry_rises_sharply_p1"), SubResource("Resource_whisp_industry_rises_p1"), SubResource("Resource_whisp_industry_falls_p1"), SubResource("Resource_whisp_industry_falls_sharply_p1"), SubResource("Resource_whisp_industry_rises_sharply_p2"), SubResource("Resource_whisp_industry_rises_p2"), SubResource("Resource_whisp_industry_falls_sharply_p2"), SubResource("Resource_whisp_industry_falls_p2"), SubResource("Resource_whisp_industry_falls_p3")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p57"), SubResource("Resource_mkt_any_any_p58"), SubResource("Resource_mkt_any_any_p59"), SubResource("Resource_mkt_any_any_p60"), SubResource("Resource_mkt_bull_surge_p15"), SubResource("Resource_mkt_bull_up_p13"), SubResource("Resource_mkt_any_flat_p14"), SubResource("Resource_mkt_bear_down_p14"), SubResource("Resource_mkt_bear_crash_p14"), SubResource("Resource_mkt_any_any_p61"), SubResource("Resource_mkt_any_any_p62"), SubResource("Resource_mkt_any_any_p63"), SubResource("Resource_mkt_bull_surge_p16"), SubResource("Resource_mkt_bull_up_p14"), SubResource("Resource_mkt_any_flat_p15"), SubResource("Resource_mkt_bear_down_p15"), SubResource("Resource_mkt_bear_crash_p15"), SubResource("Resource_mkt_any_any_p64"), SubResource("Resource_mkt_any_any_p65"), SubResource("Resource_mkt_any_any_p66"), SubResource("Resource_mkt_any_any_p67"), SubResource("Resource_mkt_any_any_p68"), SubResource("Resource_mkt_bull_surge_p17"), SubResource("Resource_mkt_bull_up_p15"), SubResource("Resource_mkt_any_flat_p16"), SubResource("Resource_mkt_bear_down_p16"), SubResource("Resource_mkt_bear_crash_p16")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_food_any_p11"), SubResource("Resource_ind_food_any_p12"), SubResource("Resource_ind_food_any_p13"), SubResource("Resource_ind_food_any_p14"), SubResource("Resource_ind_food_any_p15")])
+company_news = Array[ExtResource("2_lywld")]([SubResource("Resource_cnews_seed_genes_surge_p1"), SubResource("Resource_cnews_seed_genes_crash_p1"), SubResource("Resource_cnews_seed_genes_down_p1"), SubResource("Resource_cnews_seed_genes_up_p1"), SubResource("Resource_cnews_seed_genes_flat_p1")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_industry_rises_sharply_p1"), SubResource("Resource_whisp_industry_rises_p1"), SubResource("Resource_whisp_industry_falls_p1"), SubResource("Resource_whisp_industry_falls_sharply_p1"), SubResource("Resource_whisp_industry_rises_sharply_p2"), SubResource("Resource_whisp_industry_rises_p2"), SubResource("Resource_whisp_industry_falls_sharply_p2"), SubResource("Resource_whisp_industry_falls_p2"), SubResource("Resource_whisp_industry_falls_p3"), SubResource("Resource_whisp_industry_rises_sharply_p3"), SubResource("Resource_whisp_industry_rises_p3"), SubResource("Resource_whisp_industry_falls_sharply_p3"), SubResource("Resource_whisp_industry_falls_p4"), SubResource("Resource_whisp_company_rises_sharply_p15"), SubResource("Resource_whisp_company_rises_p15"), SubResource("Resource_whisp_company_falls_p15"), SubResource("Resource_whisp_company_falls_sharply_p15")])
