@@ -1,0 +1,64 @@
+{
+  "request_id": "7ff4e457-e604-4876-a8e6-21deac104f89",
+  "ok": true,
+  "commit": "9e327c3870836d873c31e4bad5f617033d8926e6",
+  "message": "Committed all 8 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:tech:0:6d30c931",
+      "ok": true,
+      "id": "mkt_any_any_p61",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p61 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:tech:4:4ecb26ed",
+      "ok": true,
+      "id": "whisp_industry_rises_sharply_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_sharply_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:tech:3:ca21beb0",
+      "ok": true,
+      "id": "whisp_industry_rises_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:tech:0:175e6634",
+      "ok": true,
+      "id": "whisp_industry_falls_sharply_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_sharply_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:tech:1:16801bbb",
+      "ok": true,
+      "id": "whisp_industry_falls_p2",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_p2 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:tech:1:a6ba306d",
+      "ok": true,
+      "id": "whisp_industry_falls_p3",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_p3 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:tech:3:80e5506d",
+      "ok": true,
+      "id": "mkt_any_any_p62",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p62 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:tech:4:2b877af6",
+      "ok": true,
+      "id": "mkt_any_any_p63",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p63 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
