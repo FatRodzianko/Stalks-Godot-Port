@@ -2473,12 +2473,87 @@ func test_chatter_sits_under_each_trader_and_on_the_desk_page() -> void:
 		shown += expected.size()
 	assert_gt(shown, 0)
 
-	var desk: PackedStringArray = []
+	assert_eq(_tabs().side_panel().chatter_lines(), _desk_chatter_expected())
+
+
+## The side panel's CHATTER as D442 says it should read, worked out here from
+## the year's news without the panel's own helpers: a desk whose traders all
+## said the same line is its role and that line; any other desk, each trader's
+## caption and line.
+func _desk_chatter_expected() -> PackedStringArray:
+	var news: YearNews = NewsSelector.latest(_state())
 	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	var order: Array[NpcStrategy.Value] = []
+	var members: Dictionary[NpcStrategy.Value, Array] = {}
 	for trader_id: StringName in latest.desk.trader_ids:
-		desk.append(SidePanel.trader_caption(_state().market.desk.trader_by_id(trader_id).definition))
-		desk.append(news.chatter[trader_id])
-	assert_eq(_tabs().side_panel().chatter_lines(), desk)
+		var strategy: NpcStrategy.Value = _state().market.desk.trader_by_id(trader_id).strategy
+		if not members.has(strategy):
+			order.append(strategy)
+			members[strategy] = []
+		members[strategy].append(trader_id)
+	var expected: PackedStringArray = []
+	for strategy: NpcStrategy.Value in order:
+		var desk: Array = members[strategy]
+		var lines: Dictionary[String, bool] = {}
+		for trader_id: StringName in desk:
+			lines[news.chatter.get(trader_id, "<none>")] = true
+		var first: NpcTraderDefinition = _state().market.desk.trader_by_id(desk[0]).definition
+		if desk.size() > 1 and lines.size() == 1 and news.chatter.has(desk[0]):
+			expected.append(SidePanel.trader_role(first))
+			expected.append(news.chatter[desk[0]])
+			continue
+		for trader_id: StringName in desk:
+			if news.chatter.has(trader_id):
+				expected.append(SidePanel.trader_caption(_state().market.desk.trader_by_id(trader_id).definition))
+				expected.append(news.chatter[trader_id])
+	return expected
+
+
+## D442: year after year, a desk that said one thing is one entry under its
+## role, and a desk whose traders said different things - the Panic desk in a
+## bull year, a Short trader covering while another shorts - keeps an entry
+## per trader. Both kinds come up within a few years.
+func test_a_desk_that_said_one_thing_is_one_entry() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	var one_entry: int = 0
+	var per_trader: int = 0
+	for _year: int in 8:
+		_session.set_ready(&"p0", true)
+		if _screen.news_panel() != null:
+			_screen.news_panel().close()
+		var shown: PackedStringArray = _tabs().side_panel().chatter_lines()
+		assert_eq(shown, _desk_chatter_expected(), "year %d" % _state().year)
+		for index: int in range(0, shown.size(), 2):
+			if shown[index].contains("("):
+				per_trader += 1
+			else:
+				one_entry += 1
+		assert_eq(_tabs().side_panel().chatter_rule_count(), shown.size() / 2 - 1, "a rule between each two entries")
+	assert_gt(one_entry, 0, "some desk said one thing")
+	assert_gt(per_trader, 0, "some desk did not")
+
+
+## D442: every ticker in a chatter line is a link to that stalk, and only the
+## stalks its trader traded; a click opens the company's page.
+func test_a_ticker_in_the_chatter_opens_its_page() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 5)
+	var lines: Array[ChatterLine] = _tabs().side_panel().chatter_line_nodes()
+	assert_false(lines.is_empty())
+	var linked: int = 0
+	for line: ChatterLine in lines:
+		for stalk_id: StringName in line.linked_ids():
+			linked += 1
+			assert_string_contains(line.words(), _state().stalk_by_id(stalk_id).definition.board_symbol())
+	assert_gt(linked, 0, "the desk traded something by year 5")
+	for line: ChatterLine in lines:
+		var ids: Array[StringName] = line.linked_ids()
+		if ids.is_empty():
+			continue
+		_tabs().select_tab(MarketTabs.Tab.MARKET)
+		line.click_link(ids[0])
+		assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+		assert_eq(_tabs().company_tab().shown_id(), ids[0])
+		break
 
 
 ## §8.2 rule 3: a slot nothing fills shows nothing - not even its heading.

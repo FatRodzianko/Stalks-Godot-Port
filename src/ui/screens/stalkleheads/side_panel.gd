@@ -2,14 +2,14 @@ class_name SidePanel
 extends ScrollContainer
 ## The StalkleHeads tabs' right-hand panel: **HOLDINGS** (cash, net worth, any
 ## loan, and every company you hold, with a box and SELL), **RANKINGS**, and
-## **THE DESK** (each NPC strategy's return, short interest, and each trader's
-## chatter about last year, when it has any - phase S8). One page at a
+## **THE DESK** (each NPC strategy's return, short interest, and the desk's
+## chatter about last year, when it has any - phase S8, D442). One page at a
 ## time; `MarketTabs` owns the three buttons that choose it, whether the panel
 ## shows at all, and the bright frame that sets it apart from the tab beneath
 ## (decisions.md D183, D184).
 ##
 ## On the desk page a bright rule divides THE DESK, SHORT INTEREST and CHATTER,
-## and a dark one each trader's chatter from the next (`Dividers`, D254).
+## and a dark one each chatter entry from the next (`Dividers`, D254).
 ##
 ## Asked for after the first play test: HELD on the board alone made a player
 ## hunt for what they owned. The base game lists your stalks beside the board,
@@ -512,10 +512,14 @@ func _refresh_short_interest(state: GameState) -> void:
 		row.set_cell_tooltip(1, "%d shares sold short" % entry[1])
 
 
-## Each trader that said something about last year, in the order they acted:
-## its name, faint, then the line, wrapped to the panel, and a dark rule
-## before the next trader's name. No chatter, no heading and no rule above it:
-## an empty slot shows nothing (design §8.2).
+## What the desk said about last year, a desk at a time, in the order they
+## acted. **A desk whose traders all said the very same line is one entry**,
+## its role faint, "Contrarian", then the line (D442); any other desk is an
+## entry per trader, its name faint, "A. Contrarian (Contrarian)", then its
+## line. Each line is wrapped to the panel, every ticker in it a link to its
+## company (`ChatterLine`), and a dark rule stands before each entry but the
+## first. No chatter, no heading and no rule above it: an empty slot shows
+## nothing (design §8.2).
 ##
 ## The chatter is the year's, so it is drawn once per year rather than on every
 ## broadcast, like the Market tab (D350).
@@ -530,34 +534,85 @@ func _refresh_chatter(state: GameState) -> void:
 	var news: YearNews = NewsSelector.latest(state)
 	var latest: EarningsYearResult = state.latest_result() as EarningsYearResult
 	if news != null and latest != null and latest.desk != null:
-		for trader_id: StringName in latest.desk.trader_ids:
-			if not news.chatter.has(trader_id):
+		for members: Array[StringName] in desks_in_order(state, latest.desk.trader_ids):
+			var first: NpcTraderState = state.market.desk.trader_by_id(members[0])
+			if said_as_one(members, news.chatter):
+				_add_chatter_entry(state, trader_role(first.definition), members[0], news, latest)
 				continue
-			var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
-			if _chatter_list.get_child_count() > 0:
-				_chatter_list.add_child(Dividers.minor())
-			var caption: Label = Label.new()
-			caption.text = trader_caption(trader.definition)
-			caption.theme_type_variation = &"TableNote"
-			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			caption.custom_minimum_size.x = LINE_WIDTH
-			_chatter_list.add_child(caption)
-			var line: Label = Label.new()
-			line.text = news.chatter[trader_id]
-			line.theme_type_variation = &"TableText"
-			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.custom_minimum_size.x = LINE_WIDTH
-			_chatter_list.add_child(line)
+			for trader_id: StringName in members:
+				if news.chatter.has(trader_id):
+					var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
+					_add_chatter_entry(state, trader_caption(trader.definition), trader_id, news, latest)
 	var any: bool = _chatter_list.get_child_count() > 0
 	_chatter_rule.visible = any
 	_chatter_title.visible = any
 	_chatter_list.visible = any
 
 
+## `trader_ids` split into desks, one per strategy, each desk's traders in
+## their order there, the desks in the order their first trader stands.
+static func desks_in_order(state: GameState, trader_ids: Array[StringName]) -> Array[Array]:
+	var desks: Array[Array] = []
+	var by_strategy: Dictionary[NpcStrategy.Value, int] = {}
+	for trader_id: StringName in trader_ids:
+		var trader: NpcTraderState = state.market.desk.trader_by_id(trader_id)
+		if trader == null:
+			continue
+		var strategy: NpcStrategy.Value = trader.strategy
+		if not by_strategy.has(strategy):
+			by_strategy[strategy] = desks.size()
+			var members: Array[StringName] = []
+			desks.append(members)
+		desks[by_strategy[strategy]].append(trader_id)
+	return desks
+
+
+## Whether a desk said one thing (D442): two or more traders, every one of
+## them with a line, and every line the same, word for word. A desk whose
+## traders only bought different amounts of the same stalks says one thing;
+## one that bought, where another of them only held, does not.
+static func said_as_one(members: Array[StringName], chatter: Dictionary[StringName, String]) -> bool:
+	if members.size() < 2:
+		return false
+	for trader_id: StringName in members:
+		if not chatter.has(trader_id) or chatter[trader_id] != chatter[members[0]]:
+			return false
+	return true
+
+
+## One entry: `caption`, faint, then `trader_id`'s line, its tickers links.
+func _add_chatter_entry(
+	state: GameState,
+	caption_text: String,
+	trader_id: StringName,
+	news: YearNews,
+	latest: EarningsYearResult,
+) -> void:
+	if _chatter_list.get_child_count() > 0:
+		_chatter_list.add_child(Dividers.minor())
+	var caption: Label = Label.new()
+	caption.text = caption_text
+	caption.theme_type_variation = &"TableNote"
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.custom_minimum_size.x = LINE_WIDTH
+	_chatter_list.add_child(caption)
+	var links: Dictionary[String, StringName] = {}
+	var traded: Array[StringName] = latest.desk.traded_by(trader_id, true)
+	traded.append_array(latest.desk.traded_by(trader_id, false))
+	for stalk_id: StringName in traded:
+		var row: StalkState = state.stalk_by_id(stalk_id)
+		if row != null:
+			links[row.definition.board_symbol()] = stalk_id
+	var line: ChatterLine = ChatterLine.new()
+	_chatter_list.add_child(line)
+	line.show_line(news.chatter[trader_id], links, LINE_WIDTH)
+	line.company_requested.connect(_on_chatter_line_company_requested)
+
+
 # ------------------------------------------------------------ for tests
 
-## The chatter as shown: name, line, name, line, the rules between them left
-## out (`chatter_rule_count`). Empty when hidden.
+## The chatter as shown: caption, line, caption, line, the rules between them
+## left out (`chatter_rule_count`). Empty when hidden.
 func chatter_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if not _chatter_list.visible:
@@ -565,10 +620,21 @@ func chatter_lines() -> PackedStringArray:
 	for child: Node in _chatter_list.get_children():
 		if child is Label:
 			lines.append((child as Label).text)
+		elif child is ChatterLine:
+			lines.append((child as ChatterLine).words())
 	return lines
 
 
-## How many dark rules divide the chatter: one between each two traders.
+## The chatter's lines, in order, captions left out.
+func chatter_line_nodes() -> Array[ChatterLine]:
+	var found: Array[ChatterLine] = []
+	for child: Node in _chatter_list.get_children():
+		if child is ChatterLine:
+			found.append(child as ChatterLine)
+	return found
+
+
+## How many dark rules divide the chatter: one between each two entries.
 func chatter_rule_count() -> int:
 	var count: int = 0
 	for child: Node in _chatter_list.get_children():
@@ -713,6 +779,11 @@ func _on_repay_button_pressed() -> void:
 
 
 func _on_short_row_pressed(stalk_id: StringName) -> void:
+	company_requested.emit(stalk_id)
+
+
+## A ticker in the chatter was clicked: its company, on the Company tab (D442).
+func _on_chatter_line_company_requested(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
 
 

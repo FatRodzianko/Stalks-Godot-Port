@@ -17111,3 +17111,52 @@ message when they do.
 **Rules out.** Giving a slot list or a count of kinds on the page by hand.
 
 **Not covered.** Conditions and a trader's own lines are still written on the PC.
+
+### D442 - A desk that said one thing is one chatter entry, and its tickers are links
+
+**Date:** 2026-12-17. **Asked for by:** the owner, about the CHATTER section of
+the side panel's DESK page only (not the chatter on Company pages): "Is it
+possible to make the stalk symbols clickable?", and, if and only if all members
+of a desk do the exact same action and differ only in amount, "Should the
+chatter just be collapsed to desk type?" Extends D254, D299.
+
+**What was found first.** The three traders of a desk do not always do the same
+thing. Every trader starts with the same cash and conviction and picks its target
+from its strategy alone (PANIC aside), but each rolls its own appetite every year
+(`NpcDesk.act`). Over 40 seeded matches of 30 years (1,200 years per desk) the
+lines of one desk differed in: GROWTH, INCOME, MOMENTUM never; CONTRARIAN 2
+years and VALUE 4, when one trader could not afford a whole share; INDEXER 155,
+"Bought MUTL" beside "Held" for the same reason; SHORT 166, one trader shorting
+more of its target while another covers some, by appetite; PANIC 863, because in
+a bull year each PANIC trader picks its own company on purpose. Only 271 of the
+1,200 years had every desk agreeing.
+
+**Decision.**
+
+- **A desk is one entry when every trader in it said the very same line**, word
+  for word: its role, faint, "Contrarian", then the line. Otherwise the desk is
+  an entry per trader, as before: "A. Contrarian (Contrarian)", then its line.
+  A desk of one trader is never folded. The test is the shown text, not the
+  trades, so it stays right if a trader is ever given lines of its own.
+  (`SidePanel.desks_in_order`, `SidePanel.said_as_one`.) Amounts are not shown;
+  a folded entry says only what all three did.
+- **Every ticker in a chatter line is a link** to that stalk's page on the
+  Company tab, the route of a whisper's company name (D299) and of the short
+  interest list (D222). Only the stalks that trader traded that year are
+  links, each wherever it stands as a word of its own. The line is a
+  `ChatterLine` (`src/ui/widgets/chatter_line.gd`), a `RichTextLabel`,
+  because a `Label` cannot hold a link; `SidePanel` passes its
+  `company_requested` on.
+- **A new Theme style, `TableRich`** (approved by the owner): `WhisperRich`'s
+  font, size, color and line gap with `TableText`'s 2 px padding, so a chatter
+  line stands exactly where the label it replaced stood.
+- **`ChatterLine` takes the gap a `RichTextLabel` adds under its last line off
+  its own height.** A `Label` puts its 3 px line gap only between lines; a
+  `RichTextLabel` puts it after every line, which made each entry 3 px taller in
+  the first mockup. No Theme setting does this in Godot 4.7.2, so it is code. It
+  measures only while it can be seen: a hidden page does not lay its text out
+  again, and a line measured there came out hundreds of pixels tall.
+
+**Rules out.** Folding a desk whose traders did the same trades but said
+different words; showing amounts in the chatter; a link that is not underlined
+text. Chatter on Company pages is unchanged.

@@ -20,14 +20,16 @@ extends Control
 ## the Market tab with the side panel closed, the year in review on its right
 ## (D189), and frame 61 the same scrolled to the bottom of the right half.
 ## Frame 66 is the Company tab, on a company the desk traded, scrolled to its NEWS and NPC ACTIVITY, each
-## trader's chatter under its line, and frame 72 the side panel's DESK page
-## scrolled to its CHATTER (phase S8). Frame 76 is the Market tab with its
+## trader's chatter under its line, and frame 70 the side panel's DESK page
+## scrolled to the bottom of its CHATTER (phase S8). Frame 76 is the Market tab with its
 ## whispers and their sources, and frame 81 its whisper history open over the
 ## right half (decisions.md D205). Frame 86 is the Exchange scrolled to the
 ## bond and the index, frame 91 the bond's own page and frame 98 a company's
 ## page scrolled to its earnings yield against the risk-free rate (D389); run
-## with `--quit-after 100` for these. A developer tool: `tools/` is not
-## exported.
+## with `--quit-after 100` for these. Frame 104 is the Market tab with the DESK
+## page scrolled to its CHATTER heading, each desk that said one thing as one
+## entry and every ticker underlined as a link (D442); run with
+## `--quit-after 106` for it. A developer tool: `tools/` is not exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -202,6 +204,15 @@ func _process(_delta: float) -> void:
 		95:
 			var page: ScrollContainer = tabs.company_tab().get_node("Scroll")
 			page.scroll_vertical = 130
+		100:
+			tabs.select_tab(MarketTabs.Tab.MARKET)
+			tabs.side_button(SidePanel.Page.DESK).pressed.emit()
+		102:
+			# The DESK page from its CHATTER heading down (D442).
+			var side: SidePanel = tabs.side_panel()
+			var rule_top: float = (side.get_node("%ChatterRule") as Control).get_global_rect().position.y
+			var page_top: float = (side.get_child(0) as Control).get_global_rect().position.y
+			side.scroll_vertical = int(rule_top - page_top)
 
 
 ## `-- --hover company|industry|holding|event|industries|industries-stripe|music|music-none` puts the mouse on

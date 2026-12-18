@@ -577,9 +577,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | x 4 w 
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | x 464 w 166 h 832
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13
@@ -700,9 +698,9 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | VBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | ChatterLine | TableRich
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | HSeparator | MinorRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableNote
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableText
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | HSeparator | SectionRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterTitle | Label | TableTitle
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/DeskHeader | CellRow | HeaderCard
@@ -1768,9 +1766,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | x 4 w 
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | x 464 w 166 h 832
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13
@@ -1919,9 +1915,9 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | VBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | ChatterLine | TableRich
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | HSeparator | MinorRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableNote
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableText
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | HSeparator | SectionRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterTitle | Label | TableTitle
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/DeskHeader | CellRow | HeaderCard
@@ -2114,9 +2110,7 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | x 4 w 
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame | x 462 w 174 h 224
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel | x 464 w 170 h 222
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | x 464 w 166 h 1046
-G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | x 464 w 166 h 832
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | x 464 w 166 h 2
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | x 464 w 166 h 12
 G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | x 464 w 166 h 13
@@ -2280,9 +2274,9 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage | VBoxContainer | TightVBox
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList | VBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/ChatterLine | ChatterLine | TableRich
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/HSeparator | HSeparator | MinorRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableNote
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterList/Label | Label | TableText
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterRule | HSeparator | SectionRule
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/ChatterTitle | Label | TableTitle
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideFrame/SidePanel/Pages/DeskPage/DeskHeader | CellRow | HeaderCard

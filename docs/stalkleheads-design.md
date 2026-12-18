@@ -1949,8 +1949,8 @@ section from the next and a dark green rule one item of a list from the next. On
 this tab: bright under the pinned title line, under the name line and description,
 under the earnings, ledger and yield, and under NEWS; dark between two traders in
 the NPC table. On MARKET: bright between THE MARKET and INDEX, BY YEAR. On the side
-panel's DESK page: bright over SHORT INTEREST and CHATTER, dark between two traders'
-chatter. A hidden section takes its rule with it (§8.2).
+panel's DESK page: bright over SHORT INTEREST and CHATTER, dark between two chatter
+entries (a desk that said one thing is one entry, D442). A hidden section takes its rule with it (§8.2).
 
 **The earnings table as built** (D307) is a grid: every cell lined, every second
 figure line striped, one character of padding each side, year columns 9 characters

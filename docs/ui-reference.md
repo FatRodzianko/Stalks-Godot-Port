@@ -188,14 +188,17 @@ bar, **the same on all three pages** (D371), in a bright one-pixel frame:
 - **RANKINGS**: PLAYER (what is left), NET WORTH 11, READY 6. PLAYER and NET WORTH
   sort.
 - **DESK**: THE DESK under STRATEGY 12 and RETURN 15, SHORT INTEREST under SYM 7
-  and SHORT 20, both striped and sortable, then CHATTER.
+  and SHORT 20, both striped and sortable, then CHATTER: an entry per desk
+  when its three traders said the same line, its role over the line, and
+  otherwise an entry per trader, its name over its line. Every ticker in a
+  line is a link to its company (D442).
 
 Money and counts too long for their cell are shortened to K, M, B, T or Q, cut and never
 rounded up, with the whole figure in the hover. Open on EXCHANGE always, in a column the board leaves free; on the
 other tabs only after one of its buttons is pressed, **over** the tab's right-hand
 side, and closed again by the same button or a change of tab (decisions.md D183,
 D184). On DESK a bright rule sits over SHORT INTEREST and over CHATTER, and a dark
-one between two traders' chatter (D254). Its three buttons, HOLDINGS, RANKINGS and
+one between two chatter entries (D254). Its three buttons, HOLDINGS, RANKINGS and
 DESK, span the panel's width exactly, each widened in proportion to its own width
 (D340).
 
