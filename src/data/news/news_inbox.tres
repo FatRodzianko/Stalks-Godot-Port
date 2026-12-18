@@ -6,6 +6,146 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p57_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p57"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p57"
+headline = "Come On Ride the Train, Yeah, It's a Rise (Choo! Choo!)"
+text = "No one at the {industry} conference seemed to remember what the exact words to the song were"
+target_industry = &"transport"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p57_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p58_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p58"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p58"
+headline = "The Airplanes Are in the Sky, Twice as High"
+text = "Take a look, the {industry} is soaring to new heights never before seen! Except by astronauts and many other pilots throughout the history of flight. Like the guys with no cabin and just goggles probably got this high a time or two, you know"
+target_industry = &"transport"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p58_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p59_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p59"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p59"
+headline = "Sovereign Citizens Win Drunk Driving Appeal"
+text = "{industry} experts are worried that public streets will no longer be safe following the surprise Supreme Court ruling. \"Wisconsin is a no go zone,\" said one expert"
+target_industry = &"transport"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p59_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p60_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p60"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p60"
+headline = "\"If You Live Under a Flight Path, Move,\" Transportation Secretary Reccomends"
+text = "\"The planes aren't going to stop falling any time soon,\" the secretary said. When asked how the investigation was going, they said, \"The SI refuses to look at the blackbox and demands we give them a white box instead\""
+target_industry = &"transport"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p60_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p15"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p15"
+mood = 1
+moves = 16
+headline = "Trillionaire Dies, Buys Train Tickets For Every American"
+text = "\"He loved trains,\" said the young widow. \"He wanted everyone to love them just as much. Except me. I didn't get a ticket. I didn't get anything\""
+target_industry = &"transport"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p13"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p13"
+mood = 1
+moves = 8
+headline = "Blasting Off! How Personalized Rocket Travel Took Off"
+text = "Residents used to look up in wander at the rocket contrail arcing over their fair town. Now, when you look up, you'd be forgiven if you forgot the sky used to be blue"
+target_industry = &"transport"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p14"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p14"
+moves = 4
+headline = "Train Life: Is It As Glamorous As It Looks?"
+text = "Can riding the rails be the answer you've been looking for this whole time?"
+target_industry = &"transport"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p14"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p14"
+mood = 2
+moves = 2
+headline = "Train Tipping. An Epidemic"
+text = "Train drivers have been keeping one eye over their shoulder ever since the MechaAgra workers had their firmware updated. \"I think we resemble the toys they give them when they're first turned on\""
+target_industry = &"transport"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p14"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p14"
+mood = 2
+moves = 1
+headline = "Facing The Train Head On: Not Recommended"
+text = "Experts advise that facing the train head on will cause fear and doubt to entire your mind. \"Turn away. Or, better yet, lay down. That's all you've done your whole life anyway\""
+target_industry = &"transport"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p1"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_sharply_p1"
+about = 1
+subject = &"transport"
+outcomes = 16
+text = "Get on board brother {industry} is taking off!"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_p1"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_p1"
+about = 1
+subject = &"transport"
+outcomes = 8
+text = "You love to see the {industry} Industry be driving force behind the economy, you know?"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_p1"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_p1"
+about = 1
+subject = &"transport"
+outcomes = 2
+text = "Expect the {industry} industry to go off the rails next year"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_sharply_p1"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_sharply_p1"
+about = 1
+subject = &"transport"
+outcomes = 1
+text = "The {industry} industry is crashing, with no survivors!"
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p57"), SubResource("Resource_mkt_any_any_p58"), SubResource("Resource_mkt_any_any_p59"), SubResource("Resource_mkt_any_any_p60"), SubResource("Resource_mkt_bull_surge_p15"), SubResource("Resource_mkt_bull_up_p13"), SubResource("Resource_mkt_any_flat_p14"), SubResource("Resource_mkt_bear_down_p14"), SubResource("Resource_mkt_bear_crash_p14")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_industry_rises_sharply_p1"), SubResource("Resource_whisp_industry_rises_p1"), SubResource("Resource_whisp_industry_falls_p1"), SubResource("Resource_whisp_industry_falls_sharply_p1")])
