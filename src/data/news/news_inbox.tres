@@ -113,6 +113,48 @@ text = "Experts advise that facing the train head on will cause fear and doubt t
 target_industry = &"transport"
 amount = -10
 
+[sub_resource type="Resource" id="Resource_mkt_any_any_p61_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p61"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p61"
+headline = "Dead Internet Theory, Literally True"
+text = "I use this as my last message. I thought, \"I hope someone gets this some day,\" but what is there to get? It's not even a joke"
+target_industry = &"tech"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p61_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p62_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p62"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p62"
+headline = "Are Robot Bosses Making Us Better Workers, Lovers?"
+text = "When John first found out his new boss was a robot, he was hesitant, and a bit anxious. John and his wife invited the RoboBoss9000 over for dinner, and their lives have never been the same. \"She almost never leaves the bedroom when he's here. Or they're here? It? Whatever\" John said about his new boss."
+target_industry = &"tech"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p62_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p63_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p63"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p63"
+headline = "CuddlePuddle, the New Consciousness Uploading Subscription Service, Goes Live"
+text = "\"You'll never die and you'll never be alone,\" said {industry} industry executive as he stepped into a pod like contraption. \"We'll all be one. You will never be able to escape us\""
+target_industry = &"tech"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p63_c1")])
+
 [sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p1"]
 script = ExtResource("6_y6yql")
 id = &"whisp_industry_rises_sharply_p1"
@@ -145,7 +187,47 @@ subject = &"transport"
 outcomes = 1
 text = "The {industry} industry is crashing, with no survivors!"
 
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_sharply_p2"
+about = 1
+subject = &"tech"
+outcomes = 16
+text = "Anything {industry} is hot right now literally and figuratively"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_p2"
+about = 1
+subject = &"tech"
+outcomes = 8
+text = "Everybody hates {industry} but the numbers are through the roof right now"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_sharply_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_sharply_p2"
+about = 1
+subject = &"tech"
+outcomes = 1
+text = "They're beating the Bots with rocks in the street"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_p2"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_p2"
+about = 1
+subject = &"tech"
+outcomes = 2
+text = "The luddites were right then, and they're right now. {industry} is done for"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_p3"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_p3"
+about = 1
+subject = &"tech"
+outcomes = 2
+text = "{industry}? That's all going away now"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p57"), SubResource("Resource_mkt_any_any_p58"), SubResource("Resource_mkt_any_any_p59"), SubResource("Resource_mkt_any_any_p60"), SubResource("Resource_mkt_bull_surge_p15"), SubResource("Resource_mkt_bull_up_p13"), SubResource("Resource_mkt_any_flat_p14"), SubResource("Resource_mkt_bear_down_p14"), SubResource("Resource_mkt_bear_crash_p14")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_industry_rises_sharply_p1"), SubResource("Resource_whisp_industry_rises_p1"), SubResource("Resource_whisp_industry_falls_p1"), SubResource("Resource_whisp_industry_falls_sharply_p1")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p57"), SubResource("Resource_mkt_any_any_p58"), SubResource("Resource_mkt_any_any_p59"), SubResource("Resource_mkt_any_any_p60"), SubResource("Resource_mkt_bull_surge_p15"), SubResource("Resource_mkt_bull_up_p13"), SubResource("Resource_mkt_any_flat_p14"), SubResource("Resource_mkt_bear_down_p14"), SubResource("Resource_mkt_bear_crash_p14"), SubResource("Resource_mkt_any_any_p61"), SubResource("Resource_mkt_any_any_p62"), SubResource("Resource_mkt_any_any_p63")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_industry_rises_sharply_p1"), SubResource("Resource_whisp_industry_rises_p1"), SubResource("Resource_whisp_industry_falls_p1"), SubResource("Resource_whisp_industry_falls_sharply_p1"), SubResource("Resource_whisp_industry_rises_sharply_p2"), SubResource("Resource_whisp_industry_rises_p2"), SubResource("Resource_whisp_industry_falls_sharply_p2"), SubResource("Resource_whisp_industry_falls_p2"), SubResource("Resource_whisp_industry_falls_p3")])
