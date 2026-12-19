@@ -75,14 +75,12 @@ func _ready() -> void:
 func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, linked: bool = true) -> void:
 	_source.text = source_words(line)
 	# Who it is and how their word has moved, when the mouse rests on the
-	# source (D306).
-	var tip: String = TermTips.fit(source_tooltip_words(line))
-	# Added after the wrapping: at up to 38 characters it is two over
-	# `TermTips.MAX_CHARS`, which would leave "time" alone on a line (D443).
+	# source (D306), then how often that rating is correct (D443).
+	var tip: String = source_tooltip_words(line)
 	var correct: String = correct_words(line)
 	if not correct.is_empty():
 		tip += "\n" + correct
-	_source.tooltip_text = tip
+	_source.tooltip_text = TermTips.fit(tip)
 	_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	var company: StringName = &""
 	if linked:

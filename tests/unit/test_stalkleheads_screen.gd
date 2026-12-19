@@ -2779,7 +2779,7 @@ func test_a_sources_full_name_shows_on_the_market_tab() -> void:
 		var tip: String = WhisperRow.source_tooltip_words(line)
 		if not line.is_about_squeeze():
 			tip += "\n" + WhisperRow.correct_words(line)
-		expected.append(tip)
+		expected.append(TermTips.fit(tip))
 		assert_true(expected[-1].begins_with(line.source_full_name + "
 "))
 	assert_gt(expected.size(), 0)

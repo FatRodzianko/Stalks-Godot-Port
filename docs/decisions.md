@@ -17190,8 +17190,8 @@ time". Rock Solid says 87%, Credible 65%, Hit-or-miss 57%, Gossip 35%.
   whispers came out alike, and so did a source whose word had moved.
 - **Not on a squeeze or crash whisper.** They came true 26% and 57% of the time
   whatever rating was shown.
-- **The line is added after `TermTips.fit`**, because at up to 38 characters it
-  is two over the limit and "time" would stand alone on a line.
+- **It wraps at 36 characters like every tooltip** (D184), so Questionable and
+  Hit-or-miss put "time" on a second line.
 
 **Rules out.** The exact-band chance on screen; a second copy of the odds in the
 tooltip.
