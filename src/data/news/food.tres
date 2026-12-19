@@ -240,6 +240,71 @@ industry_id = &"food"
 text = "Frozen pizzas deemed \"a national security concern,\" secures billions in subsidies"
 move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_food_any_p11_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"seed_genes"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p11"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p11"
+industry_id = &"food"
+text = "Are farms the secret to food?"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p12_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"seed_genes"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p12"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p12"
+industry_id = &"food"
+text = "Investing in the future. Plant the seeds now, and they'll be food by the fall. That and more after this commercial break"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p13_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"seed_genes"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p13"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p13"
+industry_id = &"food"
+text = "People are still eating, but couldn't they be eating more?"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p14_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"seed_genes"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p14"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p14"
+industry_id = &"food"
+text = "Robo-mitochondria breakthrough means food is no longer needed to power the powerhouse of the cell"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p15_c1"]
+script = ExtResource("4_bav1i")
+target = 1
+target_id = &"seed_genes"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_food_any_p15"]
+script = ExtResource("4_vuphu")
+id = &"ind_food_any_p15"
+industry_id = &"food"
+text = "Rotting on the Shelf: Are consumers suddenly too good for expired food?"
+move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p15_c1")])
+
 [resource]
 script = ExtResource("5_oh1kf")
-industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh"), SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5"), SubResource("Resource_ind_food_any_p6"), SubResource("Resource_ind_food_any_p7"), SubResource("Resource_ind_food_any_p8"), SubResource("Resource_ind_food_any_p9"), SubResource("Resource_ind_food_any_p10")])
+industry_reports = Array[ExtResource("4_vuphu")]([SubResource("Resource_2dcyq"), SubResource("Resource_lshmo"), SubResource("Resource_twtjr"), SubResource("Resource_hcc02"), SubResource("Resource_vhnkv"), SubResource("Resource_oxki7"), SubResource("Resource_4il5a"), SubResource("Resource_7gvo8"), SubResource("Resource_tt38t"), SubResource("Resource_bav1i"), SubResource("Resource_vuphu"), SubResource("Resource_oh1kf"), SubResource("Resource_mvauw"), SubResource("Resource_2y7jh"), SubResource("Resource_ind_food_any_p1"), SubResource("Resource_ind_food_any_p2"), SubResource("Resource_ind_food_any_p3"), SubResource("Resource_ind_food_any_p4"), SubResource("Resource_ind_food_any_p5"), SubResource("Resource_ind_food_any_p6"), SubResource("Resource_ind_food_any_p7"), SubResource("Resource_ind_food_any_p8"), SubResource("Resource_ind_food_any_p9"), SubResource("Resource_ind_food_any_p10"), SubResource("Resource_ind_food_any_p11"), SubResource("Resource_ind_food_any_p12"), SubResource("Resource_ind_food_any_p13"), SubResource("Resource_ind_food_any_p14"), SubResource("Resource_ind_food_any_p15")])

@@ -67,6 +67,136 @@ moves = 16
 text = "Gasoline deemed safe to drink, says FDA. \"It's better than water!\" Cheaper, too"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
+[sub_resource type="Resource" id="Resource_ind_energy_any_p1_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"stryker"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p1"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p1"
+industry_id = &"energy"
+text = "How young is too young to feed your child unrefined petroleum?"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p1_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p2_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"stryker"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p2"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p2"
+industry_id = &"energy"
+text = "Alien species tricked into buying our oil, told gasoline tastes as sweet as it smells"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p2_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p3_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"stryker"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p3"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p3"
+industry_id = &"energy"
+text = "Oil spill cleanup expected to resume \"when anyone notices we stopped\" said one spokesperson"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p3_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p4_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"stryker"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p4"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p4"
+industry_id = &"energy"
+text = "Is oul's time in the sun finally over?"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p4_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p5_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"stryker"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p5"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p5"
+industry_id = &"energy"
+text = "What to do with billions of gallons of useless black cum?"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p5_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p6_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"springfield"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p6"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p6"
+industry_id = &"energy"
+text = "Nuclear power is blowing the top off the economy"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p6_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p7_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"springfield"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p7"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p7"
+industry_id = &"energy"
+text = "Can heating up water to make steam power up the economy as well?"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p7_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p8_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"springfield"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p8"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p8"
+industry_id = &"energy"
+text = "When does nuclear power become nuclear waste. \"That depends on the municipality you dump it in\""
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p8_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p9_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"springfield"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p9"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p9"
+industry_id = &"energy"
+text = "Powering Down: Why American schools are selling their electricity rights"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p9_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p10_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"springfield"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p10"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p10"
+industry_id = &"energy"
+text = "Redacted satellite images show nuclear power plant melted down to the earths core"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p10_c1")])
+
 [resource]
 script = ExtResource("5_mgci2")
-industry_reports = Array[ExtResource("4_qenhj")]([SubResource("Resource_hguuk"), SubResource("Resource_12cwi"), SubResource("Resource_txeaf"), SubResource("Resource_ix588"), SubResource("Resource_fs6i7"), SubResource("Resource_8uo47"), SubResource("Resource_2ih1y"), SubResource("Resource_lid0y")])
+industry_reports = Array[ExtResource("4_qenhj")]([SubResource("Resource_hguuk"), SubResource("Resource_12cwi"), SubResource("Resource_txeaf"), SubResource("Resource_ix588"), SubResource("Resource_fs6i7"), SubResource("Resource_8uo47"), SubResource("Resource_2ih1y"), SubResource("Resource_lid0y"), SubResource("Resource_ind_energy_any_p1"), SubResource("Resource_ind_energy_any_p2"), SubResource("Resource_ind_energy_any_p3"), SubResource("Resource_ind_energy_any_p4"), SubResource("Resource_ind_energy_any_p5"), SubResource("Resource_ind_energy_any_p6"), SubResource("Resource_ind_energy_any_p7"), SubResource("Resource_ind_energy_any_p8"), SubResource("Resource_ind_energy_any_p9"), SubResource("Resource_ind_energy_any_p10")])
