@@ -1926,3 +1926,57 @@ Rock Solid -> Credible")
 	line.source_full_name = ""
 	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid -> Credible")
 
+## D443: the source's tooltip says how often its rating is correct, and says
+## nothing for a squeeze or crash whisper.
+func test_a_sources_tooltip_says_how_often_its_rating_is_correct() -> void:
+	var expected: Dictionary[WhisperRules.Source, String] = {
+		WhisperRules.Source.ROCK_SOLID: "ROCK SOLID: Correct ~87% of the time",
+		WhisperRules.Source.CREDIBLE: "CREDIBLE: Correct ~65% of the time",
+		WhisperRules.Source.HIT_OR_MISS: "HIT-OR-MISS: Correct ~57% of the time",
+		WhisperRules.Source.QUESTIONABLE: "QUESTIONABLE: Correct ~48% of the time",
+		WhisperRules.Source.GOSSIP: "GOSSIP: Correct ~35% of the time",
+	}
+	var line: WhisperRound.Line = WhisperRound.Line.new()
+	for source: WhisperRules.Source in WhisperRules.ALL_SOURCES:
+		line.source = source
+		assert_eq(WhisperRow.correct_words(line), expected[source])
+	for about: NewsBands.Subject in [NewsBands.Subject.SQUEEZE, NewsBands.Subject.CRASH]:
+		line.about = about
+		assert_eq(WhisperRow.correct_words(line), "")
+
+
+## D443: the percent shown is the percent that comes out. The flat years are
+## counted over seeded matches; the rest is each source's own telling, over
+## every true outcome that is not flat.
+func test_the_percent_shown_for_a_rating_is_the_real_one() -> void:
+	var told: int = 0
+	var flat: int = 0
+	for seed_value: int in range(1, 21):
+		var state: GameState = _played(seed_value, 10).state
+		for year: int in range(1, 10):
+			for line: WhisperRound.Line in NewsSelector.round_lines_for_everyone(
+				state, year, NewsSelector.shared_whispers_for(state, year)
+			):
+				if line.is_about_squeeze():
+					continue
+				told += 1
+				if line.truth == NewsBands.Outlook.HOLDS:
+					flat += 1
+	assert_gt(told, 500)
+	var flat_percent: float = 100.0 * flat / told
+	assert_almost_eq(flat_percent, float(WhisperRules.FLAT_PERCENT), 4.0, "flat years, of %d whispers" % told)
+
+	var rng: RandomNumberGenerator = StalksFixture.rng(443)
+	for source: WhisperRules.Source in WhisperRules.ALL_SOURCES:
+		var right: int = 0
+		var tries: int = 0
+		for truth: NewsBands.Outlook in WhisperRules.OUTCOMES:
+			if truth == NewsBands.Outlook.HOLDS:
+				continue
+			for _try: int in 2000:
+				var line: WhisperRound.Line = _told(source, WhisperRules.distort(truth, source, rng), truth)
+				tries += 1
+				if SourceReputation.credit_for(line) > 0:
+					right += 1
+		var real: float = 100.0 * right / tries * (100 - WhisperRules.FLAT_PERCENT) / 100.0
+		assert_almost_eq(real, float(WhisperRules.correct_percent(source)), 2.0, WhisperRules.SOURCE_NAMES[source])

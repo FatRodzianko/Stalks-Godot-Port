@@ -47,6 +47,10 @@ const CLAIM_WORDS: Dictionary[NewsBands.Outlook, String] = {
 const SQUEEZE_CLAIM: String = "%s will be squeezed"
 const CRASH_CLAIM: String = "%s's squeeze will end"
 
+## How often a rating is correct, on the source's tooltip (D443, the owner's
+## words): the rating in capitals, then the percent.
+const CORRECT_WORDS: String = "%s: Correct ~%d%% of the time"
+
 ## The widest source name, plus a space, sets the source column's width, so
 ## every whisper's words start in the same place.
 const WIDEST_SOURCE: String = "(QUESTIONABLE) "
@@ -72,7 +76,13 @@ func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, 
 	_source.text = source_words(line)
 	# Who it is and how their word has moved, when the mouse rests on the
 	# source (D306).
-	_source.tooltip_text = TermTips.fit(source_tooltip_words(line))
+	var tip: String = TermTips.fit(source_tooltip_words(line))
+	# Added after the wrapping: at up to 38 characters it is two over
+	# `TermTips.MAX_CHARS`, which would leave "time" alone on a line (D443).
+	var correct: String = correct_words(line)
+	if not correct.is_empty():
+		tip += "\n" + correct
+	_source.tooltip_text = tip
 	_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	var company: StringName = &""
 	if linked:
@@ -134,6 +144,16 @@ static func source_tooltip_words(line: WhisperRound.Line) -> String:
 		return rating
 	return "%s
 %s" % [line.source_full_name, rating]
+
+
+## How often whispers with `line`'s rating are correct (D443):
+## "QUESTIONABLE: Correct ~48% of the time". Empty for a squeeze or crash
+## whisper, whose chance its rating does not set.
+static func correct_words(line: WhisperRound.Line) -> String:
+	if line.is_about_squeeze():
+		return ""
+	var rating: String = WhisperRules.SOURCE_NAMES.get(line.source, "").to_upper()
+	return CORRECT_WORDS % [rating, WhisperRules.correct_percent(line.source)]
 
 
 ## What `line` claims, in plain words: the company or industry and the outcome

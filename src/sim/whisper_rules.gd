@@ -73,6 +73,11 @@ const ODDS: Dictionary[Source, Vector2i] = {
 	Source.GOSSIP: Vector2i(10, 30),
 }
 
+## How often what a whisper is about ends the year flat (HOLDS), in percent.
+## Measured, not chosen: 13.3% of 26,000 whispers over 650 ten-year matches
+## (decisions.md D443). No whisper ever says HOLDS, so each of these is wrong.
+const FLAT_PERCENT: int = 13
+
 ## How often each source is heard, as weights in `ALL_SOURCES` order: Rock
 ## Solid 5%, Credible 10%, Hit-or-miss 25%, Questionable 30%, Gossip 30%
 ## (decisions.md D253). Before it 15/15/25/25/20 (D238); before that, evenly.
@@ -213,6 +218,17 @@ static func distort(
 	if options.is_empty():
 		return truth
 	return options[rng.randi_range(0, options.size() - 1)]
+
+
+## How often a whisper from `source` is correct, in percent, as its tooltip
+## says (decisions.md D443). Correct is the right direction, up or down, as
+## reputation counts it. From a rise or a fall, the true band and the band next
+## to it that can be told both point the right way (`distort`), so it is those
+## two chances, less the years that end flat. Not for a squeeze or crash
+## whisper, which this table does not bend.
+static func correct_percent(source: Source) -> int:
+	var odds: Vector2i = ODDS[source]
+	return roundi(float((odds.x + odds.y) * (100 - FLAT_PERCENT)) / 100.0)
 
 
 ## How many bands apart two outcomes are: 0 when a whisper came true.

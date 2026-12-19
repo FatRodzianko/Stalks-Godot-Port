@@ -17165,3 +17165,33 @@ a bull year each PANIC trader picks its own company on purpose. Only 271 of the
 **Rules out.** Folding a desk whose traders did the same trades but said
 different words; showing amounts in the chatter; a link that is not underlined
 text. Chatter on Company pages is unchanged.
+
+### D443 - A whisper's source says how often its rating is correct
+
+**2026-12-19 · Accepted** (the owner's idea and words) · **adds to** D306
+
+**Why.** Nothing in the game said what Rock Solid to Gossip mean: the source's
+tooltip gave only the name and the rating, and the glossary has no entry.
+
+**Decision.** The source's tooltip ends with "QUESTIONABLE: Correct ~48% of the
+time". Rock Solid says 87%, Credible 65%, Hit-or-miss 57%, Gossip 35%.
+
+- **Correct is the right direction, up or down**, as reputation counts it
+  (D304). The chance of the exact band is far lower (Questionable 17%) and would
+  read as "bet the opposite", but a Questionable whisper points the wrong way
+  only 40% of the time.
+- **Worked out from `WhisperRules.ODDS`**, not written twice
+  (`WhisperRules.correct_percent`): the true band and one band off, less
+  `FLAT_PERCENT`, 13. A whisper never says holds (D364), so all of those are
+  wrong. A change to `ODDS` changes the tooltip. A change to how prices move may
+  move the flat share, and `test_news.gd` fails if it drifts.
+- **Measured** over 650 ten-year matches of four players, 26,000 whispers: right
+  direction 88.6 / 65.3 / 56.7 / 46.2 / 35.0%, flat 13.3%. Shared and personal
+  whispers came out alike, and so did a source whose word had moved.
+- **Not on a squeeze or crash whisper.** They came true 26% and 57% of the time
+  whatever rating was shown.
+- **The line is added after `TermTips.fit`**, because at up to 38 characters it
+  is two over the limit and "time" would stand alone on a line.
+
+**Rules out.** The exact-band chance on screen; a second copy of the odds in the
+tooltip.

@@ -486,6 +486,12 @@ decisions.md D199-D215):
   squeezes still move it. In a probe of 9,656 company-years, value moved the same
   way as the price 93% of the time. The history shows each settled outcome with its
   figure: "Outcome: rose sharply (+24%)".
+- **The source's tooltip says how often its rating is correct** (D443):
+  "QUESTIONABLE: Correct ~48% of the time". Correct is the right direction, up or
+  down. It is the first two columns of the table together, less the 13% of years
+  that end flat: Rock Solid 87%, Credible 65%, Hit-or-miss 57%, Questionable 48%,
+  Gossip 35%. Squeeze and crash whispers do not say it: their rating does not set
+  their chance.
 - **Each source has a name** (D252): one person per rating, the same every match,
   shown above the rating beside every whisper, the squeeze and crash whispers'
   Questionable source included. The names are content (a news book's Whisper

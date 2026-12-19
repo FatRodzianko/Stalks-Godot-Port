@@ -778,6 +778,9 @@ a bankrupt row's word is not clipped.
   whispers equal to the host's (the existing wire and welcome tests, which now
   carry the table); the balance tool's reputation levers. **Not tested:** a
   three-player game's balance (the tool plays eleven).
+- **How often a rating is correct (D443).** The tooltip line for all five ratings,
+  and none for a squeeze or crash whisper; the percent shown against the share of
+  flat years in twenty seeded matches and against what each source really tells.
 - **Source names (D252).** Each rating's name from a book's list in order of
   reliability, a blank or missing one a placeholder; every whisper over eleven
   years carrying its source's name; the first book with names naming the sources.
