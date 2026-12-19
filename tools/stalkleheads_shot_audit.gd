@@ -171,6 +171,11 @@ func run() -> void:
 	await _shot(screen, "market_review_end")
 	right_scroll.scroll_vertical = 0
 	await _tip_shot(screen, "tip_bond_rate", TermTips.RISK_FREE)
+	# Each current whisper's source and its tooltip (D306), by its place.
+	var whispers: Array[WhisperRow] = market_tab.whisper_rows()
+	for index: int in whispers.size():
+		if whispers[index].is_visible_in_tree():
+			await _tip_shot(screen, "tip_whisper_source_%d" % index, whispers[index].source_tooltip())
 
 	var shown_company: StringName = companies[0].id
 	for stalk: StalkState in session.state().stalks:
