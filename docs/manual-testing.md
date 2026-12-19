@@ -6621,7 +6621,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 
 <a id="section-cv"></a>
 
-### CV - The company in the year's news is a link (decisions.md D444)
+### CV - The company in the year's news is a link (decisions.md D444) — **passed 2026-12-19**, on the first run
 
 1. Start a single-player StalkleHeads match.
 2. Click **Ready for New Year** until the news says what it did to one company,
