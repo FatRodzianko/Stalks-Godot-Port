@@ -6,6 +6,228 @@
 [ext_resource type="Script" uid="uid://biomufjm1u64f" path="res://src/data/market_news.gd" id="4_c5isr"]
 [ext_resource type="Script" uid="uid://dbw7v33qp1gq1" path="res://src/data/news_book.gd" id="5_ho1wm"]
 [ext_resource type="Script" uid="uid://bo8a8il38w0ac" path="res://src/data/whisper.gd" id="6_y6yql"]
+[ext_resource type="Script" uid="uid://cv166lxreom26" path="res://src/data/move_condition.gd" id="7_inbox"]
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p11_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pgenron"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p11"]
+script = ExtResource("3_oyget")
+id = &"ind_energy_any_p11"
+industry_id = &"energy"
+text = "Overdriving transmission lines a boom for industry and \"the hum\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_energy_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p12_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pgenron"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p12"]
+script = ExtResource("3_oyget")
+id = &"ind_energy_any_p12"
+industry_id = &"energy"
+text = "Switched On: Residents learn their lesson as power company reminds them the \"power's they hold over them"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_energy_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p13_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pgenron"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p13"]
+script = ExtResource("3_oyget")
+id = &"ind_energy_any_p13"
+industry_id = &"energy"
+text = "\"You can't get rid of us yet!\" defiant {industry} industry CEO says to screaming mob"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_energy_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p14_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pgenron"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p14"]
+script = ExtResource("3_oyget")
+id = &"ind_energy_any_p14"
+industry_id = &"energy"
+text = "Browning out during a brown out"
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_energy_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p15_c1"]
+script = ExtResource("7_inbox")
+target = 1
+target_id = &"pgenron"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p15"]
+script = ExtResource("3_oyget")
+id = &"ind_energy_any_p15"
+industry_id = &"energy"
+text = "Entomologist believe bees are responsible for the transmission line cuts. \"They're out for revenge\""
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_ind_energy_any_p15_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p77_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p77"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p77"
+headline = "Totally Exonerated. No Wrongdoing"
+text = "An elated spokesman for {company} said, \"it was just as likely the trees started that fire as we did\""
+target_company = &"pgenron"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p77_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p78_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p78"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p78"
+headline = "Innovative Accounting Practices Made Industry Standard"
+text = "\"We're really proud of this,\" said the {company} CEO. \"We have the hardest working accountants in the industry and it shows. No one has a glue what's going in there, but the number went up\""
+target_company = &"pgenron"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p78_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p20"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p20"
+mood = 1
+moves = 16
+headline = "The Senator Wept, For There Were No More Regulations To De-"
+text = "\"I'm not sure what to do anymore,\" said the Senator. \"Is this what victory tastes like? It's so... ashen.\" Human cremains are now an approved food additive"
+target_company = &"pgenron"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p79_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p79"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p79"
+headline = "National Guard Fails to Protect Transmission Lines"
+text = "\"We're spread too thin, God dammit!\" screamed the commander. \"The copper bandits have f&#_ing bazookas on cars and other cool s#&* and you expect me to hold them off with some middle-aged fatsos with peashooters. F$&# this. I quit.\""
+target_company = &"pgenron"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p79_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p80_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p80"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p80"
+headline = "Accountant Testimony Deemed \"Not Good\""
+text = "Representatives from {company} did not look too pleased coming out of the court room. \"No one told us he had to tell the truth.\""
+target_company = &"pgenron"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p80_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p20"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p20"
+mood = 2
+moves = 1
+headline = "You Know What They Awoke Down There"
+text = "The {industry} industry delved too greedily and too deep. What they found down there... will be the death of us all"
+target_industry = &"energy"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p19"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p19"
+mood = 2
+moves = 2
+headline = "Free Energy Is Real, Claims Time Traveler"
+text = "\"Don't listen to the lies and deceptions of the {industry} industry!\" the time traveler said. He said much more, but it was deemed too anti-Semitic to print"
+target_industry = &"energy"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p18"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p18"
+mood = 1
+moves = 8
+headline = "A Cooked Book Is and Honest Book, Says SEC Chairman"
+text = "\"They say accounting is the sausage making of business, and you wouldn't eat a sausage raw, would you?\""
+target_company = &"pgenron"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p21"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p21"
+mood = 2
+moves = 1
+headline = "Solar Storm Ignites Transmission Infrastructure"
+text = "Residents of Southern California told to \"fend for themselves\" in the coming electricity wars"
+target_company = &"pgenron"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p20"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p20"
+mood = 2
+moves = 2
+headline = "\"Math is Math\" Regulations Threaten to Shake Up an Industry"
+text = "\"We feel like this is targeted legislation,\" said a {company} spokesperson. \"That's not fair.\""
+target_company = &"pgenron"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p19"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p19"
+moves = 4
+headline = "Power Lines Survive Another Year Beyond Their Life Expectancy"
+text = "\"They'll go anyway now,\" said a {company} spokesperson. \"But until then, we're saving money\""
+target_company = &"pgenron"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p18"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_sharply_p18"
+subject = &"pgenron"
+outcomes = 16
+text = "{company} has money bursting out the seams"
+
+[sub_resource type="Resource" id="Resource_whisp_company_rises_p18"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_rises_p18"
+subject = &"pgenron"
+outcomes = 8
+text = "The books are cooked and {company} stalk price is going to be cooking. That means going up"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_p18"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_p18"
+subject = &"pgenron"
+outcomes = 2
+text = "If you thought the blackouts were bad for {company}, just wait until you see the white outs"
+
+[sub_resource type="Resource" id="Resource_whisp_company_falls_sharply_p18"]
+script = ExtResource("6_y6yql")
+id = &"whisp_company_falls_sharply_p18"
+subject = &"pgenron"
+outcomes = 1
+text = "The {company} CEO has officially surrendered to the copper thieves"
 
 [resource]
 script = ExtResource("5_ho1wm")
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p77"), SubResource("Resource_mkt_any_any_p78"), SubResource("Resource_mkt_bull_surge_p20"), SubResource("Resource_mkt_any_any_p79"), SubResource("Resource_mkt_any_any_p80"), SubResource("Resource_mkt_bear_crash_p20"), SubResource("Resource_mkt_bear_down_p19"), SubResource("Resource_mkt_bull_up_p18"), SubResource("Resource_mkt_bear_crash_p21"), SubResource("Resource_mkt_bear_down_p20"), SubResource("Resource_mkt_any_flat_p19")])
+industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_energy_any_p11"), SubResource("Resource_ind_energy_any_p12"), SubResource("Resource_ind_energy_any_p13"), SubResource("Resource_ind_energy_any_p14"), SubResource("Resource_ind_energy_any_p15")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p18"), SubResource("Resource_whisp_company_rises_p18"), SubResource("Resource_whisp_company_falls_p18"), SubResource("Resource_whisp_company_falls_sharply_p18")])
