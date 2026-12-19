@@ -40,6 +40,10 @@ extends Control
 ## The player has read it and closed it.
 signal dismissed
 
+## A company named in what the news did was clicked (decisions.md D444). The
+## panel does not close itself: whoever opens the page closes it.
+signal company_requested(stalk_id: StringName)
+
 
 ## What the game calls a year with nothing in it. The same sentence the top
 ## strip uses, so the two never disagree.
@@ -69,7 +73,7 @@ var _quiet: bool = false
 @onready var _description: Label = %Description
 @onready var _headline_rule: HSeparator = %HeadlineRule
 @onready var _body: Label = %Body
-@onready var _effect: Label = %Effect
+@onready var _effect: NewsEffectLine = %Effect
 @onready var _squeeze_text: Label = %SqueezeText
 @onready var _squeeze_effects: ColoredLines = %SqueezeEffects
 @onready var _close_button: Button = %CloseButton
@@ -79,6 +83,8 @@ var _quiet: bool = false
 func _ready() -> void:
 	_close_button.pressed.connect(close)
 	_dont_show_again.toggled.connect(_on_dont_show_again_toggled)
+	_effect.company_requested.connect(_on_effect_company_requested)
+	_squeeze_effects.company_requested.connect(_on_effect_company_requested)
 	_scroll.setup(_dialog, self)
 	hide()
 
@@ -113,7 +119,13 @@ func _on_dont_show_again_toggled(dont: bool) -> void:
 ##
 ## `effect_change` colors the effect line by its direction, as the top strip
 ## does: green above 0, red below, plain at 0 (decisions.md D398).
-func show_news(description: String, effect: String, body: String = "", effect_change: int = 0) -> void:
+##
+## `effect_markup` is `effect` with its company a link (D444,
+## `YearEventText.effect_markup`). The base game gives none: it has no company
+## pages, so its line is plain words.
+func show_news(
+	description: String, effect: String, body: String = "", effect_change: int = 0, effect_markup: String = ""
+) -> void:
 	var quiet: bool = description.strip_edges().is_empty()
 	_quiet = quiet
 	_description.visible = true
@@ -124,12 +136,12 @@ func show_news(description: String, effect: String, body: String = "", effect_ch
 	_body.text = body if has_body else ""
 	_body.visible = has_body
 	_headline_rule.visible = has_body
-	_effect.text = effect
-	_effect.visible = not effect.strip_edges().is_empty()
 	if effect_change == 0:
-		_effect.remove_theme_color_override("font_color")
+		_effect.show_plain(effect.strip_edges())
+	elif effect_markup.is_empty():
+		_effect.show_effect(NewsEffectLine.escaped(effect), effect_change)
 	else:
-		_effect.add_theme_color_override("font_color", Palette.for_change(effect_change))
+		_effect.show_effect(effect_markup, effect_change)
 
 	# Shows the setting as it is. It used to open unticked every time (D101),
 	# but a player who had turned the panel off and opened it by hand then saw
@@ -180,6 +192,10 @@ func is_scrolling() -> bool:
 	return _scroll.is_scrolling()
 
 
+func _on_effect_company_requested(stalk_id: StringName) -> void:
+	company_requested.emit(stalk_id)
+
+
 func close() -> void:
 	if not visible:
 		return
@@ -192,7 +208,8 @@ func is_open() -> bool:
 
 
 ## Puts a short squeeze under the news just shown by `show_news`: its sentence,
-## colored by `sentence_change`, then what each squeeze did, one line each in
+## colored by `sentence_change`, then what each squeeze did (`effects`, markup
+## with each company a link, D444), one line each in
 ## the color of the change at its place (decisions.md D398). In a year with no
 ## market news the sentence stands where the news would.
 func show_squeeze(

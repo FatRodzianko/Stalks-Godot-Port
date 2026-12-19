@@ -17200,3 +17200,48 @@ time". Rock Solid says 87%, Credible 65%, Hit-or-miss 57%, Gossip 35%.
 
 **Rules out.** The exact-band chance on screen; a second copy of the odds in the
 tooltip.
+
+### D444 - The company in what the year's news did is a link
+
+**Date:** 2026-12-19. **Asked for by:** the owner, about "Seed Genes fell by 5"
+under THIS YEAR'S NEWS: "could 'Seed Genes' be clickable? Would that also work on
+the 'breaking news' pop up menu?" Approved from mockups in the real game. Extends
+D299, D345, D398.
+
+**Decision.** In the line saying what the market news did, and in each short
+squeeze line under it, the company's name is a link, underlined in the line's own
+red or green. A click opens its page on the Company tab, the route every other
+company link takes. Both places have it:
+
+- **The Market tab**, under THIS YEAR'S NEWS.
+- **The news panel**, where the click also closes the news, as a click on a name
+  in its year in review does (D345).
+
+**How.**
+
+- **The link is built from the company's id where the line is worded**
+  (`YearEventText.effect_markup`, `squeeze_markups`). No name is searched for in
+  finished text, so a name in the headline or the body cannot be taken for it.
+- **The line is a `NewsEffectLine`** (`src/ui/widgets/news_effect_line.gd`), a
+  `ChatterLine` (D442) in the `WhisperRich` style: a `Label` cannot hold a link.
+  It stands pixel for pixel where the `Label` stood; only the underline is new.
+  `ColoredLines` is now made of them.
+- **A click beside the name belongs to the panel.** The news panel closes on a
+  click anywhere (D101). A line that took the mouse stopped that, so the line
+  keeps a click only where the cursor is over the link. It asks the cursor and
+  not `meta_hover_started`, which in Godot 4.7.2 also fires on the blank space
+  beside a centered line.
+
+**Not links.** An industry ("Every Food company fell by 5"), which has no page on
+this route. The headline, the body and the squeeze's sentence. The base game's
+news, which has no company pages. The top strip: the whole of it is already a
+button that opens the news panel, and its line is cut short with "...".
+
+**A failed company** is still a link; its page says it failed (D405).
+
+**Known and accepted.** The underline is drawn at half strength, as Godot draws it
+on every `RichTextLabel` link (whispers, chatter). The names in the year in review
+are `Label` cells and underline at full strength.
+
+**Rules out.** Finding a company's name by searching the finished words here; a
+line in the news panel that takes clicks it does not use.

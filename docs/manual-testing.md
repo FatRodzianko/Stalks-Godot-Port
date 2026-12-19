@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv)
 
 ---
 
@@ -6618,6 +6618,28 @@ Needs the soundtrack, so use an exported build or the main folder.
 20. Look at the arrows each side of **8 bit** and **8 kHz**.
 21. Check each left arrow points left, each right arrow points right, and
     the two are the same triangle.
+
+<a id="section-cv"></a>
+
+### CV - The company in the year's news is a link (decisions.md D444)
+
+1. Start a single-player StalkleHeads match.
+2. Click **Ready for New Year** until the news says what it did to one company,
+   such as "Seed Genes fell by 5".
+3. If the news did not open by itself, click the news bar at the top.
+4. Check the company's name in that line is underlined and the line is still red
+   or green.
+5. Click in the panel beside that line, not on the name.
+6. Check the news closes and nothing else opens.
+7. Click the news bar at the top.
+8. Move the mouse onto the underlined name.
+9. Check the mouse shows a hand.
+10. Click the name.
+11. Check the news closes and that company's page opens.
+12. Click the **MARKET** tab.
+13. Scroll the right half down to **THIS YEAR'S NEWS**.
+14. Click the underlined name in the line that says what the news did.
+15. Check that company's page opens.
 
 ### Known gaps, so they are not surprises
 

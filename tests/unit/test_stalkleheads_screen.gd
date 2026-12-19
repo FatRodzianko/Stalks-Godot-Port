@@ -1161,6 +1161,112 @@ func test_a_company_in_the_market_tabs_review_opens_its_page() -> void:
 	assert_eq(_tabs().company_tab().shown_id(), digest.surprise_id)
 
 
+## Puts known news in the latest year's record, hitting the first company, and
+## a short squeeze on the second, so a test does not depend on what was drawn.
+func _give_the_year_news() -> void:
+	var result: EarningsYearResult = _state().latest_result() as EarningsYearResult
+	var news: MarketNews = MarketNews.new()
+	news.headline = "A headline."
+	news.target_company = _state().market.companies[0].id
+	news.amount = -5
+	result.market_news = news
+	result.squeeze_moves.clear()
+	result.squeeze_drift_moves.clear()
+	result.squeeze_drift_moves[_state().market.companies[1].id] = 7
+
+
+## Moves the mouse to `at` in `control` and clicks there, through the viewport,
+## so what is in the way gets the click as it would in play.
+func _mouse_click(control: Control, at: Vector2) -> void:
+	var place: Vector2 = control.get_global_transform_with_canvas() * at
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = place
+	motion.global_position = place
+	get_viewport().push_input(motion, true)
+	for down: bool in [true, false]:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = place
+		click.global_position = place
+		get_viewport().push_input(click, true)
+
+
+## D444: on the Market tab the company in what the news did, and in a short
+## squeeze's line, is a link to its page.
+func test_the_market_tabs_news_opens_the_company_it_hit() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 2)
+	_give_the_year_news()
+	var tab: MarketTab = _tabs().market_tab()
+	tab._refresh_events(_state())
+	var effect: NewsEffectLine = tab.get_node("%EventEffect")
+	var squeeze: NewsEffectLine = (tab.get_node("%SqueezeEffects") as ColoredLines).line_at(0)
+	for pair: Array in [[effect, 0], [squeeze, 1]]:
+		var line: NewsEffectLine = pair[0]
+		var company: StringName = _state().market.companies[pair[1]].id
+		assert_eq(line.linked_ids(), [company] as Array[StringName])
+		_tabs().select_tab(MarketTabs.Tab.MARKET)
+		line.click_link(company)
+		assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+		assert_eq(_tabs().company_tab().shown_id(), company)
+
+
+## D444: in the news panel a click on the name closes the news and opens the
+## company; a click beside it closes the news and opens nothing, as a click
+## anywhere on the panel does (D101).
+func test_the_news_panels_company_opens_and_a_click_beside_it_closes() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 2)
+	_screen.size = Vector2(640, 360)
+	_give_the_year_news()
+	var panel: NewsPanel = _screen.news_panel()
+	var lines: Array[NewsEffectLine] = []
+	for index: int in 2:
+		var company: StringName = _state().market.companies[index].id
+		for on_the_name: bool in [false, true]:
+			_tabs().select_tab(MarketTabs.Tab.EXCHANGE)
+			_click_label(_screen.get_node("%EventPanel"))
+			await wait_process_frames(4)
+			panel.scroll().scroll_vertical = 10000
+			await wait_process_frames(2)
+			lines = [panel.get_node("%Effect"), (panel.get_node("%SqueezeEffects") as ColoredLines).line_at(0)]
+			var line: NewsEffectLine = lines[index]
+			assert_true(panel.is_open(), "set-up")
+			assert_eq(line.linked_ids(), [company] as Array[StringName])
+			var at: Vector2 = Vector2(3.0, 6.0)
+			if on_the_name:
+				# The squeeze's name follows "Short squeeze holds: ".
+				var before: int = line.words().find(_state().stalk_by_id(company).definition.display_name)
+				at.x = (line.size.x - line.get_content_width()) / 2.0 + (before + 1) * CellRow.CELL_WIDTH
+			_mouse_click(line, at)
+			assert_false(panel.is_open(), "the news closed")
+			if on_the_name:
+				assert_eq(_tabs().current_tab(), MarketTabs.Tab.COMPANY)
+				assert_eq(_tabs().company_tab().shown_id(), company)
+			else:
+				assert_eq(_tabs().current_tab(), MarketTabs.Tab.EXCHANGE, "nothing opened")
+
+
+## D444: a company that has failed still opens, on its failed page (D405).
+func test_a_failed_company_in_the_news_opens_its_page() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 2)
+	_give_the_year_news()
+	var company: StringName = _state().market.companies[0].id
+	_state().stalk_by_id(company).is_bankrupt = true
+	var tab: MarketTab = _tabs().market_tab()
+	tab._refresh_events(_state())
+	(tab.get_node("%EventEffect") as NewsEffectLine).click_link(company)
+	assert_eq(_tabs().company_tab().shown_id(), company)
+
+
+## D444: the base game has no company pages, so its news panel has no links.
+func test_the_base_games_news_has_no_link() -> void:
+	_start(GameMode.Value.BASE, 1)
+	_screen._on_more_requested()
+	var line: NewsEffectLine = _screen.news_panel().get_node("%Effect")
+	assert_true(line.visible, "set-up")
+	assert_eq(line.linked_ids(), [] as Array[StringName])
+
+
 ## D344: a headline and the text under it have a dark rule between them; news
 ## with only one of them has none.
 func test_a_dark_rule_parts_a_headline_from_its_text() -> void:
@@ -2093,7 +2199,7 @@ func test_the_news_panel_colors_each_effect_by_its_direction() -> void:
 	)
 	assert_eq((panel.get_node("%Description") as Label).get_theme_color("font_color"), Palette.BEAR, "the headline")
 	assert_eq((panel.get_node("%Body") as Label).get_theme_color("font_color"), Palette.TEXT, "the text under it")
-	assert_eq((panel.get_node("%Effect") as Label).get_theme_color("font_color"), Palette.BEAR, "the news effect fell")
+	assert_eq((panel.get_node("%Effect") as NewsEffectLine).line_color(), Palette.BEAR, "the news effect fell")
 	assert_eq((panel.get_node("%SqueezeText") as Label).get_theme_color("font_color"), Palette.BULL, "the squeeze fired")
 	var lines: ColoredLines = panel.get_node("%SqueezeEffects")
 	assert_eq(panel.squeeze_texts(), PackedStringArray([

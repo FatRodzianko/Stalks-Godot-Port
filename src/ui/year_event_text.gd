@@ -21,6 +21,10 @@ var body: String = ""
 ## with no effect.
 var effect: String = ""
 
+## `effect` as markup, its company's name a link to the company's page
+## (decisions.md D444). No link where the news hit a whole industry.
+var effect_markup: String = ""
+
 ## The amount the market news moved each target by, for coloring `effect`.
 var effect_change: int = 0
 
@@ -29,6 +33,9 @@ var squeeze_text: String = ""
 
 ## What the squeeze did this year: the lift, then any squeeze that came off.
 var squeeze_effects: PackedStringArray = []
+
+## `squeeze_effects` as markup, each line's company a link (D444).
+var squeeze_markups: PackedStringArray = []
 
 ## The dollars the first squeeze line moved by, for coloring.
 var squeeze_change: int = 0
@@ -61,8 +68,10 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 			words.effect_change = news.amount
 			if not news.target_company.is_empty():
 				words.effect = moved(_name_of(state, news.target_company), news.amount)
+				words.effect_markup = moved(_link_to(state, news.target_company), news.amount)
 			else:
 				words.effect = moved("Every %s company" % _industry_name(state, news.target_industry), news.amount)
+				words.effect_markup = ChatterLine.escaped(words.effect)
 
 	var squeezed: StringName = result.squeeze_target()
 	if not squeezed.is_empty():
@@ -70,6 +79,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 			words.squeeze_text = squeeze.flavour_text.replace(NewsSelector.COMPANY_TOKEN, _name_of(state, squeezed))
 		var lift: int = result.squeeze_moves.get(squeezed, 0)
 		words.squeeze_effects.append(moved(_name_of(state, squeezed), lift))
+		words.squeeze_markups.append(moved(_link_to(state, squeezed), lift))
 		words.squeeze_changes.append(lift)
 		words.squeeze_change = lift
 	var ended: Array[StringName] = []
@@ -80,6 +90,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 	for company_id: StringName in ended:
 		var fall: int = result.squeeze_moves[company_id]
 		words.squeeze_effects.append("Short squeeze over: %s" % moved(_name_of(state, company_id), fall))
+		words.squeeze_markups.append("Short squeeze over: %s" % moved(_link_to(state, company_id), fall))
 		words.squeeze_changes.append(fall)
 		if words.squeeze_change == 0:
 			words.squeeze_change = fall
@@ -91,6 +102,7 @@ static func of(state: GameState, result: EarningsYearResult) -> YearEventText:
 	for company_id: StringName in held:
 		var drift: int = result.squeeze_drift_moves[company_id]
 		words.squeeze_effects.append("Short squeeze holds: %s" % moved(_name_of(state, company_id), drift))
+		words.squeeze_markups.append("Short squeeze holds: %s" % moved(_link_to(state, company_id), drift))
 		words.squeeze_changes.append(drift)
 		if words.squeeze_change == 0:
 			words.squeeze_change = drift
@@ -177,6 +189,15 @@ static func _name_of(state: GameState, stalk_id: StringName) -> String:
 	if row == null:
 		return String(stalk_id)
 	return row.definition.display_name
+
+
+## The company's name as a link to it, for the lines that take markup. Its
+## plain name when the match has no such stalk, which has no page to open.
+static func _link_to(state: GameState, stalk_id: StringName) -> String:
+	var name: String = ChatterLine.escaped(_name_of(state, stalk_id))
+	if state.stalk_by_id(stalk_id) == null:
+		return name
+	return "[url=%s]%s[/url]" % [stalk_id, name]
 
 
 static func _industry_name(state: GameState, industry_id: StringName) -> String:

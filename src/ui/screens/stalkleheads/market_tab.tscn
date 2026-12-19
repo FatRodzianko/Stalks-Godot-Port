@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/market_tab.gd" id="1_tab"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/drawn_chart.tscn" id="2_chart"]
 [ext_resource type="PackedScene" path="res://src/ui/widgets/year_digest_panel.tscn" id="3_digest"]
 [ext_resource type="Script" path="res://src/ui/widgets/colored_lines.gd" id="4_lines"]
+[ext_resource type="Script" path="res://src/ui/widgets/news_effect_line.gd" id="20_effect"]
 
 [node name="MarketTab" type="MarginContainer"]
 size_flags_horizontal = 3
@@ -114,11 +115,10 @@ custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="EventEffect" type="Label" parent="Columns/RightHalf/RightScroll/Right"]
+[node name="EventEffect" type="RichTextLabel" parent="Columns/RightHalf/RightScroll/Right"]
 unique_name_in_owner = true
 layout_mode = 2
-text = ""
-autowrap_mode = 3
+script = ExtResource("20_effect")
 
 [node name="SqueezeText" type="Label" parent="Columns/RightHalf/RightScroll/Right"]
 unique_name_in_owner = true

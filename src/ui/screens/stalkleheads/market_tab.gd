@@ -34,7 +34,8 @@ extends MarginContainer
 ## always opens on the current whispers.
 
 
-## A company's name in a whisper was clicked (D299).
+## A company's name in a whisper (D299), the year in review (D345) or what the
+## year's news did (D444) was clicked.
 signal company_requested(stalk_id: StringName)
 
 
@@ -104,7 +105,7 @@ var _shown_key: String = ""
 @onready var _history_list: VBoxContainer = %HistoryList
 @onready var _close_history_button: Button = %CloseHistoryButton
 @onready var _event_text: Label = %EventText
-@onready var _event_effect: Label = %EventEffect
+@onready var _event_effect: NewsEffectLine = %EventEffect
 @onready var _squeeze_text: Label = %SqueezeText
 @onready var _squeeze_effects: ColoredLines = %SqueezeEffects
 @onready var _mood_chart: Label = %MoodChart
@@ -120,6 +121,8 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	_review.set_narrow()
 	_review.company_requested.connect(_on_review_company_requested)
+	_event_effect.company_requested.connect(_on_news_company_requested)
+	_squeeze_effects.company_requested.connect(_on_news_company_requested)
 	var captions: Dictionary[Line, String] = {
 		Line.MOOD: "Mood",
 		Line.INDEX: "Index level",
@@ -194,18 +197,16 @@ func _refresh_events(state: GameState) -> void:
 	var words: YearEventText = YearEventText.of(state, state.latest_result() as EarningsYearResult)
 	_show_line(_headline, words.headline)
 	_show_line(_event_text, words.body)
-	_show_line(_event_effect, words.effect)
-	if not words.effect.is_empty():
-		_event_effect.add_theme_color_override("font_color", Palette.for_change(words.effect_change))
+	# The company it names is a link (D444).
+	_event_effect.show_effect(words.effect_markup, words.effect_change)
 	# The squeeze's sentence in the color of its lift, and what each squeeze
 	# did in the color of its own direction (D398).
 	_show_line(_squeeze_text, words.squeeze_text)
 	if not words.squeeze_text.is_empty():
 		_squeeze_text.add_theme_color_override("font_color", Palette.for_change(words.squeeze_change))
-	_squeeze_effects.show_lines(words.squeeze_effects, words.squeeze_changes)
+	_squeeze_effects.show_lines(words.squeeze_markups, words.squeeze_changes)
 	if words.is_empty() and state.year > 0:
-		_show_line(_event_effect, NO_EVENT)
-		_event_effect.remove_theme_color_override("font_color")
+		_event_effect.show_plain(NO_EVENT)
 
 
 static func _show_line(label: Label, text: String) -> void:
@@ -299,6 +300,12 @@ func _on_whisper_row_company_requested(stalk_id: StringName) -> void:
 ## A company named in the year in review was clicked (D345): open it, the same
 ## route as a whisper's link.
 func _on_review_company_requested(stalk_id: StringName) -> void:
+	company_requested.emit(stalk_id)
+
+
+## A company named in what the year's news did was clicked (D444): the same
+## route again.
+func _on_news_company_requested(stalk_id: StringName) -> void:
 	company_requested.emit(stalk_id)
 
 
@@ -425,9 +432,13 @@ func headline_text() -> String:
 ## THIS YEAR'S NEWS as shown, one entry per visible line, top to bottom.
 func event_texts() -> PackedStringArray:
 	var out: PackedStringArray = []
-	for label: Label in [_headline, _event_text, _event_effect, _squeeze_text]:
+	for label: Label in [_headline, _event_text]:
 		if label.visible and not label.text.is_empty():
 			out.append(label.text)
+	if _event_effect.visible:
+		out.append(_event_effect.words())
+	if _squeeze_text.visible and not _squeeze_text.text.is_empty():
+		out.append(_squeeze_text.text)
 	if _squeeze_effects.visible:
 		out.append_array(_squeeze_effects.lines_text())
 	return out

@@ -777,6 +777,44 @@ func test_each_squeeze_line_carries_its_own_change() -> void:
 	assert_eq("; ".join(words.strip_parts()), words.strip_effect(), "the parts are the line")
 
 
+## D444: the same lines as markup link the company by its id, one for each
+## line; an industry is no link, and a "[" in a name is shown as written.
+func test_the_effect_lines_link_their_company_by_id() -> void:
+	var state: GameState = _squeeze_words_state()
+	var result: EarningsYearResult = EarningsYearResult.new()
+	result.market_news = MarketNews.new()
+	result.market_news.headline = "Hand A in the headline."
+	result.market_news.target_company = &"hand_a"
+	result.market_news.amount = -5
+	result.squeezed = true
+	result.short_interest_flagged = [&"hand_d"] as Array[StringName]
+	result.squeeze_moves[&"hand_d"] = 25
+	result.squeeze_moves[&"hand_b"] = -18
+	result.squeeze_drift_moves[&"hand_c"] = 3
+	var words: YearEventText = YearEventText.of(state, result)
+	assert_eq(words.headline, "Hand A in the headline.", "the headline stays plain")
+	assert_eq(words.effect, "Hand A fell by 5")
+	assert_eq(words.effect_markup, "[url=hand_a]Hand A[/url] fell by 5")
+	assert_eq(words.squeeze_markups, PackedStringArray([
+		"[url=hand_d]Hand D[/url] increased by 25",
+		"Short squeeze over: [url=hand_b]Hand B[/url] fell by 18",
+		"Short squeeze holds: [url=hand_c]Hand C[/url] increased by 3",
+	]))
+
+	result.market_news.target_company = &""
+	result.market_news.target_industry = &"food"
+	words = YearEventText.of(state, result)
+	assert_string_starts_with(words.effect, "Every ")
+	assert_eq(words.effect_markup, words.effect, "an industry has no page on this route")
+
+	result.market_news.target_industry = &""
+	result.market_news.target_company = &"hand_a"
+	state.stalk_by_id(&"hand_a").definition = state.stalk_by_id(&"hand_a").definition.duplicate()
+	state.stalk_by_id(&"hand_a").definition.display_name = "[b]Odd"
+	words = YearEventText.of(state, result)
+	assert_eq(words.effect_markup, "[url=hand_a][lb]b]Odd[/url] fell by 5")
+
+
 ## All three in one year come in a fixed order: the new lift, then each
 ## squeeze over, then each that held; the color is the lift's.
 func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() -> void:

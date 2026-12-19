@@ -600,13 +600,14 @@ func _ensure_market_tabs() -> void:
 		_year_digest = YearDigestScene.instantiate()
 		_news_panel.set_digest(_year_digest)
 		_news_panel.set_header(_year_digest.title_row())
-		_year_digest.company_requested.connect(_on_year_digest_company_requested)
+		_year_digest.company_requested.connect(_on_news_panel_company_requested)
+		_news_panel.company_requested.connect(_on_news_panel_company_requested)
 	_tell_market_tabs_the_event()
 
 
-## A company named in the news panel's year in review was clicked (D345):
-## close the news and open that company's page.
-func _on_year_digest_company_requested(stalk_id: StringName) -> void:
+## A company named in the news panel was clicked, in its year in review (D345)
+## or in what the news did (D444): close the news and open that company's page.
+func _on_news_panel_company_requested(stalk_id: StringName) -> void:
 	_news_panel.close()
 	if _market_tabs != null:
 		_market_tabs.show_company(stalk_id)
@@ -1790,10 +1791,10 @@ func _show_year_event_news(words: YearEventText) -> void:
 	if description.is_empty():
 		description = under
 		under = ""
-	_news_panel.show_news(description, words.effect, under, words.effect_change)
+	_news_panel.show_news(description, words.effect, under, words.effect_change, words.effect_markup)
 	# The squeeze is its own item under the news, each line in its own color
 	# (D398), as the Market tab has it.
-	_news_panel.show_squeeze(words.squeeze_text, words.squeeze_change, words.squeeze_effects, words.squeeze_changes)
+	_news_panel.show_squeeze(words.squeeze_text, words.squeeze_change, words.squeeze_markups, words.squeeze_changes)
 
 
 ## The year in review, from the state as the year left it (design 6.3).

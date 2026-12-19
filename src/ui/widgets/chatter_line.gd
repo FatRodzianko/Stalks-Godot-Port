@@ -81,10 +81,10 @@ static func linked_words(words: String, links: Dictionary[String, StringName]) -
 				best_symbol = symbol
 		if best < 0:
 			break
-		markup += _escaped(words.substr(at, best - at))
-		markup += "[url=%s]%s[/url]" % [links[best_symbol], _escaped(best_symbol)]
+		markup += escaped(words.substr(at, best - at))
+		markup += "[url=%s]%s[/url]" % [links[best_symbol], escaped(best_symbol)]
 		at = best + best_symbol.length()
-	return markup + _escaped(words.substr(at))
+	return markup + escaped(words.substr(at))
 
 
 ## The words as shown, markup left out.
@@ -129,7 +129,8 @@ static func _is_word_char(character: String) -> bool:
 	return character.is_valid_identifier() or character.is_valid_int()
 
 
-static func _escaped(words: String) -> String:
+## `words` with any markup in it made plain text.
+static func escaped(words: String) -> String:
 	return words.replace("[", "[lb]")
 
 

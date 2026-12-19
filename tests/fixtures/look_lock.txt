@@ -928,7 +928,7 @@ S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Colum
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf | MarginContainer | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll | ScrollContainer | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right | VBoxContainer | 
-S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/EventEffect | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/EventEffect | NewsEffectLine | WhisperRich
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/EventGap | Control | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/EventText | Label | 
 S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/MarketTab/Columns/RightHalf/RightScroll/Right/Headline | Label | EventFlavour
@@ -2205,7 +2205,7 @@ S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/Year
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/VBoxContainer/CellRow | CellRow | TableRow
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/VBoxContainer/CellRow/Cells | HBoxContainer | TightHBox
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/DigestSlot/YearDigestPanel/VBoxContainer/CellRow/Cells/Label | Label | 
-S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/Effect | Label | 
+S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/Effect | NewsEffectLine | WhisperRich
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/HeadlineRule | HSeparator | MinorRule
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Scroll/ScrollBody/NewsRule | HSeparator | SectionRule
 S /GameplayScreen/NewsPanel/Centre/Dialog/Body/Title | Label | SubHeading
