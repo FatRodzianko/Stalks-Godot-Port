@@ -1,0 +1,29 @@
+{
+  "request_id": "e57193a9-ff5c-4c20-93e1-c8f9b51f4f98",
+  "ok": true,
+  "commit": "53aec9f0f9b54c77a42a30b5cb0b168c0203d9fa",
+  "message": "Committed all 3 line(s).",
+  "lines": [
+    {
+      "key": "add:whisper:consumer:1:1f8d3b8e",
+      "ok": true,
+      "id": "whisp_industry_falls_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:consumer:3:1da80dda",
+      "ok": true,
+      "id": "whisp_industry_rises_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:consumer:4:165bb0eb",
+      "ok": true,
+      "id": "whisp_industry_rises_sharply_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_sharply_p4 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
