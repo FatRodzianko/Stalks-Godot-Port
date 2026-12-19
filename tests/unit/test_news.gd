@@ -1910,31 +1910,37 @@ func test_a_source_has_a_full_name_beside_its_display_name() -> void:
 	assert_gt(seen, 0)
 
 
-## D306: the source's tooltip is its full name, then its rating; a rating
-## moved since the start shows both, and one back where it started, one.
+## D306, D443: the source's tooltip is its full name, then how often its rating
+## is correct, the rating said once; a rating moved since the start shows both
+## on a line between. A squeeze whisper says its rating alone.
 func test_a_sources_tooltip_says_how_its_word_has_moved() -> void:
 	var line: WhisperRound.Line = WhisperRound.Line.new()
 	line.person = WhisperRules.Source.ROCK_SOLID
 	line.source = WhisperRules.Source.ROCK_SOLID
-	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid")
+	var solid: String = WhisperRow.correct_words(line)
+	assert_eq(WhisperRow.source_tooltip_words(line), solid)
 	line.source_full_name = "Sam Hog"
-	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog
-Rock Solid")
+	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog\n" + solid)
 	line.source = WhisperRules.Source.CREDIBLE
-	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog
-Rock Solid -> Credible")
+	var credible: String = WhisperRow.correct_words(line)
+	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog\nRock Solid -> Credible\n" + credible)
 	line.source_full_name = ""
+	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid -> Credible\n" + credible)
+	line.about = NewsBands.Subject.SQUEEZE
 	assert_eq(WhisperRow.source_tooltip_words(line), "Rock Solid -> Credible")
+	line.source = WhisperRules.Source.ROCK_SOLID
+	line.source_full_name = "Sam Hog"
+	assert_eq(WhisperRow.source_tooltip_words(line), "Sam Hog\nRock Solid")
 
 ## D443: the source's tooltip says how often its rating is correct, and says
 ## nothing for a squeeze or crash whisper.
 func test_a_sources_tooltip_says_how_often_its_rating_is_correct() -> void:
 	var expected: Dictionary[WhisperRules.Source, String] = {
-		WhisperRules.Source.ROCK_SOLID: "ROCK SOLID: Correct ~87% of the time",
-		WhisperRules.Source.CREDIBLE: "CREDIBLE: Correct ~65% of the time",
-		WhisperRules.Source.HIT_OR_MISS: "HIT-OR-MISS: Correct ~57% of the time",
-		WhisperRules.Source.QUESTIONABLE: "QUESTIONABLE: Correct ~48% of the time",
-		WhisperRules.Source.GOSSIP: "GOSSIP: Correct ~35% of the time",
+		WhisperRules.Source.ROCK_SOLID: "ROCK SOLID: Correct 87% of the time",
+		WhisperRules.Source.CREDIBLE: "CREDIBLE: Correct 65% of the time",
+		WhisperRules.Source.HIT_OR_MISS: "HIT-OR-MISS: Correct 57% of the time",
+		WhisperRules.Source.QUESTIONABLE: "QUESTIONABLE: Correct 48% of the time",
+		WhisperRules.Source.GOSSIP: "GOSSIP: Correct 35% of the time",
 	}
 	var line: WhisperRound.Line = WhisperRound.Line.new()
 	for source: WhisperRules.Source in WhisperRules.ALL_SOURCES:

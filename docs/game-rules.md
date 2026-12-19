@@ -487,7 +487,7 @@ decisions.md D199-D215):
   way as the price 93% of the time. The history shows each settled outcome with its
   figure: "Outcome: rose sharply (+24%)".
 - **The source's tooltip says how often its rating is correct** (D443):
-  "QUESTIONABLE: Correct ~48% of the time". Correct is the right direction, up or
+  "QUESTIONABLE: Correct 48% of the time". Correct is the right direction, up or
   down. It is the first two columns of the table together, less the 13% of years
   that end flat: Rock Solid 87%, Credible 65%, Hit-or-miss 57%, Questionable 48%,
   Gossip 35%. Squeeze and crash whispers do not say it: their rating does not set
@@ -497,7 +497,7 @@ decisions.md D199-D215):
   Questionable source included. The names are content (a news book's Whisper
   Source Names, one box per starting rating, D305); placeholders `A. Whisper` to
   `E. Whisper` until written. Each may also have a full name, shown when the
-  mouse rests on the short one with the rating, "Rock Solid -> Credible" while
+  mouse rests on the short one, with "Rock Solid -> Credible" while
   it differs from the starting one (D306). (D250-D251 tried hidden ratings and earned reputation; reversed.)
 - **A source's word moves with its record** (D304). Each person starts at the
   rating it is named for; the word shown is the one it has now, and it bends

@@ -49,7 +49,7 @@ const CRASH_CLAIM: String = "%s's squeeze will end"
 
 ## How often a rating is correct, on the source's tooltip (D443, the owner's
 ## words): the rating in capitals, then the percent.
-const CORRECT_WORDS: String = "%s: Correct ~%d%% of the time"
+const CORRECT_WORDS: String = "%s: Correct %d%% of the time"
 
 ## The widest source name, plus a space, sets the source column's width, so
 ## every whisper's words start in the same place.
@@ -74,13 +74,9 @@ func _ready() -> void:
 ## company's name a link to its page.
 func show_whisper(line: WhisperRound.Line, text_width: float, state: GameState, linked: bool = true) -> void:
 	_source.text = source_words(line)
-	# Who it is and how their word has moved, when the mouse rests on the
-	# source (D306), then how often that rating is correct (D443).
-	var tip: String = source_tooltip_words(line)
-	var correct: String = correct_words(line)
-	if not correct.is_empty():
-		tip += "\n" + correct
-	_source.tooltip_text = TermTips.fit(tip)
+	# Who it is and how often their rating is correct, when the mouse rests on
+	# the source (D306, D443).
+	_source.tooltip_text = TermTips.fit(source_tooltip_words(line))
 	_source.mouse_filter = Control.MOUSE_FILTER_PASS
 	var company: StringName = &""
 	if linked:
@@ -130,22 +126,29 @@ static func source_words(line: WhisperRound.Line) -> String:
 %s" % [line.source_name, rating]
 
 
-## What a whisper's source says when the mouse rests on it (D306): the
-## person's full name, when the content gives one, then the rating they had
-## when it was heard. When that is not the rating they started the match with,
-## both: "Rock Solid -> Credible". Back at the start, the one rating again.
+## What a whisper's source says when the mouse rests on it (D306, D443): the
+## person's full name, when the content gives one, then how often the rating
+## they had when it was heard is correct (`correct_words`). When that is not
+## the rating they started the match with, a line between says both: "Rock
+## Solid -> Credible". A squeeze or crash whisper, which has no such figure,
+## says its rating alone.
 static func source_tooltip_words(line: WhisperRound.Line) -> String:
+	var lines: PackedStringArray = []
+	if not line.source_full_name.is_empty():
+		lines.append(line.source_full_name)
 	var rating: String = WhisperRules.SOURCE_NAMES.get(line.source, "")
+	var correct: String = correct_words(line)
 	if line.person != line.source:
-		rating = "%s -> %s" % [WhisperRules.SOURCE_NAMES.get(line.person, ""), rating]
-	if line.source_full_name.is_empty():
-		return rating
-	return "%s
-%s" % [line.source_full_name, rating]
+		lines.append("%s -> %s" % [WhisperRules.SOURCE_NAMES.get(line.person, ""), rating])
+	elif correct.is_empty():
+		lines.append(rating)
+	if not correct.is_empty():
+		lines.append(correct)
+	return "\n".join(lines)
 
 
 ## How often whispers with `line`'s rating are correct (D443):
-## "QUESTIONABLE: Correct ~48% of the time". Empty for a squeeze or crash
+## "QUESTIONABLE: Correct 48% of the time". Empty for a squeeze or crash
 ## whisper, whose chance its rating does not set.
 static func correct_words(line: WhisperRound.Line) -> String:
 	if line.is_about_squeeze():

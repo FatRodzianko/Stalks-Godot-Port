@@ -17173,7 +17173,7 @@ text. Chatter on Company pages is unchanged.
 **Why.** Nothing in the game said what Rock Solid to Gossip mean: the source's
 tooltip gave only the name and the rating, and the glossary has no entry.
 
-**Decision.** The source's tooltip ends with "QUESTIONABLE: Correct ~48% of the
+**Decision.** The source's tooltip ends with "QUESTIONABLE: Correct 48% of the
 time". Rock Solid says 87%, Credible 65%, Hit-or-miss 57%, Gossip 35%.
 
 - **Correct is the right direction, up or down**, as reputation counts it
@@ -17190,8 +17190,13 @@ time". Rock Solid says 87%, Credible 65%, Hit-or-miss 57%, Gossip 35%.
   whispers came out alike, and so did a source whose word had moved.
 - **Not on a squeeze or crash whisper.** They came true 26% and 57% of the time
   whatever rating was shown.
-- **It wraps at 36 characters like every tooltip** (D184), so Questionable and
-  Hit-or-miss put "time" on a second line.
+- **The rating is said once, in that line** (the owner). D306's line with the
+  rating alone is gone. It stays where it says something more: "Rock Solid ->
+  Credible" for a source whose word has moved, and on a squeeze or crash
+  whisper, which has no percent.
+- **No "~" before the number** (the owner): the font draws it too high.
+- **It wraps at 36 characters like every tooltip** (D184), so Questionable, at
+  37, puts "time" on a second line.
 
 **Rules out.** The exact-band chance on screen; a second copy of the odds in the
 tooltip.
