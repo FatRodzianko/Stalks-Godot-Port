@@ -541,11 +541,21 @@ A Steam lobby outlives its owner, and Steam hands ownership to another member
 by itself (D68, D104). So migration is not an election: every client asks Steam
 who owns the lobby now and acts on the answer.
 
+**Two things say the host has gone, and either one starts it** (D449): Steam's
+report that the host left the lobby (`_on_steam_lobby_member_left`), or the
+host's connection closing on a client it had welcomed
+(`ClientSession.host_went_away`, checked in `_on_connection_ended`). Whichever
+arrives second is ignored. Over Steam's relay the closed connection usually
+arrives first.
+
 - `LobbyMigration` (src/net/lobby_migration.gd) is that decision with no Steam
   in it - `WAITING`, `BECOME_HOST`, `JOIN_NEW_HOST`, `GAVE_UP` - and is the
   part that can be tested without two Steam accounts.
 - `Main` polls Steam once a second (`MIGRATION_POLL_SECONDS`), holds on to the match while it waits,
-  and ignores the dying session's own `connection_ended` meanwhile.
+  and ignores the dying session's own `connection_ended` meanwhile. If Steam
+  still lists the departed host after `LobbyMigration.STILL_LISTED_SECONDS`,
+  the host never left: this player's own connection dropped, and it gives up
+  with the session's own reason instead of waiting the full twenty seconds.
 - While it waits, `Main` puts `MigrationNotice` (src/ui/widgets/) over the frozen
   screen: the owner's "Migrating to new host..." until Steam answers, then the new
   host's name, read from the client's own copy of the match by

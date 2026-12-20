@@ -25,6 +25,13 @@ extends RefCounted
 ## the same as the Unity game's, which was arrived at by playing it.
 const GIVE_UP_SECONDS: float = 20.0
 
+## How long a host Steam still lists in the lobby is waited for, when the
+## migration began from a closed connection rather than from Steam (D449).
+## Still listed after this, the host has not left: this player's own
+## connection dropped, and there is nobody to migrate to. Ten seconds, so the
+## lobby's own report has time to arrive when the host really did leave.
+const STILL_LISTED_SECONDS: float = 10.0
+
 
 enum Step {
 	## Steam has not named a new owner yet. Ask again shortly.
@@ -70,10 +77,16 @@ func waited() -> float:
 ## reporting the leaver as the owner for a moment after they have gone, and
 ## taking that at face value would mean trying to rejoin the player who just
 ## left.
-func next_step(owner_steam_id: int) -> Step:
+##
+## `departed_still_listed` is whether Steam still lists the departed host as a
+## member of the lobby. Past `STILL_LISTED_SECONDS` that means they never left,
+## so it gives up early rather than waiting for an owner who is not changing.
+func next_step(owner_steam_id: int, departed_still_listed: bool = false) -> Step:
 	var undecided: bool = owner_steam_id == 0 or owner_steam_id == _departed
 	if undecided:
 		if _waited >= GIVE_UP_SECONDS:
+			return Step.GAVE_UP
+		if departed_still_listed and _waited >= STILL_LISTED_SECONDS:
 			return Step.GAVE_UP
 		return Step.WAITING
 

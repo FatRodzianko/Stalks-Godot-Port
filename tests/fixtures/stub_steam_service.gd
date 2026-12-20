@@ -29,6 +29,10 @@ var lobby: int = 0
 ## is the answer the real one gives for a moment after an owner leaves.
 var owner_steam_id: int = 0
 
+## Who Steam lists as members of that lobby. A host still listed has not left
+## (D449).
+var members: Array[int] = []
+
 var persona: String = "Tester"
 
 ## Every lobby-visibility call made, in order, by name. What `Main` *chose* is
@@ -86,6 +90,10 @@ func current_lobby() -> int:
 
 func lobby_owner(_lobby_id: int) -> int:
 	return owner_steam_id
+
+
+func is_lobby_member(_lobby_id: int, steam_id: int) -> bool:
+	return members.has(steam_id)
 
 
 func hide_lobby_from_the_browser() -> void:

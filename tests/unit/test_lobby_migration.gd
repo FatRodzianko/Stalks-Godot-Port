@@ -101,3 +101,33 @@ func test_an_owner_not_in_the_match_has_no_name() -> void:
 func test_no_owner_and_no_state_have_no_name() -> void:
 	assert_eq(LobbyMigration.new_host_name(_named_state(), 0), "")
 	assert_eq(LobbyMigration.new_host_name(null, 22), "")
+
+
+# ------------------------------------------- a host Steam still lists (D449)
+
+## Still listed after the grace period: the host never left, so this player's
+## own connection is the one that dropped.
+func test_a_host_still_listed_after_the_grace_period_is_given_up_on() -> void:
+	var migration: LobbyMigration = _migration()
+	migration.wait(LobbyMigration.STILL_LISTED_SECONDS)
+
+	assert_eq(migration.next_step(DEPARTED, true), LobbyMigration.Step.GAVE_UP)
+
+
+func test_a_host_still_listed_is_waited_for_until_then() -> void:
+	var migration: LobbyMigration = _migration()
+	migration.wait(LobbyMigration.STILL_LISTED_SECONDS - 0.1)
+
+	assert_eq(migration.next_step(DEPARTED, true), LobbyMigration.Step.WAITING)
+
+
+## A new owner named is acted on, however the host is listed.
+func test_a_new_owner_wins_over_the_host_still_being_listed() -> void:
+	var migration: LobbyMigration = _migration()
+	migration.wait(LobbyMigration.STILL_LISTED_SECONDS)
+
+	assert_eq(migration.next_step(ME, true), LobbyMigration.Step.BECOME_HOST)
+
+
+func test_the_grace_period_is_shorter_than_giving_up() -> void:
+	assert_lt(LobbyMigration.STILL_LISTED_SECONDS, LobbyMigration.GIVE_UP_SECONDS)

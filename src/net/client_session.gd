@@ -68,6 +68,12 @@ var _rng_state: int = 0
 
 var _refusal: String = ""
 
+## Whether the connection ended because the host closed it after welcoming this
+## client: not refused, not kicked, not a join that never landed. In a Steam
+## match that is the host leaving, and `Main` starts a migration on it rather
+## than waiting for Steam to say so too (decisions.md D449).
+var _host_went_away: bool = false
+
 ## The fingerprint this client says hello with (D351): this build's. A test
 ## changes it to play a client from another build, or empties it to play one
 ## from before the check.
@@ -198,6 +204,13 @@ func local_player_id() -> StringName:
 ## this is true — the replica is empty.
 func has_joined() -> bool:
 	return _has_joined
+
+
+## Whether the host closed the connection on a client it had welcomed, which
+## over Steam means the host left the game. False after a refusal or a kick,
+## which set a reason first, and before any welcome. See `_host_went_away`.
+func host_went_away() -> bool:
+	return _host_went_away
 
 
 ## Whether the host has said the match is under way, as opposed to this client
@@ -646,6 +659,7 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
+	_host_went_away = _has_joined and _refusal.is_empty()
 	_has_joined = false
 	_waiting_for = -1.0
 	connection_lost.emit(_refusal if not _refusal.is_empty() else "The host closed the game.")

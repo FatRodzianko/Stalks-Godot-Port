@@ -3660,7 +3660,9 @@ Two details that are easy to get wrong and are therefore tested:
 session's own `connection_ended` while a migration is running - the same
 departure arrives twice, once from Steam and once from the dying connection,
 and acting on the second would drop the player onto the title screen while a
-new host was being found for them.
+new host was being found for them. **Corrected by D449:** this assumed Steam's
+report always arrives first. It need not, and either one now starts the
+migration.
 
 **What it rules out.** Electing a host among the peers, and any notion of a
 dedicated server. Also direct (non-Steam) play: ENet has no lobby to hand on,
@@ -17346,3 +17348,59 @@ connect by address on purpose.
 
 **Rules out.** Direct peer-to-peer connections over Steam, including between two
 players on the same home network.
+
+### D449 - Either message that the host left starts the migration
+
+**Date:** 2026-12-20. **Found by:** the owner, in play, the same day D448 shipped.
+
+**The fault.** A host quit with a client still in the match, and the client went
+to the title screen with "The host closed the game." instead of taking over. Its
+log had no `[migration]` lines: no migration was attempted. The same machine had
+migrated correctly on 2026-12-05.
+
+**The cause.** The departing host closes its connections first and leaves the
+Steam lobby second (`_discard_session`). A client hears about each separately:
+the closed connection from the Steam networking plugin, which turns it straight
+into `server_disconnected` (read in GodotSteam's source, `_disconnect_peer`), and
+the lobby departure from Steam's lobby report. Only the lobby report started a
+migration (D104). The closed connection sent the player to the title screen and
+left the lobby, so the report that followed had nothing to act on. Migration
+therefore worked only when the lobby report won the race. D104 assumed it always
+would ("the same departure arrives twice, once from Steam and once from the dying
+connection").
+
+**Why it showed now.** D448 sends every connection through Steam's relay. No
+other change since 2026-12-05 touches what happens when a host leaves (checked:
+D349, D351, D440, D444 and D447). The relay changed the timing between the two
+messages. Not proven by a test with D448 off; the race was the fault either way,
+since timing depends on the network.
+
+**Decision.** Either message starts the same migration, and whichever comes
+second is ignored. The closed connection counts only when the host closed it on
+a client it had welcomed, with no refusal or kick reason
+(`ClientSession.host_went_away`), and only in a Steam game (`Main` knows the
+host's Steam account). A direct game still ends when its host leaves.
+
+**It works with any number of clients.** Each client notices on its own and asks
+Steam who owns the lobby; Steam gives everybody the same answer. Nothing about
+that changed.
+
+**This player's own connection dropping.** The closed connection also arrives
+when the fault is at this end. The host has not left then, so Steam still lists
+them in the lobby and the owner never changes. After
+`LobbyMigration.STILL_LISTED_SECONDS` (ten) of that, the migration gives up with
+the session's own reason, "The host closed the game.", instead of waiting the
+full twenty seconds and blaming the host for leaving. Ten seconds leaves Steam's
+own report time to arrive when the host really did leave.
+
+**What Valve provides.** Steam hands a lobby to another member when its owner
+leaves, and tells every member. It has no host migration of its own, and does not
+promise which of the two messages arrives first.
+
+**Log lines.** `Main` now logs each message as it arrives (`[migration] the
+connection to host ... closed.`, `[migration] Steam says host ... left the
+lobby.`), so a log shows the order.
+
+**Rules out.** Starting a migration from one message only. Reverting D448 to make
+the old order more likely.
+

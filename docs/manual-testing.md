@@ -1280,6 +1280,11 @@ asks Steam who has connected, so a fault here would turn a real player away. Eve
 connection also goes through Steam's relay now (D448), so step 2 failing to
 connect points there.
 
+**First run, 2026-12-20:** steps 1 to 9 passed; at steps 10 and 11 B went to
+the title screen instead of taking over. Fixed by D449. Run it again with a
+build exported after D449, and if a step fails, send B's log (development.md
+§10): its `[migration]` lines show which message arrived first.
+
 1. On A, host an online game.
 2. On B, join it.
 3. Check B is in the lobby on both machines, with B's own Steam picture.

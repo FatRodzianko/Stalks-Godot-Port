@@ -260,6 +260,147 @@ func test_the_dying_connection_does_not_cancel_the_migration() -> void:
 	assert_not_null(_main._migration, "the migration should survive it")
 
 
+# ------------------------------------- the closed connection arriving first
+#
+# **The fault found in play on 2026-12-20** (D449). The departing host closes
+# its connections and then leaves the Steam lobby, and over Steam's relay
+# (D448) the closed connection reached the client first. The client took it as
+# the game ending and went to the title screen, so Steam's report that followed
+# had nothing left to migrate. Either message now starts the same migration.
+
+## What the session reports when the host closed the connection on it after a
+## welcome: `ClientSession._on_server_disconnected` with no refusal.
+func _host_connection_closes() -> void:
+	(_main._session as ClientSession)._host_went_away = true
+	_main._on_connection_ended("The host closed the game.")
+
+
+func _menu_problem() -> String:
+	var menu: MainMenu = _main._screen as MainMenu
+	if menu == null:
+		return ""
+	return menu._message.text
+
+
+func test_the_host_connection_closing_first_starts_a_migration() -> void:
+	_host_connection_closes()
+
+	assert_not_null(_main._migration, "a migration should be under way")
+	assert_eq(_menu_problem(), "", "nobody was told the game ended")
+
+
+func test_steams_report_after_the_closed_connection_changes_nothing() -> void:
+	_host_connection_closes()
+	var migration: LobbyMigration = _main._migration
+
+	_host_leaves()
+
+	assert_same(_main._migration, migration, "the same migration carries on")
+
+
+func test_steams_report_first_then_the_closed_connection_still_works() -> void:
+	_host_leaves()
+	var migration: LobbyMigration = _main._migration
+
+	_host_connection_closes()
+
+	assert_same(_main._migration, migration, "the same migration carries on")
+
+
+## The order does not change the outcome: Steam named this player, so it hosts.
+func test_a_closed_connection_first_still_ends_with_this_process_hosting() -> void:
+	_steam.owner_steam_id = ME
+	_host_connection_closes()
+	_tick()
+	_tick()
+
+	assert_true(_main._session is HostSession, "this process should be hosting")
+
+
+## With three or more players every client gets its own closed connection and
+## asks Steam the same question. One that is not named follows whoever is.
+func test_a_closed_connection_first_still_follows_somebody_else() -> void:
+	_steam.owner_steam_id = SOMEBODY
+	_host_connection_closes()
+
+	_tick()
+
+	assert_true(_main._reconnect_attempted, "it should have tried the new host")
+
+
+func _client_that(joined: bool, refused_with: String) -> ClientSession:
+	var client: ClientSession = autofree(ClientSession.new())
+	client._has_joined = joined
+	client._refusal = refused_with
+	client._on_server_disconnected()
+	return client
+
+
+func test_the_session_says_the_host_went_away_after_a_welcome() -> void:
+	assert_true(_client_that(true, "").host_went_away())
+
+
+func test_a_refusal_or_kick_is_not_the_host_going_away() -> void:
+	assert_false(_client_that(true, "Removed.").host_went_away())
+
+
+func test_a_join_that_never_landed_is_not_the_host_going_away() -> void:
+	assert_false(_client_that(false, "").host_went_away())
+
+
+## A kick or a refusal sets a reason, and is not the host leaving.
+func test_a_kick_does_not_start_a_migration() -> void:
+	_main._on_connection_ended("You were removed from the game.")
+
+	assert_null(_main._migration)
+	assert_string_contains(_menu_problem(), "You were removed from the game.")
+
+
+## A direct game has no Steam host to hand on from, so it ends as before.
+func test_a_direct_game_closing_does_not_start_a_migration() -> void:
+	_main._online_host_steam_id = 0
+
+	_host_connection_closes()
+
+	assert_null(_main._migration)
+	assert_eq(_menu_problem(), "The host closed the game. You are back at the title screen.")
+
+
+## **This player's own connection dropped**: the host never left, so Steam
+## still lists them, and the owner is not going to change. Given up on sooner
+## than the full twenty seconds, with the session's own reason.
+func test_a_host_still_in_the_lobby_is_given_up_on_sooner() -> void:
+	_steam.owner_steam_id = DEPARTED
+	_steam.members = [ME, DEPARTED]
+	_host_connection_closes()
+
+	_main._process(LobbyMigration.STILL_LISTED_SECONDS + 0.5)
+
+	assert_null(_main._migration, "it should have given up")
+	assert_eq(_menu_problem(), "The host closed the game. You are back at the title screen.")
+
+
+func test_a_host_still_listed_is_waited_for_a_while_first() -> void:
+	_steam.owner_steam_id = DEPARTED
+	_steam.members = [ME, DEPARTED]
+	_host_connection_closes()
+
+	_main._process(LobbyMigration.STILL_LISTED_SECONDS - 2.0)
+
+	assert_not_null(_main._migration, "Steam's report may still be coming")
+
+
+## A host who has left the lobby is waited for the full time, as before.
+func test_a_host_no_longer_listed_is_waited_for_the_full_time() -> void:
+	_steam.owner_steam_id = 0
+	_steam.members = [ME]
+	_host_connection_closes()
+
+	_main._process(LobbyMigration.STILL_LISTED_SECONDS + 0.5)
+
+	assert_not_null(_main._migration, "still waiting for Steam to name somebody")
+
+
 # ------------------------------------------------ taking a lobby over, in full
 #
 # These run the whole sequence: noticing, standing down, the pause, and

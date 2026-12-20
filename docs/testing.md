@@ -165,7 +165,7 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-2765 tests in 104 scripts (counted 2026-12-20, after D448; the test audit's fixes are D316-D331).
+2782 tests in 104 scripts (counted 2026-12-20, after D449; the test audit's fixes are D316-D331).
 
 A full run takes under ten minutes (D325). The networked tests account for most of that time — each one opens a real socket.
 

@@ -546,6 +546,18 @@ func lobby_owner(lobby_id: int) -> int:
 	return Steam.getLobbyOwner(lobby_id) if _initialised else 0
 
 
+## Whether Steam lists this account as a member of the lobby. A migration asks
+## it of the departed host, to tell a host who left from this player's own
+## connection dropping (D449).
+func is_lobby_member(lobby_id: int, steam_id: int) -> bool:
+	if not _initialised or lobby_id == 0:
+		return false
+	for index: int in Steam.getNumLobbyMembers(lobby_id):
+		if Steam.getLobbyMemberByIndex(lobby_id, index) == steam_id:
+			return true
+	return false
+
+
 # ------------------------------------------------------------------ internals
 
 func _on_lobby_created(connect_result: int, lobby_id: int) -> void:

@@ -733,6 +733,7 @@ func _on_steam_lobby_member_left(steam_id: int) -> void:
 	if _session == null or _session is HostSession:
 		return
 	_online_host_steam_id = 0
+	print(MIGRATION_LOG, "Steam says host %d left the lobby." % steam_id)
 	_begin_migration(steam_id)
 
 
@@ -752,13 +753,20 @@ func _on_steam_lobby_member_left(steam_id: int) -> void:
 ## copy of it (`state_sync.gd`), which is the whole reason migration is
 ## possible: if this process turns out to be the new host, it promotes what it
 ## has rather than asking anybody for it.
-func _begin_migration(departed_steam_id: int) -> void:
+##
+## `if_nobody_takes_over` is what the player is told if it is given up on. A
+## migration begun from a closed connection passes the session's own reason,
+## because the host may never have left: this player's connection may be the
+## one that dropped (D449).
+func _begin_migration(
+	departed_steam_id: int, if_nobody_takes_over: String = HOST_LEFT
+) -> void:
 	var client: ClientSession = _session as ClientSession
 	var lobby_id: int = _steam.current_lobby() if _steam != null else 0
 	if client == null or lobby_id == 0 or local_steam_id() == 0:
 		# No Steam lobby to be handed on, or no account to be handed it. A
 		# direct connection ends here, as it always did.
-		_on_connection_ended("The host left the game.")
+		_on_connection_ended(if_nobody_takes_over)
 		return
 
 	# **The results page counts as being in a match**, which is the fault this
@@ -774,6 +782,8 @@ func _begin_migration(departed_steam_id: int) -> void:
 	_migrating_messages = client.messages()
 	_migrating_music = client.music()
 	_migration = LobbyMigration.new(local_steam_id(), departed_steam_id)
+	_migration_departed = departed_steam_id
+	_migration_gave_up_reason = if_nobody_takes_over
 	_reconnect_attempted = false
 	print(MIGRATION_LOG, "host %d left lobby %d. Asking Steam who owns it now." % [
 		departed_steam_id, lobby_id
@@ -820,7 +830,10 @@ func _process(delta: float) -> void:
 
 	var lobby_id: int = _steam.current_lobby() if _steam != null else 0
 	var owner: int = _steam.lobby_owner(lobby_id) if lobby_id != 0 else 0
-	var step: LobbyMigration.Step = _migration.next_step(owner)
+	var still_listed: bool = (
+		lobby_id != 0 and _steam.is_lobby_member(lobby_id, _migration_departed)
+	)
+	var step: LobbyMigration.Step = _migration.next_step(owner, still_listed)
 	if LobbyMigration.is_settled(step) and step != LobbyMigration.Step.GAVE_UP:
 		_announce_the_migration(owner)
 	if step == LobbyMigration.Step.BECOME_HOST:
@@ -828,7 +841,7 @@ func _process(delta: float) -> void:
 	elif step == LobbyMigration.Step.JOIN_NEW_HOST:
 		_try_the_new_host(lobby_id, owner)
 	elif step == LobbyMigration.Step.GAVE_UP:
-		_give_up_on_migration("The host left the game.")
+		_give_up_on_migration(_migration_gave_up_reason)
 
 
 ## Steam made this player the owner, so this process carries the match on.
@@ -1050,6 +1063,8 @@ func _end_migration() -> void:
 	if _migration_notice != null:
 		_migration_notice.hide_notice()
 	_migration = null
+	_migration_departed = 0
+	_migration_gave_up_reason = HOST_LEFT
 	_hosting_in = -1.0
 	_hosting_lobby = 0
 	_reconnect_attempted = false
@@ -1113,6 +1128,11 @@ var _steam_transports: SteamTransportSource = SteamTransportSource.new()
 ## this reference is what stops the departing session taking the match with it.
 ## See docs/decisions.md D105.
 var _migration: LobbyMigration = null
+
+## Who left, and what to tell the player if nobody takes over. See
+## `_begin_migration`.
+var _migration_departed: int = 0
+var _migration_gave_up_reason: String = HOST_LEFT
 var _migrating_state: GameState = null
 var _migrating_rng_state: int = 0
 var _migrating_player_id: StringName = &""
@@ -1156,6 +1176,9 @@ const NEW_HOST_START_SECONDS: float = 0.5
 ## guesswork before this existed. These lines land in the log file (see
 ## development.md §10), which is the only account of what actually happened.
 const MIGRATION_LOG: String = "[migration] "
+
+## What a player is told when the host left and nobody could take over.
+const HOST_LEFT: String = "The host left the game."
 
 
 ## Counting down to opening that listen socket, or negative when not.
@@ -1542,11 +1565,31 @@ func _on_connection_ended(reason: String) -> void:
 		# gives out. Acting on the second would drop the player onto the title
 		# screen while a new host was being found for them.
 		return
+	# **The closed connection can arrive first**, and over Steam's relay it
+	# usually does (D449): the departing host closes its connections before it
+	# leaves the lobby. It is the same departure, so it starts the same
+	# migration, and Steam's report that follows is ignored by the guard above.
+	var departed: int = _host_who_walked_out()
+	if departed != 0:
+		_online_host_steam_id = 0
+		print(MIGRATION_LOG, "the connection to host %d closed." % departed)
+		_begin_migration(departed, reason)
+		return
 	show_menu()
 	# Says where they have ended up as well as why. Being dropped onto the title
 	# screen with a bare "The host closed the game." reads as the game having
 	# restarted itself.
 	_report_to_menu("%s You are back at the title screen." % reason)
+
+
+## The Steam account of a host whose connection closed on this client after
+## welcoming it, or 0. Zero for a direct game (no Steam host), a kick or a
+## refusal (the session says so), and a join that never landed.
+func _host_who_walked_out() -> int:
+	var client: ClientSession = _session as ClientSession
+	if client == null or not client.host_went_away():
+		return 0
+	return _online_host_steam_id
 
 
 ## The lobby is done with: show the board. The session is untouched — the match
