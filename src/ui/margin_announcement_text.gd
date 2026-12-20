@@ -19,8 +19,8 @@ extends RefCounted
 ## host builds and sends to every peer inside the year result, so a client
 ## needs nothing new on the wire.
 
-## The section's heading and the three events' names. Placeholder wording
-## until the owner settles it (decisions.md D339).
+## The section's heading and the three events' names: the owner's wording
+## (decisions.md D339, approved in D450).
 const HEADING: String = "MARGIN CALLS"
 const CALL: String = "Margin call"
 const SALE: String = "Forced sale"
@@ -54,11 +54,11 @@ static func _lines_for(change: MarginYearChange, name: String, state: GameState)
 			"%s = %s" % [", ".join(sold), Palette.format_money(change.forced_sale_proceeds())],
 		]))
 	if change.wiped_out:
-		out.append(PackedStringArray([name, WIPED, "bankrupt"]))
+		out.append(PackedStringArray([name, WIPED, "Bankrupt"]))
 	elif change.in_call:
 		out.append(PackedStringArray([
 			name, CALL,
-			"equity %d%%, must sell %s" % [change.equity_percent, Palette.format_money(change.call_amount)],
+			"Equity %d%%, must sell %s" % [change.equity_percent, Palette.format_money(change.call_amount)],
 		]))
 	return out
 

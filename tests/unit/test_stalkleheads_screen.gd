@@ -2038,7 +2038,7 @@ func test_the_bonds_page_shows_its_rate_by_year() -> void:
 		assert_false(rows[index].visible, "a company's line %d" % index)
 	var bond_rows: Array[CellRow] = tab.bond_rows()
 	assert_eq(bond_rows[0].cell_text(0), "Rate")
-	assert_eq(bond_rows[1].cell_text(0), "Paid/share")
+	assert_eq(bond_rows[1].cell_text(0), "Paid/stalk")
 	for column: int in CompanyTab.YEARS_SHOWN:
 		var year: int = 3 + column
 		var paid: int = MarketReadouts.dividend_in(_state(), EarningsMarket.BOND_ID, year)
@@ -2242,7 +2242,7 @@ func test_the_tooltips_name_momentum_and_berry_bonds() -> void:
 	assert_false(TermTips.SENTIMENT.contains("BERRY BONDS"))
 	assert_eq(
 		TermTips.DIVIDEND,
-		"Dividend: dollars paid per share at the end of last year.\nFor BERRY BONDS, what it pays at the end of this year.",
+		"Dividend: dollars paid per stalk at the end of last year.\nFor BERRY BONDS, what it pays at the end of this year.",
 	)
 	assert_string_ends_with(TermTips.RISK_FREE, "higher when the market is low.")
 

@@ -509,7 +509,7 @@ func _refresh_short_interest(state: GameState) -> void:
 		row.key = entry[0]
 		row.set_clickable(true)
 		row.pressed.connect(_on_short_row_pressed)
-		row.set_cell_tooltip(1, "%d shares sold short" % entry[1])
+		row.set_cell_tooltip(1, "%d stalks sold short" % entry[1])
 
 
 ## What the desk said about last year, a desk at a time, in the order they

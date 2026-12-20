@@ -6272,7 +6272,7 @@ shows.
 2. Click **COMPANY**.
 3. Click **COMPANIES**.
 4. Click **BERRY BONDS FROM DIE HARD** in the list.
-5. Check there are two buttons under the description, **TABLE** and **RATE**, and under them a grid headed **BERRY BONDS** with the lines **Rate** and **Paid/share** and no year columns.
+5. Check there are two buttons under the description, **TABLE** and **RATE**, and under them a grid headed **BERRY BONDS** with the lines **Rate** and **Paid/stalk** and no year columns.
 6. Check **THE RATE** on the right shows a figure beside **This year** only, and under the three lines the sentence "It is lower when the market is high and higher when the market is low."
 7. Click **RATE**.
 8. Check it reads "Charts start once a year has been played." and nothing below it moved.

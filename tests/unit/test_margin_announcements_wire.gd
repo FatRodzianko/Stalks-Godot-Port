@@ -131,5 +131,5 @@ func test_a_client_sees_another_players_call_sale_and_wipe_out() -> void:
 	assert_true(change.wiped_out, "set-up: the host was wiped out")
 	var wiped: String = _announced(_guest_review(), MarginAnnouncementText.WIPED)
 	assert_string_contains(wiped, "Host")
-	assert_string_contains(wiped, "bankrupt")
+	assert_string_contains(wiped, "Bankrupt")
 	assert_true(_harness.client.state().player_by_id(&"p0").is_bankrupt, "and the guest's board has the host bankrupt")

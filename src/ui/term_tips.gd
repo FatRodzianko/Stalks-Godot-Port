@@ -23,7 +23,7 @@ const MAX_CHARS: int = 36
 # ------------------------------------------------------------ the board
 
 const SYM: String = "The company's short code."
-const PRICE: String = "What one share costs now."
+const PRICE: String = "What one stalk costs now."
 const CHANGE: String = (
 	"How far the price moved this year, in dollars, the year's special event included.\n"
 	+ "The Company tab's WHY THE PRICE MOVED breaks it down."
@@ -38,10 +38,10 @@ const PE: String = (
 	+ "-- when the company made no profit."
 )
 const DIVIDEND: String = (
-	"Dividend: dollars paid per share at the end of last year.\n"
+	"Dividend: dollars paid per stalk at the end of last year.\n"
 	+ "For BERRY BONDS, what it pays at the end of this year."
 )
-const HELD: String = "How many shares you own."
+const HELD: String = "How many stalks you own."
 const INDUSTRY_PE: String = (
 	"The average P/E of the industry's companies still trading.\n"
 	+ "A company's P/E under it says whether it costs more or less than its neighbours."
@@ -124,7 +124,7 @@ const LEDGER_FLOW: String = (
 
 const NPC_LAST_YEAR: String = "What the trader did with this company last year: bought, sold, shorted, covered or held."
 const NPC_NOW: String = (
-	"What the trader holds now: a number of shares, or \"short\" and the shares it has sold short."
+	"What the trader holds now: a number of stalks, or \"short\" and the stalks it has sold short."
 )
 const NPC_HOLDERS: String = "How many of the desk's traders hold this company, or have sold it short."
 
@@ -177,8 +177,8 @@ const WHISPER_HISTORY: String = "Every whisper heard so far, year by year, and w
 
 # ------------------------------------------------------------- the panel
 
-const STALKS_VALUE: String = "Your shares at today's prices."
-const NET_WORTH: String = "Your cash, plus your shares at today's prices, less what you owe."
+const STALKS_VALUE: String = "Your stalks at today's prices."
+const NET_WORTH: String = "Your cash, plus your stalks at today's prices, less what you owe."
 const DESK: String = (
 	"Twenty-four computer traders, three for each of eight strategies.\n"
 	+ "Each line is that strategy's return so far.\n"

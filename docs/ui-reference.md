@@ -252,7 +252,7 @@ the charts and the ledger are the failure year's in every later year.
 
 **The BERRY BONDS page** (D403) is the same page with the bond's own content. Its
 buttons are TABLE and RATE. TABLE is the same grid, headed BERRY BONDS, with two
-lines, Rate and Paid/share, for the last five years it paid; RATE is the rate as a
+lines, Rate and Paid/stalk, for the last five years it paid; RATE is the rate as a
 line over the whole match. Where the ledger stands is THE RATE: Last year, This
 year and Change as three lines of the ledger's striped table, then one faint
 sentence saying what the rate follows. It has no yield line and no NEWS.

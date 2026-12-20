@@ -59,7 +59,7 @@ static func validate_buy(
 	if player.is_bankrupt:
 		return "You are bankrupt."
 	if shares <= 0:
-		return "Enter a number of shares to buy."
+		return "Enter a number of stalks to buy."
 	if stalk.is_bankrupt:
 		return "%s is bankrupt." % stalk.definition.display_name
 	var cost: int = purchase_cost(stalk, shares)
@@ -88,14 +88,14 @@ static func validate_sell(
 		return "You are ready for the new year. Press the ready button again to trade."
 
 	if shares <= 0:
-		return "Enter a number of shares to sell."
+		return "Enter a number of stalks to sell."
 	var held: int = player.shares_of(stalk.id)
 	if held <= 0:
-		return "You own no shares of %s." % stalk.definition.display_name
+		return "You own no stalks of %s." % stalk.definition.display_name
 	if shares > held:
-		return "You only own %d shares." % held
+		return "You only own %d stalks." % held
 	if stalk.is_bankrupt:
-		return "%s is bankrupt — its shares are worthless." % stalk.definition.display_name
+		return "%s is bankrupt — its stalks are worthless." % stalk.definition.display_name
 	return ""
 
 

@@ -272,7 +272,7 @@ func display_row(
 	_held_label.tooltip_text = ""
 	_held_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _held_label.text != str(held):
-		_held_label.tooltip_text = TermTips.fit("%d shares" % held)
+		_held_label.tooltip_text = TermTips.fit("%d stalks" % held)
 		_held_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	_wear(&"BankruptCard" if row.is_bankrupt else &"Card")

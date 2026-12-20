@@ -681,7 +681,7 @@ func test_the_question_lists_the_sale_and_the_report_after_the_year_matches_it()
 	var plan: Array[MarginYearChange.Sale] = MarginRules.forced_sale_plan(_player(), _state())
 	var preview: PackedStringArray = MarginSaleText.lines(plan, _state())
 	assert_eq(preview.size(), 1, "one holding, so one line")
-	assert_string_starts_with(preview[0], "%s: %d shares at %s, " % [
+	assert_string_starts_with(preview[0], "%s: %d stalks at %s, " % [
 		row.definition.board_symbol(), plan[0].shares, Palette.format_money(row.price),
 	])
 

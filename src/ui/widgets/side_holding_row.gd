@@ -63,7 +63,7 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 	_owned_label.text = Palette.short_number(shares_held, HELD_CHARS)
 	_owned_label.tooltip_text = ""
 	if _owned_label.text != str(shares_held):
-		_owned_label.tooltip_text = TermTips.fit("%d shares" % shares_held)
+		_owned_label.tooltip_text = TermTips.fit("%d stalks" % shares_held)
 	_amount_field.placeholder_text = Palette.short_number(shares_held, BOX_CHARS - 1)
 	_show_mark(year_move, stalk != null and stalk.id == EarningsMarket.INDEX_ID)
 

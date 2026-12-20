@@ -63,7 +63,7 @@ func _ready() -> void:
 	_header.configure(_widths(), _aligns())
 	_header.show_as_header(CAPTIONS)
 	_header.set_cell_sortable(0, TermTips.SYM)
-	_header.set_cell_sortable(1, "The company's name; * before it if you own shares in it.")
+	_header.set_cell_sortable(1, "The company's name; * before it if you own stalks in it.")
 	_header.set_cell_sortable(2, TermTips.NPC_HOLDERS)
 	_header.cell_pressed.connect(_on_header_cell_pressed)
 	_show_sort_marks()

@@ -13,12 +13,12 @@ extends RefCounted
 ## each line's product, which `Sale.proceeds` already defines.
 
 
-## One line per sale, in the order given: "ACME: 12 shares at $103, $1,236".
+## One line per sale, in the order given: "ACME: 12 stalks at $103, $1,236".
 ## A row no longer on the board is named by its id.
 static func lines(sales: Array[MarginYearChange.Sale], state: GameState) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for sale: MarginYearChange.Sale in sales:
-		out.append("%s: %d shares at %s, %s" % [
+		out.append("%s: %d stalks at %s, %s" % [
 			_symbol(sale.stalk_id, state), sale.shares,
 			Palette.format_money(sale.price), Palette.format_money(sale.proceeds()),
 		])

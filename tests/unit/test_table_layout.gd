@@ -162,7 +162,7 @@ func test_a_figure_too_long_is_shortened_with_the_whole_on_its_hover() -> void:
 	var held_id: StringName = _session.state().market.companies[0].id
 	var row: CompanyRow = _tabs().exchange().row_for(held_id)
 	assert_eq(row.column_text(CompanyRow.SORT_HELD), "999K")
-	assert_eq(row.column_cell(CompanyRow.SORT_HELD).tooltip_text, "999999 shares")
+	assert_eq(row.column_cell(CompanyRow.SORT_HELD).tooltip_text, "999999 stalks")
 	var holding: SideHoldingRow = _side().holding_row(held_id)
 	assert_eq(holding.held_text(), "999999", "six fit beside a ticker")
 

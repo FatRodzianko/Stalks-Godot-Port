@@ -352,7 +352,7 @@ stock rather than a better one (stalkleheads-design.md §3.10a).
 
 **Chatter** — a one-line remark a trader makes about what it did this year (bought, sold, switched, shorted, covered, covered and shorted, held). Shown under its name on the Company tab and on the side panel's DESK page (S8); on the DESK page a desk whose traders all said the same line shows it once, under the desk's role, and every ticker in it is a link (D442). Written on the trader's own file, or for a whole strategy in a news book; placeholders until the owner writes them.
 
-**NPC ACTIVITY** — the Company tab's table of the desk traders that traded the company shown last year: TRADER, LAST YEAR (bought, sold, shorted, covered, held) and NOW (shares held, "short" and the shares sold short, or "-"), with each trader's chatter faint under its line, and "None" when no trader did. Also filled on the pages of BERRY BONDS and My Mutuals and Me Inc., which the Panic and Indexer traders buy (decisions.md D184, D407). Code: `CompanyTab`.
+**NPC ACTIVITY** — the Company tab's table of the desk traders that traded the company shown last year: TRADER, LAST YEAR (bought, sold, shorted, covered, held) and NOW (stalks held, "short" and the stalks sold short, or "-"), with each trader's chatter faint under its line, and "None" when no trader did. Also filled on the pages of BERRY BONDS and My Mutuals and Me Inc., which the Panic and Indexer traders buy (decisions.md D184, D407). Code: `CompanyTab`.
 
 **Switched** — a desk trader's year when its pick changed: it sold everything it held and bought the new pick. Its chatter names both ("Sold VDEO, bought GNKO"). A short seller's version is **covered and shorted**: it bought back its old short and shorted the new pick (decisions.md D258).
 

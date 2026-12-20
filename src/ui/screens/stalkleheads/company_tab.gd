@@ -129,7 +129,7 @@ const FUND_LINE_CAPTIONS: Array[String] = ["Price", "Change", "Dividend"]
 const FUND_LINE_TIPS: Array[String] = [
 	"The fund's price at the end of the year.",
 	"How far the price moved that year.",
-	"Dollars paid that year for every share held.",
+	"Dollars paid that year for every stalk held.",
 ]
 const FUND_TABLE_TIP: String = "The fund's price, its move and its dividend in each of the last five years."
 const FUND_CHART_TIP: String = "The fund's price at the end of each year. Adjusted for splits."
@@ -153,10 +153,10 @@ const FAILED_NAME_STYLE: StringName = &"DangerHeading"
 
 ## The bond's page (D403): the grid's heading and its two lines.
 const BOND_HEADING: String = "BERRY BONDS"
-const BOND_LINE_CAPTIONS: Array[String] = ["Rate", "Paid/share"]
+const BOND_LINE_CAPTIONS: Array[String] = ["Rate", "Paid/stalk"]
 const BOND_LINE_TIPS: Array[String] = [
 	"What BERRY BONDS paid that year, as a percentage of its price.",
-	"Dollars paid that year for every share held.",
+	"Dollars paid that year for every stalk held.",
 ]
 
 ## The charts take the table's place, so they take its width: the caption

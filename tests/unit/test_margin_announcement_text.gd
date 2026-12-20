@@ -23,7 +23,7 @@ func test_a_call_names_the_player_the_equity_and_what_must_be_sold() -> void:
 	var state: GameState = _state()
 	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines([_call(state.players[0].id)], state)
 	assert_eq(lines.size(), 1)
-	assert_eq(lines[0], PackedStringArray(["Ann", "Margin call", "equity 24%, must sell $3,120"]))
+	assert_eq(lines[0], PackedStringArray(["Ann", "Margin call", "Equity 24%, must sell $3,120"]))
 
 
 func test_a_wipe_out_says_bankrupt_and_not_a_call() -> void:
@@ -33,7 +33,7 @@ func test_a_wipe_out_says_bankrupt_and_not_a_call() -> void:
 	change.wiped_out = true
 	change.in_call = true
 	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines([change], state)
-	assert_eq(lines, [PackedStringArray(["Bo", "Wiped out", "bankrupt"])])
+	assert_eq(lines, [PackedStringArray(["Bo", "Wiped out", "Bankrupt"])])
 
 
 func test_a_forced_sale_lists_each_sale_and_the_total_before_a_call() -> void:

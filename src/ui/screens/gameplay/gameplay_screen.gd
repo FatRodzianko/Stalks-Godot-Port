@@ -1193,7 +1193,7 @@ func _on_sell_amount_changed(stalk_id: StringName, shares: int) -> void:
 
 func _on_buy_requested(stalk_id: StringName, shares: int) -> void:
 	if shares <= 0:
-		_show_error("Enter how many shares to buy.")
+		_show_error("Enter how many stalks to buy.")
 		return
 	var borrowed: int = _borrowed_by(stalk_id, shares)
 	if borrowed > 0 and UserSettings.load_from().confirm_margin_buys:
@@ -1266,7 +1266,7 @@ func _on_loan_panel_buy_on_margin_toggled(on: bool) -> void:
 
 func _on_sell_requested(stalk_id: StringName, shares: int) -> void:
 	if shares <= 0:
-		_show_error("Enter how many shares to sell.")
+		_show_error("Enter how many stalks to sell.")
 		return
 	_session.request_sell(_session.local_player_id(), stalk_id, shares)
 

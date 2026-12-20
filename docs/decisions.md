@@ -9555,6 +9555,9 @@ golden hash. The desk's net shares are the sum of the trades, as before.
 
 **Checked by hand** as section AO of manual-testing.md: passed 2026-11-29.
 
+**The names are kept** (2026-12-20, the owner, D450). They are no longer
+placeholders.
+
 ### D256 - Trader chat C1: the responder, its keywords and the ASCII check
 **2026-11-29 · Accepted** (the owner asked for phase C1) · builds on D240
 
@@ -17408,4 +17411,38 @@ the old order more likely.
 (manual-testing.md B6k): migration worked with the host quitting, both before
 and after the client had rejoined. That run also connected over the relay-only
 setting of D448.
+
+### D450 - Release wording: margin announcements, trader names, "stalks" for shares
+
+**Date:** 2026-12-20. **Decided by:** the owner, before the Steam beta.
+
+**Margin announcements (D339) are approved** as they were, with one change: a
+detail that starts its line is capitalized, so a margin call reads `Equity 24%,
+must sell $500` and a wipe-out `Bankrupt`. The heading `MARGIN CALLS` and the
+events `Margin call`, `Forced sale` and `Wiped out` are the owner's wording now,
+not placeholders.
+
+**The desk traders' names are kept** ("A. Value" and so on, D255).
+
+**Player text says "stalks" where it means what a player or trader holds.**
+Holdings and company rows (`12 stalks`), the year's news (`12 stalks net`),
+margin sale lines (`ACME: 12 stalks at $103`), the side panel's short interest
+(`40 stalks sold short`), the buy and sell prompts and refusals, the dividend
+and bond figures (`Paid/stalk`, "dollars paid per stalk", "every stalk held"),
+and the tooltips for PRICE ("What one stalk costs now."), HELD, STALKS, NET and a trader's NOW. The Sell All
+tooltip reads "Sell every stalk you hold of this company", since "of this
+stalk" would repeat the word.
+
+**Kept as "share":** finance terms the glossary teaches (earnings per share,
+EPS, `Earnings/share`, P/E, shares outstanding), the `PER SHARE` chart, which
+shows earnings per share beside the dividend, "share" meaning a portion
+(`MARKET SHARE`, a fund's `SHARE`, "as a share of revenue"), the glossary's
+quoted official definitions, and the Music tab's "Everyone shares it".
+
+**No layout moved.** "share" and "stalk" are the same length and the font is
+monospaced. Checked: the StalkleHeads and loan shot tools rendered before and
+after are identical in every frame once the mouse pointer's hover is ruled
+out, and the look lock (`test_look_lock.gd`) and `test_table_layout.gd` pass
+with no change to the record. The bond page's grid and the tooltips are not in
+any rendered frame; their width follows from the equal length.
 

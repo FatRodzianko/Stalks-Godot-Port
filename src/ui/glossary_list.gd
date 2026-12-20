@@ -50,7 +50,7 @@ const GROUPS: Array[Dictionary] = [
 			["Profit margin", "Profit as a share of revenue, in percent.", "The Margin line of the EARNINGS table. Not the same thing as buying on margin."],
 			["Earnings per share (EPS)", "A public company's net profit divided by the number of its common shares.", "The Earnings/share line of the EARNINGS table."],
 			["Price-earnings (P/E) ratio", "A company's P/E ratio is a way of gauging whether the stock price is high or low compared to the past or to other companies. The ratio is calculated by dividing the current stock price by the current earnings per share.", "The P/E columns. A company with no earnings shows no figure."],
-			["Dividend", "A portion of a company's profit paid to shareholders.", "Paid once a year for every share you hold. The DIV column."],
+			["Dividend", "A portion of a company's profit paid to shareholders.", "Paid once a year for every stalk you hold. The DIV column."],
 			["Yield", "The annual percentage rate of return earned on a bond calculated by dividing the coupon interest rate by its purchase price.", "BERRY BONDS' rate, and a company's earnings yield: its earnings per share as a percentage of its price."],
 		],
 	},
@@ -71,7 +71,7 @@ const GROUPS: Array[Dictionary] = [
 			["Bond", "A bond is a debt security, similar to an IOU. Borrowers issue bonds to raise money from investors willing to lend them money for a certain amount of time.", "BERRY BONDS FROM DIE HARD. Its price never moves and it pays its holder every year. Its rate is lower when the market is high and higher when the market is low."],
 			["Interest", "The price paid for borrowing money. It is expressed as a percentage rate over a period of time.", "Charged on a loan, and on money owed on margin. A loan's 6% is charged on the interest already added too."],
 			["Default", "A failure by an issuer to pay principal or interest when due, or to fulfill other obligations, such as reporting requirements.", "A third missed loan payment. Your cash and stalks are seized."],
-			["Net worth", "Everything a person owns less everything they owe.", "Your cash, plus your shares at today's prices, less what you owe. The highest wins."],
+			["Net worth", "Everything a person owns less everything they owe.", "Your cash, plus your stalks at today's prices, less what you owe. The highest wins."],
 		],
 	},
 	{

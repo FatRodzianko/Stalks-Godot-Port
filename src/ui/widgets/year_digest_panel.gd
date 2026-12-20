@@ -605,7 +605,7 @@ func _desk_detail(digest: YearDigest) -> String:
 	for strategy: NpcStrategy.Value in digest.desk_pick_strategies:
 		names.append(NpcStrategy.name_of(strategy).to_lower())
 	if names.is_empty():
-		return "%d shares net" % digest.desk_pick_shares
+		return "%d stalks net" % digest.desk_pick_shares
 	return Palette.sentence_case("%s buying" % Palette.list_names(names))
 
 
