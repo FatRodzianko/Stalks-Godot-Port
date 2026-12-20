@@ -47,7 +47,8 @@ generated fresh each time rather than committed.
 
 ## 3. Every time: export, then upload
 
-1. Export the release build. From the project root, in PowerShell:
+1. Raise `config/version` in `project.godot` if this build is a new release
+   ([exporting.md](exporting.md) §5), then export the release build. From the project root, in PowerShell:
 
    ```
    & <godot> --headless --path . --export-release "Windows Release"
@@ -67,14 +68,14 @@ generated fresh each time rather than committed.
    ```
 
    It checks the folder holds a real build, refuses if `steam_appid.txt` has
-   found its way in, lists exactly what will be uploaded, and prints the
+   found its way in, copies `THIRD_PARTY_LICENSES.txt` in beside the game
+   (decisions.md D445), lists exactly what will be uploaded, and prints the
    upload command. It does **not** upload unless you add `-Run`.
 
 3. Read the file list it printed. Five files: `StalksStalksStalks.exe`,
-   `StalksStalksStalks.console.exe` (the Windows Release preset is a copy of
-   Windows Desktop, which has Export Console Wrapper on; see
-   [exporting.md](exporting.md) §2.6), `StalksStalksStalks.pck`, and two DLLs,
-   the GodotSteam library (`libgodotsteam...dll`) and `steam_api64.dll`. If
+   `StalksStalksStalks.pck`, `THIRD_PARTY_LICENSES.txt`, and two DLLs, the
+   GodotSteam library (`libgodotsteam...dll`) and `steam_api64.dll`. A release
+   export makes no `.console.exe`; only a debug one does. If
    anything else is there, stop and work out why.
 
 4. Run the printed command from the SDK's

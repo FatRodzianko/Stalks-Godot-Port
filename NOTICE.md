@@ -96,3 +96,6 @@ beside them:
 | Terminus font | `assets/fonts/` | SIL Open Font License — `assets/fonts/Terminus-OFL.txt` |
 
 The Godot engine itself is not in this repository. It is MIT-licensed.
+
+`THIRD_PARTY_LICENSES.txt` holds the notices for what ships in the game (Godot,
+GodotSteam, Terminus) and goes beside the `.exe` in every build.

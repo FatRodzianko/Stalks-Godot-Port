@@ -444,6 +444,9 @@ the privacy toggle are online only.
 
 `QUIT TO DESKTOP` sits below the panel, outside it, as the original's did.
 
+The version number (`v1.0.0`) is in the bottom right corner, in the `Faint` style
+(D445).
+
 **The development overlay** (`DevOverlay`) is pinned to the top-left corner in
 debug builds only, and holds the direct host/join form that used to be on the
 Join panel: Host (address), Port, a button naming the game HOST opens (Stalks

@@ -17245,3 +17245,26 @@ are `Label` cells and underline at full strength.
 
 **Rules out.** Finding a company's name by searching the finished words here; a
 line in the news panel that takes clicks it does not use.
+
+### D445 - What a release carries: no private files, the license notices, a version
+
+**Date:** 2026-12-20. **Asked for by:** the owner, after a release review.
+
+**Decision.**
+
+- **The export filter names `audio-auditions/`, `reference-images/` and
+  `addons/news_flow_chart/`.** Godot packs every resource in the project folder,
+  gitignored or not, so the recordings and photos in the first two were inside
+  every build. Nothing in `src/` uses any of the three.
+- **`THIRD_PARTY_LICENSES.txt` ships beside the `.exe`.** Godot, GodotSteam and the
+  Terminus font each ask for their notice to go with every copy. The file is
+  generated (`tools/build_license_file.gd`), with Godot's part read from the
+  engine itself. `tools/steam_upload.ps1` copies it into the build folder, and a
+  test fails when it no longer matches the engine or the plugin.
+- **The version is `config/version` in `project.godot`**, starting at 1.0.0. The
+  title screen shows it in the bottom right corner and the export writes it into
+  the `.exe`. It is for people to quote. Whether two builds can play together is
+  still decided by the wire fingerprint (D351), not by this number.
+
+**Rules out.** A version typed into the export presets, which are not in the
+repository; a hand-edited license file.

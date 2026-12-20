@@ -80,6 +80,14 @@ if (Test-Path $stray) {
     throw "steam_appid.txt is in the build folder and must not be uploaded. Delete it and export again."
 }
 
+# The license notices have to go with every copy (docs/decisions.md D445).
+# An export does not write them, so they are copied in here, every time.
+$licenses = Join-Path $PSScriptRoot "..\THIRD_PARTY_LICENSES.txt"
+if (-not (Test-Path $licenses)) {
+    throw "Missing THIRD_PARTY_LICENSES.txt in the project folder. Build it with tools/build_license_file.gd."
+}
+Copy-Item -Path $licenses -Destination $ContentRoot -Force
+
 $outputDir = Split-Path -Parent $ContentRoot
 $appScript = Join-Path $outputDir "app_build_$AppId.vdf"
 $depotScript = Join-Path $outputDir "depot_build_$DepotId.vdf"

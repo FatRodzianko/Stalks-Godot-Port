@@ -216,6 +216,8 @@ tools/           Headless scripts a developer runs by hand: network checks,
                  (the coverage report); open_project.ps1 and .cmd (pull, then
                  open the editor); steam_upload.ps1 (publishing.md);
                  build_soundtrack_catalog.gd (rebuild the soundtrack list);
+                 build_license_file.gd (rebuild THIRD_PARTY_LICENSES.txt after
+                 changing the engine, the Steam plugin or the font, D445);
                  look_lock_content_snapshot.gd (refresh the look lock's copy
                  of the content). architecture.md §9 describes most of them.
                  Nothing in src/ uses them.
