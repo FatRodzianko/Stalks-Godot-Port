@@ -112,6 +112,9 @@ has to be what App ID 1821800 actually installs (D57):
    should join the lobby. **Run on 2026-11-20** from the beta branch: invites
    worked between two real installs (manual-testing.md, "Known gaps"). Whether
    a cold start through `+connect_lobby` was part of that run is not recorded.
+   **Run again on 2026-12-20** with the 1.0.0 build: an invite accepted with
+   the game running and with it closed (the cold start) both landed in the
+   host's lobby (manual-testing.md, "Known gaps").
 2. **Unlocking an achievement.** Win a game. `SSS_Win_One_Game` should unlock.
    This is deliberately untested so far because it awards permanently on a real
    account.

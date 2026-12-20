@@ -6678,6 +6678,18 @@ Needs the soundtrack, so use an exported build or the main folder.
 
 ### Known gaps, so they are not surprises
 
+- **The release build was played from Steam on 2026-12-20** (version 1.0.0,
+  after D445 to D450), uploaded to the `testing` branch and installed on two
+  machines with two accounts. All passed: a client leaving and rejoining,
+  including after a year had been played without it; host migration, and the
+  old host rejoining; going back to the lobby after a game; a client leaving
+  and the host carrying on; playing on after the end; the installed folder
+  holding `THIRD_PARTY_LICENSES.txt` and no `steam_appid.txt`; v1.0.0 on the
+  title screen; the overlay; the lobby list, with a started game leaving it; an
+  invite accepted with the game running and with it closed; a base game online;
+  a finished game not offered to rejoin; and a solo game. **Still not run from
+  an installed build:** a host leaving a match of three or more (test R).
+
 - **Everything below was found with locally exported builds until
   2026-11-20**, when the game first went up as a Steam **beta branch** and was
   played from two real installs. Steam invites, host migration and rejoining
