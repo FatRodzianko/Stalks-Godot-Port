@@ -35,7 +35,7 @@ script = ExtResource("4_qenhj")
 id = &"ind_energy_flat_1"
 industry_id = &"energy"
 moves = 4
-text = "World leaders at the Climate For a Future You Can Live In Without a Respirator summit agree that now is time to wait and see what happens"
+text = "World leaders at the Climate For a Future You Can Live In Without a Respirator summit agree that now is the time to wait and see what happens"
 
 [sub_resource type="Resource" id="Resource_fs6i7"]
 script = ExtResource("4_qenhj")
@@ -49,7 +49,7 @@ script = ExtResource("4_qenhj")
 id = &"ind_energy_up_2"
 industry_id = &"energy"
 moves = 8
-text = "\"The Year's of Lead, doesn't that sound nice?\" President Trundle announces all gasoline to be leaded. "
+text = "\"The Years of Lead, doesn't that sound nice?\" President Trundle announces all gasoline to be leaded. "
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
 [sub_resource type="Resource" id="Resource_2ih1y"]
@@ -116,7 +116,7 @@ moves = 2
 script = ExtResource("4_qenhj")
 id = &"ind_energy_any_p4"
 industry_id = &"energy"
-text = "Is oul's time in the sun finally over?"
+text = "Is oil's time in the sun finally over?"
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p4_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_energy_any_p5_c1"]
@@ -194,7 +194,7 @@ moves = 1
 script = ExtResource("4_qenhj")
 id = &"ind_energy_any_p10"
 industry_id = &"energy"
-text = "Redacted satellite images show nuclear power plant melted down to the earths core"
+text = "Redacted satellite images show nuclear power plant melted down to the earth's core"
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p10_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_energy_any_p11_c1"]
@@ -259,7 +259,7 @@ moves = 1
 script = ExtResource("4_qenhj")
 id = &"ind_energy_any_p15"
 industry_id = &"energy"
-text = "Entomologist believe bees are responsible for the transmission line cuts. \"They're out for revenge\""
+text = "Entomologists believe bees are responsible for the transmission line cuts. \"They're out for revenge\""
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p15_c1")])
 
 [resource]

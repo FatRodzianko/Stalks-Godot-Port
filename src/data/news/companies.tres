@@ -692,7 +692,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_electro_moto_up_p1"
 company_id = &"electro_moto"
 moves = 8
-text = "New Terms if Service introduced to harvest even more data from our \"drivers\""
+text = "New Terms of Service introduced to harvest even more data from our \"drivers\""
 
 [sub_resource type="Resource" id="Resource_cnews_electro_moto_surge_p1"]
 script = ExtResource("1_cnews")
@@ -713,7 +713,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_electro_moto_crash_p1"
 company_id = &"electro_moto"
 moves = 1
-text = "Yes, we aware that the founders DMs have been leaked"
+text = "Yes, we are aware that the founders DMs have been leaked"
 
 [sub_resource type="Resource" id="Resource_cnews_farmsplus_surge_p1"]
 script = ExtResource("1_cnews")
@@ -832,7 +832,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_landlords_up_p1"
 company_id = &"landlords"
 moves = 8
-text = "A new even greyer grey paint has just hit the market"
+text = "A new even grayer gray paint has just hit the market"
 
 [sub_resource type="Resource" id="Resource_cnews_landlords_flat_p1"]
 script = ExtResource("1_cnews")
@@ -853,7 +853,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_landlords_crash_p1"
 company_id = &"landlords"
 moves = 1
-text = "How to recognize when it's time to give up and let the cockroachea take over"
+text = "How to recognize when it's time to give up and let the cockroaches take over"
 
 [sub_resource type="Resource" id="Resource_cnews_videochrome_crash_p1"]
 script = ExtResource("1_cnews")

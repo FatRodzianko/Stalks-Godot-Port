@@ -49,7 +49,7 @@ script = ExtResource("4_5syx3")
 id = &"ind_financial_up_2"
 industry_id = &"financial"
 moves = 8
-text = "President Trundle annouces \"Serve to Save\" initiative making it illegal to collect interest on a savings account unless you can prove prior military service"
+text = "President Trundle announces \"Serve to Save\" initiative making it illegal to collect interest on a savings account unless you can prove prior military service"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
 [sub_resource type="Resource" id="Resource_4ohan"]
@@ -143,7 +143,7 @@ moves = 16
 script = ExtResource("4_5syx3")
 id = &"ind_financial_any_p6"
 industry_id = &"financial"
-text = "Is now the time time for the {industry} industry to get a little \"gangsta?\""
+text = "Is now the time for the {industry} industry to get a little \"gangsta?\""
 move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p6_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_financial_any_p7_c1"]
@@ -260,7 +260,7 @@ moves = 1
 script = ExtResource("4_5syx3")
 id = &"ind_financial_any_p15"
 industry_id = &"financial"
-text = "The evicted grandma that broke the camels back"
+text = "The evicted grandma that broke the camel's back"
 move_conditions = Array[ExtResource("4_wrsyq")]([SubResource("Resource_ind_financial_any_p15_c1")])
 
 [resource]

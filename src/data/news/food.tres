@@ -58,14 +58,14 @@ script = ExtResource("4_vuphu")
 id = &"ind_food_surge_1"
 industry_id = &"food"
 moves = 16
-text = "New form of microplastics discovered thats even sweeter than Aspartame"
+text = "New form of microplastics discovered that's even sweeter than Aspartame"
 
 [sub_resource type="Resource" id="Resource_7gvo8"]
 script = ExtResource("4_vuphu")
 id = &"ind_food_surge_2"
 industry_id = &"food"
 moves = 16
-text = "\"We love our Code Red, don't we folks?\" President Trundle said at a rally annoucing the deregulation of all food dye additives. \"Well, I don't, but you do.\""
+text = "\"We love our Code Red, don't we folks?\" President Trundle said at a rally announcing the deregulation of all food dye additives. \"Well, I don't, but you do.\""
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
 [sub_resource type="Resource" id="Resource_tt38t"]
@@ -86,7 +86,7 @@ requires_same_year = Array[StringName]([&"mkt_any_any_3"])
 script = ExtResource("4_vuphu")
 id = &"ind_food_any_3"
 industry_id = &"food"
-text = "\"Justice will be your fate.\" Ominus warning received from the ocean's depths."
+text = "\"Justice will be your fate.\" Ominous warning received from the ocean's depths."
 requires_same_year = Array[StringName]([&"mkt_bear_crash_down_flat_1"])
 
 [sub_resource type="Resource" id="Resource_oh1kf"]
@@ -159,7 +159,7 @@ moves = 8
 script = ExtResource("4_vuphu")
 id = &"ind_food_any_p4"
 industry_id = &"food"
-text = "FDA approves use of gamma radiation to sterilize frozen food for increased self life"
+text = "FDA approves use of gamma radiation to sterilize frozen food for increased shelf life"
 move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p4_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_food_any_p5_c1"]
@@ -224,7 +224,7 @@ moves = 8
 script = ExtResource("4_vuphu")
 id = &"ind_food_any_p9"
 industry_id = &"food"
-text = "\"The Zombie Pumpkin Patch\" is a hit with tourists, despite safety ckncerns"
+text = "\"The Zombie Pumpkin Patch\" is a hit with tourists, despite safety concerns"
 move_conditions = Array[ExtResource("4_bav1i")]([SubResource("Resource_ind_food_any_p9_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_food_any_p10_c1"]

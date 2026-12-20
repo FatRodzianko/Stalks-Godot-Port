@@ -28,7 +28,7 @@ script = ExtResource("4_wd3ii")
 id = &"ind_transport_down_1"
 industry_id = &"transport"
 moves = 2
-text = "Some in the industry say it is an issue with messaging. Don't say, \"The planes are not falling out of the sky.\" Instead, say, \"The ground lept toward them.\""
+text = "Some in the industry say it is an issue with messaging. Don't say, \"The planes are not falling out of the sky.\" Instead, say, \"The ground leapt toward them.\""
 
 [sub_resource type="Resource" id="Resource_bgesv"]
 script = ExtResource("4_wd3ii")
@@ -81,7 +81,7 @@ script = ExtResource("4_wd3ii")
 id = &"ind_transport_surge_1"
 industry_id = &"transport"
 moves = 16
-text = "To their surprise, scientist discover it is possible to make Thomas the Tank Engine come to life"
+text = "To their surprise, scientists discover it is possible to make Thomas the Tank Engine come to life"
 
 [sub_resource type="Resource" id="Resource_2pk8y"]
 script = ExtResource("4_wd3ii")
@@ -204,7 +204,7 @@ moves = 8
 script = ExtResource("4_wd3ii")
 id = &"ind_transport_any_p9"
 industry_id = &"transport"
-text = "Driving Away From the Competition: How ElectroMitorTronics new Lifetime subscriptions are revolutionizing how we view human rights"
+text = "Driving Away From the Competition: How ElectroMotorTronics' new Lifetime subscriptions are revolutionizing how we view human rights"
 move_conditions = Array[ExtResource("4_k8r6o")]([SubResource("Resource_ind_transport_any_p9_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_transport_any_p10_c1"]
