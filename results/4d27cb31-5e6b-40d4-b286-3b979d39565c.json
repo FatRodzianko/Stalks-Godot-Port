@@ -1,0 +1,22 @@
+{
+  "request_id": "4d27cb31-5e6b-40d4-b286-3b979d39565c",
+  "ok": true,
+  "commit": "f7770af462c247b7f51ef4a4e05430093faaee9e",
+  "message": "Committed all 2 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:energy:4:5e49b34a",
+      "ok": true,
+      "id": "mkt_bull_surge_p23",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p23 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:energy:3:2b810df8",
+      "ok": true,
+      "id": "mkt_bull_up_p21",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p21 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
