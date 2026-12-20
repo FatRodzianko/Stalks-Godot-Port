@@ -57,6 +57,15 @@ func test_it_remembers_its_lobby() -> void:
 	assert_string_contains(transport.describe(), "456")
 
 
+## A claim is never passed through (D447). With no Steam connection to ask, the
+## answer is 0, which takes back no seat. What Steam itself answers needs two
+## accounts: docs/manual-testing.md B6k.
+func test_it_never_believes_a_claimed_account() -> void:
+	var transport: SteamTransport = SteamTransport.new(123)
+
+	assert_eq(transport.account_of(OfflineMultiplayerPeer.new(), 2, 76561190000000002), 0)
+
+
 # ----------------------------------------------------------------- lobby rows
 
 func test_a_lobby_row_shows_its_name_and_count() -> void:

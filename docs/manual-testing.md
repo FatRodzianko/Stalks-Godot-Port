@@ -1273,6 +1273,29 @@ cause - a match in progress is deliberately unlisted but still joinable (D106).
 - **B lands on a lobby instead of the board** - `_on_rejoin_landed` was not
   reached; the welcome arrived down the ordinary join path.
 
+#### B6k. The host checks each account with Steam
+
+Not yet run. Two Steam accounts, A and B (decisions.md D447). The host now asks
+Steam who has connected, so a fault here would turn a real player away.
+
+1. On A, host an online game.
+2. On B, join it.
+3. Check B is in the lobby on both machines, with B's own Steam picture.
+4. On A, start the match and buy something on both machines.
+5. Play one year.
+6. On B, quit to desktop.
+7. On B, start the game.
+8. On B, press **REJOIN GAME**.
+9. Check B has its own cash and holdings.
+10. On A, quit to desktop.
+11. Check B takes over the match.
+12. On A, start the game.
+13. On A, press **REJOIN GAME**.
+14. Check A has its own cash and holdings.
+
+If step 8 or 13 says "That game has already started.", Steam did not recognize the
+returning account. Look at `SteamTransport.account_of`.
+
 ### B7 - The host leaves while you are reading the result
 
 **B7a, B7c and B7d passed on 2026-11-20** with two accounts on two machines.

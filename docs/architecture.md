@@ -571,7 +571,8 @@ anybody can get in at all.
 
 A match under way stays joinable because the host is the gatekeeper, not Steam:
 an arrival is matched against the roster by Steam ID and either reclaims a seat
-or is turned away with a reason. That is also the only way back for a player
+or is turned away with a reason. The ID is the one Steam gives for the connection
+(`Transport.account_of`), not the one the arriving game sends (D447). That is also the only way back for a player
 whose connection dropped, and REJOIN GAME (§5.7) is built on it. And a host
 leaving is two different events - the last player out is a lobby dying, and is
 shut down; a host leaving others behind is a lobby changing hands, and is left

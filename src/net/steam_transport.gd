@@ -67,6 +67,18 @@ func open_client() -> Dictionary:
 	return {"peer": peer, "error": ""}
 
 
+## Steam's own record of who is on the connection, never the claim: a modified
+## game can claim any account, and a seat is handed back by account (D447).
+## 0, which takes back no seat, when Steam does not know the peer.
+func account_of(peer: MultiplayerPeer, peer_id: int, _claimed: int) -> int:
+	if not ClassDB.class_exists("SteamMultiplayerPeer"):
+		return 0
+	var steam_peer: SteamMultiplayerPeer = peer as SteamMultiplayerPeer
+	if steam_peer == null:
+		return 0
+	return steam_peer.get_steam_id_for_peer_id(peer_id)
+
+
 ## Nothing for the host to pass on: Steam invites are how people join, and the
 ## lobby browser finds the rest. There is no port to read out loud, which is
 ## the entire reason the lobby asks the transport rather than printing one.

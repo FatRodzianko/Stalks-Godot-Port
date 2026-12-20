@@ -59,14 +59,12 @@ static var _fingerprint: String = ""
 ## a placeholder.
 ##
 ## **`steam_id` is 0 for anyone not playing through Steam**, which is every
-## direct connection. It is used for one thing — fetching an avatar for the
-## lobby list (audit 17.7) — and no rule may branch on it.
+## direct connection.
 ##
-## **The client states its own Steam ID rather than the host deriving it.** The
-## host could ask the peer, but only when the transport happens to be Steam,
-## and this has to work the same way over a direct connection where the answer
-## is simply 0. A client could lie about it; the worst that buys is somebody
-## else's avatar beside your name, which is not worth a round of validation.
+## **The Steam ID sent here is a claim, and a client could lie about it.** A seat
+## in a running match is handed back by account, so over Steam the host ignores
+## the claim and asks Steam who is on the connection (`Transport.account_of`,
+## D447). A direct connection has nobody to ask, so there the claim stands.
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_introduce(player_name: String, steam_id: int = 0) -> void:
 	_on_introduced(_sender(), player_name, steam_id)

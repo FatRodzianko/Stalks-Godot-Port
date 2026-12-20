@@ -1147,7 +1147,10 @@ func _on_peer_connected(_peer_id: int) -> void:
 ## Everything that can refuse a joiner is decided here, and each refusal sends a
 ## reason before disconnecting: a player turned away in silence has no idea
 ## whether the game is full, already running, or simply broken.
-func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> void:
+##
+## `claimed_steam_id` is only what the arriving game says. The account used from
+## here on is the one the transport vouches for (D447).
+func _on_introduced(peer_id: int, player_name: String, claimed_steam_id: int = 0) -> void:
 	# The version check comes first (D351). A peer that sent no hello is from a
 	# build older than the check, and is refused like one that sent a wrong
 	# one. This introduction may even be another RPC misrouted here.
@@ -1161,6 +1164,12 @@ func _on_introduced(peer_id: int, player_name: String, steam_id: int = 0) -> voi
 		# a rename: the lobby is not a place to change your name, and honouring it
 		# mid-match would let a client rewrite the rankings.
 		return
+
+	var steam_id: int = claimed_steam_id
+	if _transport != null:
+		steam_id = _transport.account_of(
+			multiplayer.multiplayer_peer, peer_id, claimed_steam_id
+		)
 
 	if not _lobby_is_open:
 		var refusal: String = why_not_rejoin(steam_id)
@@ -1250,7 +1259,9 @@ func why_not_rejoin(steam_id: int) -> String:
 ## hands over its cash, holdings and loan, so "is this the same person" has to
 ## be answered by something the arriving client does not get to choose. A Steam
 ## ID is issued by Steam and comes with the connection; a display name is typed
-## in by whoever is connecting. That difference is the whole safeguard.
+## in by whoever is connecting. That difference is the whole safeguard, so
+## `steam_id` must be the transport's answer (`Transport.account_of`) and never
+## the number the client sent (D447).
 ##
 ## **A connection with no Steam reclaims nothing.** Direct ENet play has
 ## `steam_id` 0 and so nothing to recognise anybody by, and letting 0 match 0

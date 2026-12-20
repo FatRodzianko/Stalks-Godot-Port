@@ -1070,6 +1070,9 @@ func test_a_huge_name_is_cleaned_quickly() -> void:
 const HOST_ACCOUNT: int = 76561190000000001
 const GUEST_ACCOUNT: int = 76561190000000002
 
+## Who the transport says each arrival is, for the tests of D447.
+var _vouched_accounts: Array[int] = []
+
 
 ## A match in progress, with both sides carrying a Steam account.
 func _match_with_steam_ids() -> bool:
@@ -1254,6 +1257,73 @@ func test_somebody_elses_account_cannot_take_the_waiting_seat() -> void:
 	assert_true(reasons.size() >= 1, "they should be told why")
 	if reasons.size() >= 1:
 		assert_string_contains(reasons[0].to_lower(), "already started")
+
+
+## The seat takeover (D447): a modified game that claims the absent player's
+## account. The host goes by what the transport says, not by the claim.
+func test_claiming_the_absent_players_account_does_not_take_their_seat() -> void:
+	if not await _match_vouched_for([GUEST_ACCOUNT, 76561190000000009]):
+		return
+
+	# `_come_back` claims GUEST_ACCOUNT, which is the lie here.
+	var intruder: ClientSession = _come_back()
+	var reasons: Array[String] = []
+	intruder.connection_lost.connect(_on_refusal_for_testing.bind(reasons))
+	await _harness.settle(self, 30)
+
+	assert_false(intruder.has_joined(), "a false claim must not be seated")
+	assert_true(_harness.host.is_away(&"p1"), "and the seat is still waiting")
+	assert_eq(reasons, ["That game has already started."] as Array[String])
+
+
+func test_the_real_owner_still_gets_their_seat_when_accounts_are_checked() -> void:
+	if not await _match_vouched_for([GUEST_ACCOUNT, GUEST_ACCOUNT]):
+		return
+
+	var back: ClientSession = _come_back()
+	await _harness.settle(self, 30)
+
+	assert_true(back.has_joined())
+	assert_eq(back.local_player_id(), &"p1", "onto their own slot")
+
+
+## The seat is recorded under the checked account too, or a false claim made in
+## the lobby would decide who may come back to it later.
+func test_a_seat_is_recorded_under_the_checked_account() -> void:
+	if not await _match_vouched_for([76561190000000009]):
+		return
+
+	assert_eq(_harness.host.state().player_by_id(&"p1").steam_id, 76561190000000009)
+
+
+## A running match whose guest has dropped out, over a transport that says who
+## each arrival really is.
+func _match_vouched_for(accounts: Array[int]) -> bool:
+	_vouched_accounts = accounts
+	_harness = NetHarness.new()
+	_harness.host_transport_for = _vouching_transport
+	add_child(_harness)
+	var problem: String = _harness.start(
+		StalksFixture.make_settings(), _library, "Host", "Guest",
+		HOST_ACCOUNT, GUEST_ACCOUNT,
+	)
+	assert_eq(problem, "", "harness should start")
+	if not problem.is_empty():
+		return false
+	var joined: bool = await _harness.await_join(self)
+	assert_true(joined, "client should connect")
+	if not joined:
+		return false
+	await _harness.begin_match(self)
+	var dropped: bool = await _harness.drop_client(self)
+	assert_true(dropped, "the guest should have dropped")
+	return dropped
+
+
+func _vouching_transport(for_port: int) -> Transport:
+	var transport: VouchingTransport = VouchingTransport.new(for_port)
+	transport.accounts = _vouched_accounts
+	return transport
 
 
 # ------------------------------------------------------------ the version check

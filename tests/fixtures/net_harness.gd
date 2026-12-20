@@ -51,6 +51,10 @@ var _extra_apis: Array[MultiplayerAPI] = []
 
 var _port: int = 0
 
+## What carries the host's side. Set before `start` to use something other than
+## a plain `EnetTransport`; it is given the harness's port.
+var host_transport_for: Callable = _plain_transport
+
 
 ## Builds both sides and connects them. Returns an error string, empty on success.
 ##
@@ -78,7 +82,7 @@ func start(
 	# (docs/test-audit.md FW28).
 	_port = TestPorts.next(TestPorts.HARNESS_BASE)
 	var host_result: Dictionary = HostSession.host(
-		EnetTransport.new(_port), settings, library, host_name, host_steam_id
+		host_transport_for.call(_port), settings, library, host_name, host_steam_id
 	)
 	if not String(host_result["error"]).is_empty():
 		return String(host_result["error"])
@@ -102,6 +106,10 @@ func start(
 	client.attach_peer(client_result["peer"])
 	_peers = [host_result["peer"], client_result["peer"]]
 	return ""
+
+
+func _plain_transport(for_port: int) -> Transport:
+	return EnetTransport.new(for_port)
 
 
 ## Pumps both peers until the client has joined, or the timeout expires. Returns

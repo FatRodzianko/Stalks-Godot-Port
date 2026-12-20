@@ -67,6 +67,16 @@ func joining_hint() -> String:
 	return ""
 
 
+## The Steam account behind a connected peer, asked by the host when somebody
+## arrives. `claimed` is what the arriving game says its account is.
+##
+## **This one believes the claim**, because a direct connection has nothing to
+## check it against. `SteamTransport` ignores the claim and asks Steam. See
+## docs/decisions.md D447.
+func account_of(_peer: MultiplayerPeer, _peer_id: int, claimed: int) -> int:
+	return claimed
+
+
 ## A short name for logs and for the lobby to show. Not player-facing prose.
 func describe() -> String:
 	return "unknown"

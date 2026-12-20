@@ -17287,3 +17287,28 @@ every slot still has a line is checked by
 
 **Rules out.** A test that pins the owner's words, or that needs one content file
 to repeat another.
+
+### D447 - The host asks Steam who has connected
+
+**Date:** 2026-12-20. **Asked for by:** the owner, after a release review found the
+hole. Completes D105.
+
+**The fault.** A seat in a running match is handed back by Steam ID, and D105 says
+that is safe because the ID comes with the connection. It did not: the arriving
+game sent its own ID and the host believed it. A modified game could send an
+absent player's ID and be given their cash, holdings and loan.
+
+**Decision.** The host asks the transport who is on the connection
+(`Transport.account_of`) and uses that answer for everything after it: handing a
+seat back, and recording the account on a new seat in the lobby. `SteamTransport`
+asks the Steam plugin (`get_steam_id_for_peer_id`), which reads the identity Steam
+holds for the connection, and ignores the claim. A false claim is not punished; the
+player is treated as who they really are, which in a running match is a stranger.
+
+**A direct connection still goes by the claim.** It has nobody to ask, and it is a
+development tool.
+
+**The claim is still sent.** Removing it would change the RPCs, and with them the
+wire fingerprint (D351), so builds from before and after could not play together.
+
+**Rules out.** Using the number the client sent for anything, over Steam.
