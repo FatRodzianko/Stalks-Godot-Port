@@ -8,5 +8,5 @@ id = &"seed_genes"
 display_name = "Seed Genes"
 ticker = &"SGNX"
 industry = &"food"
-description = "Every seed has genes, and we've patented them all. There isn't a plant on this Earth that we don't own. Nothing grows without our say so. Whether its in the fields or in your home, we made it, and we will collect our due. Water+ to be released later this year."
+description = "Every seed has genes, and we've patented them all. There isn't a plant on this Earth that we don't own. Nothing grows without our say so. Whether it's in the fields or in your home, we made it, and we will collect our due. Water+ to be released later this year."
 industry_beta_percent = 60

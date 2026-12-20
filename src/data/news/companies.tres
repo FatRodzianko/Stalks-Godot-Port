@@ -20,7 +20,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_mafia_bear_2"
 company_id = &"mafia"
 moves = 1
-text = "A bright eyed idealist at HUD actually read your load application. Denied."
+text = "A bright eyed idealist at HUD actually read your loan application. Denied."
 
 [sub_resource type="Resource" id="Resource_mafia_bear_3"]
 script = ExtResource("1_cnews")
@@ -34,7 +34,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_mafia_bear_4"
 company_id = &"mafia"
 moves = 2
-text = "\"What ever happened to the Gary Cooper types\" you say to yourself as you start to cry watching James Cagney beat his wife with a grapefruit in 'The Public enemy.'"
+text = "\"What ever happened to the Gary Cooper types\" you say to yourself as you start to cry watching James Cagney beat his wife with a grapefruit in 'The Public Enemy.'"
 
 [sub_resource type="Resource" id="Resource_mafia_bear_0"]
 script = ExtResource("1_cnews")
@@ -90,7 +90,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_monorail_bear_0"
 company_id = &"monorail"
 moves = 1
-text = "At the townhall, a busybody citizen asks pointed questions about the details of the monorail project."
+text = "At the town hall, a busybody citizen asks pointed questions about the details of the monorail project."
 
 [sub_resource type="Resource" id="Resource_monorail_bear_3"]
 script = ExtResource("1_cnews")
@@ -104,7 +104,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_monorail_bear_4"
 company_id = &"monorail"
 moves = 2
-text = "Designer of the monorail train cars blows the whistle on shoddy contruction and cheap materials used to build the North Haverbrook MONORAIL."
+text = "Designer of the monorail train cars blows the whistle on shoddy construction and cheap materials used to build the North Haverbrook MONORAIL."
 
 [sub_resource type="Resource" id="Resource_monorail_bear_2"]
 script = ExtResource("1_cnews")
@@ -132,7 +132,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_monorail_bull_1"
 company_id = &"monorail"
 moves = 8
-text = "An anchor was conviently found on the runaway monorail train."
+text = "An anchor was conveniently found on the runaway monorail train."
 
 [sub_resource type="Resource" id="Resource_monorail_bull_4"]
 script = ExtResource("1_cnews")
@@ -153,14 +153,14 @@ script = ExtResource("1_cnews")
 id = &"cnews_pgenron_bear_4"
 company_id = &"pgenron"
 moves = 1
-text = "Another dry winter, another summer of wildfires sparked by faulty transformers. How could we have ever forseen this?"
+text = "Another dry winter, another summer of wildfires sparked by faulty transformers. How could we have ever foreseen this?"
 
 [sub_resource type="Resource" id="Resource_pgenron_bear_1"]
 script = ExtResource("1_cnews")
 id = &"cnews_pgenron_bear_1"
 company_id = &"pgenron"
 moves = 1
-text = "Former lead signer of the Dead Kennedys siezes the state capitol and nationalizes the power grid."
+text = "Former lead singer of the Dead Kennedys seizes the state capitol and nationalizes the power grid."
 
 [sub_resource type="Resource" id="Resource_pgenron_bear_2"]
 script = ExtResource("1_cnews")
@@ -174,7 +174,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_pgenron_bear_0"
 company_id = &"pgenron"
 moves = 2
-text = "Ah crap we forgot about maintainence for the 50th year in a row!"
+text = "Ah crap we forgot about maintenance for the 50th year in a row!"
 
 [sub_resource type="Resource" id="Resource_pgenron_bear_3"]
 script = ExtResource("1_cnews")
@@ -223,7 +223,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_pillows_bear_2"
 company_id = &"pillows"
 moves = 1
-text = "Class action lawsuit after its discovered that new cost saving pillow fillings combust with greater intensitiy than gasoline."
+text = "Class action lawsuit after its discovered that new cost saving pillow fillings combust with greater intensity than gasoline."
 
 [sub_resource type="Resource" id="Resource_pillows_bear_3"]
 script = ExtResource("1_cnews")
@@ -265,7 +265,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_pillows_bull_2"
 company_id = &"pillows"
 moves = 16
-text = "Following the pandemic cruiselines replace all former pillows with 'My Pillow, Your Pillow, We're All Pillows' after experiments show no living thing can survive more than five minutes on the pillow's surface."
+text = "Following the pandemic cruise lines replace all former pillows with 'My Pillow, Your Pillow, We're All Pillows' after experiments show no living thing can survive more than five minutes on the pillow's surface."
 
 [sub_resource type="Resource" id="Resource_pillows_bull_3"]
 script = ExtResource("1_cnews")
@@ -286,14 +286,14 @@ script = ExtResource("1_cnews")
 id = &"cnews_pillows_bull_4"
 company_id = &"pillows"
 moves = 4
-text = "'My Pillow, Your Pillow, We're All Pillows!' featured in latest flat earth documentry."
+text = "'My Pillow, Your Pillow, We're All Pillows!' featured in latest flat earth documentary."
 
 [sub_resource type="Resource" id="Resource_springfield_bear_2"]
 script = ExtResource("1_cnews")
 id = &"cnews_springfield_bear_2"
 company_id = &"springfield"
 moves = 1
-text = "New, cheaper vending machines installed in the break room. Items get stuck in the machine more frequently compared to the older machines. Producivity plummets as an increasing number of employees get their arms stuck in the vending machines."
+text = "New, cheaper vending machines installed in the break room. Items get stuck in the machine more frequently compared to the older machines. Productivity plummets as an increasing number of employees get their arms stuck in the vending machines."
 
 [sub_resource type="Resource" id="Resource_springfield_bear_1"]
 script = ExtResource("1_cnews")
@@ -363,7 +363,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_stryker_bear_3"
 company_id = &"stryker"
 moves = 1
-text = "Hired former Head of Safety and Quality Assurance from BP to design new offshore oilrigs."
+text = "Hired former Head of Safety and Quality Assurance from BP to design new offshore oil rigs."
 
 [sub_resource type="Resource" id="Resource_stryker_bear_0"]
 script = ExtResource("1_cnews")
@@ -426,7 +426,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_stryker_bull_2"
 company_id = &"stryker"
 moves = 4
-text = "New oil deposists found beneath sacred Indian site. "
+text = "New oil deposits found beneath sacred Indian site. "
 
 [sub_resource type="Resource" id="Resource_submissives_bear_2"]
 script = ExtResource("1_cnews")
@@ -503,7 +503,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_teamsters_bear_0"
 company_id = &"teamsters"
 moves = 1
-text = "Pension fund now managed by Goldman Sachs & Co. and Northern Trust Global Advisors fiduciaries. no more corruption!"
+text = "Pension fund now managed by Goldman Sachs & Co. and Northern Trust Global Advisors fiduciaries. No more corruption!"
 
 [sub_resource type="Resource" id="Resource_teamsters_bear_1"]
 script = ExtResource("1_cnews")
@@ -566,7 +566,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_teamsters_bull_3"
 company_id = &"teamsters"
 moves = 4
-text = "New union contract signed with FedEx. Nation wide strike ends!"
+text = "New union contract signed with FedEx. Nationwide strike ends!"
 
 [sub_resource type="Resource" id="Resource_mq2kt"]
 script = ExtResource("1_cnews")
@@ -699,7 +699,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_electro_moto_surge_p1"
 company_id = &"electro_moto"
 moves = 16
-text = "Judge rules that the individual RobotTaxi is liable for human harm it may cause"
+text = "Judge rules that the individual RoboTaxi is liable for human harm it may cause"
 
 [sub_resource type="Resource" id="Resource_cnews_electro_moto_down_p1"]
 script = ExtResource("1_cnews")
@@ -713,7 +713,7 @@ script = ExtResource("1_cnews")
 id = &"cnews_electro_moto_crash_p1"
 company_id = &"electro_moto"
 moves = 1
-text = "Yes, we are aware that the founders DMs have been leaked"
+text = "Yes, we are aware that the founder's DMs have been leaked"
 
 [sub_resource type="Resource" id="Resource_cnews_farmsplus_surge_p1"]
 script = ExtResource("1_cnews")

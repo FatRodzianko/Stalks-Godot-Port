@@ -91,6 +91,7 @@ enum Mode { SINGLE, HOST, JOIN, SETTINGS }
 @onready var _quit_button: Button = %QuitButton
 @onready var _rejoin_button: Button = %RejoinButton
 @onready var _supporter_note: Label = %SupporterNote
+@onready var _version_label: Label = %VersionLabel
 
 
 var _mode: Mode = Mode.SINGLE
@@ -119,6 +120,8 @@ func _ready() -> void:
 	_game_mode_option.select(_game_mode_option.get_item_index(int(GameMode.Value.BASE)))
 	_game_mode_option.item_selected.connect(_on_game_mode_option_item_selected)
 	_refresh_loans_wording()
+
+	_version_label.text = version_text()
 
 	show_mode(Mode.SINGLE)
 
@@ -207,6 +210,13 @@ func lobby_browser() -> LobbyBrowser:
 ## **Hidden unless told otherwise**, so the ordinary case needs no call at all.
 func show_supporter_note(owns_dlc: bool) -> void:
 	_supporter_note.visible = owns_dlc
+
+
+## The game's version as the title screen shows it, such as "v1.0.0". It is kept
+## in one place, `config/version` in project.godot, and an export writes the same
+## number into the .exe's properties (decisions.md D445).
+static func version_text() -> String:
+	return "v%s" % ProjectSettings.get_setting("application/config/version", "")
 
 
 ## Shows REJOIN GAME, for a player who dropped out of a match that is still

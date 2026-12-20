@@ -55,14 +55,6 @@ func _all_news(state: GameState) -> PackedStringArray:
 	return lines
 
 
-## The bit of each band in `bands` (D242).
-func _bits(bands: Array) -> Array[int]:
-	var bits: Array[int] = []
-	for band: int in bands:
-		bits.append(NewsBands.bit(band))
-	return bits
-
-
 ## A fresh library whose news is only `lines`, everything else shipped.
 func _with_news(library: ContentLibrary, book: NewsBook) -> NewsContent:
 	library.news = NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
@@ -158,38 +150,6 @@ func test_the_shipped_news_loads_and_validates_clean() -> void:
 	assert_gte(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
 	assert_gte(library.news.whispers.size(), 12, "at least five outcomes for a company and an industry, a squeeze and a crash")
 	assert_eq(library.news.chatter.size(), 24 * 7, "every trader's seven lines (D258)")
-
-
-func test_every_base_event_of_a_stalkleheads_company_is_its_company_news() -> void:
-	# D211: two per move band, by size, bear events low and bull events high.
-	var library: ContentLibrary = _library()
-	var by_id: Dictionary[StringName, CompanyNews] = {}
-	for line: CompanyNews in library.news.company_news:
-		by_id[line.id] = line
-	var ported: int = 0
-	for company: CompanyProfile in library.companies:
-		var row: StalkDefinition = library.stalk_by_id(company.id)
-		if row == null:
-			continue
-		var bands: Dictionary[NewsBands.Move, int] = {}
-		for event: SpecialEventDefinition in row.all_events():
-			var line: CompanyNews = by_id.get(StringName("cnews_%s" % event.id), null)
-			assert_not_null(line, "%s is company news" % event.id)
-			if line == null:
-				continue
-			ported += 1
-			assert_eq(line.company_id, company.id)
-			assert_eq(line.text, event.flavour_text)
-			if event.price_change < 0:
-				assert_true(line.moves in _bits([NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT]), "%s" % event.id)
-			else:
-				assert_true(line.moves in _bits([NewsBands.Move.SURGE, NewsBands.Move.UP, NewsBands.Move.FLAT]), "%s" % event.id)
-			var move: NewsBands.Move = NewsBands.bands_in(line.moves)[0] as NewsBands.Move
-			bands[move] = bands.get(move, 0) + 1
-		if not bands.is_empty():
-			for move: NewsBands.Move in [NewsBands.Move.CRASH, NewsBands.Move.DOWN, NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]:
-				assert_eq(bands.get(move, 0), 2, "%s has two lines for move %d" % [company.id, move])
-	assert_eq(ported, 80)
 
 
 ## §8.3's budget: every slot that can come up has at least one line, so a

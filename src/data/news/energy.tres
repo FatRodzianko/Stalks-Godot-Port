@@ -207,7 +207,7 @@ moves = 16
 script = ExtResource("4_qenhj")
 id = &"ind_energy_any_p11"
 industry_id = &"energy"
-text = "Overdriving transmission lines a boom for industry and \"the hum\""
+text = "Overdriving transmission lines a boon for industry and \"the hum\""
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p11_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_energy_any_p12_c1"]
@@ -220,7 +220,7 @@ moves = 8
 script = ExtResource("4_qenhj")
 id = &"ind_energy_any_p12"
 industry_id = &"energy"
-text = "Switched On: Residents learn their lesson as power company reminds them the \"power's they hold over them"
+text = "Switched On: Residents learn their lesson as power company reminds them the \"power\" they hold over them"
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p12_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_energy_any_p13_c1"]

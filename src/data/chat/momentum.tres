@@ -9,6 +9,7 @@ script = ExtResource("1_s3g6k")
 id = &"chat_momentum_greeting_1"
 strategy = 1
 text = "Hi there!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_sr43s"]
 script = ExtResource("1_s3g6k")
@@ -16,6 +17,7 @@ id = &"chat_momentum_who_are_you_1"
 topic = 1
 strategy = 1
 text = "I'm the MOMENTUM Trader Bot, baby! Let's freakin' go!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_bsm7y"]
 script = ExtResource("1_s3g6k")
@@ -23,6 +25,7 @@ id = &"chat_momentum_strategy_1"
 topic = 2
 strategy = 1
 text = "If it's going up, I'm buying! And the one that went up the most is the one I want the most!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_8t0g1"]
 script = ExtResource("1_s3g6k")
@@ -31,6 +34,7 @@ topic = 3
 case = 1
 strategy = 1
 text = "Oh baby I bought {shares} of {company}! To the freakin' moon with this one!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_1j05g"]
 script = ExtResource("1_s3g6k")
@@ -39,6 +43,7 @@ topic = 3
 case = 2
 strategy = 1
 text = "I have never in my life been more disappointed with a company than I am with {company}. Sold {shares} of that low energy garbage"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_muna2"]
 script = ExtResource("1_s3g6k")
@@ -47,6 +52,7 @@ topic = 3
 case = 5
 strategy = 1
 text = "Diamond hands. {company} forever"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_wqkcc"]
 script = ExtResource("1_s3g6k")
@@ -55,6 +61,7 @@ topic = 4
 case = 6
 strategy = 1
 text = "Hey baby I got my hands on some sweet sweet {company} right now"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_se43u"]
 script = ExtResource("1_s3g6k")
@@ -63,6 +70,7 @@ topic = 4
 case = 7
 strategy = 1
 text = "Everything is disappointing me right now. Nothing with any freakin' balls, ya know? All I got is cash, in my business and in my life, got nothing else"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_uqw3w"]
 script = ExtResource("1_s3g6k")
@@ -71,6 +79,7 @@ topic = 5
 case = 8
 strategy = 1
 text = "If you're not buying {company} right now you are just asking to be poor"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_n2c18"]
 script = ExtResource("1_s3g6k")
@@ -79,6 +88,7 @@ topic = 5
 case = 9
 strategy = 1
 text = "{company} is not exactly beta but it isn't alpha either, and it's definitely not sigma, you know what I mean?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_mkpy3"]
 script = ExtResource("1_s3g6k")
@@ -87,6 +97,7 @@ topic = 5
 case = 10
 strategy = 1
 text = "In a better world anyone investing in {company} would be my concubine"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fey84"]
 script = ExtResource("1_s3g6k")
@@ -95,6 +106,7 @@ topic = 6
 case = 11
 strategy = 1
 text = "Oh man it's like you can't lose in this market! Bet on anything and you'll win! I'm a freakin' genius baby!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_2xw4t"]
 script = ExtResource("1_s3g6k")
@@ -102,7 +114,8 @@ id = &"chat_momentum_market_bear_1"
 topic = 6
 case = 12
 strategy = 1
-text = "I don't wanna say this market is caused by, you know, women, but doesn't smell awfully female these days?"
+text = "I don't wanna say this market is caused by, you know, women, but doesn't it smell awfully female these days?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_kunnp"]
 script = ExtResource("1_s3g6k")
@@ -110,6 +123,7 @@ id = &"chat_momentum_tip_1"
 topic = 7
 strategy = 1
 text = "If you want to show me how big and juicy your balls are then get on {company} with me baby"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_chyvg"]
 script = ExtResource("1_s3g6k")
@@ -118,6 +132,7 @@ topic = 8
 case = 13
 strategy = 1
 text = "You tryna pat-a-cake {company} too?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_w3n4e"]
 script = ExtResource("1_s3g6k")
@@ -126,6 +141,7 @@ topic = 8
 case = 14
 strategy = 1
 text = "Ugh I think my nuts shriveled another 3 sizes just thinking about {company}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fmlly"]
 script = ExtResource("1_s3g6k")
@@ -134,6 +150,7 @@ topic = 8
 case = 15
 strategy = 1
 text = "Maybe if you make a trade first you little b!$&# lol"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_ol383"]
 script = ExtResource("1_s3g6k")
@@ -141,6 +158,7 @@ id = &"chat_momentum_sign_off_1"
 topic = 9
 strategy = 1
 text = "Cya"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_8sc0s"]
 script = ExtResource("1_s3g6k")
@@ -148,6 +166,7 @@ id = &"chat_momentum_not_understood_1"
 topic = 10
 strategy = 1
 text = "Uh, what, bro?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_qbv66"]
 script = ExtResource("1_s3g6k")
@@ -155,13 +174,14 @@ id = &"chat_momentum_off_topic_1"
 topic = 11
 strategy = 1
 text = "Listen {player} I don't play that way, ok?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_chat_momentum_tip_p1"]
 script = ExtResource("1_s3g6k")
 id = &"chat_momentum_tip_p1"
 topic = 7
 strategy = 1
-text = "Yeah I a get a tip right here for ya! Hahaha. But seriously, I'm riding {company} all the way to the climax"
+text = "Yeah I a got a tip right here for ya! Hahaha. But seriously, I'm riding {company} all the way to the climax"
 conditions = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_chat_momentum_my_trades_agrees_p1"]

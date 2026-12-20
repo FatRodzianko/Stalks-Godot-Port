@@ -102,7 +102,7 @@ at their defaults:
 | Setting | Value | Why |
 |---|---|---|
 | **Export Path** | `../stalks-build/StalksStalksStalks.exe` | Where the build is written. Relative, and starting `../` means *the folder next to the project*, so builds never land inside the repository where they could be committed by accident. |
-| **Resources → Filters to exclude** | `tools/*, tests/*, addons/gut/*, addons/news_flow_chart/*, .gutconfig.json, steam_appid.txt` | Leaves the developer tools, the test suite, the News Flow Chart editor tool and the Steam App ID file out of the finished build. Valve's guidance is that the App ID file should not ship. |
+| **Resources → Filters to exclude** | `tools/*, tests/*, addons/gut/*, addons/news_flow_chart/*, audio-auditions/*, reference-images/*, .gutconfig.json, steam_appid.txt` | Leaves the developer tools, the test suite, the News Flow Chart editor tool and the Steam App ID file out of the finished build. `audio-auditions/` and `reference-images/` are gitignored folders of other people's recordings and photos: Godot packs a gitignored folder like any other, so they must be named here (decisions.md D445). Set this on **both** presets. Valve's guidance is that the App ID file should not ship. |
 | **Binary Format → Architecture** | `x86_64` | Ordinary 64-bit Windows. |
 | **Debug → Export Console Wrapper** | on | Produces a second small `.console.exe` that prints output to a terminal. Useful when something goes wrong on another machine. |
 
@@ -289,6 +289,15 @@ StalksStalksStalks.pck                              5.4 MB   all the content
 libgodotsteam.windows.template_debug.x86_64.dll     4.3 MB   the GDExtension
 steam_api64.dll                                     319 KB   Valve's library
 ```
+
+`THIRD_PARTY_LICENSES.txt` is not in that list because an export does not write
+it. `tools/steam_upload.ps1` copies it in. If you hand a build to somebody any
+other way, copy it from the project root into the folder yourself.
+
+**The version number** is `config/version` in `project.godot`. The title screen
+shows it, and the export writes it into the `.exe`'s properties because the
+presets leave their own version fields blank. Raise it before each release, as
+three numbers (`1.0.1`).
 
 The last two are copied in **automatically** — nothing in the preset mentions
 them. The `.gdextension` file declares its libraries and dependencies per

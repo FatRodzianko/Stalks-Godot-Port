@@ -16,7 +16,7 @@ script = ExtResource("1_hksa1")
 id = &"chat_income_who_are_you_1"
 topic = 1
 strategy = 3
-text = "My name is {trader}, you're humble Income Trading Bot"
+text = "My name is {trader}, your humble Income Trading Bot"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_wlvn8"]

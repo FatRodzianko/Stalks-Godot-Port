@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Stalks Stalks Stalks"
 config/description="A multiplayer stock-trading game. Buy and sell stalks, survive the market, finish the final year with the highest net worth."
+config/version="1.0.0"
 run/main_scene="res://src/ui/stage.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

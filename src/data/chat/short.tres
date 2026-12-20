@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://cdbt2mofcacag"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_0n24f"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_35whr"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_0n24f"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_35whr"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_35whr"]
 
 [sub_resource type="Resource" id="Resource_iyq2w"]
 script = ExtResource("1_0n24f")
 id = &"chat_short_greeting_1"
 strategy = 7
 text = "hi"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_vtr8l"]
 script = ExtResource("1_0n24f")
@@ -15,6 +17,7 @@ id = &"chat_short_who_are_you_1"
 topic = 1
 strategy = 7
 text = "i'm the short trader bot"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_yxrg8"]
 script = ExtResource("1_0n24f")
@@ -22,6 +25,7 @@ id = &"chat_short_strategy_1"
 topic = 2
 strategy = 7
 text = "i bet against the filth that's always floating around out there"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_2qcfd"]
 script = ExtResource("1_0n24f")
@@ -30,6 +34,7 @@ topic = 3
 case = 3
 strategy = 7
 text = "i shorted the s$&; out of {company}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_2xfdi"]
 script = ExtResource("1_0n24f")
@@ -38,6 +43,7 @@ topic = 3
 case = 4
 strategy = 7
 text = "f$&* me had to cover {company} piece of f$&# garbage"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_typsh"]
 script = ExtResource("1_0n24f")
@@ -46,6 +52,7 @@ topic = 3
 case = 5
 strategy = 7
 text = "i didn't do s#&* man"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_1q2o3"]
 script = ExtResource("1_0n24f")
@@ -53,7 +60,8 @@ id = &"chat_short_holdings_holds_some_1"
 topic = 4
 case = 6
 strategy = 7
-text = "i shot {shares} on that hot garbage {company} f#&$ em"
+text = "i shorted {shares} on that hot garbage {company} f#&$ em"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_sns3i"]
 script = ExtResource("1_0n24f")
@@ -62,6 +70,7 @@ topic = 4
 case = 7
 strategy = 7
 text = "got nothing but cash"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_lubgd"]
 script = ExtResource("1_0n24f")
@@ -70,6 +79,7 @@ topic = 5
 case = 9
 strategy = 7
 text = "i don't think about {company}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_37flc"]
 script = ExtResource("1_0n24f")
@@ -78,6 +88,7 @@ topic = 5
 case = 10
 strategy = 7
 text = "oh ho ho f#&$ {company} f$&# em long and hard"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_g5slk"]
 script = ExtResource("1_0n24f")
@@ -85,7 +96,8 @@ id = &"chat_short_market_bull_1"
 topic = 6
 case = 11
 strategy = 7
-text = "every idiot thinks they're a genius is this market"
+text = "every idiot thinks they're a genius in this market"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_uqh4n"]
 script = ExtResource("1_0n24f")
@@ -94,6 +106,7 @@ topic = 6
 case = 12
 strategy = 7
 text = "you learn what kind of man you are in this market"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_fvbvy"]
 script = ExtResource("1_0n24f")
@@ -101,6 +114,7 @@ id = &"chat_short_tip_1"
 topic = 7
 strategy = 7
 text = "if you buy any {company} i'll kill you myself"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_xixbq"]
 script = ExtResource("1_0n24f")
@@ -109,6 +123,7 @@ topic = 8
 case = 13
 strategy = 7
 text = "sell everything you got for {company} drive that price down muthaf$&#er"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_dgovj"]
 script = ExtResource("1_0n24f")
@@ -117,6 +132,7 @@ topic = 8
 case = 14
 strategy = 7
 text = "you tryna squeeze me on {company} you f$&# piece of s#&$"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_j6p6y"]
 script = ExtResource("1_0n24f")
@@ -125,6 +141,7 @@ topic = 8
 case = 15
 strategy = 7
 text = "do something first"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_0om43"]
 script = ExtResource("1_0n24f")
@@ -132,6 +149,7 @@ id = &"chat_short_sign_off_1"
 topic = 9
 strategy = 7
 text = "l8r"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_xx3ux"]
 script = ExtResource("1_0n24f")
@@ -139,13 +157,15 @@ id = &"chat_short_not_understood_1"
 topic = 10
 strategy = 7
 text = "idk what the f$&# you are babbling about"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_k44ol"]
 script = ExtResource("1_0n24f")
 id = &"chat_short_off_topic_1"
 topic = 11
 strategy = 7
-text = "your starting to bore me"
+text = "youre starting to bore me"
+conditions = null
 
 [resource]
 script = ExtResource("2_35whr")

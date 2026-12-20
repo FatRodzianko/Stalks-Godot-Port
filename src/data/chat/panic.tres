@@ -51,7 +51,7 @@ id = &"chat_panic_last_move_held_1"
 topic = 3
 case = 5
 strategy = 5
-text = "I just held, man. Held into {company} for dear life"
+text = "I just held, man. Held onto {company} for dear life"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_gbuw2"]

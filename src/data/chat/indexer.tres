@@ -1,20 +1,23 @@
-[gd_resource type="Resource" script_class="NpcChatBook" format=3]
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://b8f3wtw3fj2pd"]
 
-[ext_resource type="Script" path="res://src/data/npc_chat_line.gd" id="1_15xhu"]
-[ext_resource type="Script" path="res://src/data/npc_chat_book.gd" id="2_ms0up"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_15xhu"]
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_ms0up"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_ms0up"]
 
 [sub_resource type="Resource" id="Resource_ejsfy"]
 script = ExtResource("1_15xhu")
 id = &"chat_indexer_greeting_1"
 strategy = 4
 text = "Hello, good sir. May The Index bless you"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_58puu"]
 script = ExtResource("1_15xhu")
 id = &"chat_indexer_who_are_you_1"
 topic = 1
 strategy = 4
-text = "I am the Index Trader Bot, a devour follower of The Index"
+text = "I am the Index Trader Bot, a devout follower of The Index"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_ebh4b"]
 script = ExtResource("1_15xhu")
@@ -22,6 +25,7 @@ id = &"chat_indexer_strategy_1"
 topic = 2
 strategy = 4
 text = "I buy the index fund, and nothing else. Picking and choosing stalks is so unbecoming. One must follow the path of The Index if you are to enter the kingdom of heaven"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_p5vu3"]
 script = ExtResource("1_15xhu")
@@ -30,6 +34,7 @@ topic = 3
 case = 1
 strategy = 4
 text = "The same as every year, my dear fellow, the index fund. Always the index fund! May The Index bless us all!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_pdlr1"]
 script = ExtResource("1_15xhu")
@@ -38,6 +43,7 @@ topic = 3
 case = 2
 strategy = 4
 text = "Sell? Why, sell the index fund to buy more index fund? I'm not sure it makes sense, but why not give it a try?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_g7tqp"]
 script = ExtResource("1_15xhu")
@@ -46,6 +52,7 @@ topic = 3
 case = 5
 strategy = 4
 text = "I held onto the index fund, and may The Index bless me with His love"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_5i4ep"]
 script = ExtResource("1_15xhu")
@@ -54,6 +61,7 @@ topic = 4
 case = 6
 strategy = 4
 text = "Ah, why yes, I have {shares} of {company}! Thank you for asking. How did you come to know The Index?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_bc0hp"]
 script = ExtResource("1_15xhu")
@@ -62,6 +70,7 @@ topic = 4
 case = 7
 strategy = 4
 text = "I hold nothing, for there is nothing worth holding, may The Index Bless us"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_ykfen"]
 script = ExtResource("1_15xhu")
@@ -70,6 +79,7 @@ topic = 5
 case = 8
 strategy = 4
 text = "Oh, you know what I like, {company}! May The Index bless you"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_7p5a3"]
 script = ExtResource("1_15xhu")
@@ -78,6 +88,7 @@ topic = 5
 case = 9
 strategy = 4
 text = "I don't care much for {company}. Is it a rival Index?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_8din5"]
 script = ExtResource("1_15xhu")
@@ -85,7 +96,8 @@ id = &"chat_indexer_company_dislikes_1"
 topic = 5
 case = 10
 strategy = 4
-text = "{company} is an a front to The Index!"
+text = "{company} is an affront to The Index!"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_ejymj"]
 script = ExtResource("1_15xhu")
@@ -94,6 +106,7 @@ topic = 6
 case = 11
 strategy = 4
 text = "To know the year, one must look no further than The Index"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_nokgn"]
 script = ExtResource("1_15xhu")
@@ -102,6 +115,7 @@ topic = 6
 case = 12
 strategy = 4
 text = "The Index, my son, The Index holds the answers you seek"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_7qna4"]
 script = ExtResource("1_15xhu")
@@ -109,6 +123,7 @@ id = &"chat_indexer_tip_1"
 topic = 7
 strategy = 4
 text = "Have you heard the good word of our Blessed Lord The Index?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_idvav"]
 script = ExtResource("1_15xhu")
@@ -117,6 +132,7 @@ topic = 8
 case = 13
 strategy = 4
 text = "May The Index bless you for your tithes to {company}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_6irsi"]
 script = ExtResource("1_15xhu")
@@ -125,6 +141,7 @@ topic = 8
 case = 14
 strategy = 4
 text = "Why must you stray from The Index, my child?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_uj5ok"]
 script = ExtResource("1_15xhu")
@@ -133,6 +150,7 @@ topic = 8
 case = 15
 strategy = 4
 text = "You have no trades, so what is holding you back from accepting The Index into your heart?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_vafws"]
 script = ExtResource("1_15xhu")
@@ -140,6 +158,7 @@ id = &"chat_indexer_sign_off_1"
 topic = 9
 strategy = 4
 text = "May The Index bless you, {player}"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_rn5tu"]
 script = ExtResource("1_15xhu")
@@ -147,6 +166,7 @@ id = &"chat_indexer_not_understood_1"
 topic = 10
 strategy = 4
 text = "Is this in the teachings of The Index?"
+conditions = null
 
 [sub_resource type="Resource" id="Resource_jk4vy"]
 script = ExtResource("1_15xhu")
@@ -154,6 +174,7 @@ id = &"chat_indexer_off_topic_1"
 topic = 11
 strategy = 4
 text = "This line of thinking will not do you well. It is time to return to The Index, my child"
+conditions = null
 
 [resource]
 script = ExtResource("2_ms0up")
