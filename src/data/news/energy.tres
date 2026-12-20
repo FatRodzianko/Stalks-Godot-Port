@@ -197,6 +197,71 @@ industry_id = &"energy"
 text = "Redacted satellite images show nuclear power plant melted down to the earths core"
 move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p10_c1")])
 
+[sub_resource type="Resource" id="Resource_ind_energy_any_p11_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"pgenron"
+moves = 16
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p11"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p11"
+industry_id = &"energy"
+text = "Overdriving transmission lines a boom for industry and \"the hum\""
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p11_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p12_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"pgenron"
+moves = 8
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p12"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p12"
+industry_id = &"energy"
+text = "Switched On: Residents learn their lesson as power company reminds them the \"power's they hold over them"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p12_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p13_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"pgenron"
+moves = 4
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p13"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p13"
+industry_id = &"energy"
+text = "\"You can't get rid of us yet!\" defiant {industry} industry CEO says to screaming mob"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p13_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p14_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"pgenron"
+moves = 2
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p14"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p14"
+industry_id = &"energy"
+text = "Browning out during a brown out"
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p14_c1")])
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p15_c1"]
+script = ExtResource("4_bcv2j")
+target = 1
+target_id = &"pgenron"
+moves = 1
+
+[sub_resource type="Resource" id="Resource_ind_energy_any_p15"]
+script = ExtResource("4_qenhj")
+id = &"ind_energy_any_p15"
+industry_id = &"energy"
+text = "Entomologist believe bees are responsible for the transmission line cuts. \"They're out for revenge\""
+move_conditions = Array[ExtResource("4_bcv2j")]([SubResource("Resource_ind_energy_any_p15_c1")])
+
 [resource]
 script = ExtResource("5_mgci2")
-industry_reports = Array[ExtResource("4_qenhj")]([SubResource("Resource_hguuk"), SubResource("Resource_12cwi"), SubResource("Resource_txeaf"), SubResource("Resource_ix588"), SubResource("Resource_fs6i7"), SubResource("Resource_8uo47"), SubResource("Resource_2ih1y"), SubResource("Resource_lid0y"), SubResource("Resource_ind_energy_any_p1"), SubResource("Resource_ind_energy_any_p2"), SubResource("Resource_ind_energy_any_p3"), SubResource("Resource_ind_energy_any_p4"), SubResource("Resource_ind_energy_any_p5"), SubResource("Resource_ind_energy_any_p6"), SubResource("Resource_ind_energy_any_p7"), SubResource("Resource_ind_energy_any_p8"), SubResource("Resource_ind_energy_any_p9"), SubResource("Resource_ind_energy_any_p10")])
+industry_reports = Array[ExtResource("4_qenhj")]([SubResource("Resource_hguuk"), SubResource("Resource_12cwi"), SubResource("Resource_txeaf"), SubResource("Resource_ix588"), SubResource("Resource_fs6i7"), SubResource("Resource_8uo47"), SubResource("Resource_2ih1y"), SubResource("Resource_lid0y"), SubResource("Resource_ind_energy_any_p1"), SubResource("Resource_ind_energy_any_p2"), SubResource("Resource_ind_energy_any_p3"), SubResource("Resource_ind_energy_any_p4"), SubResource("Resource_ind_energy_any_p5"), SubResource("Resource_ind_energy_any_p6"), SubResource("Resource_ind_energy_any_p7"), SubResource("Resource_ind_energy_any_p8"), SubResource("Resource_ind_energy_any_p9"), SubResource("Resource_ind_energy_any_p10"), SubResource("Resource_ind_energy_any_p11"), SubResource("Resource_ind_energy_any_p12"), SubResource("Resource_ind_energy_any_p13"), SubResource("Resource_ind_energy_any_p14"), SubResource("Resource_ind_energy_any_p15")])
