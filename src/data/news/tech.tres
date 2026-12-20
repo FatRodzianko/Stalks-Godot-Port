@@ -229,7 +229,7 @@ moves = 16
 script = ExtResource("4_hcxdw")
 id = &"ind_tech_any_p11"
 industry_id = &"tech"
-text = "Don't miss out on the Super Intelligence hype train. Yes, you're refrigerator should speak and it should like a Kiwi when you grab your kiwis!"
+text = "Don't miss out on the Super Intelligence hype train. Yes, you're refrigerator should speak and it should sound like a Kiwi when you grab your kiwis!"
 move_conditions = Array[ExtResource("4_1yehi")]([SubResource("Resource_ind_tech_any_p11_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_tech_any_p12_c1"]

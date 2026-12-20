@@ -131,7 +131,7 @@ moves = 2
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_any_p4"
 industry_id = &"consumer"
-text = "The Importance of a Flared Base: How biofing caught the toy industry by surprise"
+text = "The Importance of a Flared Base: How boofing caught the toy industry by surprise"
 move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p4_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_consumer_any_p5_c1"]
@@ -157,7 +157,7 @@ moves = 16
 script = ExtResource("4_x32vk")
 id = &"ind_consumer_any_p6"
 industry_id = &"consumer"
-text = "Can Pillows Carry A Nations Economy? More and more economists are hoping the answer is \"yes"
+text = "Can Pillows Carry A Nations Economy? More and more economists are hoping the answer is \"yes\""
 move_conditions = Array[ExtResource("4_oxki7")]([SubResource("Resource_ind_consumer_any_p6_c1")])
 
 [sub_resource type="Resource" id="Resource_ind_consumer_any_p7_c1"]

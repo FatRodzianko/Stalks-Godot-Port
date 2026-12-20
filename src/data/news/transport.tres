@@ -66,7 +66,7 @@ script = ExtResource("4_wd3ii")
 id = &"ind_transport_flat_2"
 industry_id = &"transport"
 moves = 4
-text = "Maybe the real Ghost Train were the friends who died along the way"
+text = "Maybe the real Ghost Train was the friends who died along the way"
 metadata/_custom_type_script = "uid://bn57xwtijt6bb"
 
 [sub_resource type="Resource" id="Resource_pgq4s"]

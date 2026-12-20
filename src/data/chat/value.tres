@@ -124,7 +124,7 @@ script = ExtResource("1_v2ys7")
 id = &"chat_value_my_trades_disagrees_1"
 topic = 8
 case = 14
-text = "I don't know if I can respect some who is all in on trash like {company}"
+text = "I don't know if I can respect someone who is all in on trash like {company}"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_0prpl"]
@@ -146,7 +146,7 @@ conditions = null
 script = ExtResource("1_v2ys7")
 id = &"chat_value_not_understood_1"
 topic = 10
-text = "I'm not sure I understand the value on this discussion"
+text = "I'm not sure I understand the value of this discussion"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_d15dg"]
