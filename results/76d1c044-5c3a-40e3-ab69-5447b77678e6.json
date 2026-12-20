@@ -1,0 +1,162 @@
+{
+  "request_id": "76d1c044-5c3a-40e3-ab69-5447b77678e6",
+  "ok": true,
+  "commit": "63e2dd8cd7204acb6d421e7e84b416cd5e550753",
+  "message": "Committed all 22 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_market_move:consumer:1:e29e78e2",
+      "ok": true,
+      "id": "mkt_bear_down_p21",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p21 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:consumer:0:6b5fd872",
+      "ok": true,
+      "id": "mkt_bear_crash_p22",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p22 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:food:4:5824893f",
+      "ok": true,
+      "id": "mkt_bull_surge_p21",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p21 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:food:3:c636bce0",
+      "ok": true,
+      "id": "mkt_any_any_p81",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p81 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:food:1:2838bbcf",
+      "ok": true,
+      "id": "mkt_any_any_p82",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p82 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:food:0:fe8c68d0",
+      "ok": true,
+      "id": "mkt_any_any_p83",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p83 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:food:3:f952fcdc",
+      "ok": true,
+      "id": "mkt_bull_up_p19",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p19 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:food:0:7c812f45",
+      "ok": true,
+      "id": "mkt_bear_crash_p23",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_crash_p23 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:food:1:728ba09f",
+      "ok": true,
+      "id": "mkt_bear_down_p22",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p22 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:food:2:60d59fc4",
+      "ok": true,
+      "id": "mkt_any_flat_p20",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p20 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:financial:4:5b1970b5",
+      "ok": true,
+      "id": "whisp_industry_rises_sharply_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_sharply_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:financial:3:09db9184",
+      "ok": true,
+      "id": "whisp_industry_rises_p5",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_rises_p5 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:financial:1:6d0b1261",
+      "ok": true,
+      "id": "whisp_industry_falls_p6",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_p6 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:whisper:financial:0:789388b2",
+      "ok": true,
+      "id": "whisp_industry_falls_sharply_p4",
+      "book": "news_inbox.tres",
+      "message": "Checked: whisp_industry_falls_sharply_p4 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:financial:4:66593924",
+      "ok": true,
+      "id": "mkt_any_any_p84",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p84 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:financial:1:c2178db0",
+      "ok": true,
+      "id": "mkt_any_any_p85",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p85 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:financial:0:042b2470",
+      "ok": true,
+      "id": "mkt_any_any_p86",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p86 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_own_move:financial:3:bea72e2b",
+      "ok": true,
+      "id": "mkt_any_any_p87",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p87 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:financial:4:74852c6e",
+      "ok": true,
+      "id": "mkt_bull_surge_p22",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_surge_p22 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:financial:3:3da8273d",
+      "ok": true,
+      "id": "mkt_bull_up_p20",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bull_up_p20 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:financial:2:eb34da1d",
+      "ok": true,
+      "id": "mkt_any_flat_p21",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_flat_p21 is in news_inbox.tres and fills its slot."
+    },
+    {
+      "key": "add:market_news_market_move:financial:1:ba83c027",
+      "ok": true,
+      "id": "mkt_bear_down_p23",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_bear_down_p23 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
