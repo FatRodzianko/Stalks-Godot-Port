@@ -24,7 +24,7 @@ script = ExtResource("1_pb4jj")
 id = &"mafia_bear_2"
 target_stalk_id = &"mafia"
 mood = 1
-flavour_text = "A bright eyed idealist at HUD actually read your load application. Denied."
+flavour_text = "A bright eyed idealist at HUD actually read your loan application. Denied."
 price_change = -20
 
 [sub_resource type="Resource" id="Resource_s1h70"]
@@ -40,7 +40,7 @@ script = ExtResource("1_pb4jj")
 id = &"mafia_bear_4"
 target_stalk_id = &"mafia"
 mood = 1
-flavour_text = "\"What ever happened to the Gary Cooper types\" you say to yourself as you start to cry watching James Cagney beat his wife with a grapefruit in 'The Public enemy.'"
+flavour_text = "\"What ever happened to the Gary Cooper types\" you say to yourself as you start to cry watching James Cagney beat his wife with a grapefruit in 'The Public Enemy.'"
 price_change = -15
 
 [sub_resource type="Resource" id="Resource_0l1ph"]

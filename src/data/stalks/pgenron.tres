@@ -8,7 +8,7 @@ script = ExtResource("1_3aqno")
 id = &"pgenron_bear_0"
 target_stalk_id = &"pgenron"
 mood = 1
-flavour_text = "Ah crap we forgot about maintainence for the 50th year in a row!"
+flavour_text = "Ah crap we forgot about maintenance for the 50th year in a row!"
 price_change = -15
 
 [sub_resource type="Resource" id="Resource_p3e8d"]
@@ -16,7 +16,7 @@ script = ExtResource("1_3aqno")
 id = &"pgenron_bear_1"
 target_stalk_id = &"pgenron"
 mood = 1
-flavour_text = "Former lead signer of the Dead Kennedys siezes the state capitol and nationalizes the power grid."
+flavour_text = "Former lead singer of the Dead Kennedys seizes the state capitol and nationalizes the power grid."
 price_change = -20
 
 [sub_resource type="Resource" id="Resource_rcwb4"]
@@ -40,7 +40,7 @@ script = ExtResource("1_3aqno")
 id = &"pgenron_bear_4"
 target_stalk_id = &"pgenron"
 mood = 1
-flavour_text = "Another dry winter, another summer of wildfires sparked by faulty transformers. How could we have ever forseen this?"
+flavour_text = "Another dry winter, another summer of wildfires sparked by faulty transformers. How could we have ever foreseen this?"
 price_change = -25
 
 [sub_resource type="Resource" id="Resource_g0qoj"]

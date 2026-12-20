@@ -24,7 +24,7 @@ script = ExtResource("1_m6int")
 id = &"pillows_bear_2"
 target_stalk_id = &"pillows"
 mood = 1
-flavour_text = "Class action lawsuit after its discovered that new cost saving pillow fillings combust with greater intensitiy than gasoline."
+flavour_text = "Class action lawsuit after its discovered that new cost saving pillow fillings combust with greater intensity than gasoline."
 price_change = -15
 
 [sub_resource type="Resource" id="Resource_4e717"]
@@ -61,7 +61,7 @@ price_change = 5
 script = ExtResource("1_m6int")
 id = &"pillows_bull_2"
 target_stalk_id = &"pillows"
-flavour_text = "Following the pandemic cruiselines replace all former pillows with 'My Pillow, Your Pillow, We're All Pillows' after experiments show no living thing can survive more than five minutes on the pillow's surface."
+flavour_text = "Following the pandemic cruise lines replace all former pillows with 'My Pillow, Your Pillow, We're All Pillows' after experiments show no living thing can survive more than five minutes on the pillow's surface."
 price_change = 10
 
 [sub_resource type="Resource" id="Resource_m47et"]
@@ -75,7 +75,7 @@ price_change = 10
 script = ExtResource("1_m6int")
 id = &"pillows_bull_4"
 target_stalk_id = &"pillows"
-flavour_text = "'My Pillow, Your Pillow, We're All Pillows!' featured in latest flat earth documentry."
+flavour_text = "'My Pillow, Your Pillow, We're All Pillows!' featured in latest flat earth documentary."
 price_change = 5
 
 [resource]

@@ -87,7 +87,7 @@ id = &"chat_growth_company_neutral_1"
 topic = 5
 case = 9
 strategy = 6
-text = "{company} is fine, I guess. I just want something a bit bigger, a bit meatier. Something i can really sink my teeth into, you know?"
+text = "{company} is fine, I guess. I just want something a bit bigger, a bit meatier. Something I can really sink my teeth into, you know?"
 conditions = null
 
 [sub_resource type="Resource" id="Resource_78dfu"]

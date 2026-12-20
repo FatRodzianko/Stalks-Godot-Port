@@ -8,7 +8,7 @@ script = ExtResource("1_210u2")
 id = &"teamsters_bear_0"
 target_stalk_id = &"teamsters"
 mood = 1
-flavour_text = "Pension fund now managed by Goldman Sachs & Co. and Northern Trust Global Advisors fiduciaries. no more corruption!"
+flavour_text = "Pension fund now managed by Goldman Sachs & Co. and Northern Trust Global Advisors fiduciaries. No more corruption!"
 price_change = -25
 
 [sub_resource type="Resource" id="Resource_c5nks"]
@@ -68,7 +68,7 @@ price_change = 10
 script = ExtResource("1_210u2")
 id = &"teamsters_bull_3"
 target_stalk_id = &"teamsters"
-flavour_text = "New union contract signed with FedEx. Nation wide strike ends!"
+flavour_text = "New union contract signed with FedEx. Nationwide strike ends!"
 price_change = 5
 
 [sub_resource type="Resource" id="Resource_gkux6"]

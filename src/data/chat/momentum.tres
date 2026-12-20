@@ -181,7 +181,7 @@ script = ExtResource("1_s3g6k")
 id = &"chat_momentum_tip_p1"
 topic = 7
 strategy = 1
-text = "Yeah I a got a tip right here for ya! Hahaha. But seriously, I'm riding {company} all the way to the climax"
+text = "Yeah I got a tip right here for ya! Hahaha. But seriously, I'm riding {company} all the way to the climax"
 conditions = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_chat_momentum_my_trades_agrees_p1"]

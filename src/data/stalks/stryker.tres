@@ -32,7 +32,7 @@ script = ExtResource("1_8btsd")
 id = &"stryker_bear_3"
 target_stalk_id = &"stryker"
 mood = 1
-flavour_text = "Hired former Head of Safety and Quality Assurance from BP to design new offshore oilrigs."
+flavour_text = "Hired former Head of Safety and Quality Assurance from BP to design new offshore oil rigs."
 price_change = -25
 
 [sub_resource type="Resource" id="Resource_n4sp5"]
@@ -61,7 +61,7 @@ price_change = 10
 script = ExtResource("1_8btsd")
 id = &"stryker_bull_2"
 target_stalk_id = &"stryker"
-flavour_text = "New oil deposists found beneath sacred Indian site. "
+flavour_text = "New oil deposits found beneath sacred Indian site. "
 price_change = 5
 
 [sub_resource type="Resource" id="Resource_resms"]

@@ -24,7 +24,7 @@ script = ExtResource("1_ogvs3")
 id = &"springfield_bear_2"
 target_stalk_id = &"springfield"
 mood = 1
-flavour_text = "New, cheaper vending machines installed in the break room. Items get stuck in the machine more frequently compared to the older machines. Producivity plummets as an increasing number of employees get their arms stuck in the vending machines."
+flavour_text = "New, cheaper vending machines installed in the break room. Items get stuck in the machine more frequently compared to the older machines. Productivity plummets as an increasing number of employees get their arms stuck in the vending machines."
 price_change = -15
 
 [sub_resource type="Resource" id="Resource_0yh3k"]
