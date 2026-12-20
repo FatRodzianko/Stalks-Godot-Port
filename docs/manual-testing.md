@@ -1275,8 +1275,10 @@ cause - a match in progress is deliberately unlisted but still joinable (D106).
 
 #### B6k. The host checks each account with Steam
 
-Not yet run. Two Steam accounts, A and B (decisions.md D447). The host now asks
-Steam who has connected, so a fault here would turn a real player away.
+Not yet run. Two Steam accounts, A and B (decisions.md D447, D448). The host now
+asks Steam who has connected, so a fault here would turn a real player away. Every
+connection also goes through Steam's relay now (D448), so step 2 failing to
+connect points there.
 
 1. On A, host an online game.
 2. On B, join it.

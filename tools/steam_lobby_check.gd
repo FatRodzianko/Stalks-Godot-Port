@@ -32,6 +32,7 @@ func _init() -> void:
 		quit(1)
 		return
 	print("Steam started, signed in as: ", service.persona_name())
+	print("Relay only (D448):    ", SteamService.forbid_direct_connections())
 
 	var created: Array[int] = []
 	var failed: Array[String] = []

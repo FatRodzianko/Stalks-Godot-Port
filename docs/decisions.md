@@ -17312,3 +17312,37 @@ development tool.
 wire fingerprint (D351), so builds from before and after could not play together.
 
 **Rules out.** Using the number the client sent for anything, over Steam.
+
+### D448 - Every Steam match goes through Steam's relay
+
+**Date:** 2026-12-20. **Asked for by:** the owner, before the Steam release, so that
+no player learns another's home IP address.
+
+**The fault.** Steam can connect two players directly instead of through its relay
+(SDR, Steam Datagram Relay). A direct connection shows each player the other's IP
+address. The game left the choice to each player's Steam settings, and Steam's
+default allows it when the relay would mean high ping. Anyone in the lobby browser
+could be the other end.
+
+**Decision.** `SteamService.start()` turns direct connections off
+(`forbid_direct_connections`: `P2P_Transport_ICE_Enable` set to 0) right after
+`initRelayNetworkAccess()`. Every packet goes from a player to a nearby Valve relay,
+across Valve's network, to the host. A direct connection needs both ends to allow
+it, so the host turning it off protects the host from every client, even one
+running a modified game.
+
+**The cost** is a little latency. The game is turn-based, so it does not matter.
+
+**If Steam refuses the setting** the game warns and carries on rather than refusing
+to play.
+
+**It cannot be read back.** GodotSteam's `getConfigValue` answers with an empty
+value, so the only evidence in code is that Steam accepted the setting.
+`tools/steam_lobby_check.gd` prints that. `test_steam_transport.gd` checks that the
+plugin still has the setting under the names used, in case an upgrade renames them.
+
+**Not changed:** ENet (direct connection) games, which are a development tool and
+connect by address on purpose.
+
+**Rules out.** Direct peer-to-peer connections over Steam, including between two
+players on the same home network.

@@ -66,6 +66,26 @@ func test_it_never_believes_a_claimed_account() -> void:
 	assert_eq(transport.account_of(OfflineMultiplayerPeer.new(), 2, 76561190000000002), 0)
 
 
+func test_the_plugin_can_turn_off_direct_connections() -> void:
+	# D448 sends every match through Steam's relay. Steam is not started here,
+	# so this checks only that the plugin still has the setting under the
+	# names `SteamService.forbid_direct_connections` uses. A GodotSteam upgrade
+	# that renamed them would otherwise surface only as a warning in play.
+	if not SteamService.is_plugin_available():
+		pending("No Steam plugin in this build.")
+		return
+	assert_true(ClassDB.class_has_method("Steam", "setGlobalConfigValueInt32"))
+	assert_eq(
+		ClassDB.class_get_integer_constant(
+			"Steam", "NETWORKING_CONFIG_P2P_TRANSPORT_ICE_DISABLE"
+		),
+		0
+	)
+	assert_true(ClassDB.class_has_integer_constant(
+		"Steam", "NETWORKING_CONFIG_P2P_TRANSPORT_ICE_ENABLE"
+	))
+
+
 # ----------------------------------------------------------------- lobby rows
 
 func test_a_lobby_row_shows_its_name_and_count() -> void:

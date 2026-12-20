@@ -289,6 +289,13 @@ On **2026-11-15**, on one machine with Steam running, by
   id 1, meaning a working server peer
 - Leaving the lobby cleans up
 
+On **2026-12-20** the same check also printed `Relay only (D448): true`: Steam
+accepted the setting that turns off direct connections, so every match goes
+through Steam's relay and no player sees another's IP address. The setting
+cannot be read back (GodotSteam returns an empty value), so Steam's acceptance
+is the evidence. Two machines still connecting with it on is checked by
+manual-testing.md B6k.
+
 **Not verified by that check, since verified in play:** two Steam accounts on
 two machines in the same lobby, exchanging RPCs (from 2026-11-15; porting-plan.md
 Phase 6, manual-testing.md Test B). Everything underneath that — the economy,

@@ -186,6 +186,25 @@ static func is_plugin_available() -> bool:
 	return ClassDB.class_exists("Steam")
 
 
+## Sends every connection through Steam's relay, so no player learns another's
+## IP address (decisions.md D448). Left alone, Steam may connect two players
+## directly, which shows each their address, and each player's Steam settings
+## decide when. A direct connection needs both ends to allow it, so this
+## protects this player even from a modified game at the other end.
+##
+## Turns off ICE, Steam's name for the direct route. Returns whether Steam
+## accepted the setting. Call after Steam has started; safe to call again.
+##
+## The setting cannot be read back to check it: GodotSteam 4.x's
+## `getConfigValue` answers with an empty value (seen 2026-12-20). Steam's
+## acceptance is the only evidence available in code.
+static func forbid_direct_connections() -> bool:
+	return Steam.setGlobalConfigValueInt32(
+		Steam.NETWORKING_CONFIG_P2P_TRANSPORT_ICE_ENABLE,
+		Steam.NETWORKING_CONFIG_P2P_TRANSPORT_ICE_DISABLE
+	)
+
+
 ## Starts Steam. Returns an error string, empty on success.
 ##
 ## Safe to call twice; the second call is a no-op.
@@ -212,6 +231,8 @@ func start() -> String:
 	_initialised = true
 	# Required before Steam's relay can carry peer-to-peer traffic.
 	Steam.initRelayNetworkAccess()
+	if not forbid_direct_connections():
+		push_warning("Steam would not turn off direct connections.")
 
 	Steam.lobby_created.connect(_on_lobby_created)
 	Steam.lobby_joined.connect(_on_lobby_joined)
