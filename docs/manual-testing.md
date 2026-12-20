@@ -1273,7 +1273,7 @@ cause - a match in progress is deliberately unlisted but still joinable (D106).
 - **B lands on a lobby instead of the board** - `_on_rejoin_landed` was not
   reached; the welcome arrived down the ordinary join path.
 
-#### B6k. The host checks each account with Steam
+#### B6k. The host checks each account with Steam — **passed 2026-12-20** after D449
 
 Not yet run. Two Steam accounts, A and B (decisions.md D447, D448). The host now
 asks Steam who has connected, so a fault here would turn a real player away. Every
@@ -1284,6 +1284,11 @@ connect points there.
 the title screen instead of taking over. Fixed by D449. Run it again with a
 build exported after D449, and if a step fails, send B's log (development.md
 §10): its `[migration]` lines show which message arrived first.
+
+**Second run, 2026-12-20, with a build exported after D449: passed.** Two
+accounts on two machines. The host quitting handed the match to B both with and
+without B having quit and rejoined first, and every player came back with their
+own cash and holdings.
 
 1. On A, host an online game.
 2. On B, join it.

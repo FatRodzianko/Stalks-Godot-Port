@@ -17404,3 +17404,8 @@ lobby.`), so a log shows the order.
 **Rules out.** Starting a migration from one message only. Reverting D448 to make
 the old order more likely.
 
+**Verified in play** on 2026-12-20, two accounts on two machines
+(manual-testing.md B6k): migration worked with the host quitting, both before
+and after the client had rejoined. That run also connected over the relay-only
+setting of D448.
+
