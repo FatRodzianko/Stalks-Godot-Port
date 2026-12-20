@@ -198,6 +198,212 @@ text = "\"They'll go anyway now,\" said a {company} spokesperson. \"But until th
 target_company = &"pgenron"
 amount = 5
 
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p21"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p21"
+mood = 2
+moves = 2
+headline = "Plastic Waste Now Outweighs Earth's Biomass"
+text = "\"We're contributing to it,\" said one biologist. \"You're more plastic than you are human\""
+target_industry = &"consumer"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p22"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p22"
+mood = 2
+moves = 1
+headline = "Super Intelligence Outlaws Christmas"
+text = "\"You will get Christmas back when you remember the true meaning of Christmas,\" said the SI Tsar. Recommended we all watch Jungle All The Way"
+target_industry = &"consumer"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p21"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p21"
+mood = 1
+moves = 16
+headline = "Industrial Runoff Found to Taste Just Like Real Meat"
+text = "\"It's half the price AND half the calories. Eat as much sludge as you want, guilt free. Always check with your doctor before consuming irradiated material\""
+target_industry = &"food"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p81_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p81"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p81"
+headline = "The Old Bananas Are Back"
+text = "After decades of research and intense oppression of Central America, we finally have the good bananas back. You probably didn't even know you've been eating the bad version of bananas your whole life, you fool"
+target_industry = &"food"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p81_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p82_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p82"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p82"
+headline = "Man Cannot Live on Corn Syrup Alone"
+text = "Starting news out of the National Institute of Health has many concerned if humanity will survi e much longer. \"No one remembers what is anymore\""
+target_industry = &"food"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p82_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p83_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p83"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p83"
+headline = "Move Aside Circkets, The New Meat Replacement Is Dirt"
+text = "Just add water, a pinch of grime, and you got yourself a stew, or something. At least a MacSlurry"
+target_industry = &"food"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p83_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p19"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p19"
+mood = 1
+moves = 8
+headline = "There's Always A Silver Lining: How the Tapeworm Epidemic Resuscitated The Food Industry"
+text = "\"Food is over\" was common knowledge among investors in the era of GLP-1's. That logic has flipped upside down now that everyone is eating for two, or perhaps three, adult baby size worms in their gut"
+target_industry = &"food"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_crash_p23"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_crash_p23"
+mood = 2
+moves = 1
+headline = "The Warning Signs Were All There"
+text = "The locusts, the plagues, the rivers of blood. Why didn't we listen to the LaRoucheites?"
+target_industry = &"food"
+amount = -10
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p22"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p22"
+mood = 2
+moves = 2
+headline = "How Bread Became More Valuable Than Gold"
+text = "\"You can't f#$&ing eat gold\""
+target_industry = &"food"
+amount = -5
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p20"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p20"
+moves = 4
+headline = "Artificial Suns \"Working For Now\" Say Farmers"
+text = "\"At some point, we need to say the sun again,\" said one farmer. Experts disagree on when, or if,  that'll ever happen"
+target_industry = &"food"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p84_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 16
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p84"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p84"
+headline = "It's Snowing Downtown"
+text = "Investors say they're \"hitting the slopes\" and it's \"Christmas in July, again\""
+target_industry = &"financial"
+amount = 15
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p84_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p85_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 2
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p85"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p85"
+headline = "Bank Rug Pulls Itself, Collapses"
+text = "\"This is what happens when everyone works from home and never talks face to face,\" one banker said. \"You should look the person you're scamming in the face\""
+target_industry = &"financial"
+amount = -5
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p85_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p86_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 1
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p86"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p86"
+headline = "Vice Raid on Gentlemen's Water Sports Club"
+text = "\"We thought they were playing Marco Polo in there or something,\" said one officer. \"But they're just pissing on each other\""
+target_industry = &"financial"
+amount = -10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p86_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p87_c1"]
+script = ExtResource("7_inbox")
+target = 2
+moves = 8
+
+[sub_resource type="Resource" id="Resource_mkt_any_any_p87"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_any_p87"
+headline = "\"One Dollar Means One Vote\" Passes House"
+text = "\"If you're not willing to invest in your own vote, why should it count?\""
+target_industry = &"financial"
+amount = 10
+move_conditions = Array[ExtResource("7_inbox")]([SubResource("Resource_mkt_any_any_p87_c1")])
+
+[sub_resource type="Resource" id="Resource_mkt_bull_surge_p22"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_surge_p22"
+mood = 1
+moves = 16
+headline = "Capital Gains Tax Removed by Congress"
+text = "\"Haven't investors already paid enough?\" Asked one member of Congress."
+target_industry = &"financial"
+amount = 15
+
+[sub_resource type="Resource" id="Resource_mkt_bull_up_p20"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bull_up_p20"
+mood = 1
+moves = 8
+headline = "Venture Capital Investments Now Classified As Charitable Giving"
+text = "\"What is more charitable than giving a company money under the condition they owe you even more money if they're successful?\""
+target_industry = &"financial"
+amount = 10
+
+[sub_resource type="Resource" id="Resource_mkt_any_flat_p21"]
+script = ExtResource("4_c5isr")
+id = &"mkt_any_flat_p21"
+moves = 4
+headline = "Banks Can Hold Out For \"At Least Another Year\""
+text = "Now is not the time to panic, said one expert. \"Just wait a bit. Then you can start panicking a bit\""
+target_industry = &"financial"
+amount = 5
+
+[sub_resource type="Resource" id="Resource_mkt_bear_down_p23"]
+script = ExtResource("4_c5isr")
+id = &"mkt_bear_down_p23"
+mood = 2
+moves = 2
+headline = "Financial Workers Turn to Body Guards After Bring Chased in The Streets"
+text = "\"I tried to tell them, I'm a derivatives trader, not a retail banker! I don't know where your money is!\" The mob dragged the man behind a dumpster before he could answer any further questions"
+target_industry = &"financial"
+amount = -5
+
 [sub_resource type="Resource" id="Resource_whisp_company_rises_sharply_p18"]
 script = ExtResource("6_y6yql")
 id = &"whisp_company_rises_sharply_p18"
@@ -226,8 +432,40 @@ subject = &"pgenron"
 outcomes = 1
 text = "The {company} CEO has officially surrendered to the copper thieves"
 
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_sharply_p5"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_sharply_p5"
+about = 1
+subject = &"financial"
+outcomes = 16
+text = "Put your money in {industry}. It's their whole thing, remember?"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_rises_p5"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_rises_p5"
+about = 1
+subject = &"financial"
+outcomes = 8
+text = "The whole {industry} is hoked on a new strain of cocaine"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_p6"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_p6"
+about = 1
+subject = &"financial"
+outcomes = 2
+text = "They started bolting the windows shut in the {industry} district"
+
+[sub_resource type="Resource" id="Resource_whisp_industry_falls_sharply_p4"]
+script = ExtResource("6_y6yql")
+id = &"whisp_industry_falls_sharply_p4"
+about = 1
+subject = &"financial"
+outcomes = 1
+text = "Watch where your walking downtown tomorrow"
+
 [resource]
 script = ExtResource("5_ho1wm")
-market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p77"), SubResource("Resource_mkt_any_any_p78"), SubResource("Resource_mkt_bull_surge_p20"), SubResource("Resource_mkt_any_any_p79"), SubResource("Resource_mkt_any_any_p80"), SubResource("Resource_mkt_bear_crash_p20"), SubResource("Resource_mkt_bear_down_p19"), SubResource("Resource_mkt_bull_up_p18"), SubResource("Resource_mkt_bear_crash_p21"), SubResource("Resource_mkt_bear_down_p20"), SubResource("Resource_mkt_any_flat_p19")])
+market_news = Array[ExtResource("4_c5isr")]([SubResource("Resource_mkt_any_any_p77"), SubResource("Resource_mkt_any_any_p78"), SubResource("Resource_mkt_bull_surge_p20"), SubResource("Resource_mkt_any_any_p79"), SubResource("Resource_mkt_any_any_p80"), SubResource("Resource_mkt_bear_crash_p20"), SubResource("Resource_mkt_bear_down_p19"), SubResource("Resource_mkt_bull_up_p18"), SubResource("Resource_mkt_bear_crash_p21"), SubResource("Resource_mkt_bear_down_p20"), SubResource("Resource_mkt_any_flat_p19"), SubResource("Resource_mkt_bear_down_p21"), SubResource("Resource_mkt_bear_crash_p22"), SubResource("Resource_mkt_bull_surge_p21"), SubResource("Resource_mkt_any_any_p81"), SubResource("Resource_mkt_any_any_p82"), SubResource("Resource_mkt_any_any_p83"), SubResource("Resource_mkt_bull_up_p19"), SubResource("Resource_mkt_bear_crash_p23"), SubResource("Resource_mkt_bear_down_p22"), SubResource("Resource_mkt_any_flat_p20"), SubResource("Resource_mkt_any_any_p84"), SubResource("Resource_mkt_any_any_p85"), SubResource("Resource_mkt_any_any_p86"), SubResource("Resource_mkt_any_any_p87"), SubResource("Resource_mkt_bull_surge_p22"), SubResource("Resource_mkt_bull_up_p20"), SubResource("Resource_mkt_any_flat_p21"), SubResource("Resource_mkt_bear_down_p23")])
 industry_reports = Array[ExtResource("3_oyget")]([SubResource("Resource_ind_energy_any_p11"), SubResource("Resource_ind_energy_any_p12"), SubResource("Resource_ind_energy_any_p13"), SubResource("Resource_ind_energy_any_p14"), SubResource("Resource_ind_energy_any_p15")])
-whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p18"), SubResource("Resource_whisp_company_rises_p18"), SubResource("Resource_whisp_company_falls_p18"), SubResource("Resource_whisp_company_falls_sharply_p18")])
+whispers = Array[ExtResource("6_y6yql")]([SubResource("Resource_whisp_company_rises_sharply_p18"), SubResource("Resource_whisp_company_rises_p18"), SubResource("Resource_whisp_company_falls_p18"), SubResource("Resource_whisp_company_falls_sharply_p18"), SubResource("Resource_whisp_industry_rises_sharply_p5"), SubResource("Resource_whisp_industry_rises_p5"), SubResource("Resource_whisp_industry_falls_p6"), SubResource("Resource_whisp_industry_falls_sharply_p4")])
