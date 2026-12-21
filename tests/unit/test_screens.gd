@@ -1175,3 +1175,70 @@ func test_somebody_else_winning_still_reads_in_the_third_person() -> void:
 
 	assert_eq(over.verdict_text(), "Bob wins")
 
+
+# --------------------------------------------------------- the line under it
+#
+# The original's verdict on you, from a pool of the owner's lines: one pool for
+# a win, one for a loss (ResultLines, decisions.md D451).
+
+## A finished solo match with a second player seated beside "p0", shown to
+## `viewer`. `rival_wins` decides who the final result names.
+func _two_player_screen(viewer: StringName, rival_wins: bool, tie: bool = false) -> GameOverScreen:
+	var session: LocalSession = _finished_state(2)
+	var state: GameState = session.state()
+	state.players.append(PlayerState.new(&"p1", "Bob", 10000))
+	var winners: Array[StringName] = [&"p0"]
+	if rival_wins:
+		winners = [&"p1"]
+	if tie:
+		winners = [&"p0", &"p1"]
+	state.final_result().winners = winners
+	var over: GameOverScreen = GameOverScene.instantiate()
+	add_child_autofree(over)
+	over.display(state, viewer)
+	return over
+
+
+func test_the_first_line_of_each_pool_is_the_originals() -> void:
+	assert_eq(
+		ResultLines.WON[0],
+		"You're the best at picking stalks! What a useful skill for society!!!",
+	)
+	assert_eq(
+		ResultLines.LOST[0],
+		"You're terrible at picking stalks! You're fired and your father will never be proud of you!!!",
+	)
+
+
+func test_a_solo_win_gets_a_line_from_the_win_pool() -> void:
+	var over: GameOverScreen = _finished_screen(2)
+	assert_eq(over.verdict_text(), "You win")
+	assert_has(ResultLines.WON, over.result_line_text())
+
+
+func test_the_winner_gets_a_win_line_and_the_loser_a_loss_line() -> void:
+	var winner: GameOverScreen = _two_player_screen(&"p0", false)
+	assert_has(ResultLines.WON, winner.result_line_text())
+
+	var loser: GameOverScreen = _two_player_screen(&"p0", true)
+	assert_eq(loser.verdict_text(), "Bob wins")
+	assert_has(ResultLines.LOST, loser.result_line_text())
+
+
+func test_a_tie_you_are_part_of_is_a_win() -> void:
+	var over: GameOverScreen = _two_player_screen(&"p0", false, true)
+	assert_has(ResultLines.WON, over.result_line_text())
+
+
+## View board and back rebuilds the screen, so a line drawn at random would
+## change under the player. It is picked from the seed and the player instead.
+func test_the_line_is_the_same_every_time_the_screen_is_built() -> void:
+	var first: String = ResultLines.pick(false, 555, &"p0")
+	for attempt: int in 5:
+		assert_eq(ResultLines.pick(false, 555, &"p0"), first)
+
+
+func test_a_screen_with_no_viewer_in_the_match_shows_no_line() -> void:
+	var over: GameOverScreen = _two_player_screen(&"p9", false)
+	assert_eq(over.result_line_text(), "")
+

@@ -935,6 +935,11 @@ sentence is `RematchNotice` (`src/ui/rematch_notice.gd`) rather than either
 screen's own: a player can be reading the standings or looking the market over,
 and the news is the same.
 
+The line under the result screen's verdict comes from `ResultLines`
+(`src/ui/result_lines.gd`): a pool for a win and a pool for a loss, the owner's
+text, picked from the match seed and the player's id (D451). It is presentation
+only: it draws nothing from the match RNG and nothing in the simulation reads it.
+
 The roster is built from arrivals rather than inherited, so a player who never
 answers is not in the next match and nothing waits on them (D48). Who wants a
 rematch is therefore never shared state — the asks are host-local and advisory,

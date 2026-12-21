@@ -36,6 +36,7 @@ signal play_on_ask_requested
 const RankingRowScene: PackedScene = preload("res://src/ui/widgets/ranking_row.tscn")
 
 @onready var _verdict_label: Label = %Verdict
+@onready var _result_line_label: Label = %ResultLine
 @onready var _detail_label: Label = %Detail
 @onready var _ranking_list: VBoxContainer = %FinalRankings
 @onready var _seed_label: Label = %SeedLabel
@@ -344,6 +345,13 @@ func _render() -> void:
 		_verdict_label.text = "A tie: %s" % ", ".join(names)
 
 	var me: PlayerState = _state.player_by_id(_local_player_id)
+	_result_line_label.text = ""
+	if me != null and not winners.is_empty():
+		# The original's verdict on you, from a pool (ResultLines). A tie you
+		# are part of is a win, as in the original (audit §12).
+		_result_line_label.text = ResultLines.pick(
+			winners.has(_local_player_id), _state.settings.rng_seed, _local_player_id
+		)
 	if me != null:
 		var started: int = _state.settings.starting_cash
 		var change: int = me.net_worth - started
@@ -445,6 +453,10 @@ func history_rows() -> Array[Node]:
 
 func verdict_text() -> String:
 	return _verdict_label.text
+
+
+func result_line_text() -> String:
+	return _result_line_label.text
 
 
 func detail_text() -> String:

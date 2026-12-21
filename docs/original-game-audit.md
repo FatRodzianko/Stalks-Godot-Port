@@ -580,6 +580,9 @@ there is still a way out once the panel is gone.
 **Changed.** The port replaces this with a dedicated result screen carrying final
 standings and a year-by-year history, plus `Play Again` alone and a rematch online
 (D124). The **final board** can still be inspected, through **View board**. See §17.9.
+The **verdict lines are carried over** (D451): the two above, verbatim, are the
+first of two pools the port picks from, a win pool and a loss pool, under the
+winner's name. `And the winner is...` and the tie-break note are not.
 The port also lets a finished match be played on, solo (D308) and networked
 (D332); the original had no such thing.
 

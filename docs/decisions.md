@@ -17446,3 +17446,40 @@ out, and the look lock (`test_look_lock.gd`) and `test_table_layout.gd` pass
 with no change to the record. The bond page's grid and the tooltips are not in
 any rendered frame; their width follows from the equal length.
 
+---
+
+### D451 - The result screen says what the game thinks of you
+
+**Asked by the owner, 2026-12-20,** after comparing the port's end screen with
+the original's (original-game-audit.md §12): the port named the winner and
+nothing else, which read as generic.
+
+**What shows.** Under the verdict (`You win`, `<name> wins`, `A tie: ...`) is
+one line picked from a pool, then the existing summary (`You finished on ...`).
+A player who won, or shares a tie, gets the win pool; anyone else the loss
+pool. Both pools are the owner's text, in `src/ui/result_lines.gd`, and the
+first of each is the original's line verbatim. Never reword them.
+
+**What was left out, by the owner's choice.** The original's `And the winner
+is...` lead-in, and with it the ` (cash on hand tie breaker).` note. The
+verdict keeps the port's wording. `You win` stays in a solo game: the owner
+considered leaving it empty, then kept it, because the line under it reads
+oddly without it.
+
+**Picked, not drawn.** The line comes from a hash of the match seed and the
+player's id, not from a random draw. View board and back rebuilds the result
+screen, and a drawn line would change each time. It takes nothing from the
+match RNG, so JUST ONE MORE TURN plays out exactly as before. The same seed
+gives the same player the same line, which is accepted.
+
+**The card grows by the line.** The result card is 15 px taller (300 of the
+360 px screen), and 30 px when a line wraps; only the original's loss line is
+long enough to wrap at this width (315 px, the card's top then 2 px into the
+screen margin). The card still holds one size on either tab and for any
+number of players (D125, `test_panel_sizes.gd`); it differs only between
+matches whose lines differ in length. The line uses the plain Label style.
+The original's bold and italic are not kept: the port's labels are plain text.
+
+**Rendered with `tools/history_shot.gd`,** which now photographs both tabs and
+takes `--case win|loss|tie`, `--mode stalkleheads` and `--line N`. Both modes
+use the same result screen.
