@@ -17483,3 +17483,7 @@ The original's bold and italic are not kept: the port's labels are plain text.
 **Rendered with `tools/history_shot.gd`,** which now photographs both tabs and
 takes `--case win|loss|tie`, `--mode stalkleheads` and `--line N`. Both modes
 use the same result screen.
+
+**Confirmed in play 2026-12-20** on two computers: the winner got a win-pool
+line, the loser `<name> wins` and a loss-pool line, and the loser's line held
+across View board and back.
