@@ -17260,7 +17260,9 @@ line in the news panel that takes clicks it does not use.
 - **The export filter names `audio-auditions/`, `reference-images/` and
   `addons/news_flow_chart/`.** Godot packs every resource in the project folder,
   gitignored or not, so the recordings and photos in the first two were inside
-  every build. Nothing in `src/` uses any of the three.
+  every build. Nothing in `src/` uses any of the three. `steam-store-images/`
+  (store and library art, committed) was added to the filter on 2026-12-22 for
+  the same reason: it was packed into the 1.0.0 testing build.
 - **`THIRD_PARTY_LICENSES.txt` ships beside the `.exe`.** Godot, GodotSteam and the
   Terminus font each ask for their notice to go with every copy. The file is
   generated (`tools/build_license_file.gd`), with Godot's part read from the
