@@ -1404,8 +1404,22 @@ style needs adding to `is_placeholder`.
 `SaveGame.folder` into the run's own folder, and each save test uses its own
 folder inside that.
 
+**`test_save_load_online.gd`: a hosted game (D453).** `NetHarness.start_from_save`
+opens a loaded lobby, and `VouchingTransport` says which Steam account each
+arrival is. Covered: the host keeps its seat and holds the others; the host
+saves only once started, and a client never; a player gets their own seat
+back with its money and name; a stranger is turned away; a freed seat goes to
+a stranger under their name; FREE SEAT's refusals; leaving a loaded lobby
+keeps the seat; START with a seat held and its player joining after; a
+finished game waits on nobody and opens on its result screen; the lobby's
+rows for host and guest; MAKE PUBLIC; `Main` asking Steam for an invite-only
+lobby (`StubSteamService`); HOST ONLINE listing only hosted saves. Checked
+against faults put back by hand: forgetting a player who leaves the loaded
+lobby, and never giving out a freed seat, each fail their test.
+
 **Not covered.** Saving and loading by hand in a real window: manual-testing.md
-CW. Online saves, which are not built yet.
+CW and CX. Anything Steam does with a loaded game's lobby (D453, "Not
+verified").
 
 ### Scene tests
 

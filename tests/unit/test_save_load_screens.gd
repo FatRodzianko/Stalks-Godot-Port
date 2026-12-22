@@ -113,11 +113,13 @@ func _menu() -> MainMenu:
 	return menu
 
 
-func test_load_game_is_offered_on_single_player_and_not_yet_online() -> void:
+func test_load_game_is_offered_on_single_player_and_host_online() -> void:
 	var menu: MainMenu = _menu()
 	menu.show_mode(MainMenu.Mode.SINGLE)
 	assert_true((menu.get_node("%LoadButton") as Control).is_visible_in_tree())
 	menu.show_mode(MainMenu.Mode.HOST)
+	assert_true((menu.get_node("%LoadButton") as Control).is_visible_in_tree())
+	menu.show_mode(MainMenu.Mode.JOIN)
 	assert_false((menu.get_node("%LoadButton") as Control).is_visible_in_tree())
 
 

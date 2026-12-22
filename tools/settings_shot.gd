@@ -18,6 +18,11 @@ extends Control
 ## `-- --tab=save_page` opens the escape menu's save page (D452), and
 ## `-- --tab=saves` the title screen's list of saved games, filled from a few
 ## saves written to a temporary folder that is emptied on the way out.
+## `-- --tab=host_saves` is that list on HOST ONLINE, with hosted saves.
+## `-- --tab=lobby` opens a new game's lobby, and `-- --tab=loaded_lobby` a
+## hosted save's (D452), on a direct connection, with three seats held and one
+## of them freed. MAKE PUBLIC and INVITE are switched on as a Steam lobby has
+## them.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -77,6 +82,22 @@ func _process(_delta: float) -> void:
 		_write_shot_saves()
 		var listing: MainMenu = _stage.game().current_screen() as MainMenu
 		listing.show_saves()
+		return
+	if pause_args.has("--tab=host_saves"):
+		_write_shot_saves(SaveGame.KIND_ONLINE)
+		var hosted: MainMenu = _stage.game().current_screen() as MainMenu
+		hosted.show_mode(MainMenu.Mode.HOST)
+		hosted.show_saves()
+		return
+	if pause_args.has("--tab=lobby"):
+		var fresh: GameSettings = GameSettings.new()
+		fresh.game_name = "Friday night"
+		fresh.player_count = 4
+		fresh.rng_seed = 777
+		_stage.game().host_match(fresh, "Ann", 42987)
+		return
+	if pause_args.has("--tab=loaded_lobby"):
+		_open_loaded_lobby()
 		return
 	if pause_args.has("--tab=pause_menu") or pause_args.has("--tab=glossary") or pause_args.has("--tab=glossary_mid") or pause_args.has("--tab=glossary_end"):
 		var match_settings: GameSettings = GameSettings.new()
@@ -195,7 +216,7 @@ func _heading(node: Node, caption: String) -> Control:
 
 ## Three saves for `--tab=saves`: the base game part way, StalkleHeads with
 ## margin, and one played on past its end. Written to `SHOT_SAVES`.
-func _write_shot_saves() -> void:
+func _write_shot_saves(kind: String = SaveGame.KIND_SINGLE) -> void:
 	SaveGame.folder = SHOT_SAVES
 	_empty_shot_saves()
 	var games: Array = [
@@ -212,6 +233,8 @@ func _write_shot_saves() -> void:
 		settings.rng_seed = 777
 		var library: ContentLibrary = MatchSetup.load_library(settings.mode)
 		var names: Array[String] = ["You"]
+		if kind == SaveGame.KIND_ONLINE:
+			names = ["Ann", "Bob", "Cy", "Dee"]
 		var authority: MatchAuthority = LocalSession.build_authority(settings, library, names)
 		for _year: int in int(game[3]):
 			if authority.state.is_over:
@@ -222,8 +245,42 @@ func _write_shot_saves() -> void:
 		saved_at -= 86400
 		SaveGame.write(SaveGame.record(
 			authority.state, authority.rng_state(), authority.draw_record(), &"p0",
-			SaveGame.KIND_SINGLE, String(game[0]), saved_at,
+			kind, String(game[0]), saved_at,
 		))
+
+
+## A hosted save of four, loaded into its lobby: Bob's and Cy's seats held,
+## Dee's freed.
+func _open_loaded_lobby() -> void:
+	SaveGame.folder = SHOT_SAVES
+	_empty_shot_saves()
+	var settings: GameSettings = GameSettings.new()
+	settings.game_name = "Friday night"
+	settings.player_count = 4
+	settings.loans_enabled = true
+	settings.rng_seed = 777
+	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	var names: Array[String] = ["Ann", "Bob", "Cy", "Dee"]
+	var authority: MatchAuthority = LocalSession.build_authority(settings, library, names)
+	for index: int in authority.state.players.size():
+		authority.state.players[index].steam_id = 1000 + index
+	for _year: int in 7:
+		for player: PlayerState in authority.state.players:
+			authority.set_ready(player.id, true)
+		authority.advance_year()
+	SaveGame.write(SaveGame.record(
+		authority.state, authority.rng_state(), authority.draw_record(), &"p0",
+		SaveGame.KIND_ONLINE, "Friday night", 1766400000,
+	))
+	var data: Dictionary = SaveGame.read(SaveGame.path_for("Friday night"))
+	var loaded: SaveGame.Loaded = SaveGame.restore(data, library)
+	_stage.game().host_saved_match(loaded, library, 42988)
+	var host: HostSession = _stage.game().session() as HostSession
+	host.free_seat(&"p3")
+	var lobby: LobbyScreen = _stage.game().current_screen() as LobbyScreen
+	lobby.offer_invites()
+	lobby.offer_make_public()
+	lobby.refresh()
 
 
 func _empty_shot_saves() -> void:

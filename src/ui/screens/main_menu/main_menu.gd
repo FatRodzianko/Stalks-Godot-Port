@@ -197,9 +197,9 @@ func _show_fields_for(mode: Mode) -> void:
 	_privacy_label.visible = online
 	_invite_only_check.visible = online
 
-	# Online saves come with the host's half of loading (save-load plan, phase
-	# 2); until then only a game played alone can be loaded.
-	_load_button.visible = not online
+	# On both tabs: SINGLE PLAYER lists solo saves, HOST ONLINE the games
+	# this player hosted (D452).
+	_load_button.visible = true
 
 	if online:
 		_start_button.text = "HOST ONLINE"
@@ -217,7 +217,7 @@ func current_mode() -> Mode:
 func show_saves() -> void:
 	_game_box.visible = false
 	_load_box.visible = true
-	_saves.refresh(SaveGame.KIND_SINGLE)
+	_saves.refresh(_save_kind())
 
 
 ## Whether the list of saves is the page on show.
@@ -227,7 +227,15 @@ func is_showing_saves() -> bool:
 
 ## Reads the list from disk again: after a save has been deleted.
 func refresh_saves() -> void:
-	_saves.refresh(SaveGame.KIND_SINGLE)
+	_saves.refresh(_save_kind())
+
+
+## Which saves this tab lists: a solo save loads only alone, a hosted one
+## only online (D452).
+func _save_kind() -> String:
+	if _mode == Mode.HOST:
+		return SaveGame.KIND_ONLINE
+	return SaveGame.KIND_SINGLE
 
 
 ## The list of saves. For tests.

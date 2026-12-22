@@ -876,8 +876,9 @@ first goes quiet until the host's push arrives.
 ### 5.10 Saved games (D452)
 
 SAVE GAME on the escape menu writes the match to a file, and LOAD GAME on the
-title screen carries it on. Phase 1 covers a game played alone. The online
-half, with the host holding each player's seat, is phase 2.
+title screen carries it on: a game played alone (D452), or a hosted game,
+whose host holds each player's seat in a new lobby (D453). Clients do not
+save yet (phase 3).
 
 **A save is a migration written to disk.** A host taking a match over
 rebuilds it from three things, and a save is the same three:
@@ -905,6 +906,20 @@ saving player's seat id, the save's name, kind and time, and a `format` number.
 - `Main.load_saved_game`, `_on_save_requested`, and the replace and delete
   prompts. `PauseMenu` has the save page; `MainMenu` has LOAD GAME and the
   `SaveList` of `SaveRow`s.
+
+**A loaded hosted game** (D453). `HostSession.from_save` is `take_over`
+with a lobby: the same resumed authority, the host's seat present, every
+other seat away and held for the Steam account saved with it.
+`_seat_to_take` decides where an arrival sits: their own seat by account
+(`_slot_to_reclaim`, D447), or one the host freed (`free_seat`, which clears
+its account). Nobody new is created. `_resumed` changes three things: an
+arrival is seated by that rule even while the lobby is open, a player leaving
+the lobby is held rather than forgotten, and a stranger is turned away. The
+lobby screen draws held seats faint with SEAT HELD / SEAT FREE and AWAY, and
+gives the host FREE SEAT and MAKE PUBLIC. `Main._host_loaded_online` asks
+Steam for an invite-only lobby and continues in `_on_steam_lobby_created`, as
+HOST ONLINE does. `GameSession.can_save` and `save_record` are how the escape
+menu asks any session to save.
 
 **Not saved:** whispers and news, which every machine works out from the
 record; chat, NPC chat and the music deck, which belong to one machine and

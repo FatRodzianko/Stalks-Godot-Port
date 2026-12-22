@@ -11,12 +11,16 @@ extends PanelContainer
 ## means; the row only knows the button was pressed.
 signal kick_requested(player_id: StringName)
 
+## The host asked to give this held seat to somebody else (D452).
+signal free_requested(player_id: StringName)
+
 
 @onready var _avatar: TextureRect = %Avatar
 @onready var _name_label: Label = %Name
 @onready var _tag_label: Label = %Tag
 @onready var _ready_label: Label = %Ready
 @onready var _kick_button: Button = %Kick
+@onready var _free_button: Button = %FreeSeat
 
 var _player_id: StringName = &""
 
@@ -30,6 +34,7 @@ var _steam_id: int = 0
 ## word, and this is Godot's. All it does is wire the button to its handler.
 func _ready() -> void:
 	_kick_button.pressed.connect(_on_kick_button_pressed)
+	_free_button.pressed.connect(_on_free_button_pressed)
 
 
 ## `is_you` marks the local player, and `is_host` marks player 0. Both are shown
@@ -41,16 +46,27 @@ func _ready() -> void:
 ## when this grows a third state. See porting-plan Phase 8.
 ## `can_kick` shows the remove button. Only the host passes true, and never for
 ## their own row.
+##
+## **A loaded game's lobby has a third state** (D452): a seat whose player has
+## not joined. Its row is faint, says SEAT HELD (kept for the player who had
+## it) or SEAT FREE (freed for somebody else), and AWAY where READY would be.
+## `can_free` shows FREE SEAT, on a held seat, for the host. The words are
+## placeholders for the owner.
 func display(
 	player: PlayerState,
 	is_you: bool,
 	is_host: bool,
 	can_kick: bool = false,
+	can_free: bool = false,
 ) -> void:
 	_player_id = player.id
 	_steam_id = player.steam_id
-	_kick_button.visible = can_kick
+	_kick_button.visible = can_kick and not player.is_away
+	_free_button.visible = can_free and player.is_away and player.steam_id != 0
 	_name_label.text = player.display_name
+	_name_label.theme_type_variation = &""
+	if player.is_away:
+		_name_label.theme_type_variation = &"Faint"
 	# Hidden until a portrait arrives, so a local game — where nobody has a
 	# Steam account — shows no gap where one would have been.
 	_avatar.visible = false
@@ -60,10 +76,17 @@ func display(
 		tags.append("HOST")
 	if is_you:
 		tags.append("YOU")
+	if player.is_away and player.steam_id != 0:
+		tags.append("SEAT HELD")
+	elif player.is_away:
+		tags.append("SEAT FREE")
 	_tag_label.text = " ".join(tags)
 	_tag_label.visible = not tags.is_empty()
 
-	if player.is_ready:
+	if player.is_away:
+		_ready_label.text = "AWAY"
+		_ready_label.theme_type_variation = &"Faint"
+	elif player.is_ready:
 		_ready_label.text = "READY"
 		_ready_label.theme_type_variation = &"Bull"
 	else:
@@ -79,6 +102,11 @@ func player_id() -> StringName:
 ## player involves; it says who was clicked and the lobby screen decides.
 func _on_kick_button_pressed() -> void:
 	kick_requested.emit(_player_id)
+
+
+## The host clicked FREE SEAT. The lobby screen asks the session.
+func _on_free_button_pressed() -> void:
+	free_requested.emit(_player_id)
 
 
 ## Which Steam account this row is showing, or 0 for a player who has none.

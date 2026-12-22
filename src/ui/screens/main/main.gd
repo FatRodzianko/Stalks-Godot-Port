@@ -67,6 +67,12 @@ var _avatars: AvatarCache
 ## before the answer arrives.
 var _pending_host_settings: GameSettings
 
+## An online save waiting for its Steam lobby, and its content (D452). Like
+## `_pending_host_settings`, kept here because the title screen is gone by the
+## time Steam answers.
+var _pending_load: SaveGame.Loaded
+var _pending_load_library: ContentLibrary
+
 ## The "leave the game?" overlay, built the first time Escape is pressed during
 ## a match and kept afterwards. Null until then, so a session that never asks
 ## never pays for it.
@@ -348,9 +354,9 @@ func show_pause_menu() -> void:
 		_pause_menu.results_requested.connect(show_results)
 		_pause_menu.save_requested.connect(_on_save_requested)
 	_pause_menu.show_match(_session.state(), _session.local_player_id())
-	# A game played alone, for now: the host's save is phase 2 of the plan,
-	# and a client never saves, because the match is the host's (D452).
-	_pause_menu.offer_save(_session is LocalSession)
+	# A game played alone or hosted; a client does not save yet, because it
+	# does not hold the base game's event bags (D452).
+	_pause_menu.offer_save(_session.can_save())
 	# Each screen swap adds the new screen last, which would cover this.
 	move_child(_pause_menu, -1)
 	_pause_menu.open()
@@ -442,10 +448,9 @@ func _on_replace_confirmed() -> void:
 
 
 func _write_save(save_name: String) -> void:
-	var local: LocalSession = _session as LocalSession
-	if local == null or _pause_menu == null:
+	if _session == null or not _session.can_save() or _pause_menu == null:
 		return
-	var problem: String = SaveGame.write(local.save_record(save_name))
+	var problem: String = SaveGame.write(_session.save_record(save_name))
 	if problem.is_empty():
 		_pause_menu.show_save_result("Saved as \"%s\"." % save_name)
 	else:
@@ -482,6 +487,9 @@ func load_saved_game(path: String) -> void:
 	if not loaded.problem.is_empty():
 		_report_to_menu(loaded.problem)
 		return
+	if loaded.kind == SaveGame.KIND_ONLINE:
+		_host_loaded_online(loaded, library)
+		return
 	var session: LocalSession = LocalSession.from_save(loaded, library)
 	if session == null:
 		_report_to_menu("That save was made with different content.")
@@ -495,6 +503,76 @@ func load_saved_game(path: String) -> void:
 	else:
 		_show_gameplay()
 	_show_content_problems()
+
+
+## LOAD on a hosted game (D452): asks Steam for an invite-only lobby, and
+## carries on in `_on_steam_lobby_created`, as HOST ONLINE does.
+func _host_loaded_online(loaded: SaveGame.Loaded, library: ContentLibrary) -> void:
+	var service: SteamService = steam_service()
+	if not service.is_running():
+		var problem: String = service.start()
+		if not problem.is_empty():
+			_report_to_menu(problem)
+			return
+	_pending_host_settings = null
+	_pending_load = loaded
+	_pending_load_library = library
+	if not service.lobby_created.is_connected(_on_steam_lobby_created):
+		service.lobby_created.connect(_on_steam_lobby_created)
+	_watch_the_service(service)
+	var menu: MainMenu = _screen as MainMenu
+	if menu != null:
+		menu.show_status("Creating a lobby...")
+	var settings: GameSettings = loaded.state.settings
+	# Room for every saved seat, whatever the saved limit says.
+	var seats: int = maxi(settings.player_count, loaded.state.players.size())
+	service.create_lobby(
+		clampi(seats, 1, HostSession.MAX_PLAYERS), settings.game_name, true, settings
+	)
+
+
+## Opens a loaded game's lobby inside a Steam lobby that exists (D452).
+## Returns an error string, empty on success.
+func host_saved_steam_match(
+	lobby_id: int, loaded: SaveGame.Loaded, library: ContentLibrary
+) -> String:
+	_is_online_match = true
+	return _host_saved(_steam_transports.host_in(lobby_id), loaded, library, local_steam_id())
+
+
+## Opens a loaded game's lobby on a direct connection, for tests and the
+## development overlay. Returns an error string, empty on success.
+func host_saved_match(loaded: SaveGame.Loaded, library: ContentLibrary, port: int) -> String:
+	_is_online_match = false
+	var problem: String = _host_saved(EnetTransport.new(port), loaded, library, 0)
+	if problem.is_empty():
+		_listening_port = port
+	return problem
+
+
+func _host_saved(
+	transport: Transport, loaded: SaveGame.Loaded, library: ContentLibrary, steam_id: int
+) -> String:
+	var online: bool = _is_online_match
+	_discard_session()
+	_is_online_match = online
+	var result: Dictionary = HostSession.from_save(transport, loaded, library, steam_id)
+	if not String(result["error"]).is_empty():
+		return String(result["error"])
+	_last_settings = loaded.state.settings
+	_listening_port = 0
+	var session: HostSession = result["session"]
+	_mount_session(session)
+	session.attach_peer(result["peer"])
+	_show_lobby()
+	_show_content_problems()
+	return ""
+
+
+## MAKE PUBLIC in a loaded game's lobby (D452).
+func _on_make_public_requested() -> void:
+	if _steam != null and _steam.is_running():
+		_steam.make_lobby_public()
 
 
 ## The X on a saved game. Deleting cannot be undone, so it asks first.
@@ -788,6 +866,7 @@ func join_steam_match(
 ## `_on_steam_lobby_created`.
 func _on_host_online_requested(settings: GameSettings) -> void:
 	_pending_host_settings = settings
+	_pending_load = null
 
 	var service: SteamService = steam_service()
 	if not service.is_running():
@@ -1199,6 +1278,17 @@ func _end_migration() -> void:
 
 ## Steam has made the lobby. Now there is something to host in.
 func _on_steam_lobby_created(lobby_id: int) -> void:
+	if _pending_load != null:
+		var loaded: SaveGame.Loaded = _pending_load
+		var library: ContentLibrary = _pending_load_library
+		_pending_load = null
+		_pending_load_library = null
+		var load_problem: String = host_saved_steam_match(lobby_id, loaded, library)
+		if load_problem.is_empty():
+			return
+		show_menu()
+		_report_to_menu(load_problem)
+		return
 	if _pending_host_settings == null:
 		return
 	var settings: GameSettings = _pending_host_settings
@@ -1213,6 +1303,8 @@ func _on_steam_lobby_created(lobby_id: int) -> void:
 
 func _on_steam_lobby_failed(reason: String) -> void:
 	_pending_host_settings = null
+	_pending_load = null
+	_pending_load_library = null
 	# Whatever was being waited for is not coming, so nothing downstream should
 	# still believe a join or a rejoin is in flight.
 	_pending_join_lobby = 0
@@ -1634,6 +1726,11 @@ func _show_lobby() -> void:
 	lobby.invite_requested.connect(_on_invite_requested)
 	if _is_online_match:
 		lobby.offer_invites()
+		# A loaded game's lobby opens invite-only (D452).
+		var host: HostSession = _session as HostSession
+		if host != null and host.is_resumed():
+			lobby.offer_make_public()
+			lobby.make_public_requested.connect(_on_make_public_requested)
 	_swap(lobby)
 	# After the swap, so the screen is in the tree and its @onready nodes exist.
 	lobby.setup(_session, _listening_port, _avatar_cache())
@@ -1722,6 +1819,12 @@ func _on_play_requested() -> void:
 	# host decides whether they get their seat (D105).
 	if _session is HostSession and _steam != null and _steam.is_running():
 		_steam.hide_lobby_from_the_browser()
+	# A finished game loaded from a save starts where it was saved: on its
+	# result screen (D452).
+	if _session != null and _session.state() != null and _session.state().is_over:
+		_remember_this_match()
+		show_results()
+		return
 	_show_gameplay()
 
 

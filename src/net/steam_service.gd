@@ -385,6 +385,16 @@ func leave_lobby_as_host() -> bool:
 	return last_one_out
 
 
+## Lists the lobby in the in-game browser, for the host of a game loaded from
+## a save, which opens invite-only (D452). Its `state` key already says open.
+## Only the owner can change a lobby's type; a client calling it changes
+## nothing.
+func make_lobby_public() -> void:
+	if not _initialised or _lobby_id == 0:
+		return
+	Steam.setLobbyType(_lobby_id, LOBBY_PUBLIC)
+
+
 ## The lobby this process is currently in, or 0.
 func current_lobby() -> int:
 	return _lobby_id

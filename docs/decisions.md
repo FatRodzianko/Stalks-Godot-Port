@@ -17596,3 +17596,65 @@ a StalkleHeads margin game with its whispers unchanged.
 putting it in `YearPipeline.draw_record`; the determinism tests would fail.
 Changing the layout of a save without raising `SaveGame.FORMAT`.
 
+
+### D453 - Saving and loading a hosted game: held seats (save-load phase 2)
+
+**Asked by the owner, 2026-12-22**, after phase 1 (D452) passed in play. The
+host of an online game saves it, and loading it opens a lobby where each
+player's seat is kept for them.
+
+**Who saves.** The host, once the match has started: `GameSession.can_save`
+is true on a solo game and on a host past its lobby, false on a client.
+A client holds every number but not the base game's event bags, so its save
+would deal events again early; letting clients save is phase 3, once the
+bags travel in the snapshot. A host's save is `SaveGame.KIND_ONLINE` and
+lists only under HOST ONLINE; a solo save only under SINGLE PLAYER.
+
+**Loading opens an invite-only lobby.** LOAD GAME on HOST ONLINE asks Steam
+for a new lobby (the old one is gone), invite-only, with a place for every
+saved seat, then `HostSession.from_save` builds the match: `take_over`'s
+build with a lobby in front of it. The host keeps their saved seat, with
+their current Steam account. Every other seat is away and **held**: kept for
+the Steam account saved with it.
+
+**Seats are claimed by Steam account, as a rejoin is.** An arrival whose
+account (`Transport.account_of`, D447) matches a held seat is given it, with
+its money, stalks and name. Nothing a client sends decides it. Nobody new is
+created: the roster is the saved one. An arrival with no seat is turned away
+("Every seat in that game is kept for the players who played it."), unless
+the host has freed one.
+
+**FREE SEAT** (`HostSession.free_seat`) clears a held seat's Steam account.
+The next arrival with no seat of their own takes it, with its money and
+stalks, under their own name, and it becomes theirs to come back to. Its id
+stays, so its years and whispers stay with it. Lobby only; never the host's
+seat or a player who is here.
+
+**START with seats held** (owner's decision): held players are away (D110)
+and paid, charged and ranked as any away player is. A held player may join
+after the start, through the same check. So may somebody into a freed seat.
+
+**Leaving a loaded lobby keeps the seat.** In a new game's lobby a player who
+leaves is forgotten (D48); in a loaded one their seat is held for them again.
+A kicked player's seat is held too, and the host can then free it.
+
+**MAKE PUBLIC** (`SteamService.make_lobby_public`, `setLobbyType` public)
+lists the lobby in JOIN GAME. Strangers can still only take freed seats. It
+is offered once, and only in a Steam lobby.
+
+**A finished game loaded online** opens on its result screen when the host
+starts, as a solo one does. Nobody can ready in it, so START waits on nobody.
+
+**Direct connections** (the development overlay) have no Steam accounts, so a
+loaded game's seats there have none: every seat is free from the start.
+
+**Not verified.** Anything Steam does: whether an invite reaches an invite-
+only lobby, whether a held player can find a started loaded game (its lobby
+is hidden from the browser and their REJOIN GAME points at the old lobby, so
+an invite is the only way), and whether `setLobbyType` on a live lobby lists
+it. The rules are tested with `VouchingTransport` standing in for Steam
+(`test_save_load_online.gd`).
+
+**Placeholder wording**, for the owner: SEAT HELD, SEAT FREE, AWAY, FREE
+SEAT, MAKE PUBLIC, the lobby's status lines, and the refusal above.
+

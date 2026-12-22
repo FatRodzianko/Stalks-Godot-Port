@@ -108,6 +108,42 @@ func start(
 	return ""
 
 
+## As `start`, with the host carrying on a saved game (`HostSession.from_save`,
+## D452) instead of opening a new one. The client is somebody arriving at its
+## lobby, with `guest_steam_id` as the account the host sees.
+func start_from_save(
+	loaded: SaveGame.Loaded,
+	library: ContentLibrary,
+	guest_name: String = "Guest",
+	guest_steam_id: int = 0,
+	host_steam_id: int = 0,
+) -> String:
+	_port = TestPorts.next(TestPorts.HARNESS_BASE)
+	var host_result: Dictionary = HostSession.from_save(
+		host_transport_for.call(_port), loaded, library, host_steam_id
+	)
+	if not String(host_result["error"]).is_empty():
+		return String(host_result["error"])
+	host = host_result["session"]
+
+	var client_result: Dictionary = ClientSession.join(
+		EnetTransport.new(_port), library, guest_name, guest_steam_id
+	)
+	if not String(client_result["error"]).is_empty():
+		return String(client_result["error"])
+	client = client_result["session"]
+
+	_host_world = _mount("HostWorld", host)
+	_client_world = _mount("ClientWorld", client)
+	_host_api = _register_api(_host_world)
+	_client_api = _register_api(_client_world)
+
+	host.attach_peer(host_result["peer"])
+	client.attach_peer(client_result["peer"])
+	_peers = [host_result["peer"], client_result["peer"]]
+	return ""
+
+
 func _plain_transport(for_port: int) -> Transport:
 	return EnetTransport.new(for_port)
 

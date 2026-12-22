@@ -545,6 +545,23 @@ func _now_msec() -> int:
 # cannot do either. Doing nothing is the right answer for a solo game, which is
 # why these are empty rather than abstract. See docs/decisions.md D124.
 
+# ------------------------------------------------------------- saving (D452)
+#
+# A save is written by whoever holds the whole match: a solo game, or a host.
+# A client holds every number but not the base game's event bags, so it does
+# not save yet (save-load plan, phase 3).
+
+## Whether SAVE GAME is offered on this machine. False on a client.
+func can_save() -> bool:
+	return false
+
+
+## This match as a save record (`SaveGame.record`), named `save_name`. Empty
+## where `can_save` is false.
+func save_record(_save_name: String) -> Dictionary:
+	return {}
+
+
 ## Whether this machine can put a playable board up for a finished match: JUST
 ## ONE MORE TURN on a solo game or a host, Play On on a client once the host has
 ## played on ("just one more turn", D308, D332). True as well in a match that is

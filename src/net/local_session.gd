@@ -83,6 +83,11 @@ static func resume_authority(
 	return authority
 
 
+## A solo game can always be saved (D452).
+func can_save() -> bool:
+	return true
+
+
 ## This match as a save record (`SaveGame.record`), named `save_name`.
 func save_record(save_name: String) -> Dictionary:
 	return SaveGame.record(

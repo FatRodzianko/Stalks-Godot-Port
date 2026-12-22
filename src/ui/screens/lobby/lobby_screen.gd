@@ -23,6 +23,10 @@ signal leave_requested
 ## removed this player from the lobby. Carries text to show them on the way out.
 signal connection_ended(reason: String)
 
+## The host of a game loaded from a save asked to list it publicly (D452).
+## The screen does not know how; the screen host asks Steam.
+signal make_public_requested
+
 ## The host pressed Start, or the client was told the match began. Either way the
 ## screen host swaps in the playing screen.
 signal play_requested
@@ -38,6 +42,7 @@ const LobbyRowScene: PackedScene = preload("res://src/ui/widgets/lobby_row.tscn"
 @onready var _start_button: Button = %StartButton
 @onready var _leave_button: Button = %LeaveButton
 @onready var _invite_button: Button = %InviteButton
+@onready var _make_public_button: Button = %MakePublicButton
 @onready var _status: Label = %Status
 
 var _session: GameSession
@@ -62,12 +67,16 @@ var _avatars: AvatarCache
 ## Set when `offer_invites` is called before the button exists. See `_ready`.
 var _offer_invites_when_ready: bool = false
 
+## Set when `offer_make_public` is called before the button exists.
+var _offer_public_when_ready: bool = false
+
 
 func _ready() -> void:
 	_ready_button.pressed.connect(_on_ready_pressed)
 	_start_button.pressed.connect(_on_start_pressed)
 	_leave_button.pressed.connect(_on_leave_button_pressed)
 	_invite_button.pressed.connect(_on_invite_button_pressed)
+	_make_public_button.pressed.connect(_on_make_public_button_pressed)
 	# **So the card does not change size when somebody joins.** The status
 	# line wraps to a second line as soon as it has a name in it, and the
 	# whole lobby jumped downwards when it did. Reported from play
@@ -75,6 +84,8 @@ func _ready() -> void:
 	ReservedLines.reserve(_status)
 	if _offer_invites_when_ready:
 		_invite_button.visible = true
+	if _offer_public_when_ready:
+		_make_public_button.visible = true
 	if _session != null:
 		_attach()
 
@@ -110,6 +121,25 @@ func offer_invites() -> void:
 
 func _on_invite_button_pressed() -> void:
 	invite_requested.emit()
+
+
+## Shows MAKE PUBLIC: for the host of a game loaded from a save, whose lobby
+## starts invite-only (D452). Hidden again once pressed.
+func offer_make_public() -> void:
+	if is_node_ready():
+		_make_public_button.visible = true
+	else:
+		_offer_public_when_ready = true
+
+
+## Whether MAKE PUBLIC is on offer. For tests.
+func make_public_is_offered() -> bool:
+	return _make_public_button.visible
+
+
+func _on_make_public_button_pressed() -> void:
+	_make_public_button.visible = false
+	make_public_requested.emit()
 
 
 func is_hosting() -> bool:
@@ -163,17 +193,47 @@ func _refresh_for_host() -> void:
 	var waiting: PackedStringArray = _host.waiting_on()
 	_start_button.disabled = not _host.why_not_start().is_empty()
 
-	if _session.state().players.size() < 2:
-		_status.text = "Nobody else has joined yet. You can start on your own."
-	elif waiting.is_empty():
-		_status.text = "Everybody is ready."
-	else:
+	var held: PackedStringArray = _held_seats()
+	if not waiting.is_empty():
 		# Named rather than counted, and paired with the way out: the host can
 		# remove somebody who has wandered off rather than waiting indefinitely.
 		_status.text = (
 			"Waiting on %s. Remove them with X if they have gone."
 			% Palette.list_names(waiting)
 		)
+	elif not held.is_empty():
+		# A game loaded from a save (D452). Placeholder wording.
+		_status.text = (
+			"Seats held for %s. They can join after the start, or FREE SEAT gives a seat to someone else."
+			% Palette.list_names(held)
+		)
+	elif _has_free_seats():
+		_status.text = "Freed seats go to the next players who join. You can start without them."
+	elif _session.state().players.size() < 2:
+		_status.text = "Nobody else has joined yet. You can start on your own."
+	else:
+		_status.text = "Everybody is ready."
+
+
+## Names of the players whose seats are held for them in a loaded game.
+func _held_seats() -> PackedStringArray:
+	var held: PackedStringArray = []
+	if _host == null or not _host.is_resumed():
+		return held
+	for player: PlayerState in _session.state().players:
+		if _host.is_seat_held(player.id):
+			held.append(player.display_name)
+	return held
+
+
+## Whether a loaded game has a seat freed for somebody new and not yet taken.
+func _has_free_seats() -> bool:
+	if _host == null or not _host.is_resumed():
+		return false
+	for player: PlayerState in _session.state().players:
+		if player.is_away and not _host.is_seat_held(player.id):
+			return true
+	return false
 
 
 ## What this match is called, in capitals to match the rest of the headings.
@@ -198,6 +258,12 @@ func _refresh_for_guest() -> void:
 		_status.text = "Connecting to the host..."
 		return
 	_ready_button.disabled = false
+
+	# A finished game loaded from a save has no year to be ready for (D452).
+	if _session.state().is_over:
+		_ready_button.visible = false
+		_status.text = "The host decides when to begin."
+		return
 
 	var local: PlayerState = _session.state().player_by_id(_session.local_player_id())
 	var is_ready: bool = local != null and local.is_ready
@@ -273,8 +339,11 @@ func _rebuild_list() -> void:
 		var row: LobbyRow = LobbyRowScene.instantiate()
 		_player_list.add_child(row)
 		var is_you: bool = player.id == _session.local_player_id()
-		row.display(player, is_you, player.id == host_id, is_hosting() and not is_you)
+		row.display(
+			player, is_you, player.id == host_id, is_hosting() and not is_you, is_hosting()
+		)
 		row.kick_requested.connect(_on_kick_requested)
+		row.free_requested.connect(_on_free_requested)
 		_ask_for_avatar(player.steam_id)
 
 
@@ -321,6 +390,15 @@ func _on_kick_requested(player_id: StringName) -> void:
 	if _host == null:
 		return
 	var problem: String = _host.kick_player(player_id)
+	if not problem.is_empty():
+		_status.text = problem
+
+
+func _on_free_requested(player_id: StringName) -> void:
+	if _host == null:
+		return
+	var problem: String = _host.free_seat(player_id)
+	refresh()
 	if not problem.is_empty():
 		_status.text = problem
 

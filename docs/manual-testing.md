@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv) · [CW](#section-cw)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv) · [CW](#section-cw) · [CX](#section-cx)
 
 ---
 
@@ -6728,6 +6728,73 @@ Needs the soundtrack, so use an exported build or the main folder.
 46. Close the game window.
 47. Start the game again.
 48. Click **LOAD GAME** and check every save is still listed.
+
+<a id="section-cx"></a>
+
+### CX - Saving and loading a hosted game (decisions.md D453)
+
+Two computers, A and B, each signed in to its own Steam account, each running
+the same local export.
+
+1. On A, click **HOST ONLINE**.
+2. Leave **Invite only** off, type "Save test" in **Game name** and click **HOST ONLINE**.
+3. On B, click **JOIN GAME**.
+4. Click **JOIN** on "Save test".
+5. On B, click **READY**.
+6. On A, click **START**.
+7. On both, click **Ready for New Year** twice.
+8. On B, buy some of any stalk.
+9. On B, write down B's cash and the stalks B holds.
+10. On A, press **Escape**.
+11. Check **SAVE GAME** is there.
+12. Click **SAVE GAME**, then **SAVE**.
+13. Check the line under the name says it was saved.
+14. On B, press **Escape**.
+15. Check there is no **SAVE GAME**.
+16. On B, click **LEAVE TO TITLE SCREEN**, then **Leave**.
+17. On A, click **BACK**, then **LEAVE TO TITLE SCREEN**, then **Leave**.
+18. On A, click **SINGLE PLAYER**, then **LOAD GAME**.
+19. Check "Save test" is not listed.
+20. Click **BACK**.
+21. Click **HOST ONLINE**, then **LOAD GAME**.
+22. Check "Save test" is listed with "Year 2 of 10" and "2 players".
+23. Click **LOAD** on it.
+24. Check the lobby opens, named "SAVE TEST".
+25. Check B's row is faint and says **SEAT HELD** and **AWAY**, with **FREE SEAT** beside it.
+26. Check **MAKE PUBLIC** is left of **INVITE**.
+27. On B, click **JOIN GAME**.
+28. Check "Save test" is not in the list.
+29. On A, click **MAKE PUBLIC**.
+30. Check **MAKE PUBLIC** is gone.
+31. On B, click **REFRESH** until "Save test" is in the list.
+32. On B, click **JOIN** on it.
+33. Check B's row on both computers shows B's name, no longer faint, and **WAITING**.
+34. On B, click **READY**.
+35. On A, click **START**.
+36. Check both computers show the board at year 2.
+37. On B, check the cash and stalks match what was written down in step 9.
+38. On B, press **Escape**, click **LEAVE TO TITLE SCREEN**, then **Leave**.
+39. On A, press **Escape**, click **LEAVE TO TITLE SCREEN**, then **Leave**.
+40. On A, click **HOST ONLINE**, then **LOAD GAME**, then **LOAD** on "Save test".
+41. Click **FREE SEAT** on B's row.
+42. Check the row now says **SEAT FREE** and **FREE SEAT** is gone.
+43. Click **MAKE PUBLIC**.
+44. On B, click **JOIN GAME**, then **REFRESH** until "Save test" is listed.
+45. Click **JOIN** on "Save test".
+46. Check B is in the freed seat on both computers: B's Steam name, no longer faint, no **SEAT FREE**.
+47. On A, click **START**.
+48. On B, check the cash and stalks are still the ones written down in step 9.
+49. On A, press **Escape**, click **LEAVE TO TITLE SCREEN**, then **Leave**.
+50. On A, click **HOST ONLINE**, then **LOAD GAME**, then **LOAD** on "Save test".
+51. Click **START** without B joining.
+52. Check the board opens and B's name in **Player Rankings** ends "(away)" with a grey dot.
+
+Not covered here: a freed seat going to a different Steam account, which
+needs a third computer; online names are Steam names, so in steps 41-46 the
+seat is taken by the same account under the same name. And B coming back into
+a loaded game after its start. Its lobby
+is hidden once started, and B's REJOIN GAME points at the old lobby, so only a
+Steam invite reaches it. The rule is covered by the suite.
 
 ### Known gaps, so they are not surprises
 

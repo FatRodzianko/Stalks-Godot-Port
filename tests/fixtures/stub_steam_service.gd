@@ -100,6 +100,27 @@ func hide_lobby_from_the_browser() -> void:
 	calls.append(&"hide")
 
 
+## Whether the last lobby asked for was invite-only, and how many seats it
+## had. Recorded rather than created: a test emits `lobby_created` itself.
+var created_invite_only: bool = false
+var created_seats: int = 0
+
+
+func create_lobby(
+	max_players: int,
+	_lobby_name: String = "",
+	invite_only: bool = false,
+	_settings: GameSettings = null,
+) -> void:
+	calls.append(&"create")
+	created_invite_only = invite_only
+	created_seats = max_players
+
+
+func make_lobby_public() -> void:
+	calls.append(&"make_public")
+
+
 func reopen_lobby_to_the_browser(_settings: GameSettings = null) -> void:
 	calls.append(&"reopen")
 

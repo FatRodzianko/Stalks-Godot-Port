@@ -806,13 +806,14 @@ swapped on every ask - and `PauseMenu` closes on the press so the question is
 not asked from behind it. The window's X and the title screen's button are
 unchanged and deliberately so. Seven tests in `test_pause_menu.gd`. See D117.
 
-### Saving and loading a game — **phase 1 of 3 done, confirmed in play 2026-12-22**
+### Saving and loading a game — **phase 1 of 3 confirmed in play; phase 2 built 2026-12-22**
 
 Asked for 2026-12-22. Phase 1, built: the save file and a single-player game.
 SAVE GAME on the escape menu and LOAD GAME on the title screen, with the
-determinism tests that prove a loaded game is the same game. Phase 2, not
-built: online saves, with the host loading into an invite-only lobby that
-holds each player's seat, FREE SEAT and MAKE PUBLIC. Phase 3, not built:
+determinism tests that prove a loaded game is the same game. Phase 2, built
+(D453), not yet played by hand (manual-testing.md CX): online saves, with the
+host loading into an invite-only lobby that holds each player's seat, FREE
+SEAT and MAKE PUBLIC. Phase 3, not built:
 clients may save, once the base game's event bags travel in the snapshot. See
 D452 and architecture.md §5.10. Phase 1 passed by hand: manual-testing.md CW.
 

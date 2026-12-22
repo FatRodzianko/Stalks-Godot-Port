@@ -49,8 +49,15 @@ See decisions.md D308 and D332.
 **Saved game / save** — a match written to a file from SAVE GAME on the
 escape menu, and carried on later from LOAD GAME on the title screen. It holds
 the snapshot, the year-by-year record and the base game's event bags, and a
-loaded game plays on exactly as it would have. Single-player only for now.
-See decisions.md D452 and architecture.md §5.10.
+loaded game plays on exactly as it would have. Saved by a solo player or by
+a host; not by a client yet. See decisions.md D452, D453 and architecture.md
+§5.10.
+
+**Held seat / SEAT HELD** — in the lobby of a hosted game loaded from a save,
+a seat kept for the Steam account that played it. That player gets it back,
+with its money and stalks, when they join, before or after the start.
+**Freed seat / SEAT FREE** is one the host gave up with FREE SEAT: the next
+player to join takes it, under their own name. See decisions.md D453.
 
 **Event bags** — the base game's shuffled list of special events still to be
 dealt this cycle, one per mood (`EventPool`). An event does not come round

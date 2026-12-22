@@ -1184,8 +1184,17 @@ The original had no saved games. The port adds them (decisions.md D452).
 - **Readiness.** Nobody is ready in a loaded game; the year waits for
   everybody again.
 - **Names.** A save with the same name as another replaces it, after asking.
-- **Kinds.** A single-player save loads only as a single-player game. Online
-  saves, made by the host, are phase 2 of the plan and not built yet.
+- **Kinds.** A single-player save loads only as a single-player game, from
+  SINGLE PLAYER. A hosted game is saved by its host, once it has started, and
+  loads only online, from HOST ONLINE. A client cannot save yet.
+- **A loaded hosted game** opens in a new, invite-only lobby. Each player's
+  seat is held for their Steam account: they get it back, with its money and
+  stalks, when they join. Nobody else can take it unless the host frees it
+  (FREE SEAT); whoever joins next then takes it, with its money and stalks,
+  under their own name. Nobody new can join without a freed seat. The host
+  may start with seats still held: those players are away, and paid and
+  charged as away players are, and may join after the start. MAKE PUBLIC
+  lists the lobby for anybody to find. (decisions.md D453.)
 - **Versions.** A save from another build loads if it uses the same save
   format and the same content. If a rule changed between the builds, the rest
   of the game plays by the new rule.

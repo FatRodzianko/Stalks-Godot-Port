@@ -113,6 +113,12 @@ var _rooms: ChatRooms = ChatRooms.new()
 ## when the members put it back (`ChatRooms.restore`).
 var _departed_host_id: StringName = &""
 
+## True for a match carried on from a save (D452). Its roster is the saved one:
+## nobody new is created, every seat but the host's starts away and held for
+## the Steam account that played it, and a seat the host frees goes to the
+## next arrival who has none.
+var _resumed: bool = false
+
 
 ## Starts listening on `port` with the host as the only player, and the lobby
 ## open.
@@ -241,6 +247,69 @@ static func take_over(
 	return {"session": session, "error": "", "peer": opened["peer"]}
 
 
+## Opens a lobby for a match carried on from a save (D452).
+##
+## **`take_over` with a lobby in front of it.** A migration rebuilds a match
+## from the snapshot, the record and the random stream's position; a save is
+## the same three, with the base game's event bags. The difference is that a
+## migration starts the match at once, and a loaded save waits in a lobby for
+## its players.
+##
+## **Every seat but the host's starts away and held.** Each is kept for the
+## Steam account saved with it, and given back through the same check a
+## returning player gets (`_slot_to_reclaim`, D447): nobody new is created.
+## The host can free a seat (`free_seat`) for somebody else to take, with its
+## money and stalks, under their own name. The host may start with seats still
+## held: their players are away (D110) and may come back after the start.
+##
+## `steam_id` is the loading host's own account, given to the saved host seat.
+##
+## Returns `{session, peer, error}`; check `error` first.
+static func from_save(
+	transport: Transport,
+	loaded: SaveGame.Loaded,
+	library: ContentLibrary,
+	steam_id: int = 0,
+) -> Dictionary:
+	var state: GameState = loaded.state
+	var refused: String = MatchSetup.why_not_take_over(state)
+	if not refused.is_empty():
+		return {"session": null, "peer": null, "error": refused}
+	var authority: MatchAuthority = LocalSession.resume_authority(
+		state, library, loaded.rng_state, loaded.draw_record
+	)
+	if authority == null:
+		return {
+			"session": null,
+			"peer": null,
+			"error": "That save was made with different content.",
+		}
+
+	var session: HostSession = HostSession.new()
+	session.name = NODE_NAME
+	session._library = library
+	session._transport = transport
+	session._authority = authority
+	session._resumed = true
+	session._host_player_id = loaded.local_player_id
+	state.hosted_by = loaded.local_player_id
+
+	for player: PlayerState in state.players:
+		player.is_ready = false
+		if player.id == loaded.local_player_id:
+			player.is_away = false
+			player.steam_id = steam_id
+			continue
+		player.is_away = true
+
+	var opened: Dictionary = transport.open_server(MAX_CLIENTS)
+	if not String(opened["error"]).is_empty():
+		session.free()
+		return {"session": null, "peer": null, "error": String(opened["error"])}
+
+	return {"session": session, "error": "", "peer": opened["peer"]}
+
+
 ## Attaches the transport. Separate from `host()` because the node must be in the
 ## tree first: `multiplayer` resolves by node path, so before the node is added
 ## there is no API to set a peer on. The spike in docs/architecture.md §5.2 found
@@ -347,6 +416,10 @@ func why_not_start() -> String:
 ## for the lobby that D47 fixed for the year.
 func waiting_on() -> PackedStringArray:
 	var waiting: PackedStringArray = []
+	# A finished match loaded from a save: there is no year to be ready for,
+	# and a ready press is refused, so nobody can be waited on (D452).
+	if _authority.state.is_over:
+		return waiting
 	for player: PlayerState in _authority.state.players_present():
 		if player.id != local_player_id() and not player.is_ready:
 			waiting.append(player.display_name)
@@ -414,6 +487,66 @@ func is_away(player_id: StringName) -> bool:
 	return player != null and player.is_away
 
 
+## A host saves the match once it has started (D452). Not from the lobby,
+## where there is no match yet, and the escape menu is not there anyway.
+func can_save() -> bool:
+	return _authority != null and not _lobby_is_open
+
+
+## This match as an online save, named `save_name`. Every seat keeps the Steam
+## account that played it, which is what holds it for them when the save is
+## loaded.
+func save_record(save_name: String) -> Dictionary:
+	if not can_save():
+		return {}
+	return SaveGame.record(
+		_authority.state,
+		_authority.rng_state(),
+		_authority.draw_record(),
+		local_player_id(),
+		SaveGame.KIND_ONLINE,
+		save_name,
+		int(Time.get_unix_time_from_system()),
+	)
+
+
+## Whether this match was carried on from a save (D452).
+func is_resumed() -> bool:
+	return _resumed
+
+
+## Whether this seat is kept for a player who has not come back: a loaded
+## match's away seat with a Steam account on it (D452).
+func is_seat_held(player_id: StringName) -> bool:
+	var player: PlayerState = _authority.state.player_by_id(player_id)
+	return _resumed and player != null and player.is_away and player.steam_id != 0
+
+
+## Lets somebody else take a held seat, with its money and stalks, under
+## their own name (D452). Before the start only, and never the host's own seat
+## or the seat of a player who is here.
+##
+## **The seat is freed by forgetting whose it was**: its Steam account is
+## cleared, so the player who had it can no longer claim it back, and the next
+## arrival with no seat of their own takes it (`_seat_to_take`). Its id stays,
+## so the year-by-year record and its whispers still belong to it.
+##
+## Returns a reason it could not be done, or an empty string.
+func free_seat(player_id: StringName) -> String:
+	if not _resumed or not _lobby_is_open:
+		return "Seats can only be freed before a loaded game starts."
+	if player_id == local_player_id():
+		return "You cannot free your own seat."
+	var player: PlayerState = _authority.state.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+	if _peer_by_player.has(player_id):
+		return "That player is here."
+	player.steam_id = 0
+	_broadcast_state(player_id)
+	return ""
+
+
 # ------------------------------------------------------------------ the rematch
 #
 # The host reopens the lobby on a finished match, with the same settings and a
@@ -473,6 +606,8 @@ func offer_rematch() -> void:
 		settings, _library, [host_name] as Array[String]
 	)
 	_lobby_is_open = true
+	# A rematch is a new match, whatever the last one was loaded from.
+	_resumed = false
 	_rematch_asked_for_by.clear()
 	_play_on_asked_for_by.clear()
 	# The new match's seats are filled by whoever joins, in that order, so
@@ -1171,16 +1306,24 @@ func _on_introduced(peer_id: int, player_name: String, claimed_steam_id: int = 0
 			multiplayer.multiplayer_peer, peer_id, claimed_steam_id
 		)
 
-	if not _lobby_is_open:
+	if not _lobby_is_open or _resumed:
 		var refusal: String = why_not_rejoin(steam_id)
 		if not refusal.is_empty():
 			_turn_away(peer_id, refusal)
 			return
-		var returning: StringName = _slot_to_reclaim(steam_id)
+		var returning: StringName = _seat_to_take(steam_id)
+		_take_over_seat(returning, player_name, steam_id)
 		_reclaim_slot(peer_id, returning)
 		_rpc_welcome.rpc_id(
 			peer_id, String(returning), _snapshot(), StateSync.encode_history(state())
 		)
+		if _lobby_is_open:
+			# A loaded match still in its lobby (D452): seated, and waiting
+			# for the host to start like anybody else in a lobby.
+			_push_music_to(peer_id, true)
+			player_joined.emit(returning)
+			_broadcast_state(returning)
+			return
 		# **And tell them the match is under way**, which is the one thing the
 		# welcome does not say. A client that is only welcomed has no way to
 		# know whether it has arrived in a lobby or in a game: the snapshot
@@ -1244,8 +1387,12 @@ func _on_introduced(peer_id: int, player_name: String, claimed_steam_id: int = 0
 ## Pure and public so the rule is testable without peers; `_on_introduced` is
 ## the only caller, and turns the answer into a refusal on the wire.
 func why_not_rejoin(steam_id: int) -> String:
-	if not _slot_to_reclaim(steam_id).is_empty():
+	if not _seat_to_take(steam_id).is_empty():
 		return ""
+	if _resumed:
+		# Loaded from a save (D452): every seat is somebody's until the host
+		# frees one.
+		return "Every seat in that game is kept for the players who played it."
 	if _authority.state.is_over:
 		return "That game has finished."
 	return "That game has already started."
@@ -1283,6 +1430,31 @@ func _slot_to_reclaim(steam_id: int) -> StringName:
 			return &""
 		return player.id
 	return &""
+
+
+## The seat an arriving player may sit in: their own, or in a loaded match
+## (D452) one the host has freed. An empty id for one who may not.
+func _seat_to_take(steam_id: int) -> StringName:
+	var own: StringName = _slot_to_reclaim(steam_id)
+	if not own.is_empty() or not _resumed:
+		return own
+	for player: PlayerState in _authority.state.players:
+		if player.id == _host_player_id or _peer_by_player.has(player.id):
+			continue
+		if player.is_away and player.steam_id == 0:
+			return player.id
+	return &""
+
+
+## A freed seat (steam_id 0) taken by somebody new becomes theirs: their Steam
+## account, so they can come back to it, and their name. Their own seat is
+## left as it is. The seat's id, money and stalks stay (D452).
+func _take_over_seat(player_id: StringName, player_name: String, steam_id: int) -> void:
+	var player: PlayerState = _authority.state.player_by_id(player_id)
+	if player == null or player.steam_id != 0:
+		return
+	player.steam_id = steam_id
+	player.display_name = sanitised_name(player_name, _authority.state.players.find(player))
 
 
 ## Puts a returning player back at the position the match has made for them.
@@ -1434,7 +1606,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_play_on_asked_for_by.erase(player_id)
 	_rematch_identities.erase(peer_id)
 
-	if _lobby_is_open:
+	if _lobby_is_open and not _resumed:
 		# Nothing to preserve and nobody waiting on them: somebody who leaves the
 		# lobby was never in the match. Their slot is removed outright. The
 		# others keep their ids, so the ids can have gaps; the next arrival
