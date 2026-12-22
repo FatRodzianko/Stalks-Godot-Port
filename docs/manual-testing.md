@@ -6731,7 +6731,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 
 <a id="section-cx"></a>
 
-### CX - Saving and loading a hosted game (decisions.md D453)
+### CX - Saving and loading a hosted game (decisions.md D453) — **passed 2026-12-22**, in both modes
 
 Two computers, A and B, each signed in to its own Steam account, each running
 the same local export.

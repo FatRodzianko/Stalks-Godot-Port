@@ -17655,6 +17655,14 @@ an invite is the only way), and whether `setLobbyType` on a live lobby lists
 it. The rules are tested with `VouchingTransport` standing in for Steam
 (`test_save_load_online.gd`).
 
+**Confirmed in play 2026-12-22** (manual-testing.md CX), on two computers,
+in Stalks Stalks Stalks and in StalkleHeads: the host's save, the loaded
+invite-only lobby with the seat held, MAKE PUBLIC and joining from JOIN GAME,
+the seat given back with its money and stalks, FREE SEAT and the seat taken,
+and START with a seat held. MAKE PUBLIC on a live lobby therefore works. Still
+not tried: an invite into the invite-only lobby, a held player returning after
+the start, and a freed seat taken by a different Steam account.
+
 **Placeholder wording**, for the owner: SEAT HELD, SEAT FREE, AWAY, FREE
 SEAT, MAKE PUBLIC, the lobby's status lines, and the refusal above.
 
