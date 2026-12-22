@@ -104,6 +104,15 @@ var _migration_notice: MigrationNotice
 var _line_problems: Array[String] = []
 var _content_problems: ContentProblemsPanel
 
+## "Replace the save named ...?", made the first time a save would replace
+## another, and the name waiting on the answer (D452).
+var _replace_prompt: ConfirmPanel
+var _pending_save_name: String = ""
+
+## "Delete the save named ...?", and the file waiting on the answer.
+var _delete_prompt: ConfirmPanel
+var _pending_delete_path: String = ""
+
 
 func _ready() -> void:
 	# Godot closes the window the moment it is asked unless told otherwise.
@@ -337,7 +346,11 @@ func show_pause_menu() -> void:
 		_pause_menu.leave_requested.connect(_ask_about_leaving)
 		_pause_menu.quit_requested.connect(_ask_about_quitting)
 		_pause_menu.results_requested.connect(show_results)
+		_pause_menu.save_requested.connect(_on_save_requested)
 	_pause_menu.show_match(_session.state(), _session.local_player_id())
+	# A game played alone, for now: the host's save is phase 2 of the plan,
+	# and a client never saves, because the match is the host's (D452).
+	_pause_menu.offer_save(_session is LocalSession)
 	# Each screen swap adds the new screen last, which would cover this.
 	move_child(_pause_menu, -1)
 	_pause_menu.open()
@@ -400,6 +413,112 @@ func _ask_about_quitting() -> void:
 	)
 
 
+## SAVE on the escape menu's save page (D452). A save with the same name is
+## replaced, so that case asks first, in its own panel for the reason the quit
+## prompt has its own.
+func _on_save_requested(save_name: String) -> void:
+	var cleaned: String = SaveGame.clean_name(save_name)
+	if cleaned.is_empty():
+		_pause_menu.show_save_result("Give the save a name.")
+		return
+	if not SaveGame.exists(cleaned):
+		_write_save(cleaned)
+		return
+	_pending_save_name = cleaned
+	if _replace_prompt == null:
+		_replace_prompt = ConfirmPanelScene.instantiate()
+		add_child(_replace_prompt)
+		_replace_prompt.confirmed.connect(_on_replace_confirmed)
+	move_child(_replace_prompt, -1)
+	_replace_prompt.ask(
+		"Replace the save named \"%s\"?" % cleaned,
+		"Replace",
+		"Keep it",
+	)
+
+
+func _on_replace_confirmed() -> void:
+	_write_save(_pending_save_name)
+
+
+func _write_save(save_name: String) -> void:
+	var local: LocalSession = _session as LocalSession
+	if local == null or _pause_menu == null:
+		return
+	var problem: String = SaveGame.write(local.save_record(save_name))
+	if problem.is_empty():
+		_pause_menu.show_save_result("Saved as \"%s\"." % save_name)
+	else:
+		_pause_menu.show_save_result(problem)
+
+
+## The "replace this save?" overlay, or null if no save has ever been about
+## to replace another. For tests.
+func replace_prompt() -> ConfirmPanel:
+	return _replace_prompt
+
+
+## The "delete this save?" overlay, or null if none has been asked about. For
+## tests.
+func delete_prompt() -> ConfirmPanel:
+	return _delete_prompt
+
+
+## LOAD on a saved game (D452): the save is read, its game's content loaded,
+## and the match carried on where it was saved. A finished match opens on its
+## result screen, where it was saved from; anything else on the board.
+##
+## Public so a test can load a game without the list.
+func load_saved_game(path: String) -> void:
+	var data: Dictionary = SaveGame.read(path)
+	if data.is_empty():
+		_report_to_menu("That save could not be read.")
+		return
+	var library: ContentLibrary = _loaded_library(SaveGame.mode_of(data))
+	if library == null:
+		_report_to_menu("The game's content could not be loaded.")
+		return
+	var loaded: SaveGame.Loaded = SaveGame.restore(data, library)
+	if not loaded.problem.is_empty():
+		_report_to_menu(loaded.problem)
+		return
+	var session: LocalSession = LocalSession.from_save(loaded, library)
+	if session == null:
+		_report_to_menu("That save was made with different content.")
+		return
+
+	_discard_session()
+	_last_settings = loaded.state.settings
+	_mount_session(session)
+	if loaded.state.is_over:
+		show_results()
+	else:
+		_show_gameplay()
+	_show_content_problems()
+
+
+## The X on a saved game. Deleting cannot be undone, so it asks first.
+func _on_delete_save_requested(path: String, save_name: String) -> void:
+	_pending_delete_path = path
+	if _delete_prompt == null:
+		_delete_prompt = ConfirmPanelScene.instantiate()
+		add_child(_delete_prompt)
+		_delete_prompt.confirmed.connect(_on_delete_confirmed)
+	move_child(_delete_prompt, -1)
+	_delete_prompt.ask(
+		"Delete the save named \"%s\"? This cannot be undone." % save_name,
+		"Delete",
+		"Keep it",
+	)
+
+
+func _on_delete_confirmed() -> void:
+	SaveGame.delete(_pending_delete_path)
+	var menu: MainMenu = _screen as MainMenu
+	if menu != null:
+		menu.refresh_saves()
+
+
 ## Hands the asking to Steam's own friend picker, which knows who is online.
 func _on_invite_requested() -> void:
 	if _steam != null and _steam.is_running():
@@ -447,6 +566,8 @@ func show_menu() -> void:
 	menu.join_online_requested.connect(join_online_game)
 	menu.rejoin_requested.connect(_on_rejoin_requested)
 	menu.quit_requested.connect(quit_to_desktop)
+	menu.load_requested.connect(load_saved_game)
+	menu.delete_save_requested.connect(_on_delete_save_requested)
 	_swap(menu)
 	# After the swap: the label is a child of the menu, which has to be in the
 	# tree before its scene-unique names resolve.

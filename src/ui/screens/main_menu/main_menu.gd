@@ -55,6 +55,14 @@ signal rejoin_requested
 ## only says that the player asked.
 signal quit_requested
 
+## The player picked a saved game to load (D452). The screen host reads it and
+## builds the match; this screen only knows which file was chosen.
+signal load_requested(path: String)
+
+## The player asked to delete a save. The screen host asks first and deletes;
+## this screen only passes on which one.
+signal delete_save_requested(path: String, save_name: String)
+
 
 ## Which panel is showing.
 enum Mode { SINGLE, HOST, JOIN, SETTINGS }
@@ -68,6 +76,9 @@ enum Mode { SINGLE, HOST, JOIN, SETTINGS }
 @onready var _game_box: VBoxContainer = %GameBox
 @onready var _join_box: VBoxContainer = %JoinBox
 @onready var _settings_box: VBoxContainer = %SettingsBox
+@onready var _load_box: VBoxContainer = %LoadBox
+@onready var _saves: SaveList = %Saves
+@onready var _load_button: Button = %LoadButton
 
 @onready var _name_label: Label = %NameLabel
 @onready var _name_field: LineEdit = %NameField
@@ -110,6 +121,10 @@ func _ready() -> void:
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_rejoin_button.pressed.connect(_on_rejoin_pressed)
 	_browser.join_requested.connect(_on_browser_join_requested)
+	_load_button.pressed.connect(show_saves)
+	_saves.load_requested.connect(_on_saves_load_requested)
+	_saves.delete_requested.connect(_on_saves_delete_requested)
+	_saves.back_requested.connect(_on_saves_back_requested)
 
 	# The game modes, named in one place (`GameMode.label`). Each item's id is
 	# the mode's own value, so reading the choice back never depends on the
@@ -144,6 +159,7 @@ func show_mode(mode: Mode) -> void:
 
 	var configuring: bool = mode == Mode.SINGLE or mode == Mode.HOST
 	_game_box.visible = configuring
+	_load_box.visible = false
 	_join_box.visible = mode == Mode.JOIN
 	_settings_box.visible = mode == Mode.SETTINGS
 
@@ -181,6 +197,10 @@ func _show_fields_for(mode: Mode) -> void:
 	_privacy_label.visible = online
 	_invite_only_check.visible = online
 
+	# Online saves come with the host's half of loading (save-load plan, phase
+	# 2); until then only a game played alone can be loaded.
+	_load_button.visible = not online
+
 	if online:
 		_start_button.text = "HOST ONLINE"
 		return
@@ -189,6 +209,42 @@ func _show_fields_for(mode: Mode) -> void:
 
 func current_mode() -> Mode:
 	return _mode
+
+
+## Swaps the game settings for the list of saved games (D452), under the tab
+## that is already selected. The settings come back with BACK, or with any
+## tab. Public so a test can open it without clicking.
+func show_saves() -> void:
+	_game_box.visible = false
+	_load_box.visible = true
+	_saves.refresh(SaveGame.KIND_SINGLE)
+
+
+## Whether the list of saves is the page on show.
+func is_showing_saves() -> bool:
+	return _load_box.visible
+
+
+## Reads the list from disk again: after a save has been deleted.
+func refresh_saves() -> void:
+	_saves.refresh(SaveGame.KIND_SINGLE)
+
+
+## The list of saves. For tests.
+func save_list() -> SaveList:
+	return _saves
+
+
+func _on_saves_load_requested(path: String) -> void:
+	load_requested.emit(path)
+
+
+func _on_saves_delete_requested(path: String, save_name: String) -> void:
+	delete_save_requested.emit(path, save_name)
+
+
+func _on_saves_back_requested() -> void:
+	show_mode(_mode)
 
 
 ## The settings panel, shared with the pause menu. For tests.

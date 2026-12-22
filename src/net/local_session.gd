@@ -38,6 +38,64 @@ static func create(
 	return session
 
 
+## A match read back from a save, carried on where it was saved
+## (`SaveGame.restore`, decisions.md D452). `library` is the content the save
+## was restored against.
+##
+## **Built the way a host taking a match over builds one** (`HostSession.take_over`):
+## the saved state, a fresh pipeline for its mode, and a generator seeded from
+## the match's seed and then moved to where the saved one had got to. The
+## pipeline is never opened (`open_match`): the match is already open, and
+## opening it again would draw next year's earnings a second time. What the
+## base game's pipeline kept between years - its event bags - is put back.
+##
+## Returns null if the save's event bags name events this content does not
+## have; `SaveGame.restore` has already refused anything else.
+static func from_save(loaded: SaveGame.Loaded, library: ContentLibrary) -> LocalSession:
+	var authority: MatchAuthority = resume_authority(
+		loaded.state, library, loaded.rng_state, loaded.draw_record
+	)
+	if authority == null:
+		return null
+	var session: LocalSession = LocalSession.new()
+	session.name = "LocalSession"
+	session._library = library
+	session._authority = authority
+	session._local_player_id = loaded.local_player_id
+	return session
+
+
+## The authority for a saved match. Shared with the host's load in phase 2.
+## Null if the pipeline refuses `draw_record`.
+static func resume_authority(
+	state: GameState,
+	library: ContentLibrary,
+	rng_state: int,
+	draw_record: Dictionary,
+) -> MatchAuthority:
+	var pipeline: YearPipeline = MatchSetup.new_pipeline(state.settings, library)
+	if not pipeline.restore_draw_record(draw_record).is_empty():
+		return null
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = state.settings.rng_seed
+	var authority: MatchAuthority = MatchAuthority.new(state, pipeline, rng)
+	authority.adopt_rng_state(rng_state)
+	return authority
+
+
+## This match as a save record (`SaveGame.record`), named `save_name`.
+func save_record(save_name: String) -> Dictionary:
+	return SaveGame.record(
+		_authority.state,
+		_authority.rng_state(),
+		_authority.draw_record(),
+		_local_player_id,
+		SaveGame.KIND_SINGLE,
+		save_name,
+		int(Time.get_unix_time_from_system()),
+	)
+
+
 ## Assembles the authoritative half of a match. Shared with HostSession, which
 ## needs exactly this and then a transport on top.
 static func build_authority(

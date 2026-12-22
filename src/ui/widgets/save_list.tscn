@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/widgets/save_list.gd" id="1_list"]
+
+[node name="SaveList" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_list")
+
+[node name="ListScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Inner" type="VBoxContainer" parent="ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="EmptyNote" type="Label" parent="ListScroll/Inner"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "No saved games yet. Save a game from the menu Escape opens."
+autowrap_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="ListScroll/Inner"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="BackRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="BackRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 28)
+layout_mode = 2
+text = "BACK"

@@ -15,8 +15,14 @@ extends Control
 ## see `_play_the_glossary_pointer`. The system's arrow is not in the pictures.
 ## `-- --heading` rests on the Exchange's P/E heading, `-- --figure` on an
 ## industry's average.
+## `-- --tab=save_page` opens the escape menu's save page (D452), and
+## `-- --tab=saves` the title screen's list of saved games, filled from a few
+## saves written to a temporary folder that is emptied on the way out.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
+
+## Where `--tab=saves` writes its saves: never the player's own folder.
+const SHOT_SAVES: String = "user://settings_shot_saves"
 
 var _stage: Stage
 var _frames: int = 0
@@ -59,6 +65,19 @@ func _process(_delta: float) -> void:
 	# stops the next thing added in front of it breaking this again.
 	_stage.game().show_menu()
 	var pause_args: PackedStringArray = OS.get_cmdline_user_args()
+	if pause_args.has("--tab=save_page"):
+		var solo: GameSettings = GameSettings.new()
+		solo.player_count = 1
+		solo.rng_seed = 777
+		_stage.game().start_match(solo)
+		_stage.game().show_pause_menu()
+		_stage.game().pause_menu().show_save_page()
+		return
+	if pause_args.has("--tab=saves"):
+		_write_shot_saves()
+		var listing: MainMenu = _stage.game().current_screen() as MainMenu
+		listing.show_saves()
+		return
 	if pause_args.has("--tab=pause_menu") or pause_args.has("--tab=glossary") or pause_args.has("--tab=glossary_mid") or pause_args.has("--tab=glossary_end"):
 		var match_settings: GameSettings = GameSettings.new()
 		match_settings.player_count = 1
@@ -172,3 +191,49 @@ func _heading(node: Node, caption: String) -> Control:
 		if found != null:
 			return found
 	return null
+
+
+## Three saves for `--tab=saves`: the base game part way, StalkleHeads with
+## margin, and one played on past its end. Written to `SHOT_SAVES`.
+func _write_shot_saves() -> void:
+	SaveGame.folder = SHOT_SAVES
+	_empty_shot_saves()
+	var games: Array = [
+		["Solo run", GameMode.Value.BASE, 20, 3, false],
+		["Friday night", GameMode.Value.STALKLEHEADS, 10, 7, false],
+		["Long one", GameMode.Value.STALKLEHEADS, 4, 6, true],
+	]
+	var saved_at: int = 1766400000
+	for game: Array in games:
+		var settings: GameSettings = GameSettings.new()
+		settings.mode = game[1]
+		settings.max_years = int(game[2])
+		settings.loans_enabled = true
+		settings.rng_seed = 777
+		var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+		var names: Array[String] = ["You"]
+		var authority: MatchAuthority = LocalSession.build_authority(settings, library, names)
+		for _year: int in int(game[3]):
+			if authority.state.is_over:
+				authority.continue_match()
+			authority.set_ready(&"p0", true)
+			authority.advance_year()
+			authority.set_ready(&"p0", false)
+		saved_at -= 86400
+		SaveGame.write(SaveGame.record(
+			authority.state, authority.rng_state(), authority.draw_record(), &"p0",
+			SaveGame.KIND_SINGLE, String(game[0]), saved_at,
+		))
+
+
+func _empty_shot_saves() -> void:
+	if not DirAccess.dir_exists_absolute(SHOT_SAVES):
+		return
+	for file_name: String in DirAccess.get_files_at(SHOT_SAVES):
+		DirAccess.remove_absolute(SHOT_SAVES.path_join(file_name))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and SaveGame.folder == SHOT_SAVES:
+		_empty_shot_saves()
+		DirAccess.remove_absolute(SHOT_SAVES)

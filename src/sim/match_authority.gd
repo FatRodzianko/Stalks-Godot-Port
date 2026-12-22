@@ -233,6 +233,13 @@ func adopt_rng_state(value: int) -> void:
 	_rng.state = value
 
 
+## What the year pipeline keeps between years outside the state (the base
+## game's event bags), for a saved game. See `YearPipeline.draw_record` and
+## decisions.md D452.
+func draw_record() -> Dictionary:
+	return _resolver.draw_record()
+
+
 ## The seed this match is running on. What makes it reproducible, and worth
 ## quoting in a bug report.
 func seed_value() -> int:

@@ -45,6 +45,16 @@ signal quit_requested
 ## (D308), which never reaches that screen by itself.
 signal results_requested
 
+## Save the match under this name (D452). The screen host checks for a save of
+## the same name, asks before replacing it, and writes the file; it answers
+## with `show_save_result`.
+signal save_requested(save_name: String)
+
+
+## What the save page says under the name until something has been saved.
+## Placeholder wording, for the owner to reword.
+const SAVE_NOTE: String = "Saved on this computer. A save with the same name is replaced."
+
 
 @onready var _buttons_page: VBoxContainer = %ButtonsPage
 @onready var _settings_page: VBoxContainer = %SettingsPage
@@ -65,6 +75,12 @@ signal results_requested
 @onready var _glossary_scroll: ScrollContainer = %GlossaryScroll
 @onready var _glossary_list: VBoxContainer = %GlossaryList
 @onready var _glossary_back_button: Button = %GlossaryBackButton
+@onready var _save_button: Button = %SaveButton
+@onready var _save_page: VBoxContainer = %SavePage
+@onready var _save_name_field: LineEdit = %SaveNameField
+@onready var _save_note: Label = %SaveNote
+@onready var _save_confirm_button: Button = %SaveConfirmButton
+@onready var _save_back_button: Button = %SaveBackButton
 
 ## The match under this menu, for its year-by-year page. Read when the page is
 ## shown, never copied, so the page is always up to date.
@@ -83,6 +99,10 @@ func _ready() -> void:
 	_results_button.pressed.connect(_on_results_pressed)
 	_glossary_button.pressed.connect(show_glossary)
 	_glossary_back_button.pressed.connect(show_buttons)
+	_save_button.pressed.connect(show_save_page)
+	_save_back_button.pressed.connect(show_buttons)
+	_save_confirm_button.pressed.connect(_on_save_confirm_button_pressed)
+	_save_name_field.text_submitted.connect(_on_save_name_field_text_submitted)
 	YearHistory.add_header(_history_header_slot)
 	close()
 
@@ -116,6 +136,61 @@ func is_open() -> bool:
 	return visible
 
 
+## Shows SAVE GAME, for a match this player can save. Only a game played alone
+## until the host's half of saving is built (save-load plan, phase 2); a client
+## never, because the host holds the match.
+func offer_save(can_save: bool) -> void:
+	_save_button.visible = can_save
+
+
+## Whether SAVE GAME is on offer. For tests.
+func save_is_offered() -> bool:
+	return _save_button.visible
+
+
+## Swaps in the save page, with a name already offered: the game and its year
+## (`SaveGame.default_name`), which the player can keep or type over.
+func show_save_page() -> void:
+	_buttons_page.visible = false
+	_settings_page.visible = false
+	_history_page.visible = false
+	_glossary_page.visible = false
+	_save_page.visible = true
+	_save_name_field.text = SaveGame.default_name(_state)
+	_save_note.text = SAVE_NOTE
+	_save_name_field.grab_focus()
+	_save_name_field.select_all()
+
+
+## True when the save page is the one on display.
+func is_showing_save_page() -> bool:
+	return _save_page.visible
+
+
+## What happened to a save: written, or why not. The screen host's answer to
+## `save_requested`.
+func show_save_result(message: String) -> void:
+	_save_note.text = message
+
+
+## The save page's name field. For tests.
+func save_name_field() -> LineEdit:
+	return _save_name_field
+
+
+## What the save page says under the name. For tests.
+func save_note() -> String:
+	return _save_note.text
+
+
+func _on_save_confirm_button_pressed() -> void:
+	save_requested.emit(_save_name_field.text)
+
+
+func _on_save_name_field_text_submitted(_text: String) -> void:
+	_on_save_confirm_button_pressed()
+
+
 ## True when the settings page is the one on display.
 func is_showing_settings() -> bool:
 	return _settings_page.visible
@@ -127,6 +202,7 @@ func is_showing_history() -> bool:
 
 
 func show_buttons() -> void:
+	_save_page.visible = false
 	_buttons_page.visible = true
 	_settings_page.visible = false
 	_history_page.visible = false
@@ -137,6 +213,7 @@ func show_buttons() -> void:
 ## Built like the year-by-year page: a list filled on the way in, in a scroll
 ## box, with BACK under it.
 func show_glossary() -> void:
+	_save_page.visible = false
 	GlossaryList.fill(_glossary_list)
 	_glossary_scroll.scroll_vertical = 0
 	_buttons_page.visible = false
@@ -181,6 +258,7 @@ func glossary_rows() -> Array[Node]:
 ## YEAR tab, filled fresh from the match each time, so a player can follow the
 ## years of a match still being played - the owner's request alongside D308.
 func show_history() -> void:
+	_save_page.visible = false
 	YearHistory.fill(_history_list, _state, _player_id)
 	_buttons_page.visible = false
 	_settings_page.visible = false
@@ -203,6 +281,7 @@ func results_is_offered() -> bool:
 ## Refreshed on the way in because the title screen shows the same controls and
 ## may have changed something since this was last opened.
 func show_settings() -> void:
+	_save_page.visible = false
 	_settings.refresh()
 	_buttons_page.visible = false
 	_history_page.visible = false

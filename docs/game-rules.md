@@ -1166,3 +1166,27 @@ Carried here so the port fixes them deliberately rather than inheriting them.
   options a player can see (§4.4).
 
 Steam App ID reuse is settled: the port reuses 1821800 (decisions.md D57).
+
+## 16. Saving and loading a game — **not in the original**
+
+The original had no saved games. The port adds them (decisions.md D452).
+
+- **When.** A game can be saved whenever the escape menu is open: in year 0,
+  during a year, on the result screen, and in a match played on past its end.
+  A year is worked out all at once, so there is no half-finished year to save.
+- **What comes back.** The whole game: every player's cash, stalks, loan and
+  margin account, the prices and every year so far, the market and the NPC
+  desks, and the random stream exactly where it was. The game then plays on
+  exactly as it would have without the save. Every whisper each player heard
+  comes back too, because whispers are worked out from the game's record.
+- **What does not.** Chat and NPC chat. A loaded game starts with empty
+  conversations.
+- **Readiness.** Nobody is ready in a loaded game; the year waits for
+  everybody again.
+- **Names.** A save with the same name as another replaces it, after asking.
+- **Kinds.** A single-player save loads only as a single-player game. Online
+  saves, made by the host, are phase 2 of the plan and not built yet.
+- **Versions.** A save from another build loads if it uses the same save
+  format and the same content. If a rule changed between the builds, the rest
+  of the game plays by the new rule.
+

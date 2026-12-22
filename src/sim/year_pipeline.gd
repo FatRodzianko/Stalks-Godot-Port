@@ -39,3 +39,16 @@ func open_match(_state: GameState, _rng: RandomNumberGenerator) -> void:
 ## prices read trades, which only StalkleHeads' do.
 func record_trade(_state: GameState, _stalk_id: StringName, _shares: int) -> void:
 	pass
+
+
+## Whatever this pipeline keeps between years that is not in the `GameState`,
+## as built-in types, for a saved game (`SaveGame`, decisions.md D452). Empty
+## unless the mode keeps something; only the base game does, its event bags.
+func draw_record() -> Dictionary:
+	return {}
+
+
+## Puts back what `draw_record` wrote. Returns a reason if it cannot, or an
+## empty string.
+func restore_draw_record(_record: Dictionary) -> String:
+	return ""

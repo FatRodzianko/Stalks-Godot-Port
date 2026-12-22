@@ -11,7 +11,8 @@ extends GutHookScript
 ## docs/test-audit.md (FM2, FM5) and docs/decisions.md D316.
 ##
 ## **What it does:**
-## 1. Points `UserSettings.file_path` and `LastMatch.file_path` at a `test_run`
+## 1. Points `UserSettings.file_path`, `LastMatch.file_path` and
+##    `SaveGame.folder` (the player's saved games, D452) at a `test_run`
 ##    folder. Every `load_from()`, `save_to()`, `remember()` and `forget()`
 ##    called without a path then uses the test files, in the game code and in
 ##    the tests alike.
@@ -54,6 +55,7 @@ func run() -> void:
 	FileAccess.open(mine.path_join(STARTED), FileAccess.WRITE).close()
 	UserSettings.file_path = mine.path_join("settings.cfg")
 	LastMatch.file_path = mine.path_join("last_match.cfg")
+	SaveGame.folder = mine.path_join("saves")
 
 	# A process id can be used again, so this run's folder may hold an old
 	# run's files.

@@ -1373,6 +1373,40 @@ data under Node when it was written, not in the suite. Whether a placeholder
 pattern catches every placeholder anyone will ever write: a new placeholder
 style needs adding to `is_placeholder`.
 
+### Saved games (D452)
+
+**`test_save_load.gd`: a loaded game is the same game.**
+- A seeded match is played with scripted trades and saved to a real file.
+- The file is read back against freshly loaded content.
+- Both copies play on, then every field of the state, every year's record and
+  every player's whispers are compared.
+- Covered: the base game, StalkleHeads, StalkleHeads on margin, year 0, a
+  finished match played on after loading, and a match saved while played on.
+- Checked against faults put back by hand: without the random stream's
+  position 7 tests fail, without the event bags 4.
+- `test_the_base_game_needs_its_event_bags` shows a save without the bags
+  plays differently, so the comparison is not vacuous.
+- Also covered: the file itself (names, replacing, the list order and kinds,
+  a file that is not a save, another format, unknown content, a seat that is
+  not in the match) and that a save holds no objects.
+
+**`test_save_load_screens.gd`: the screens, through `Main`.**
+- SAVE GAME is on the escape menu and offers the game and year as a name.
+- A save needs a name; saving says it was saved.
+- A save of the same name asks first, and "Keep it" writes nothing.
+- LOAD GAME is on SINGLE PLAYER, not HOST ONLINE.
+- The list opens and BACK closes it; an empty list says so.
+- A load opens the board at the saved year, or the result screen for a
+  finished match; an unreadable save gives a sentence on the title screen.
+- Delete asks first.
+
+**Saves never touch the player's folder.** `test_run_setup.gd` points
+`SaveGame.folder` into the run's own folder, and each save test uses its own
+folder inside that.
+
+**Not covered.** Saving and loading by hand in a real window: manual-testing.md
+CW. Online saves, which are not built yet.
+
 ### Scene tests
 
 `test_gameplay_screen.gd` instantiates the real `.tscn`, injects a session with a

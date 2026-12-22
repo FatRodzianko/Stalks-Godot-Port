@@ -29,6 +29,19 @@ func _init(price_model: PriceModel, event_pool: EventPool) -> void:
 	_event_pool = event_pool
 
 
+## The event bags: the one thing the base game keeps between years outside the
+## `GameState` (decisions.md D452).
+func draw_record() -> Dictionary:
+	return {"event_bags": _event_pool.bag_ids()}
+
+
+func restore_draw_record(record: Dictionary) -> String:
+	var bags: Variant = record.get("event_bags", {})
+	if not bags is Dictionary:
+		return "The saved event bags are malformed."
+	return _event_pool.restore_bag_ids(bags)
+
+
 ## Advances `state` by one year and returns an immutable record of what happened.
 ## All randomness comes from `rng`; nothing here touches global randi().
 func advance_year(state: GameState, rng: RandomNumberGenerator) -> YearResult:

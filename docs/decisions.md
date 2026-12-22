@@ -17489,3 +17489,105 @@ use the same result screen.
 **Confirmed in play 2026-12-20** on two computers: the winner got a win-pool
 line, the loser `<name> wins` and a loss-pool line, and the loser's line held
 across View board and back.
+
+
+### D452 - Saving and loading a game: phase 1, a game played alone
+
+**Asked by the owner, 2026-12-22**: save a game from the escape menu and load
+it when creating a game, in both modes, solo and online, including a match
+played on past its end. The investigation and the whole plan are in the save
+and load notes; the owner approved it, and this entry is its first phase:
+the save file and a single-player game. Online saving and loading (held
+seats, FREE SEAT, MAKE PUBLIC) is phase 2; letting a client save is phase 3.
+
+**A save is what host migration already carries.** A client that takes a
+match over rebuilds it from the snapshot (`StateSync.encode_state`, which
+carries how far the random stream has run, D105) and the year-by-year record
+(`encode_history`, D118). A save is those two, written to a file, plus the
+one thing the base game keeps between years outside `GameState`: which events
+are left in each mood's bag (`EventPool`, D23). Nothing about StalkleHeads is
+kept outside the state, so its saves need nothing extra. `SaveGame`
+(`src/data/save_game.gd`) writes and reads it; `LocalSession.from_save`
+carries the match on.
+
+**A snapshot, not a replay.** Replaying from the seed would need every trade
+in order, which nothing records, and any rule change would break every save.
+
+**What is not saved, and why that is safe.**
+- Whispers, shared and personal, and all the news: each peer works them out
+  from the record, next year's kept draws and the player's id, never from the
+  match's random stream (news_selector.gd). A loaded game hears exactly what
+  it heard before, as long as seat ids do not change; they never do.
+- Chat and NPC chat: per machine, never shared, and nothing in the market
+  depends on them. A loaded game starts with empty conversations, as a rejoin
+  does (D279). The owner agreed.
+- The pipeline is not opened again on load (`open_match`): it would draw next
+  year's earnings a second time.
+
+**The file.** One file per save under `user://saves`, named by the MD5 of the
+save name. The name is kept inside the file, so any text can be a name, and
+two saves share a file exactly when they share a name. Godot's binary
+encoding, after an `STALKS-SAVE` header, read with objects refused
+(`get_var(false)`): the same reason as D41, since a file can be edited. **Not
+JSON**: a JSON number is a double, and the random stream's position is a
+64-bit integer that would come back wrong. Written to a `.part` file and moved
+into place, so a failed write leaves the old save whole.
+
+**What loads.** A save carries a `format` number. A save with another number
+is listed, says why, and cannot be loaded. A save whose content this build
+does not have is refused by the same checks as the wire: an unknown stalk, a
+StalkleHeads content key that differs, an event in the bags this build does
+not ship. A save from an older build with the same format and content loads.
+If a rule changed since, the rest of that game may play out slightly
+differently from how it would have; the owner accepted that.
+
+**No tamper check.** A single player who edits a save cheats only themself. A
+broken or edited file is refused with a reason.
+
+**Owner decisions, 2026-12-22.**
+- Saving is allowed whenever the escape menu is open: year 0, mid-year, the
+  result screen, and a match played on past its end. There is no moment inside
+  a year to guard against. A year is worked out in one call with no `await`
+  (`LocalSession._advance`, `HostSession._advance`), so no click lands inside
+  it.
+- A save of the same name asks before replacing it. Deleting asks too, and
+  says it cannot be undone. Both use the existing `ConfirmPanel`.
+- A single-player save loads only as a single-player game, an online save only
+  online. Each list shows its own kind. LOAD GAME is on SINGLE PLAYER only
+  until phase 2.
+- Online (phase 2): the host may start with held seats still empty. A player
+  who comes later takes their seat back by Steam account, through the
+  existing reclaim (D447). A player given a freed seat takes its money and
+  stalks under their own name.
+
+**Where it is on screen.** SAVE GAME is on the escape menu, above LEAVE TO
+TITLE SCREEN, and opens a page like Settings: a name field, already filled
+with the game and the year (`SaveGame.default_name`), a note, SAVE and BACK.
+LOAD GAME is to the left of START. It swaps the settings for the list of
+saves, built like the online game list (`SaveRow` copies `SteamLobbyRow`).
+Each row has the name, what the game is (mode, year, players, loans or
+margin), the day it was saved, LOAD and an X to delete. The X is the lobby
+row's remove button. The approved mockup had a DELETE button under the list
+with no way to choose a row, so it was replaced by the X on each row. The day
+has no time, because with the time the second line was cut short. Every new
+label is placeholder wording for the owner.
+
+**A loaded finished match opens on its result screen**, where it was saved
+from. JUST ONE MORE TURN is still on offer there. Anything else opens on the
+board.
+
+**Proved by `test_save_load.gd`.** A seeded match is saved to a real file and
+loaded against freshly loaded content. Both copies then play on with the same
+trades and are compared field by field, every year's record and every
+player's whispers included. Covered: the base game, StalkleHeads, StalkleHeads
+on margin, year 0, a finished match played on after loading, and a match
+saved while played on. Checked against faults put back by hand: without the
+random stream's position 7 tests fail, without the event bags 4. A test also
+shows that a base-game save without the bags plays differently, so the
+comparison is not vacuous. `test_golden_history.gd` is untouched and passes:
+nothing in the year's rules changed.
+
+**Rules this rules out.** Saving more state outside `GameState` without
+putting it in `YearPipeline.draw_record`; the determinism tests would fail.
+Changing the layout of a save without raising `SaveGame.FORMAT`.
+

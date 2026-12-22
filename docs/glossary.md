@@ -46,6 +46,17 @@ asks for it (D332).
 
 See decisions.md D308 and D332.
 
+**Saved game / save** — a match written to a file from SAVE GAME on the
+escape menu, and carried on later from LOAD GAME on the title screen. It holds
+the snapshot, the year-by-year record and the base game's event bags, and a
+loaded game plays on exactly as it would have. Single-player only for now.
+See decisions.md D452 and architecture.md §5.10.
+
+**Event bags** — the base game's shuffled list of special events still to be
+dealt this cycle, one per mood (`EventPool`). An event does not come round
+again until its bag is empty (D23). The one part of a base-game match kept
+outside `GameState`, which is why a save stores it separately (D452).
+
 **Year by year (YEAR BY YEAR)** — the list of every year played, one row each
 with what happened, on a tab of the result screen and in the pause menu in every
 match. A year with nothing to report reads "A quiet year...". Filled by

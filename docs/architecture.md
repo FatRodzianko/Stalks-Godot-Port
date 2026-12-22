@@ -873,6 +873,43 @@ about something else does not jump it.
 **Who advances.** Only the host (or a solo game). A client whose track ends
 first goes quiet until the host's push arrives.
 
+### 5.10 Saved games (D452)
+
+SAVE GAME on the escape menu writes the match to a file, and LOAD GAME on the
+title screen carries it on. Phase 1 covers a game played alone. The online
+half, with the host holding each player's seat, is phase 2.
+
+**A save is a migration written to disk.** A host taking a match over
+rebuilds it from three things, and a save is the same three:
+
+| Part | From | Back with |
+|---|---|---|
+| The match: players, board, market, settings, year, played-on flag | `StateSync.encode_state`, with `MatchAuthority.rng_state()` | `StateSync.apply_state` |
+| Every year so far | `StateSync.encode_history` | `StateSync.apply_history` (StalkleHeads years are replayed) |
+| What the year pipeline keeps between years | `MatchAuthority.draw_record()`: the base game's event bags, nothing in StalkleHeads | `YearPipeline.restore_draw_record` |
+
+Plus a few settings the wire never sends (`SaveGame.EXTRA_SETTINGS`), the
+saving player's seat id, the save's name, kind and time, and a `format` number.
+
+**The pieces.**
+- `SaveGame` (`src/data/save_game.gd`): builds the record, writes and reads
+  files, lists saves, and restores a `GameState` from a record. Pure apart from
+  its file access. `SaveGame.folder` is the test run's seam, as
+  `LastMatch.file_path` is.
+- `YearPipeline.draw_record` / `restore_draw_record`, overridden by
+  `YearResolver` to save `EventPool`'s bags by event id. Anything a pipeline
+  keeps between years must go here, or loaded games stop being the same game.
+- `LocalSession.from_save` and `resume_authority`: a fresh pipeline with its
+  bags put back, a generator seeded from the match seed and moved to the saved
+  position. `open_match` is not called; the match is already open.
+- `Main.load_saved_game`, `_on_save_requested`, and the replace and delete
+  prompts. `PauseMenu` has the save page; `MainMenu` has LOAD GAME and the
+  `SaveList` of `SaveRow`s.
+
+**Not saved:** whispers and news, which every machine works out from the
+record; chat, NPC chat and the music deck, which belong to one machine and
+change nothing in the market.
+
 ---
 
 ## 6. UI layer
@@ -1272,6 +1309,10 @@ Non-negotiable, and the thing most worth protecting:
      `continue_match` does nothing; its copy is already played on, and Play On
      is a change of screen in `Main`. `_rpc_ask_to_play_on` is advisory, like
      the rematch ask. The snapshot carries `continued`.
+8. **A saved game, loaded, plays on exactly as it would have had nobody
+   saved** (§5.10, decisions.md D452). That holds because everything the
+   future depends on is in the snapshot, the record or the pipeline's
+   `draw_record`. `test_save_load.gd` plays both copies on and compares them.
 
 ---
 

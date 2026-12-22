@@ -62,6 +62,49 @@ func pool_size(mood: MarketMood.Value) -> int:
 	return _pools[mood].size()
 
 
+## What is left in each mood's bag, by event id, in the order it will be drawn.
+## Keyed by the mood's number as text, since a save holds only built-in types.
+##
+## **What a saved game needs from this class, and the only thing.** The pools
+## are content and come back from the library; the bags are how far through
+## each cycle the match has got. Without them a loaded match would deal an
+## event again before its cycle ended, which D23 exists to prevent. See
+## `SaveGame` and decisions.md D452.
+func bag_ids() -> Dictionary:
+	var out: Dictionary = {}
+	for mood: int in _bags:
+		var ids: PackedStringArray = []
+		for event: SpecialEventDefinition in _bags[mood]:
+			ids.append(String(event.id))
+		out[str(mood)] = ids
+	return out
+
+
+## Puts the bags back as `bag_ids` wrote them. Each id is looked up in this
+## pool's own events for that mood. Returns a reason if one is not there (the
+## save came from different content), or an empty string. A mood with no entry
+## gets an empty bag, which refills on its next draw as a fresh match's does.
+func restore_bag_ids(saved: Dictionary) -> String:
+	var restored: Dictionary[int, Array] = {}
+	for mood: int in _pools:
+		var bag: Array[SpecialEventDefinition] = []
+		var ids: Variant = saved.get(str(mood), PackedStringArray())
+		if not (ids is PackedStringArray or ids is Array):
+			return "The saved event bags are malformed."
+		for id: Variant in ids:
+			var found: SpecialEventDefinition = null
+			for event: SpecialEventDefinition in _pools[mood]:
+				if String(event.id) == String(id):
+					found = event
+					break
+			if found == null:
+				return "Unknown event '%s' - the save was made with different content." % String(id)
+			bag.append(found)
+		restored[mood] = bag
+	_bags = restored
+	return ""
+
+
 ## Removes and returns the first event in the (already shuffled) bag whose target
 ## stalk still exists and can be affected. Non-viable candidates are left in place.
 func _take_viable(mood: MarketMood.Value, state: GameState) -> SpecialEventDefinition:

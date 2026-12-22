@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv) · [CW](#section-cw)
 
 ---
 
@@ -6675,6 +6675,59 @@ Needs the soundtrack, so use an exported build or the main folder.
 13. Scroll the right half down to **THIS YEAR'S NEWS**.
 14. Click the underlined name in the line that says what the news did.
 15. Check that company's page opens.
+
+<a id="section-cw"></a>
+
+### CW - Saving and loading a single-player game (decisions.md D452)
+
+1. Start a single-player Stalks Stalks Stalks match with Loans on.
+2. Click **Ready for New Year** three times.
+3. Buy some of any stalk.
+4. Press **Escape**.
+5. Check **SAVE GAME** is above **LEAVE TO TITLE SCREEN**.
+6. Click **SAVE GAME**.
+7. Check the name box says "Stalks Stalks Stalks, year 3 of 10".
+8. Click **SAVE**.
+9. Check the line under the name says it was saved.
+10. Write down your cash and the stalks you hold.
+11. Click **BACK**, then **BACK TO THE GAME**.
+12. Click **Ready for New Year**.
+13. Press **Escape** and click **SAVE GAME**.
+14. Change the name to the one saved in step 8, "Stalks Stalks Stalks, year 3 of 10".
+15. Click **SAVE**.
+16. Check a box asks whether to replace that save.
+17. Click **Keep it**.
+18. Click **LEAVE TO TITLE SCREEN**, then **Leave**.
+19. On **SINGLE PLAYER**, check **LOAD GAME** is left of **START**.
+20. Click **HOST ONLINE** and check **LOAD GAME** is not there.
+21. Click **SINGLE PLAYER**, then **LOAD GAME**.
+22. Check the save is listed with "Year 3 of 10", "Single player" and "Loans".
+23. Click **LOAD** on it.
+24. Check the year is 3, and the cash and stalks are the ones written down in step 10.
+25. Click **Ready for New Year** until the game ends.
+26. Press **Escape**, click **SAVE GAME**, then **SAVE**.
+27. Click **LEAVE TO TITLE SCREEN**, then **Leave**.
+28. Click **LOAD GAME**, then **LOAD** on the newest save.
+29. Check the result screen opens.
+30. Click **JUST ONE MORE TURN**.
+31. Check the board opens and the year label has no "/10", such as "Year: 11".
+32. Press **Escape**, click **SAVE GAME**, then **SAVE**.
+33. Leave to the title screen and load that save.
+34. Check the year label still has no "/10".
+35. Leave to the title screen and click **LOAD GAME**.
+36. Click the **X** on one save.
+37. Check a box asks whether to delete it.
+38. Click **Delete**.
+39. Check the save is gone from the list.
+40. Click **BACK** and check the game settings are back.
+41. Start a single-player StalkleHeads match with Margin on.
+42. Click **Ready for New Year** twice.
+43. Save it from the escape menu.
+44. Leave to the title screen and load it.
+45. Check the year, your cash and the whispers on the **MARKET** tab are as they were.
+46. Close the game window.
+47. Start the game again.
+48. Click **LOAD GAME** and check every save is still listed.
 
 ### Known gaps, so they are not surprises
 

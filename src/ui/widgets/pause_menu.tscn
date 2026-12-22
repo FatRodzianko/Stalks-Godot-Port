@@ -93,6 +93,13 @@ custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 text = "RESULTS"
 
+[node name="SaveButton" type="Button" parent="Centre/Card/Pad/Body/ButtonsPage"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+text = "SAVE GAME"
+
 [node name="LeaveButton" type="Button" parent="Centre/Card/Pad/Body/ButtonsPage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
@@ -122,6 +129,47 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="BackButton" type="Button" parent="Centre/Card/Pad/Body/SettingsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+text = "BACK"
+
+[node name="SavePage" type="VBoxContainer" parent="Centre/Card/Pad/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"TightVBox"
+
+[node name="SaveNameLabel" type="Label" parent="Centre/Card/Pad/Body/SavePage"]
+layout_mode = 2
+text = "Save name"
+
+[node name="SaveNameField" type="LineEdit" parent="Centre/Card/Pad/Body/SavePage"]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 40
+
+[node name="SaveNote" type="Label" parent="Centre/Card/Pad/Body/SavePage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = ""
+autowrap_mode = 3
+
+[node name="Filler" type="Control" parent="Centre/Card/Pad/Body/SavePage"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SaveConfirmButton" type="Button" parent="Centre/Card/Pad/Body/SavePage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "SAVE"
+
+[node name="SaveBackButton" type="Button" parent="Centre/Card/Pad/Body/SavePage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
