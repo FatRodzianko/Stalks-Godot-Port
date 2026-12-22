@@ -17587,6 +17587,11 @@ shows that a base-game save without the bags plays differently, so the
 comparison is not vacuous. `test_golden_history.gd` is untouched and passes:
 nothing in the year's rules changed.
 
+**Confirmed in play 2026-12-22** (manual-testing.md CW): saving, replacing,
+loading at the saved year with the same cash and stalks, a finished match
+loading on its result screen and played on, a played-on save, deleting, and
+a StalkleHeads margin game with its whispers unchanged.
+
 **Rules this rules out.** Saving more state outside `GameState` without
 putting it in `YearPipeline.draw_record`; the determinism tests would fail.
 Changing the layout of a save without raising `SaveGame.FORMAT`.

@@ -6678,7 +6678,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 
 <a id="section-cw"></a>
 
-### CW - Saving and loading a single-player game (decisions.md D452)
+### CW - Saving and loading a single-player game (decisions.md D452) — **passed 2026-12-22**
 
 1. Start a single-player Stalks Stalks Stalks match with Loans on.
 2. Click **Ready for New Year** three times.
