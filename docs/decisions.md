@@ -17732,3 +17732,5 @@ old host's. Checked against the fault put back by hand: with the bags left
 out of the snapshot, the base-game comparison and the new host's bags both
 fail.
 
+**Confirmed in play, 2026-12-22.** The owner ran manual-testing.md CY on two
+computers and reported every step passed.

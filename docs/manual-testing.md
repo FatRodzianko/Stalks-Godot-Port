@@ -6798,7 +6798,7 @@ Steam invite reaches it. The rule is covered by the suite.
 
 <a id="section-cy"></a>
 
-### CY - A client saves a hosted game (decisions.md D454)
+### CY - A client saves a hosted game (decisions.md D454) — **passed 2026-12-22**
 
 Two computers, A and B, as in CX. Run it once in Stalks Stalks Stalks and once
 in StalkleHeads.
