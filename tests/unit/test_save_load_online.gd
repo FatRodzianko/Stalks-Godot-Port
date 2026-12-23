@@ -392,3 +392,122 @@ func test_a_started_finished_game_opens_on_its_result_screen() -> void:
 	host.start_match()
 	assert_true(main.current_screen() is GameOverScreen)
 	main._discard_session(true)
+
+
+# ---------------------------------------------------- a client's save (D454)
+
+## A hosted match over the wire, `years` years in, the client buying each year.
+func _played_over_the_wire(mode: GameMode.Value, years: int) -> NetHarness:
+	var settings: GameSettings = GameSettings.new()
+	settings.mode = mode
+	settings.rng_seed = 4242
+	settings.max_years = 10
+	settings.loans_enabled = true
+	var harness: NetHarness = NetHarness.new()
+	add_child_autofree(harness)
+	assert_eq(harness.start(settings, MatchSetup.load_library(mode)), "")
+	assert_true(await harness.await_join(self), "joined")
+	assert_false(harness.client.can_save(), "not from the lobby")
+	await harness.begin_match(self)
+	for year: int in years:
+		var row: StalkState = harness.host.state().stalks[(year * 2) % harness.host.state().stalks.size()]
+		harness.client.request_buy(&"p1", row.id, 3 + year)
+		await harness.settle(self)
+		harness.client.set_ready(&"p1", true)
+		await harness.settle(self)
+		harness.host.set_ready(&"p0", true)
+		await harness.settle(self)
+	return harness
+
+
+## Restores a record as LOAD GAME does, and resumes it.
+func _resumed(data: Dictionary) -> MatchAuthority:
+	var library: ContentLibrary = MatchSetup.load_library(SaveGame.mode_of(data))
+	var loaded: SaveGame.Loaded = SaveGame.restore(data, library)
+	assert_eq(loaded.problem, "", "it loads")
+	if loaded.state == null:
+		return null
+	return LocalSession.resume_authority(loaded.state, library, loaded.rng_state, loaded.draw_record)
+
+
+func _assert_same_lines(expected: PackedStringArray, actual: PackedStringArray, what: String) -> void:
+	assert_eq(WireMatch.first_difference(expected, actual), "", what)
+
+
+## Both copies play `years` more years with the same trades, then every
+## field and every year is compared.
+func _assert_same_future(a: MatchAuthority, b: MatchAuthority, years: int) -> void:
+	for _year: int in years:
+		for on: MatchAuthority in [a, b]:
+			WireMatch.trade(on)
+			for player: PlayerState in on.state.players:
+				on.set_ready(player.id, true)
+			on.advance_year()
+			for player: PlayerState in on.state.players:
+				on.set_ready(player.id, false)
+	_assert_same_lines(WireMatch.state_lines(a.state), WireMatch.state_lines(b.state), "state")
+	assert_eq(b.state.history.size(), a.state.history.size(), "as many years")
+	for index: int in mini(a.state.history.size(), b.state.history.size()):
+		_assert_same_lines(
+			WireMatch.result_lines(a.state.history[index]),
+			WireMatch.result_lines(b.state.history[index]),
+			"year %d" % (index + 1),
+		)
+
+
+func test_the_host_sends_the_event_bags_with_the_match() -> void:
+	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 3)
+	var expected: Dictionary = harness.host._authority.draw_record()
+	assert_false(expected.is_empty(), "the base game has bags to send")
+	assert_eq(harness.client.draw_record(), expected, "the client holds the host's bags")
+
+
+func test_a_client_can_save_once_the_match_is_under_way() -> void:
+	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 1)
+	assert_true(harness.client.can_save())
+	var data: Dictionary = harness.client.save_record("Mine")
+	assert_eq(String(data.get("kind", "")), SaveGame.KIND_ONLINE, "an online save")
+	assert_eq(String(data.get("local_player", "")), "p1", "from the client's own seat")
+
+
+## The heart of phase 3: what a client saves is the match the host would have
+## saved, so loading either plays on identically. Without the bags in the
+## snapshot the base game's case fails (checked by hand: D454).
+func _assert_client_save_matches_host(mode: GameMode.Value) -> void:
+	var harness: NetHarness = await _played_over_the_wire(mode, 3)
+	var from_host: MatchAuthority = _resumed(harness.host.save_record("Host's"))
+	var from_client: MatchAuthority = _resumed(harness.client.save_record("Client's"))
+	if from_host == null or from_client == null:
+		return
+	_assert_same_future(from_host, from_client, 4)
+
+
+func test_a_clients_base_game_save_is_the_hosts_match() -> void:
+	await _assert_client_save_matches_host(GameMode.Value.BASE)
+
+
+func test_a_clients_stalkleheads_save_is_the_hosts_match() -> void:
+	await _assert_client_save_matches_host(GameMode.Value.STALKLEHEADS)
+
+
+func test_a_host_from_before_the_bags_leaves_clients_unable_to_save() -> void:
+	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 1)
+	var old_snapshot: Dictionary = harness.host._snapshot()
+	old_snapshot.erase(StateSync.KEY_DRAWS)
+	harness.client._absorb(old_snapshot)
+	assert_false(harness.client.can_save(), "no bags, no save")
+
+
+func test_a_new_host_keeps_the_event_bags() -> void:
+	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 3)
+	var client: ClientSession = harness.client
+	var opened: Dictionary = HostSession.take_over(
+		StubTransport.new(), client.state(), MatchSetup.load_library(GameMode.Value.BASE),
+		client.local_player_id(), client.rng_state(), client.draw_record(),
+	)
+	var new_host: HostSession = opened["session"]
+	assert_not_null(new_host)
+	if new_host == null:
+		return
+	autofree(new_host)
+	assert_eq(new_host._authority.draw_record(), harness.host._authority.draw_record(), "the same bags")

@@ -354,8 +354,8 @@ func show_pause_menu() -> void:
 		_pause_menu.results_requested.connect(show_results)
 		_pause_menu.save_requested.connect(_on_save_requested)
 	_pause_menu.show_match(_session.state(), _session.local_player_id())
-	# A game played alone or hosted; a client does not save yet, because it
-	# does not hold the base game's event bags (D452).
+	# Any session holding the whole match: alone, a host, or a client once the
+	# host has sent the event bags (D452, D454).
 	_pause_menu.offer_save(_session.can_save())
 	# Each screen swap adds the new screen last, which would cover this.
 	move_child(_pause_menu, -1)
@@ -978,6 +978,7 @@ func _begin_migration(
 	_migrating_in_match = _screen is GameplayScreen or _screen is GameOverScreen
 	_migrating_state = client.state()
 	_migrating_rng_state = client.rng_state()
+	_migrating_draws = client.draw_record()
 	_migrating_player_id = client.local_player_id()
 	_migrating_messages = client.messages()
 	_migrating_music = client.music()
@@ -1075,6 +1076,7 @@ func _start_hosting_the_moved_lobby() -> void:
 	var in_match: bool = _migrating_in_match
 	var state: GameState = _migrating_state
 	var rng_state: int = _migrating_rng_state
+	var draws: Dictionary = _migrating_draws
 	var my_player_id: StringName = _migrating_player_id
 	var messages: MessageBook = _migrating_messages
 	var music: MusicDeck = _migrating_music
@@ -1091,6 +1093,7 @@ func _start_hosting_the_moved_lobby() -> void:
 			library,
 			my_player_id,
 			rng_state,
+			draws,
 		)
 	else:
 		# **A lobby is re-hosted, not taken over.** Nobody has a position yet,
@@ -1270,6 +1273,7 @@ func _end_migration() -> void:
 	_reconnect_attempted = false
 	_migrating_state = null
 	_migrating_rng_state = 0
+	_migrating_draws = {}
 	_migrating_player_id = &""
 	_migrating_messages = null
 	_migrating_music = null
@@ -1348,6 +1352,8 @@ var _migration_departed: int = 0
 var _migration_gave_up_reason: String = HOST_LEFT
 var _migrating_state: GameState = null
 var _migrating_rng_state: int = 0
+## And its event bags (D454).
+var _migrating_draws: Dictionary = {}
 var _migrating_player_id: StringName = &""
 
 ## This machine's messages, kept from the departing session so the one that

@@ -14,7 +14,7 @@ Click a letter to jump to that section. A new section needs its own
 
 [AA](#section-aa) · [AB](#section-ab) · [AC](#section-ac) · [AD](#section-ad) · [AE](#section-ae) · [AF](#section-af) · [AG](#section-ag) · [AH](#section-ah) · [AI](#section-ai) · [AJ](#section-aj) · [AK](#section-ak) · [AL](#section-al) · [AM](#section-am) · [AN](#section-an) · [AO](#section-ao) · [AP](#section-ap) · [AQ](#section-aq) · [AR](#section-ar) · [AS](#section-as) · [AT](#section-at) · [AU](#section-au) · [AV](#section-av) · [AW](#section-aw) · [AX](#section-ax) · [AY](#section-ay) · [AZ](#section-az)
 
-[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv) · [CW](#section-cw) · [CX](#section-cx)
+[BA](#section-ba) · [BB](#section-bb) · [BC](#section-bc) · [BD](#section-bd) · [BE](#section-be) · [BF](#section-bf) · [BG](#section-bg) · [BH](#section-bh) · [BI](#section-bi) · [BJ](#section-bj) · [BK](#section-bk) · [BL](#section-bl) · [BM](#section-bm) · [BN](#section-bn) · [BO](#section-bo) · [BP](#section-bp) · [BQ](#section-bq) · [BR](#section-br) · [BS](#section-bs) · [BT](#section-bt) · [BU](#section-bu) · [BV](#section-bv) · [BW](#section-bw) · [BX](#section-bx) · [BY](#section-by) · [BZ](#section-bz) · [CA](#section-ca) · [CB](#section-cb) · [CC](#section-cc) · [CD](#section-cd) · [CE](#section-ce) · [CF](#section-cf) · [CG](#section-cg) · [CH](#section-ch) · [CI](#section-ci) · [CJ](#section-cj) · [CK](#section-ck) · [CL](#section-cl) · [CM](#section-cm) · [CN](#section-cn) · [CO](#section-co) · [CP](#section-cp) · [CQ](#section-cq) · [CR](#section-cr) · [CS](#section-cs) · [CT](#section-ct) · [CU](#section-cu) · [CV](#section-cv) · [CW](#section-cw) · [CX](#section-cx) · [CY](#section-cy)
 
 ---
 
@@ -6795,6 +6795,45 @@ seat is taken by the same account under the same name. And B coming back into
 a loaded game after its start. Its lobby
 is hidden once started, and B's REJOIN GAME points at the old lobby, so only a
 Steam invite reaches it. The rule is covered by the suite.
+
+<a id="section-cy"></a>
+
+### CY - A client saves a hosted game (decisions.md D454)
+
+Two computers, A and B, as in CX. Run it once in Stalks Stalks Stalks and once
+in StalkleHeads.
+
+1. On A, click **HOST ONLINE**.
+2. Leave **Invite only** off, type "Client save" in **Game name** and click **HOST ONLINE**.
+3. On B, click **JOIN GAME**.
+4. Click **JOIN** on "Client save", then **READY**.
+5. On A, click **START**.
+6. On both, click **Ready for New Year** three times.
+7. On B, buy some of any stalk.
+8. On B, write down B's cash, the stalks B holds, and A's net worth in **Player Rankings**.
+9. In StalkleHeads, on B, also write down the first two whispers on the **MARKET** tab.
+10. On B, press **Escape**.
+11. Check **SAVE GAME** is there.
+12. Click **SAVE GAME**, then **SAVE**.
+13. Check the line under the name says it was saved.
+14. On B, click **BACK**, then **LEAVE TO TITLE SCREEN**, then **Leave**.
+15. On A, press **Escape**, click **LEAVE TO TITLE SCREEN**, then **Leave**.
+16. On B, click **HOST ONLINE**, then **LOAD GAME**.
+17. Check "Client save" is listed with "Year 3 of 10".
+18. Click **LOAD** on it.
+19. Check A's row is faint and says **SEAT HELD** and **AWAY**.
+20. Check B's row says **HOST** and **YOU**.
+21. On B, click **MAKE PUBLIC**.
+22. On A, click **JOIN GAME**, then **REFRESH** until "Client save" is listed.
+23. Click **JOIN** on it.
+24. Check A's row on both computers shows A's name, no longer faint.
+25. On A, click **READY**.
+26. On B, click **START**.
+27. Check both computers show the board at year 3.
+28. On B, check B's cash and stalks and A's net worth match step 8.
+29. In StalkleHeads, on B, check the first two whispers on the **MARKET** tab match step 9.
+30. On both, click **Ready for New Year**.
+31. Check the year moves to 4 on both computers.
 
 ### Known gaps, so they are not surprises
 

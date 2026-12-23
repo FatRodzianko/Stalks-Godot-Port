@@ -1413,12 +1413,16 @@ a stranger under their name; FREE SEAT's refusals; leaving a loaded lobby
 keeps the seat; START with a seat held and its player joining after; a
 finished game waits on nobody and opens on its result screen; the lobby's
 rows for host and guest; MAKE PUBLIC; `Main` asking Steam for an invite-only
-lobby (`StubSteamService`); HOST ONLINE listing only hosted saves. Checked
+lobby (`StubSteamService`); HOST ONLINE listing only hosted saves. Phase 3
+(D454): the host's snapshot carries the bags; a client saves once the match
+is under way, not from a host that sends none; a client's save of a base-game
+and of a StalkleHeads match plays on identically to the host's save; a new
+host after migration keeps the bags. Checked
 against faults put back by hand: forgetting a player who leaves the loaded
 lobby, and never giving out a freed seat, each fail their test.
 
 **Not covered.** Saving and loading by hand in a real window: manual-testing.md
-CW and CX. Anything Steam does with a loaded game's lobby (D453, "Not
+CW, CX and CY. Anything Steam does with a loaded game's lobby (D453, "Not
 verified").
 
 ### Scene tests

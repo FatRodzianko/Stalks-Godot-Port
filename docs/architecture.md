@@ -470,6 +470,7 @@ recipient, and the host builds one snapshot and sends the same one to everybody.
 | Margin owed and margin call, when either is set | yes |
 | Year, `is_over`, `continued`, `hosted_by`, `yeehaw_requested_by`, the match settings | yes |
 | How far the match's random stream has run | yes |
+| The base game's event bags (`draws`, D454), so a client can save or take over without dealing an event again early | yes |
 | In StalkleHeads: the market's state - companies (with any squeeze in their price), industries, the desk's books, the flow input (§9, D176, D213); the event bags until D209 replaced special events with market news | yes |
 
 **Two reasons, and the second is the one that decided it.** There was never
@@ -877,8 +878,9 @@ first goes quiet until the host's push arrives.
 
 SAVE GAME on the escape menu writes the match to a file, and LOAD GAME on the
 title screen carries it on: a game played alone (D452), or a hosted game,
-whose host holds each player's seat in a new lobby (D453). Clients do not
-save yet (phase 3).
+whose host holds each player's seat in a new lobby (D453). A client saves
+its own copy too (D454): the host's snapshot carries the event bags, so a
+client holds the whole match.
 
 **A save is a migration written to disk.** A host taking a match over
 rebuilds it from three things, and a save is the same three:

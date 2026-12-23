@@ -66,6 +66,13 @@ var _steam_id: int = 0
 ## until then. See docs/decisions.md D105.
 var _rng_state: int = 0
 
+## The host's draw record (the base game's event bags) at the last snapshot,
+## and whether one has arrived: a host from before D454 sends none. With it this
+## client holds the whole match, so it can save it and a migration does not
+## reshuffle the bags.
+var _draws: Dictionary = {}
+var _has_draws: bool = false
+
 var _refusal: String = ""
 
 ## Whether the connection ended because the host closed it after welcoming this
@@ -198,6 +205,28 @@ func rng_state() -> int:
 
 func local_player_id() -> StringName:
 	return _local_player_id
+
+
+## The draw record from the host's last snapshot. What a save or a new host
+## needs so the base game's event bags carry on (D454).
+func draw_record() -> Dictionary:
+	return _draws
+
+
+## A client saves its own copy of the match once it is under way and the host
+## has sent the event bags (D454). Saved as an online game, from its own seat:
+## loading it makes this player the host, with every other seat held.
+func can_save() -> bool:
+	return _has_joined and _match_is_on and _has_draws
+
+
+func save_record(save_name: String) -> Dictionary:
+	if not can_save():
+		return {}
+	return SaveGame.record(
+		_state, _rng_state, _draws, _local_player_id,
+		SaveGame.KIND_ONLINE, save_name, int(Time.get_unix_time_from_system()),
+	)
 
 
 ## False until the host's welcome arrives. The UI should not render a match before
@@ -363,6 +392,7 @@ func _on_welcomed(
 		close()
 		return
 	_rng_state = StateSync.rng_state_of(state_data)
+	_take_draws(state_data)
 	# The years this client was not here for. Without it the year-by-year
 	# record starts wherever the player happened to arrive. See D118. A
 	# StalkleHeads record is replayed from its inputs and can be refused, for
@@ -634,10 +664,16 @@ func _absorb(state_data: Dictionary) -> bool:
 	var problem: String = StateSync.apply_state(_state, state_data, _library)
 	if problem.is_empty():
 		_rng_state = StateSync.rng_state_of(state_data)
+		_take_draws(state_data)
 		return true
 	connection_lost.emit(problem)
 	close()
 	return false
+
+
+func _take_draws(state_data: Dictionary) -> void:
+	_has_draws = StateSync.has_draws(state_data)
+	_draws = StateSync.draws_of(state_data).duplicate(true)
 
 
 ## Guards against the UI asking this client to act for somebody else. It cannot

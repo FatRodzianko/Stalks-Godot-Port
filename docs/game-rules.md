@@ -1186,7 +1186,9 @@ The original had no saved games. The port adds them (decisions.md D452).
 - **Names.** A save with the same name as another replaces it, after asking.
 - **Kinds.** A single-player save loads only as a single-player game, from
   SINGLE PLAYER. A hosted game is saved by its host, once it has started, and
-  loads only online, from HOST ONLINE. A client cannot save yet.
+  loads only online, from HOST ONLINE. Any other player can save it too, once
+  it has started; loading their save makes them the host, with every other
+  seat held, the old host's included (decisions.md D454).
 - **A loaded hosted game** opens in a new, invite-only lobby. Each player's
   seat is held for their Steam account: they get it back, with its money and
   stalks, when they join. Nobody else can take it unless the host frees it

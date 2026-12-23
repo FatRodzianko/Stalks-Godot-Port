@@ -203,6 +203,7 @@ static func take_over(
 	library: ContentLibrary,
 	host_player_id: StringName,
 	rng_state: int,
+	draw_record: Dictionary = {},
 ) -> Dictionary:
 	var refused: String = MatchSetup.why_not_take_over(state)
 	if not refused.is_empty():
@@ -217,9 +218,13 @@ static func take_over(
 
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = state.settings.rng_seed
-	session._authority = MatchAuthority.new(
-		state, MatchSetup.new_pipeline(state.settings, library), rng
-	)
+	var pipeline: YearPipeline = MatchSetup.new_pipeline(state.settings, library)
+	# The departed host's event bags, from the last snapshot (D454), so an
+	# event does not come round again early. A record this build cannot read
+	# (other content) leaves fresh bags, which is how every migration worked
+	# before: worse than the real thing, but a match that carries on.
+	pipeline.restore_draw_record(draw_record)
+	session._authority = MatchAuthority.new(state, pipeline, rng)
 	# Remembered before the marker moves: the rooms they ran pass on (D279).
 	session._departed_host_id = state.hosted_by
 	# The match changed hands, so the board's host marker has to move with it.
@@ -1265,7 +1270,11 @@ func _broadcast_state(changed_player_id: StringName) -> void:
 ## The match as it stands, including how far its random stream has run, so a
 ## client that has to take over as host can carry on rather than restart it.
 func _snapshot() -> Dictionary:
-	return StateSync.encode_state(_authority.state, _authority.rng_state())
+	var snapshot: Dictionary = StateSync.encode_state(_authority.state, _authority.rng_state())
+	# The event bags as well, so a client holds everything a save or a
+	# migration needs (D454). A few event ids; empty in StalkleHeads.
+	snapshot[StateSync.KEY_DRAWS] = _authority.draw_record()
+	return snapshot
 
 
 # ------------------------------------------------------------------- connections

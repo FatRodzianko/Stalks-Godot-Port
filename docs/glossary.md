@@ -50,7 +50,7 @@ See decisions.md D308 and D332.
 escape menu, and carried on later from LOAD GAME on the title screen. It holds
 the snapshot, the year-by-year record and the base game's event bags, and a
 loaded game plays on exactly as it would have. Saved by a solo player or by
-a host; not by a client yet. See decisions.md D452, D453 and architecture.md
+a host, or by any player of an online game. See decisions.md D452-D454 and architecture.md
 §5.10.
 
 **Held seat / SEAT HELD** — in the lobby of a hosted game loaded from a save,

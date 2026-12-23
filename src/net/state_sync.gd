@@ -294,6 +294,27 @@ static func rng_state_of(data: Dictionary) -> int:
 	return int(data.get("rng_state", 0))
 
 
+## The key the host's snapshot carries the year pipeline's draw record under
+## (`YearPipeline.draw_record`: the base game's event bags), so any client
+## holds the whole match and can save it or take it over without dealing an
+## event again early (D454). Added by `HostSession._snapshot`, not by
+## `encode_state`, which has no pipeline to ask.
+const KEY_DRAWS: String = "draws"
+
+
+## Whether a snapshot carried the draw record. A host from before D454 sends
+## none, and a client that has none cannot save a base-game match faithfully.
+static func has_draws(data: Dictionary) -> bool:
+	return data.get(KEY_DRAWS) is Dictionary
+
+
+## The draw record a snapshot carried, or an empty one.
+static func draws_of(data: Dictionary) -> Dictionary:
+	if has_draws(data):
+		return data[KEY_DRAWS]
+	return {}
+
+
 static func decode_loan(data: Variant) -> LoanState:
 	if data == null or not data is Dictionary:
 		return null

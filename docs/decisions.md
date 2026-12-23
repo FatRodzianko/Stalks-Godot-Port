@@ -17544,6 +17544,26 @@ differently from how it would have; the owner accepted that.
 **No tamper check.** A single player who edits a save cheats only themself. A
 broken or edited file is refused with a reason.
 
+**A save file cannot run code, and the loader is not stricter than that.**
+Asked by the owner, 2026-12-22: could somebody send another player a
+malicious save? The file is read with object decoding off (`get_var(false)`),
+which is the only way Godot turns data into code, the same rule as the wire
+(D41); a file without the `STALKS-SAVE` header is not decoded at all. What a
+crafted file *can* do was tried by hand that day: a list replaced by a number
+is refused, but a player entry that is text, cash that is text, or a year's
+record that is a number loads into a broken match with script errors, and
+there is no size limit (the list reads every file whole). So the worst case is
+a crash or a broken game on the machine of somebody who copied the file into
+their own saves folder; nothing arrives over Steam. A checker of every field's
+type and range was weighed (about two hours, plus a second description of the
+format to keep in step) and **not built, by the owner's choice**. If it is
+built later: required fields only for what the game cannot do without,
+missing fields default as now so old saves still load, unknown fields
+ignored, limits at the game's real maximums (no low cap on the year: a match
+played on never ends), save files only (not the wire), and a test that a full
+save of each mode passes it. Measured sizes that day: 22-39 KB for ten years
+(one to ten players), 250-300 KB for 99 years with ten players.
+
 **Owner decisions, 2026-12-22.**
 - Saving is allowed whenever the escape menu is open: year 0, mid-year, the
   result screen, and a match played on past its end. There is no moment inside
@@ -17665,4 +17685,43 @@ the start, and a freed seat taken by a different Steam account.
 
 **Placeholder wording**, for the owner: SEAT HELD, SEAT FREE, AWAY, FREE
 SEAT, MAKE PUBLIC, the lobby's status lines, and the refusal above.
+
+
+### D454 - Clients save too: the event bags travel with the match (save-load phase 3)
+
+**Asked by the owner, 2026-12-22**, after phase 2 (D453) passed in play.
+
+**The one thing a client lacked was the base game's event bags.** Every
+client already held every number (D105) and the whole record (D118), but the
+bags live in the host's year pipeline, outside `GameState`. A client's save
+without them would deal events again early. So the host's snapshot now
+carries `YearPipeline.draw_record()` under `StateSync.KEY_DRAWS`. It is added
+in `HostSession._snapshot`, so it goes with every snapshot: a few event ids,
+empty in StalkleHeads. Not sent only with the year: a client's copy has to be
+whole whenever it is asked for, and the cost is small.
+
+**A client saves from its own seat.** `ClientSession.can_save` is true once
+the match is under way and a snapshot with the bags has arrived; SAVE GAME
+then appears on its escape menu. The save is an online one. Loading it makes
+that player the host, with every other seat held, the old host's included
+(D453).
+
+**A host from an older build** sends no bags, so its clients are not offered
+SAVE GAME rather than writing a save that would play differently. An older
+client ignores the new key. The key is not in the wire fingerprint (D351
+hashes RPCs only), so the two builds still talk.
+
+**It also fixes host migration in the base game.** A client taking a match
+over used to start with fresh bags, so an event could come round again early
+(the gap noted under D105). `HostSession.take_over` now takes the departed
+host's bags from the last snapshot. A record this build cannot read leaves
+fresh bags, as before.
+
+**Proved by `test_save_load_online.gd`.** A base-game match and a StalkleHeads
+match are played over the wire with trades. The host's save and the client's
+save are each loaded, played on four years with the same trades, and compared
+field by field, every year included. A new host's bags are compared with the
+old host's. Checked against the fault put back by hand: with the bags left
+out of the snapshot, the base-game comparison and the new host's bags both
+fail.
 
