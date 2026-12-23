@@ -586,7 +586,7 @@ func _on_delete_save_requested(path: String, save_name: String) -> void:
 	_delete_prompt.ask(
 		"Delete the save named \"%s\"? This cannot be undone." % save_name,
 		"Delete",
-		"Keep it",
+		"Cancel",
 	)
 
 

@@ -195,6 +195,8 @@ func test_deleting_a_save_asks_first() -> void:
 	if host.delete_prompt() == null:
 		return
 	assert_true(SaveGame.exists("Friday"), "nothing deleted before the answer")
+	var cancel: Button = host.delete_prompt().find_child("CancelButton", true, false)
+	assert_eq(cancel.text, "Cancel")
 	_press(host.delete_prompt(), "ConfirmButton")
 	assert_false(SaveGame.exists("Friday"), "deleted on yes")
 	assert_eq(menu.save_list().rows().size(), 0, "and gone from the list")

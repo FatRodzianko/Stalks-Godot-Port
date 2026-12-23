@@ -17548,8 +17548,8 @@ broken or edited file is refused with a reason.
 shown in yellow (the Theme's `Caution` variation, already used for notices)
 so a save is clearly seen to have happened, while "Give the save a name." and
 any refusal stay `Faint`; and the replace prompt's button reads **Cancel**
-instead of "Keep it". The delete prompt on the title screen still says "Keep
-it": only the replace prompt was asked about.
+instead of "Keep it". The title screen's delete prompt was changed to
+**Cancel** too, on the owner's yes the same day.
 
 **A save file cannot run code, and the loader is not stricter than that.**
 Asked by the owner, 2026-12-22: could somebody send another player a
