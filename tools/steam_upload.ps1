@@ -81,12 +81,12 @@ if (Test-Path $stray) {
 }
 
 # The license notices have to go with every copy (docs/decisions.md D445).
-# An export does not write them, so they are copied in here, every time.
-$licenses = Join-Path $PSScriptRoot "..\THIRD_PARTY_LICENSES.txt"
+# Every export writes them beside the game (addons/license_export, D455), so
+# a build without them was not made by an export of this project.
+$licenses = Join-Path $ContentRoot "THIRD_PARTY_LICENSES.txt"
 if (-not (Test-Path $licenses)) {
-    throw "Missing THIRD_PARTY_LICENSES.txt in the project folder. Build it with tools/build_license_file.gd."
+    throw "THIRD_PARTY_LICENSES.txt is missing from the build. Export again; the License Export plugin writes it."
 }
-Copy-Item -Path $licenses -Destination $ContentRoot -Force
 
 $outputDir = Split-Path -Parent $ContentRoot
 $appScript = Join-Path $outputDir "app_build_$AppId.vdf"

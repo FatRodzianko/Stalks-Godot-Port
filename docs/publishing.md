@@ -68,8 +68,8 @@ generated fresh each time rather than committed.
    ```
 
    It checks the folder holds a real build, refuses if `steam_appid.txt` has
-   found its way in, copies `THIRD_PARTY_LICENSES.txt` in beside the game
-   (decisions.md D445), lists exactly what will be uploaded, and prints the
+   found its way in or `THIRD_PARTY_LICENSES.txt` is missing (every export
+   writes it, decisions.md D455), lists exactly what will be uploaded, and prints the
    upload command. It does **not** upload unless you add `-Run`.
 
 3. Read the file list it printed. Five files: `StalksStalksStalks.exe`,
@@ -90,6 +90,31 @@ generated fresh each time rather than committed.
 
 7. Give the `testing` branch a password on the **Builds** page, and give that
    password to whoever is testing with you.
+
+---
+
+### Preparing a build for an upload of your own
+
+`tools\steam_upload.ps1` is one way to upload. Whatever way you use, the
+folder you upload is prepared the same way:
+
+1. Raise `config/version` in `project.godot` ([exporting.md](exporting.md) §5).
+2. Close every Godot editor window. An open editor holds the Steam plugin's
+   library, and the export then fails to load it (`Error copying library`).
+3. Empty the folder the build goes to.
+4. Export, naming the folder, so it does not depend on the path saved in this
+   computer's `export_presets.cfg` (which is not in the repository):
+
+   ```
+   & <godot> --headless --path . --export-release "Windows Release" "..\stalks-release\StalksStalksStalks.exe"
+   ```
+
+5. Check the folder holds exactly five files, dated today:
+   `StalksStalksStalks.exe`, `StalksStalksStalks.pck`,
+   `THIRD_PARTY_LICENSES.txt` (written by the export itself, D455),
+   `libgodotsteam.windows.template_release.x86_64.dll` and `steam_api64.dll`.
+6. Check it does **not** hold `steam_appid.txt`, a `.console.exe` or a `.pdb`.
+7. Upload that folder.
 
 ---
 

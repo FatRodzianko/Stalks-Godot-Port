@@ -102,7 +102,7 @@ at their defaults:
 | Setting | Value | Why |
 |---|---|---|
 | **Export Path** | `../stalks-build/StalksStalksStalks.exe` | Where the build is written. Relative, and starting `../` means *the folder next to the project*, so builds never land inside the repository where they could be committed by accident. |
-| **Resources → Filters to exclude** | `tools/*, tests/*, addons/gut/*, addons/news_flow_chart/*, audio-auditions/*, reference-images/*, steam-store-images/*, .gutconfig.json, steam_appid.txt` | Leaves the developer tools, the test suite, the News Flow Chart editor tool and the Steam App ID file out of the finished build. `audio-auditions/` and `reference-images/` are gitignored folders of other people's recordings and photos: Godot packs a gitignored folder like any other, so they must be named here (decisions.md D445). `steam-store-images/` holds the Steam store and library art, which players never need inside the game. Set this on **both** presets. Valve's guidance is that the App ID file should not ship. |
+| **Resources → Filters to exclude** | `tools/*, tests/*, addons/gut/*, addons/news_flow_chart/*, addons/license_export/*, audio-auditions/*, reference-images/*, steam-store-images/*, .gutconfig.json, steam_appid.txt` | Leaves the developer tools, the test suite, the News Flow Chart and License Export editor tools and the Steam App ID file out of the finished build. `audio-auditions/` and `reference-images/` are gitignored folders of other people's recordings and photos: Godot packs a gitignored folder like any other, so they must be named here (decisions.md D445). `steam-store-images/` holds the Steam store and library art, which players never need inside the game. Set this on **both** presets. Valve's guidance is that the App ID file should not ship. |
 | **Binary Format → Architecture** | `x86_64` | Ordinary 64-bit Windows. |
 | **Debug → Export Console Wrapper** | on | Produces a second small `.console.exe` that prints output to a terminal. Useful when something goes wrong on another machine. |
 
@@ -290,9 +290,13 @@ libgodotsteam.windows.template_debug.x86_64.dll     4.3 MB   the GDExtension
 steam_api64.dll                                     319 KB   Valve's library
 ```
 
-`THIRD_PARTY_LICENSES.txt` is not in that list because an export does not write
-it. `tools/steam_upload.ps1` copies it in. If you hand a build to somebody any
-other way, copy it from the project root into the folder yourself.
+Every export also writes `THIRD_PARTY_LICENSES.txt` beside the game (it was
+added after that list was taken). The **License Export** editor plugin
+(`addons/license_export/`, decisions.md D455) builds it at each export, from
+the editor's **Project > Export** window or the command line alike, so there
+is no step to remember. The plugin is switched on in `project.godot`; if a
+build ever lacks the file, check **Project > Project Settings > Plugins**
+lists **License Export** as enabled.
 
 **The version number** is `config/version` in `project.godot`. The title screen
 shows it, and the export writes it into the `.exe`'s properties because the

@@ -6,8 +6,11 @@ extends RefCounted
 ## Godot and GodotSteam (MIT) and the Terminus font (SIL Open Font License) all
 ## ask for their notice to go with every copy. Godot's own text, and that of
 ## the libraries inside it, is read from the engine, so it matches the version
-## the game is exported with. Rebuild the file after changing the engine or the
-## Steam plugin: tools/build_license_file.gd.
+## the game is exported with. Every export writes it beside the game
+## (addons/license_export, D455). The copy in the project folder is for people
+## reading the repository: rebuild it after changing the engine or the Steam
+## plugin with tools/build_license_file.gd (test_release_files.gd fails until
+## you do).
 
 const PATH: String = "res://THIRD_PARTY_LICENSES.txt"
 const GODOTSTEAM_LICENSE: String = "res://addons/godotsteam/license.md"

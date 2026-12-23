@@ -17735,3 +17735,38 @@ fail.
 
 **Confirmed in play, 2026-12-22.** The owner ran manual-testing.md CY on two
 computers and reported every step passed.
+
+
+### D455 - Every export writes the license notices
+
+**Asked by the owner, 2026-12-23,** while preparing 1.0.1 for an upload by
+their own process: why does the build need a manual step for a file that is
+generated?
+
+**Until now it did, and for no good reason.** D445 made the notices
+(`THIRD_PARTY_LICENSES.txt`) a file in the project folder, written by
+`tools/build_license_file.gd`, and had `tools/steam_upload.ps1` copy it into
+the build. Godot's export writes no license file for any game, so a build
+exported and uploaded any other way shipped without the notices unless
+somebody remembered.
+
+**Now the export writes it.** `addons/license_export/` is an editor plugin,
+switched on in `project.godot`, that hooks the export (`EditorExportPlugin`).
+It builds the text with `LicenseFile.build()` when the export starts and
+writes it beside the game when the export ends, for the editor's
+**Project > Export** window and a command-line export alike. Built at the
+start because building it at the end made a command-line export print
+"RID allocations ... leaked at exit" errors when it quit (checked by hand:
+none with the build at the start, none without the plugin). The build carries
+the text fresh, so it cannot lag an engine or plugin update.
+
+**The project folder's copy stays,** for people reading the repository, and
+`test_release_files.gd` still fails when it is stale. The upload script no
+longer copies the file in: it refuses a build without it. The plugin's own
+scripts are left out of exports by the presets' exclude filter
+(exporting.md), like the News Flow Chart's.
+
+**Checked by hand on 2026-12-23:** a release export into an empty folder
+wrote the five files, with `THIRD_PARTY_LICENSES.txt` byte for byte the
+project's copy, and no errors.
+
