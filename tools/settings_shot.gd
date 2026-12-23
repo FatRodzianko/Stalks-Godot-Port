@@ -18,6 +18,9 @@ extends Control
 ## `-- --tab=save_page` opens the escape menu's save page (D452), and
 ## `-- --tab=saves` the title screen's list of saved games, filled from a few
 ## saves written to a temporary folder that is emptied on the way out.
+## `-- --tab=save_done` saves from that page, through the real path, and shows
+## what it says after; `-- --tab=save_replace` saves the same name twice, which
+## opens the "replace this save?" prompt.
 ## `-- --tab=host_saves` is that list on HOST ONLINE, with hosted saves.
 ## `-- --tab=lobby` opens a new game's lobby, and `-- --tab=loaded_lobby` a
 ## hosted save's (D452), on a direct connection, with three seats held and one
@@ -77,6 +80,21 @@ func _process(_delta: float) -> void:
 		_stage.game().start_match(solo)
 		_stage.game().show_pause_menu()
 		_stage.game().pause_menu().show_save_page()
+		return
+	if pause_args.has("--tab=save_done") or pause_args.has("--tab=save_replace"):
+		SaveGame.folder = SHOT_SAVES
+		_empty_shot_saves()
+		var saving: GameSettings = GameSettings.new()
+		saving.player_count = 1
+		saving.rng_seed = 777
+		_stage.game().start_match(saving)
+		_stage.game().show_pause_menu()
+		var menu: PauseMenu = _stage.game().pause_menu()
+		menu.show_save_page()
+		# Through the real save path: the first saves, the second asks to replace.
+		menu.save_requested.emit("Solo run")
+		if pause_args.has("--tab=save_replace"):
+			menu.save_requested.emit("Solo run")
 		return
 	if pause_args.has("--tab=saves"):
 		_write_shot_saves()

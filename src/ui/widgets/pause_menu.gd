@@ -157,7 +157,7 @@ func show_save_page() -> void:
 	_glossary_page.visible = false
 	_save_page.visible = true
 	_save_name_field.text = SaveGame.default_name(_state)
-	_save_note.text = SAVE_NOTE
+	show_save_result(SAVE_NOTE)
 	_save_name_field.grab_focus()
 	_save_name_field.select_all()
 
@@ -168,9 +168,19 @@ func is_showing_save_page() -> bool:
 
 
 ## What happened to a save: written, or why not. The screen host's answer to
-## `save_requested`.
-func show_save_result(message: String) -> void:
+## `save_requested`. A save that was written says so in yellow (`Caution`), so
+## the player sees that something happened; anything else stays `Faint`.
+func show_save_result(message: String, saved: bool = false) -> void:
 	_save_note.text = message
+	if saved:
+		_save_note.theme_type_variation = &"Caution"
+	else:
+		_save_note.theme_type_variation = &"Faint"
+
+
+## The save note's look, by Theme type variation. For tests.
+func save_note_style() -> StringName:
+	return _save_note.theme_type_variation
 
 
 ## The save page's name field. For tests.

@@ -65,6 +65,7 @@ func test_saving_writes_the_game_and_says_so() -> void:
 	_save_from_menu(host, "Friday")
 	assert_true(SaveGame.exists("Friday"))
 	assert_string_contains(host.pause_menu().save_note(), "Friday")
+	assert_eq(host.pause_menu().save_note_style(), &"Caution", "said in yellow")
 	assert_eq(SaveGame.entries(SaveGame.KIND_SINGLE)[0].year, 3)
 
 
@@ -73,6 +74,7 @@ func test_a_save_needs_a_name() -> void:
 	_save_from_menu(host, "   ")
 	assert_eq(SaveGame.entries(SaveGame.KIND_SINGLE).size(), 0)
 	assert_eq(host.pause_menu().save_note(), "Give the save a name.")
+	assert_eq(host.pause_menu().save_note_style(), &"Faint", "not in the saved color")
 
 
 func test_saving_over_a_save_of_the_same_name_asks_first() -> void:
@@ -86,6 +88,8 @@ func test_saving_over_a_save_of_the_same_name_asks_first() -> void:
 	if host.replace_prompt() == null:
 		return
 	assert_true(host.replace_prompt().is_open())
+	var cancel: Button = host.replace_prompt().find_child("CancelButton", true, false)
+	assert_eq(cancel.text, "Cancel")
 	assert_eq(SaveGame.entries(SaveGame.KIND_SINGLE)[0].year, 1, "nothing replaced before the answer")
 
 	_press(host.replace_prompt(), "ConfirmButton")

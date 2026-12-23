@@ -6688,7 +6688,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 6. Click **SAVE GAME**.
 7. Check the name box says "Stalks Stalks Stalks, year 3 of 10".
 8. Click **SAVE**.
-9. Check the line under the name says it was saved.
+9. Check the line under the name says it was saved, in yellow.
 10. Write down your cash and the stalks you hold.
 11. Click **BACK**, then **BACK TO THE GAME**.
 12. Click **Ready for New Year**.
@@ -6696,7 +6696,7 @@ Needs the soundtrack, so use an exported build or the main folder.
 14. Change the name to the one saved in step 8, "Stalks Stalks Stalks, year 3 of 10".
 15. Click **SAVE**.
 16. Check a box asks whether to replace that save.
-17. Click **Keep it**.
+17. Click **Cancel**.
 18. Click **LEAVE TO TITLE SCREEN**, then **Leave**.
 19. On **SINGLE PLAYER**, check **LOAD GAME** is left of **START**.
 20. Click **HOST ONLINE** and check **LOAD GAME** is not there.

@@ -439,7 +439,7 @@ func _on_save_requested(save_name: String) -> void:
 	_replace_prompt.ask(
 		"Replace the save named \"%s\"?" % cleaned,
 		"Replace",
-		"Keep it",
+		"Cancel",
 	)
 
 
@@ -452,7 +452,7 @@ func _write_save(save_name: String) -> void:
 		return
 	var problem: String = SaveGame.write(_session.save_record(save_name))
 	if problem.is_empty():
-		_pause_menu.show_save_result("Saved as \"%s\"." % save_name)
+		_pause_menu.show_save_result("Saved as \"%s\"." % save_name, true)
 	else:
 		_pause_menu.show_save_result(problem)
 

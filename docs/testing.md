@@ -1393,7 +1393,7 @@ style needs adding to `is_placeholder`.
 **`test_save_load_screens.gd`: the screens, through `Main`.**
 - SAVE GAME is on the escape menu and offers the game and year as a name.
 - A save needs a name; saving says it was saved.
-- A save of the same name asks first, and "Keep it" writes nothing.
+- A save of the same name asks first, and "Cancel" writes nothing; "Saved as" is in yellow (`Caution`), other notes `Faint`.
 - LOAD GAME is on SINGLE PLAYER, not HOST ONLINE.
 - The list opens and BACK closes it; an empty list says so.
 - A load opens the board at the saved year, or the result screen for a

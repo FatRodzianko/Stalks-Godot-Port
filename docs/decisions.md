@@ -17544,6 +17544,13 @@ differently from how it would have; the owner accepted that.
 **No tamper check.** A single player who edits a save cheats only themself. A
 broken or edited file is refused with a reason.
 
+**After play, 2026-12-22, the owner asked for two touches:** "Saved as" is
+shown in yellow (the Theme's `Caution` variation, already used for notices)
+so a save is clearly seen to have happened, while "Give the save a name." and
+any refusal stay `Faint`; and the replace prompt's button reads **Cancel**
+instead of "Keep it". The delete prompt on the title screen still says "Keep
+it": only the replace prompt was asked about.
+
 **A save file cannot run code, and the loader is not stricter than that.**
 Asked by the owner, 2026-12-22: could somebody send another player a
 malicious save? The file is read with object decoding off (`get_var(false)`),
