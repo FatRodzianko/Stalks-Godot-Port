@@ -17549,7 +17549,8 @@ shown in yellow (the Theme's `Caution` variation, already used for notices)
 so a save is clearly seen to have happened, while "Give the save a name." and
 any refusal stay `Faint`; and the replace prompt's button reads **Cancel**
 instead of "Keep it". The title screen's delete prompt was changed to
-**Cancel** too, on the owner's yes the same day.
+**Cancel** too, on the owner's yes the same day. All three touches passed by hand on
+2026-12-23.
 
 **A save file cannot run code, and the loader is not stricter than that.**
 Asked by the owner, 2026-12-22: could somebody send another player a
