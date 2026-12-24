@@ -5,8 +5,8 @@ extends RefCounted
 ##
 ## **Only things a player sets once and expects to stay set.** Right now that
 ## is the effect volume, the music volume and equalizer, the display size and
-## mode, whether the CRT effect is on, the "Jiggle Physics" gag and its
-## strength, whether the year's news panel appears,
+## mode, whether the CRT effect is on, "Colorblind Mode", the "Jiggle Physics"
+## gag and its strength, whether the year's news panel appears,
 ## and whether a BUY that borrows on margin asks first. The bar for adding
 ## anything else is high.
 ##
@@ -58,6 +58,11 @@ const DEFAULT_FULLSCREEN: bool = true
 ## every frame. A player who has never heard of it should see the game the way
 ## it was drawn. See docs/decisions.md D94.
 const DEFAULT_CRT_EFFECT: bool = false
+
+## **Off until it is asked for.** "Colorblind Mode" shows the game's reds as
+## magentas. Off, the game keeps the colors it was drawn in. See
+## docs/decisions.md D456.
+const DEFAULT_COLORBLIND_MODE: bool = false
 
 ## **Off until it is asked for.** "Jiggle Physics" is a gag: whatever is
 ## clicked or scrolled sways for a moment, and its neighbors with it. See
@@ -115,6 +120,9 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 ## Whether to draw the game through the CRT shader.
 var crt_effect: bool = DEFAULT_CRT_EFFECT
 
+## Whether the game's reds are shown as magentas.
+var colorblind_mode: bool = DEFAULT_COLORBLIND_MODE
+
 ## Whether the picture wobbles after a click or a scroll, and how hard.
 var jiggle_physics: bool = DEFAULT_JIGGLE_PHYSICS
 var jiggle_amount: int = DEFAULT_JIGGLE_AMOUNT
@@ -171,6 +179,9 @@ static func load_from(path: String = "") -> UserSettings:
 	settings.crt_effect = ConfigValues.read_bool(
 		file, SECTION_DISPLAY, "crt_effect", DEFAULT_CRT_EFFECT
 	)
+	settings.colorblind_mode = ConfigValues.read_bool(
+		file, SECTION_DISPLAY, "colorblind_mode", DEFAULT_COLORBLIND_MODE
+	)
 	settings.jiggle_physics = ConfigValues.read_bool(
 		file, SECTION_DISPLAY, "jiggle_physics", DEFAULT_JIGGLE_PHYSICS
 	)
@@ -207,6 +218,7 @@ func save_to(path: String = "") -> void:
 	file.set_value(SECTION_AUDIO, "music_lofi_rate_khz", music_lofi_rate_khz)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	file.set_value(SECTION_DISPLAY, "crt_effect", crt_effect)
+	file.set_value(SECTION_DISPLAY, "colorblind_mode", colorblind_mode)
 	file.set_value(SECTION_DISPLAY, "jiggle_physics", jiggle_physics)
 	file.set_value(SECTION_DISPLAY, "jiggle_amount", jiggle_amount)
 	file.set_value(SECTION_GAME, "show_news", show_news)

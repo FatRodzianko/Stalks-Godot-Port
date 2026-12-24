@@ -104,7 +104,7 @@ func crt_overlay() -> CrtOverlay:
 
 ## Built whether or not the effect is wanted, because the settings panel
 ## toggles it live and needs something already there to toggle. It carries the
-## "Jiggle Physics" setting too (D433).
+## "Jiggle Physics" setting too (D433), and "Colorblind Mode" (D456).
 func _build_the_crt_effect() -> void:
 	_crt = CrtOverlay.new()
 	_crt.target = _screen
@@ -114,6 +114,7 @@ func _build_the_crt_effect() -> void:
 	var stored: UserSettings = UserSettings.load_from()
 	_crt.enable(stored.crt_effect)
 	_crt.enable_jiggle(stored.jiggle_physics, stored.jiggle_amount)
+	_crt.enable_colorblind(stored.colorblind_mode)
 	# Nothing is drawn in a headless run, so there it would never finish.
 	if DisplayServer.get_name() != "headless":
 		_crt.warm_up()

@@ -1233,6 +1233,13 @@ after it, so between wobbles there is no material and no cost. The wave lives
 once, in `src/ui/jiggle.gdshaderinc`, included by both shaders. Like the CRT,
 it moves the finished picture and never a control, so layout is untouched.
 
+**And "Colorblind Mode"** (decisions.md D456), a third shader for the same slot
+that swaps the reds in `Palette` for magentas. With neither of the others drawing
+it goes straight on `Screen`. With one of them drawing, it is drawn into a
+640x360 `SubViewport` that `CrtOverlay` builds the first time it is needed, and
+the CRT and wobble shaders read that picture instead of the game's. Which colors
+are swapped, and for what, is `ColorblindColors`.
+
 ### A Godot gotcha worth knowing
 
 `queue_free()` is **deferred to the end of the frame**. Emptying a container with it

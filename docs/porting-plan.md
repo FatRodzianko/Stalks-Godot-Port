@@ -611,6 +611,9 @@ Kept here so the record of what exists stays in one place.
   unticked. A click or a scroll sways what was clicked, and its neighbors more
   weakly, for half a second (D434, D435); the controls never move. Off by default
   and free when off.
+- **"Colorblind Mode"** — **done 2026-12-24** (D456). One tick box in Settings,
+  after CRT, that shows the game's reds as magentas. Off by default, and the
+  picture is then exactly what it was.
 - **The display path rebuilt** — **done 2026-11-17** (D96). The game is drawn
   into a `SubViewport` at 640x360 and enlarged by a whole number to fit the
   window. This is what let the CRT effect run at the monitor's resolution,

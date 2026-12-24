@@ -43,6 +43,12 @@ extends Node
 ## near the click wobble too, each as one piece, weaker and a little later the
 ## further away they are (D435, `JiggleNeighbors`). A click on empty space, or
 ## on something as big as a whole panel, wobbles only what is near it.
+##
+## **And it runs "Colorblind Mode" (D456)**, for the same reason: the one
+## material slot. With neither of the others drawing, the swap goes straight on
+## the target. With one of them drawing, the swap is drawn into a small picture
+## of its own first and the other reads that instead of the game's, so the CRT
+## and wobble shaders know nothing about it. Off, that picture is not drawn.
 
 
 ## How the settings panel finds this without knowing where it is.
@@ -54,6 +60,9 @@ const MATERIAL: ShaderMaterial = preload("res://src/ui/crt_screen.tres")
 
 ## The wobble on its own, for while the CRT effect is off.
 const JIGGLE_MATERIAL: ShaderMaterial = preload("res://src/ui/jiggle_screen.tres")
+
+## The color swap of "Colorblind Mode".
+const COLORBLIND_MATERIAL: ShaderMaterial = preload("res://src/ui/colorblind_screen.tres")
 
 ## How long one wobble takes to die away, in seconds.
 const JIGGLE_SECONDS: float = 0.5
@@ -93,6 +102,13 @@ var _wanted: bool = false
 ## Whether "Jiggle Physics" is ticked, and its slider, 0 to 100.
 var _jiggle_wanted: bool = UserSettings.DEFAULT_JIGGLE_PHYSICS
 var _jiggle_percent: int = UserSettings.DEFAULT_JIGGLE_AMOUNT
+
+## Whether "Colorblind Mode" is ticked.
+var _colorblind_wanted: bool = UserSettings.DEFAULT_COLORBLIND_MODE
+
+## The game's picture with its colors swapped, for the CRT effect and the
+## wobble to read. Built the first time the setting is on; null until then.
+var _swapped: SubViewport
 
 ## The materials that still have to be drawn once, so that the graphics driver
 ## compiles them at launch. One a frame, first in the list first. See `warm_up`.
@@ -171,17 +187,34 @@ func is_enabled() -> bool:
 	return _wanted
 
 
+## Turns "Colorblind Mode" on or off wherever this is in the tree.
+static func apply_colorblind(tree: SceneTree, on: bool) -> void:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var overlay: CrtOverlay = node as CrtOverlay
+		if overlay != null:
+			overlay.enable_colorblind(on)
+
+
+func enable_colorblind(on: bool) -> void:
+	_colorblind_wanted = on
+	_put_it_on_or_take_it_off()
+
+
+func is_colorblind_enabled() -> bool:
+	return _colorblind_wanted
+
+
 ## Draws the CRT material for one frame, then the jiggle material for one frame
-## with no wobble in it.
+## with no wobble in it, then the color swap for one.
 ##
 ## **The driver compiles a shader the first time it is drawn**, and that froze
 ## the game for about 130 ms when a player first ticked the CRT box (D437), and
 ## about 50 ms at the first wobble (D436). Called by `Stage` at launch, where
 ## nobody sees it: the splash has only begun to fade in, and black through the
-## CRT shader is black. With the CRT effect on, the jiggle material waits until that
-## is switched off: until then it is not used.
+## CRT shader is black. With the CRT effect on, the other two wait until that is
+## switched off.
 func warm_up() -> void:
-	_to_warm = [MATERIAL, JIGGLE_MATERIAL]
+	_to_warm = [MATERIAL, JIGGLE_MATERIAL, COLORBLIND_MATERIAL]
 	_put_it_on_or_take_it_off()
 
 
@@ -312,8 +345,14 @@ func _put_it_on_or_take_it_off() -> void:
 	if target == null:
 		return
 	if source != null:
-		MATERIAL.set_shader_parameter("picture", source)
-		JIGGLE_MATERIAL.set_shader_parameter("picture", source)
+		var picture: Texture2D = _picture_to_read()
+		MATERIAL.set_shader_parameter("picture", picture)
+		JIGGLE_MATERIAL.set_shader_parameter("picture", picture)
+		COLORBLIND_MATERIAL.set_shader_parameter("picture", source)
+	if _colorblind_wanted:
+		# Until then its lists are empty and it swaps nothing, so the one frame
+		# it is drawn for at launch looks the same with the setting off.
+		ColorblindColors.hand_to(COLORBLIND_MATERIAL)
 	MATERIAL.set_shader_parameter("enlargement", float(enlargement))
 	var pixels: float = JIGGLE_MOST_PIXELS * float(_jiggle_percent) / 100.0
 
@@ -331,6 +370,35 @@ func _put_it_on_or_take_it_off() -> void:
 		RenderingServer.frame_post_draw.connect(_on_warm_up_drawn, CONNECT_ONE_SHOT)
 
 
+## What the CRT effect and the wobble read: the game's own picture, or the one
+## with its colors swapped while "Colorblind Mode" is on.
+func _picture_to_read() -> Texture2D:
+	if not _colorblind_wanted:
+		if _swapped != null:
+			_swapped.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		return source
+	if _swapped == null:
+		_build_the_swapped_picture()
+	_swapped.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	return _swapped.get_texture()
+
+
+## A picture the size of the game's, holding one rectangle that draws the game
+## through the color swap.
+func _build_the_swapped_picture() -> void:
+	_swapped = SubViewport.new()
+	_swapped.size = Vector2i(source.get_size())
+	_swapped.disable_3d = true
+	_swapped.gui_disable_input = true
+	var rect: ColorRect = ColorRect.new()
+	rect.size = source.get_size()
+	rect.material = COLORBLIND_MATERIAL
+	# A blend of two colors is neither of them, and would not be swapped.
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_swapped.add_child(rect)
+	add_child(_swapped)
+
+
 ## Crosses off whichever material the frame really drew, which is not always the
 ## one it was connected for: a setting may have changed in between.
 func _on_warm_up_drawn() -> void:
@@ -340,8 +408,8 @@ func _on_warm_up_drawn() -> void:
 
 ## The CRT material whenever the CRT effect is on, wobbling or not; the jiggle
 ## material while a wobble runs without it; at launch, whatever `warm_up` still
-## has to draw; otherwise none at all, which is the picture exactly as it is
-## with both settings off.
+## has to draw; then the color swap if "Colorblind Mode" is on; otherwise none
+## at all, which is the picture exactly as it is with every setting off.
 func _material_now() -> ShaderMaterial:
 	if _wanted:
 		return MATERIAL
@@ -349,6 +417,8 @@ func _material_now() -> ShaderMaterial:
 		return JIGGLE_MATERIAL
 	if not _to_warm.is_empty():
 		return _to_warm[0]
+	if _colorblind_wanted:
+		return COLORBLIND_MATERIAL
 	return null
 
 

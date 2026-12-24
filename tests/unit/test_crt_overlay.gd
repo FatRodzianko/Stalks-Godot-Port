@@ -39,6 +39,7 @@ func before_each() -> void:
 
 	var known: UserSettings = UserSettings.load_from()
 	known.crt_effect = false
+	known.colorblind_mode = false
 	known.jiggle_physics = false
 	known.jiggle_amount = UserSettings.DEFAULT_JIGGLE_AMOUNT
 	known.save_to()
@@ -502,7 +503,7 @@ func test_the_click_itself_says_where_it_was() -> void:
 	assert_eq(overlay._pointer, Vector2(100, 30), "in picture pixels, past the black bars")
 
 
-func test_both_effects_are_drawn_once_at_launch_so_their_first_use_does_not_freeze() -> void:
+func test_every_effect_is_drawn_once_at_launch_so_their_first_use_does_not_freeze() -> void:
 	var rect: ColorRect = _something_to_draw_on()
 	var overlay: CrtOverlay = _overlay_on(rect)
 	overlay.enable(false)
@@ -514,6 +515,10 @@ func test_both_effects_are_drawn_once_at_launch_so_their_first_use_does_not_free
 	overlay._on_warm_up_drawn()
 	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "then the wobble")
 	assert_eq(overlay.jiggle_energy(), 0.0, "and still")
+
+	overlay._on_warm_up_drawn()
+	assert_eq(rect.material, CrtOverlay.COLORBLIND_MATERIAL, "then the color swap")
+	assert_false(overlay.is_colorblind_enabled(), "without switching the setting on")
 
 	overlay._on_warm_up_drawn()
 	assert_null(rect.material, "gone after one frame each")
@@ -532,7 +537,118 @@ func test_with_the_crt_effect_on_the_launch_draw_waits_until_it_is_off() -> void
 	overlay.enable(false)
 	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "the wobble's turn now")
 	overlay._on_warm_up_drawn()
+	overlay._on_warm_up_drawn()
 	assert_null(rect.material)
+
+
+# ------------------------------------------------- colorblind mode (D456)
+# The swap itself is a shader and is not checked here; which colors it is given
+# is, in `test_colorblind_colors.gd`.
+
+
+func _picture() -> ImageTexture:
+	return ImageTexture.create_from_image(Image.create_empty(640, 360, false, Image.FORMAT_RGBA8))
+
+
+func _overlay_reading(picture: Texture2D, target: CanvasItem) -> CrtOverlay:
+	var overlay: CrtOverlay = _overlay_on(target)
+	overlay.source = picture
+	return overlay
+
+
+func test_colorblind_mode_goes_straight_on_the_picture() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var picture: ImageTexture = _picture()
+	var overlay: CrtOverlay = _overlay_reading(picture, rect)
+
+	overlay.enable_colorblind(true)
+	assert_eq(rect.material, CrtOverlay.COLORBLIND_MATERIAL)
+	assert_eq(rect.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "pixel art stays nearest")
+	assert_eq(CrtOverlay.COLORBLIND_MATERIAL.get_shader_parameter("picture"), picture)
+
+	overlay.enable_colorblind(false)
+	assert_null(rect.material, "off: the picture exactly as it was")
+
+
+func test_with_colorblind_mode_off_the_other_effects_read_the_game_itself() -> void:
+	var picture: ImageTexture = _picture()
+	var overlay: CrtOverlay = _overlay_reading(picture, _something_to_draw_on())
+
+	overlay.enable(true)
+
+	assert_eq(CrtOverlay.MATERIAL.get_shader_parameter("picture"), picture)
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("picture"), picture)
+	assert_eq(overlay.find_children("*", "SubViewport", true, false).size(), 0, "nothing extra is drawn")
+
+
+func test_the_crt_effect_and_the_wobble_read_the_swapped_picture() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var picture: ImageTexture = _picture()
+	var overlay: CrtOverlay = _overlay_reading(picture, rect)
+	overlay.enable(true)
+
+	overlay.enable_colorblind(true)
+	assert_eq(rect.material, CrtOverlay.MATERIAL, "the tube keeps the material slot")
+	assert_eq(rect.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR, "and its own filter")
+	var swapped: SubViewport = overlay.find_children("*", "SubViewport", true, false)[0]
+	assert_eq(swapped.size, Vector2i(640, 360), "the size of the game's picture")
+	assert_eq(CrtOverlay.MATERIAL.get_shader_parameter("picture"), swapped.get_texture())
+	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("picture"), swapped.get_texture())
+
+	overlay.enable_colorblind(false)
+	assert_eq(CrtOverlay.MATERIAL.get_shader_parameter("picture"), picture, "the game itself again")
+	assert_eq(swapped.render_target_update_mode, SubViewport.UPDATE_DISABLED, "and the copy is not drawn")
+
+
+func test_a_wobble_hands_back_to_colorblind_mode() -> void:
+	var rect: ColorRect = _something_to_draw_on()
+	var overlay: CrtOverlay = _overlay_reading(_picture(), rect)
+	overlay.enable_colorblind(true)
+	overlay.enable_jiggle(true, 50)
+
+	overlay.kick_jiggle()
+	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL)
+
+	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 2.0)
+	assert_eq(rect.material, CrtOverlay.COLORBLIND_MATERIAL)
+
+
+func test_the_game_switches_colorblind_mode_to_whatever_was_saved() -> void:
+	assert_false(_stage().crt_overlay().is_colorblind_enabled())
+
+	var asked_for: UserSettings = UserSettings.load_from()
+	asked_for.colorblind_mode = true
+	asked_for.save_to()
+
+	assert_true(_stage().crt_overlay().is_colorblind_enabled())
+
+
+func test_the_colorblind_box_works_at_once_and_remembers() -> void:
+	var overlay: CrtOverlay = _overlay_on(_something_to_draw_on())
+	var panel: SettingsPanel = PanelScene.instantiate()
+	add_child_autofree(panel)
+	var box: CheckBox = panel.get_node("%ColorblindCheck")
+	assert_false(box.button_pressed)
+
+	box.button_pressed = true
+	assert_true(overlay.is_colorblind_enabled(), "on at once")
+	assert_true(UserSettings.load_from().colorblind_mode, "and written down")
+
+	box.button_pressed = false
+	assert_false(overlay.is_colorblind_enabled())
+	assert_false(UserSettings.load_from().colorblind_mode)
+
+
+func test_the_colorblind_box_shows_the_saved_state_when_the_panel_reopens() -> void:
+	var panel: SettingsPanel = PanelScene.instantiate()
+	add_child_autofree(panel)
+	var asked_for: UserSettings = UserSettings.load_from()
+	asked_for.colorblind_mode = true
+	asked_for.save_to()
+
+	panel.refresh()
+
+	assert_true((panel.get_node("%ColorblindCheck") as CheckBox).button_pressed)
 
 
 # ------------------------------------------------- which neighbors (D435)

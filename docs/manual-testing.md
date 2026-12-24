@@ -468,6 +468,47 @@ a click opens a pop-up, the elements behind it finish their sway and bend the
 pop-up's edge for that half second. The development overlay in the top-left
 corner does not wobble, for the same reason it is not drawn through the CRT
 effect.
+
+### A8q. Colorblind Mode
+
+1. Start the game.
+2. Click SETTINGS.
+3. Check there is a row labeled Colorblind Mode, after the CRT row.
+4. Check its box is unticked.
+5. Click SINGLE PLAYER.
+6. Set the Game dropdown to StalkleHeads.
+7. Start the game.
+8. Click Ready for New Year until the year is 5.
+9. Close the news.
+10. Click COMPANY.
+11. Click PRICE.
+12. Check the bars for falling years are salmon.
+13. Press Escape.
+14. Click the pause menu's settings.
+15. Tick Use colorblind colors.
+16. Click BACK.
+17. Press Escape.
+18. Check the bars for falling years are now magenta.
+19. Check the bars for rising years are still green.
+20. Click RANKINGS.
+21. Check the dot under READY is magenta.
+22. Press Escape.
+23. Click the pause menu's settings.
+24. Tick the CRT box.
+25. Check the picture curves and the magentas are still there.
+26. Untick the CRT box.
+27. Untick Use colorblind colors.
+28. Click BACK.
+29. Press Escape.
+30. Check the bars are salmon and green again.
+31. Tick Use colorblind colors again, the same way.
+32. Quit the game and start it again.
+33. Click SETTINGS.
+34. Check Use colorblind colors is still ticked.
+
+**Known, and not a fault:** other red text, such as an event's headline, turns
+magenta too (decisions.md D456).
+
 ### A8j. The window, the picture inside it, and where clicks land
 
 The game is drawn at 640x360 and enlarged by a whole number to fit the window

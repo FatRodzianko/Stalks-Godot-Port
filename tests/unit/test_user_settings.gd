@@ -183,6 +183,20 @@ func test_the_crt_effect_survives_a_round_trip() -> void:
 	assert_true(UserSettings.load_from(TEST_PATH).crt_effect)
 
 
+func test_colorblind_mode_is_off_until_somebody_asks_for_it() -> void:
+	# The game keeps its own colors otherwise (D456).
+	var fresh: UserSettings = UserSettings.load_from("user://no_such_file.cfg")
+	assert_false(fresh.colorblind_mode)
+
+
+func test_colorblind_mode_survives_a_round_trip() -> void:
+	var settings: UserSettings = UserSettings.new()
+	settings.colorblind_mode = true
+	settings.save_to(TEST_PATH)
+
+	assert_true(UserSettings.load_from(TEST_PATH).colorblind_mode)
+
+
 func test_jiggle_physics_is_off_until_somebody_asks_for_it() -> void:
 	# A gag, not a default (D433).
 	var fresh: UserSettings = UserSettings.load_from("user://no_such_file.cfg")

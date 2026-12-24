@@ -1,7 +1,8 @@
 class_name SettingsPanel
 extends VBoxContainer
-## Sound, music volume, resolution, fullscreen, the CRT effect, "Jiggle Physics"
-## and whether the year's news panel appears, in one widget used in two places.
+## Sound, music volume, resolution, fullscreen, the CRT effect, "Colorblind
+## Mode", "Jiggle Physics" and whether the year's news panel appears, in one
+## widget used in two places.
 ##
 ## The title screen's Settings tab and the in-match pause menu show the same
 ## controls, exactly as the original did — its pause menu reused the title
@@ -50,6 +51,7 @@ var _revert_prompt: ConfirmPanel
 @onready var _resolution_option: OptionButton = %ResolutionOption
 @onready var _fullscreen_check: CheckBox = %FullscreenCheck
 @onready var _crt_check: CheckBox = %CrtCheck
+@onready var _colorblind_check: CheckBox = %ColorblindCheck
 @onready var _jiggle_check: CheckBox = %JiggleCheck
 @onready var _jiggle_slider: HSlider = %JiggleSlider
 @onready var _jiggle_value: Label = %JiggleValue
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_resolution_option.item_selected.connect(_on_resolution_selected)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_crt_check.toggled.connect(_on_crt_toggled)
+	_colorblind_check.toggled.connect(_on_colorblind_toggled)
 	_jiggle_check.toggled.connect(_on_jiggle_toggled)
 	_jiggle_slider.value_changed.connect(_on_jiggle_amount_changed)
 	_news_check.toggled.connect(_on_news_toggled)
@@ -83,6 +86,7 @@ func refresh() -> void:
 	_show_current_music_volume()
 	_show_current_display()
 	_show_current_crt()
+	_show_current_colorblind()
 	_show_current_jiggle()
 	_show_current_news()
 
@@ -288,6 +292,20 @@ func _on_crt_toggled(on: bool) -> void:
 	CrtOverlay.apply(get_tree(), on)
 	var stored: UserSettings = UserSettings.load_from()
 	stored.crt_effect = on
+	stored.save_to()
+
+
+# ----------------------------------------------------------- colorblind mode
+
+func _show_current_colorblind() -> void:
+	_colorblind_check.set_pressed_no_signal(UserSettings.load_from().colorblind_mode)
+
+
+## Applied and saved at once, like the CRT box, and for the same reason.
+func _on_colorblind_toggled(on: bool) -> void:
+	CrtOverlay.apply_colorblind(get_tree(), on)
+	var stored: UserSettings = UserSettings.load_from()
+	stored.colorblind_mode = on
 	stored.save_to()
 
 

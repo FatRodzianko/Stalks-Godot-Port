@@ -17770,3 +17770,72 @@ scripts are left out of exports by the presets' exclude filter
 wrote the five files, with `THIRD_PARTY_LICENSES.txt` byte for byte the
 project's copy, and no errors.
 
+
+### D456 - "Colorblind Mode" swaps the game's reds for magentas
+
+**Date:** 2026-12-24. **Asked for by:** the owner, who asked whether the colors
+cause trouble for colorblind players. The owner's terms: the game and the CRT
+effect stay exactly as they are when the mode is off, and ideally it is a
+"palette swap". The owner chose a tick box over a list of types, and the words
+"Colorblind Mode" and "Use colorblind colors".
+
+**What was wrong.** Red against green is what the two common kinds of color
+blindness lose (protan and deutan). Most of the game says the same thing twice,
+with a sign, a word, a shape or a position. Three places used color alone,
+though each has a tooltip: the bars of the Company tab's PRICE chart, the READY
+dot in the rankings, and the bar beside a holding that hardly moved.
+
+**Decision.** One tick box in Settings, after CRT, off by default. On, the five
+reds in `Palette` are shown as magentas and nothing else changes:
+
+| Palette | Drawn | Shown as |
+|---|---|---|
+| `BEAR` | e5947a | f07ae0 |
+| `DANGER` | e5604f | d04be8 |
+| `BEAR_SLIGHT` | e6c6b7 | e8b8f4 |
+| `BANKRUPT` | 7a2f28 | 5f2f6e |
+| `MARGIN_HINT` | 955f4f | 8a5c96 |
+
+**Measured** as the CIEDE2000 distance between two colors after simulating each
+kind of color blindness at full strength (Vienot, Brettel and Mollon 1999;
+Brettel, Vienot and Mollon 1997 for tritan). Larger is easier to tell apart.
+
+| Pair | | Normal | Protan | Deutan | Tritan |
+|---|---|---|---|---|---|
+| Rise and fall | off | 52 | 17 | 9 | 50 |
+| | on | 52 | 53 | 39 | 50 |
+| Ready and not ready | off | 67 | 30 | 18 | 59 |
+| | on | 56 | 65 | 50 | 52 |
+| Small rise and small fall | off | 32 | 7 | 4 | 33 |
+| | on | 37 | 35 | 28 | 31 |
+
+**One swap, not one a type.** The same magentas work for protan and deutan, and
+tritan has no trouble with the game's own colors, so a list of types would have
+offered the same thing three times.
+
+**It is done on the finished picture**, by `colorblind_screen.gdshader`. The game
+is drawn in flat colors, so a pixel either is one of the reds, exactly, or it is
+left alone. Swapping `Palette` instead would have missed the copies of these
+colors in the Theme and in tinted sprites, and would have needed every screen
+rebuilt when the box is ticked. The cost: red text that is not about falling, such
+as an event's headline, turns magenta too.
+
+**Behind a dialog the game is dimmed**, which makes other reds. The lists in
+`src/ui/colorblind_colors.gd` carry the brightness behind each dimming panel (0.45
+behind a dialog, 0.3 behind the pause menu). `test_colorblind_colors.gd` fails if
+a new red in `Palette`, or a panel dimming by another amount, is not listed.
+Two dimming panels at once are not covered: the board behind both keeps its reds.
+
+**The CRT and wobble shaders are untouched.** With either drawing, the swap goes
+first into a picture of its own that they read in place of the game's. That
+picture is not drawn while the mode is off.
+
+**Checked in rendered frames on 2026-12-24.** Off: ten frames of a StalkleHeads
+match were identical to the build before, with the CRT effect off and on. On, with
+the CRT off: on the Company, Exchange and other StalkleHeads tabs, a base game
+behind the news panel and one behind the pause menu, only the listed reds changed
+and none was left. Ticking the box changed the very next frame, CRT off and on.
+
+**Not checked:** by a colorblind person; milder color blindness, which was not
+simulated; what it costs a slow graphics card. It does not help somebody who sees
+no color at all.

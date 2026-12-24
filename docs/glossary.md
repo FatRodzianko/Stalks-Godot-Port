@@ -1178,6 +1178,11 @@ near it sway too, more weakly, by a strength set on the slider beside the box. O
 (decisions.md D433 to D435). Not a CRT term, but drawn by the same
 material slot, which is why it is here.
 
+**Colorblind Mode** — a setting, off unless a player ticks it, that shows the
+game's reds as magentas, so that a player who cannot tell red from green can tell
+a fall from a rise (decisions.md D456). Not a CRT term either; it shares the same
+material slot.
+
 **Scanline** — one horizontal sweep of the electron beam. On a real tube the lines
 have gaps between them, which is the faint horizontal banding the effect draws.
 Here each line is a **beam** whose width depends on its brightness (D341): a dim

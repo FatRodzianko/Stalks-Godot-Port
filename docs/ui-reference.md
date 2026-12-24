@@ -434,7 +434,7 @@ between them (decisions.md D86).
 | **SINGLE PLAYER** | Your name, game, years, starting cash, loans (margin in StalkleHeads), seed, **START** |
 | **HOST ONLINE** | Game name, game, years, starting cash, max players, loans (margin in StalkleHeads), invite only, seed, **HOST ONLINE** |
 | **JOIN GAME** | The lobby list, with a search box and REFRESH. Loads when the tab is opened |
-| **SETTINGS** | Sound, music, resolution, fullscreen, CRT, news, margin |
+| **SETTINGS** | Sound, music, resolution, fullscreen, CRT, Colorblind Mode, Jiggle Physics, news, margin |
 
 Single Player and Host Online are **one panel**, not two. Years, starting cash,
 loans and seed are settings of the match and identical either way; what differs
