@@ -26,7 +26,7 @@ func _stalkleheads_state() -> GameState:
 	var state: GameState = _base_state()
 	state.market = EarningsMarket.new()
 	var tickers: Dictionary[StringName, StringName] = {
-		&"berry_bonds": &"BERRY", &"mutuals": &"MUTL", &"springfield": &"SPNG",
+		&"berry_bonds": &"BERRY", &"mutuals": &"MUTLX", &"springfield": &"SPNG",
 		&"pillows": &"PLLW", &"mafia": &"MAFIA", &"submissives": &"SUBS",
 		&"monorail": &"MONO", &"pgenron": &"PGEN", &"teamsters": &"TEAM",
 		&"stryker": &"STRYK",
@@ -129,18 +129,18 @@ func test_the_anonymous_flag_decides_not_the_id() -> void:
 func test_stalkleheads_lists_tickers_alphabetically_on_one_line() -> void:
 	var state: GameState = _stalkleheads_state()
 	var player: PlayerState = state.players[0]
-	# Board order would be MUTL, MAFIA, STRYK; alphabetical is not.
+	# Board order would be MUTLX, MAFIA, STRYK; alphabetical is not.
 	player.set_shares(&"mutuals", 1)
 	player.set_shares(&"mafia", 1)
 	player.set_shares(&"stryker", 1)
 
 	assert_eq(
 		RankingHoldings.owned_labels(state, player),
-		PackedStringArray(["MAFIA", "MUTL", "STRYK"]),
+		PackedStringArray(["MAFIA", "MUTLX", "STRYK"]),
 	)
 	assert_eq(
 		RankingHoldings.tooltip_section(state, player),
-		"MAFIA, MUTL, STRYK",
+		"MAFIA, MUTLX, STRYK",
 	)
 
 

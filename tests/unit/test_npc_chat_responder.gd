@@ -124,7 +124,7 @@ func test_a_company_is_named_by_ticker_whole_name_or_a_word_only_it_has() -> voi
 	var responder: NpcChatResponder = _responder()
 	var pillow: StalkState = _stalk_by_ticker("PLLW")
 	var enron: StalkState = _stalk_by_ticker("PGEN")
-	var index: StalkState = _stalk_by_ticker("MUTL")
+	var index: StalkState = _stalk_by_ticker("MUTLX")
 	assert_eq(responder.understand("PLLW", _state()).company_id, pillow.id)
 	assert_eq(responder.understand("what about the pillows one", _state()).company_id, pillow.id)
 	assert_eq(responder.understand("thoughts on PG&Enron", _state()).company_id, enron.id)

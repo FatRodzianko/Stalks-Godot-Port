@@ -293,3 +293,40 @@ func test_lofi_sits_in_the_music_tab() -> void:
 	var tab: MusicTab = (load("res://src/ui/screens/stalkleheads/music_tab.tscn") as PackedScene).instantiate()
 	add_child_autofree(tab)
 	assert_not_null(tab.lofi())
+
+
+## 16 bits took two characters and 8 one, so a click shrank the whole middle
+## column of the tab and moved the list beside it (decisions.md D457).
+func test_no_setting_changes_the_size_or_place_of_anything_on_the_tab() -> void:
+	Audio.set_music_lofi_on(false)
+	Audio.set_music_lofi_bits(LoFiRules.CLEAN_BITS)
+	Audio.set_music_lofi_rate_khz(LoFiRules.CLEAN_RATE_KHZ)
+	var tab: MusicTab = (load("res://src/ui/screens/stalkleheads/music_tab.tscn") as PackedScene).instantiate()
+	# The game's Theme, whose font the widths are for.
+	tab.theme = load("res://assets/themes/stalks_theme.tres") as Theme
+	add_child_autofree(tab)
+	tab.size = Vector2(460, 240)
+	await wait_physics_frames(2)
+	var by_default: Dictionary[String, Rect2] = _places(tab)
+	assert_gt(by_default[str(tab.get_path_to(tab.lofi()))].size.x, 0.0, "laid out")
+	for on: bool in [false, true]:
+		for bits: int in LoFiRules.BITS:
+			for rate: int in LoFiRules.RATES_KHZ:
+				Audio.set_music_lofi_on(on)
+				Audio.set_music_lofi_bits(bits)
+				Audio.set_music_lofi_rate_khz(rate)
+				await wait_physics_frames(2)
+				var places: Dictionary[String, Rect2] = _places(tab)
+				var moved: PackedStringArray = []
+				for path: String in by_default:
+					if places[path] != by_default[path]:
+						moved.append("%s %s, was %s" % [path, places[path], by_default[path]])
+				assert_eq("; ".join(moved), "", "on %s, %d bit, %d kHz" % [on, bits, rate])
+
+
+## Where every control on `tab` is and how big, by its path.
+func _places(tab: MusicTab) -> Dictionary[String, Rect2]:
+	var places: Dictionary[String, Rect2] = {}
+	for node: Node in tab.find_children("*", "Control", true, false):
+		places[str(tab.get_path_to(node))] = (node as Control).get_global_rect()
+	return places

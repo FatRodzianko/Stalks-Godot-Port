@@ -17839,3 +17839,25 @@ and none was left. Ticking the box changed the very next frame, CRT off and on.
 **Not checked:** by a colorblind person; milder color blindness, which was not
 simulated; what it costs a slow graphics card. It does not help somebody who sees
 no color at all.
+
+### D457 - MUTLX, a LO-FI box that keeps its size, and Long Johnson
+
+**Date:** 2026-12-25. **Asked for by:** the owner, after player tests of 1.0.1.
+
+**The mutual fund's ticker is `MUTLX`**, not `MUTL`: five characters ending in an
+X, as real mutual funds' tickers do. Its id is still `mutuals` and its name is
+unchanged. Five characters is what the SYM columns already hold (`STRYK`). The
+ticker is read from the fund's file each time it is shown; no saved game, network
+message or golden record holds it. Older entries here that say `MUTL` are left as
+they were written.
+
+**The LO-FI box keeps one size.** Each readout was as wide as its number. With
+the bits and the rate both at one digit, neither held the column open, so the
+MUSIC tab's middle column went from 119 px to 116 and the track list grew by 3.
+Both numbers now always take two characters (`MusicLoFi.VALUE_CHARS`), which is
+the size they have at 16 bits and 44 kHz. A longer setting added to `LoFiRules`
+would need that number raised; `test_music_lofi.gd` checks every setting.
+
+**The GOSSIP source's full name is "Long Johnson"**, not "Large Johnson". The
+name shown beside the whisper, "L. Johnson", fits both. The look lock's own copy
+of the news keeps the old name: it is a fixed copy on purpose (D402).

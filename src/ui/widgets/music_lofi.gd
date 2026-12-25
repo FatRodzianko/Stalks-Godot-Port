@@ -17,6 +17,10 @@ extends VBoxContainer
 ## it is crushing the sound: set below clean and LO-FI on.
 
 
+## The width of a readout's number, in characters: "16" and "44" are the longest
+## there are. Held, so a one-digit setting leaves the tab as it is (D457).
+const VALUE_CHARS: int = 2
+
 @onready var _on: Button = %LoFiButton
 @onready var _bits_box: Control = %BitsBox
 @onready var _rate_box: Control = %RateBox
@@ -36,6 +40,8 @@ func _ready() -> void:
 		button.icon = MusicIcon.texture(MusicIcon.Shape.STEP_DOWN, Color.WHITE)
 	for button: Button in [_bits_cruder, _rate_cruder]:
 		button.icon = MusicIcon.texture(MusicIcon.Shape.PLAY, Color.WHITE)
+	for value: Label in [_bits, _rate]:
+		value.custom_minimum_size.x = VALUE_CHARS * CellRow.CELL_WIDTH
 	_on.toggled.connect(_on_lofi_button_toggled)
 	_bits_cleaner.pressed.connect(_on_bits_cleaner_pressed)
 	_bits_cruder.pressed.connect(_on_bits_cruder_pressed)

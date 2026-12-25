@@ -51,11 +51,12 @@ var years: String = "6"
 ## `--seed N` (read by tools/stalkleheads_shot.gd): another match than the usual
 ## one. A failed company's page (D405): `--seed 708 --years 6 --company MAFIA`
 ## fails with no revenue left, `--seed 713 --years 5 --company MONO` on price.
-## The index fund's page (D406): `--company MUTL` adds `company_fund_price`, its
+## The index fund's page (D406): `--company MUTLX` adds `company_fund_price`, its
 ## PRICE chart, and `company_fund_list`, scrolled to COMPANIES IN THE FUND, then
 ## `company_fund_list_sym` and `company_fund_list_price`, the list sorted by a
 ## click on SYM and on PRICE (D408). The fund's price splits in year 5 of
-## `--seed 705` (D409).
+## `--seed 705` (D409). The player holds four of the fund in that run, so
+## HOLDINGS shows its ticker.
 var company: String = ""
 
 
@@ -96,6 +97,8 @@ func run() -> void:
 	session.request_buy(me, companies[0].id, 5)
 	session.request_buy(me, companies[7].id, 12)
 	session.request_buy(me, companies[3].id, 3)
+	if String(session.state().stalk_by_id(EarningsMarket.INDEX_ID).definition.ticker) == company:
+		session.request_buy(me, EarningsMarket.INDEX_ID, 4)
 	if case == "worst":
 		var player: PlayerState = session.state().player_by_id(me)
 		for company: CompanyState in companies:
@@ -226,6 +229,11 @@ func run() -> void:
 	await _shot(screen, "messages")
 	tabs.select_tab(MarketTabs.Tab.MUSIC)
 	await _shot(screen, "music")
+	# LO-FI with one readout, then both, at a single digit (D457). Not saved.
+	for rate: int in [LoFiRules.CLEAN_RATE_KHZ, LoFiRules.RATES_KHZ[-1]]:
+		Audio._apply_lofi(true, 8, rate)
+		Audio.music_lofi_changed.emit()
+		await _shot(screen, "music_lofi_8_bit_%d_khz" % rate)
 
 	# `--worst` only: the Market tab with the P/E's change at the largest the
 	# game produced in 300 seeded matches of 20 years, +41.1 (decisions.md
