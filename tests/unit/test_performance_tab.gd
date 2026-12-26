@@ -263,6 +263,30 @@ func test_the_charts_are_the_years_of_the_match() -> void:
 	assert_eq(_tab().worth_chart().series()[1][3], float(all.cost))
 
 
+## The owner's case: prices down $100 and $100 of dividends is a bar at $0,
+## which the hover has to explain.
+func test_a_bars_hover_splits_prices_from_dividends() -> void:
+	_play()
+	var result: EarningsYearResult = _state().history[1] as EarningsYearResult
+	var paid: int = 0
+	for stalk_id: StringName in _me().records:
+		paid += _me().records[stalk_id].dividends
+	var booked: int = 0
+	for year: int in range(1, 5):
+		booked += PerformanceReadouts.dividends_in(_me(), _state(), year)
+	assert_gt(paid, 0, "set-up: something paid")
+	assert_eq(booked, paid, "the years' dividends are the DIV column's")
+	result.stalks_years[&"p0"].gain = 0
+	result.dividends[&"p0"] = 100
+	_screen.refresh()
+	var chart: DrawnChart = _tab().gains_chart()
+	await wait_physics_frames(2)
+	var plot: Rect2i = chart.plot_rect()
+	var width: int = ChartGeometry.slot_width(chart.slot_count(), plot)
+	var over_year_2: Vector2 = Vector2(plot.position.x + width * 1.5, plot.position.y + 5)
+	assert_eq(chart._get_tooltip(over_year_2), "Year 2\nPrices -$100\nDividends +$100\nTotal $0")
+
+
 func test_interest_shows_only_after_borrowing() -> void:
 	_play()
 	var row: CellRow = _tab().fact_row(PerformanceTab.Fact.INTEREST)

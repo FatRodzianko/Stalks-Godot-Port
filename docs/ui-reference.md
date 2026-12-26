@@ -341,7 +341,8 @@ PAID 10 before them, BY INDUSTRY one of 22. Six lines show and the rest scroll; 
 stays under them, drawn as the next line. A stalk sold out keeps its line: HELD 0, AVG
 PAID to % blank. Clicking a stalk's line opens its Company page; an industry's does
 nothing. Below a bright rule: a line chart (NET WORTH: You, Market; or PAID VS WORTH:
-Worth, Paid), the signed bars STALK GAINS, BY YEAR, and SUMMARY (15, 7, 11): Largest,
+Worth, Paid), the signed bars STALK GAINS, BY YEAR (a bar's hover splits it into prices and
+dividends), and SUMMARY (15, 7, 11): Largest,
 Industries, Best, Worst, and Interest paid once there is some. Side panel shut, and
 over the tab when opened.
 

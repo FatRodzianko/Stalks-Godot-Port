@@ -542,6 +542,9 @@ One machine. What it should look like is in ui-reference.md, "PERFORMANCE"
 26. Sell all 10 there.
 27. Click PERFORMANCE.
 28. Check the line is still there, with HELD 0 and a figure under SOLD.
+29. Rest the mouse on year 2 of STALK GAINS, BY YEAR.
+30. Check the hover gives Prices, Dividends and Total, and the first two add up to the
+    third.
 
 ### A8j. The window, the picture inside it, and where clicks land
 

@@ -10,7 +10,7 @@ extends Node
 ##
 ## Writes `performance`, `paid` (the chart switched to PAID VS WORTH),
 ## `industries` (the table switched to BY INDUSTRY), `side` (HOLDINGS open over
-## the tab) and `hover`. The first and third again as `_outlined`, every column
+## the tab), `hover` and `bar_hover` (year 3 of STALK GAINS). The first and third again as `_outlined`, every column
 ## framed. Prints any heading that does not fit and any figure that is cut off.
 ##
 ## `--case NAME` plays another match: `long` starts with a thousand times the
@@ -56,6 +56,7 @@ func run() -> void:
 	tabs.select_tab(MarketTabs.Tab.PERFORMANCE)
 	var tab: PerformanceTab = tabs.performance_tab()
 	await _table_shot(screen, "performance", tab.stalk_header(), tab.stalk_total())
+	await _bar_hover_shot(screen, tab.gains_chart())
 	tab.paid_button().button_pressed = true
 	tab.paid_button().pressed.emit()
 	await _shots.call("_shot", screen, "paid")
@@ -151,6 +152,28 @@ func _table_shot(screen: Control, view: String, header: CellRow, total: CellRow)
 	for frame: ReferenceRect in frames:
 		screen.remove_child(frame)
 		frame.queue_free()
+
+
+## The hover on year 3 of the gains chart, drawn under the mouse as the game does.
+func _bar_hover_shot(screen: Control, chart: DrawnChart) -> void:
+	var plot: Rect2i = chart.plot_rect()
+	var width: int = ChartGeometry.slot_width(chart.slot_count(), plot)
+	var mouse: Vector2 = Vector2(plot.position.x + width * 2.5, plot.position.y)
+	var label: Label = Label.new()
+	label.theme_type_variation = &"TooltipLabel"
+	label.text = chart._get_tooltip(mouse)
+	print("bar hover: %s" % label.text.replace("\n", " / "))
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = &"TooltipPanel"
+	panel.add_child(label)
+	panel.top_level = true
+	panel.z_index = 100
+	chart.add_child(panel)
+	await _shots.call("_settle")
+	panel.global_position = (chart.global_position + mouse).round()
+	await _shots.call("_shot", screen, "bar_hover")
+	chart.remove_child(panel)
+	panel.queue_free()
 
 
 ## The hover on the first holding, drawn where the game would put it.

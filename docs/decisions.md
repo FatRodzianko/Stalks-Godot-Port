@@ -17884,6 +17884,10 @@ margin call as a sale. So **the total always equals net worth, less the starting
 cash, plus what borrowing cost**; `test_performance_rules.gd` checks that through
 seeded matches of random trading in both games.
 
+**A year's bar is prices and dividends together**, so prices down $100 and $100 of
+dividends is a bar at $0. The owner met exactly that in the first build and read it
+as a fault, so the bar's hover now gives both parts and the total.
+
 **The market to compare with is My Mutuals and Me Inc.**, bought with all the
 starting cash when trading opened, its dividends put back in. It is something a
 player could have done; the index pays nothing and cannot be bought.

@@ -456,7 +456,11 @@ func _refresh_charts() -> void:
 		worth_tips.append("Year %d\n%s %s\n%s %s" % [
 			year, names[0], Palette.format_money(first), names[1], Palette.format_money(second),
 		])
-		gain_tips.append("Year %d\n%s" % [year, Palette.format_money_change(stalks.gain)])
+		var dividends: int = PerformanceReadouts.dividends_in(player, state, year)
+		gain_tips.append("Year %d\nPrices %s\nDividends %s\nTotal %s" % [
+			year, Palette.format_money_change(stalks.gain - dividends),
+			Palette.format_money_change(dividends), Palette.format_money_change(stalks.gain),
+		])
 	var lines: Array[PackedFloat32Array] = [first_line, second_line]
 	var span: int = CompanyTab.chart_span_years(state)
 	_worth_chart.set_minimum_slots(span)

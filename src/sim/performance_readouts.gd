@@ -199,6 +199,16 @@ static func stalks_year_in(player: PlayerState, state: GameState, year: int) -> 
 	return result.stalks_years[player.id]
 
 
+## The part of `stalks_year_in`'s gain that was dividends. The rest is prices, a
+## bankruptcy being a price that fell to nothing. 0 in a year with no gain on
+## record, so the two never disagree.
+static func dividends_in(player: PlayerState, state: GameState, year: int) -> int:
+	var result: EarningsYearResult = MarketReadouts.result_for_year(state, year)
+	if result == null or not result.stalks_years.has(player.id):
+		return 0
+	return result.dividends.get(player.id, 0)
+
+
 static func _return_on_start(state: GameState, worth: float) -> float:
 	var start: float = float(state.settings.starting_cash)
 	if start <= 0.0:
