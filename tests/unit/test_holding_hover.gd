@@ -50,6 +50,10 @@ func _buy_one(row: StalkState) -> void:
 	_screen.refresh()
 
 
+func _figures_of(stalk_id: StringName) -> PerformanceReadouts.Figures:
+	return PerformanceReadouts.of_stalk(_session.state().player_by_id(&"p0"), _session.state(), stalk_id)
+
+
 # ------------------------------------------------------------- the readout
 
 func test_the_move_is_the_last_years_price_before_and_after() -> void:
@@ -106,7 +110,8 @@ func test_stalkleheads_holdings_show_the_full_name_and_the_years_move() -> void:
 	if holding == null:
 		return
 	var expected: String = TermTips.fit(HoldingRow.hover_text(
-		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
+		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id),
+		_figures_of(row.id),
 	))
 	assert_string_contains(expected, "%")
 	assert_eq(holding.tooltip_text, expected, "the whole row")
@@ -125,8 +130,10 @@ func test_the_base_game_holdings_show_the_same() -> void:
 	if holding == null:
 		return
 	assert_eq(holding.tooltip_text, TermTips.fit(HoldingRow.hover_text(
-		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id)
+		row.definition.display_name, MarketReadouts.year_move_percent(_session.state(), row.id),
+		_figures_of(row.id),
 	)))
+	assert_string_contains(holding.tooltip_text, "Paid $%d.0 each" % row.price)
 	assert_string_contains(holding.tooltip_text, "%")
 
 
@@ -158,4 +165,35 @@ func test_the_row_builds_the_coloured_hover_once_there_is_a_year() -> void:
 	var move: float = MarketReadouts.year_move_percent(_session.state(), row.id)
 	assert_eq(_move_line(tip).text, Palette.format_percent_change(move))
 	assert_eq(_move_line(tip).get_theme_color("font_color"), Palette.for_percent(move))
+	tip.free()
+
+
+# ------------------------------------------------- what was paid (D458)
+
+func _figures(held: int, cost: int, worth: int) -> PerformanceReadouts.Figures:
+	var figures: PerformanceReadouts.Figures = PerformanceReadouts.Figures.new()
+	figures.held = held
+	figures.cost = cost
+	figures.worth = worth
+	return figures
+
+
+func test_the_hover_says_what_was_paid_and_the_gain() -> void:
+	assert_eq(HoldingRow.hover_text("Meowly", 6.0, _figures(4, 1162, 1372)),
+		"Meowly\n+6%\nPaid $290.5 each\n+$210 (+18%)")
+	assert_eq(HoldingRow.hover_text("Meowly", 6.0, _figures(0, 0, 0)), "Meowly\n+6%", "nothing held")
+
+
+func test_the_gain_is_coloured_by_its_sign() -> void:
+	for case: Array in [[1372, Palette.BULL], [900, Palette.BEAR], [1162, Palette.TEXT_FAINT]]:
+		var tip: Control = HoldingRow.hover_tooltip("Meowly", 6.0, _figures(4, 1162, case[0]))
+		assert_eq((tip.get_node("Paid") as Label).text, "Paid $290.5 each")
+		assert_eq((tip.get_node("Gain") as Label).get_theme_color("font_color"), case[1], str(case[0]))
+		tip.free()
+
+
+## No record, no lines: a client of a host from before D458 is told nothing.
+func test_a_holding_with_no_record_shows_the_name_and_the_move_alone() -> void:
+	var tip: Control = HoldingRow.hover_tooltip("Meowly", 6.0)
+	assert_eq(tip.get_child_count(), 2)
 	tip.free()

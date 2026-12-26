@@ -429,6 +429,7 @@ static func year_end(
 			if held > 0 and row.has_value():
 				change.wipe_out_sales.append(MarginYearChange.Sale.make(row.id, held, row.price))
 				raised += held * row.price
+				PerformanceRules.book_sale(player, row.id, held, held * row.price)
 		change.written_off = player.margin_owed - raised
 		player.clear_holdings()
 		player.cash = 0
@@ -486,6 +487,7 @@ static func apply_forced_sale(player: PlayerState, state: GameState) -> Array[Ma
 	var plan: Array[MarginYearChange.Sale] = forced_sale_plan(player, state)
 	for sale: MarginYearChange.Sale in plan:
 		var proceeds: int = MoneyRules.times(sale.shares, sale.price)
+		PerformanceRules.book_sale(player, sale.stalk_id, sale.shares, proceeds)
 		player.add_shares(sale.stalk_id, -sale.shares)
 		var repaid: int = mini(proceeds, player.margin_owed)
 		player.margin_owed -= repaid

@@ -35,6 +35,8 @@ func _init(
 	state = game_state
 	_resolver = resolver
 	_rng = rng
+	# A match saved or hosted by a version that did not keep what was paid.
+	PerformanceRules.adopt_unrecorded(state)
 
 
 # -------------------------------------------------------------------- the actions

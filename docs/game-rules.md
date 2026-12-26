@@ -1201,3 +1201,45 @@ The original had no saved games. The port adds them (decisions.md D452).
   format and the same content. If a rule changed between the builds, the rest
   of the game plays by the new rule.
 
+## 17. What stalks have made you — **not in the original**
+
+The game keeps what each player has paid for and made from every stalk they ever
+bought (decisions.md D458). It is a record only: no price, dividend, loan or result
+depends on it. Whole dollars throughout.
+
+- **Cost.** What was paid for the stalks still held. A buy adds to it.
+- **A sale** takes away a part of the cost: cost × sold / held, rounded down. What
+  the sale brought in, less that part, is added to **sold**. Selling everything
+  takes all of the cost, so no dollar is lost to rounding.
+- **A split** changes nothing but the count, so the average paid halves.
+- **A bankruptcy** of the stalk, a loan default and a margin wipe-out book a sale
+  for nothing. A forced sale for a margin call books an ordinary sale.
+- **Dividends** are added as they are paid.
+- **Gain** = worth now − cost. **Total** = gain + sold + dividends.
+- **This year** is how much the total changed over the last year played. Buying or
+  selling at the market price does not move a total.
+
+All of a player's totals together are their net worth, less the cash they started
+with, plus the interest and penalties borrowing has cost them.
+
+### What stalks have made you: an example
+
+StalkleHeads, where a price above $300 splits:
+
+| What happens | Held | Cost | Average | Sold | Dividends |
+|---|---|---|---|---|---|
+| Buy 10 at $100 | 10 | $1,000 | $100 | | |
+| Buy 10 at $140 | 20 | $2,400 | $120 | | |
+| Sell 5 at $160 | 15 | $1,800 | $120 | +$200 | |
+| The price reaches $302 and splits to $151 | 30 | $1,800 | $60 | +$200 | |
+| A dividend of $1.20 a share | 30 | $1,800 | $60 | +$200 | $36 |
+
+Worth 30 × $151 = $4,530, so the gain is $2,730 and the total $2,966. Checked the
+other way: $800 from the sale + $36 + $4,530 − $2,400 paid = $2,966.
+
+### Return, and the market's
+
+**Return** is net worth against the starting cash, in percent. **The market's** is the
+same for that cash put into My Mutuals and Me Inc. when trading opened, at the end of
+year 1, with every dividend buying more of it. Fractions are kept, because nobody is
+really trading. **Difference** is one less the other, in points, from the two as shown.

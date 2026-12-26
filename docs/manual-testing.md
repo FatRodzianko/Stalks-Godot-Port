@@ -509,6 +509,40 @@ effect.
 **Known, and not a fault:** other red text, such as an event's headline, turns
 magenta too (decisions.md D456).
 
+### A8r. The PERFORMANCE tab
+
+One machine. What it should look like is in ui-reference.md, "PERFORMANCE"
+(decisions.md D458).
+
+1. Start the game.
+2. Click SINGLE PLAYER.
+3. Choose StalkleHeads.
+4. Start the game.
+5. Click PERFORMANCE.
+6. Check the table says None and both charts say they start once a year has been played.
+7. Click EXCHANGE.
+8. Click Ready for New Year.
+9. Close the NEWS panel.
+10. Buy 10 of any company.
+11. Rest the mouse on that company in HOLDINGS, on the right.
+12. Check the hover says what you paid each, and a gain of $0.
+13. Click Ready for New Year.
+14. Close the NEWS panel.
+15. Click PERFORMANCE.
+16. Check the company has a line, with its cost and what it is worth now.
+17. Rest the mouse on each heading and check it explains itself.
+18. Click the TOTAL heading twice and check the small arrow turns over.
+19. Click BY INDUSTRY.
+20. Check the company's industry has a line and the Total line has not changed.
+21. Click PAID VS WORTH.
+22. Check the chart's lines are now named Worth and Paid.
+23. Click BY STALK.
+24. Click the company's line.
+25. Check its Company page opens.
+26. Sell all 10 there.
+27. Click PERFORMANCE.
+28. Check the line is still there, with HELD 0 and a figure under SOLD.
+
 ### A8j. The window, the picture inside it, and where clicks land
 
 The game is drawn at 640x360 and enlarged by a whole number to fit the window

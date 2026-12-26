@@ -186,6 +186,47 @@ const DESK: String = (
 )
 
 
+# ------------------------------------------------------ the PERFORMANCE tab
+
+const RETURN: String = "How far your net worth is above or below the cash you started with."
+const MARKET_RETURN: String = (
+	"What your starting cash would have returned in My Mutuals and Me Inc. since trading opened, "
+	+ "with its dividends put back in."
+)
+const RETURN_DIFFERENCE: String = "Your return less the market's, in points."
+const AVERAGE_PAID: String = (
+	"What you paid per stalk, on average, for the stalks you hold.\n"
+	+ "After a split you hold twice as many, so it halves."
+)
+const COST: String = "What you paid for the stalks you hold."
+const GAIN: String = "What the stalks you hold are worth now, less what you paid for them."
+const GAIN_PERCENT: String = "The gain as a share of what you paid."
+const SOLD_GAIN: String = (
+	"What you made or lost on stalks you no longer hold, against what you paid for them.\n"
+	+ "Stalks lost to a bankruptcy count."
+)
+## The owner's words.
+const DIVIDENDS_RECEIVED: String = "Total dollars received through dividend payments."
+const TOTAL_THIS_YEAR: String = "How much the total changed at the last year end."
+const TOTAL_MADE: String = "Everything you have made or lost: the gain, what was sold, and the dividends."
+const WEIGHT: String = (
+	"Its share of your stalks and cash together.\n"
+	+ "The Total line shows how much is in stalks. The rest is your cash."
+)
+const INDUSTRY_LINES: String = (
+	"The industries you have bought from.\n"
+	+ "My Mutuals and Me Inc. and BERRY BONDS belong to none, so each has its own line."
+)
+const LARGEST_HOLDING: String = "The most you have in one stalk, or in cash if that is more, and its weight."
+const INDUSTRIES_HELD: String = "How many industries you hold stalks in, out of all of them."
+const BEST_STALK: String = "The stalk with the highest total so far, sold ones included."
+const WORST_STALK: String = "The stalk with the lowest total so far, sold ones included."
+const INTEREST_PAID: String = "All the interest added to what you borrowed on margin."
+const NET_WORTH_CHART: String = "Your net worth at each year end, and the same starting cash put in the market."
+const PAID_CHART: String = "What the stalks you held at each year end had cost you, and what they were worth."
+const STALK_GAINS_CHART: String = "What your stalks made or lost each year: prices, sales and dividends."
+
+
 ## Short interest, with the flag's threshold read from the rule itself.
 static func short_interest() -> String:
 	return (

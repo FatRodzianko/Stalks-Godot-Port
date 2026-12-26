@@ -165,7 +165,7 @@ several; the point of this suite is that the port does not.
 
 ## Current coverage
 
-2864 tests in 108 scripts (counted 2026-12-25, after D457; the test audit's fixes are D316-D331).
+2898 tests in 110 scripts (counted 2026-12-26, after D458; the test audit's fixes are D316-D331).
 
 A full run takes under ten minutes (D325). The networked tests account for most of that time — each one opens a real socket.
 
@@ -242,7 +242,9 @@ A full run takes under ten minutes (D325). The networked tests account for most 
 | `test_final_board.gd` | Looking at the board after the match: the result screen offering it, the board rebuilt from the session the match actually ended in rather than a fresh one, the bottom bar becoming the way back, that same button still readying up during a real match, going back and forth repeatedly, asking for a board when there is no match, and Play again surviving in a solo game where it is the only place it works (D122) | 8 |
 | `test_one_more_turn.gd` | **Just one more turn** (D308): playing on refused before the end and the second time; a continued match never ending again, its length unchanged, the years before identical and the same seed playing on the same way, in both modes; StalkleHeads keeping next year's draws; `game_over` once; money exact below the ceiling and saturating at it; the screens and pause menu through `Main`; see "Just one more turn" below | 19 |
 | `test_one_more_turn_networked.gd` | **Playing a networked match on** (D332), over a real socket after a match played to its end: only the host can, the client told without being moved, five continued years identical on both machines in both modes, no second `game_over`, the real winner kept, a client still reading the results holding the year, a leaver kept as an away seat and not waited for, a host alone playing on, Request to Play On naming the client once and deciding nothing, raw asks dropped after the host decided either way, a rematch and playing on ruling each other out, a promoted client never ending the match; the host's and client's result screens, the final board and `Main` with the owner's words | 24 |
-| `test_holding_hover.gd` | **The year's move on a held stalk** (D310, D314): the move from the latest year's prices, a split year compared by holding, the hover text, both modes' holding rows carrying it, and its color by sign; see "Holdings hover" below | 7 |
+| `test_holding_hover.gd` | **The year's move on a held stalk** (D310, D314): the move from the latest year's prices, a split year compared by holding, the hover text, both modes' holding rows carrying it, and its color by sign; what was paid each and the gain under it (D458); see "Holdings hover" below | 10 |
+| `test_performance_rules.gd` | **What stalks cost and made** (D458): the worked example of game-rules.md §17, rounding, splits, bankruptcies, loan defaults, margin sales and wipe-outs, the year's change; and, through seeded matches of random trading in both games, that the totals equal net worth less starting cash plus what borrowing cost | 13 |
+| `test_performance_tab.gd` | **The PERFORMANCE tab** (D458), on the real screen: the readouts (the market's return, weights, Largest, Best and Worst), the lines and their order, both tables' totals agreeing, sorting, a line opening its company, the charts' figures, interest only after borrowing, headings over figures, and the largest money there can be shortened, not cut off. *Not* covered: a real mouse click | 18 |
 | `test_ranking_holdings.gd` | **What a player owns, in the rankings tooltip (D336)**: base game full names in board order, one per line; StalkleHeads tickers alphabetically on one line, real tickers from the shipped content; one share enough; nothing owned and selling out reading "None"; each player their own list; BERRY BONDS never listed, holding only it reading as nothing, and the `investors_are_anonymous` flag deciding rather than the id; no share count in either mode; the row putting the list under the name and tags, the net worth giving the same tooltip and catching the mouse, a long name wrapping at `TermTips.MAX_CHARS` without losing words, and a caller passing no list getting the name alone | 16 |
 | `test_steam_identity.gd` | Everything around the Steam calls without making any: a player's Steam id surviving the snapshot and deliberately not being redacted, a lobby row taking the portrait that is its own and refusing one that is not, a player with no account never showing a blank, the supporter thank-you appearing only when it is earned, and every Steam-shaped question answering no when Steam is absent | 11 |
 | `test_splash_screen.gd` | The studio logo: that it ends, that it ends only once however many times it is told to, that a key or a mouse click gets rid of it while a key release does not, that it times out on its own, that a headless run never shows one, that it hands over to the menu, and that the fade takes the time its constants say - added after a timing change appeared to do nothing | 10 |
@@ -978,6 +980,8 @@ over ENet:
   - the ticker passes the hover to the row (empty tooltip, mouse passes)
   - the built tooltip's move is green, red or faint by its sign (D314), and the
     row builds it once there is a year
+  - what was paid each and the gain, colored by its sign, and neither line without
+    a record (D458)
 - **`tests/unit/test_margin_year.gd`:** the preview READY shows is exactly the sale the
   year makes. This is checked at four call depths, holding by holding, with the same
   shares, prices, total and wording.

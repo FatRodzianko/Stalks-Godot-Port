@@ -6628,7 +6628,7 @@ comments on both say so.
 **Packed and positional.** Each block is a packed array in a fixed order (design
 §9.2): `PackedFloat64Array` for reals, because they are `float` in `sim` (D130) and
 64 bits is the only width that arrives as the same number; `PackedInt32Array` for
-integers, or `PackedInt64Array` for a block holding a number past 2^31 (`_pack`).
+integers, or `PackedInt64Array` for a block holding a number past 2^31 (`pack`).
 That happens: three VALUE traders' cash passed four billion by year 99 of a
 ten-player match. A number's position says what it is, so both ends must hold the
 same content in the same order. **`EarningsMarket.content_key`** is a hash of every
@@ -17861,3 +17861,65 @@ would need that number raised; `test_music_lofi.gd` checks every setting.
 **The GOSSIP source's full name is "Long Johnson"**, not "Large Johnson". The
 name shown beside the whisper, "L. Johnson", fits both. The look lock's own copy
 of the news keeps the old name: it is a fixed copy on purpose (D402).
+
+### D458 - The PERFORMANCE tab: what stalks cost, and what they made
+
+**Date:** 2026-12-26. **Asked for by:** the owner, who approved it from pictures
+of the real game after three rounds. **Rules:** [game-rules.md](game-rules.md) §17.
+
+The game never recorded what a player paid. It now keeps, for every player and
+every stalk they have ever bought, five whole-dollar figures (`HoldingRecord`):
+the cost of what is held, what sales made, dividends received, and the total and
+the year's change as of the last year end. The PERFORMANCE tab (StalkleHeads) and
+two new lines in a holding's hover (both games) show them.
+
+**Average cost.** A partial sale takes the same share of the cost as of the
+holding. Selling the oldest stalks first would need every purchase kept, and a
+rule for the player to learn, to answer a question the game never asks.
+
+**A sold-out stalk stays listed**, with what it made. Otherwise the way to improve
+the table would be to sell the losers and see them vanish. A bankruptcy, a seizure
+for a loan and a margin wipe-out are booked as sales for nothing, a sale for a
+margin call as a sale. So **the total always equals net worth, less the starting
+cash, plus what borrowing cost**; `test_performance_rules.gd` checks that through
+seeded matches of random trading in both games.
+
+**The market to compare with is My Mutuals and Me Inc.**, bought with all the
+starting cash when trading opened, its dividends put back in. It is something a
+player could have done; the index pays nothing and cannot be bought.
+
+**WEIGHT is a share of stalks and cash together**, so the summary's Largest can be
+cash and means the same thing. It reaches 100% only with no cash. Money owed is not
+taken off.
+
+**Best and Worst go by TOTAL, in dollars.** By percent a tiny holding would win.
+Best must have made money and Worst lost it, else `--`, so one stalk is never both.
+
+**Turned down:** a weight bar in BY INDUSTRY (its room went to SOLD and DIV, without
+which an industry sold out showed a loss and nothing to explain it); total purchases
+against net worth (selling and buying again counts the same money twice; PAID VS
+WORTH is what is held only); a diversity score.
+
+**Other players' figures are not shown.** They travel in the snapshot with
+everything else (D105), which is what lets a promoted host carry them on. The new
+keys are optional: a snapshot or a save without them loads, and what is held is
+then taken as bought at its price on arrival (`PerformanceRules.adopt_unrecorded`),
+the charts reading 0 for the years before. No random number is drawn and no price
+depends on any of it, so the golden records did not change.
+
+**Sent packed.** The first version sent each figure as a named or loose value, and
+`test_wire.gd`'s size checks caught it: 21 KB a trade and a 258 KB welcome after 99
+years with ten players. As a list of ids and one packed array of figures, it is 15.9
+KB and 231 KB. That is close under the checks' 16 KB and 256 KB, though well under
+Steam's documented 512 KB. The next thing added to a snapshot should be packed too.
+
+**Chart values from a million up now read `10.6M`.** `ChartGeometry.label` wrote
+10,612,000 as `10612k`, and the five characters beside an axis cut the `k` off. This
+is every drawn chart's label, not only the new ones; below a million nothing changed.
+The new percentages shorten as money does (`+48.0K%`), because splits put no top on
+what a holding can gain.
+
+**Checked:** the tab rendered by `tools/stalkleheads_shot.tscn -- --performance` in
+five matches and compared by pixel with the approved pictures; figures at the most
+money there can be, by test. **Not checked:** by hand in an exported build, or
+online.

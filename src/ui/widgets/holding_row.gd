@@ -34,6 +34,10 @@ var _compact: bool = false
 var _full_name: String = ""
 var _year_move: float = NAN
 
+## What the holding cost and how it has done (D458), for the hover too. Null
+## when there is no record of it.
+var _figures: PerformanceReadouts.Figures = null
+
 
 func _ready() -> void:
 	_sell_button.pressed.connect(_on_sell_pressed)
@@ -75,7 +79,11 @@ func configure_as_header() -> void:
 
 ## `year_move` is the holding's move over the last year, in percent
 ## (`MarketReadouts.year_move_percent`), or NAN before the first year ends.
-func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> void:
+## `figures` is what it cost and how it has done (`PerformanceReadouts.of_stalk`).
+func display(
+	stalk: StalkState, shares_held: int, year_move: float = NAN,
+	figures: PerformanceReadouts.Figures = null,
+) -> void:
 	if _is_header:
 		return
 	_stalk_id = stalk.id
@@ -88,7 +96,8 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 		_name_label.set_full_text(stalk.definition.display_name)
 	_full_name = stalk.definition.display_name
 	_year_move = year_move
-	tooltip_text = TermTips.fit(hover_text(_full_name, year_move))
+	_figures = figures
+	tooltip_text = TermTips.fit(hover_text(_full_name, year_move, figures))
 	# Empty, so hovering the name falls through to the row's coloured tooltip:
 	# the name lets the mouse pass (MarqueeLabel), and Godot asks the first
 	# control up the tree that has tooltip text to build the tooltip (D314).
@@ -101,11 +110,31 @@ func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> voi
 
 
 ## What hovering a holding shows: the company's full name, and under it the
-## year's move ("+21%") when there has been a year. Static, for tests.
-static func hover_text(full_name: String, year_move: float) -> String:
-	if is_nan(year_move):
-		return full_name
-	return "%s\n%s" % [full_name, Palette.format_percent_change(year_move)]
+## year's move ("+21%") when there has been a year, then what was paid and the
+## gain (D458). Static, for tests.
+static func hover_text(
+	full_name: String, year_move: float, figures: PerformanceReadouts.Figures = null,
+) -> String:
+	var lines: PackedStringArray = [full_name]
+	if not is_nan(year_move):
+		lines.append(Palette.format_percent_change(year_move))
+	if figures != null and figures.is_open():
+		lines.append(paid_text(figures))
+		lines.append(gain_text(figures))
+	return "\n".join(lines)
+
+
+## "Paid $105.3 each": the average paid for the stalks still held.
+static func paid_text(figures: PerformanceReadouts.Figures) -> String:
+	return "Paid $%s each" % Palette.format_decimal(figures.average_cost(), 1)
+
+
+## "+$210 (+18%)": worth less cost, in dollars and as a share of the cost.
+static func gain_text(figures: PerformanceReadouts.Figures) -> String:
+	return "%s (%s)" % [
+		Palette.format_money_change(figures.gain()),
+		Palette.format_percent_change(figures.gain_percent()),
+	]
 
 
 ## Godot calls this to build the hover. The move gets its own line in
@@ -114,25 +143,34 @@ static func hover_text(full_name: String, year_move: float) -> String:
 func _make_custom_tooltip(_for_text: String) -> Object:
 	if _is_header or is_nan(_year_move):
 		return null
-	return hover_tooltip(_full_name, _year_move)
+	return hover_tooltip(_full_name, _year_move, _figures)
 
 
 ## The coloured hover: the name in the tooltip's own colour, then the move in
-## `Palette.for_percent`. Static, for tests and `tools/loan_shot.gd`.
-static func hover_tooltip(full_name: String, year_move: float) -> Control:
+## `Palette.for_percent`, then what was paid and the gain, colored by its sign
+## (D458). Static, for tests and `tools/loan_shot.gd`.
+static func hover_tooltip(
+	full_name: String, year_move: float, figures: PerformanceReadouts.Figures = null,
+) -> Control:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
-	var name_line: Label = Label.new()
-	name_line.theme_type_variation = &"TooltipLabel"
-	name_line.text = TermTips.fit(full_name)
-	box.add_child(name_line)
-	var move_line: Label = Label.new()
-	move_line.name = "Move"
-	move_line.theme_type_variation = &"TooltipLabel"
-	move_line.text = Palette.format_percent_change(year_move)
+	_add_hover_line(box, "Name", TermTips.fit(full_name))
+	var move_line: Label = _add_hover_line(box, "Move", Palette.format_percent_change(year_move))
 	move_line.add_theme_color_override("font_color", Palette.for_percent(year_move))
-	box.add_child(move_line)
+	if figures != null and figures.is_open():
+		_add_hover_line(box, "Paid", paid_text(figures))
+		var gain_line: Label = _add_hover_line(box, "Gain", gain_text(figures))
+		gain_line.add_theme_color_override("font_color", Palette.for_change(figures.gain()))
 	return box
+
+
+static func _add_hover_line(box: VBoxContainer, node_name: String, text: String) -> Label:
+	var line: Label = Label.new()
+	line.name = node_name
+	line.theme_type_variation = &"TooltipLabel"
+	line.text = text
+	box.add_child(line)
+	return line
 
 
 func set_trading_open(is_open: bool) -> void:

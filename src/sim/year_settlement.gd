@@ -27,6 +27,9 @@ static func settle(state: GameState, result: YearResult) -> void:
 	process_loans(state, result)
 	# Margin: interest, then the call or a wipe-out. Also before net worth.
 	process_margin(state, result)
+	# What each player's stalks made this year: after everything that can sell
+	# or seize one, and read by nothing below.
+	PerformanceRules.close_year(state, result)
 
 	# Net worth and standings.
 	for player: PlayerState in state.players:

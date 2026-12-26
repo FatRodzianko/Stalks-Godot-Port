@@ -171,6 +171,21 @@ static func format_percent_change(value: float) -> String:
 	return "%d%%" % whole
 
 
+## `format_percent_change` in at most `room` characters: "+4800%" while that
+## fits, else "+48.0K%", as `short_number` shortens. Splits multiply a holding,
+## so what it has gained has no top.
+static func short_percent_change(value: float, room: int) -> String:
+	if is_nan(value):
+		return NO_FIGURE
+	# Past what an int holds, `roundi` gives a nonsense negative.
+	var capped: float = clampf(value, -float(MoneyRules.CEILING), float(MoneyRules.CEILING))
+	var exact: String = format_percent_change(capped)
+	if exact.length() <= room:
+		return exact
+	var sign: String = "-" if capped < 0.0 else "+"
+	return "%s%s%%" % [sign, short_number(absi(roundi(capped)), 0)]
+
+
 ## A percentage rounded to a whole number, unsigned: 38%. `--` for NAN.
 static func format_percent(value: float) -> String:
 	if is_nan(value):
@@ -250,3 +265,18 @@ static func short_money(amount: int, room: int) -> String:
 		return exact
 	var sign: String = "-$" if amount < 0 else "$"
 	return sign + short_number(absi(amount), 0)
+
+
+## Money made or lost: `format_money` with a plus sign on a gain.
+static func format_money_change(amount: int) -> String:
+	if amount > 0:
+		return "+" + format_money(amount)
+	return format_money(amount)
+
+
+## `short_money` with a plus sign on a gain, "+$2.02B", the sign counted in
+## `room`.
+static func short_money_change(amount: int, room: int) -> String:
+	if amount > 0:
+		return "+" + short_money(amount, room - 1)
+	return short_money(amount, room)

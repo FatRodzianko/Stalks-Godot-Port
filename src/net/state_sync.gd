@@ -124,6 +124,10 @@ static func encode_player(player: PlayerState) -> Dictionary:
 	if player.margin_owed != 0 or player.margin_call:
 		data["margin_owed"] = player.margin_owed
 		data["margin_call"] = player.margin_call
+	# What each stalk has cost and paid (D458). Only once something has been
+	# bought. An older version ignores it, and sends none.
+	if not player.records.is_empty():
+		data["records"] = _encode_records(player.records)
 	return data
 
 
@@ -280,6 +284,7 @@ static func apply_player(player: PlayerState, data: Dictionary) -> void:
 	for key: Variant in holdings:
 		player.set_shares(StringName(key), int(holdings[key]))
 
+	player.records = _decode_records(data.get("records"))
 	player.loan = decode_loan(data.get("loan"))
 	player.margin_owed = int(data.get("margin_owed", 0))
 	player.margin_call = bool(data.get("margin_call", false))
@@ -300,6 +305,10 @@ static func rng_state_of(data: Dictionary) -> int:
 ## event again early (D454). Added by `HostSession._snapshot`, not by
 ## `encode_state`, which has no pipeline to ask.
 const KEY_DRAWS: String = "draws"
+
+## How many figures a stalk's record, and a player's year, are sent as.
+const RECORD_FIGURES: int = 5
+const YEAR_FIGURES: int = 3
 
 
 ## Whether a snapshot carried the draw record. A host from before D454 sends
@@ -465,6 +474,8 @@ static func encode_year_result(result: YearResult, state: GameState = null) -> D
 	# carries nothing new.
 	if not result.margin_changes.is_empty():
 		data["margin_changes"] = _encode_margin_changes(result.margin_changes)
+	if not result.stalks_years.is_empty():
+		data["stalks_years"] = _encode_stalks_years(result.stalks_years)
 	# A StalkleHeads year goes as its inputs instead of its outcome (D178).
 	if result is EarningsYearResult and state != null and state.market != null:
 		MarketSync.encode_year_into(data, result as EarningsYearResult, state)
@@ -515,10 +526,83 @@ static func _decode_into(result: YearResult, data: Dictionary, library: ContentL
 	for entry: Dictionary in data.get("margin_changes", []) as Array:
 		result.margin_changes.append(_decode_margin_change(entry))
 
+	result.stalks_years = _decode_stalks_years(data.get("stalks_years"))
 	result.dividends = _to_id_int_dictionary(data.get("dividends", {}))
 	result.net_worths = _to_id_int_dictionary(data.get("net_worths", {}))
 	result.rankings = _to_id_array(data.get("rankings", []))
 	result.winners = _to_id_array(data.get("winners", []))
+
+
+## Each stalk's record: the stalks' ids, then five figures a stalk in one packed
+## array - cost, sold gain, dividends, total, last year. Named fields took the
+## snapshot of a long, full match past its size check (test_wire.gd).
+static func _encode_records(records: Dictionary[StringName, HoldingRecord]) -> Array:
+	var figures: Array[int] = []
+	for record: HoldingRecord in records.values():
+		figures.append_array([
+			record.cost, record.sold_gain, record.dividends, record.total, record.last_year,
+		])
+	return [PackedStringArray(records.keys()), MarketSync.pack(figures)]
+
+
+## None when the figures do not match the ids.
+static func _decode_records(source: Variant) -> Dictionary[StringName, HoldingRecord]:
+	var records: Dictionary[StringName, HoldingRecord] = {}
+	var ids: PackedStringArray = _ids_of_block(source)
+	var figures: PackedInt64Array = _figures_of_block(source, ids.size() * RECORD_FIGURES)
+	if figures.is_empty():
+		return records
+	for index: int in ids.size():
+		var at: int = index * RECORD_FIGURES
+		var record: HoldingRecord = HoldingRecord.new()
+		record.cost = figures[at]
+		record.sold_gain = figures[at + 1]
+		record.dividends = figures[at + 2]
+		record.total = figures[at + 3]
+		record.last_year = figures[at + 4]
+		records[StringName(ids[index])] = record
+	return records
+
+
+## Each player's year, packed as `_encode_records` packs: gain, cost, worth.
+static func _encode_stalks_years(years: Dictionary[StringName, YearResult.StalksYear]) -> Array:
+	var figures: Array[int] = []
+	for year: YearResult.StalksYear in years.values():
+		figures.append_array([year.gain, year.cost, year.worth])
+	return [PackedStringArray(years.keys()), MarketSync.pack(figures)]
+
+
+static func _decode_stalks_years(source: Variant) -> Dictionary[StringName, YearResult.StalksYear]:
+	var years: Dictionary[StringName, YearResult.StalksYear] = {}
+	var ids: PackedStringArray = _ids_of_block(source)
+	var figures: PackedInt64Array = _figures_of_block(source, ids.size() * YEAR_FIGURES)
+	if figures.is_empty():
+		return years
+	for index: int in ids.size():
+		var at: int = index * YEAR_FIGURES
+		var year: YearResult.StalksYear = YearResult.StalksYear.new()
+		year.gain = figures[at]
+		year.cost = figures[at + 1]
+		year.worth = figures[at + 2]
+		years[StringName(ids[index])] = year
+	return years
+
+
+## The ids of an [ids, figures] block, or none for anything else.
+static func _ids_of_block(source: Variant) -> PackedStringArray:
+	if source is Array and (source as Array).size() == 2 and source[0] is PackedStringArray:
+		return source[0]
+	return PackedStringArray()
+
+
+## The figures of an [ids, figures] block, or none unless there are `expected`.
+static func _figures_of_block(source: Variant, expected: int) -> PackedInt64Array:
+	if expected == 0:
+		return PackedInt64Array()
+	var figures: PackedInt64Array = MarketSync.ints_of(source[1])
+	if figures.size() != expected:
+		return PackedInt64Array()
+	return figures
 
 
 ## What a year did to the margin accounts, field for field. Sales go as

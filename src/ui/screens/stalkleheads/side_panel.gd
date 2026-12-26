@@ -389,6 +389,7 @@ func _refresh_holdings(state: GameState) -> void:
 		row.display(
 			state.stalk_by_id(stalk_id), _context.held(stalk_id),
 			MarketReadouts.year_move_percent(state, stalk_id),
+			PerformanceReadouts.of_stalk(_context.player, state, stalk_id),
 		)
 		_context.prepare_holding(row, stalk_id)
 	_holdings_none.visible = held_ids.is_empty()

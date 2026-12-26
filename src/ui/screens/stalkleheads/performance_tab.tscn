@@ -1,0 +1,173 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/stalkleheads/performance_tab.gd" id="1_tab"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/cell_row.tscn" id="2_row"]
+[ext_resource type="PackedScene" path="res://src/ui/widgets/drawn_chart.tscn" id="3_chart"]
+
+[node name="PerformanceTab" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_tab")
+
+[node name="TopLine" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Returns" parent="TopLine" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ByStalk" type="Button" parent="TopLine"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "BY STALK"
+
+[node name="ByIndustry" type="Button" parent="TopLine"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "BY INDUSTRY"
+
+[node name="StalkTable" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="StalkHeader" parent="StalkTable" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StalkScroll" type="ScrollContainer" parent="StalkTable"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Lines" type="VBoxContainer" parent="StalkTable/StalkScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="StalkList" type="VBoxContainer" parent="StalkTable/StalkScroll/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GridVBox"
+
+[node name="StalkNone" type="Label" parent="StalkTable/StalkScroll/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TableNote"
+text = "None"
+
+[node name="StalkTotal" parent="StalkTable" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IndustryTable" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="IndustryHeader" parent="IndustryTable" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IndustryScroll" type="ScrollContainer" parent="IndustryTable"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Lines" type="VBoxContainer" parent="IndustryTable/IndustryScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="IndustryList" type="VBoxContainer" parent="IndustryTable/IndustryScroll/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GridVBox"
+
+[node name="IndustryNone" type="Label" parent="IndustryTable/IndustryScroll/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TableNote"
+text = "None"
+
+[node name="IndustryTotal" parent="IndustryTable" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LowerRule" type="HSeparator" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionRule"
+
+[node name="Lower" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="WorthBox" type="VBoxContainer" parent="Lower"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="WorthButtons" type="HBoxContainer" parent="Lower/WorthBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NetWorth" type="Button" parent="Lower/WorthBox/WorthButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "NET WORTH"
+
+[node name="PaidWorth" type="Button" parent="Lower/WorthBox/WorthButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "PAID VS WORTH"
+
+[node name="WorthChart" parent="Lower/WorthBox" instance=ExtResource("3_chart")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GainsBox" type="VBoxContainer" parent="Lower"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="GainsTitle" type="Label" parent="Lower/GainsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"SubHeading"
+text = "STALK GAINS, BY YEAR"
+
+[node name="GainsChart" parent="Lower/GainsBox" instance=ExtResource("3_chart")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SummaryBox" type="VBoxContainer" parent="Lower"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="SummaryTitle" type="Label" parent="Lower/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SubHeading"
+text = "SUMMARY"
+
+[node name="Facts" type="VBoxContainer" parent="Lower/SummaryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GridVBox"

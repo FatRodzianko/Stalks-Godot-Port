@@ -659,6 +659,7 @@ func _apply_bankruptcies(
 		changes[row.id].went_bankrupt = true
 		changes[row.id].price_after = 0
 		for player: PlayerState in state.players:
+			PerformanceRules.book_loss(player, row.id)
 			player.set_shares(row.id, 0)
 		state.market.desk.wipe_out(row.id)
 
@@ -736,7 +737,9 @@ func _pay_dividends(state: GameState, result: EarningsYearResult, bond_tenths: i
 				continue
 			var held: int = player.shares_of(row.id)
 			if held > 0:
-				paid = MoneyRules.plus(paid, DividendRules.paid_on(held, result.dividend_tenths[row.id]))
+				var from_row: int = DividendRules.paid_on(held, result.dividend_tenths[row.id])
+				PerformanceRules.book_dividend(player, row.id, from_row)
+				paid = MoneyRules.plus(paid, from_row)
 		player.cash = MoneyRules.plus(player.cash, paid)
 		result.dividends[player.id] = paid
 	market.desk.settle_dividends(result.dividend_tenths)

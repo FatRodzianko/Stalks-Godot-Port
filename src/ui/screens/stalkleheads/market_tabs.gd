@@ -2,7 +2,7 @@ class_name MarketTabs
 extends VBoxContainer
 ## The tabs of a StalkleHeads match, in the middle of the playing screen
 ## (docs/stalkleheads-design.md §7): Stalk Exchange, Market Analysis,
-## Industries, Company and Messages - and the side panel beside them, HOLDINGS,
+## Industries, Company, Performance, Messages and Music - and the side panel beside them, HOLDINGS,
 ## RANKINGS and THE DESK.
 ##
 ## **The base game's screen is the frame around this.** `GameplayScreen` keeps
@@ -12,7 +12,7 @@ extends VBoxContainer
 ## design's row budget allows (§7.1). The base game's boards are untouched and
 ## no base-game match ever builds this (§14 q1, decisions.md D180).
 ##
-## The tab strip is four toggle buttons in one `ButtonGroup` rather than
+## The tab strip is toggle buttons in one `ButtonGroup` rather than
 ## Godot's `TabContainer`, so it takes the shared Theme's button styles and
 ## needs no new theme entries.
 ##
@@ -38,12 +38,15 @@ extends VBoxContainer
 ## checks (`set_trade_checks`), and every buy or sell leaves through the same
 ## two signals.
 ##
-## **MESSAGES** (decisions.md D192) is the fifth tab: private messages between
+## **PERFORMANCE** (decisions.md D458) is the fifth tab: what the player's own
+## stalks have cost, and made or lost.
+##
+## **MESSAGES** (decisions.md D192) is the sixth: private messages between
 ## the players. Its button carries the unread dot - grey, or yellow while any
 ## conversation has an unread line - redrawn whenever the message book changes
 ## (`refresh_messages`), whichever tab is showing.
 ##
-## **MUSIC** (docs/music-player-plan.md, decisions.md D291) is the sixth: the
+## **MUSIC** (docs/music-player-plan.md, decisions.md D291) is the seventh: the
 ## match's shared music player. The side panel stays open on it, as on
 ## EXCHANGE, because the player does not need the width (the owner's layout).
 ## Its button's icon says what the music is doing - ▷ playing, ‖ paused, ■
@@ -64,7 +67,7 @@ signal message_submitted(recipient_id: StringName, text: String)
 signal music_requested(kind: int, track_id: StringName, value: int)
 
 
-enum Tab { EXCHANGE, MARKET, INDUSTRIES, COMPANY, MESSAGES, MUSIC }
+enum Tab { EXCHANGE, MARKET, INDUSTRIES, COMPANY, PERFORMANCE, MESSAGES, MUSIC }
 
 ## The strip's captions, as the design writes them (§7.2).
 const CAPTIONS: Dictionary[Tab, String] = {
@@ -72,6 +75,7 @@ const CAPTIONS: Dictionary[Tab, String] = {
 	Tab.MARKET: "MARKET",
 	Tab.INDUSTRIES: "INDUSTRIES",
 	Tab.COMPANY: "COMPANY",
+	Tab.PERFORMANCE: "PERFORMANCE",
 	Tab.MESSAGES: "MESSAGES",
 	Tab.MUSIC: "MUSIC",
 }
@@ -108,6 +112,7 @@ var _local_id: StringName = &""
 @onready var _market: MarketTab = %MarketTab
 @onready var _industries: IndustriesTab = %IndustriesTab
 @onready var _company: CompanyTab = %CompanyTab
+@onready var _performance: PerformanceTab = %PerformanceTab
 @onready var _messages: MessagesTab = %MessagesTab
 @onready var _music: MusicTab = %MusicTab
 @onready var _side: SidePanel = %SidePanel
@@ -124,6 +129,7 @@ func _ready() -> void:
 		Tab.MARKET: _market,
 		Tab.INDUSTRIES: _industries,
 		Tab.COMPANY: _company,
+		Tab.PERFORMANCE: _performance,
 		Tab.MESSAGES: _messages,
 		Tab.MUSIC: _music,
 	}
@@ -168,6 +174,7 @@ func _ready() -> void:
 	_industries.company_requested.connect(show_company)
 	_side.company_requested.connect(show_company)
 	_market.company_requested.connect(show_company)
+	_performance.company_requested.connect(show_company)
 	_industries.selection_changed.connect(_on_industries_selection_changed)
 	_company.company_changed.connect(_on_company_changed)
 	_company.picker_requested.connect(_on_company_picker_requested)
@@ -310,6 +317,10 @@ func company_tab() -> CompanyTab:
 	return _company
 
 
+func performance_tab() -> PerformanceTab:
+	return _performance
+
+
 func messages_tab() -> MessagesTab:
 	return _messages
 
@@ -373,6 +384,8 @@ func _refresh_page(tab: Tab) -> void:
 			_industries.refresh(_context)
 		Tab.COMPANY:
 			_company.refresh(_context)
+		Tab.PERFORMANCE:
+			_performance.refresh(_context)
 		Tab.MESSAGES:
 			_messages.refresh(_state, _local_id, _book)
 			_draw_unread_dot()

@@ -199,11 +199,16 @@ static func caption_step(count: int, caption_chars: int, plot: Rect2i) -> int:
 
 ## A scale label in at most `LABEL_CHARS` characters: whole numbers from 100
 ## up, thousands as "12k", one decimal from 10, two below - and a value that is
-## already whole, a price of 8, written as one.
+## already whole, a price of 8, written as one. From a million up, millions,
+## billions and so on, "1.9M" while that fits and "-12M" when it does not
+## (decisions.md D458): in thousands, 10,612,000 was "10612k", and the axis cut
+## off the "k".
 static func label(value: float) -> String:
 	var size: float = absf(value)
 	if value == roundf(value) and size < 10000.0:
 		return str(roundi(value))
+	if roundi(size / 1000.0) >= 1000:
+		return _large_label(value)
 	if size >= 10000.0:
 		return "%dk" % roundi(value / 1000.0)
 	if size >= 100.0:
@@ -211,3 +216,18 @@ static func label(value: float) -> String:
 	if size >= 10.0:
 		return "%.1f" % value
 	return "%.2f" % value
+
+
+## The label of a value that rounds to a million or more either way. At the
+## most money there can be (`MoneyRules.CEILING`) it is "4000Q".
+static func _large_label(value: float) -> String:
+	var units: PackedStringArray = ["M", "B", "T", "Q"]
+	var size: float = value / 1000000.0
+	var unit: int = 0
+	while unit < units.size() - 1 and absi(roundi(size)) >= 1000:
+		size /= 1000.0
+		unit += 1
+	var text: String = "%.1f%s" % [size, units[unit]]
+	if text.length() <= LABEL_CHARS:
+		return text
+	return "%d%s" % [roundi(size), units[unit]]

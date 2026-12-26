@@ -77,6 +77,18 @@ func test_scale_labels_fit_their_column() -> void:
 	assert_eq(ChartGeometry.label(1.026), "1.03")
 	assert_eq(ChartGeometry.label(8.0), "8", "a whole number has no decimals")
 	assert_eq(ChartGeometry.label(0.0), "0")
+	assert_eq(ChartGeometry.label(999400.0), "999k")
+	assert_eq(ChartGeometry.label(999600.0), "1.0M", "not 1000k")
+	assert_eq(ChartGeometry.label(10612000.0), "10.6M", "it was 10612k, cut to 10612 (D458)")
+	assert_eq(ChartGeometry.label(-1904000.0), "-1.9M")
+	assert_eq(ChartGeometry.label(-12340000.0), "-12M", "a tenth where there is room")
+	assert_eq(ChartGeometry.label(2500000000.0), "2.5B")
+	var largest: float = float(MoneyRules.CEILING)
+	for size: float in [1e6, 1.2e7, 1.23e8, 9.996e8, 1e9, 9.996e11, 1e15, largest]:
+		for value: float in [size, -size]:
+			assert_lte(ChartGeometry.label(value).length(), ChartGeometry.LABEL_CHARS + 1, str(value))
+			if size < largest:
+				assert_lte(ChartGeometry.label(value).length(), ChartGeometry.LABEL_CHARS, str(value))
 	for value: float in [123456.0, -9999.0, -12.5, 0.5]:
 		assert_lte(ChartGeometry.label(value).length(), ChartGeometry.LABEL_CHARS, str(value))
 

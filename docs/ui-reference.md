@@ -147,13 +147,13 @@ all three show it. The original had no such tooltip.
 
 **Not in the original.** StalkleHeads is the port's second mode
 ([stalkleheads-design.md](stalkleheads-design.md) §7). Its playing screen is the base
-one above with the three panels of `MainGameplayPanel` replaced by tabs (four, then MESSAGES, D192, and MUSIC, D291); the top
+one above with the three panels of `MainGameplayPanel` replaced by tabs (four, then PERFORMANCE, D458, MESSAGES, D192, and MUSIC, D291); the top
 and bottom bars hold what the base game's hold (decisions.md D180), set out so
 the two mirror each other (D371, "The bars" below).
 
 ```
 ┌ top bar, as above ─────────────────────────────────────────────────────────┐
-│ [EXCHANGE] [MARKET] [INDUSTRIES] [COMPANY] [MESSAGES ■] [MUSIC] [HOLDINGS] │
+│ [EXCHANGE] [MARKET] [INDUSTRIES] [COMPANY] [PERFORMANCE] [MESSAGES ■] [MUSIC] [HOLDINGS] │
 │ EXCHANGE:                                                                  │
 │  SYM  NAME      PRICE  CHG   EPS  P/E  DIV HELD [qty] BUY SELL ║CASH $9,467 ║
 │  - CONSUMER GOODS       +3%       14.2                         ║YOUR STALKS ║
@@ -331,6 +331,20 @@ node: `SectionRule`, bright green, 13 px tall, between sections; `MinorRule`, da
 green, 2 px, between the items of one list. A rule built in code comes from
 `src/ui/dividers.gd`.
 
+**PERFORMANCE** (decisions.md D458, figures in game-rules.md §17): the player's own
+stalks, what they cost and what they made. Top line: NET WORTH, RETURN, MARKET and
+DIFFERENCE, captions `Faint`, and the buttons BY STALK and BY INDUSTRY, which choose
+the table. Both tables are striped lines under sortable headings, opening by WORTH,
+largest first. Their last nine columns are the same: COST 10, WORTH 10, GAIN 10, % 7,
+SOLD 9, DIV 8, THIS YR 10, TOTAL 10, WEIGHT 8. BY STALK has SYM 6, HELD 6 and AVG
+PAID 10 before them, BY INDUSTRY one of 22. Six lines show and the rest scroll; Total
+stays under them, drawn as the next line. A stalk sold out keeps its line: HELD 0, AVG
+PAID to % blank. Clicking a stalk's line opens its Company page; an industry's does
+nothing. Below a bright rule: a line chart (NET WORTH: You, Market; or PAID VS WORTH:
+Worth, Paid), the signed bars STALK GAINS, BY YEAR, and SUMMARY (15, 7, 11): Largest,
+Industries, Best, Worst, and Interest paid once there is some. Side panel shut, and
+over the tab when opened.
+
 **MESSAGES** (decisions.md D192): private messages between the players. The tab's
 button ends in a 6 x 6 square, the rankings' ready-dot shape: gray with nothing
 unread, yellow while any conversation has an unread line. On the right, 128 px
@@ -376,7 +390,8 @@ Company lines, the ledger) give a short definition (`src/ui/term_tips.gd`), wrap
 at 36 characters, on an opaque panel with a bright border, its corner under the
 pointer. Since D309 every tooltip in `src/`, in both games, is wrapped the same way
 by `TermTips.fit`, and a test checks it. Hovering a holding row shows the
-company's full name and its move over the last year, in both games (D310, D314).
+company's full name and its move over the last year, in both games (D310, D314),
+then what was paid each and the gain or loss, colored by its sign (D458).
 
 ---
 

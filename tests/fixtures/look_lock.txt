@@ -104,8 +104,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -270,6 +271,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == exchange, rankings
 G /GameplayScreen | x 0 w 640 h 360
@@ -361,8 +363,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -510,6 +513,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == exchange, desk
 G /GameplayScreen | x 0 w 640 h 360
@@ -613,8 +617,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -776,6 +781,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == market
 G /GameplayScreen | x 0 w 640 h 360
@@ -873,8 +879,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -1011,6 +1018,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == industries
 G /GameplayScreen | x 0 w 640 h 360
@@ -1098,8 +1106,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -1227,6 +1236,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == company
 G /GameplayScreen | x 0 w 640 h 360
@@ -1345,8 +1355,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -1514,6 +1525,505 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
+T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
+== performance
+G /GameplayScreen | x 0 w 640 h 360
+G /GameplayScreen/Root | x 4 w 632 h 352
+G /GameplayScreen/Root/BottomBar | x 4 w 632 h 60
+G /GameplayScreen/Root/BottomBar/Bar | x 4 w 632 h 60
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame | x 4 w 94 h 60
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox | x 7 w 88 h 40
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | x 7 w 88 h 14
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanMinLabel | x 7 w 88 h 12
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanTopSpacer | x 7 w 88 h 12
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame | x 101 w 404 h 60
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages | x 104 w 398 h 56
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/ErrorLabel | x 104 w 398 h 12
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/InfoLabel | x 104 w 398 h 30
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/LoanNag | x 104 w 398 h 12
+G /GameplayScreen/Root/BottomBar/Bar/ReadyFrame | x 508 w 128 h 60
+G /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | x 511 w 122 h 14
+G /GameplayScreen/Root/MarketSlot | x 4 w 632 h 239
+G /GameplayScreen/Root/MarketSlot/MarketTabs | x 4 w 632 h 239
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower | x 4 w 632 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox | x 219 w 212 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsChart | x 219 w 212 h 73
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | x 219 w 212 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox | x 434 w 202 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts | x 434 w 202 h 52
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | x 434 w 202 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells | x 436 w 198 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 436 w 90 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 526 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 568 w 66 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | x 434 w 202 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox | x 4 w 212 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons | x 4 w 212 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | x 4 w 62 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | x 69 w 86 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthChart | x 4 w 212 h 73
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/LowerRule | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable | x 4 w 632 h 106
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells | x 6 w 628 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 42 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 6 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | x 78 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label/SortMark | x 250 w 7 h 8
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll | x 4 w 632 h 78
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines | x 4 w 628 h 26
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList | x 4 w 628 h 26
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow | x 4 w 628 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells | x 6 w 624 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 42 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 6 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | x 78 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells | x 6 w 628 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 42 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 6 w 36 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | x 78 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | x 562 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | x 503 w 56 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns | x 4 w 496 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells | x 6 w 492 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 150 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 192 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 240 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 282 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 330 w 66 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 396 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 6 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 66 w 84 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow | x 4 w 632 h 209
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow/PickerGap | x 4 w 632 h 209
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideGap | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons | x 462 w 174 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 462 w 65 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 530 w 65 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w 38 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
+G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
+G /GameplayScreen/Root/TopBar/EventPanel | x 101 w 404 h 47
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox | x 104 w 398 h 43
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine | x 104 w 398 h 12
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine/EventEffect | x 104 w 398 h 12
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventFlavour | x 104 w 398 h 30
+G /GameplayScreen/Root/TopBar/YearPanel | x 4 w 94 h 47
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox | x 7 w 88 h 43
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox/MoodLabel | x 7 w 88 h 12
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox/YearLabel | x 7 w 88 h 17
+G /GameplayScreen/Root/TopBar/YeehawPanel | x 508 w 128 h 47
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox | x 511 w 122 h 43
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | x 511 w 122 h 27
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawNote | x 511 w 122 h 15
+S /GameplayScreen | GameplayScreen | 
+S /GameplayScreen/Root | VBoxContainer | 
+S /GameplayScreen/Root/BottomBar | PanelContainer | Unframed
+S /GameplayScreen/Root/BottomBar/Bar | HBoxContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | Button | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanMinLabel | Label | Faint
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanTopSpacer | Label | Faint
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages | VBoxContainer | TightVBox
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/ErrorLabel | Label | Danger
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/InfoLabel | Label | 
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/LoanNag | Label | Bear
+S /GameplayScreen/Root/BottomBar/Bar/ReadyFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | Button | PrimaryButton
+S /GameplayScreen/Root/MarketSlot | VBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs | MarketTabs | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body | MarginContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab | PerformanceTab | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsChart | DrawnChart | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | Label | SubHeading
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts | VBoxContainer | GridVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | CellRow | TableLineStripe
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | Label | Faint
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | Label | SubHeading
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthChart | DrawnChart | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/LowerRule | HSeparator | SectionRule
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader | CellRow | HeaderCard
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | Label | HeaderCell
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | Label | HeaderCellLit
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label/SortMark | TextureRect | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll | ScrollContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList | VBoxContainer | GridVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow | CellRow | TableLineStripe
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkScroll/Lines/StalkList/CellRow/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkTotal/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns | CellRow | TableRow
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | Label | Faint
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow/PickerGap | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideGap | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | Button | 
+S /GameplayScreen/Root/TopBar | HBoxContainer | 
+S /GameplayScreen/Root/TopBar/EventPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine | EffectLine | TightHBox
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine/EventEffect | Label | 
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventFlavour | ScrollingLabel | EventFlavourRich
+S /GameplayScreen/Root/TopBar/YearPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox/MoodLabel | Label | 
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox/YearLabel | Label | YearHeading
+S /GameplayScreen/Root/TopBar/YeehawPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | Button | 
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawNote | Label | Faint
+T /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | "MARGIN" #e7eee9
+T /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | "Ready for New Year" #0d1411
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | "STALK GAINS, BY YEAR" #6ee7a0
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | "SUMMARY" #6ee7a0
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | "NET WORTH" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | "PAID VS WORTH" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "% " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "AVG PAID " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "COST " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "DIV " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "GAIN " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "HELD " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "SOLD " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "SYM" #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "THIS YR " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "TOTAL " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "WEIGHT " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/StalkTable/StalkHeader/Cells/Label | "WORTH " #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | "BY INDUSTRY" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | "BY STALK" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "DESK" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "HOLDINGS" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "RANKINGS" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "COMPANY" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "EXCHANGE" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIES" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
+T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
+== performance, by industry
+G /GameplayScreen | x 0 w 640 h 360
+G /GameplayScreen/Root | x 4 w 632 h 352
+G /GameplayScreen/Root/BottomBar | x 4 w 632 h 60
+G /GameplayScreen/Root/BottomBar/Bar | x 4 w 632 h 60
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame | x 4 w 94 h 60
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox | x 7 w 88 h 40
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | x 7 w 88 h 14
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanMinLabel | x 7 w 88 h 12
+G /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanTopSpacer | x 7 w 88 h 12
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame | x 101 w 404 h 60
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages | x 104 w 398 h 56
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/ErrorLabel | x 104 w 398 h 12
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/InfoLabel | x 104 w 398 h 30
+G /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/LoanNag | x 104 w 398 h 12
+G /GameplayScreen/Root/BottomBar/Bar/ReadyFrame | x 508 w 128 h 60
+G /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | x 511 w 122 h 14
+G /GameplayScreen/Root/MarketSlot | x 4 w 632 h 239
+G /GameplayScreen/Root/MarketSlot/MarketTabs | x 4 w 632 h 239
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable | x 4 w 632 h 106
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells | x 6 w 628 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | x 6 w 132 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label/SortMark | x 250 w 7 h 8
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll | x 4 w 632 h 78
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines | x 4 w 628 h 26
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList | x 4 w 628 h 26
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow | x 4 w 628 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells | x 6 w 624 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | x 6 w 132 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells | x 6 w 628 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 138 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 198 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 258 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 318 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 360 w 54 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 414 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 462 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 522 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 582 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | x 6 w 132 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower | x 4 w 632 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox | x 219 w 212 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsChart | x 219 w 212 h 73
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | x 219 w 212 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox | x 434 w 202 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts | x 434 w 202 h 52
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | x 434 w 202 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells | x 436 w 198 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 436 w 90 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 526 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | x 568 w 66 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | x 434 w 202 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox | x 4 w 212 h 88
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons | x 4 w 212 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | x 4 w 62 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | x 69 w 86 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthChart | x 4 w 212 h 73
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/LowerRule | x 4 w 632 h 13
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | x 562 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | x 503 w 56 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns | x 4 w 496 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells | x 6 w 492 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 150 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 192 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 240 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 282 w 48 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 330 w 66 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 396 w 42 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 6 w 60 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | x 66 w 84 h 12
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow | x 4 w 632 h 209
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow/PickerGap | x 4 w 632 h 209
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideGap | x 4 w 632 h 224
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow | x 4 w 632 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons | x 462 w 174 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 462 w 65 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 530 w 65 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w 38 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
+G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
+G /GameplayScreen/Root/TopBar/EventPanel | x 101 w 404 h 47
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox | x 104 w 398 h 43
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine | x 104 w 398 h 12
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine/EventEffect | x 104 w 398 h 12
+G /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventFlavour | x 104 w 398 h 30
+G /GameplayScreen/Root/TopBar/YearPanel | x 4 w 94 h 47
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox | x 7 w 88 h 43
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox/MoodLabel | x 7 w 88 h 12
+G /GameplayScreen/Root/TopBar/YearPanel/YearBox/YearLabel | x 7 w 88 h 17
+G /GameplayScreen/Root/TopBar/YeehawPanel | x 508 w 128 h 47
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox | x 511 w 122 h 43
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | x 511 w 122 h 27
+G /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawNote | x 511 w 122 h 15
+S /GameplayScreen | GameplayScreen | 
+S /GameplayScreen/Root | VBoxContainer | 
+S /GameplayScreen/Root/BottomBar | PanelContainer | Unframed
+S /GameplayScreen/Root/BottomBar/Bar | HBoxContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | Button | 
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanMinLabel | Label | Faint
+S /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanTopSpacer | Label | Faint
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages | VBoxContainer | TightVBox
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/ErrorLabel | Label | Danger
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/InfoLabel | Label | 
+S /GameplayScreen/Root/BottomBar/Bar/MessagesFrame/Messages/LoanNag | Label | Bear
+S /GameplayScreen/Root/BottomBar/Bar/ReadyFrame | PanelContainer | 
+S /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | Button | PrimaryButton
+S /GameplayScreen/Root/MarketSlot | VBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs | MarketTabs | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body | MarginContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab | PerformanceTab | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader | CellRow | HeaderCard
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | Label | HeaderCell
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | Label | HeaderCellLit
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label/SortMark | TextureRect | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll | ScrollContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList | VBoxContainer | GridVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow | CellRow | TableLineStripe
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryScroll/Lines/IndustryList/CellRow/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryTotal/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsChart | DrawnChart | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | Label | SubHeading
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts | VBoxContainer | GridVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | CellRow | TableLine
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow | CellRow | TableLineStripe
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/Facts/CellRow/Cells/Label | Label | Faint
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | Label | SubHeading
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthChart | DrawnChart | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/LowerRule | HSeparator | SectionRule
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns | CellRow | TableRow
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells | HBoxContainer | TightHBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | Label | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/Returns/Cells/Label | Label | Faint
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer | VBoxContainer | TightVBox
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerRow/PickerGap | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PickerLayer/PickerTop | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/Body/SideLayer/SideGap | Control | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | Button | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | HBoxContainer | 
+S /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | Button | 
+S /GameplayScreen/Root/TopBar | HBoxContainer | 
+S /GameplayScreen/Root/TopBar/EventPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine | EffectLine | TightHBox
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventEffectLine/EventEffect | Label | 
+S /GameplayScreen/Root/TopBar/EventPanel/EventBox/EventFlavour | ScrollingLabel | EventFlavourRich
+S /GameplayScreen/Root/TopBar/YearPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox/MoodLabel | Label | 
+S /GameplayScreen/Root/TopBar/YearPanel/YearBox/YearLabel | Label | YearHeading
+S /GameplayScreen/Root/TopBar/YeehawPanel | PanelContainer | 
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox | VBoxContainer | TightVBox
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | Button | 
+S /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawNote | Label | Faint
+T /GameplayScreen/Root/BottomBar/Bar/LoanFrame/LoanBox/LoanButton | "MARGIN" #e7eee9
+T /GameplayScreen/Root/BottomBar/Bar/ReadyFrame/ReadyButton | "Ready for New Year" #0d1411
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "% " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "COST " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "DIV " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "GAIN " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "INDUSTRY" #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "SOLD " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "THIS YR " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "TOTAL " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "WEIGHT " #6e8176
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/IndustryTable/IndustryHeader/Cells/Label | "WORTH " #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/GainsBox/GainsTitle | "STALK GAINS, BY YEAR" #6ee7a0
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/SummaryBox/SummaryTitle | "SUMMARY" #6ee7a0
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/NetWorth | "NET WORTH" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/Lower/WorthBox/WorthButtons/PaidWorth | "PAID VS WORTH" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByIndustry | "BY INDUSTRY" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/Body/PagesRow/Pages/PerformanceTab/TopLine/ByStalk | "BY STALK" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "DESK" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "HOLDINGS" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | "RANKINGS" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "COMPANY" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "EXCHANGE" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIES" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == messages
 G /GameplayScreen | x 0 w 640 h 360
@@ -1560,8 +2070,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -1671,6 +2182,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == music
 G /GameplayScreen | x 0 w 640 h 360
@@ -1803,8 +2315,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -1992,6 +2505,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == news
 G /GameplayScreen | x 0 w 640 h 360
@@ -2148,8 +2662,9 @@ G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/SideButtons/Button | x 598 w
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip | x 4 w 455 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 110 w 68 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 181 w 50 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 66 h 14
-G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 303 w 49 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 234 w 74 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 311 w 66 h 14
+G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 380 w 49 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 4 w 56 h 14
 G /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | x 63 w 44 h 14
 G /GameplayScreen/Root/TopBar | x 4 w 632 h 47
@@ -2359,6 +2874,7 @@ T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "INDUSTRIE
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MARKET" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MESSAGES" #e7eee9
 T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "MUSIC" #e7eee9
+T /GameplayScreen/Root/MarketSlot/MarketTabs/TopRow/TabStrip/Button | "PERFORMANCE" #e7eee9
 T /GameplayScreen/Root/TopBar/YeehawPanel/YeehawBox/YeehawButton | "Can I Get a Yeehaw?" #e7eee9
 == base game
 G /GameplayScreen | x 0 w 640 h 360

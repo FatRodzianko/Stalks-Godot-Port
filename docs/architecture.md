@@ -826,7 +826,7 @@ AudioService                one AudioStreamPlayer on the Music bus; volume
 The page (D291):
 
 ```
-MarketTabs                  sixth tab MUSIC after MESSAGES; side panel open on
+MarketTabs                  last tab, MUSIC, after MESSAGES; side panel open on
                             it; the button's icon (a MusicIcon sprite) is the
                             deck's status, gray when muted, and a click on it
                             mutes
@@ -1691,12 +1691,14 @@ GameplayScreen (base game's, unchanged around the boards)
                      and dividend, by year, then NPC ACTIVITY; the fund's
                      page also lists COMPANIES IN THE FUND, sortable
                      (D403, D406-D409)
+    PerformanceTab   the player's own stalks: two CellRow tables (by stalk, by
+                     industry), two DrawnCharts, the SUMMARY lines (D458)
     MessagesTab      two ChatPanels side by side and the player list, each
                      name a Button with a StatusDot icon, then DESK and
                      CHAT ROOMS (§5.8, D192, D281)
     MusicTab         the shared music player (§5.9, D291)
     Body (MarginContainer: every child over the same rectangle)
-      PagesRow       Pages (the six tabs above), and SideSpace (a free column
+      PagesRow       Pages (the seven tabs above), and SideSpace (a free column
                      on EXCHANGE)
       PickerLayer    CompanyPicker in an OverlayFrame, over the Company tab
       SideLayer      SidePanel in an OverlayFrame: HOLDINGS (compact
@@ -1715,6 +1717,22 @@ src/sim/ NewsSelector     the year's news lines (S8)
 EarningsYearResult.companies_after / fund_level_after   the per-year record
 MarketReadouts.market_index_levels   the index, which never splits (D410); fund_level is the fund's price
 ```
+
+**What a player paid and made** (D458, rules in game-rules.md §17):
+
+```
+HoldingRecord          one stalk's figures for one player; PlayerState.records
+PerformanceRules       when each is booked. Called by whatever moves stalks or
+                       money: TradeRules, MarginRules, LoanRules, YearResolver,
+                       EarningsYearResolver; YearSettlement closes the year last
+YearResult.stalks_years   each player's gain, cost and worth that year (StalksYear)
+PerformanceReadouts    everything shown, read from those; books nothing
+StateSync              `records` a player, `stalks_years` a year, both optional
+```
+
+Anything new that takes stalks from a player or gives them must book it here, before
+it changes the holding. `test_performance_rules.gd` fails if the totals stop adding up
+to net worth.
 
 **Where the history comes from.** `_settle_prices`, the half of the year a client
 replays (D178), copies every company into `EarningsYearResult.companies_after`. So a

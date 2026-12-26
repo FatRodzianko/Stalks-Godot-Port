@@ -251,6 +251,7 @@ static func _default(
 
 	player.cash = 0
 	player.net_worth = 0
+	PerformanceRules.book_loss_of_everything(player)
 	player.clear_holdings()
 	player.is_bankrupt = true
 

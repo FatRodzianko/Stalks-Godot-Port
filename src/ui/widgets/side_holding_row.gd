@@ -56,8 +56,11 @@ func _ready() -> void:
 	_mark.visible = false
 
 
-func display(stalk: StalkState, shares_held: int, year_move: float = NAN) -> void:
-	super.display(stalk, shares_held, year_move)
+func display(
+	stalk: StalkState, shares_held: int, year_move: float = NAN,
+	figures: PerformanceReadouts.Figures = null,
+) -> void:
+	super.display(stalk, shares_held, year_move, figures)
 	# SYM beside it is left-aligned and a ticker leaves its last character
 	# clear, so a count may fill HELD.
 	_owned_label.text = Palette.short_number(shares_held, HELD_CHARS)

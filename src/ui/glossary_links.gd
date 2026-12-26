@@ -71,6 +71,7 @@ static func _build() -> void:
 	_link(TermTips.MARGIN_CALL, "Margin call")
 	_link(TermTips.margin_interest(), "Interest")
 	_link(TermTips.NET_WORTH, "Net worth")
+	_link(TermTips.DIVIDENDS_RECEIVED, "Dividend")
 	_link(TermTips.short_interest(), "Short sale")
 
 

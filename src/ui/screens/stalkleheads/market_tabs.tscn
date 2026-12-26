@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/stalkleheads/market_tabs.gd" id="1_tabs"]
 [ext_resource type="PackedScene" path="res://src/ui/screens/stalkleheads/exchange_tab.tscn" id="2_exchange"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/screens/stalkleheads/company_picker.tscn" id="7_picker"]
 [ext_resource type="PackedScene" path="res://src/ui/screens/stalkleheads/messages_tab.tscn" id="8_messages"]
 [ext_resource type="PackedScene" path="res://src/ui/screens/stalkleheads/music_tab.tscn" id="9_music"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/stalkleheads/performance_tab.tscn" id="10_performance"]
 
 [node name="MarketTabs" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -58,6 +59,11 @@ visible = false
 layout_mode = 2
 
 [node name="CompanyTab" parent="Body/PagesRow/Pages" instance=ExtResource("5_company")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PerformanceTab" parent="Body/PagesRow/Pages" instance=ExtResource("10_performance")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

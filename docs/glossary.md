@@ -402,7 +402,13 @@ and letter (*Transportation Company A*) with an obviously temporary ticker (`TRN
 
 **Ticker** — a company's short code, four or five capitals (`PLLW`, `STRYK`), shown beside its name on the StalkleHeads board (column SYM). Authored on the stalk definition (`StalkDefinition.ticker`); the base game has them too but never shows them.
 
-**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth), with a fifth, **MESSAGES**, and a sixth, **MUSIC**, beside them (see Messages below, and MUSIC tab). Code: `MarketTabs` (decisions.md D180).
+**The tabs** — in a StalkleHeads match the three boards of the playing screen are replaced by four tabs: **EXCHANGE** (the board), **MARKET** (the whole market), **INDUSTRIES** and **COMPANY** (one company in depth), with **PERFORMANCE**, **MESSAGES** and **MUSIC** beside them (see PERFORMANCE tab and Messages below, and MUSIC tab). Code: `MarketTabs` (decisions.md D180).
+
+**PERFORMANCE tab** — the StalkleHeads tab after COMPANY that shows what your own stalks cost and what they have made or lost. Code: `PerformanceTab`, `PerformanceReadouts` (decisions.md D458).
+
+**Cost (cost basis)** — what a player paid for the stalks they still hold. "Cost basis" is the finance term; the game says COST. Selling some takes away the same share of the cost, so what is left keeps its average (**average cost**). Code: `HoldingRecord.cost` (game-rules.md §17).
+
+**Weight** — how much of a player's stalks and cash together one stalk, or cash, is. Code: `PerformanceReadouts.weight_percent`.
 
 **Industry group** — on the EXCHANGE board, an industry's header line (its year and average P/E) with its companies beneath. Click the header to collapse or expand it. The bond and the index sit in a group of their own, INDEX & BOND.
 

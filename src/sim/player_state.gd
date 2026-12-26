@@ -27,6 +27,11 @@ var cash: int = 0
 ## is held in zero quantity; nothing distinguishes "zero" from "never owned".
 var holdings: Dictionary[StringName, int] = {}
 
+## What each stalk ever bought has cost and paid so far, sold out ones
+## included, in the order first bought (`PerformanceRules` keeps them,
+## decisions.md D458). For looking at: no rule reads one.
+var records: Dictionary[StringName, HoldingRecord] = {}
+
 ## This player's loan, or null if they have never taken one.
 ##
 ## Note that a non-null loan does NOT mean money is currently owed — it may be

@@ -125,6 +125,7 @@ func _apply_bankruptcies(
 		changes[stalk.id].went_bankrupt = true
 		changes[stalk.id].price_after = 0
 		for player: PlayerState in state.players:
+			PerformanceRules.book_loss(player, stalk.id)
 			player.set_shares(stalk.id, 0)
 
 
@@ -168,6 +169,8 @@ func _pay_dividends(state: GameState, result: YearResult) -> void:
 				continue
 			var held: int = player.shares_of(stalk.id)
 			if held > 0:
-				paid = MoneyRules.plus(paid, MoneyRules.times(held, stalk.dividend_per_share(result.mood)))
+				var from_stalk: int = MoneyRules.times(held, stalk.dividend_per_share(result.mood))
+				PerformanceRules.book_dividend(player, stalk.id, from_stalk)
+				paid = MoneyRules.plus(paid, from_stalk)
 		player.cash = MoneyRules.plus(player.cash, paid)
 		result.dividends[player.id] = paid

@@ -34,7 +34,7 @@ extends RefCounted
 ## whose own key differs refuses it, as `apply_state` refuses an unknown stalk.
 ##
 ## Integers go as `PackedInt32Array`, 4 bytes each, unless one of them does not
-## fit, in which case that one block goes as `PackedInt64Array` (`_pack`).
+## fit, in which case that one block goes as `PackedInt64Array` (`pack`).
 ## Ratios go as `PackedFloat64Array`: they are `float` in `sim` (decisions.md
 ## D130), and 64 bits is the only width that arrives as the same number.
 
@@ -97,11 +97,11 @@ static func encode_market(state: GameState) -> Dictionary:
 		"content": market.content_key,
 		"mood": int(market.last_mood),
 		"reals": reals,
-		"companies": _pack(company_ints),
-		"industries": _pack(industry_rolls),
-		"flow": _pack(flow),
-		"desk": _pack(_encode_desk(market.desk, state)),
-		"next": _pack(_encode_next(market)),
+		"companies": pack(company_ints),
+		"industries": pack(industry_rolls),
+		"flow": pack(flow),
+		"desk": pack(_encode_desk(market.desk, state)),
+		"next": pack(_encode_next(market)),
 	}
 
 
@@ -116,9 +116,9 @@ static func apply_market(state: GameState, data: Dictionary, library: ContentLib
 		return MISMATCH
 
 	var reals: PackedFloat64Array = _reals(data.get("reals"))
-	var company_ints: PackedInt64Array = _ints(data.get("companies"))
-	var industry_rolls: PackedInt64Array = _ints(data.get("industries"))
-	var flow: PackedInt64Array = _ints(data.get("flow"))
+	var company_ints: PackedInt64Array = ints_of(data.get("companies"))
+	var industry_rolls: PackedInt64Array = ints_of(data.get("industries"))
+	var flow: PackedInt64Array = ints_of(data.get("flow"))
 	var companies: int = market.companies.size()
 	var industries: int = market.industries.size()
 	var sizes_match: bool = reals.size() == MARKET_REALS + companies * COMPANY_REALS + industries
@@ -181,9 +181,9 @@ static func apply_market(state: GameState, data: Dictionary, library: ContentLib
 		if flow[index] != 0:
 			market.net_shares_traded[state.stalks[index].id] = int(flow[index])
 
-	if not _apply_desk(market.desk, _ints(data.get("desk")), state):
+	if not _apply_desk(market.desk, ints_of(data.get("desk")), state):
 		return MALFORMED
-	if not _apply_next(market, _ints(data.get("next"))):
+	if not _apply_next(market, ints_of(data.get("next"))):
 		return MALFORMED
 	return ""
 
@@ -355,7 +355,7 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 	out.append(entries.size() / 3)
 	out.append_array(entries)
 
-	data["inputs"] = _pack(out)
+	data["inputs"] = pack(out)
 	if result.market_news != null:
 		data["news_id"] = String(result.market_news.id)
 	# The whisper sources' reputation (D304): the host's, because it reads
@@ -366,7 +366,7 @@ static func encode_year_into(data: Dictionary, result: EarningsYearResult, state
 		for word: WhisperRules.Source in reputation.words:
 			packed.append(int(word))
 		packed.append_array(reputation.meters)
-		data["reputation"] = _pack(packed)
+		data["reputation"] = pack(packed)
 
 
 ## A StalkleHeads year back from its record, replayed on `replay`: a match
@@ -384,7 +384,7 @@ static func decode_year_into(
 	replay: GameState,
 ) -> String:
 	var market: EarningsMarket = replay.market
-	var reader: IntReader = IntReader.new(_ints(data.get("inputs")))
+	var reader: IntReader = IntReader.new(ints_of(data.get("inputs")))
 
 	if reader.next() != market.industries.size():
 		return MISMATCH
@@ -460,7 +460,7 @@ static func decode_year_into(
 			return MISMATCH
 
 	if data.has("reputation"):
-		var reason: String = _decode_reputation(result, _ints(data.get("reputation")))
+		var reason: String = _decode_reputation(result, ints_of(data.get("reputation")))
 		if not reason.is_empty():
 			return reason
 
@@ -489,7 +489,7 @@ static func _decode_reputation(result: EarningsYearResult, packed: PackedInt64Ar
 # ----------------------------------------------------------------- helpers
 
 ## Integers as the narrowest packed array that holds them all exactly.
-static func _pack(values: Array[int]) -> Variant:
+static func pack(values: Array[int]) -> Variant:
 	var fits: bool = true
 	for value: int in values:
 		if value < -2147483648 or value > 2147483647:
@@ -501,8 +501,8 @@ static func _pack(values: Array[int]) -> Variant:
 
 
 ## A packed integer block as received, or empty for anything else. Accepts
-## either width, since `_pack` may have sent either.
-static func _ints(source: Variant) -> PackedInt64Array:
+## either width, since `pack` may have sent either.
+static func ints_of(source: Variant) -> PackedInt64Array:
 	if source is PackedInt32Array:
 		var narrow: PackedInt32Array = source
 		var wide: PackedInt64Array = []

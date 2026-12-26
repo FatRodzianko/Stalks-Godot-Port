@@ -659,22 +659,22 @@ func test_a_99_year_welcome_stays_far_inside_one_steam_message() -> void:
 	var snapshot: int = var_to_bytes(StateSync.encode_state(played.state, 0)).size()
 	var history: int = var_to_bytes(StateSync.encode_history(played.state)).size()
 
-	assert_lt(snapshot, 16 * 1024, "the per-trade snapshot (measured about 11 KB)")
-	assert_lt(snapshot + history, 256 * 1024, "the welcome (measured about 160 KB)")
+	assert_lt(snapshot, 16 * 1024, "the per-trade snapshot (measured 15.9 KB, D458)")
+	assert_lt(snapshot + history, 256 * 1024, "the welcome (measured 231 KB, D458)")
 
 
 # ------------------------------------------------------- the packing rules
 
 func test_integers_go_32_bit_until_one_does_not_fit() -> void:
-	assert_true(MarketSync._pack([1, -2, 2147483647] as Array[int]) is PackedInt32Array)
-	assert_true(MarketSync._pack([1, 2147483648] as Array[int]) is PackedInt64Array)
-	assert_true(MarketSync._pack([-2147483649] as Array[int]) is PackedInt64Array)
+	assert_true(MarketSync.pack([1, -2, 2147483647] as Array[int]) is PackedInt32Array)
+	assert_true(MarketSync.pack([1, 2147483648] as Array[int]) is PackedInt64Array)
+	assert_true(MarketSync.pack([-2147483649] as Array[int]) is PackedInt64Array)
 
 
 func test_either_width_reads_back_the_same() -> void:
-	assert_eq(MarketSync._ints(PackedInt32Array([3, -4])), PackedInt64Array([3, -4]))
-	assert_eq(MarketSync._ints(PackedInt64Array([3, -4])), PackedInt64Array([3, -4]))
-	assert_eq(MarketSync._ints("nonsense"), PackedInt64Array())
+	assert_eq(MarketSync.ints_of(PackedInt32Array([3, -4])), PackedInt64Array([3, -4]))
+	assert_eq(MarketSync.ints_of(PackedInt64Array([3, -4])), PackedInt64Array([3, -4]))
+	assert_eq(MarketSync.ints_of("nonsense"), PackedInt64Array())
 
 
 ## The packed layout is the wire format. Changing a width without changing the

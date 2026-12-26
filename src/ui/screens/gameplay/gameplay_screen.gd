@@ -859,6 +859,7 @@ func _refresh_holdings(game: GameState, player: PlayerState) -> void:
 		row.display(
 			game.stalk_by_id(stalk_id), player.shares_of(stalk_id),
 			MarketReadouts.year_move_percent(game, stalk_id),
+			PerformanceReadouts.of_stalk(player, game, stalk_id),
 		)
 		row.set_trading_open(trading)
 		# A kept quantity is checked again: the holding or the phase may have

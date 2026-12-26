@@ -10,6 +10,17 @@ extends RefCounted
 ##      year-over-year figures. See docs/architecture.md §3 and §7.
 
 
+## What one player's stalks did in a year, all of them together
+## (`PerformanceRules.close_year`, decisions.md D458).
+class StalksYear:
+	extends RefCounted
+	## Made or lost in the year: prices, sales and dividends.
+	var gain: int = 0
+	## At the year's end, what the stalks held had cost and were worth.
+	var cost: int = 0
+	var worth: int = 0
+
+
 var year: int = 0
 
 var mood: MarketMood.Value = MarketMood.Value.BULL
@@ -36,6 +47,10 @@ var margin_changes: Array[MarginYearChange] = []
 
 ## Net worth after everything settled, keyed by player id.
 var net_worths: Dictionary[StringName, int] = {}
+
+## What each player's stalks did, keyed by player id. Players who have never
+## bought one are absent, and so is everybody in a year played before D458.
+var stalks_years: Dictionary[StringName, StalksYear] = {}
 
 ## Player ids ordered best first: by net worth, then by cash on hand.
 ## Ties remain adjacent — use `winners` for the actual result.

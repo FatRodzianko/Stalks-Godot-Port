@@ -101,13 +101,17 @@ static func validate_sell(
 
 ## Applies a purchase. Caller must have validated first; this does not re-check.
 static func apply_buy(player: PlayerState, stalk: StalkState, shares: int) -> void:
-	player.cash -= purchase_cost(stalk, shares)
+	var cost: int = purchase_cost(stalk, shares)
+	player.cash -= cost
+	PerformanceRules.book_buy(player, stalk.id, cost)
 	player.add_shares(stalk.id, shares)
 
 
 ## Applies a sale. Caller must have validated first.
 static func apply_sell(player: PlayerState, stalk: StalkState, shares: int) -> void:
-	player.cash = MoneyRules.plus(player.cash, MoneyRules.times(stalk.price, shares))
+	var proceeds: int = MoneyRules.times(stalk.price, shares)
+	player.cash = MoneyRules.plus(player.cash, proceeds)
+	PerformanceRules.book_sale(player, stalk.id, shares, proceeds)
 	player.add_shares(stalk.id, -shares)
 
 

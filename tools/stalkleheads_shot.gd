@@ -29,8 +29,8 @@ extends Control
 ## with `--quit-after 100` for these. Frame 104 is the Market tab with the DESK
 ## page scrolled to its CHATTER heading, each desk that said one thing as one
 ## entry and every ticker underlined as a link (D442); run with
-## `--quit-after 106` for it. `-- --performance <folder>` is the cost basis
-## mockup (tools/stalkleheads_shot_performance.gd). A developer tool: `tools/` is not exported.
+## `--quit-after 106` for it. `-- --performance <folder>` is the
+## PERFORMANCE tab (tools/stalkleheads_shot_performance.gd). A developer tool: `tools/` is not exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
@@ -70,8 +70,10 @@ func _ready() -> void:
 	var panels_at: int = args.find("--panels")
 	if panels_at >= 0 and panels_at + 1 < args.size():
 		settings.margin_enabled = true
+	if args.has("--performance") and args.has("long"):
+		settings.starting_cash *= PerformanceScript.LONG_TIMES
 	_stage.game().start_match(settings)
-	# The cost basis mockups (tools/stalkleheads_shot_performance.gd).
+	# The PERFORMANCE tab (tools/stalkleheads_shot_performance.gd).
 	var performance_at: int = args.find("--performance")
 	if performance_at >= 0 and performance_at + 1 < args.size():
 		_audit = PerformanceScript.new()
