@@ -157,7 +157,7 @@ dialog:
 1. Select the existing **Windows Desktop** preset.
 2. Click the **copy** icon above the list (next to the dustbin).
 3. Rename the copy to **Windows Release** — the name field is at the top
-   right, and `tools/steam_upload.ps1` and publishing.md both expect that
+   right, and `tools/build_release.ps1` and publishing.md both expect that
    exact name.
 4. Set its **Export Path** to `../stalks-release/StalksStalksStalks.exe`.
 5. Leave the exclude filters as they are; they already cover tests and GUT.
@@ -377,4 +377,7 @@ players. It differs in two ways:
 Both presets leave out `tests/`, `addons/gut/` and `.gutconfig.json` (the
 filters in section 2.2).
 
-Uploading that to Steam is [publishing.md](publishing.md).
+`tools/build_release.ps1` makes this build and uploads it in one go. It names the
+output folder itself, so the preset's **Export Path** does not matter to it, and
+it empties that folder first, after listing the files and asking. That, and
+every other way to upload, is in [publishing.md](publishing.md).

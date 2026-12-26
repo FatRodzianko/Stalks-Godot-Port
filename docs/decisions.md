@@ -17927,3 +17927,39 @@ what a holding can gain.
 five matches and compared by pixel with the approved pictures; figures at the most
 money there can be, by test. **Not checked:** by hand in an exported build, or
 online.
+
+### D459 - One script makes the release build and uploads it
+
+**Date:** 2026-12-26. **Asked for by:** the owner. **How to use it:**
+[publishing.md](publishing.md) section 3.
+
+`tools/build_release.ps1` has two jobs and only two: make the release build, and
+upload it. `tools/steam_upload.ps1` (D75) stays as it was.
+
+- **Nothing about branches.** The build script it writes has no `setlive` line. Who
+  gets a build is chosen on the partner site.
+- **It deletes two things, both permanently.** Everything in the content root, after
+  listing every file and a typed `yes`; and its own temporary folder, without asking,
+  once an upload has succeeded. Anything added to that list needs the owner's yes.
+- **Nothing is written beside the build.** The `.vdf` files and `steamcmd`'s logs go to
+  Windows' temporary folder. They are only needed while uploading, and the folder
+  around the project is not a place for them. When they are kept (a declined or
+  failed upload) the script lists them.
+- **No password option.** `steamcmd` asks for the password and the Steam Guard code
+  itself and remembers the login. Its output is not captured, because that could hide
+  the question.
+- **An upload counts as done only when the log says so:** exit code 0 and "Successfully
+  finished" in `steamcmd`'s log. Otherwise the logs would be deleted after an upload
+  that had not worked.
+- **`steamcmd`'s path is an option,** not a PATH entry, because the SDK gets replaced
+  with a newer copy in a new folder.
+- **Checked before anything is deleted:** Godot, `steamcmd`, and that there is music in
+  `assets/audio/soundtracks/`, which is not in git and whose absence a build does not
+  mention.
+
+**Not guarded:** a content root that is a whole drive, or that holds the project. The
+list of files and the typed `yes` are the only protection.
+
+**Checked:** real release exports in Windows PowerShell 5.1 and PowerShell 7, and both
+answers to both questions, in scratch folders. **Not checked:** the real `steamcmd`; a
+stand-in program took its place.
