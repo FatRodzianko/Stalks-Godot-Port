@@ -926,8 +926,6 @@ the board.
 ### D75 — A separate release preset, and an upload script that does not upload
 **2026-11-16 · Accepted**
 
-*The upload script was replaced on 2026-12-26 by `tools/build_release.ps1` (D459).*
-
 **A second export preset, `Windows Release`.** The everyday build and the build
 a player installs are not the same artifact and should not overwrite each
 other in the same folder. The release preset writes to `..\stalks-release\`
@@ -17929,49 +17927,3 @@ what a holding can gain.
 five matches and compared by pixel with the approved pictures; figures at the most
 money there can be, by test. **Not checked:** by hand in an exported build, or
 online.
-
-### D459 - One script builds a release and uploads it
-
-**Date:** 2026-12-26. **Asked for by:** the owner, to replace several manual steps.
-**How to use it:** [publishing.md](publishing.md) section 3.
-
-`tools/build_release.ps1` takes the game from source to Steam. **It replaces
-`tools/steam_upload.ps1`,** which is deleted: two scripts would each hold the rules
-for what a build must contain. Its `-UploadOnly` does the old script's job, and
-declining the upload leaves the build scripts written and the command on screen.
-
-**Everything that can fail cheaply is checked before anything is deleted:** the
-folder, Godot, the preset and what it leaves out, the export templates, the
-soundtrack, `steamcmd`, an open editor, and an import of the project.
-
-**Deleted files go to the Recycle Bin,** after a list and a typed `yes`. A folder
-holding anything that is not part of a build needs `delete everything` typed
-instead. Drives, the user's own folders, Windows, installed programs, and the
-project folder (or anything inside or above it) are refused.
-
-**Godot's exit code is not trusted alone.** The script also stops on any error Godot
-prints, except the "leaked at exit" and "resources still in use at exit" lines, which
-a good export was seen to print too. Then it checks for exactly five files, all
-written by this export, a `.pck` at least as big as the soundtrack, and the version
-inside the `.exe`.
-
-**The soundtrack is checked** because it is not in git, and a build without it has no
-music and says nothing about it.
-
-**No password option, and `steamcmd`'s output is not captured.** A password in a
-command stays in PowerShell's history, and capturing the output could hide
-`steamcmd`'s own password prompt. What happened is read from its exit code and log
-files. If neither an error nor a build number is found, the script says the upload is
-not confirmed rather than guessing.
-
-**`default` is never written into a build script.** Valve's guide says it "can not be
-set live automatically". `-AllowDefaultBranch` uploads with no branch set live; the
-last step is done by hand on the partner site.
-
-**Git state and version are shown, not enforced.** Nothing in the repository records
-which versions were released, so the script cannot warn about a repeat.
-
-**Checked:** real release builds and one real failed export, the refusals, and the
-upload step against a stand-in program, in Windows PowerShell 5.1 and PowerShell 7.
-**Not checked:** the real `steamcmd`, the windows that ask for a program, and the
-exact success line in `steamcmd`'s logs.

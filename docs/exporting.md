@@ -157,15 +157,13 @@ dialog:
 1. Select the existing **Windows Desktop** preset.
 2. Click the **copy** icon above the list (next to the dustbin).
 3. Rename the copy to **Windows Release** — the name field is at the top
-   right, and `tools/build_release.ps1` and publishing.md both expect that
+   right, and `tools/steam_upload.ps1` and publishing.md both expect that
    exact name.
 4. Set its **Export Path** to `../stalks-release/StalksStalksStalks.exe`.
 5. Leave the exclude filters as they are; they already cover tests and GUT.
 
-Export it with `--export-release` rather than `--export-debug`.
-`tools/build_release.ps1` does that, checks the result, and can upload it. It
-always names the output folder itself, so a different **Export Path** here does
-not matter to it. See [publishing.md](publishing.md).
+Export it with `--export-release` rather than `--export-debug`. See
+[publishing.md](publishing.md).
 
 ---
 
@@ -209,8 +207,6 @@ To clear it:
 3. Delete the `exported` folder. Nothing else in `.godot` needs touching.
 4. Open the project in Godot again and export as above. The next export
    rebuilds every copy, so it takes a little longer.
-
-`tools/build_release.ps1` deletes that folder itself before every release build.
 
 ### Reload the editor after a pull
 
@@ -381,5 +377,4 @@ players. It differs in two ways:
 Both presets leave out `tests/`, `addons/gut/` and `.gutconfig.json` (the
 filters in section 2.2).
 
-Making one with `tools/build_release.ps1`, and uploading it to Steam, is
-[publishing.md](publishing.md).
+Uploading that to Steam is [publishing.md](publishing.md).

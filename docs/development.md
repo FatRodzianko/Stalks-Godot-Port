@@ -214,7 +214,7 @@ tools/           Headless scripts a developer runs by hand: network checks,
                  Also: the *_shot.tscn render tools; news_inbox/ (the phone
                  news editor and its workflow scripts) and content_coverage/
                  (the coverage report); open_project.ps1 and .cmd (pull, then
-                 open the editor); build_release.ps1 (publishing.md);
+                 open the editor); steam_upload.ps1 (publishing.md);
                  build_soundtrack_catalog.gd (rebuild the soundtrack list);
                  build_license_file.gd (rebuild THIRD_PARTY_LICENSES.txt after
                  changing the engine, the Steam plugin or the font, D445);
