@@ -525,7 +525,9 @@ The upload went to a beta branch on 2026-11-20 (see the status line above).
 
 The upload itself is now prepared rather than described: a `Windows Release`
 export preset, `tools/steam_upload.ps1`, and [publishing.md](publishing.md)
-with the partner-site steps. Used for the beta branch on 2026-11-20.
+with the partner-site steps. Used for the beta branch on 2026-11-20. Since
+2026-12-26 one script, `tools/build_release.ps1`, does the build and the upload
+(decisions.md D459).
 
 🖱️ Owner needed for: Steamworks SDK download from the partner site, app ID decision,
 and testing with a second Steam account.
