@@ -29,12 +29,14 @@ extends Control
 ## with `--quit-after 100` for these. Frame 104 is the Market tab with the DESK
 ## page scrolled to its CHATTER heading, each desk that said one thing as one
 ## entry and every ticker underlined as a link (D442); run with
-## `--quit-after 106` for it. A developer tool: `tools/` is not exported.
+## `--quit-after 106` for it. `-- --performance <folder>` is the cost basis
+## mockup (tools/stalkleheads_shot_performance.gd). A developer tool: `tools/` is not exported.
 
 const StageScene: PackedScene = preload("res://src/ui/stage.tscn")
 
 const AuditScript: GDScript = preload("res://tools/stalkleheads_shot_audit.gd")
 const PanelsScript: GDScript = preload("res://tools/stalkleheads_shot_panels.gd")
+const PerformanceScript: GDScript = preload("res://tools/stalkleheads_shot_performance.gd")
 
 var _stage: Stage
 var _frames: int = 0
@@ -69,7 +71,19 @@ func _ready() -> void:
 	if panels_at >= 0 and panels_at + 1 < args.size():
 		settings.margin_enabled = true
 	_stage.game().start_match(settings)
-	if panels_at >= 0 and panels_at + 1 < args.size():
+	# The cost basis mockups (tools/stalkleheads_shot_performance.gd).
+	var performance_at: int = args.find("--performance")
+	if performance_at >= 0 and performance_at + 1 < args.size():
+		_audit = PerformanceScript.new()
+		_audit.set("stage", _stage)
+		_audit.set("out_dir", args[performance_at + 1])
+		_audit.set("full", args.has("--full"))
+		var times_at: int = args.find("--times")
+		if times_at >= 0 and times_at + 1 < args.size():
+			_audit.set("times", int(args[times_at + 1]))
+		add_child(_audit)
+		_audit.call("run")
+	elif panels_at >= 0 and panels_at + 1 < args.size():
 		_audit = PanelsScript.new()
 		_audit.set("stage", _stage)
 		_audit.set("out_dir", args[panels_at + 1])
