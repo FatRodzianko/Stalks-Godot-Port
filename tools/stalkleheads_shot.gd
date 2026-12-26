@@ -77,10 +77,9 @@ func _ready() -> void:
 		_audit = PerformanceScript.new()
 		_audit.set("stage", _stage)
 		_audit.set("out_dir", args[performance_at + 1])
-		_audit.set("full", args.has("--full"))
-		var times_at: int = args.find("--times")
-		if times_at >= 0 and times_at + 1 < args.size():
-			_audit.set("times", int(args[times_at + 1]))
+		var case_at: int = args.find("--case")
+		if case_at >= 0 and case_at + 1 < args.size():
+			_audit.set("case", args[case_at + 1])
 		add_child(_audit)
 		_audit.call("run")
 	elif panels_at >= 0 and panels_at + 1 < args.size():

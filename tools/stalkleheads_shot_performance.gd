@@ -12,27 +12,63 @@ extends Node
 ##     $g = "<path to>\Godot_v4.7.2-stable_win64_console.exe"
 ##     & $g --path . res://tools/stalkleheads_shot.tscn -- --performance "$env:TEMP\stalks_perf"
 ##
-## Writes `performance`, `performance_outlined` (every column framed) and
-## `hover`. `--full` holds every stalk there is, `--times N` multiplies every
-## purchase's figures by N, to see long numbers.
+## Writes `performance` (and `_outlined`, every column framed), `paid` (the
+## chart switched to PAID VS WORTH), `industries` (the table switched to BY
+## INDUSTRY, and `_outlined`) and `hover`. `--case NAME` plays another match:
+## `long` holds every stalk with every figure a thousand times larger,
+## `borrow` buys on margin, `one` only ever buys one stalk, `empty` buys none.
 
 const AuditScript: GDScript = preload("res://tools/stalkleheads_shot_audit.gd")
 const CellRowScene: PackedScene = preload("res://src/ui/widgets/cell_row.tscn")
 const ChartScene: PackedScene = preload("res://src/ui/widgets/drawn_chart.tscn")
 
 const HEADINGS: PackedStringArray = [
-	"SYM", "HELD", "AVG PAID", "PRICE", "COST", "WORTH", "GAIN", "%", "SOLD", "DIV", "TOTAL", "WEIGHT",
+	"SYM", "HELD", "AVG PAID", "COST", "WORTH", "GAIN", "%", "SOLD", "DIV", "THIS YR", "TOTAL", "WEIGHT",
 ]
-const WIDTHS: Array[int] = [6, 7, 10, 7, 10, 10, 10, 7, 10, 9, 10, 8]
-const WORTH: int = 5
+const WIDTHS: Array[int] = [6, 6, 10, 10, 10, 10, 7, 9, 8, 10, 10, 8]
+const INDUSTRY_HEADINGS: PackedStringArray = [
+	"INDUSTRY", "COST", "WORTH", "GAIN", "%", "THIS YR", "TOTAL", "WEIGHT", "",
+]
+const INDUSTRY_WIDTHS: Array[int] = [25, 10, 10, 10, 7, 10, 10, 8, 10]
+
+## How many cells the weight's bar may take, at 100%.
+const BAR_CELLS: int = 9
+
 const LAST_YEAR: int = 8
 
-## Each chart's height: what leaves the list above exactly six lines.
-const CHART_HEIGHT: int = 77
+## Six lines of the table, 13 pixels each.
+const LIST_HEIGHT: int = 78
+
+## The facts beside the charts: a caption, a stalk, a figure.
+const FACT_WIDTHS: Array[int] = [15, 7, 11]
+
+
+## What one line of either table adds up: a stalk, an industry, the total.
+class Figures:
+	extends RefCounted
+	var cost: int = 0
+	var worth: int = 0
+	var sold: int = 0
+	var paid_out: int = 0
+	var this_year: int = 0
+
+	func gain() -> int:
+		return worth - cost
+
+	func total() -> int:
+		return gain() + sold + paid_out
+
+	func add(other: Figures) -> void:
+		cost += other.cost
+		worth += other.worth
+		sold += other.sold
+		paid_out += other.paid_out
+		this_year += other.this_year
+
 
 var stage: Stage
 var out_dir: String = ""
-var full: bool = false
+var case: String = "normal"
 var times: int = 1
 
 ## What was paid, by stalk: cost of those held, gain from sales, dividends.
@@ -42,6 +78,10 @@ var _paid_out: Dictionary[StringName, int] = {}
 var _money_in: int = 0
 var _money_out: int = 0
 var _total_by_year: Array[int] = []
+var _cost_by_year: PackedFloat32Array = []
+var _worth_by_year: PackedFloat32Array = []
+var _this_year: Dictionary[StringName, int] = {}
+var _interest: int = 0
 
 var _session: GameSession
 var _state: GameState
@@ -49,10 +89,13 @@ var _me: PlayerState
 var _shots: Node
 var _header: CellRow
 var _rows: Array[CellRow] = []
+var _page: VBoxContainer
 
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	if case == "long":
+		times = 1000
 	_shots = AuditScript.new()
 	_shots.set("stage", stage)
 	_shots.set("out_dir", out_dir)
@@ -71,16 +114,10 @@ func run() -> void:
 	var tabs: MarketTabs = screen.market_tabs()
 	tabs.select_tab(MarketTabs.Tab.EXCHANGE)
 	await _hover_shot(screen)
-	_build_page(tabs)
-	await _shots.call("_shot", screen, "performance")
-	_outline(screen)
-	await _shots.call("_shot", screen, "performance_outlined")
-	for index: int in HEADINGS.size():
-		if not _header.heading_fits(index):
-			print("HEADING DOES NOT FIT: ", HEADINGS[index])
-		for row: CellRow in _rows:
-			if row.cell_overflows(index):
-				print("CELL OVERFLOWS: ", HEADINGS[index], " in ", row.line_text())
+	_open_tab(tabs)
+	await _page_shot(screen, "performance", false, false)
+	await _page_shot(screen, "paid", false, true)
+	await _page_shot(screen, "industries", true, false)
 	get_tree().quit()
 
 
@@ -88,11 +125,19 @@ func run() -> void:
 
 func _trade_for_the_year() -> void:
 	var c: Array[CompanyState] = _state.market.companies
-	if full:
+	if case == "empty":
+		return
+	if case == "one":
+		if _state.year == 1:
+			_trade(c[9].id, 40)
+		return
+	if case == "long":
 		if _state.year == 1:
 			for row: StalkState in _state.stalks:
 				_trade(row.id, 3)
 		return
+	if case == "borrow" and _state.year == 1:
+		_trade(c[9].id, 100)
 	match _state.year:
 		1:
 			_trade(c[0].id, 15)
@@ -117,7 +162,7 @@ func _trade(stalk_id: StringName, count: int) -> void:
 	var held: int = _me.shares_of(stalk_id)
 	var price: int = _state.stalk_by_id(stalk_id).price
 	if count > 0:
-		_session.request_buy(_me.id, stalk_id, count)
+		_session.request_buy(_me.id, stalk_id, count, true)
 		if _me.shares_of(stalk_id) == held + count:
 			_cost[stalk_id] = _cost.get(stalk_id, 0) + price * count
 			_money_in += price * count
@@ -132,6 +177,9 @@ func _trade(stalk_id: StringName, count: int) -> void:
 
 
 func _advance() -> void:
+	var before: Dictionary[StringName, int] = {}
+	for stalk_id: StringName in _cost:
+		before[stalk_id] = _figures(stalk_id).total()
 	_session.set_ready(_me.id, true)
 	var result: EarningsYearResult = _state.latest_result() as EarningsYearResult
 	for stalk_id: StringName in _cost.keys():
@@ -142,26 +190,44 @@ func _advance() -> void:
 		var paid: int = DividendRules.paid_on(held, result.dividend_tenths.get(stalk_id, 0))
 		_paid_out[stalk_id] = _paid_out.get(stalk_id, 0) + paid
 		_money_out += paid
-	_total_by_year.append(_total())
+	var all: Figures = Figures.new()
+	for stalk_id: StringName in _cost:
+		_this_year[stalk_id] = _figures(stalk_id).total() - before[stalk_id]
+		all.add(_figures(stalk_id))
+	for change: MarginYearChange in result.margin_changes:
+		if change.player_id == _me.id:
+			_interest += change.interest_added
+	_total_by_year.append(all.total())
+	_cost_by_year.append(float(all.cost * times))
+	_worth_by_year.append(float(all.worth * times))
 
 
 func _worth(stalk_id: StringName) -> int:
 	return _me.shares_of(stalk_id) * _state.stalk_by_id(stalk_id).price
 
 
-func _total() -> int:
-	var total: int = 0
+func _figures(stalk_id: StringName) -> Figures:
+	var figures: Figures = Figures.new()
+	figures.cost = _cost[stalk_id]
+	figures.worth = _worth(stalk_id)
+	figures.sold = _sold.get(stalk_id, 0)
+	figures.paid_out = _paid_out.get(stalk_id, 0)
+	figures.this_year = _this_year.get(stalk_id, 0)
+	return figures
+
+
+func _sum() -> Figures:
+	var all: Figures = Figures.new()
 	for stalk_id: StringName in _cost:
-		total += _worth(stalk_id) - _cost[stalk_id] + _sold.get(stalk_id, 0) + _paid_out.get(stalk_id, 0)
-	return total
+		all.add(_figures(stalk_id))
+	return all
 
 
 func _check() -> void:
-	var worth: int = 0
-	for stalk_id: StringName in _cost:
-		worth += _worth(stalk_id)
-	print("total %d; money out + worth - money in %d; net worth less starting cash %d" % [
-		_total(), _money_out + worth - _money_in, _me.net_worth - _state.settings.starting_cash,
+	var all: Figures = _sum()
+	print("total %d; money out + worth - money in %d; net worth less starting cash, plus interest %d; interest %d, owed %d" % [
+		all.total(), _money_out + all.worth - _money_in,
+		_me.net_worth - _state.settings.starting_cash + _interest, _interest, _me.margin_owed,
 	])
 
 
@@ -181,69 +247,74 @@ func _market_line() -> PackedFloat32Array:
 
 # -------------------------------------------------------------- the page
 
-func _build_page(tabs: MarketTabs) -> void:
+func _open_tab(tabs: MarketTabs) -> void:
 	var strip: HBoxContainer = tabs.get_node("%TabStrip")
-	var button: Button = Button.new()
-	button.text = "PERFORMANCE"
-	button.toggle_mode = true
-	button.focus_mode = Control.FOCUS_NONE
-	strip.add_child(button)
+	var button: Button = _button(strip, "PERFORMANCE", true)
 	strip.move_child(button, tabs.tab_button(MarketTabs.Tab.COMPANY).get_index() + 1)
 	tabs.select_tab(MarketTabs.Tab.MARKET)
 	tabs.tab_button(MarketTabs.Tab.MARKET).button_group = null
 	tabs.tab_button(MarketTabs.Tab.MARKET).set_pressed_no_signal(false)
-	button.set_pressed_no_signal(true)
 	tabs.market_tab().visible = false
-
-	var page: VBoxContainer = _box(&"TightVBox")
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.market_tab().get_parent().add_child(page)
-	_add_summary(page)
-	_header = _row(page)
-	_header.show_as_header(HEADINGS)
-	for index: int in HEADINGS.size():
-		_header.set_cell_sortable(index)
-	_header.show_sort(WORTH, true)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	page.add_child(scroll)
-	var list: VBoxContainer = _box(&"GridVBox")
-	scroll.add_child(list)
-	var ids: Array[StringName] = _cost.keys()
-	ids.sort_custom(_larger_worth_first)
-	var sums: Array[int] = [0, 0, 0, 0]
-	for index: int in ids.size():
-		var id: StringName = ids[index]
-		var figures: Array[int] = [_cost[id], _worth(id), _sold.get(id, 0), _paid_out.get(id, 0)]
-		for part: int in figures.size():
-			figures[part] *= times
-			sums[part] += figures[part]
-		var row: CellRow = _row(list)
-		row.show_as_line(index)
-		_fill(row, String(_state.stalk_by_id(id).definition.ticker), id, figures)
-	for index: int in ids.size():
-		if sums[1] > 0:
-			_rows[index].set_cell(11, Palette.format_percent(float(_worth(ids[index]) * times) * 100.0 / float(sums[1])))
-	var total: CellRow = _row(page)
-	total.show_as_line(1)
-	_fill(total, "TOTAL", &"", sums)
-	page.add_child(Dividers.major())
-	_add_charts(page)
+	_page = _box(&"TightVBox")
+	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.market_tab().get_parent().add_child(_page)
 
 
-func _add_summary(page: VBoxContainer) -> void:
+## Builds the page one way and saves it, then again with its columns framed.
+func _page_shot(screen: Control, view: String, by_industry: bool, paid: bool) -> void:
+	for child: Node in _page.get_children():
+		_page.remove_child(child)
+		child.queue_free()
+	_rows.clear()
+	_header = null
+	_add_summary(by_industry)
+	if by_industry:
+		_add_industries()
+	else:
+		_add_stalks()
+	_page.add_child(Dividers.major())
+	_add_lower(paid)
+	await _shots.call("_shot", screen, view)
+	var headings: PackedStringArray = INDUSTRY_HEADINGS if by_industry else HEADINGS
+	for index: int in headings.size():
+		if not _header.heading_fits(index):
+			print("HEADING DOES NOT FIT: ", headings[index])
+		for row: CellRow in _rows:
+			if row.cell_overflows(index):
+				print("CELL OVERFLOWS: ", headings[index], " in ", row.line_text())
+	if paid:
+		return
+	var frames: Array[ReferenceRect] = _outline(screen, headings.size())
+	await _shots.call("_shot", screen, view + "_outlined")
+	for frame: ReferenceRect in frames:
+		screen.remove_child(frame)
+		frame.queue_free()
+
+
+func _button(parent: Container, caption: String, on: bool) -> Button:
+	var button: Button = Button.new()
+	button.text = caption
+	button.toggle_mode = true
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	button.set_pressed_no_signal(on)
+	return button
+
+
+func _add_summary(by_industry: bool) -> void:
 	var market: PackedFloat32Array = _market_line()
 	var start: float = float(_state.settings.starting_cash)
 	var mine: float = (float(_me.net_worth) - start) * 100.0 / start
 	var theirs: float = (market[market.size() - 1] - start) * 100.0 / start
+	var line: HBoxContainer = HBoxContainer.new()
+	_page.add_child(line)
 	var row: CellRow = CellRowScene.instantiate()
-	page.add_child(row)
-	row.configure([10, 16, 7, 10, 7, 10, 11, 10])
+	line.add_child(row)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.configure([10, 14, 7, 8, 7, 8, 11, 6])
 	row.show_as_row()
 	row.set_texts([
-		"NET WORTH", Palette.format_money(_me.net_worth * times),
+		"NET WORTH", Palette.short_money(_me.net_worth * times, 13),
 		"RETURN", Palette.format_percent_change(mine),
 		"MARKET", Palette.format_percent_change(theirs),
 		"DIFFERENCE", Palette.format_percent_change(float(roundi(mine) - roundi(theirs))),
@@ -253,51 +324,155 @@ func _add_summary(page: VBoxContainer) -> void:
 	row.set_cell_colour(3, Palette.for_percent(mine))
 	row.set_cell_colour(5, Palette.for_percent(theirs))
 	row.set_cell_colour(7, Palette.for_percent(float(roundi(mine) - roundi(theirs))))
+	_button(line, "BY STALK", not by_industry)
+	_button(line, "BY INDUSTRY", by_industry)
 
 
-func _fill(row: CellRow, symbol: String, id: StringName, figures: Array[int]) -> void:
-	var cost: int = figures[0]
-	var gain: int = figures[1] - cost
-	var all: int = gain + figures[2] + figures[3]
+## The heading and the list under it, `widths` wide; returns the list.
+func _add_table(headings: PackedStringArray, widths: Array[int], sorted_by: int) -> VBoxContainer:
+	_header = _row(_page, widths)
+	_rows.clear()
+	_header.show_as_header(headings)
+	for index: int in headings.size():
+		if not headings[index].is_empty():
+			_header.set_cell_sortable(index)
+	_header.show_sort(sorted_by, true)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size.y = LIST_HEIGHT
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	_page.add_child(scroll)
+	var list: VBoxContainer = _box(&"GridVBox")
+	scroll.add_child(list)
+	return list
+
+
+func _add_stalks() -> void:
+	var list: VBoxContainer = _add_table(HEADINGS, WIDTHS, 4)
+	var ids: Array[StringName] = _cost.keys()
+	ids.sort_custom(_larger_worth_first)
+	for index: int in ids.size():
+		var row: CellRow = _row(list, WIDTHS)
+		row.show_as_line(index)
+		_fill_stalk(row, ids[index], _figures(ids[index]))
+	if ids.is_empty():
+		var none: Label = Label.new()
+		none.text = "You have not bought any stalks yet."
+		none.theme_type_variation = &"Faint"
+		list.add_child(none)
+	var total: CellRow = _row(_page, WIDTHS)
+	total.show_as_line(1)
+	_fill_stalk(total, &"", _sum())
+
+
+func _fill_stalk(row: CellRow, id: StringName, figures: Figures) -> void:
 	var held: int = 0
+	var symbol: String = "TOTAL"
+	var count: String = ""
+	var average: String = ""
 	if not id.is_empty():
+		symbol = String(_state.stalk_by_id(id).definition.ticker)
 		held = _me.shares_of(id) * times
-	var texts: PackedStringArray = [symbol, "", "", ""]
-	if not id.is_empty():
-		texts[1] = Palette.short_number(held, WIDTHS[1] - 1)
-		if _state.stalk_by_id(id).has_value():
-			texts[3] = str(_state.stalk_by_id(id).price)
+		count = Palette.short_number(held, WIDTHS[1] - 1)
 	if held > 0:
-		texts[2] = Palette.format_decimal(float(cost) / float(held), 1)
-	var open: bool = held > 0 or id.is_empty()
-	texts.append(_money(cost, 4) if open else "")
-	texts.append(_money(figures[1], 5) if open else "")
-	texts.append(_signed(gain, 6) if open else "")
-	texts.append(Palette.format_percent_change(float(gain) * 100.0 / float(cost)) if open and cost > 0 else "")
-	texts.append(_signed(figures[2], 8) if figures[2] != 0 else "")
-	texts.append(_money(figures[3], 9) if figures[3] != 0 else "")
-	texts.append(_signed(all, 10))
-	texts.append("")
+		average = Palette.format_decimal(float(figures.cost * times) / float(held), 1)
+	var sold: String = ""
+	if figures.sold != 0:
+		sold = _signed(figures.sold, WIDTHS[7])
+	var paid_out: String = ""
+	if figures.paid_out != 0:
+		paid_out = _money(figures.paid_out, WIDTHS[8])
+	var texts: PackedStringArray = [symbol, count, average]
+	texts.append_array(_open_texts(figures, WIDTHS.slice(3, 7)))
+	texts.append_array([sold, paid_out, _signed(figures.this_year, WIDTHS[9]), _signed(figures.total(), WIDTHS[10])])
+	texts.append(_weight_text(figures.worth))
 	row.set_texts(texts)
-	row.set_cell_colour(6, Palette.for_change(gain))
-	row.set_cell_colour(7, Palette.for_change(gain))
-	row.set_cell_colour(8, Palette.for_change(figures[2]))
-	row.set_cell_colour(10, Palette.for_change(all))
+	row.set_cell_colour(5, Palette.for_change(figures.gain()))
+	row.set_cell_colour(6, Palette.for_change(figures.gain()))
+	row.set_cell_colour(7, Palette.for_change(figures.sold))
+	row.set_cell_colour(9, Palette.for_change(figures.this_year))
+	row.set_cell_colour(10, Palette.for_change(figures.total()))
 
 
-func _money(amount: int, column: int) -> String:
-	return Palette.short_money(amount, WIDTHS[column] - 1)
+## An industry a line, and a line each for the fund and the bond, which belong
+## to none. Only those the player has ever bought from.
+func _add_industries() -> void:
+	var list: VBoxContainer = _add_table(INDUSTRY_HEADINGS, INDUSTRY_WIDTHS, 2)
+	var names: PackedStringArray = []
+	var groups: Array[Figures] = []
+	for industry: IndustryState in _state.market.industries:
+		var group: Figures = Figures.new()
+		var bought: bool = false
+		for company: CompanyState in MarketReadouts.industry_members(_state, industry.id):
+			if _cost.has(company.id):
+				group.add(_figures(company.id))
+				bought = true
+		if bought:
+			names.append(industry.definition.display_name)
+			groups.append(group)
+	for id: StringName in [EarningsMarket.INDEX_ID, EarningsMarket.BOND_ID]:
+		if _cost.has(id):
+			names.append(_state.stalk_by_id(id).definition.display_name)
+			groups.append(_figures(id))
+	var order: Array[int] = []
+	for index: int in groups.size():
+		order.append(index)
+	order.sort_custom(func(a: int, b: int) -> bool: return groups[a].worth > groups[b].worth)
+	for position: int in order.size():
+		var row: CellRow = _row(list, INDUSTRY_WIDTHS)
+		row.show_as_line(position)
+		_fill_industry(row, names[order[position]], groups[order[position]])
+	var total: CellRow = _row(_page, INDUSTRY_WIDTHS)
+	total.show_as_line(1)
+	_fill_industry(total, "TOTAL", _sum())
 
 
-func _signed(amount: int, column: int) -> String:
+func _fill_industry(row: CellRow, caption: String, figures: Figures) -> void:
+	var texts: PackedStringArray = [caption]
+	texts.append_array(_open_texts(figures, INDUSTRY_WIDTHS.slice(1, 5)))
+	texts.append_array([_signed(figures.this_year, INDUSTRY_WIDTHS[5]), _signed(figures.total(), INDUSTRY_WIDTHS[6])])
+	texts.append_array([_weight_text(figures.worth), " " + TextChart.share_bar(_weight(figures.worth), BAR_CELLS)])
+	row.set_texts(texts)
+	row.set_cell_colour(3, Palette.for_change(figures.gain()))
+	row.set_cell_colour(4, Palette.for_change(figures.gain()))
+	row.set_cell_colour(5, Palette.for_change(figures.this_year))
+	row.set_cell_colour(6, Palette.for_change(figures.total()))
+	row.set_cell_variation(8, &"Chart")
+
+
+## COST, WORTH, GAIN and %: blank once everything is sold.
+func _open_texts(figures: Figures, widths: Array[int]) -> PackedStringArray:
+	if figures.cost == 0:
+		return ["", "", "", ""]
+	return [
+		_money(figures.cost, widths[0]), _money(figures.worth, widths[1]), _signed(figures.gain(), widths[2]),
+		Palette.format_percent_change(float(figures.gain()) * 100.0 / float(figures.cost)),
+	]
+
+
+## A share of everything the player has: stalks and cash.
+func _weight(worth: int) -> float:
+	return float(worth) * 100.0 / float(maxi(1, _sum().worth + _me.cash))
+
+
+func _weight_text(worth: int) -> String:
+	return Palette.format_percent(_weight(worth))
+
+
+func _money(amount: int, width: int) -> String:
+	return Palette.short_money(amount * times, width - 1)
+
+
+func _signed(amount: int, width: int) -> String:
 	if amount > 0:
-		return "+" + Palette.short_money(amount, WIDTHS[column] - 2)
-	return _money(amount, column)
+		return "+" + Palette.short_money(amount * times, width - 2)
+	return _money(amount, width)
 
 
-func _add_charts(page: VBoxContainer) -> void:
+func _add_lower(paid: bool) -> void:
 	var lower: HBoxContainer = HBoxContainer.new()
-	page.add_child(lower)
+	lower.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page.add_child(lower)
 	var captions: PackedStringArray = []
 	var tips: PackedStringArray = []
 	var mine: PackedFloat32Array = []
@@ -311,27 +486,97 @@ func _add_charts(page: VBoxContainer) -> void:
 		market[year - 1] *= times
 		gains.append(float((_total_by_year[year - 1] - before) * times))
 		before = _total_by_year[year - 1]
-	var left: DrawnChart = _chart(lower, "NET WORTH, BY YEAR")
-	left.set_minimum_slots(_state.settings.max_years)
+	var left_head: HBoxContainer = HBoxContainer.new()
+	_button(left_head, "NET WORTH", not paid)
+	_button(left_head, "PAID VS WORTH", paid)
+	var left: DrawnChart = _chart(lower, left_head)
 	var lines: Array[PackedFloat32Array] = [mine, market]
-	left.show_lines(lines, PackedStringArray(["You", "Market"]), captions, tips)
-	var right: DrawnChart = _chart(lower, "STALK GAINS, BY YEAR")
-	right.set_minimum_slots(_state.settings.max_years)
+	var names: PackedStringArray = ["You", "Market"]
+	if paid:
+		lines = [_worth_by_year, _cost_by_year]
+		names = ["Worth", "Paid"]
+	left.show_lines(lines, names, captions, tips)
+	var right: DrawnChart = _chart(lower, _heading("STALK GAINS, BY YEAR"))
 	right.show_signed_bars(gains, captions, tips)
+	_add_facts(lower)
 
 
-func _chart(lower: HBoxContainer, title: String) -> DrawnChart:
+func _chart(lower: HBoxContainer, head: Control) -> DrawnChart:
 	var half: VBoxContainer = _box(&"TightVBox")
 	lower.add_child(half)
-	var heading: Label = Label.new()
-	heading.text = title
-	heading.theme_type_variation = &"SubHeading"
-	half.add_child(heading)
+	head.custom_minimum_size.y = 14
+	half.add_child(head)
 	var chart: DrawnChart = ChartScene.instantiate()
 	half.add_child(chart)
-	chart.custom_minimum_size.y = CHART_HEIGHT
+	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chart.set_text_axes(true)
+	chart.set_minimum_slots(_state.settings.max_years)
 	return chart
+
+
+func _heading(text: String) -> Label:
+	var heading: Label = Label.new()
+	heading.text = text
+	heading.theme_type_variation = &"SubHeading"
+	return heading
+
+
+## The plain facts beside the charts. Best and worst go by TOTAL, in dollars,
+## over the whole match, sold stalks included. Best has to have made money and
+## worst has to have lost it, so one stalk is never both.
+func _add_facts(lower: HBoxContainer) -> void:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.theme_type_variation = &"TightVBox"
+	lower.add_child(box)
+	var heading: Label = _heading("YOUR STALKS")
+	heading.custom_minimum_size.y = 14
+	box.add_child(heading)
+	var largest: String = "CASH"
+	var largest_worth: int = _me.cash
+	var best: StringName = &""
+	var worst: StringName = &""
+	for id: StringName in _cost:
+		var total: int = _figures(id).total()
+		if _worth(id) > largest_worth:
+			largest = String(_state.stalk_by_id(id).definition.ticker)
+			largest_worth = _worth(id)
+		if total > 0 and (best.is_empty() or total > _figures(best).total()):
+			best = id
+		if total < 0 and (worst.is_empty() or total < _figures(worst).total()):
+			worst = id
+	var industries: int = 0
+	for industry: IndustryState in _state.market.industries:
+		for company: CompanyState in MarketReadouts.industry_members(_state, industry.id):
+			if _worth(company.id) > 0:
+				industries += 1
+				break
+	_add_fact(box, "LARGEST", largest, _weight_text(largest_worth))
+	_add_fact(box, "INDUSTRIES", "", "%d of %d" % [industries, _state.market.industries.size()])
+	_add_extreme(box, "BEST", best)
+	_add_extreme(box, "WORST", worst)
+	if _interest > 0:
+		var row: CellRow = _add_fact(box, "INTEREST PAID", "", _signed(-_interest, FACT_WIDTHS[2]))
+		row.set_cell_colour(2, Palette.for_change(-_interest))
+
+
+func _add_extreme(box: VBoxContainer, caption: String, id: StringName) -> void:
+	if id.is_empty():
+		_add_fact(box, caption, "", Palette.NO_FIGURE)
+		return
+	var total: int = _figures(id).total()
+	var row: CellRow = _add_fact(
+		box, caption, String(_state.stalk_by_id(id).definition.ticker), _signed(total, FACT_WIDTHS[2]))
+	row.set_cell_colour(2, Palette.for_change(total))
+
+
+func _add_fact(box: VBoxContainer, caption: String, what: String, figure: String) -> CellRow:
+	var row: CellRow = CellRowScene.instantiate()
+	box.add_child(row)
+	row.configure(FACT_WIDTHS, [CellRow.LEFT, CellRow.LEFT, CellRow.RIGHT])
+	row.show_as_row()
+	row.set_texts([caption, what, figure])
+	row.set_cell_variation(0, &"Faint")
+	return row
 
 
 func _box(variation: StringName) -> VBoxContainer:
@@ -341,15 +586,16 @@ func _box(variation: StringName) -> VBoxContainer:
 	return box
 
 
-func _row(parent: Container) -> CellRow:
+func _row(parent: Container, widths: Array[int]) -> CellRow:
 	var row: CellRow = CellRowScene.instantiate()
 	parent.add_child(row)
 	var aligns: Array[int] = [CellRow.LEFT]
-	for _index: int in range(1, WIDTHS.size()):
+	for index: int in range(1, widths.size()):
 		aligns.append(CellRow.RIGHT)
-	row.configure(WIDTHS, aligns)
-	if _header != null:
-		_rows.append(row)
+	if widths == INDUSTRY_WIDTHS:
+		aligns[widths.size() - 1] = CellRow.LEFT
+	row.configure(widths, aligns)
+	_rows.append(row)
 	return row
 
 
@@ -358,9 +604,10 @@ func _larger_worth_first(a: StringName, b: StringName) -> bool:
 
 
 ## A one-pixel frame round each column, from the heading down to the total.
-func _outline(screen: Control) -> void:
+func _outline(screen: Control, columns: int) -> Array[ReferenceRect]:
+	var frames: Array[ReferenceRect] = []
 	var bottom: float = _rows[_rows.size() - 1].get_global_rect().end.y
-	for index: int in WIDTHS.size():
+	for index: int in columns:
 		var frame: ReferenceRect = ReferenceRect.new()
 		frame.editor_only = false
 		frame.border_color = Color.MAGENTA if index % 2 == 0 else Color.CYAN
@@ -369,6 +616,8 @@ func _outline(screen: Control) -> void:
 		screen.add_child(frame)
 		frame.global_position = Vector2(_header.cell_left(index), _header.global_position.y)
 		frame.size = Vector2(_header.cell_width(index), bottom - _header.global_position.y)
+		frames.append(frame)
+	return frames
 
 
 # ------------------------------------------------------------- the hover
