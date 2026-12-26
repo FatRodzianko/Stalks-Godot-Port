@@ -14,7 +14,8 @@ extends Node
 ##
 ## Writes `performance` (and `_outlined`, every column framed), `paid` (the
 ## chart switched to PAID VS WORTH), `industries` (the table switched to BY
-## INDUSTRY, and `_outlined`) and `hover`. `--case NAME` plays another match:
+## INDUSTRY, and `_outlined`), `industries_bar` (the same with a bar beside each
+## weight) and `hover`. `--case NAME` plays another match:
 ## `long` holds every stalk with every figure a thousand times larger,
 ## `borrow` buys on margin, `one` only ever buys one stalk, `empty` buys none.
 
@@ -27,17 +28,28 @@ const HEADINGS: PackedStringArray = [
 ]
 const WIDTHS: Array[int] = [6, 6, 10, 10, 10, 10, 7, 9, 8, 10, 10, 8]
 const INDUSTRY_HEADINGS: PackedStringArray = [
+	"INDUSTRY", "COST", "WORTH", "GAIN", "%", "SOLD", "DIV", "THIS YR", "TOTAL", "WEIGHT",
+]
+const INDUSTRY_WIDTHS: Array[int] = [22, 10, 10, 10, 7, 9, 8, 10, 10, 8]
+
+## The other way to draw BY INDUSTRY: a bar beside each weight, under one
+## heading, as MARKET SHARE is on the INDUSTRIES tab. No room is then left for
+## SOLD and DIV.
+const BAR_HEADINGS: PackedStringArray = [
 	"INDUSTRY", "COST", "WORTH", "GAIN", "%", "THIS YR", "TOTAL", "WEIGHT", "",
 ]
-const INDUSTRY_WIDTHS: Array[int] = [25, 10, 10, 10, 7, 10, 10, 8, 10]
+const BAR_WIDTHS: Array[int] = [22, 10, 10, 10, 7, 10, 10, 6, 11]
+const BAR_WEIGHT: int = 7
 
 ## How many cells the weight's bar may take, at 100%.
-const BAR_CELLS: int = 9
+const BAR_CELLS: int = 10
 
 const LAST_YEAR: int = 8
 
-## Six lines of the table, 13 pixels each.
-const LIST_HEIGHT: int = 78
+## The table shows six lines, 13 pixels each, and scrolls. Total under them is
+## drawn as the seventh, so the stripes keep alternating.
+const LIST_LINES: int = 6
+const LIST_HEIGHT: int = LIST_LINES * 13
 
 ## The facts beside the charts: a caption, a stalk, a figure.
 const FACT_WIDTHS: Array[int] = [15, 7, 11]
@@ -90,6 +102,7 @@ var _shots: Node
 var _header: CellRow
 var _rows: Array[CellRow] = []
 var _page: VBoxContainer
+var _bar: bool = false
 
 
 func run() -> void:
@@ -118,6 +131,8 @@ func run() -> void:
 	await _page_shot(screen, "performance", false, false)
 	await _page_shot(screen, "paid", false, true)
 	await _page_shot(screen, "industries", true, false)
+	_bar = true
+	await _page_shot(screen, "industries_bar", true, false)
 	get_tree().quit()
 
 
@@ -275,7 +290,11 @@ func _page_shot(screen: Control, view: String, by_industry: bool, paid: bool) ->
 	_page.add_child(Dividers.major())
 	_add_lower(paid)
 	await _shots.call("_shot", screen, view)
-	var headings: PackedStringArray = INDUSTRY_HEADINGS if by_industry else HEADINGS
+	var headings: PackedStringArray = HEADINGS
+	if _bar:
+		headings = BAR_HEADINGS
+	elif by_industry:
+		headings = INDUSTRY_HEADINGS
 	for index: int in headings.size():
 		if not _header.heading_fits(index):
 			print("HEADING DOES NOT FIT: ", headings[index])
@@ -340,7 +359,7 @@ func _add_table(headings: PackedStringArray, widths: Array[int], sorted_by: int)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size.y = LIST_HEIGHT
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_page.add_child(scroll)
 	var list: VBoxContainer = _box(&"GridVBox")
 	scroll.add_child(list)
@@ -356,18 +375,23 @@ func _add_stalks() -> void:
 		row.show_as_line(index)
 		_fill_stalk(row, ids[index], _figures(ids[index]))
 	if ids.is_empty():
-		var none: Label = Label.new()
-		none.text = "You have not bought any stalks yet."
-		none.theme_type_variation = &"Faint"
-		list.add_child(none)
+		_add_none(list)
 	var total: CellRow = _row(_page, WIDTHS)
-	total.show_as_line(1)
+	total.show_as_line(LIST_LINES)
 	_fill_stalk(total, &"", _sum())
+
+
+## An empty table says so, as the side panel's HOLDINGS does.
+func _add_none(list: VBoxContainer) -> void:
+	var none: Label = Label.new()
+	none.text = "None"
+	none.theme_type_variation = &"TableNote"
+	list.add_child(none)
 
 
 func _fill_stalk(row: CellRow, id: StringName, figures: Figures) -> void:
 	var held: int = 0
-	var symbol: String = "TOTAL"
+	var symbol: String = "Total"
 	var count: String = ""
 	var average: String = ""
 	if not id.is_empty():
@@ -397,7 +421,14 @@ func _fill_stalk(row: CellRow, id: StringName, figures: Figures) -> void:
 ## An industry a line, and a line each for the fund and the bond, which belong
 ## to none. Only those the player has ever bought from.
 func _add_industries() -> void:
-	var list: VBoxContainer = _add_table(INDUSTRY_HEADINGS, INDUSTRY_WIDTHS, 2)
+	var widths: Array[int] = INDUSTRY_WIDTHS
+	var headings: PackedStringArray = INDUSTRY_HEADINGS
+	if _bar:
+		widths = BAR_WIDTHS
+		headings = BAR_HEADINGS
+	var list: VBoxContainer = _add_table(headings, widths, 2)
+	if _bar:
+		_header.set_cell_span(BAR_WEIGHT, 2)
 	var names: PackedStringArray = []
 	var groups: Array[Figures] = []
 	for industry: IndustryState in _state.market.industries:
@@ -412,32 +443,45 @@ func _add_industries() -> void:
 			groups.append(group)
 	for id: StringName in [EarningsMarket.INDEX_ID, EarningsMarket.BOND_ID]:
 		if _cost.has(id):
-			names.append(_state.stalk_by_id(id).definition.display_name)
+			# The bond's short name is the MARKET tab's (decisions.md D397).
+			var caption: String = _state.stalk_by_id(id).definition.display_name
+			if id == EarningsMarket.BOND_ID:
+				caption = "BERRY BONDS"
+			names.append(caption)
 			groups.append(_figures(id))
 	var order: Array[int] = []
 	for index: int in groups.size():
 		order.append(index)
 	order.sort_custom(func(a: int, b: int) -> bool: return groups[a].worth > groups[b].worth)
+	if order.is_empty():
+		_add_none(list)
 	for position: int in order.size():
-		var row: CellRow = _row(list, INDUSTRY_WIDTHS)
+		var row: CellRow = _row(list, widths)
 		row.show_as_line(position)
 		_fill_industry(row, names[order[position]], groups[order[position]])
-	var total: CellRow = _row(_page, INDUSTRY_WIDTHS)
-	total.show_as_line(1)
-	_fill_industry(total, "TOTAL", _sum())
+	var total: CellRow = _row(_page, widths)
+	total.show_as_line(LIST_LINES)
+	_fill_industry(total, "Total", _sum())
 
 
 func _fill_industry(row: CellRow, caption: String, figures: Figures) -> void:
 	var texts: PackedStringArray = [caption]
 	texts.append_array(_open_texts(figures, INDUSTRY_WIDTHS.slice(1, 5)))
-	texts.append_array([_signed(figures.this_year, INDUSTRY_WIDTHS[5]), _signed(figures.total(), INDUSTRY_WIDTHS[6])])
-	texts.append_array([_weight_text(figures.worth), " " + TextChart.share_bar(_weight(figures.worth), BAR_CELLS)])
+	if not _bar:
+		texts.append(_signed(figures.sold, INDUSTRY_WIDTHS[5]) if figures.sold != 0 else "")
+		texts.append(_money(figures.paid_out, INDUSTRY_WIDTHS[6]) if figures.paid_out != 0 else "")
+		row.set_cell_colour(5, Palette.for_change(figures.sold))
+	var next: int = texts.size()
+	texts.append_array([_signed(figures.this_year, INDUSTRY_WIDTHS[7]), _signed(figures.total(), INDUSTRY_WIDTHS[8])])
+	texts.append(_weight_text(figures.worth))
+	if _bar:
+		texts.append(" " + TextChart.share_bar(_weight(figures.worth), BAR_CELLS))
+		row.set_cell_variation(BAR_WEIGHT + 1, &"Chart")
 	row.set_texts(texts)
 	row.set_cell_colour(3, Palette.for_change(figures.gain()))
 	row.set_cell_colour(4, Palette.for_change(figures.gain()))
-	row.set_cell_colour(5, Palette.for_change(figures.this_year))
-	row.set_cell_colour(6, Palette.for_change(figures.total()))
-	row.set_cell_variation(8, &"Chart")
+	row.set_cell_colour(next, Palette.for_change(figures.this_year))
+	row.set_cell_colour(next + 1, Palette.for_change(figures.total()))
 
 
 ## COST, WORTH, GAIN and %: blank once everything is sold.
@@ -531,7 +575,9 @@ func _add_facts(lower: HBoxContainer) -> void:
 	var heading: Label = _heading("YOUR STALKS")
 	heading.custom_minimum_size.y = 14
 	box.add_child(heading)
-	var largest: String = "CASH"
+	var facts: VBoxContainer = _box(&"GridVBox")
+	box.add_child(facts)
+	var largest: String = "Cash"
 	var largest_worth: int = _me.cash
 	var best: StringName = &""
 	var worst: StringName = &""
@@ -550,12 +596,12 @@ func _add_facts(lower: HBoxContainer) -> void:
 			if _worth(company.id) > 0:
 				industries += 1
 				break
-	_add_fact(box, "LARGEST", largest, _weight_text(largest_worth))
-	_add_fact(box, "INDUSTRIES", "", "%d of %d" % [industries, _state.market.industries.size()])
-	_add_extreme(box, "BEST", best)
-	_add_extreme(box, "WORST", worst)
+	_add_fact(facts, "Largest", largest, _weight_text(largest_worth))
+	_add_fact(facts, "Industries", "", "%d of %d" % [industries, _state.market.industries.size()])
+	_add_extreme(facts, "Best", best)
+	_add_extreme(facts, "Worst", worst)
 	if _interest > 0:
-		var row: CellRow = _add_fact(box, "INTEREST PAID", "", _signed(-_interest, FACT_WIDTHS[2]))
+		var row: CellRow = _add_fact(facts, "Interest paid", "", _signed(-_interest, FACT_WIDTHS[2]))
 		row.set_cell_colour(2, Palette.for_change(-_interest))
 
 
@@ -573,7 +619,7 @@ func _add_fact(box: VBoxContainer, caption: String, what: String, figure: String
 	var row: CellRow = CellRowScene.instantiate()
 	box.add_child(row)
 	row.configure(FACT_WIDTHS, [CellRow.LEFT, CellRow.LEFT, CellRow.RIGHT])
-	row.show_as_row()
+	row.show_as_line(row.get_index())
 	row.set_texts([caption, what, figure])
 	row.set_cell_variation(0, &"Faint")
 	return row
@@ -592,8 +638,10 @@ func _row(parent: Container, widths: Array[int]) -> CellRow:
 	var aligns: Array[int] = [CellRow.LEFT]
 	for index: int in range(1, widths.size()):
 		aligns.append(CellRow.RIGHT)
-	if widths == INDUSTRY_WIDTHS:
-		aligns[widths.size() - 1] = CellRow.LEFT
+	if widths == BAR_WIDTHS:
+		aligns[BAR_WEIGHT + 1] = CellRow.LEFT
+		if _header == null:
+			aligns[BAR_WEIGHT] = CellRow.LEFT
 	row.configure(widths, aligns)
 	_rows.append(row)
 	return row
