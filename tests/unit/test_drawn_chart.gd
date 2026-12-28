@@ -93,14 +93,6 @@ func test_scale_labels_fit_their_column() -> void:
 		assert_lte(ChartGeometry.label(value).length(), ChartGeometry.LABEL_CHARS, str(value))
 
 
-func test_a_legend_moves_the_plot_down() -> void:
-	var size: Vector2 = Vector2(300, 108)
-	assert_eq(
-		ChartGeometry.plot_rect(size, true).position.y,
-		ChartGeometry.plot_rect(size, false).position.y + ChartGeometry.LINE_HEIGHT,
-	)
-
-
 func test_resting_on_a_year_shows_its_tooltip() -> void:
 	var chart: DrawnChart = ChartScene.instantiate()
 	add_child_autofree(chart)
@@ -114,25 +106,7 @@ func test_resting_on_a_year_shows_its_tooltip() -> void:
 	assert_eq(chart.get_tooltip(Vector2(2, 2)), "", "nothing over the labels")
 
 
-func test_a_message_replaces_the_chart() -> void:
-	var chart: DrawnChart = ChartScene.instantiate()
-	add_child_autofree(chart)
-	chart.show_message("Nothing yet.")
-	assert_eq(chart.kind(), DrawnChart.Kind.NONE)
-	assert_eq(chart.message(), "Nothing yet.")
-	assert_true(chart.series().is_empty())
-
-
-
 # ------------------------------------------------------------ text axes (D338)
-
-func test_text_axes_leave_a_gap_after_the_labels() -> void:
-	var labels_end: int = ChartGeometry.LABEL_CHARS * ChartGeometry.CELL_WIDTH
-	assert_eq(ChartGeometry.text_axis_x(), labels_end + ChartGeometry.TEXT_AXIS_GAP)
-	assert_gt(ChartGeometry.TEXT_AXIS_GAP, 0, "a label never touches the corner's +")
-	var plot: Rect2i = ChartGeometry.plot_rect(Vector2(200, 100), false, true)
-	assert_eq(plot.position.x, ChartGeometry.text_axis_x() + ChartGeometry.CELL_WIDTH, "the plot starts after the axis cell")
-
 
 func test_snapping_keeps_the_bottom_and_makes_whole_rows() -> void:
 	var snapped: Rect2i = ChartGeometry.snap_to_rows(Rect2i(38, 6, 100, 77))

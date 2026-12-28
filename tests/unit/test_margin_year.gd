@@ -15,7 +15,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_library.load_fundamentals()
 
 
@@ -308,15 +308,30 @@ func test_everyone_owing_has_the_year_start_recorded_and_nobody_else() -> void:
 
 
 func test_a_call_at_the_final_year_end_ends_the_match_with_what_is_owed_subtracted() -> void:
+	# A twin that owes nothing gives the holdings' value after the year, as in
+	# test_a_year_end_below_the_line_makes_a_call, so the debt ends in a call.
+	var twin_setup: Array = _one_year_in(true, 1)
+	var twin_state: GameState = twin_setup[0]
+	_put_in_call(twin_state, twin_state.players[0])
+	twin_state.players[0].margin_call = false
+	twin_state.players[0].margin_owed = 0
+	(twin_setup[1] as EarningsYearResolver).advance_year(twin_state, twin_setup[2])
+	var held_after: int = TradeRules.holdings_value(twin_state.players[0], twin_state)
+
 	var setup: Array = _one_year_in(true, 1)
 	var state: GameState = setup[0]
 	var player: PlayerState = state.players[0]
 	_put_in_call(state, player)
 	player.margin_call = false
+	@warning_ignore("integer_division")
+	player.margin_owed = held_after * 85 / (100 + MarginRules.INTEREST_PERCENT)
 	var result: EarningsYearResult = (setup[1] as EarningsYearResolver).advance_year(state, setup[2])
 	assert_true(state.is_over)
 	assert_true(result.is_final_year)
-	assert_eq(result.net_worths[player.id], TradeRules.net_worth(player, state), "ranked on equity")
+	assert_true(result.margin_change_for(player.id).in_call, "called at the final year end")
+	assert_false(player.is_bankrupt)
+	assert_gt(player.margin_owed, 0)
+	assert_eq(result.net_worths[player.id], held_after + player.cash - player.margin_owed, "ranked on equity")
 
 
 # ------------------------------------------------------------- the actions

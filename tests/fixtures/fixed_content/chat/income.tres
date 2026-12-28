@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="NpcChatBook" format=3 uid="uid://dfs6mlsuwhpyq"]
+
+[ext_resource type="Script" uid="uid://b4gg0c4acppmt" path="res://src/data/npc_chat_keywords.gd" id="1_b6h5g"]
+[ext_resource type="Script" uid="uid://d3odxay0y11rv" path="res://src/data/npc_chat_line.gd" id="1_hksa1"]
+[ext_resource type="Script" uid="uid://cpcl2g5ufqx5" path="res://src/data/npc_chat_book.gd" id="2_b6h5g"]
+
+[sub_resource type="Resource" id="Resource_ybyvk"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_greeting_1"
+strategy = 3
+text = "Why hello there, {player}!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_7wkok"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_who_are_you_1"
+topic = 1
+strategy = 3
+text = "My name is {trader}, your humble Income Trading Bot"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_wlvn8"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_strategy_1"
+topic = 2
+strategy = 3
+text = "Growth is for children. I am an adult, I desire Income! Give me a dividend, or give me death!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_exerw"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_bought_1"
+topic = 3
+case = 1
+strategy = 3
+text = "Ah, let me see. Oh yes, I bought {shares} of {company}. Peep the dividEND, if you know what I mean"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_mrxms"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_sold_1"
+topic = 3
+case = 2
+strategy = 3
+text = "Well {company} decided to stop paying me income so I sold {shares} stalks. Pay me if you want my money!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_kwsdn"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_last_move_held_1"
+topic = 3
+case = 5
+strategy = 3
+text = "Nobody was paying anything this past year. What am I supposed to do, pay myself?"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_36pie"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_holdings_holds_some_1"
+topic = 4
+case = 6
+strategy = 3
+text = "{company} pays the most, so mostly them"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_2icek"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_holdings_holds_none_1"
+topic = 4
+case = 7
+strategy = 3
+text = "Ugh, I had to take EVERYTHING out of the market. What happened to this market? Nobody wants to pay dividends these days!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_ie8ey"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_likes_1"
+topic = 5
+case = 8
+strategy = 3
+text = "Oooooh I am big on {company}. The little extra they slip you on the side, oh, it's too much to resist!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_mf5rx"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_neutral_1"
+topic = 5
+case = 9
+strategy = 3
+text = "I don't think about {company}"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_n5t2y"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_company_dislikes_1"
+topic = 5
+case = 10
+strategy = 3
+text = "A bunch of tight fisted a$%holes at {company}. To hell with them!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_kuyn6"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_market_bull_1"
+topic = 6
+case = 11
+strategy = 3
+text = "Sure, {gainer} can grow, but what will they pay me?"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_ruodr"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_market_bear_1"
+topic = 6
+case = 12
+strategy = 3
+text = "Oh, I pity any fool who thought {loser} would send them a dime back their way!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_23q1d"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_tip_1"
+topic = 7
+strategy = 3
+text = "If you want to get paid, and you want to get paid good, get in touch with {company}. They will certainly make it worth your while"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_nbdyj"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_agrees_1"
+topic = 8
+case = 13
+strategy = 3
+text = "Oh, you bought {company}? Why I didn't realize I was speaking with a man of such great means"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_ljc2r"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_disagrees_1"
+topic = 8
+case = 14
+strategy = 3
+text = "Ugh, you bought {company}? Are you, slumming it, as the kids say? You can take a step back"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_xp3mg"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_my_trades_no_trades_1"
+topic = 8
+case = 15
+strategy = 3
+text = "Well you have to buy SOMETHING if you expect to make an income, don't you? Go out and buy!"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_p8wpe"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_sign_off_1"
+topic = 9
+strategy = 3
+text = "Charmed as always, {player}"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_jrik5"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_not_understood_1"
+topic = 10
+strategy = 3
+text = "I'm sorry, was that a bit of the country I heard in your voice?"
+conditions = null
+
+[sub_resource type="Resource" id="Resource_185kc"]
+script = ExtResource("1_hksa1")
+id = &"chat_income_off_topic_1"
+topic = 11
+strategy = 3
+text = "Oh come on now, let's save those discussions for another time. We're here to talk about money!"
+conditions = null
+
+[resource]
+script = ExtResource("2_b6h5g")
+lines = Array[ExtResource("1_hksa1")]([SubResource("Resource_ybyvk"), SubResource("Resource_7wkok"), SubResource("Resource_wlvn8"), SubResource("Resource_exerw"), SubResource("Resource_mrxms"), SubResource("Resource_kwsdn"), SubResource("Resource_36pie"), SubResource("Resource_2icek"), SubResource("Resource_ie8ey"), SubResource("Resource_mf5rx"), SubResource("Resource_n5t2y"), SubResource("Resource_kuyn6"), SubResource("Resource_ruodr"), SubResource("Resource_23q1d"), SubResource("Resource_nbdyj"), SubResource("Resource_ljc2r"), SubResource("Resource_xp3mg"), SubResource("Resource_p8wpe"), SubResource("Resource_jrik5"), SubResource("Resource_185kc")])

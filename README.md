@@ -50,7 +50,7 @@ with two Steam accounts.
 | On Steam | A beta branch since 2026-11-20, played from real installs. Not on the default branch: replacing the published game is a separate decision ([publishing.md](docs/publishing.md) §6) |
 | Also built | **StalkleHeads**, a second game mode in which prices come from a simulated market of earnings, industries and traders. Phases S0 to S9 are done, balance tuning included (closed 2026-11-28); play reports can still reopen a balance setting. See [stalkleheads-design.md](docs/stalkleheads-design.md) |
 | Also here | The **News Flow Chart**, a Godot editor tool for writing StalkleHeads news ([news-flow-chart.md](docs/news-flow-chart.md)) |
-| Tests | Over 2,300, all passing. Coverage and what is still untested: [testing.md](docs/testing.md) |
+| Tests | Over 2,600, all passing. Coverage and what is still untested: [testing.md](docs/testing.md) |
 
 ---
 
@@ -67,7 +67,7 @@ With `<godot>` being the Godot `_console` executable, from this folder:
 ```
 
 ```
-<godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
+<godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd
 ```
 
 The second command runs the test suite. If it ends with `All tests passed!`, your

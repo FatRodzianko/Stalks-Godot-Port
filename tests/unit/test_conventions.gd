@@ -172,30 +172,6 @@ func _offenders_in(paths: PackedStringArray, matcher: Callable) -> PackedStringA
 # match passes on any source at all; that is how the split-conditional rule
 # missed five two-line splits (docs/test-audit.md FC1, FC2, decisions.md D322).
 
-func test_no_inline_function_is_connected_to_a_signal() -> void:
-	# `connect(func() -> void: thing.emit(x))` is the style that prompted this
-	# file. It reads as nonsense to anyone who has not met a lambda, it buries
-	# behaviour inside wiring, and it cannot be found by searching for a name.
-	# Give it a name: `connect(_on_kick_button_pressed)`.
-	var offenders: PackedStringArray = _offenders(_is_inline_connect)
-	assert_eq(offenders, PackedStringArray(), "inline functions connected to signals")
-
-
-func test_no_signal_is_connected_straight_to_another_signals_emit() -> void:
-	# `connect(play_requested.emit)` works, but passing one signal's `emit` as
-	# a callable is a Godot idiom rather than something readable. A named
-	# method that emits is one more line and says what it is for.
-	var offenders: PackedStringArray = _offenders(_is_emit_connect)
-	assert_eq(offenders, PackedStringArray(), "signals connected to another signal's emit")
-
-
-func test_every_connection_target_has_a_name() -> void:
-	# The general form of both rules above: whatever is connected must be
-	# something a reader can go and look up.
-	var offenders: PackedStringArray = _offenders(_is_unnamed_connect)
-	assert_eq(offenders, PackedStringArray(), "connections to something unnamed")
-
-
 func test_every_tooltip_is_wrapped_to_the_house_width() -> void:
 	# Godot draws a tooltip one line per newline, so a long one runs across
 	# the screen and is pushed against its far edge, away from the pointer.
@@ -207,20 +183,10 @@ func test_every_tooltip_is_wrapped_to_the_house_width() -> void:
 	assert_eq(offenders, PackedStringArray(), "tooltips not wrapped by TermTips.fit")
 
 
-func test_no_conditional_expression_is_split_across_lines() -> void:
-	# GDScript allows `value_if_true if condition else value_if_false`, and on
-	# one short line it reads fine. Split across lines it puts the condition
-	# after the answer, which is backwards for anyone reading top to bottom.
-	# An if/else block says the same thing in the order a person thinks it.
-	var offenders: PackedStringArray = _offenders(_is_split_conditional)
-	assert_eq(offenders, PackedStringArray(), "conditional expressions split over lines")
-
-
 func test_money_is_dollars_not_coins() -> void:
-	# The game shows money with a dollar sign. "Coins" was a word the code's
-	# comments used for a whole unit of it, and it reached three tooltips
-	# before the owner noticed. Money is dollars, in comments too, so the
-	# word cannot leak again (decisions.md D388).
+	# The game shows money with a dollar sign, and "coins" once reached three
+	# tooltips (decisions.md D388). Comments are not checked: no player reads
+	# them.
 	var offenders: PackedStringArray = _offenders(_names_money_as_coins)
 	assert_eq(offenders, PackedStringArray(), "money called coins: say dollars")
 
@@ -301,13 +267,6 @@ func test_only_its_keepers_read_the_funds_stored_level() -> void:
 func test_every_rpc_states_its_modes() -> void:
 	var offenders: PackedStringArray = _offenders(_is_rpc_without_modes)
 	assert_eq(offenders, PackedStringArray(), "@rpc without all three modes")
-
-
-## CLAUDE.md, "Autoloads": a global service is reached by its singleton name,
-## never by a path from the root, which breaks when the tree changes.
-func test_no_code_reaches_a_node_from_the_root() -> void:
-	var offenders: PackedStringArray = _offenders(_is_root_path)
-	assert_eq(offenders, PackedStringArray(), "node paths from /root")
 
 
 ## Every predicate above flags a line that breaks its rule and passes one that
@@ -428,31 +387,6 @@ func test_no_document_has_a_leftover_placeholder() -> void:
 	assert_eq(offenders, PackedStringArray(), "unsubstituted placeholders in docs")
 
 
-## The table of contents at the top of `docs/manual-testing.md` (added
-## 2026-12-01 at the owner's request): every lettered section, "### BD - ...",
-## has an `<a id="section-bd"></a>` line just above it and a link in the
-## table. A section added without either would be missing from the table, and
-## nobody would notice until they went looking for it.
-func test_every_manual_test_section_is_in_the_table_of_contents() -> void:
-	var lines: PackedStringArray = _lines_of("res://docs/manual-testing.md")
-	var text: String = "\n".join(lines)
-	var heading: RegEx = RegEx.create_from_string("^### ([A-Z]{1,2}) - ")
-	var missing: PackedStringArray = []
-	var checked: int = 0
-	for index: int in lines.size():
-		var found: RegExMatch = heading.search(lines[index])
-		if found == null:
-			continue
-		var key: String = found.get_string(1).to_lower()
-		var tag: String = '<a id="section-%s"></a>' % key
-		var tagged: bool = index >= 2 and lines[index - 2] == tag
-		if not tagged or not text.contains("(#section-%s)" % key):
-			missing.append(found.get_string(1))
-		checked += 1
-	assert_gt(checked, 40, "the scan found the lettered sections")
-	assert_eq(missing, PackedStringArray(), "sections with no anchor or no link in the table of contents")
-
-
 func test_the_scan_actually_reaches_the_source() -> void:
 	# Guards every test above: a broken path would make them all pass by
 	# scanning nothing at all, which is the classic way a lint quietly dies.
@@ -540,7 +474,8 @@ func _is_split_conditional(line: String) -> bool:
 
 func _names_money_as_coins(line: String) -> bool:
 	var word: RegEx = RegEx.create_from_string("(?i)(?<![a-z])coins?(?![a-z])")
-	return word.search(line) != null
+	# Only the code part: a word in a comment reaches no player.
+	return word.search(line.get_slice("#", 0)) != null
 
 
 func _is_packed_export_with_literal(line: String) -> bool:

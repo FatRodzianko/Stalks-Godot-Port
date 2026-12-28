@@ -32,11 +32,6 @@ func test_every_place_a_ticker_stands_is_a_link() -> void:
 	assert_eq(markup, "Sold [url=farm]FARM[/url], bought [url=farm]FARM[/url]")
 
 
-func test_the_longer_of_two_tickers_at_one_place_wins() -> void:
-	var markup: String = ChatterLine.linked_words("Bought BB BOND", _links({"BB": &"short", "BB BOND": &"long"}))
-	assert_eq(markup, "Bought [url=long]BB BOND[/url]")
-
-
 func test_markup_in_the_words_is_shown_as_written() -> void:
 	var markup: String = ChatterLine.linked_words("Held [b]", _links({}))
 	assert_eq(markup, "Held [lb]b]")

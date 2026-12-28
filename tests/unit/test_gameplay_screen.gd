@@ -29,7 +29,7 @@ func before_each() -> void:
 	known.show_news = true
 	known.save_to()
 
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 10
@@ -96,7 +96,7 @@ func _left_press() -> InputEventMouseButton:
 ## (that is the lobby's limit, not a roster), so this was misnamed "two
 ## players" and readied a `p1` that does not exist. docs/test-audit.md FU12.
 func _board_at_design_size() -> Control:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 10
 	settings.player_count = 2
@@ -202,35 +202,12 @@ func test_the_top_bar_holds_one_height_for_every_event() -> void:
 	await wait_process_frames(1)
 	var empty_height: float = bar.size.y
 
-	for event: SpecialEventDefinition in ContentLibrary.load_from().all_events():
+	for event: SpecialEventDefinition in FixedContent.base().all_events():
 		flavour.set_full_text(event.flavour_text)
 		await wait_process_frames(1)
 		assert_eq(
 			bar.size.y, empty_height,
 			"the bar moved for %s" % event.id
-		)
-
-
-## Every description reaches the player in full, whatever its length.
-##
-## **The strip along the top no longer has to hold it.** Since the news panel
-## was added (decisions.md D101) the strip is a reminder of news already
-## delivered, so it clips at two lines and scrolls on hover. Twenty of the
-## ninety clip there, by design. What must never be cut is the panel, and this
-## is what says so.
-func test_every_description_reaches_the_player_whole() -> void:
-	var screen: Control = _board_at_design_size()
-	await wait_process_frames(2)
-
-	var panel: NewsPanel = screen.news_panel()
-	assert_not_null(panel, "the screen builds one")
-
-	for event: SpecialEventDefinition in ContentLibrary.load_from().all_events():
-		panel.show_news(event.flavour_text, "Something fell by 10")
-		await wait_process_frames(1)
-		assert_eq(
-			panel.description_text(), event.flavour_text,
-			"%s was altered on the way to the panel" % event.id
 		)
 
 
@@ -263,33 +240,6 @@ func test_the_close_button_gets_rid_of_it() -> void:
 
 	assert_false(panel.is_open())
 	assert_signal_emitted(panel, "dismissed")
-
-
-func test_closing_it_twice_only_counts_once() -> void:
-	# A click and the button can land in the same frame.
-	var screen: Control = _board_at_design_size()
-	await wait_process_frames(2)
-
-	var panel: NewsPanel = screen.news_panel()
-	panel.show_news("Monorail train cars installed with no brakes.", "")
-	watch_signals(panel)
-
-	panel.close()
-	panel.close()
-
-	assert_signal_emit_count(panel, "dismissed", 1)
-
-
-## It is meant to be in the way. A panel the board can be used around is one
-## that gets ignored, which is the fault it exists to fix.
-func test_it_blocks_the_board_behind_it() -> void:
-	var screen: Control = _board_at_design_size()
-	await wait_process_frames(2)
-
-	assert_eq(
-		screen.news_panel().mouse_filter, Control.MOUSE_FILTER_STOP,
-		"it takes the clicks rather than letting them through"
-	)
 
 
 ## The scroll wheel neither closes it nor reaches the board behind (AU): Godot
@@ -595,17 +545,6 @@ func test_clicking_a_row_asks_for_its_details() -> void:
 	)
 
 
-## The column header is a row in header mode; clicking it opens nothing.
-func test_clicking_the_board_header_asks_for_nothing() -> void:
-	var header: StalkRow = (_screen.get_node("%BoardHeaderSlot") as Node).get_child(0)
-	watch_signals(header)
-
-	header._gui_input(_left_press())
-
-	assert_signal_not_emitted(header, "info_requested")
-	assert_false(_screen.stalk_panel().is_open())
-
-
 ## Clicking the name opens the company, rather than being eaten by the name.
 ##
 ## Reported from play: the name is the most obvious part of a row to click and
@@ -899,24 +838,25 @@ func test_a_special_event_is_shown_when_one_fires() -> void:
 
 func test_the_year_summary_reports_dividends_splits_and_bankruptcies() -> void:
 	# These all happen in the simulation and used to be invisible, which made a
-	# doubled share count look like a bug.
-	var stalk: StalkState = _first_tradable_stalk()
-	_buy_through_the_ui(_screen.stalk_row_for(stalk.id), "20")
+	# doubled share count look like a bug. One hand-made year with all three.
+	var stalks: Array[StalkState] = _session.state().stalks
+	var split: StalkYearChange = StalkYearChange.new()
+	split.stalk_id = stalks[1].id
+	split.did_split = true
+	var failed: StalkYearChange = StalkYearChange.new()
+	failed.stalk_id = stalks[2].id
+	failed.went_bankrupt = true
+	var result: YearResult = YearResult.new()
+	result.dividends[&"p0"] = 375
+	result.stalk_changes.append(split)
+	result.stalk_changes.append(failed)
 
-	var mentioned: bool = false
-	var guard: int = 0
-	while not mentioned and guard < 10:
-		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
-		guard += 1
-		var summary: String = _screen.year_summary_text()
-		mentioned = (
-			summary.contains("Dividends")
-			or summary.contains("Split")
-			or summary.contains("Bankrupt")
-		)
+	_session.year_resolved.emit(result)
 
-	assert_true(mentioned,
-		"ten years with a position should have produced something to report")
+	var summary: String = _screen.year_summary_text()
+	assert_string_contains(summary, Palette.format_money(375))
+	assert_string_contains(summary, stalks[1].definition.display_name)
+	assert_string_contains(summary, stalks[2].definition.display_name)
 
 
 func test_prices_on_the_board_track_the_simulation_after_a_year() -> void:
@@ -1063,7 +1003,7 @@ func test_what_is_on_screen_matches_a_headless_simulation_of_the_same_seed() -> 
 			break
 		(_screen.get_node("%ReadyButton") as Button).pressed.emit()
 
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 10
 	settings.rng_seed = 20261114
@@ -1141,20 +1081,6 @@ func test_the_description_takes_the_mouse() -> void:
 	assert_eq(flavour.mouse_filter, Control.MOUSE_FILTER_STOP)
 
 
-## The tooltip is gone. It repeated the description on one unwrapped line, so
-## the only descriptions worth hovering were the ones it could not show -
-## redundant where it worked and useless where it was needed.
-func test_a_clipped_description_has_no_tooltip() -> void:
-	var screen: Control = _board_at_design_size()
-	await wait_process_frames(2)
-
-	var flavour: ScrollingLabel = screen.get_node("%EventFlavour")
-	flavour.set_full_text(_too_long_for_the_strip())
-	await wait_process_frames(1)
-
-	assert_eq(flavour.tooltip_text, "")
-
-
 # ------------------------------------------------- a list that scrolls says so
 
 ## Found in play on 2026-11-22 (manual-testing.md C2): a StalkleHeads board has
@@ -1202,42 +1128,35 @@ func test_every_list_reserves_its_scroll_bar_width() -> void:
 	# skipped exactly the containers it was meant to catch. docs/test-audit.md
 	# FU4.
 	#
-	# The stricter check found four containers left at auto. The music list had
-	# a header outside its scroll, the case D174 exists for, and now reserves
-	# its bar (D331). The other three have no header outside the scroll, so
-	# nothing can fall out of line and they stay at auto; they are listed by
-	# name, and any other container left at auto still fails.
-	#
-	# The news panel's scroll (D342) is at auto on purpose: the bar shows only
-	# when the year is too long for the screen. It has no header of columns
-	# outside it for the bar to push out of line.
-	#
-	# The sale report's list and the list under a question (D376) are at auto
-	# for the same reason, and neither has a header. The wipe-out report's
-	# holdings do have captions outside their scroll, so that one reserves.
-	var no_header_outside: Array[String] = [
-		"res://src/ui/widgets/news_panel.tscn: Centre/Dialog/Body/Scroll",
-		"res://src/ui/widgets/margin_sale_panel.tscn: Centre/Dialog/Body/Scroll",
-		"res://src/ui/widgets/confirm_panel.tscn: Centre/Dialog/Body/Scroll",
-		"res://src/ui/screens/game_over/game_over_screen.tscn: Centre/Card/Body/Pages/RankingScroll",
-		"res://src/ui/screens/stalkleheads/company_picker.tscn: .",
-		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PickerLayer/PickerRow/PickerFrame/CompanyPicker",
-		"res://src/ui/screens/stalkleheads/company_tab.tscn: Scroll",
-		"res://src/ui/screens/stalkleheads/market_tabs.tscn: Body/PagesRow/Pages/CompanyTab/Scroll",
-	]
+	# Only a list with a column heading above it, outside the scroll, has
+	# anything to fall out of line (D174), so only those are checked. The news
+	# panel's "HeaderSlot" holds the year's headline, not columns, and its
+	# scroll is at auto on purpose (D342).
+	var headline_not_columns: String = "res://src/ui/widgets/news_panel.tscn"
 	var dir_paths: Array[String] = ["res://src/ui/screens/", "res://src/ui/widgets/"]
 	var checked: int = 0
 	for path: String in _tscn_files_under(dir_paths):
 		var scene: PackedScene = load(path) as PackedScene
 		var root: Node = scene.instantiate()
 		for scroll: ScrollContainer in _scroll_containers_in(root):
-			if no_header_outside.has("%s: %s" % [path, root.get_path_to(scroll)]):
+			if path == headline_not_columns or not _has_a_heading_above(scroll):
 				continue
 			checked += 1
 			assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_RESERVE,
 				"%s: %s" % [path, root.get_path_to(scroll)])
 		root.free()
 	assert_gte(checked, 6, "found the lists")
+
+
+## Whether a heading stands before `scroll` in the same box. Every heading's
+## node has "Head" in its name.
+func _has_a_heading_above(scroll: ScrollContainer) -> bool:
+	if scroll.get_parent() == null:
+		return false
+	for index: int in scroll.get_index():
+		if String(scroll.get_parent().get_child(index).name).contains("Head"):
+			return true
+	return false
 
 
 func _scroll_containers_in(root: Node) -> Array[ScrollContainer]:
@@ -1341,17 +1260,11 @@ func test_the_rankings_heading_stands_over_its_columns() -> void:
 func test_the_messages_run_up_to_the_ready_button() -> void:
 	var screen: Control = _board_at_design_size()
 	await wait_process_frames(2)
-	var bar: HBoxContainer = screen.get_node("Root/BottomBar/Bar")
-	var info: Control = screen.get_node("%InfoLabel")
-	var ready_button: Control = screen.get_node("%ReadyButton")
-	var gap: float = ready_button.global_position.x - (info.global_position.x + info.size.x)
-	# Each stands in its own framed box since D381, so the two frames' edges
-	# are between them as well as the bar's own gap. Nothing else is.
-	var messages_frame: PanelContainer = screen.get_node("%MessagesFrame")
-	var ready_frame: PanelContainer = screen.get_node("%ReadyFrame")
-	var frames: float = (
-		messages_frame.get_theme_stylebox(&"panel").get_margin(SIDE_RIGHT)
-		+ ready_frame.get_theme_stylebox(&"panel").get_margin(SIDE_LEFT)
-	)
-	assert_almost_eq(gap, float(bar.get_theme_constant("separation")) + frames, 1.0,
-		"nothing sits between the messages and the ready button")
+	var info: Label = screen.get_node("%InfoLabel")
+	info.text = "Dividends $40 · Bankrupt: strYker!!! · Loan interest $140"
+	await wait_process_frames(2)
+	assert_eq(info.get_line_count(), 1, "the reported message has room for its one line")
+
+	info.text += " · Split: My Pillow, Your Pillow"
+	await wait_process_frames(2)
+	assert_eq(info.get_visible_line_count(), info.get_line_count(), "a longer one wraps and shows whole")

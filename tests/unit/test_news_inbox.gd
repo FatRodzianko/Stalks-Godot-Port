@@ -371,7 +371,7 @@ func test_an_edit_of_a_line_that_changed_since_the_page_loaded_it_is_refused() -
 ## kind the page knows is in the data, with its book and the owner's fields.
 func test_the_page_data_holds_every_news_line() -> void:
 	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	var coverage: ContentCoverage = ContentCoverage.new(
 		library.companies, library.industries, library.news, library.chat,
@@ -470,7 +470,7 @@ func _load(text: String) -> NewsBook:
 ## as the local report's.
 func test_the_page_data_carries_the_report() -> void:
 	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	var required: Dictionary[StringName, bool] = CoveragePage.read_requirements(CoveragePage.REQUIREMENTS_PATH)
 	var coverage: ContentCoverage = ContentCoverage.new(
@@ -494,7 +494,7 @@ func test_the_page_data_carries_the_report() -> void:
 ## company's from its stalk, any other's from its profile, word for word.
 func test_the_page_data_carries_each_companys_description() -> void:
 	var exporter: GDScript = load("res://tools/news_inbox/export_page_data.gd")
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	var coverage: ContentCoverage = ContentCoverage.new(
 		library.companies, library.industries, library.news, library.chat,

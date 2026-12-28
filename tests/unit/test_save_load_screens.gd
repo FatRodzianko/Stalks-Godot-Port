@@ -73,8 +73,7 @@ func test_a_save_needs_a_name() -> void:
 	var host: Main = _playing()
 	_save_from_menu(host, "   ")
 	assert_eq(SaveGame.entries(SaveGame.KIND_SINGLE).size(), 0)
-	assert_eq(host.pause_menu().save_note(), "Give the save a name.")
-	assert_eq(host.pause_menu().save_note_style(), &"Faint", "not in the saved color")
+	assert_ne(host.pause_menu().save_note(), "", "and the page says why")
 
 
 func test_saving_over_a_save_of_the_same_name_asks_first() -> void:
@@ -211,12 +210,18 @@ func test_a_row_says_what_kind_of_game_it_is() -> void:
 	entry.max_years = 10
 	entry.players = 1
 	entry.margin_enabled = true
-	assert_eq(
-		SaveRow.describe(entry),
-		"%s  Year 7 of 10  Single player  Margin" % GameMode.label(GameMode.Value.STALKLEHEADS),
-	)
+	var described: String = SaveRow.describe(entry)
+	assert_string_contains(described, GameMode.label(GameMode.Value.STALKLEHEADS))
+	assert_string_contains(described, "7", "the year")
+	assert_string_contains(described, "10", "of how many")
+	entry.margin_enabled = false
+	assert_ne(SaveRow.describe(entry), described, "margin or not is said")
+	entry.margin_enabled = true
+	entry.players = 3
+	assert_ne(SaveRow.describe(entry), described, "alone or not is said")
+	entry.players = 1
 	entry.continued = true
-	assert_string_contains(SaveRow.describe(entry), "Year 7 of 10, played on")
+	assert_ne(SaveRow.describe(entry), described, "played on is said")
 
 
 func test_a_save_that_cannot_be_loaded_says_why_and_cannot_be_loaded() -> void:

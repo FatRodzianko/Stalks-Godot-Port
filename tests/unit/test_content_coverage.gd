@@ -263,31 +263,19 @@ func test_chat_counts_written_replies_per_role() -> void:
 	assert_eq(roles[0]["done"], 1)
 
 
-func test_the_requirements_file_reads_and_leaves_stretch_goals_optional() -> void:
+func test_the_requirements_file_lists_every_kind() -> void:
 	var required: Dictionary[StringName, bool] = CoveragePage.read_requirements(CoveragePage.REQUIREMENTS_PATH)
 	for key: StringName in ContentCoverage.KIND_LABELS:
 		assert_true(required.has(key), "requirements.cfg lists %s" % key)
-	assert_false(required[ContentCoverage.COMPANY_PAIRED_MARKET])
-	assert_false(required[ContentCoverage.COMPANY_PAIRED_OWN])
-	assert_false(required[ContentCoverage.COMPANY_INDUSTRY_MOVE])
-	assert_true(required[ContentCoverage.MARKET_MOVE])
 
 
-func test_the_real_content_requires_the_owners_list() -> void:
+func test_the_real_content_is_counted() -> void:
 	var library: ContentLibrary = ContentLibrary.load_from()
 	library.load_fundamentals()
 	var required: Dictionary[StringName, bool] = CoveragePage.read_requirements(CoveragePage.REQUIREMENTS_PATH)
 	var coverage := ContentCoverage.new(library.companies, library.industries, library.news, library.chat, required)
-	var chat_slots: int = 0
-	for role: Dictionary in coverage.chat_roles():
-		chat_slots += role["slots"]
-	# 23 a company (9 market news - no own-move flat, D355 - 5 company news,
-	# 5 industry news on its move, 4 whispers - no holds, D364), 18 an industry
-	# (9 market news, 5 industry news, 4 whispers), 10 generic squeeze whispers
-	# and every chat reply.
-	var expected: int = library.companies.size() * 23 + library.industries.size() * 18 + 10 + chat_slots
 	var totals: Array[int] = coverage.totals()
-	assert_eq(totals[1], expected)
+	# How many are required is the owner's choice, so no number is written here.
 	assert_between(totals[0], 1, totals[1])
 
 

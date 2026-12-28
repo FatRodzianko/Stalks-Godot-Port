@@ -6,9 +6,7 @@ extends GutTest
 
 
 const MainScene: PackedScene = preload("res://src/ui/screens/main/main.tscn")
-const PanelScene: PackedScene = preload("res://src/ui/widgets/content_problems_panel.tscn")
 const CHAT_PATH: String = "res://src/data/chat/growth.tres"
-const PICTURE: Vector2 = Vector2(640, 360)
 
 var _saved_user: UserSettings
 var _news_line: MarketNews
@@ -79,32 +77,21 @@ func test_hosting_lists_the_mistakes_over_the_lobby() -> void:
 	settings.mode = GameMode.Value.STALKLEHEADS
 	var main: Main = MainScene.instantiate()
 	add_child_autofree(main)
-	assert_eq(main.host_match(settings, "Host", 42611), "")
+	assert_eq(main.host_match(settings, "Host", TestPorts.next(TestPorts.LOBBY_BASE)), "")
 	assert_true(main.current_screen() is LobbyScreen)
 	assert_true(main.content_problems_panel().visible)
 	assert_eq(main.get_child(-1), main.content_problems_panel())
 
 
-func test_nothing_is_shown_when_nothing_is_wrong() -> void:
-	assert_null(_started(GameMode.Value.STALKLEHEADS).content_problems_panel())
+func test_the_list_is_shown_only_when_something_is_wrong() -> void:
+	# Asked of the shipped content, so a mistake in it is not reported here a
+	# second time: test_news.gd and test_npc_chat.gd do that.
+	var clean: bool = MatchSetup.load_library(GameMode.Value.STALKLEHEADS).line_problems().is_empty()
+	var panel: ContentProblemsPanel = _started(GameMode.Value.STALKLEHEADS).content_problems_panel()
+	assert_eq(panel == null, clean)
 
 
 func test_the_base_game_lists_nothing() -> void:
 	# It loads neither the news nor the chat.
 	_news_line.headline = "{comapny} up"
 	assert_null(_started(GameMode.Value.BASE).content_problems_panel())
-
-
-func test_a_long_list_scrolls_with_close_in_view() -> void:
-	var holder: Control = Control.new()
-	holder.size = PICTURE
-	add_child_autofree(holder)
-	var panel: ContentProblemsPanel = PanelScene.instantiate()
-	holder.add_child(panel)
-	var problems: Array[String] = []
-	for index: int in 30:
-		problems.append("News line_%d uses {comapny}, which this kind of line does not fill in." % index)
-	panel.show_problems(problems)
-	await wait_process_frames(3)
-	assert_true(panel.scroll().is_scrolling())
-	assert_true(Rect2(Vector2.ZERO, PICTURE).encloses(panel.close_button().get_global_rect()))

@@ -35,7 +35,7 @@ func test_a_wrapped_tooltip_still_gives_its_term() -> void:
 func test_other_text_gives_no_term() -> void:
 	assert_eq(GlossaryLinks.term_for(""), "")
 	assert_eq(GlossaryLinks.term_for("Close the game."), "")
-	assert_eq(GlossaryLinks.term_for(TermTips.BREADTH), "", "a tooltip with no glossary entry")
+	assert_eq(GlossaryLinks.term_for("A made-up tooltip."), "", "a tooltip with no glossary entry")
 
 
 ## A link to a term the glossary does not have would open it at its top and
@@ -158,13 +158,6 @@ func test_a_freed_control_does_not_break_the_next_one() -> void:
 	host.glossary_pointer().show_help_on(next)
 
 	assert_eq(next.mouse_default_cursor_shape, Control.CURSOR_HELP)
-
-
-func test_nothing_is_under_the_pointer_at_the_start() -> void:
-	var host: Main = MainScene.instantiate()
-	add_child_autofree(host)
-	await wait_process_frames(2)
-	assert_eq(host.glossary_pointer().term(), "")
 
 
 func test_the_pointer_takes_no_clicks() -> void:

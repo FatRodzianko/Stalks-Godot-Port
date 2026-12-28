@@ -23,7 +23,7 @@ var _library: ContentLibrary
 
 
 func before_each() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	assert_true(_library.is_valid(), "content must load before networking can be tested")
 
 
@@ -36,7 +36,7 @@ func after_each() -> void:
 ## A finished two-player match, both peers connected, with the result screen's
 ## worth of state in place.
 ##
-## The match is ended by setting the flag rather than by playing the years out:
+## The match is ended by setting the flag after one year, rather than by playing the years out:
 ## what is under test is what happens afterwards, and `is_over` is the only part
 ## of "finished" any of it reads.
 func _finished_match() -> bool:
@@ -53,6 +53,10 @@ func _finished_match() -> bool:
 		assert_true(false, "the client should have joined")
 		return false
 	await _harness.begin_match(self)
+	# One year really played, so both ends have a record of it.
+	_harness.host.set_ready(_harness.host.local_player_id(), true)
+	_harness.client.set_ready(_harness.client.local_player_id(), true)
+	await _harness.settle(self, 10)
 
 	# Ended on the host **and broadcast**, so the client's replica agrees. Set
 	# on the host alone it would not: the client would still hold a match at
@@ -70,11 +74,15 @@ func _finished_match() -> bool:
 func _rematch_begun() -> bool:
 	if not await _finished_match():
 		return false
+	await _take_up_rematch()
+	return true
+
+
+func _take_up_rematch() -> void:
 	_harness.host.offer_rematch()
 	await _harness.settle(self, 10)
 	_harness.client.join_rematch()
 	await _harness.settle(self, 10)
-	return true
 
 
 # ----------------------------------------------------------------- the offer
@@ -121,14 +129,27 @@ func test_a_rematch_gets_a_new_seed() -> void:
 func test_the_settings_otherwise_carry_over() -> void:
 	if not await _finished_match():
 		return
-	var years: int = _harness.host.state().settings.max_years
+	# None of them the default, so a setting that is lost shows.
+	var played: GameSettings = _harness.host.state().settings
+	played.max_years = 23
+	played.starting_cash = 4321
+	played.loans_enabled = true
+	played.player_count = 6
+	played.game_name = "Friday"
+	played.invite_only = true
+	played.bull_weight = 3
 
 	_harness.host.offer_rematch()
 
-	assert_eq(
-		_harness.host.state().settings.max_years, years,
-		"a rematch is the same game again, not a differently configured one",
-	)
+	var again: GameSettings = _harness.host.state().settings
+	assert_ne(again, played, "set-up: the new match has its own settings")
+	assert_eq(again.max_years, 23, "a rematch is the same game again, not a differently configured one")
+	assert_eq(again.starting_cash, 4321)
+	assert_true(again.loans_enabled)
+	assert_eq(again.player_count, 6)
+	assert_eq(again.game_name, "Friday")
+	assert_true(again.invite_only)
+	assert_eq(again.bull_weight, 3)
 
 
 func test_offering_twice_does_nothing_the_second_time() -> void:
@@ -224,8 +245,16 @@ func test_both_ends_can_act_immediately_after_a_rematch() -> void:
 
 
 func test_a_rematch_starts_everybody_from_the_same_cash() -> void:
-	if not await _rematch_begun():
+	if not await _finished_match():
 		return
+	# Everybody ends the first match with different money, a holding and a loan.
+	var ended: GameState = _harness.host.state()
+	for index: int in ended.players.size():
+		ended.players[index].cash = 100 + index
+		ended.players[index].set_shares(ended.stalks[0].id, 5)
+		ended.players[index].loan = LoanState.new()
+	await _take_up_rematch()
+	assert_eq(_harness.host.state().players.size(), 2, "set-up: both came back")
 
 	var starting: int = _harness.host.state().settings.starting_cash
 	for player: PlayerState in _harness.host.state().players:
@@ -238,8 +267,11 @@ func test_a_rematch_starts_everybody_from_the_same_cash() -> void:
 ## before it appends, so an empty history in the welcome is what empties it —
 ## which D118 bought without knowing it.
 func test_a_rematch_does_not_inherit_the_old_year_by_year() -> void:
-	if not await _rematch_begun():
+	if not await _finished_match():
 		return
+	assert_gt(_harness.host.state().history.size(), 0, "set-up: the host has a year on record")
+	assert_gt(_harness.client.state().history.size(), 0, "set-up: and so has the client")
+	await _take_up_rematch()
 
 	assert_eq(_harness.host.state().history.size(), 0, "the host starts a fresh record")
 	assert_eq(_harness.client.state().history.size(), 0, "and so does the client")
@@ -368,7 +400,6 @@ func test_a_client_is_told_in_words_that_the_host_wants_another_game() -> void:
 
 	_harness.host.offer_rematch()
 	await _harness.settle(self, 10)
-	screen._refresh_rematch()
 
 	assert_ne(
 		screen.rematch_note_for_testing(), "",

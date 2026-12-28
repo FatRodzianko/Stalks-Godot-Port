@@ -48,7 +48,7 @@ func _saved(years: int = 2) -> SaveGame.Loaded:
 	settings.max_years = 10
 	settings.loans_enabled = true
 	settings.game_name = "Friday"
-	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(settings.mode)
 	var names: Array[String] = ["Host", "Guest", "Cy"]
 	var authority: MatchAuthority = LocalSession.build_authority(settings, library, names)
 	authority.state.players[0].steam_id = HOST_STEAM
@@ -65,7 +65,7 @@ func _saved(years: int = 2) -> SaveGame.Loaded:
 	)
 	assert_eq(SaveGame.write(data), "", "it is written")
 	var read_back: Dictionary = SaveGame.read(SaveGame.path_for("Friday"))
-	var loaded: SaveGame.Loaded = SaveGame.restore(read_back, MatchSetup.load_library(SaveGame.mode_of(read_back)))
+	var loaded: SaveGame.Loaded = SaveGame.restore(read_back, FixedContent.for_mode(SaveGame.mode_of(read_back)))
 	assert_eq(loaded.problem, "", "it loads")
 	return loaded
 
@@ -79,7 +79,7 @@ func _lobby(loaded: SaveGame.Loaded, steam_id: int, guest_name: String = "Arriva
 		transport.accounts = [steam_id]
 		return transport
 	harness.host_transport_for = vouching
-	var library: ContentLibrary = MatchSetup.load_library(loaded.state.settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(loaded.state.settings.mode)
 	assert_eq(harness.start_from_save(loaded, library, guest_name, steam_id, HOST_STEAM), "")
 	return harness
 
@@ -92,7 +92,7 @@ func _cash(loaded: SaveGame.Loaded, player_id: StringName) -> int:
 
 func test_a_loaded_host_keeps_its_own_seat_and_holds_the_others() -> void:
 	var loaded: SaveGame.Loaded = _saved()
-	var library: ContentLibrary = MatchSetup.load_library(loaded.state.settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(loaded.state.settings.mode)
 	var result: Dictionary = HostSession.from_save(StubTransport.new(), loaded, library, HOST_STEAM)
 	assert_eq(String(result["error"]), "")
 	var host: HostSession = result["session"]
@@ -113,7 +113,7 @@ func test_a_loaded_host_keeps_its_own_seat_and_holds_the_others() -> void:
 func test_a_host_saves_an_online_game_once_it_has_started() -> void:
 	var harness: NetHarness = NetHarness.new()
 	add_child_autofree(harness)
-	assert_eq(harness.start(StalksFixture.make_settings(), MatchSetup.load_library(GameMode.Value.BASE)), "")
+	assert_eq(harness.start(StalksFixture.make_settings(), FixedContent.base()), "")
 	assert_true(await harness.await_join(self))
 	assert_false(harness.host.can_save(), "not from the lobby")
 	assert_eq(harness.host.save_record("x"), {})
@@ -152,7 +152,11 @@ func test_a_player_who_was_in_the_game_gets_their_own_seat_back() -> void:
 func test_a_stranger_is_turned_away_while_every_seat_is_held() -> void:
 	var loaded: SaveGame.Loaded = _saved()
 	var harness: NetHarness = _lobby(loaded, STRANGER_STEAM)
-	await harness.settle(self, 30)
+	watch_signals(harness.client)
+	await wait_for_signal(harness.client.connection_lost, NetHarness.JOIN_TIMEOUT_SECONDS)
+	var refusal: String = harness.host.why_not_rejoin(STRANGER_STEAM)
+	assert_ne(refusal, "", "the host has a reason")
+	assert_signal_emitted_with_parameters(harness.client, "connection_lost", [refusal])
 	assert_false(harness.client.has_joined(), "not seated")
 	assert_true(harness.host.is_seat_held(&"p1"))
 	assert_true(harness.host.is_seat_held(&"p2"))
@@ -162,7 +166,7 @@ func test_a_stranger_is_turned_away_while_every_seat_is_held() -> void:
 func test_a_freed_seat_goes_to_a_stranger_with_its_money_under_their_name() -> void:
 	var loaded: SaveGame.Loaded = _saved()
 	var cy_cash: int = _cash(loaded, &"p2")
-	var library: ContentLibrary = MatchSetup.load_library(loaded.state.settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(loaded.state.settings.mode)
 	var harness: NetHarness = NetHarness.new()
 	add_child_autofree(harness)
 	var vouching: Callable = func(for_port: int) -> Transport:
@@ -189,8 +193,10 @@ func test_free_seat_clears_whose_seat_it_was() -> void:
 	assert_true(await harness.await_join(self))
 	var host: HostSession = harness.host
 
-	assert_eq(host.free_seat(&"p0"), "You cannot free your own seat.")
-	assert_eq(host.free_seat(&"p1"), "That player is here.")
+	assert_ne(host.free_seat(&"p0"), "", "not the host's own seat")
+	assert_eq(host.state().player_by_id(&"p0").steam_id, HOST_STEAM, "still theirs")
+	assert_ne(host.free_seat(&"p1"), "", "not the seat of somebody here")
+	assert_eq(host.state().player_by_id(&"p1").steam_id, GUEST_STEAM, "still theirs")
 	assert_eq(host.free_seat(&"p2"), "")
 	assert_false(host.is_seat_held(&"p2"))
 	assert_eq(host.state().player_by_id(&"p2").steam_id, 0)
@@ -203,8 +209,9 @@ func test_seats_are_freed_only_before_the_start() -> void:
 	var harness: NetHarness = _lobby(loaded, GUEST_STEAM)
 	assert_true(await harness.await_join(self))
 	await harness.begin_match(self)
-	assert_eq(harness.host.free_seat(&"p2"), "Seats can only be freed before a loaded game starts.")
+	assert_ne(harness.host.free_seat(&"p2"), "", "refused")
 	assert_true(harness.host.is_seat_held(&"p2"))
+	assert_eq(harness.host.state().player_by_id(&"p2").steam_id, CY_STEAM, "still Cy's")
 
 
 func test_leaving_a_loaded_lobby_keeps_the_seat() -> void:
@@ -226,7 +233,7 @@ func test_the_host_starts_with_a_seat_held_and_its_player_comes_back_later() -> 
 
 	# Cy arrives after the start, as somebody returning to a running match.
 	var cy_result: Dictionary = ClientSession.join(
-		EnetTransport.new(harness.port()), MatchSetup.load_library(GameMode.Value.BASE), "Cy", CY_STEAM
+		EnetTransport.new(harness.port()), FixedContent.base(), "Cy", CY_STEAM
 	)
 	var cy: ClientSession = cy_result["session"]
 	# The host's transport answers accounts in arrival order; the guest's has
@@ -405,7 +412,7 @@ func _played_over_the_wire(mode: GameMode.Value, years: int) -> NetHarness:
 	settings.loans_enabled = true
 	var harness: NetHarness = NetHarness.new()
 	add_child_autofree(harness)
-	assert_eq(harness.start(settings, MatchSetup.load_library(mode)), "")
+	assert_eq(harness.start(settings, FixedContent.for_mode(mode)), "")
 	assert_true(await harness.await_join(self), "joined")
 	assert_false(harness.client.can_save(), "not from the lobby")
 	await harness.begin_match(self)
@@ -422,7 +429,7 @@ func _played_over_the_wire(mode: GameMode.Value, years: int) -> NetHarness:
 
 ## Restores a record as LOAD GAME does, and resumes it.
 func _resumed(data: Dictionary) -> MatchAuthority:
-	var library: ContentLibrary = MatchSetup.load_library(SaveGame.mode_of(data))
+	var library: ContentLibrary = FixedContent.for_mode(SaveGame.mode_of(data))
 	var loaded: SaveGame.Loaded = SaveGame.restore(data, library)
 	assert_eq(loaded.problem, "", "it loads")
 	if loaded.state == null:
@@ -490,19 +497,11 @@ func test_a_clients_stalkleheads_save_is_the_hosts_match() -> void:
 	await _assert_client_save_matches_host(GameMode.Value.STALKLEHEADS)
 
 
-func test_a_host_from_before_the_bags_leaves_clients_unable_to_save() -> void:
-	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 1)
-	var old_snapshot: Dictionary = harness.host._snapshot()
-	old_snapshot.erase(StateSync.KEY_DRAWS)
-	harness.client._absorb(old_snapshot)
-	assert_false(harness.client.can_save(), "no bags, no save")
-
-
 func test_a_new_host_keeps_the_event_bags() -> void:
 	var harness: NetHarness = await _played_over_the_wire(GameMode.Value.BASE, 3)
 	var client: ClientSession = harness.client
 	var opened: Dictionary = HostSession.take_over(
-		StubTransport.new(), client.state(), MatchSetup.load_library(GameMode.Value.BASE),
+		StubTransport.new(), client.state(), FixedContent.base(),
 		client.local_player_id(), client.rng_state(), client.draw_record(),
 	)
 	var new_host: HostSession = opened["session"]

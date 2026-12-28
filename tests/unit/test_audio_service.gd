@@ -144,8 +144,8 @@ func test_a_yeehaw_is_one_clip() -> void:
 	assert_eq(_sounding(), [AudioService.YEEHAWS[0]] as Array[AudioStream])
 
 
-func test_there_are_four_yeehaws_and_no_two_alike() -> void:
-	assert_eq(AudioService.YEEHAWS.size(), 4)
+func test_no_two_yeehaws_are_alike() -> void:
+	assert_false(AudioService.YEEHAWS.is_empty(), "there are yeehaws")
 	for index: int in AudioService.YEEHAWS.size():
 		assert_not_null(AudioService.YEEHAWS[index], "clip %d should load" % index)
 		assert_eq(AudioService.YEEHAWS.find(AudioService.YEEHAWS[index]), index, "clip %d is listed twice" % index)

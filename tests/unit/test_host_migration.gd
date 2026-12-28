@@ -24,7 +24,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 ## A match two years in, with both players holding something distinctive, as a
@@ -93,11 +93,11 @@ func test_every_players_position_survives_the_handover() -> void:
 func test_the_new_host_plays_their_own_slot() -> void:
 	var session: HostSession = _taken_over(_match_in_progress())
 
-	# Seating happens when the peer is attached, and `attach_peer` seats the
-	# host in the slot `take_over` recorded, so that record is what is checked.
-	# The old assert read `roster()[1]`, which only echoed the fixture's order.
-	# docs/test-audit.md FM14.
-	assert_eq(session._host_player_id, &"p1", "the slot attach_peer will seat the host in")
+	# Seating happens when the peer is attached (docs/test-audit.md FM14).
+	add_child(session)
+	session.attach_peer(OfflineMultiplayerPeer.new())
+
+	assert_eq(session.local_player_id(), &"p1", "the new host's own seat")
 	assert_false(session.is_away(&"p1"), "the new host is here by definition")
 
 
@@ -252,17 +252,6 @@ func test_a_returning_player_is_not_already_ready() -> void:
 	assert_false(session.state().player_by_id(&"p0").is_ready)
 
 
-## Roster order is what the rankings and the lobby draw in, so a player
-## returning must not jump to the end of the board.
-func test_a_returning_player_keeps_their_place_in_the_order() -> void:
-	var session: HostSession = _taken_over(_match_in_progress())
-
-	session._reclaim_slot(2, &"p0")
-
-	assert_eq(session.state().players[0].id, &"p0")
-	assert_eq(session.state().players[1].id, &"p1")
-
-
 # ------------------------------------------------------- who wears the marker
 #
 # The board puts "(Host)" against one player. Until migration existed that was
@@ -345,7 +334,7 @@ func test_a_returning_player_is_not_refused() -> void:
 func test_a_stranger_is_told_the_game_has_already_started() -> void:
 	var session: HostSession = _taken_over(_match_in_progress())
 
-	assert_eq(session.why_not_rejoin(99999), "That game has already started.")
+	assert_string_contains(session.why_not_rejoin(99999).to_lower(), "started")
 
 
 ## **A seat-holder may come back into a finished match**, which reverses what
@@ -372,7 +361,7 @@ func test_a_stranger_is_told_a_finished_match_has_finished() -> void:
 	var session: HostSession = _taken_over(_match_in_progress())
 	session.state().is_over = true
 
-	assert_eq(session.why_not_rejoin(99999), "That game has finished.")
+	assert_string_contains(session.why_not_rejoin(99999).to_lower(), "finished")
 
 
 # ------------------------------------------------ messages carry over (D197)

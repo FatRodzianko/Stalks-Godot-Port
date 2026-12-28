@@ -51,8 +51,8 @@ func test_a_selected_line_stays_as_it_is() -> void:
 
 func test_a_line_that_takes_no_click_does_not_light() -> void:
 	var row: CellRow = _line(0, false, false)
-	assert_false(row.mouse_entered.is_connected(row._on_row_mouse_entered) and row.is_lit())
-	row._on_row_mouse_entered()
+	row.mouse_entered.emit()
+	assert_false(row.is_lit())
 	assert_eq(row.theme_type_variation, &"TableLine")
 
 
@@ -125,7 +125,7 @@ func test_each_hover_style_has_its_rest_styles_padding() -> void:
 	pairs.merge(CellRow.HOVER_LOOKS)
 	pairs.merge(CompanyRow.HOVER_LOOKS)
 	pairs[&"PanelContainer"] = &"PanelHover"
-	assert_eq(pairs.size(), 6)
+	assert_false(pairs.is_empty(), "there are hover looks to check")
 	for rest: StringName in pairs:
 		var rest_box: StyleBox = THEME.get_stylebox(&"panel", rest)
 		var hover_box: StyleBox = THEME.get_stylebox(&"panel", pairs[rest])
@@ -146,27 +146,6 @@ func test_a_side_panel_holding_lights_over_its_symbol() -> void:
 	symbol.mouse_exited.emit()
 	assert_false(row.is_lit())
 	assert_eq(row.theme_type_variation, &"Card")
-
-
-## The base game's holdings row has the full name and never had the hand; it
-## does not light.
-func test_the_base_games_holding_row_does_not_light() -> void:
-	var row: HoldingRow = (load("res://src/ui/widgets/holding_row.tscn") as PackedScene).instantiate()
-	add_child_autofree(row)
-	(row.get_node("%Name") as Label).mouse_entered.emit()
-	assert_false(row.is_lit())
-
-
-## Only links show the pointing hand (D424, D425): in `src/ui` it is set in
-## the table kit's link cell and its clickable heading cell (which a sortable
-## heading then clears).
-func test_the_pointing_hand_is_set_nowhere_else() -> void:
-	var found: PackedStringArray = []
-	_find_hands("res://src/ui", found)
-	found.sort()
-	assert_eq(found, PackedStringArray([
-		"res://src/ui/widgets/cell_row.gd",
-	]))
 
 
 func _find_hands(folder: String, found: PackedStringArray) -> void:

@@ -39,7 +39,7 @@ func _start(mode: GameMode.Value = GameMode.Value.STALKLEHEADS, years: int = 0, 
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = seed_value
-	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child_autofree(_screen)
@@ -1029,11 +1029,6 @@ func test_a_dark_rule_parts_the_news_from_dont_show_again() -> void:
 	assert_true(rule.get_global_rect().end.y <= panel.dont_show_again_box().get_global_rect().position.y, "above the box")
 
 
-func test_the_base_games_news_has_no_rule_above_dont_show_again() -> void:
-	_start(GameMode.Value.BASE, 1)
-	assert_false((_screen.news_panel().get_node("%FootRule") as Control).visible)
-
-
 ## The sentiment line says what it is: this year's move carried into next
 ## year, named momentum rather than a forecast, which it is not (D344). Since
 ## D396 it is the news panel's second market line, "Year 4:", with BERRY
@@ -1297,7 +1292,7 @@ func test_the_mood_line_carries_the_index_move() -> void:
 func test_a_clients_tabs_say_what_the_hosts_do() -> void:
 	var played: WireMatch = WireMatch.start(90210, 3, 30)
 	played.play(9)
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	var replica: GameState = GameState.new(GameSettings.new())
 	assert_eq(StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), library), "")
 	assert_eq(StateSync.apply_history(replica, StateSync.encode_history(played.state), library), "")
@@ -1459,16 +1454,6 @@ func test_sorting_moves_no_heading() -> void:
 	assert_string_contains(header.get_node("%Name").tooltip_text, "Click to sort")
 
 
-## G4: an industry's header does not repeat its name as a tooltip.
-func test_an_industry_header_has_no_name_tooltip() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 1)
-	for child: Node in _exchange().find_children("*", "CompanyRow", true, false):
-		var row: CompanyRow = child as CompanyRow
-		if row.get_node("%Ticker").visible:
-			continue
-		assert_eq((row.get_node("%Name") as Control).tooltip_text, "")
-
-
 ## G2: the Company tab's title line stays put while the rest scrolls.
 func test_the_company_title_line_is_pinned() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)
@@ -1507,16 +1492,6 @@ func test_the_company_list_sorts_by_its_headings() -> void:
 		assert_true(counts[index] >= counts[index + 1], "most held first")
 
 
-## G1: captions and phrases in the year in review start with a capital.
-func test_the_year_in_review_is_capitalised() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 3)
-	var lines: PackedStringArray = _screen.year_digest().lines_text()
-	assert_string_contains(lines[1], "The Market:")
-	assert_string_contains(lines[1], "Market P/E")
-	for line: String in lines:
-		assert_false(line.begins_with("biggest") or line.begins_with("dividend cut") or line.begins_with("the desk"), line)
-
-
 ## H2: the longest description is shown whole; the tab is the only place it is.
 func test_the_company_description_is_never_cut() -> void:
 	_start(GameMode.Value.STALKLEHEADS, 1)
@@ -1532,21 +1507,6 @@ func test_the_company_description_is_never_cut() -> void:
 	assert_true(description.max_lines_visible < 0, "no line limit")
 	assert_gt(description.get_line_count(), 2, "long enough to have been cut before")
 	assert_eq(description.get_visible_line_count(), description.get_line_count())
-
-
-## H3: a heading's caption keeps clear of the lines either side of it, and
-## the widest heading still fits its column.
-func test_headings_keep_clear_of_their_lines() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 1)
-	var header: CompanyRow = _exchange().get_node("%HeaderSlot").get_child(0)
-	for node: String in ["Ticker", "Name", "Price", "Change", "Eps", "Pe", "Dividend", "Held"]:
-		var label: Label = header.get_node("%" + node)
-		var box: StyleBox = label.get_theme_stylebox("normal")
-		assert_gte(box.get_margin(SIDE_LEFT), 1.0, node)
-		assert_gte(box.get_margin(SIDE_RIGHT), 1.0, node)
-	var price: Label = header.get_node("%Price")
-	_click_label(price)
-	assert_eq(price.size.x, price.custom_minimum_size.x, "PRICE and its mark fit without widening")
 
 
 ## The industry chart's bars are green above zero and red below; the scale,
@@ -1711,7 +1671,7 @@ func test_the_funds_page_shows_its_price_by_year() -> void:
 	var ledger: LedgerWidget = tab.ledger()
 	var latest: EarningsYearResult = _state().latest_result() as EarningsYearResult
 	assert_eq(ledger.title_text(), "THE PRICE")
-	assert_eq(ledger.note_text(), "It moves with the total value of every company on the exchange.")
+	assert_eq(ledger.note_text(), LedgerWidget.FUND_NOTE)
 	assert_false(ledger.total_row().visible)
 	var lines: Array[CellRow] = ledger.line_rows()
 	assert_eq(lines[0].line_text().strip_edges(), "Last year %d" % int(levels[6]))
@@ -2076,7 +2036,7 @@ func test_the_bonds_page_states_the_rate_and_a_company_gets_its_ledger_back() ->
 	var ledger: LedgerWidget = tab.ledger()
 	var change: int = MarketReadouts.bond_rate_change_tenths(_state())
 	assert_eq(ledger.title_text(), "THE RATE")
-	assert_eq(ledger.note_text(), "It is lower when the market is high and higher when the market is low.")
+	assert_eq(ledger.note_text(), LedgerWidget.RATE_NOTE)
 	assert_false(ledger.total_row().visible)
 	var lines: Array[CellRow] = ledger.line_rows()
 	assert_eq(lines[0].line_text().strip_edges(), "Last year %s" % Palette.format_percent_decimal(MarketReadouts.bond_rate_percent_in(_state(), 7)))
@@ -2215,50 +2175,6 @@ func test_the_news_panel_colors_each_effect_by_its_direction() -> void:
 	assert_eq(panel.squeeze_texts(), PackedStringArray())
 
 
-## D397: the bond's line is captioned with the bond's name, and its note is
-## the rest of that name, so the line does not name the bond twice. The
-## caption's tooltip says the figure is a rate, which the caption no longer
-## does.
-func test_the_bonds_line_is_captioned_berry_bonds() -> void:
-	_start(GameMode.Value.STALKLEHEADS, 1)
-	_tabs().select_tab(MarketTabs.Tab.MARKET)
-	var row: CellRow = _tabs().market_tab().stat_row(MarketTab.Line.RISK_FREE)
-	assert_eq(row.cell_text(0), "BERRY BONDS")
-	assert_eq(row.cell_text(MarketTab.NOTE), "FROM DIE HARD")
-	assert_string_starts_with(TermTips.RISK_FREE, "The rate BERRY BONDS pays this year: the safe return.")
-
-
-## D399: three tooltips say what the screens now say. The Multiple's names
-## momentum and BERRY BONDS' rate, not "sentiment" and "interest rates"; the
-## DIV column's says which year each kind of row is paid for; the bond's ends
-## at what moves its rate. The momentum's says nothing about BERRY BONDS: a
-## sentence saying the rate "moves P/Es" was added and taken out again, since
-## the rate moves nothing (D399's correction).
-func test_the_tooltips_name_momentum_and_berry_bonds() -> void:
-	assert_string_contains(TermTips.LEDGER_MULTIPLE, "momentum, BERRY BONDS' rate, the company's regime")
-	assert_false(TermTips.LEDGER_MULTIPLE.contains("sentiment"))
-	assert_false(TermTips.LEDGER_MULTIPLE.contains("interest"))
-	assert_string_ends_with(TermTips.SENTIMENT, "up after a rise, down after a fall.")
-	assert_false(TermTips.SENTIMENT.contains("BERRY BONDS"))
-	assert_eq(
-		TermTips.DIVIDEND,
-		"Dividend: dollars paid per stalk at the end of last year.\nFor BERRY BONDS, what it pays at the end of this year.",
-	)
-	assert_string_ends_with(TermTips.RISK_FREE, "higher when the market is low.")
-
-
-## D400: the regime label's tooltip says what DISTRESS costs, for a company in
-## DISTRESS only, with the figure read from the rule.
-func test_the_regime_tooltip_says_what_distress_costs() -> void:
-	assert_eq(TermTips.regime(false), TermTips.REGIME)
-	assert_eq(
-		TermTips.regime(true),
-		TermTips.REGIME
-		+ "\nIn distress a company loses revenue every year, worth %d dollars of its share price." % RegimeRules.DISTRESS_LOSS
-		+ "\nA company can recover and get out of distress.",
-	)
-
-
 ## D393: the Market P/E and BERRY BONDS lines show how far each moved on the
 ## year, in the column where Index level shows its change.
 func test_the_market_tab_shows_the_pe_and_bond_rate_changes() -> void:
@@ -2367,7 +2283,7 @@ func test_no_screen_works_out_another_players_personal_whisper() -> void:
 	settings.mode = GameMode.Value.STALKLEHEADS
 	settings.max_years = 20
 	settings.rng_seed = SEED
-	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(settings.mode)
 	_session = LocalSession.create(settings, library, ["You", "Rival A", "Rival B"] as Array[String])
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)

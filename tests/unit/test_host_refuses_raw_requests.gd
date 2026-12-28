@@ -52,7 +52,7 @@ func after_each() -> void:
 
 ## A base-game match with loans, at year 2: trading open, loans available.
 func _base_match() -> bool:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	var settings: GameSettings = StalksFixture.make_settings()
 	settings.loans_enabled = true
 	if not await _running_match(settings):
@@ -68,7 +68,7 @@ func _margin_match() -> bool:
 	var settings: GameSettings = StalksFixture.make_settings()
 	settings.mode = GameMode.Value.STALKLEHEADS
 	settings.loans_enabled = true
-	_library = MatchSetup.load_library(settings.mode)
+	_library = FixedContent.for_mode(settings.mode)
 	if not await _running_match(settings):
 		return false
 	if not _harness.host.state().settings.margin_enabled:
@@ -80,7 +80,7 @@ func _margin_match() -> bool:
 ## A finished base-game match, both players still connected. Ended by setting
 ## the flag, as test_rematch.gd does: only `is_over` is read by what follows.
 func _finished_match() -> bool:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	if not await _running_match(StalksFixture.make_settings()):
 		return false
 	var finished: GameState = _harness.host.state()

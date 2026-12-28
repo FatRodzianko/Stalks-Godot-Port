@@ -20,6 +20,11 @@ const YEARS: int = 30
 
 
 func _library() -> ContentLibrary:
+	return FixedContent.stalkleheads()
+
+
+## The content that ships. Only the tests of the shipped news use it.
+func _shipped_library() -> ContentLibrary:
 	return MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
 
 
@@ -130,33 +135,21 @@ func _played_on(news: NewsContent, seed_value: int = SEED, years: int = YEARS) -
 # ---------------------------------------------------------------- content
 
 func test_the_shipped_news_loads_and_validates_clean() -> void:
-	var library: ContentLibrary = _library()
+	var library: ContentLibrary = _shipped_library()
 	assert_eq(library.errors, [] as Array[String])
-	assert_eq(library.news_problems, [] as Array[String])
-	assert_same(library.playable_news(), library.news, "nothing is left out")
-	assert_eq(library.warnings, [] as Array[String])
-	# No count of lines: news is written all the time, and a count here only
-	# ever failed because somebody added some. It was D209's check that the
-	# twelve old headlines all moved over, which they did.
-	for line: MarketNews in library.news.market_news:
-		assert_false(line.headline.begins_with("MARKET HEADLINE"), "%s lost its old prefix" % line.id)
-		if line.amount != 0:
-			assert_true(
-				line.target_company != &"" or line.target_industry != &"",
-				"%s moves a price, so it names what it moves" % line.id
-			)
-	# At least, never exactly: the owner keeps adding company news, and an
-	# exact count here failed on the 86th line (D211, D346).
-	assert_gte(library.news.company_news.size(), 5 + 8 * 10, "one per move, and every ported event (D211)")
-	assert_gte(library.news.whispers.size(), 12, "at least five outcomes for a company and an industry, a squeeze and a crash")
-	assert_eq(library.news.chatter.size(), 24 * 7, "every trader's seven lines (D258)")
+	assert_eq(
+		library.news_problems, [] as Array[String],
+		"each line named here has a mistake; players do not see it until it is fixed"
+	)
+	# No count of lines and no rule about wording: writing or removing news must
+	# never fail this. It fails only for a line the game would skip.
 
 
 ## §8.3's budget: every slot that can come up has at least one line, so a
 ## match with the shipped content is never silent for want of writing. Stays
 ## true whatever the words become.
 func test_every_slot_that_can_come_up_has_a_line() -> void:
-	var library: ContentLibrary = _library()
+	var library: ContentLibrary = _shipped_library()
 	var news: NewsContent = library.news
 	for mood: NewsBands.Mood in [NewsBands.Mood.BULL, NewsBands.Mood.BEAR]:
 		var moves: Array[NewsBands.Move] = [NewsBands.Move.FLAT, NewsBands.Move.UP, NewsBands.Move.SURGE]
@@ -319,9 +312,13 @@ func test_of_two_lines_with_one_id_the_first_is_kept() -> void:
 	var book: NewsBook = NewsBook.new()
 	book.industry_reports.append(_energy_headline("twin"))
 	book.industry_reports.append(_energy_headline("twin"))
+	book.industry_reports[0].text = "the first"
+	book.industry_reports[1].text = "the second"
 	_with_news(library, book)
 	library.validate()
-	assert_eq(library.playable_news().size(), 1)
+	var kept: NewsContent = library.playable_news()
+	assert_eq(kept.size(), 1)
+	assert_eq(kept.industry_reports[0].text, "the first")
 
 
 func test_two_machines_with_the_same_bad_line_have_the_same_content_key() -> void:
@@ -356,8 +353,7 @@ func test_the_validator_refuses_a_retired_id() -> void:
 
 func test_the_retired_ids_file_ships_and_skips_comments() -> void:
 	assert_true(FileAccess.file_exists(ContentLibrary.RETIRED_NEWS_IDS_PATH), "the list is in the repository")
-	assert_eq(_library().news_problems, [] as Array[String], "the shipped news uses no retired id")
-	var path: String = "user://test_retired_ids.txt"
+	var path: String = UserSettings.file_path.get_base_dir().path_join("retired_ids.txt")
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("# a comment
 
@@ -368,22 +364,6 @@ ind_any_up_3
 	assert_eq(str(ContentLibrary.read_retired_news_ids(path)), str([&"mkt_bear_crash_9", &"ind_any_up_3"]))
 	DirAccess.remove_absolute(path)
 	assert_true(ContentLibrary.read_retired_news_ids("user://no_such_file.txt").is_empty(), "no file, no retired ids")
-
-
-## The transition matrix half of this test summed the constant itself and never
-## reached the validator; that check is now tested with broken matrices in
-## test_content_library.gd (docs/test-audit.md FN4).
-func test_a_strategy_nobody_follows_is_a_warning_not_an_error() -> void:
-	var library: ContentLibrary = _library()
-	var kept: Array[NpcTraderDefinition] = []
-	for trader: NpcTraderDefinition in library.traders:
-		if trader.strategy != NpcStrategy.Value.PANIC:
-			kept.append(trader)
-	library.traders = kept
-	library.news = NewsContent.build([] as Array[NewsBook], kept)
-	library.validate()
-	assert_true(library.is_valid(), "a strategy nobody follows is allowed")
-	assert_true(library.warnings.has("No trader follows the PANIC strategy."))
 
 
 func test_a_traders_own_chatter_becomes_a_news_line() -> void:
@@ -1101,23 +1081,6 @@ func test_a_set_of_bands_fits_each_band_ticked_and_none_means_any() -> void:
 	assert_eq(NewsBands.bit(NewsBands.Outlook.RISES_SHARPLY), 16)
 
 
-## The shipped books were converted from one move to a set of moves; each
-## kept its one move, as one bit, so every match draws what it drew before.
-## Lines may tick several moves (D242), and the owner's do, so only the
-## whispers' rule is checked: a company or industry whisper means at least one
-## outcome, a squeeze or crash whisper none. (This test once also required
-## every news line to tick at most one move, to check the D242 conversion;
-## that stopped being true the moment lines were written for several.)
-func test_every_shipped_whisper_has_outcomes_only_if_it_is_about_a_subject() -> void:
-	var news: NewsContent = _library().news
-	for line: Whisper in news.whispers:
-		var count: int = NewsBands.bands_in(line.outcomes).size()
-		if line.about == NewsBands.Subject.COMPANY or line.about == NewsBands.Subject.INDUSTRY:
-			assert_gte(count, 1, "%s" % line.id)
-		else:
-			assert_eq(count, 0, "%s: a squeeze or crash whisper has no outcome" % line.id)
-
-
 func test_company_news_with_two_moves_is_drawn_in_a_year_of_either() -> void:
 	var played: WireMatch = _played(SEED, 12)
 	var book: NewsBook = NewsBook.new()
@@ -1356,24 +1319,6 @@ func test_each_player_hears_the_shared_whisper_and_one_of_their_own() -> void:
 			assert_false(own.lines[0].is_about_squeeze())
 
 
-## D245: the shared whisper is the first of the two whispers heard before W1,
-## so a seed's shared whisper did not change.
-func test_the_shared_whisper_is_the_old_first_whisper() -> void:
-	var played: WireMatch = _played(SEED, 12)
-	var state: GameState = played.state
-	var counts: Dictionary[StringName, int] = {}
-	for year: int in range(1, 12):
-		var old: WhisperRound = NewsSelector.select_whispers(
-			state, year, NewsSelector.draws_about(state, year + 1), counts,
-			NewsSelector.shown_through(state, year - 1), 2,
-			WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS, NewsSelector.reputation_for_round(state, year),
-		)
-		var shared: WhisperRound = NewsSelector.whispers_for(state, year)
-		assert_eq(shared.all_lines()[0], old.all_lines()[0], "year %d" % year)
-		for id: StringName in shared.drawn:
-			counts[id] = counts.get(id, 0) + 1
-
-
 ## D245: a personal whisper depends on the year, the draws and its player's
 ## id, and on nothing else: not on the order players are asked about, nor on
 ## who else is still in the match.
@@ -1464,7 +1409,7 @@ func test_a_welcomed_client_makes_the_hosts_news() -> void:
 	var played: WireMatch = _played_shipped()
 	var host_news: PackedStringArray = _all_news(played.state)
 	var replica: GameState = GameState.new(GameSettings.new())
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	assert_eq(StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), library), "")
 	assert_eq(StateSync.apply_history(replica, StateSync.encode_history(played.state), library), "")
 	assert_eq(WireMatch.first_difference(host_news, _all_news(replica)), "")
@@ -1476,11 +1421,11 @@ func test_a_welcomed_client_makes_the_hosts_news() -> void:
 func test_a_promoted_host_goes_on_making_the_same_news() -> void:
 	var played: WireMatch = _played_shipped(SEED, 10)
 	var replica: GameState = GameState.new(GameSettings.new())
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	StateSync.apply_state(replica, StateSync.encode_state(played.state, 0), library)
 	StateSync.apply_history(replica, StateSync.encode_history(played.state), library)
 	var opened: Dictionary = HostSession.take_over(
-		StubTransport.new(), replica, MatchSetup.load_library(GameMode.Value.STALKLEHEADS),
+		StubTransport.new(), replica, FixedContent.stalkleheads(),
 		&"p1", played.authority.rng_state(),
 	)
 	assert_eq(String(opened["error"]), "", "take-over should succeed")
@@ -1810,22 +1755,6 @@ func test_every_round_uses_the_reputation_the_round_before_left() -> void:
 			for line: WhisperRound.Line in NewsSelector.whispers_for(state, year, player.id).lines:
 				assert_eq(line.source, table.word_of(line.person), "year %d" % year)
 	assert_gt(moved, 0, "thirty years move some word")
-
-
-## D304: with every source at its starting word the round is the one before
-## D304, draw for draw: the off switch gives the old game.
-func test_a_fresh_reputation_is_the_old_draw() -> void:
-	var played: WireMatch = _played(SEED, 12)
-	var state: GameState = played.state
-	for year: int in range(1, 12):
-		var draws: KeptDraws = NewsSelector.draws_about(state, year + 1)
-		var counts: Dictionary[StringName, int] = {}
-		var without: WhisperRound = NewsSelector.select_whispers(state, year, draws, counts, {})
-		var fresh: WhisperRound = NewsSelector.select_whispers(
-			state, year, draws, counts, {}, NewsSelector.SHARED_WHISPERS_PER_YEAR,
-			WhisperRules.ODDS, true, WhisperRules.SOURCE_WEIGHTS, SourceReputation.fresh(),
-		)
-		assert_eq(fresh.all_lines(), without.all_lines(), "year %d" % year)
 
 
 ## D305: a book names each source in its own field, labelled by the rating

@@ -49,8 +49,9 @@ extends GutTest
 ## **If it fails:**
 ##   1. Do not just paste in the new hash. First find out what changed.
 ##      The failure message names a file holding the full record of this run.
-##      Check out the last commit where the test passed, run it there, and diff
-##      the two record files. The first differing line is the first year and
+##      Check out the last commit where the test passed, change one digit of
+##      `GOLDEN_HASH` there so it writes its record too, run it, and diff the
+##      two record files. The first differing line is the first year and
 ##      the first thing that moved.
 ##   2. If the change was NOT intended, it is a bug. Fix the code, not the hash.
 ##   3. If it WAS intended, re-pinning is a decision: update `GOLDEN_HASH` and
@@ -81,15 +82,14 @@ const GOLDEN_HASH: String = "e83203d46ce711caa57c9b09bc7175550afaec89089b40f17e9
 ## tide (D387).
 const SEED: int = 20261214
 const MAX_YEARS: int = 10
-## Beside the base game's record (`test_golden_history.gd`), not in this run's
-## own folder: that folder is deleted when the next suite starts, in any
-## worktree, and this file has to outlive the run that failed so it can be
-## diffed. It holds no player data.
-const RECORD_PATH: String = "user://stalkleheads_golden_record.txt"
+## Written only when the hash differs, in this run's own folder
+## (`tests/fixtures/test_run_setup.gd`), which is kept for a day after the run.
+## It holds no player data.
+const RECORD_FILE: String = "stalkleheads_golden_record.txt"
 
 
 func test_a_stalkleheads_match_plays_out_as_recorded() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	assert_true(library.is_valid(), "the shipped content must load clean")
 	var authority: MatchAuthority = LocalSession.build_authority(
 		_settings(), library, ["Borrower", "Rotator"] as Array[String]
@@ -111,7 +111,9 @@ func test_a_stalkleheads_match_plays_out_as_recorded() -> void:
 
 	var record: String = "\n".join(lines)
 	var hash_value: String = record.sha256_text()
-	var record_path: String = _write_record(record)
+	var record_path: String = ""
+	if hash_value != GOLDEN_HASH:
+		record_path = _write_record(record)
 
 	assert_true(state.is_over, "the match should end")
 	assert_eq(state.year, MAX_YEARS + 1, "a 10-year match settles into year 11")
@@ -316,12 +318,13 @@ func _sorted_holdings(player: PlayerState) -> Array[String]:
 
 
 func _write_record(record: String) -> String:
-	var file: FileAccess = FileAccess.open(RECORD_PATH, FileAccess.WRITE)
+	var path: String = UserSettings.file_path.get_base_dir().path_join(RECORD_FILE)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		return RECORD_PATH
+		return path
 	file.store_string(record)
 	file.close()
-	return RECORD_PATH
+	return path
 
 
 # ------------------------------------------------- the match did what it claims

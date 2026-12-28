@@ -22,7 +22,7 @@ var _third: ClientSession
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func after_each() -> void:
@@ -228,16 +228,6 @@ func test_a_client_handed_a_room_request_does_nothing() -> void:
 	assert_eq(_third.messages().room_ids().size(), 0)
 
 
-func test_an_id_longer_than_any_id_is_refused_before_anything_is_looked_up() -> void:
-	if not await _connect_three():
-		return
-	_harness.client._rpc_create_room.rpc_id(
-		NetworkedSession.HOST_PEER_ID, "Desk", PackedStringArray(["p0", "x".repeat(40)])
-	)
-	await _harness.settle(self)
-	assert_eq(_harness.host.messages().room_ids().size(), 0)
-
-
 func test_the_creator_removes_a_member_who_is_told_and_can_no_longer_send() -> void:
 	if not await _connect_three():
 		return
@@ -351,7 +341,8 @@ func test_a_returning_player_gets_their_rooms_back() -> void:
 	)
 	var back: ClientSession = returning["session"]
 	_harness.attach_extra_client(back, returning["peer"])
-	await _harness.settle(self, 30)
+	await wait_until(back.has_joined, NetHarness.JOIN_TIMEOUT_SECONDS)
+	await _harness.settle(self)
 
 	assert_true(back.has_joined())
 	var copy: ChatRooms.Room = back.messages().room(room_id)

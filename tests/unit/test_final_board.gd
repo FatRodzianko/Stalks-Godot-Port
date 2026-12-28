@@ -105,16 +105,6 @@ func test_going_back_and_forth_keeps_working() -> void:
 		assert_true(main.current_screen() is GameOverScreen)
 
 
-func test_the_board_cannot_be_asked_for_without_a_match() -> void:
-	# Nothing to show. Falling through to the menu is the only sane answer.
-	var main: Main = MainScene.instantiate()
-	add_child_autofree(main)
-
-	main.show_final_board()
-
-	assert_true(main.current_screen() is MainMenu)
-
-
 ## **Play again survives in a solo game**, which is the only place it ever
 ## worked: it starts a single-player match from the finished settings. Hidden in
 ## a networked one — see `test_main_migration.gd` and decisions.md D122.

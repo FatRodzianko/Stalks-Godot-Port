@@ -11,12 +11,13 @@ extends GutTest
 
 func _trader_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	for trader: NpcTraderDefinition in library.traders:
 		ids.append(trader.id)
 	return ids
 
 
+## The chat that ships. Only the tests of the shipped chat use it.
 func _shipped() -> NpcChatContent:
 	return NpcChatContent.load_dir()
 
@@ -25,7 +26,7 @@ func _shipped() -> NpcChatContent:
 ## at a time.
 func _complete() -> NpcChatContent:
 	var content := NpcChatContent.new()
-	content.keywords = NpcChatContent.load_dir().keywords
+	content.keywords = FixedContent.chat_lines().keywords
 	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
 			for value: NpcChatLine.Case in NpcChatLine.cases_for(topic, strategy):
@@ -48,7 +49,10 @@ func _line(content: NpcChatContent, topic: NpcChatLine.Topic) -> NpcChatLine:
 
 func test_the_shipped_lines_load_and_validate_clean() -> void:
 	var content: NpcChatContent = _shipped()
-	assert_eq(content.validate(_trader_ids()), [] as Array[String])
+	var traders: Array[StringName] = []
+	for trader: NpcTraderDefinition in MatchSetup.load_library(GameMode.Value.STALKLEHEADS).traders:
+		traders.append(trader.id)
+	assert_eq(content.validate(traders), [] as Array[String], "each line named here has a mistake")
 	assert_gt(content.lines.size(), 0)
 
 
@@ -67,21 +71,6 @@ func test_every_slot_ships_with_at_least_one_general_line() -> void:
 					NpcChatLine.placeholder_for(topic, strategy, value),
 				)
 	assert_eq(slots, 7 * 20 + 19)
-
-
-func test_a_placeholder_names_its_topic_strategy_and_case() -> void:
-	assert_eq(
-		NpcChatLine.placeholder_for(
-			NpcChatLine.Topic.LAST_MOVE, NpcStrategy.Value.VALUE, NpcChatLine.Case.BOUGHT,
-		),
-		"LAST MOVE (VALUE, bought): placeholder",
-	)
-	assert_eq(
-		NpcChatLine.placeholder_for(
-			NpcChatLine.Topic.GREETING, NpcStrategy.Value.SHORT, NpcChatLine.Case.ANY,
-		),
-		"GREETING (SHORT): placeholder",
-	)
 
 
 func test_a_complete_set_validates_clean() -> void:
@@ -113,13 +102,6 @@ func test_a_case_the_topic_does_not_use_is_reported() -> void:
 	)
 
 
-func test_a_short_trader_cannot_like_a_company() -> void:
-	var cases: Array[NpcChatLine.Case] = NpcChatLine.cases_for(
-		NpcChatLine.Topic.COMPANY, NpcStrategy.Value.SHORT,
-	)
-	assert_false(cases.has(NpcChatLine.Case.LIKES))
-
-
 func test_a_slot_the_topic_does_not_fill_is_reported() -> void:
 	var content: NpcChatContent = _complete()
 	var line: NpcChatLine = _line(content, NpcChatLine.Topic.GREETING)
@@ -138,14 +120,6 @@ func test_market_fills_the_year_slots() -> void:
 			line = each
 	line.text = "{mood} {move} {gainer} {gainer_move} {loser} {loser_move} {trader} {player}"
 	assert_eq(content.validate(_trader_ids()), [] as Array[String])
-
-
-func test_no_other_topic_fills_a_year_slot() -> void:
-	for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
-		if topic == NpcChatLine.Topic.MARKET:
-			continue
-		for slot: String in NpcChatLine.YEAR_SLOTS:
-			assert_false(NpcChatLine.slots_for(topic).has(slot), "%s %s" % [NpcChatLine.topic_label(topic), slot])
 
 
 func test_every_market_line_may_use_year_slots() -> void:
@@ -224,10 +198,11 @@ func test_the_shipped_keywords_cover_every_topic_that_has_them() -> void:
 func test_no_off_topic_word_is_a_company_word_or_ticker() -> void:
 	var company_words: Dictionary[String, bool] = {}
 	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
-	for stalk: StalkDefinition in library.stalks:
-		company_words[String(stalk.ticker).to_lower()] = true
-		for word: String in NpcChatResponder.words_of(stalk.display_name):
-			company_words[word] = true
+	for company: CompanyProfile in library.companies:
+		company_words[String(company.ticker).to_lower()] = true
+		for word: String in NpcChatResponder.words_of(company.display_name):
+			if word.length() >= NpcChatResponder.NAME_WORD_MIN_LENGTH:
+				company_words[word] = true
 	for entry: NpcChatKeywords in _shipped().keywords:
 		if entry.topic == NpcChatLine.Topic.OFF_TOPIC:
 			for word: String in entry.words:
@@ -277,7 +252,7 @@ func test_a_missing_folder_is_reported() -> void:
 # ------------------------------------------------- in the library (C2, D259)
 
 func _stalkleheads_library() -> ContentLibrary:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	return library
 
@@ -285,14 +260,14 @@ func _stalkleheads_library() -> ContentLibrary:
 func test_the_library_loads_the_chat_with_the_stalkleheads_content() -> void:
 	var library: ContentLibrary = _stalkleheads_library()
 	assert_eq(library.errors, [] as Array[String])
-	assert_eq(library.chat_problems, [] as Array[String], "the shipped chat is clean")
-	assert_eq(library.chat.lines.size(), _shipped().lines.size())
+	assert_eq(library.chat_problems, [] as Array[String], "the copy is clean")
+	assert_eq(library.chat.lines.size(), FixedContent.chat_lines().lines.size())
 	assert_gt(library.chat.lines.size(), 0)
 	assert_eq(library.chat.keywords.size(), NpcChatKeywords.ORDER.size(), "one keyword list per topic that has them")
 
 
 func test_the_base_game_loads_no_chat() -> void:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	assert_eq(library.errors, [] as Array[String])
 	assert_eq(library.chat.lines.size(), 0)
 	assert_eq(library.chat.keywords.size(), 0)
@@ -314,7 +289,7 @@ func test_a_chat_problem_is_listed_but_does_not_refuse_the_content() -> void:
 
 
 func test_a_file_in_the_chat_folder_that_is_not_a_chat_book_is_reported() -> void:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals(
 		ContentLibrary.COMPANIES_DIR,
 		ContentLibrary.INDUSTRIES_DIR,

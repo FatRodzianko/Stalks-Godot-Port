@@ -13,24 +13,6 @@ func before_each() -> void:
 	_pool = EventPool.new(StalksFixture.build_events(defs))
 
 
-## A fixture check, not a content check: the shipped pools are
-## test_content_library.gd's `test_event_pools_are_forty_five_each`.
-func test_the_fixture_fills_each_mood_pool_with_forty_five() -> void:
-	# StalksFixture builds 5 events per mood for each of the 9 non-static stalks.
-	assert_eq(_pool.pool_size(MarketMood.Value.BULL), 45)
-	assert_eq(_pool.pool_size(MarketMood.Value.BEAR), 45)
-
-
-## A fixture check: the shipped content's is test_content_library.gd's
-## `test_the_static_stalk_is_berry_bonds_and_carries_no_events`.
-func test_the_fixture_gives_the_static_stalk_no_events() -> void:
-	for event: SpecialEventDefinition in StalksFixture.build_events(
-		StalksFixture.build_stalks()
-	):
-		assert_ne(event.target_stalk_id, &"berry_bonds",
-			"BERRY BONDS must carry no special events")
-
-
 func test_a_full_cycle_of_draws_yields_no_repeats() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(11)
 	var seen: Dictionary[StringName, bool] = {}

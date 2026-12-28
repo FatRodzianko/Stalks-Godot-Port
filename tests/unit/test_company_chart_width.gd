@@ -37,7 +37,7 @@ func _start(max_years: int, years: int) -> CompanyTab:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = SEED
-	_session = LocalSession.create(settings, MatchSetup.load_library(GameMode.Value.STALKLEHEADS))
+	_session = LocalSession.create(settings, FixedContent.stalkleheads())
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child_autofree(_screen)

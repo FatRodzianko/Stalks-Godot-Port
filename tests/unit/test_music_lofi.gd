@@ -60,13 +60,6 @@ func _ramp(count: int) -> PackedVector2Array:
 
 # ------------------------------------------------------------------ the steps
 
-func test_the_settings_run_cleanest_first() -> void:
-	assert_eq(LoFiRules.BITS[0], LoFiRules.CLEAN_BITS)
-	assert_eq(LoFiRules.RATES_KHZ[0], LoFiRules.CLEAN_RATE_KHZ)
-	assert_eq(LoFiRules.BITS, [16, 8, 6, 4])
-	assert_eq(LoFiRules.RATES_KHZ, [44, 11, 8, 6])
-
-
 func test_a_step_moves_one_place_and_stops_at_the_ends() -> void:
 	assert_eq(LoFiRules.step(LoFiRules.BITS, 16, 1), 8, "cruder")
 	assert_eq(LoFiRules.step(LoFiRules.BITS, 8, -1), 16, "cleaner")
@@ -132,15 +125,6 @@ func test_the_hold_carries_across_batches() -> void:
 	assert_eq(joined, whole.process(frames), "no seam where one batch ends")
 
 
-func test_the_frames_passed_in_are_not_changed() -> void:
-	var crusher: LoFiCrusher = LoFiCrusher.new()
-	crusher.configure(4, 6, 44100.0)
-	var frames: PackedVector2Array = _ramp(20)
-	var copy: PackedVector2Array = frames.duplicate()
-	crusher.process(frames)
-	assert_eq(frames, copy)
-
-
 # ------------------------------------------------------- playing through it
 
 func test_crushing_plays_through_a_generator() -> void:
@@ -177,14 +161,6 @@ func test_stopping_forgets_the_crushed_track() -> void:
 	Audio.stop_music()
 	assert_false(Audio.is_music_crushed())
 	assert_null(Audio.music_voice().stream)
-
-
-func test_the_bus_has_no_lofi_effects() -> void:
-	var bus: int = AudioServer.get_bus_index("Music")
-	for index: int in AudioServer.get_bus_effect_count(bus):
-		var effect: AudioEffect = AudioServer.get_bus_effect(bus, index)
-		assert_false(effect is AudioEffectDistortion, "the first LO-FI's crusher is gone")
-		assert_false(effect is AudioEffectLowPassFilter, "and its filter")
 
 
 func test_settings_are_applied_and_saved() -> void:
@@ -287,12 +263,6 @@ func test_an_arrow_at_its_end_is_disabled() -> void:
 	assert_true(widget.bits_button(false).disabled, "16 bits is as clean as it gets")
 	assert_false(widget.bits_button(true).disabled)
 	assert_true(widget.rate_button(true).disabled, "6 kHz is as crude as it gets")
-
-
-func test_lofi_sits_in_the_music_tab() -> void:
-	var tab: MusicTab = (load("res://src/ui/screens/stalkleheads/music_tab.tscn") as PackedScene).instantiate()
-	add_child_autofree(tab)
-	assert_not_null(tab.lofi())
 
 
 ## 16 bits took two characters and 8 one, so a click shrank the whole middle

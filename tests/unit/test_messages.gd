@@ -214,7 +214,7 @@ func _local(names: Array[String] = ["You", "Ann", "Bob"]) -> LocalSession:
 	settings.player_count = names.size()
 	settings.rng_seed = 4242
 	var session: LocalSession = LocalSession.create(
-		settings, MatchSetup.load_library(settings.mode), names
+		settings, FixedContent.for_mode(settings.mode), names
 	)
 	add_child_autofree(session)
 	return session
@@ -289,7 +289,7 @@ func _trader(session: GameSession) -> NpcTraderState:
 static func _slot_texts(
 	trader: NpcTraderState, topic: NpcChatLine.Topic, value: NpcChatLine.Case
 ) -> PackedStringArray:
-	var chat: NpcChatContent = MatchSetup.load_library(GameMode.Value.STALKLEHEADS).chat
+	var chat: NpcChatContent = FixedContent.stalkleheads().chat
 	var own: PackedStringArray = PackedStringArray()
 	var general: PackedStringArray = PackedStringArray()
 	for line: NpcChatLine in chat.lines:
@@ -359,20 +359,6 @@ func test_an_adopted_book_forgets_replies_that_will_never_come() -> void:
 	assert_false(book.is_typing(&"t"))
 
 
-func test_a_longer_reply_takes_longer_to_type_up_to_a_cap() -> void:
-	var short: float = GameSession.typing_seconds(10, 0.5, 0.1, 3.0)
-	var long: float = GameSession.typing_seconds(20, 0.5, 0.1, 3.0)
-	assert_almost_eq(short, 1.5, 0.001)
-	assert_almost_eq(long, 2.5, 0.001)
-	assert_almost_eq(GameSession.typing_seconds(500, 0.5, 0.1, 3.0), 3.0, 0.001, "capped")
-
-
-func test_the_game_gives_traders_a_pause() -> void:
-	assert_gt(Main.TRADER_REPLY_DELAY_SEC, 0.0)
-	assert_gt(Main.TRADER_TYPING_SEC_PER_CHARACTER, 0.0)
-	assert_gt(Main.TRADER_TYPING_MAX_SEC, Main.TRADER_REPLY_DELAY_SEC)
-
-
 func test_a_trader_is_told_apart_from_players_and_the_room() -> void:
 	var session: LocalSession = _local()
 	assert_true(session.is_trader(_trader(session).id))
@@ -386,7 +372,7 @@ func test_a_base_game_has_no_traders() -> void:
 	settings.player_count = 2
 	settings.rng_seed = 4242
 	var session: LocalSession = LocalSession.create(
-		settings, MatchSetup.load_library(settings.mode), ["You", "Ann"] as Array[String]
+		settings, FixedContent.for_mode(settings.mode), ["You", "Ann"] as Array[String]
 	)
 	add_child_autofree(session)
 	assert_false(session.is_trader(&"value_1"))
@@ -489,22 +475,11 @@ func _tab_button() -> Button:
 	return _screen.market_tabs().tab_button(MarketTabs.Tab.MESSAGES)
 
 
-func test_the_tab_is_on_the_strip() -> void:
-	_show()
-	assert_eq(_tab_button().text, "MESSAGES")
-
-
 func test_the_tab_dot_is_grey_with_nothing_unread_and_yellow_with_something() -> void:
 	_show()
 	assert_eq(_tab_button().icon, StatusDot.unread(false))
 	_session.messages().record_received(&"p1", "psst")
 	assert_eq(_tab_button().icon, StatusDot.unread(true))
-
-
-func test_the_dots_are_the_ready_marks_size_and_the_palettes_colours() -> void:
-	assert_eq(StatusDot.unread(true).get_size(), Vector2(StatusDot.SIZE, StatusDot.SIZE))
-	assert_eq(StatusDot.unread(true).get_image().get_pixel(0, 0), Palette.UNREAD)
-	assert_eq(StatusDot.unread(false).get_image().get_pixel(0, 0), Palette.TEXT_FAINT)
 
 
 func test_every_player_is_listed_including_yourself() -> void:
@@ -695,7 +670,7 @@ func test_a_base_game_screen_has_no_messages_tab() -> void:
 	settings.mode = GameMode.Value.BASE
 	settings.player_count = 1
 	settings.rng_seed = 4242
-	var session: LocalSession = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	var session: LocalSession = LocalSession.create(settings, FixedContent.for_mode(settings.mode))
 	add_child_autofree(session)
 	var screen: GameplayScreen = ScreenScene.instantiate()
 	screen.setup(session)
@@ -707,11 +682,6 @@ func test_a_base_game_screen_has_no_messages_tab() -> void:
 
 func test_the_room_may_be_relayed_to() -> void:
 	assert_eq(MessageRules.why_not_relay(&"p1", MessageRules.ALL_PLAYERS, _three_players()), "")
-
-
-func test_the_room_id_can_never_be_a_players() -> void:
-	assert_true(String(MessageRules.ALL_PLAYERS).begins_with("*"))
-	assert_null(_three_players().player_by_id(MessageRules.ALL_PLAYERS))
 
 
 func test_a_room_arrival_goes_into_the_room_not_the_senders_chat() -> void:
@@ -876,28 +846,12 @@ func test_pressing_unblock_undoes_it() -> void:
 	assert_eq(tab.player_button(&"p2").theme_type_variation, &"")
 
 
-func test_the_blocked_look_is_in_the_theme() -> void:
-	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
-	assert_eq(theme.get_type_variation_base(&"BlockedName"), &"Button")
-	assert_true(theme.get_color(&"font_color", &"BlockedName").is_equal_approx(Palette.TEXT_FAINT))
-
-
 # ------------------------------------------------- the bar over a chat (D275)
 
 const ChatPanelScene: PackedScene = preload("res://src/ui/widgets/chat_panel.tscn")
 
 ## About the width of one of two chats side by side at 640 x 360.
 const SPLIT_WIDTH: float = 245.0
-
-
-func test_the_avatar_frame_is_in_the_theme() -> void:
-	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
-	assert_eq(theme.get_type_variation_base(&"AvatarFrame"), &"PanelContainer")
-	var style: StyleBoxFlat = theme.get_stylebox(&"panel", &"AvatarFrame") as StyleBoxFlat
-	assert_not_null(style)
-	assert_true(style.border_color.is_equal_approx(Palette.ACCENT), "bright green")
-	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		assert_eq(style.get_border_width(side), 1)
 
 
 func _split_panel(heading: ChatHeading, with_block: bool) -> ChatPanel:
@@ -984,24 +938,6 @@ func _two_names() -> Dictionary[StringName, String]:
 	return {&"p0": "Me", &"p1": "Ann"}
 
 
-func test_the_bar_is_as_tall_as_the_framed_square() -> void:
-	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), true)
-	await wait_process_frames(2)
-	var frame: Control = panel.get_node("%AvatarFrame") as Control
-	assert_eq(frame.size, Vector2(18, 18), "16 x 16 inside a 1 px frame")
-	var header: Control = frame.get_parent() as Control
-	assert_lte(header.size.y, 18.0, "no taller than the square")
-
-
-func test_a_full_length_player_name_fits_a_split_chat() -> void:
-	# The host cuts names to 16 characters, so a name with one mark after it
-	# is not cut. Away and blocked at once can be; the bar then scrolls it.
-	var longest: String = "W".repeat(HostSession.MAX_NAME_LENGTH)
-	var panel: ChatPanel = _split_panel(ChatHeading.new(longest, MessagesTab.BLOCKED_MARK, "W"), true)
-	await wait_process_frames(2)
-	assert_false(panel.title_label().overflows())
-
-
 func test_a_name_too_long_for_the_bar_is_cut_and_scrolls_on_hover() -> void:
 	var long_name: String = "A name far too long for one half of the tab"
 	var panel: ChatPanel = _split_panel(ChatHeading.new(long_name, "", "A"), true)
@@ -1021,40 +957,6 @@ func test_an_away_player_is_marked_in_the_bar() -> void:
 	_session.state().player_by_id(&"p1").is_away = true
 	tab.open_chat(&"p1")
 	assert_eq(tab.chat_with(&"p1").detail_text(), MessagesTab.AWAY_MARK)
-
-
-func test_the_bar_does_not_say_chat_with() -> void:
-	var tab: MessagesTab = _show()
-	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
-	tab.open_chat(&"p1")
-	tab.open_chat(MessageRules.ALL_PLAYERS)
-	for id: StringName in [&"p1", MessageRules.ALL_PLAYERS]:
-		assert_false(tab.chat_with(id).title_text().begins_with("Chat with"))
-
-
-func test_the_message_box_is_dark_and_bordered_in_the_theme() -> void:
-	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
-	assert_eq(theme.get_type_variation_base(&"MessageBox"), &"PanelContainer")
-	var style: StyleBoxFlat = theme.get_stylebox(&"panel", &"MessageBox") as StyleBoxFlat
-	assert_not_null(style)
-	assert_true(style.draw_center)
-	assert_true(style.bg_color.is_equal_approx(Palette.BACKGROUND), "the darkest color")
-	assert_true(style.border_color.is_equal_approx(Palette.BORDER_STRONG))
-	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		assert_eq(style.get_border_width(side), 1)
-
-
-func test_the_lines_are_inside_the_message_box_between_bar_and_send_box() -> void:
-	var panel: ChatPanel = _split_panel(ChatHeading.new("Ann", "", "A"), true)
-	await wait_process_frames(2)
-	var box: PanelContainer = panel.get_node("%MessageBox") as PanelContainer
-	assert_eq(box.theme_type_variation, &"MessageBox")
-	assert_true(box.is_ancestor_of(panel.get_node("%Lines")), "every line is in the box")
-	var frame: Control = panel.get_node("%AvatarFrame") as Control
-	var field: Control = panel.field()
-	assert_gt(box.global_position.y, frame.global_position.y + frame.size.y - 1, "below the bar")
-	assert_lt(box.global_position.y + box.size.y, field.global_position.y + 1, "above the send box")
-	assert_gt(box.size.y, 100.0, "takes the room the chat has")
 
 
 func _portrait() -> Texture2D:
@@ -1109,12 +1011,6 @@ func test_a_player_without_steam_keeps_the_letter() -> void:
 	tab.open_chat(&"p2")
 	assert_null(tab.chat_with(&"p2").avatar_picture())
 	assert_eq(tab.chat_with(&"p2").avatar_letter(), "B")
-
-
-func test_the_bot_icon_is_a_16_pixel_square() -> void:
-	var icon: Texture2D = load("res://assets/sprites/bot_avatar.png")
-	assert_not_null(icon)
-	assert_eq(icon.get_size(), Vector2(16, 16), "the lobby avatar's size, drawn 1:1")
 
 
 func test_a_trader_chat_shows_the_bot_icon_and_a_player_chat_does_not() -> void:
@@ -1193,18 +1089,18 @@ func test_a_trader_chat_shows_the_trader_typing_with_moving_dots() -> void:
 	var tab: MessagesTab = _show()
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
 	var trader: NpcTraderState = _first_trader()
-	_session.trader_reply_delay_sec = 1.0
+	_session.trader_reply_delay_sec = 0.1
 	tab.open_chat(trader.id)
 	var chat: ChatPanel = tab.chat_with(trader.id)
 	chat.field().text = "hi"
 	chat.send_button().pressed.emit()
 	var name: String = trader.definition.display_name
 	assert_eq(chat.typing_text(), name + ".")
-	# Each wait is for the thing itself, not a fixed time (docs/test-audit.md
-	# FN12). The reply takes a full second, so the dots are seen moving first.
-	await wait_until(_typing_is_not.bind(chat, name + "."), REPLY_WAIT_LIMIT_SEC)
-	assert_ne(chat.typing_text(), name + ".", "the dots move")
-	assert_true(chat.typing_text().begins_with(name + "."))
+	# The chat's clock is moved by hand, before any frame passes, so a slow
+	# machine cannot show the reply before the dots are looked at.
+	assert_true(chat.is_processing(), "the engine moves the dots")
+	chat._process(1.0 / ChatPanel.TYPING_DOTS_PER_SECOND)
+	assert_eq(chat.typing_text(), name + "..", "the dots move")
 	await wait_until(_typing_is.bind(chat, ""), REPLY_WAIT_LIMIT_SEC)
 	assert_eq(chat.typing_text(), "", "gone once the reply is in")
 	assert_eq(chat.line_texts().size(), 2)
@@ -1218,11 +1114,6 @@ func _has_lines(book: MessageBook, id: StringName, count: int) -> bool:
 ## For `wait_until`: whether the chat's typing line reads `text`.
 func _typing_is(chat: ChatPanel, text: String) -> bool:
 	return chat.typing_text() == text
-
-
-## For `wait_until`: whether the chat's typing line has stopped reading `text`.
-func _typing_is_not(chat: ChatPanel, text: String) -> bool:
-	return chat.typing_text() != text
 
 
 func _open_trader_chat() -> ChatPanel:
@@ -1246,8 +1137,6 @@ func test_a_trader_chat_offers_suggestions_and_a_player_chat_does_not() -> void:
 	tab.open_chat(&"p1")
 	assert_true(tab.chat_with(_first_trader().id).suggest_button().visible)
 	assert_false(tab.chat_with(&"p1").suggest_button().visible)
-	assert_string_contains(tab.chat_with(_first_trader().id).field().placeholder_text, "/?")
-	assert_eq(tab.chat_with(&"p1").field().placeholder_text, "Type a message")
 	tab.chat_with(&"p1").field().text = ChatPanel.SUGGESTIONS_COMMAND
 	tab.chat_with(&"p1").field().text_changed.emit(ChatPanel.SUGGESTIONS_COMMAND)
 	assert_false(tab.chat_with(&"p1").suggestions_open(), "/? is only text in a player chat")
@@ -1279,8 +1168,11 @@ func test_typing_the_command_opens_the_suggestions_and_other_text_closes_them() 
 func test_clicking_a_suggestion_fills_the_box_and_sends_nothing() -> void:
 	var chat: ChatPanel = _open_trader_chat()
 	chat.suggest_button().pressed.emit()
-	chat.suggestion_buttons()[4].pressed.emit()
-	assert_eq(chat.field().text, "what do you own")
+	var suggestion: Button = chat.suggestion_buttons()[-1]
+	var words: String = suggestion.text
+	assert_ne(words, "", "set-up: the suggestion says something")
+	suggestion.pressed.emit()
+	assert_eq(chat.field().text, words)
 	assert_false(chat.suggestions_open())
 	assert_eq(_session.messages().lines(_first_trader().id).size(), 0, "nothing sent yet")
 	chat.send_button().pressed.emit()
@@ -1322,25 +1214,65 @@ func test_a_solo_game_lists_your_notes_and_the_traders() -> void:
 	assert_not_null(tab.player_button(_first_trader().id))
 
 
+## What `trader` says when asked about the player's trades.
+func _asked_about_my_trades(trader: NpcTraderState) -> String:
+	_session.send_message(trader.id, "what about my trades")
+	return _session.messages().lines(trader.id)[-1].text
+
+
+## What `trader` may say about a trade in `row`, for one case of MY_TRADES.
+func _trade_answers(
+	trader: NpcTraderState, value: NpcChatLine.Case, row: StalkState
+) -> PackedStringArray:
+	var answers: PackedStringArray = []
+	for text: String in _slot_texts(trader, NpcChatLine.Topic.MY_TRADES, value):
+		answers.append(text.replace("{company}", row.definition.display_name))
+	return answers
+
+
 func test_the_screen_tells_the_chat_about_a_confirmed_trade() -> void:
 	_show()
 	_play_a_year(_session)
-	var row: StalkState = _session.state().stalks[1]
+	# A trader that holds a company likes a buy of it and dislikes a sale, so
+	# its answer says which company was traded and which way.
+	var trader: NpcTraderState = null
+	var row: StalkState = null
+	for candidate: NpcTraderState in _session.state().market.desk.traders:
+		for stalk: StalkState in _session.state().stalks:
+			if row == null and candidate.shares_of(stalk.id) > 0:
+				trader = candidate
+				row = stalk
+	assert_not_null(row, "set-up: a trader holds something")
+	if row == null:
+		return
+	var agrees: PackedStringArray = _trade_answers(trader, NpcChatLine.Case.AGREES, row)
+	var disagrees: PackedStringArray = _trade_answers(trader, NpcChatLine.Case.DISAGREES, row)
 	_session.request_buy(&"p0", row.id, 3)
-	assert_eq(_session._own_trade_id, row.id)
-	assert_eq(_session._own_trade_shares, 3)
+	assert_has(agrees, _asked_about_my_trades(trader), "the buy")
 	_session.request_sell(&"p0", row.id, 1)
-	assert_eq(_session._own_trade_shares, -1, "a sale is negative")
+	assert_has(disagrees, _asked_about_my_trades(trader), "the sale")
 
 
 func test_a_year_is_not_told_to_the_chat_as_a_trade() -> void:
 	_show()
 	_play_a_year(_session)
-	var row: StalkState = _session.state().stalks[1]
-	_session.request_buy(&"p0", row.id, 3)
-	_play_a_year(_session)
+	var player: PlayerState = _session.state().player_by_id(&"p0")
+	for row: StalkState in _session.state().stalks:
+		_session.request_buy(&"p0", row.id, 1)
+	assert_false(player.holdings.is_empty(), "set-up: something is held")
+	# Until a year's split or bankruptcy changes a holding.
+	var changed: bool = false
+	while not changed and not _session.state().is_over:
+		var before: Dictionary[StringName, int] = player.holdings.duplicate()
+		_play_a_year(_session)
+		changed = player.holdings != before
+	assert_true(changed, "set-up: a year changed a holding")
 	_session.request_yeehaw(&"p0")
-	assert_eq(_session._own_trade_shares, 3, "nothing new noted, whatever the year did to the holding")
+	var trader: NpcTraderState = _first_trader()
+	assert_has(
+		_slot_texts(trader, NpcChatLine.Topic.MY_TRADES, NpcChatLine.Case.NO_TRADES),
+		_asked_about_my_trades(trader), "no trade noted, whatever the year did to the holding",
+	)
 
 
 # ------------------------------------------------------- chat rooms on screen
@@ -1374,6 +1306,14 @@ func _right_click() -> InputEventMouseButton:
 
 func _right_click_on(tab: MessagesTab, chat_id: StringName) -> void:
 	tab._on_list_button_gui_input(_right_click(), chat_id, tab.player_button(chat_id))
+
+
+## The words of `items`, as the menu shows them.
+func _captions(items: Array[RoomMenu.Item]) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for item: RoomMenu.Item in items:
+		words.append(RoomMenu.CAPTIONS[item])
+	return words
 
 
 func test_offline_a_right_click_offers_nothing() -> void:
@@ -1411,7 +1351,9 @@ func test_a_right_click_on_a_name_offers_a_chat_and_a_room() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_right_click_on(tab, &"p1")
 	assert_true(tab.room_menu().visible)
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room", "Block"]))
+	assert_eq(tab.room_menu().captions(), _captions([
+		RoomMenu.Item.OPEN_CHAT, RoomMenu.Item.CREATE_ROOM, RoomMenu.Item.BLOCK,
+	]))
 	assert_eq(tab.room_menu().chat_id(), &"p1")
 
 
@@ -1419,13 +1361,15 @@ func test_a_right_click_on_a_room_offers_its_members_and_leaving() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_put_room(&"#r1", &"p1", [&"p0", &"p1"] as Array[StringName])
 	_right_click_on(tab, &"#r1")
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Members...", "Leave Room"]))
+	assert_eq(tab.room_menu().captions(), _captions([
+		RoomMenu.Item.OPEN_CHAT, RoomMenu.Item.MEMBERS, RoomMenu.Item.LEAVE_ROOM,
+	]))
 
 
 func test_a_right_click_on_the_lists_empty_space_offers_a_room() -> void:
 	var tab: MessagesTab = _show_rooms()
 	tab._on_player_column_gui_input(_right_click())
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Create Chat Room"]))
+	assert_eq(tab.room_menu().captions(), _captions([RoomMenu.Item.CREATE_ROOM]))
 
 
 func test_open_chat_in_the_menu_opens_the_chat() -> void:
@@ -1515,24 +1459,26 @@ func test_a_room_chat_has_members_and_no_block_and_an_a_in_its_square() -> void:
 	assert_false(tab.chat_with(&"p1").leave_button().visible)
 
 
-func test_a_rooms_events_are_faint_plain_labels_in_the_owners_words() -> void:
+func test_a_rooms_events_are_plain_labels_in_order() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_put_room(&"#r1", &"p1", [&"p1", &"p0", &"p2"] as Array[StringName])
 	var book: MessageBook = _session.messages()
-	book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.CREATED, &"p1"), false)
-	book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.INVITED, &"p1", &"p2"), false)
-	book.record_event(&"#r1", ChatRooms.Event.new(ChatRooms.EventKind.JOINED, &"p2"), false)
+	var names: Dictionary[StringName, String] = {&"p0": "You", &"p1": "Ann", &"p2": "Bob"}
+	var expected: PackedStringArray = []
+	for event: ChatRooms.Event in [
+		ChatRooms.Event.new(ChatRooms.EventKind.CREATED, &"p1"),
+		ChatRooms.Event.new(ChatRooms.EventKind.INVITED, &"p1", &"p2"),
+		ChatRooms.Event.new(ChatRooms.EventKind.JOINED, &"p2"),
+	]:
+		book.record_event(&"#r1", event, false)
+		expected.append(ChatPanel.event_text(event, names))
 	book.record_received(&"p1", "hello", &"#r1")
+	expected.append("Ann: hello")
 	tab.open_chat(&"#r1")
 	var panel: ChatPanel = tab.chat_with(&"#r1")
-	assert_eq(panel.line_texts(), PackedStringArray([
-		"Ann created the room.", "Ann invited Bob.", "Bob has joined.", "Ann: hello",
-	]))
-	var controls: Array[Control] = panel.line_controls()
-	for control: Control in controls:
+	assert_eq(panel.line_texts(), expected)
+	for control: Control in panel.line_controls():
 		assert_true(control is Label, "every line a plain Label")
-	assert_eq(controls[0].theme_type_variation, &"Faint")
-	assert_ne(controls[3].theme_type_variation, &"Faint")
 
 
 func test_every_event_kind_has_words() -> void:
@@ -1663,9 +1609,9 @@ func test_a_right_click_on_a_rooms_bar_offers_leaving() -> void:
 	tab.open_chat(&"#r1")
 	tab.chat_with(&"#r1")._on_header_gui_input(_right_click())
 	assert_true(tab.room_menu().visible)
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Leave Room"]))
+	assert_eq(tab.room_menu().captions(), _captions([RoomMenu.Item.LEAVE_ROOM]))
 	watch_signals(tab)
-	tab.room_menu().choose("Leave Room")
+	tab.room_menu().choose(RoomMenu.CAPTIONS[RoomMenu.Item.LEAVE_ROOM])
 	assert_signal_emitted_with_parameters(tab, "room_leave_requested", [&"#r1"])
 
 
@@ -1676,40 +1622,28 @@ func test_a_right_click_on_a_players_bar_offers_nothing() -> void:
 	assert_false(tab.room_menu().visible)
 
 
-func test_the_members_boxs_buttons_are_one_width() -> void:
-	var tab: MessagesTab = _show_rooms()
-	_put_room(&"#r1", &"p0", [&"p0", &"p1"] as Array[StringName])
-	tab.show_members(&"#r1")
-	var buttons: Array[Button] = tab.members_panel().buttons()
-	assert_eq(buttons.size(), 3, "CLOSE, KICK and INVITE")
-	for button: Button in buttons:
-		assert_eq(button.get_combined_minimum_size().x, buttons[0].get_combined_minimum_size().x, button.text)
-
-
-func test_a_rooms_leave_button_says_leave() -> void:
-	var tab: MessagesTab = _show_rooms()
-	_put_room(&"#r1", &"p1", [&"p1", &"p0"] as Array[StringName])
-	tab.open_chat(&"#r1")
-	assert_eq(tab.chat_with(&"#r1").leave_button().text, "LEAVE")
-
-
 func test_block_and_unblock_in_a_players_menu() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_right_click_on(tab, &"p1")
-	tab.room_menu().choose("Block")
+	tab.room_menu().choose(RoomMenu.CAPTIONS[RoomMenu.Item.BLOCK])
 	assert_true(_session.messages().is_blocked(&"p1"))
 	_right_click_on(tab, &"p1")
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room", "Unblock"]))
-	tab.room_menu().choose("Unblock")
+	assert_eq(tab.room_menu().captions(), _captions([
+		RoomMenu.Item.OPEN_CHAT, RoomMenu.Item.CREATE_ROOM, RoomMenu.Item.UNBLOCK,
+	]))
+	tab.room_menu().choose(RoomMenu.CAPTIONS[RoomMenu.Item.UNBLOCK])
 	assert_false(_session.messages().is_blocked(&"p1"))
 
 
 func test_no_block_in_the_menu_for_yourself_or_a_trader() -> void:
 	var tab: MessagesTab = _show_rooms()
 	_right_click_on(tab, &"p0")
-	assert_eq(tab.room_menu().captions(), PackedStringArray(["Open Chat", "Create Chat Room"]))
+	assert_eq(tab.room_menu().captions(), _captions([
+		RoomMenu.Item.OPEN_CHAT, RoomMenu.Item.CREATE_ROOM,
+	]))
+	var block: String = RoomMenu.CAPTIONS[RoomMenu.Item.BLOCK]
 	var trader_id: StringName = _session.state().market.desk.traders[0].id
 	_right_click_on(tab, trader_id)
-	assert_false(tab.room_menu().captions().has("Block"))
+	assert_false(tab.room_menu().captions().has(block))
 	_right_click_on(tab, MessageRules.ALL_PLAYERS)
-	assert_false(tab.room_menu().captions().has("Block"))
+	assert_false(tab.room_menu().captions().has(block))

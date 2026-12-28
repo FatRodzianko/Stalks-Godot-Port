@@ -30,7 +30,7 @@ func _money(amount: int) -> String:
 
 ## The shipped keywords, with one line per slot that names the slot.
 func _labelled() -> NpcChatContent:
-	var content: NpcChatContent = NpcChatContent.load_dir()
+	var content: NpcChatContent = FixedContent.chat_lines()
 	content.lines.clear()
 	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
@@ -387,7 +387,7 @@ func test_before_year_one_with_only_year_slot_lines_the_market_gets_the_strategy
 
 func test_every_shipped_trader_answers_about_the_market_before_year_one() -> void:
 	var fresh: WireMatch = WireMatch.start(SEED, 3, 10)
-	var responder: NpcChatResponder = _responder(NpcChatContent.load_dir())
+	var responder: NpcChatResponder = _responder(FixedContent.chat_lines())
 	for trader: NpcTraderState in fresh.state.market.desk.traders:
 		var reply: String = responder.reply(trader.id, "market?", fresh.state, &"p0")
 		assert_ne(reply, "", String(trader.id))
@@ -514,7 +514,7 @@ func test_nothing_the_player_typed_is_ever_repeated() -> void:
 	# Every reply is an authored line with game values in it. A marker word in
 	# every message, whatever else it says, never comes back out.
 	var responder: NpcChatResponder = NpcChatResponder.new(
-		NpcChatContent.load_dir(), StalksFixture.rng(SEED), _money,
+		FixedContent.chat_lines(), StalksFixture.rng(SEED), _money,
 	)
 	var vocabulary: PackedStringArray = [
 		"hi", "my", "own", "market", "should", "bot", "bye", "did", "GINK", "pillow",
@@ -537,7 +537,7 @@ func test_nothing_the_player_typed_is_ever_repeated() -> void:
 func test_asking_never_moves_the_match() -> void:
 	var before: PackedStringArray = WireMatch.state_lines(_state())
 	var responder: NpcChatResponder = NpcChatResponder.new(
-		NpcChatContent.load_dir(), StalksFixture.rng(SEED), _money,
+		FixedContent.chat_lines(), StalksFixture.rng(SEED), _money,
 	)
 	var messages: PackedStringArray = [
 		"hello", "who are you", "strategy", "what did you do", "what do you own", "GINK",

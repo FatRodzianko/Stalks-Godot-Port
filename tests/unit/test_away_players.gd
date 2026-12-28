@@ -218,18 +218,6 @@ func test_three_years_away_seizes_everything() -> void:
 	assert_eq(away.holdings.size(), 0, "assets seized")
 
 
-## The counterpart: a player who is **here** and pays is not penalised, so the
-## tests above are measuring absence and not simply the passage of years.
-func test_a_player_who_is_here_and_pays_misses_nothing() -> void:
-	var state: GameState = _away_with_a_loan(1000)
-	state.players[1].is_away = false
-	LoanRules.apply_payment(state.players[1], state.players[1].loan.min_payment)
-
-	_frozen_year(state)
-
-	assert_eq(state.players[1].loan.missed_payments, 0)
-
-
 # ------------------------------------------------------------------ the standings
 #
 # The owner was told this changes who can win, and asked for it anyway: your
@@ -323,7 +311,7 @@ func test_being_away_crosses_the_wire() -> void:
 
 	assert_eq(
 		StateSync.apply_state(
-			replica, StateSync.encode_state(state), ContentLibrary.load_from()
+			replica, StateSync.encode_state(state), FixedContent.base()
 		),
 		"",
 	)

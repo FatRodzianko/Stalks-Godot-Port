@@ -7,6 +7,8 @@ extends GutTest
 ## checkout that is correct.
 
 
+const MeasureLoudness := preload("res://tools/measure_loudness.gd")
+
 var _catalog: SoundtrackCatalog
 
 
@@ -47,12 +49,6 @@ func test_the_default_order_is_last_track_first() -> void:
 	assert_eq(order[0], StringName(_catalog.track_ids[-1]))
 	assert_eq(order[-1], StringName(_catalog.track_ids[0]))
 	assert_eq(order.size(), _catalog.size())
-
-
-func test_the_owners_first_and_last_tracks() -> void:
-	var order: Array[StringName] = _catalog.default_order()
-	assert_eq(order[0], &"50 It's Hell Downtown.mp3")
-	assert_eq(order[-1], &"01 Frail Noise.mp3")
 
 
 func test_a_path_is_the_folder_and_the_file_name() -> void:
@@ -102,12 +98,17 @@ func test_every_track_is_turned_down_to_the_effects_level() -> void:
 	for track_id: StringName in catalog.ids():
 		var gain: float = catalog.gain_db(track_id)
 		var index: int = catalog.track_ids.find(String(track_id))
-		assert_lt(gain, -10.0, "the soundtrack is far louder than the effects: %s" % track_id)
-		assert_almost_eq(catalog.loudness_db[index] + gain, SoundtrackCatalog.MATCH_DB, 0.001)
+		# A track already quieter than the effects is left as it is.
+		var expected: float = minf(catalog.loudness_db[index], SoundtrackCatalog.MATCH_DB)
+		assert_almost_eq(catalog.loudness_db[index] + gain, expected, 0.001, String(track_id))
 
 
 func test_the_match_level_is_the_preview_sounds() -> void:
-	assert_almost_eq(SoundtrackCatalog.MATCH_DB, -38.0, 0.001, "bull2's loudest moment (D221)")
+	var preview: AudioStream = load("res://assets/audio/bull2.wav")
+	assert_almost_eq(
+		SoundtrackCatalog.MATCH_DB, MeasureLoudness.loudest_window_db(preview), 1.0,
+		"bull2's loudest moment (D221)",
+	)
 
 
 func test_a_quiet_track_is_never_boosted() -> void:

@@ -40,7 +40,7 @@ func _start(years: int) -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = SEED
-	_session = LocalSession.create(settings, MatchSetup.load_library(GameMode.Value.STALKLEHEADS))
+	_session = LocalSession.create(settings, FixedContent.stalkleheads())
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child_autofree(_screen)
@@ -79,22 +79,6 @@ func _industries() -> IndustriesTab:
 
 
 # ----------------------------------------------------------------- theme
-
-## The two styles are in the shared theme, not set per node: bright for a
-## section, dark for an item of a list.
-func test_the_two_dividers_come_from_the_theme() -> void:
-	var theme: Theme = load("res://assets/themes/stalks_theme.tres")
-	for variation: StringName in [Dividers.MAJOR, Dividers.MINOR]:
-		assert_eq(theme.get_type_variation_base(variation), &"HSeparator", String(variation))
-		assert_true(theme.has_stylebox("separator", variation), String(variation))
-	var bright: StyleBoxLine = theme.get_stylebox("separator", Dividers.MAJOR)
-	var dark: StyleBoxLine = theme.get_stylebox("separator", Dividers.MINOR)
-	assert_gt(bright.color.v, dark.color.v, "the major line is the brighter")
-	var rule: HSeparator = Dividers.minor()
-	assert_eq(rule.theme_type_variation, Dividers.MINOR)
-	assert_eq(rule.mouse_filter, Control.MOUSE_FILTER_IGNORE, "never blocks a tooltip")
-	rule.free()
-
 
 # ------------------------------------------------------------------ desk
 

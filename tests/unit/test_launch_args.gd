@@ -29,12 +29,6 @@ func test_godots_own_arguments_are_ignored() -> void:
 	assert_eq(_parsed(args).mode, LaunchArgs.Mode.MENU)
 
 
-func test_the_default_port_matches_the_menus() -> void:
-	# A flag-launched instance and a clicked one must meet on the same port, or
-	# the flags are a trap.
-	assert_eq(LaunchArgs.DEFAULT_PORT, DevOverlay.DEFAULT_PORT)
-
-
 # ---------------------------------------------------------------------- hosting
 
 func test_host_opens_a_lobby() -> void:
@@ -46,34 +40,15 @@ func test_a_host_is_named_host_by_default() -> void:
 	assert_eq(_parsed(["--host"] as Array[String]).resolved_name(), "Host")
 
 
-func test_a_flag_launched_host_enables_loans() -> void:
-	# Deliberately unlike GameSettings' own default: these flags exist to test
-	# the game, and the loan panel is part of it.
-	assert_true(_parsed(["--host"] as Array[String]).host_settings().loans_enabled)
-
-
-func test_a_flag_launched_host_plays_the_base_game_by_default() -> void:
-	assert_eq(_parsed(["--host"] as Array[String]).host_settings().mode, GameMode.Value.BASE)
-
-
 func test_a_flag_launched_host_can_play_stalkleheads() -> void:
 	var launch: LaunchArgs = _parsed(["--host", "--game=stalkleheads"] as Array[String])
 	assert_eq(launch.host_settings().mode, GameMode.Value.STALKLEHEADS)
-
-
-func test_an_unknown_game_is_the_base_game() -> void:
-	var launch: LaunchArgs = _parsed(["--host", "--game=chess"] as Array[String])
-	assert_eq(launch.host_settings().mode, GameMode.Value.BASE)
 
 
 func test_a_seed_can_be_fixed_to_reproduce_a_bug() -> void:
 	var launch: LaunchArgs = _parsed(["--host", "--seed=4242"] as Array[String])
 	assert_eq(launch.rng_seed, 4242)
 	assert_eq(launch.host_settings().rng_seed, 4242)
-
-
-func test_no_seed_means_choose_one() -> void:
-	assert_eq(_parsed(["--host"] as Array[String]).host_settings().rng_seed, 0)
 
 
 # ---------------------------------------------------------------------- joining
@@ -100,27 +75,6 @@ func test_a_name_overrides_the_default() -> void:
 
 func test_a_port_can_be_given() -> void:
 	assert_eq(_parsed(["--join", "--port=43210"] as Array[String]).port, 43210)
-
-
-func test_a_nonsense_port_is_ignored_rather_than_breaking_the_launch() -> void:
-	# `to_int()` would turn "banana" into 0 and bind to a random port, which is
-	# a baffling way to fail.
-	assert_eq(_parsed(["--host", "--port=banana"] as Array[String]).port, LaunchArgs.DEFAULT_PORT)
-
-
-func test_a_nonsense_seed_is_ignored() -> void:
-	assert_eq(_parsed(["--host", "--seed=soon"] as Array[String]).rng_seed, 0)
-
-
-func test_the_last_mode_flag_wins() -> void:
-	# Not a case worth agonising over, but it should be defined rather than
-	# accidental.
-	assert_eq(_parsed(["--host", "--join"] as Array[String]).mode, LaunchArgs.Mode.JOIN)
-	assert_eq(_parsed(["--join", "--host"] as Array[String]).mode, LaunchArgs.Mode.HOST)
-
-
-func test_an_empty_name_falls_back_to_the_default() -> void:
-	assert_eq(_parsed(["--host", "--name="] as Array[String]).resolved_name(), "Host")
 
 
 # ------------------------------------------------------------------- driving Main

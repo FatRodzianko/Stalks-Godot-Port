@@ -48,7 +48,7 @@ func _base_match(max_years: int = 30) -> MatchAuthority:
 	settings.rng_seed = SEED
 	settings.max_years = max_years
 	settings.loans_enabled = true
-	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(settings.mode)
 	var names: Array[String] = ["Player 0", "Player 1", "Player 2"]
 	return LocalSession.build_authority(settings, library, names)
 
@@ -79,7 +79,7 @@ func _saved_and_loaded(on: MatchAuthority, save_name: String = "Test save") -> M
 	)
 	assert_eq(SaveGame.write(data), "", "it is written")
 	var read_back: Dictionary = SaveGame.read(SaveGame.path_for(save_name))
-	var library: ContentLibrary = MatchSetup.load_library(SaveGame.mode_of(read_back))
+	var library: ContentLibrary = FixedContent.for_mode(SaveGame.mode_of(read_back))
 	var loaded: SaveGame.Loaded = SaveGame.restore(read_back, library)
 	assert_eq(loaded.problem, "", "it loads")
 	if loaded.state == null:
@@ -215,7 +215,7 @@ func test_the_base_game_needs_its_event_bags() -> void:
 	var data: Dictionary = SaveGame.record(
 		kept.state, kept.rng_state(), {}, &"p0", SaveGame.KIND_SINGLE, "No bags", 0
 	)
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	var loaded: SaveGame.Loaded = SaveGame.restore(data, library)
 	var bagless: MatchAuthority = LocalSession.resume_authority(
 		loaded.state, library, loaded.rng_state, loaded.draw_record
@@ -269,7 +269,7 @@ func test_a_loaded_single_player_game_is_played_from_the_saved_seat() -> void:
 	var data: Dictionary = SaveGame.record(
 		kept.state, kept.rng_state(), kept.draw_record(), &"p1", SaveGame.KIND_SINGLE, "Seat", 0
 	)
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	var session: LocalSession = LocalSession.from_save(SaveGame.restore(data, library), library)
 	autofree(session)
 	assert_eq(session.local_player_id(), &"p1")
@@ -277,7 +277,7 @@ func test_a_loaded_single_player_game_is_played_from_the_saved_seat() -> void:
 
 
 func test_a_session_saves_what_it_is_playing() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	var settings: GameSettings = GameSettings.new()
 	settings.rng_seed = SEED
 	var session: LocalSession = LocalSession.create(settings, library)
@@ -366,7 +366,7 @@ func test_a_save_in_another_format_is_refused() -> void:
 	)
 	data["format"] = SaveGame.FORMAT + 1
 	assert_ne(SaveGame.entry_of("", data).problem, "", "listed as not loadable")
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	assert_ne(SaveGame.restore(data, library).problem, "", "and refused")
 
 
@@ -376,7 +376,7 @@ func test_a_save_naming_a_stalk_this_build_does_not_have_is_refused() -> void:
 		kept.state, kept.rng_state(), kept.draw_record(), &"p0", SaveGame.KIND_SINGLE, "Odd", 0
 	)
 	(data["state"]["stalks"] as Array)[0]["id"] = "no_such_stalk"
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	assert_ne(SaveGame.restore(data, library).problem, "")
 
 
@@ -386,7 +386,7 @@ func test_saved_event_bags_naming_an_unknown_event_are_refused() -> void:
 	var draws: Dictionary = kept.draw_record()
 	var bags: Dictionary = draws["event_bags"]
 	bags[bags.keys()[0]] = PackedStringArray(["no_such_event"])
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	var data: Dictionary = SaveGame.record(
 		kept.state, kept.rng_state(), draws, &"p0", SaveGame.KIND_SINGLE, "Odd", 0
 	)
@@ -399,7 +399,7 @@ func test_a_save_whose_seat_is_not_in_the_match_is_refused() -> void:
 	var data: Dictionary = SaveGame.record(
 		kept.state, kept.rng_state(), kept.draw_record(), &"p9", SaveGame.KIND_SINGLE, "Odd", 0
 	)
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	assert_ne(SaveGame.restore(data, library).problem, "")
 
 

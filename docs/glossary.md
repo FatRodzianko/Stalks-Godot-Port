@@ -1011,7 +1011,7 @@ page, the NEWS panel and the base game's board it records the control's place an
 Theme style, its position and size, and for headings and buttons the words and
 their color, and compares them with `tests/fixtures/look_lock.txt`. It plays two
 matches and keeps only what both show, and reads its own fixed copy of the news,
-companies and traders (`tests/fixtures/look_lock_content/`), so a match's figures
+companies and traders (`tests/fixtures/fixed_content/`), so a match's figures
 and newly written content do not fail it. A difference nobody asked for is a fault
 in the change; the record is rewritten only when every difference was asked for
 (decisions.md D390, D402, D404).

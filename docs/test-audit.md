@@ -1,5 +1,10 @@
 # Test audit (2026-12-03)
 
+**Superseded by D461 (2026-12-28).** This audit asked whether each test was
+correct, not whether it was worth having, and its claim that adding news "cannot
+turn any of them red" proved wrong. File names, test names and counts below are as
+of 2026-12-03.
+
 An audit of every test in `tests/unit/` (82 files, 2,245 tests, counts as of 2026-12-03) and every helper in `tests/fixtures/` (8 files). Each test was checked against four questions:
 
 - **Q1 Target.** What does it guard: a rule, a decision (D-number) or a bug?

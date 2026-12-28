@@ -17,57 +17,7 @@ func before_each() -> void:
 
 func test_the_fundamentals_load_and_validate_clean() -> void:
 	assert_eq(_library.errors, [] as Array[String])
-	assert_eq(_library.warnings, [] as Array[String], "every industry has three members")
 	assert_true(_library.is_valid())
-
-
-func test_eighteen_companies_in_six_industries_of_three() -> void:
-	assert_eq(_library.companies.size(), 18)
-	assert_eq(_library.industries.size(), 6)
-	var counts: Dictionary[StringName, int] = {}
-	for company: CompanyProfile in _library.companies:
-		counts[company.industry] = counts.get(company.industry, 0) + 1
-	for industry: IndustryDefinition in _library.industries:
-		assert_eq(counts.get(industry.id, 0), 3, String(industry.id))
-
-
-func test_the_industry_names_are_the_owners() -> void:
-	var names: Array[String] = []
-	for industry: IndustryDefinition in _library.industries:
-		names.append(industry.display_name)
-	names.sort()
-	assert_eq(names, [
-		"Consumer Goods", "Energy", "Financial Services", "Food", "Technology", "Transportation",
-	] as Array[String])
-
-
-func test_the_roster_is_the_approved_one() -> void:
-	# §3.2.3: company -> industry, as the owner named them (f41d317 replaced
-	# the five placeholder companies).
-	var expected: Dictionary[String, StringName] = {
-		"Springfield Nuclear Power": &"energy",
-		"PG&Enron": &"energy",
-		"strYker!!!": &"energy",
-		"North Haverbrook MONORAIL": &"transport",
-		"Easy Breezy Airways": &"transport",
-		"ElectroMotorTronics": &"transport",
-		"Teamsters Pension Fund": &"financial",
-		"Mafia HUD Scam": &"financial",
-		"Landlords United": &"financial",
-		"My Pillow, Your Pillow, We're All Pillows!": &"consumer",
-		"GinkgoPals": &"consumer",
-		"Unionized Submissives LLC": &"consumer",
-		"Video Chrome": &"tech",
-		"Meowly": &"tech",
-		"BoobTube": &"tech",
-		"Chichen Pizza": &"food",
-		"Farms+": &"food",
-		"Seed Genes": &"food",
-	}
-	var found: Dictionary[String, StringName] = {}
-	for company: CompanyProfile in _library.companies:
-		found[company.display_name] = company.industry
-	assert_eq(found, expected)
 
 
 func test_every_ticker_is_different() -> void:
@@ -96,8 +46,11 @@ func test_opening_prices_are_the_proposed_table() -> void:
 		&"videochrome": 110, &"meowly": 30, &"boobtube": 100,
 		&"chichen": 65, &"farmsplus": 140, &"seed_genes": 100,
 	}
-	for company: CompanyProfile in _library.companies:
-		assert_eq(CompanyState.new(company).price, expected.get(company.id, -1), String(company.id))
+	for company_id: StringName in expected:
+		var company: CompanyProfile = _library.company_by_id(company_id)
+		assert_not_null(company, String(company_id))
+		if company != null:
+			assert_eq(CompanyState.new(company).price, expected[company_id], String(company_id))
 
 
 func test_the_base_game_never_loads_the_fundamentals() -> void:

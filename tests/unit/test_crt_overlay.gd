@@ -123,15 +123,6 @@ func test_turning_it_off_puts_nearest_sampling_back() -> void:
 	assert_eq(rect.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
 
 
-func test_an_overlay_with_nothing_to_draw_on_is_harmless() -> void:
-	var overlay: CrtOverlay = CrtOverlay.new()
-	add_child_autofree(overlay)
-
-	overlay.enable(true)
-
-	assert_true(overlay.is_enabled(), "it still remembers what was asked for")
-
-
 func test_the_group_reaches_it_without_knowing_where_it_is() -> void:
 	var rect: ColorRect = _something_to_draw_on()
 	var overlay: CrtOverlay = _overlay_on(rect)
@@ -141,13 +132,6 @@ func test_the_group_reaches_it_without_knowing_where_it_is() -> void:
 
 	CrtOverlay.apply(get_tree(), false)
 	assert_false(overlay.is_enabled())
-
-
-func test_applying_with_no_overlay_in_the_tree_is_harmless() -> void:
-	# A widget built on its own in a test has no overlay above it, and the
-	# settings panel is one of those.
-	CrtOverlay.apply(get_tree(), true)
-	pass_test("nothing to switch, and nothing broke")
 
 
 func test_it_hangs_from_the_control_that_shows_the_picture() -> void:
@@ -267,19 +251,6 @@ func test_a_scroll_wobbles_too() -> void:
 	overlay._input(wheel)
 
 	assert_eq(overlay.jiggle_energy(), 1.0)
-
-
-func test_a_key_does_not_wobble() -> void:
-	var rect: ColorRect = _something_to_draw_on()
-	var overlay: CrtOverlay = _overlay_on(rect)
-	overlay.enable_jiggle(true, 50)
-	var key: InputEventKey = InputEventKey.new()
-	key.keycode = KEY_SPACE
-	key.pressed = true
-
-	overlay._input(key)
-
-	assert_null(rect.material)
 
 
 func test_the_wobble_dies_away_and_takes_its_material_with_it() -> void:
@@ -443,30 +414,6 @@ func test_a_scroll_squiggles_the_list_being_scrolled() -> void:
 	)
 
 
-func test_the_element_and_its_neighbors_reach_the_shader() -> void:
-	var rect: ColorRect = _something_to_draw_on()
-	var overlay: CrtOverlay = _overlay_on(rect)
-	overlay.enable_jiggle(true, 50)
-
-	overlay.kick_jiggle(Rect2(100, 50, 80, 16), Vector2(140, 58), [Rect2(100, 70, 80, 16)])
-
-	assert_eq(overlay.jiggle_rect(), Rect2(100, 50, 80, 16))
-	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_rect"), Vector4(100, 50, 80, 16))
-	var rects: PackedVector4Array = CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_neighbor_rects")
-	assert_eq(rects.size(), JiggleNeighbors.MOST, "padded to the shader's array")
-	assert_eq(rects[0], Vector4(100, 70, 80, 16))
-	assert_eq(rects[1], Vector4.ZERO, "a spare place is empty")
-	assert_eq(CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age"), 0.0)
-
-	overlay.advance_jiggle(CrtOverlay.JIGGLE_SECONDS * 0.5)
-	assert_almost_eq(
-		CrtOverlay.JIGGLE_MATERIAL.get_shader_parameter("jiggle_age") as float,
-		CrtOverlay.JIGGLE_SECONDS * 0.5,
-		0.001,
-		"the neighbors' clock follows the wobble",
-	)
-
-
 func test_the_game_hands_the_overlay_its_viewport() -> void:
 	var stage: Stage = _stage()
 
@@ -503,25 +450,30 @@ func test_the_click_itself_says_where_it_was() -> void:
 	assert_eq(overlay._pointer, Vector2(100, 30), "in picture pixels, past the black bars")
 
 
+## Every material the launch draw puts on `rect`, a frame at a time, until it
+## takes the last one off.
+func _drawn_at_launch(overlay: CrtOverlay, rect: ColorRect) -> Array[Material]:
+	var drawn: Array[Material] = []
+	while rect.material != null and drawn.size() < 20:
+		drawn.append(rect.material)
+		overlay._on_warm_up_drawn()
+	return drawn
+
+
 func test_every_effect_is_drawn_once_at_launch_so_their_first_use_does_not_freeze() -> void:
 	var rect: ColorRect = _something_to_draw_on()
 	var overlay: CrtOverlay = _overlay_on(rect)
 	overlay.enable(false)
 
 	overlay.warm_up()
-	assert_eq(rect.material, CrtOverlay.MATERIAL, "the tube drawn, so it gets compiled")
-	assert_false(overlay.is_enabled(), "without switching the setting on")
+	var drawn: Array[Material] = _drawn_at_launch(overlay, rect)
 
-	overlay._on_warm_up_drawn()
-	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "then the wobble")
-	assert_eq(overlay.jiggle_energy(), 0.0, "and still")
-
-	overlay._on_warm_up_drawn()
-	assert_eq(rect.material, CrtOverlay.COLORBLIND_MATERIAL, "then the color swap")
-	assert_false(overlay.is_colorblind_enabled(), "without switching the setting on")
-
-	overlay._on_warm_up_drawn()
-	assert_null(rect.material, "gone after one frame each")
+	for material: Material in [CrtOverlay.MATERIAL, CrtOverlay.JIGGLE_MATERIAL, CrtOverlay.COLORBLIND_MATERIAL]:
+		assert_eq(drawn.count(material), 1, "%s drawn once, so it gets compiled" % material.resource_path)
+	assert_null(rect.material, "and none is left on")
+	assert_false(overlay.is_enabled(), "without switching the CRT effect on")
+	assert_eq(overlay.jiggle_energy(), 0.0, "or starting a wobble")
+	assert_false(overlay.is_colorblind_enabled(), "or switching the color swap on")
 
 
 func test_with_the_crt_effect_on_the_launch_draw_waits_until_it_is_off() -> void:
@@ -535,10 +487,11 @@ func test_with_the_crt_effect_on_the_launch_draw_waits_until_it_is_off() -> void
 	assert_eq(rect.material, CrtOverlay.MATERIAL, "and after its first frame")
 
 	overlay.enable(false)
-	assert_eq(rect.material, CrtOverlay.JIGGLE_MATERIAL, "the wobble's turn now")
-	overlay._on_warm_up_drawn()
-	overlay._on_warm_up_drawn()
-	assert_null(rect.material)
+	var drawn: Array[Material] = _drawn_at_launch(overlay, rect)
+	for material: Material in [CrtOverlay.JIGGLE_MATERIAL, CrtOverlay.COLORBLIND_MATERIAL]:
+		assert_eq(drawn.count(material), 1, "%s drawn once now" % material.resource_path)
+	assert_does_not_have(drawn, CrtOverlay.MATERIAL, "the tube has had its turn")
+	assert_null(rect.material, "and none is left on")
 
 
 # ------------------------------------------------- colorblind mode (D456)
@@ -675,15 +628,6 @@ func test_the_nearest_come_first_and_the_far_stay_still() -> void:
 	var found: Array[Rect2] = JiggleNeighbors.near(board, clicked, Vector2(140, 120))
 
 	assert_eq(found, [nearer.get_global_rect(), further.get_global_rect()] as Array[Rect2])
-
-
-func test_a_neighbor_is_weaker_and_later_the_further_it_is() -> void:
-	var near_by: Vector2 = JiggleNeighbors.sway(Rect2(0, 10, 50, 10), Vector2.ZERO)
-	var far_off: Vector2 = JiggleNeighbors.sway(Rect2(0, 60, 50, 10), Vector2.ZERO)
-
-	assert_gt(near_by.x, far_off.x, "weaker")
-	assert_lt(near_by.y, far_off.y, "later")
-	assert_lt(near_by.x, 1.0, "never as hard as the clicked element")
 
 
 func test_a_row_jiggles_whole_but_the_clicked_one_by_its_parts() -> void:

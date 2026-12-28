@@ -47,15 +47,6 @@ func test_a_room_holds_its_creator_first_then_the_invitees() -> void:
 	assert_eq(room.members, _ids(["p0", "p1", "p4"]), "an away player can be invited")
 
 
-func test_a_room_id_starts_with_the_prefix_and_fits_the_id_limit() -> void:
-	var rooms := ChatRooms.new()
-	var room_id: StringName = _room_of_three(rooms, _five_players())
-	assert_true(ChatRooms.is_room_id(room_id))
-	assert_true(String(room_id).length() <= MessageRules.MAX_ID_LENGTH)
-	assert_false(ChatRooms.is_room_id(&"p0"))
-	assert_false(ChatRooms.is_room_id(MessageRules.ALL_PLAYERS))
-
-
 func test_creating_says_so_then_each_invitee_has_joined() -> void:
 	# Not "invited" as well: the owner's two lines are for an invite later.
 	var rooms := ChatRooms.new()

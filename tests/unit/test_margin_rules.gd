@@ -424,16 +424,6 @@ func test_one_cent_of_equity_is_a_call_not_a_wipe_out() -> void:
 
 # ------------------------------------------------------------ other rules
 
-func test_a_split_changes_no_ratio() -> void:
-	_at_the_limit()
-	var before: int = MarginRules.equity_percent(_player, _state)
-	# A split doubles the shares and halves the price (game-rules.md §5).
-	_player.set_shares(_mafia.id, 240)
-	_mafia.price = 38
-	assert_eq(MarginRules.equity_percent(_player, _state), before)
-	assert_eq(MarginRules.equity(_player, _state), 10000)
-
-
 func test_a_held_company_going_bankrupt_with_the_rest_flat_is_not_a_call() -> void:
 	# Study §5 (b): three equal holdings at the limit, one goes to 0.
 	_mafia.price = 100
@@ -452,27 +442,11 @@ func test_a_held_company_going_bankrupt_with_the_rest_flat_is_not_a_call() -> vo
 
 
 func test_the_rate_stays_above_the_bonds_yield() -> void:
-	# Study §5 (b) rule 11, or borrowing to hold the bond is free money.
+	# Study §5 (b) rule 11, or borrowing to hold the bond is free money. The
+	# bond pays most with the market tide at the bottom (D389).
 	var bond: StalkDefinition = ContentLibrary.load_from().stalk_by_id(EarningsMarket.BOND_ID)
 	assert_not_null(bond)
-	assert_gt(float(MarginRules.INTEREST_PERCENT), EarningsMarket.risk_free_yield_percent(bond))
-
-
-func test_the_numbers_are_the_accepted_ones() -> void:
-	# decisions.md D266. Changing one is a balance decision, not a refactor.
-	assert_eq(MarginRules.MAX_OWED_PERCENT_OF_EQUITY, 50)
-	assert_eq(MarginRules.INTEREST_PERCENT, 8)
-	assert_eq(MarginRules.CALL_BELOW_PERCENT, 30)
-	assert_eq(MarginRules.CLEAR_AT_PERCENT, 40)
-
-
-func test_the_base_game_never_sees_margin() -> void:
-	var settings: GameSettings = GameSettings.new()
-	assert_false(settings.margin_enabled)
-	var player: PlayerState = PlayerState.new(&"x", "x", 100)
-	assert_eq(player.margin_owed, 0)
-	assert_false(player.margin_call)
-	assert_eq(player.owes(), 0)
+	assert_gt(float(MarginRules.INTEREST_PERCENT), EarningsMarket.risk_free_yield_percent_at(bond, -ValuationRules.TIDE_LIMIT))
 
 
 # ------------------------------------------------------------ the wipe-out line

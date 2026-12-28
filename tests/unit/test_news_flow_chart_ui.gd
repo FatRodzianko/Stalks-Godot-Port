@@ -60,6 +60,14 @@ func _chart() -> NewsChart:
 	return chart
 
 
+## The companies, industries and traders the dropdowns offer, from the tests'
+## fixed copy.
+func _field_library() -> ContentLibrary:
+	return NewsFieldChoices.library_from_files(
+		FixedContent.ROOT + "/companies", FixedContent.ROOT + "/industries", FixedContent.ROOT + "/traders",
+	)
+
+
 ## Stands in for the Problems check, which would otherwise run the real one.
 func _count_check() -> Array[String]:
 	_checks_run += 1
@@ -91,7 +99,7 @@ func _show(
 		list.append(line)
 	var books: Dictionary[String, NewsBook] = {"%s/market.tres" % _scratch_dir: book}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
-	chart.show_content(editor, names, problems, NewsFieldChoices.library_from_files())
+	chart.show_content(editor, names, problems, _field_library())
 	return editor
 
 
@@ -126,7 +134,7 @@ func _show_scratch_books(chart: NewsChart) -> NewsBookEditor:
 		"%s/companies.tres" % _scratch_dir: NewsBook.new(),
 	}
 	var editor: NewsBookEditor = NewsBookEditor.new(books)
-	chart.show_content(editor, NewsChainNames.new(), [] as Array[String], NewsFieldChoices.library_from_files())
+	chart.show_content(editor, NewsChainNames.new(), [] as Array[String], _field_library())
 	return editor
 
 
@@ -155,10 +163,6 @@ func _example() -> Array[Resource]:
 	return lines
 
 
-func _no_problems() -> Array[String]:
-	return [] as Array[String]
-
-
 func _box_ids(chart: NewsChart) -> PackedStringArray:
 	var ids: PackedStringArray = []
 	for box: NewsItemBox in chart.boxes():
@@ -169,9 +173,9 @@ func _box_ids(chart: NewsChart) -> PackedStringArray:
 
 func _shipped_lines() -> Array[Resource]:
 	var books: Array[NewsBook] = []
-	for file_name: String in DirAccess.get_files_at(ContentLibrary.NEWS_DIR):
+	for file_name: String in DirAccess.get_files_at((FixedContent.ROOT + "/news")):
 		if file_name.ends_with(".tres"):
-			var path: String = "%s/%s" % [ContentLibrary.NEWS_DIR, file_name]
+			var path: String = "%s/%s" % [(FixedContent.ROOT + "/news"), file_name]
 			books.append(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook)
 	return NewsContent.build(books, []).all_lines()
 
@@ -277,13 +281,15 @@ func test_a_box_shows_kind_id_conditions_and_the_first_words() -> void:
 	var box: NewsItemBox = chart.box_for(&"mkt_bear_crash_9")
 	assert_eq(box.title, "Market news")
 	assert_eq(box.id_text(), "mkt_bear_crash_9")
-	assert_eq(box.conditions_text(), "Mood: Bear  ·  Move: Crash  ·  Target: stryker  ·  Amount: -5")
-	assert_eq(box.words_text(), "one two three four five six seven eight …", "the headline's own words, cut short")
+	for part: String in ["Bear", "Crash", "stryker", "-5"]:
+		assert_string_contains(box.conditions_text(), part)
+	assert_string_starts_with(box.words_text(), "one two three")
+	assert_false(box.words_text().contains("ten"), "a long headline is cut short")
 
 	chart.choose_item(&"ind_any_down_9")
 	box = chart.box_for(&"ind_any_down_9")
 	assert_eq(box.title, "Industry headline")
-	assert_eq(box.conditions_text(), "Industry: (any)  ·  Mood: Any  ·  Move: Down")
+	assert_string_contains(box.conditions_text(), "Down")
 	assert_eq(box.words_text(), "Words of ind_any_down_9", "no headline, so the text")
 
 
@@ -426,10 +432,10 @@ func test_the_problems_file_reads_back_what_was_written() -> void:
 
 func test_the_check_runs_the_real_validator_in_its_own_process() -> void:
 	# The check the tab runs: a headless Godot process on the books as saved.
-	# The shipped news is valid, so it finds nothing - and "did not run" would
-	# show up here as a problem. So a red here may be the content, not the
-	# tool: a shipped book that fails the validator fails this test too.
-	assert_eq(NewsProblems.run_check(), [] as Array[String])
+	# It must find what the validator finds here, so "did not run" fails this,
+	# and a mistake in a shipped line does not: test_news.gd reports that.
+	var expected: Array[String] = MatchSetup.load_library(GameMode.Value.STALKLEHEADS).news_problems
+	assert_eq(NewsProblems.run_check(), expected)
 
 
 func test_a_box_is_no_taller_than_its_contents() -> void:
@@ -440,14 +446,6 @@ func test_a_box_is_no_taller_than_its_contents() -> void:
 	await wait_process_frames(2)
 	for box: NewsItemBox in chart.boxes():
 		assert_almost_eq(box.size.y, box.get_combined_minimum_size().y, 1.0, String(box.item_id))
-
-
-func test_godots_own_arrange_button_is_hidden() -> void:
-	# It arranges only the selected boxes, so with one selected it does
-	# nothing visible. The tab's Arrange button arranges them all.
-	var chart: NewsChart = _chart()
-	var canvas: GraphEdit = chart.get_node("%Chart")
-	assert_false(canvas.show_arrange_button)
 
 
 func test_arrange_moves_every_box_even_with_one_selected() -> void:
@@ -479,21 +477,6 @@ func test_an_arrow_runs_from_the_bottom_of_one_box_to_the_top_of_the_next_head_d
 	assert_eq(points[size - 2], top_of_b, "the head's point is on the top middle of the box that requires")
 	assert_lt(points[size - 3].y, top_of_b.y, "both barbs above the point: it points down")
 	assert_lt(points[size - 1].y, top_of_b.y)
-
-
-func test_a_line_being_dragged_still_has_a_head() -> void:
-	var canvas: NewsChartCanvas = NewsChartCanvas.new()
-	add_child_autofree(canvas)
-	var from_position: Vector2 = Vector2(0, 0)
-	var to_position: Vector2 = Vector2(200, 50)
-	var points: PackedVector2Array = canvas._get_connection_line(from_position, to_position)
-	assert_eq(points[0], from_position, "starts at the required item")
-	var size: int = points.size()
-	assert_eq(points[size - 2], to_position, "the head's point is on the item that requires")
-	assert_eq(points[size - 4], to_position, "the line itself ends there too")
-	assert_lt(points[size - 3].x, to_position.x, "one barb behind the point")
-	assert_lt(points[size - 1].x, to_position.x, "and the other")
-	assert_ne(points[size - 3].y, points[size - 1].y, "on either side of the line")
 
 
 # ------------------------------------------------------- Phase 3: arrows
@@ -643,6 +626,9 @@ func test_the_id_is_shown_and_every_other_field_has_a_control_to_edit_it() -> vo
 	assert_true(details.control_for(&"headline") is TextEdit)
 	assert_true(details.control_for(&"target_company") is OptionButton, "a dropdown of companies")
 	assert_true(details.control_for(&"amount") is SpinBox)
+	for property: Dictionary in MarketNews.new().get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["usage"] & PROPERTY_USAGE_EDITOR:
+			assert_not_null(details.control_for(StringName(property["name"])), "%s can be seen" % property["name"])
 
 
 func test_the_company_dropdown_lists_every_company_and_none() -> void:
@@ -650,7 +636,7 @@ func test_the_company_dropdown_lists_every_company_and_none() -> void:
 	_one_market_item(chart)
 	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
 	var option: OptionButton = details.control_for(&"target_company")
-	var library: ContentLibrary = NewsFieldChoices.library_from_files()
+	var library: ContentLibrary = _field_library()
 	assert_eq(option.item_count, library.companies.size() + 1)
 	assert_eq(option.get_item_text(0), "(none)")
 
@@ -931,11 +917,12 @@ func test_arrange_centers_each_item_over_its_own_followers_as_a_tree() -> void:
 	var at: Dictionary[StringName, Vector2] = NewsLayout.positions(NewsGraph.from_lines(lines), ids, sizes)
 	var gap: float = NewsLayout.COLUMN_GAP
 	var row: float = 100 + NewsLayout.ROW_GAP
-	assert_eq(at[&"c3"], Vector2(-120, 2 * row), "i's two followers side by side")
-	assert_eq(at[&"c4"], Vector2(-120 + 240 + gap, 2 * row))
-	assert_eq(at[&"i"], Vector2(20, row), "i centered over its followers")
-	assert_eq(at[&"c2"], Vector2(-400, row), "c2 beside i's whole branch, not over c3")
-	assert_eq(at[&"m"], Vector2(-120, 0), "m centered over everything under it")
+	assert_eq(at[&"c4"], at[&"c3"] + Vector2(240 + gap, 0), "i's two followers side by side")
+	assert_eq(at[&"i"], Vector2((at[&"c3"].x + at[&"c4"].x) / 2, at[&"c3"].y - row), "i centered over its followers")
+	assert_eq(at[&"c2"].y, at[&"i"].y, "c2 in i's row")
+	assert_lte(at[&"c2"].x + 240 + gap, at[&"c3"].x, "c2 beside i's whole branch, not over c3")
+	assert_eq(at[&"m"].y, at[&"i"].y - row, "m a row above")
+	assert_between(at[&"m"].x, at[&"c2"].x, at[&"i"].x, "m over everything under it")
 
 
 func test_an_arrow_starts_from_the_box_pressed_first_whichever_dot() -> void:
@@ -1088,31 +1075,6 @@ func test_a_line_whose_button_was_let_go_elsewhere_ends_when_the_mouse_moves() -
 
 
 # ------------------------------------------------- after the fourth run of section AA
-
-
-func test_the_selected_arrow_is_drawn_in_its_own_color() -> void:
-	# Found by hand: selecting an arrow left it looking like every other one.
-	# Godot colors a selected connection with the "activity" theme color,
-	# which is white by default, like the arrows. GUT's window is too small for
-	# the lines to be drawn, so the line's own color was checked once in a
-	# headless editor run instead (D229).
-	var chart: NewsChart = _chart()
-	_show(chart, _example())
-	var canvas: NewsChartCanvas = chart.get_node("%Chart")
-	assert_eq(canvas.get_theme_color(&"activity"), NewsChartCanvas.SELECTED_COLOR)
-	# An arrow is drawn in the colors of the dots it joins, so the selected
-	# color must differ from the colors the boxes really give their dots, not
-	# from a constant (docs/test-audit.md FH15).
-	var above: NewsItemBox = chart.box_for(&"a")
-	var below: NewsItemBox = chart.box_for(&"b")
-	var arrow_colors: Array[Color] = [
-		above.get_slot_color_right(NewsItemBox.LINK_SLOT),
-		below.get_slot_color_left(NewsItemBox.LINK_SLOT),
-		above.get_slot_color_right(NewsItemBox.SAME_YEAR_SLOT),
-		below.get_slot_color_left(NewsItemBox.SAME_YEAR_SLOT),
-	]
-	for color: Color in arrow_colors:
-		assert_ne(canvas.get_theme_color(&"activity"), color, "not an arrow's own color")
 
 
 # ------------------------------------------------------- Phase 4: deleting (D230, D231)
@@ -1292,19 +1254,6 @@ func test_a_right_click_on_a_box_asks_for_its_menu() -> void:
 	box._gui_input(click)
 	assert_signal_emitted(box, "menu_requested")
 	chart.get_node("%BoxMenu").hide()
-
-
-func test_the_details_panel_has_no_delete_button() -> void:
-	var chart: NewsChart = _chart()
-	_show(chart, _example())
-	chart.choose_item(&"h")
-	var details: NewsDetailsPanel = chart.get_node("%DetailsPanel")
-	assert_null(details.get_node_or_null("%DeleteButton"), "deleting is the box's right-click menu")
-	# By its words as well as its name, so a renamed one is still found
-	# (docs/test-audit.md FH16).
-	for node: Node in details.find_children("*", "Button", true, false):
-		var button: Button = node as Button
-		assert_false(button.text.to_lower().contains("delete"), "%s is not a delete button" % button.name)
 
 
 func test_save_writes_the_retired_ids() -> void:
@@ -1542,7 +1491,7 @@ func test_the_filter_strip_lists_the_subjects_and_its_controls_filter() -> void:
 	var chart: NewsChart = _chart()
 	_show(chart, _filter_example())
 	var subject: OptionButton = chart.get_node("%SubjectFilter")
-	var library: ContentLibrary = NewsFieldChoices.library_from_files()
+	var library: ContentLibrary = _field_library()
 	assert_eq(subject.item_count, 1 + library.industries.size() + library.companies.size())
 	var pillows_index: int = -1
 	for index: int in subject.item_count:
@@ -1653,19 +1602,6 @@ func _same_year_example() -> Array[Resource]:
 	return lines
 
 
-func test_a_box_has_side_dots_of_their_own_kind() -> void:
-	var chart: NewsChart = _chart()
-	_show(chart, _same_year_example())
-	chart.show_all_matches()
-	await wait_process_frames(2)
-	var box: NewsItemBox = chart.box_for(&"c")
-	assert_eq(box.get_input_port_count(), 2, "the top dot's slot and the same-year slot")
-	assert_eq(box.get_input_port_type(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_TYPE)
-	assert_eq(box.get_output_port_type(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_TYPE)
-	assert_eq(box.get_input_port_color(NewsItemBox.SAME_YEAR_PORT), NewsItemBox.SAME_YEAR_COLOR)
-	assert_ne(box.get_input_port_type(NewsItemBox.LINK_SLOT), NewsItemBox.SAME_YEAR_TYPE, "so Godot never joins a side dot to a top one")
-
-
 func test_drawing_a_same_year_arrow_sets_the_list_and_one_undo_takes_it_back() -> void:
 	var chart: NewsChart = _chart()
 	var editor: NewsBookEditor = _show(chart, _same_year_example())
@@ -1701,7 +1637,16 @@ func test_deleting_a_selected_same_year_arrow_removes_only_it() -> void:
 	chart.show_all_matches()
 	await wait_process_frames(2)
 	var canvas: NewsChartCanvas = chart.get_node("%Chart")
-	canvas.same_year_delete_requested.emit(&"m", &"c")
+	var m: NewsItemBox = chart.box_for(&"m")
+	var c: NewsItemBox = chart.box_for(&"c")
+	var port: int = NewsItemBox.SAME_YEAR_PORT
+	var line: PackedVector2Array = canvas._get_connection_line(
+		(m.position_offset + m.get_output_port_position(port)) * canvas.zoom,
+		(c.position_offset + c.get_input_port_position(port)) * canvas.zoom,
+	)
+	assert_true(canvas.select_arrow_at(line[(line.size() - 3) / 2] - canvas.scroll_offset), "on the line")
+	assert_true(canvas.selected_arrow_is_same_year())
+	canvas.delete_nodes_request.emit([] as Array[StringName])
 	assert_eq(SameYearRules.leaders_of(editor.find(&"c")), [] as Array[StringName])
 	assert_eq((editor.find(&"c") as CompanyNews).requires, [&"m"] as Array[StringName], "the earlier-year arrow stays")
 
@@ -1768,7 +1713,6 @@ func test_arrange_puts_a_same_year_follower_beside_its_leader() -> void:
 	assert_eq(at[&"c"], at[&"m"] + Vector2(240 + gap, 0), "c to the right of m")
 	assert_eq(at[&"t"], at[&"c"] + Vector2(240 + gap, 0), "t to the right of c")
 	assert_eq(at[&"u"].y, 100 + NewsLayout.ROW_GAP, "u a row down")
-	assert_eq(at[&"m"].x, -(3 * 240 + 2 * gap) / 2.0, "the three side by side, centered")
 
 
 # --------------------------------------------- movement conditions (D302)

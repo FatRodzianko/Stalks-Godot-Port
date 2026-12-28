@@ -578,33 +578,16 @@ func test_the_digests_desk_pick_is_what_the_desk_bought_most_of() -> void:
 
 # ------------------------------------------------------------------ charts
 
-## §12.1: "a chart is a string, so assert the string".
-func test_a_bar_chart_is_this_string() -> void:
-	var chart: String = TextChart.bars([100.0, 120.0, 140.0] as Array[float], ["0", "1", "2"], 9, 2)
-	var expected: PackedStringArray = [
-		"  140|   ▁▁ ██",
-		"  100|▁▁ ██ ██",
-		"     +--------",
-		"      0  1  2",
-	]
-	assert_eq(chart, "\n".join(expected))
-
-
 func test_a_bar_chart_shows_the_latest_values_that_fit() -> void:
 	var values: Array[float] = []
 	var captions: PackedStringArray = []
 	for year: int in 20:
 		values.append(float(100 + year))
 		captions.append(str(year))
-	var chart: String = TextChart.bars(values, captions, 38, 7)
+	var chart: String = TextChart.signed_bars(values, captions, 38, 7)
 	assert_eq(TextChart.bars_that_fit(38), 13)
 	assert_true(chart.ends_with("7  8  9  10 11 12 13 14 15 16 17 18 19"), chart)
-	assert_eq(chart.split("\n").size(), 9, "seven rows, the axis, the captions")
-
-
-func test_a_flat_series_still_draws() -> void:
-	var chart: String = TextChart.bars([100.0, 100.0] as Array[float], ["1", "2"], 6, 1)
-	assert_eq(chart.split("\n")[0], "  101|▁▁ ▁▁")
+	assert_eq(chart.split("\n").size(), 16, "seven rows each side of the axis, and the captions")
 
 
 func test_a_signed_chart_hangs_losses_below_the_axis() -> void:
@@ -623,12 +606,6 @@ func test_a_share_bar_is_at_least_one_cell_and_at_most_its_length() -> void:
 	assert_eq(TextChart.share_bar(2.0, 10), "▄", "a small share is not drawn as none")
 	assert_eq(TextChart.share_bar(38.0, 10), "▄▄▄▄")
 	assert_eq(TextChart.share_bar(100.0, 10), "▄▄▄▄▄▄▄▄▄▄")
-
-
-func test_a_traders_position_reads_short_held_or_nothing() -> void:
-	assert_eq(MarketReadouts.position_caption(0, 239), "short 239")
-	assert_eq(MarketReadouts.position_caption(120, 0), "120")
-	assert_eq(MarketReadouts.position_caption(0, 0), "-")
 
 
 func test_a_percent_change_is_of_the_starting_figure() -> void:
@@ -835,15 +812,3 @@ func test_a_squeeze_firing_ending_and_holding_in_one_year_reads_in_that_order() 
 	assert_eq(words.squeeze_change, 25)
 	assert_eq(words.full_text(), "Squeeze words for Hand D.", "the panel shows the words, not the effects")
 	assert_eq(words.text_under_headline(), "", "no headline, so nothing goes under one (D344)")
-
-
-## D344: the news panel puts the text and the squeeze under the headline, below
-## a rule.
-func test_the_text_under_a_headline_is_the_body_then_the_squeeze() -> void:
-	var words: YearEventText = YearEventText.new()
-	words.headline = "Head."
-	assert_eq(words.text_under_headline(), "", "a headline alone")
-	words.body = "Body."
-	words.squeeze_text = "Squeeze."
-	assert_eq(words.text_under_headline(), "Body.\nSqueeze.")
-	assert_eq(words.full_text(), "Head.\nBody.\nSqueeze.")

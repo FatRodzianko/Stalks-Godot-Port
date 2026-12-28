@@ -104,12 +104,16 @@ func test_the_shader_has_room_for_exactly_these_lists() -> void:
 
 
 func test_the_lists_reach_the_material() -> void:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = load(SHADER_PATH)
+	# The material is shared, so an earlier test may already have filled it.
+	CrtOverlay.COLORBLIND_MATERIAL.set_shader_parameter("reds", PackedVector3Array())
+	var overlay: CrtOverlay = CrtOverlay.new()
+	overlay.target = ColorRect.new()
+	autofree(overlay.target)
+	add_child_autofree(overlay)
 
-	ColorblindColors.hand_to(material)
+	overlay.enable_colorblind(true)
 
-	var reds: PackedVector3Array = material.get_shader_parameter("reds")
+	var reds: PackedVector3Array = CrtOverlay.COLORBLIND_MATERIAL.get_shader_parameter("reds")
 	assert_eq(reds.size(), ColorblindColors.reds().size())
 	assert_eq(reds[0], Vector3(Palette.BEAR.r, Palette.BEAR.g, Palette.BEAR.b))
 

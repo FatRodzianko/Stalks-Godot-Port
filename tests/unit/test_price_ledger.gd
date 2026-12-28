@@ -20,7 +20,7 @@ const YEARS: int = 30
 ## Runs one synthetic match and returns every year's ledgers and a text record.
 ## `on_year` receives (before, after, ledger) for every company in every year.
 func _run_match(seed_value: int, match_years: int, on_year: Callable) -> String:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
 

@@ -206,14 +206,13 @@ func test_being_told_somebody_else_hosts_makes_an_attempt() -> void:
 
 	_tick()
 
-	assert_true(_main._reconnect_attempted, "it should have tried to reconnect")
+	assert_true(_transports.built.has(&"client"), "it should have tried to reconnect")
 	assert_not_null(_main._migration, "and be ready to try again")
 
 
-## An attempt that fails is not the end of it. There is no Steam plugin in a
-## test run, so every attempt here fails at the transport - which makes this
-## the easiest place to assert that failing is survivable.
+## An attempt that fails is not the end of it: the next poll makes another.
 func test_a_failed_attempt_does_not_end_the_migration() -> void:
+	_transports.failure = "no socket"
 	_steam.owner_steam_id = SOMEBODY
 	_host_leaves()
 
@@ -222,6 +221,7 @@ func test_a_failed_attempt_does_not_end_the_migration() -> void:
 	_tick()
 
 	assert_not_null(_main._migration, "still trying")
+	assert_gt(_transports.built.size(), 1, "and it tried more than once")
 
 
 func test_an_attempt_keeps_this_process_in_the_steam_lobby() -> void:
@@ -325,7 +325,7 @@ func test_a_closed_connection_first_still_follows_somebody_else() -> void:
 
 	_tick()
 
-	assert_true(_main._reconnect_attempted, "it should have tried the new host")
+	assert_true(_transports.built.has(&"client"), "it should have tried the new host")
 
 
 func _client_that(joined: bool, refused_with: String) -> ClientSession:
@@ -363,7 +363,7 @@ func test_a_direct_game_closing_does_not_start_a_migration() -> void:
 	_host_connection_closes()
 
 	assert_null(_main._migration)
-	assert_eq(_menu_problem(), "The host closed the game. You are back at the title screen.")
+	assert_string_contains(_menu_problem(), "The host closed the game.")
 
 
 ## **This player's own connection dropped**: the host never left, so Steam
@@ -377,7 +377,7 @@ func test_a_host_still_in_the_lobby_is_given_up_on_sooner() -> void:
 	_main._process(LobbyMigration.STILL_LISTED_SECONDS + 0.5)
 
 	assert_null(_main._migration, "it should have given up")
-	assert_eq(_menu_problem(), "The host closed the game. You are back at the title screen.")
+	assert_string_contains(_menu_problem(), "The host closed the game.")
 
 
 func test_a_host_still_listed_is_waited_for_a_while_first() -> void:
@@ -444,12 +444,9 @@ func test_the_lobbys_name_survives_the_handover() -> void:
 ## A match under way goes the other way: unlisted, because it cannot be
 ## joined fresh, but still reachable by somebody coming back for their seat.
 func test_taking_over_a_match_hides_it_from_the_browser_instead() -> void:
-	_steam.owner_steam_id = ME
-	_host_leaves()
-	# Standing in for the playing screen being up, which is all `Main` reads.
-	_main._migrating_in_match = true
-	_tick()
-	_tick()
+	_main._show_the_screen_for(_main._session.state(), true)
+
+	_take_the_lobby_over()
 
 	assert_true(_steam.calls.has(&"hide"), "a match under way is not advertised")
 	assert_false(_steam.calls.has(&"reopen"))
@@ -659,7 +656,7 @@ func test_the_host_leaving_says_it_is_migrating() -> void:
 	var notice: MigrationNotice = _main.migration_notice()
 	assert_not_null(notice, "the notice should have been built")
 	assert_true(notice.is_showing(), "and be on screen")
-	assert_eq(notice.text(), "Migrating to new host...")
+	assert_eq(notice.text(), MigrationNotice.WAITING_TEXT)
 
 
 func test_while_steam_has_not_decided_it_still_says_migrating() -> void:
@@ -679,7 +676,7 @@ func test_the_departed_host_is_never_named_as_the_new_one() -> void:
 
 	_tick()
 
-	assert_eq(_main.migration_notice().text(), "Migrating to new host...")
+	assert_eq(_main.migration_notice().text(), MigrationNotice.WAITING_TEXT)
 
 
 ## The other clients' screens: somebody else was picked.
@@ -691,7 +688,7 @@ func test_once_somebody_else_is_picked_it_names_them() -> void:
 	_tick()
 
 	assert_true(_main.migration_notice().is_showing())
-	assert_eq(_main.migration_notice().text(), "Bert will now host. Migrating...")
+	assert_eq(_main.migration_notice().text(), MigrationNotice.NEW_HOST_TEXT % "Bert")
 
 
 ## The promoted player's own screen, in the half second before it hosts.
@@ -714,7 +711,7 @@ func test_a_new_host_with_no_seat_keeps_the_first_message() -> void:
 
 	_tick()
 
-	assert_eq(_main.migration_notice().text(), "Migrating to new host...")
+	assert_eq(_main.migration_notice().text(), MigrationNotice.WAITING_TEXT)
 
 
 func test_the_notice_sits_over_the_frozen_screen() -> void:
@@ -804,7 +801,7 @@ func _give_main_a_network(port: int) -> void:
 ## world of its own, listening on `port`.
 func _somebody_takes_over(port: int) -> void:
 	var opened: Dictionary = HostSession.take_over(
-		EnetTransport.new(port), _three_seat_match(), ContentLibrary.load_from(), &"p2", 0
+		EnetTransport.new(port), _three_seat_match(), FixedContent.base(), &"p2", 0
 	)
 	assert_eq(String(opened["error"]), "", "the new host should open")
 	var new_host: HostSession = opened["session"]
@@ -879,12 +876,8 @@ func _follow_somebody_over_the_network() -> bool:
 ## This player is the one Steam names, and hosts the match on a real socket.
 func _take_the_match_over_on_the_network() -> void:
 	_give_main_a_network(TestPorts.next(TestPorts.HARNESS_BASE))
-	_steam.owner_steam_id = ME
-	_host_leaves()
-	# Standing in for the playing screen being up, as above.
-	_main._migrating_in_match = true
-	_tick()
-	_tick()
+	_main._show_the_screen_for(_main._session.state(), true)
+	_take_the_lobby_over()
 
 
 func test_reconnecting_to_the_new_host_lands_on_the_board_of_the_same_match() -> void:

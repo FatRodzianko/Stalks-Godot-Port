@@ -116,7 +116,3 @@ func test_every_rung_of_the_ladder_is_a_whole_multiple() -> void:
 			DisplaySettings.image_size_for(rung), rung,
 			"%s should be fillable exactly" % DisplaySettings.describe(rung)
 		)
-
-
-func test_a_resolution_reads_as_a_resolution() -> void:
-	assert_eq(DisplaySettings.describe(HD), "1920 x 1080")

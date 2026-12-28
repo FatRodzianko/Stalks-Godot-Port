@@ -17,7 +17,7 @@ extends Node
 ## It writes each step to `REPORT_PATH`, flushed line by line, so after a
 ## crash the file's last line names the item being opened. On success the last
 ## line starts with `PASSED_LINE`, and it quits with exit code 0. A crash ends
-## the process without that line, and `tests/unit/test_editor_smoke_check.gd`
+## the process without that line, and `tests/on_demand/test_editor_smoke_check.gd`
 ## fails. (A file, not printing: shipped code does not print, which
 ## `test_conventions.gd` checks.)
 

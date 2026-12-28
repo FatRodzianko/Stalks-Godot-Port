@@ -18,7 +18,7 @@ func _money(amount: int) -> String:
 func _responder() -> NpcChatResponder:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
-	return NpcChatResponder.new(NpcChatContent.load_dir(), rng, _money)
+	return NpcChatResponder.new(FixedContent.chat_lines(), rng, _money)
 
 
 func test_one_suggestion_for_each_topic_but_off_topic_and_not_understood() -> void:

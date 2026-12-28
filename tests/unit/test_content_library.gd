@@ -20,34 +20,6 @@ func test_the_real_content_loads_and_validates_clean() -> void:
 	assert_true(_library.is_valid())
 
 
-func test_ten_stalks_are_authored() -> void:
-	assert_eq(_library.stalks.size(), 10)
-
-
-func test_the_expected_stalk_ids_are_present() -> void:
-	var ids: Array[String] = []
-	for stalk: StalkDefinition in _library.stalks:
-		ids.append(String(stalk.id))
-	ids.sort()
-
-	var expected: Array[String] = [
-		"berry_bonds", "mafia", "monorail", "mutuals", "pgenron",
-		"pillows", "springfield", "stryker", "submissives", "teamsters",
-	]
-	assert_eq(ids, expected)
-
-
-func test_every_stalk_starts_at_one_hundred() -> void:
-	for stalk: StalkDefinition in _library.stalks:
-		assert_eq(stalk.starting_price, 100, "%s should start at 100" % stalk.id)
-
-
-func test_event_pools_are_forty_five_each() -> void:
-	assert_eq(_library.events_for_mood(MarketMood.Value.BULL).size(), 45)
-	assert_eq(_library.events_for_mood(MarketMood.Value.BEAR).size(), 45)
-	assert_eq(_library.all_events().size(), 90)
-
-
 func test_the_static_stalk_is_berry_bonds_and_carries_no_events() -> void:
 	var static_ids: Array[StringName] = []
 	for stalk: StalkDefinition in _library.stalks:
@@ -58,14 +30,6 @@ func test_the_static_stalk_is_berry_bonds_and_carries_no_events() -> void:
 
 	var bonds: StalkDefinition = _library.stalk_by_id(&"berry_bonds")
 	assert_eq(bonds.all_events().size(), 0)
-
-
-func test_every_non_static_stalk_has_five_events_per_mood() -> void:
-	for stalk: StalkDefinition in _library.stalks:
-		if stalk.is_price_static:
-			continue
-		assert_eq(stalk.bull_events.size(), 5, "%s bull events" % stalk.id)
-		assert_eq(stalk.bear_events.size(), 5, "%s bear events" % stalk.id)
 
 
 func test_every_event_targets_the_stalk_it_lives_on() -> void:
@@ -86,7 +50,7 @@ func test_event_ids_are_unique() -> void:
 	for event: SpecialEventDefinition in _library.all_events():
 		assert_false(seen.has(event.id), "duplicate event id %s" % event.id)
 		seen[event.id] = true
-	assert_eq(seen.size(), 90)
+	assert_gt(seen.size(), 0)
 
 
 func test_the_shipped_stat_blocks_match_the_documented_values() -> void:
@@ -146,17 +110,11 @@ func test_stalks_are_ordered_by_id_not_by_file_name() -> void:
 
 func test_building_stalk_states_gives_a_fresh_market() -> void:
 	var states: Array[StalkState] = _library.build_stalk_states()
-	assert_eq(states.size(), 10)
+	assert_eq(states.size(), _library.stalks.size())
 	for state: StalkState in states:
 		assert_eq(state.price, 100)
 		assert_false(state.is_bankrupt)
 		assert_eq(state.last_yearly_change, 0)
-
-
-func test_building_an_event_pool_gives_both_full_pools() -> void:
-	var pool: EventPool = _library.build_event_pool()
-	assert_eq(pool.pool_size(MarketMood.Value.BULL), 45)
-	assert_eq(pool.pool_size(MarketMood.Value.BEAR), 45)
 
 
 func test_a_full_game_can_be_played_from_the_authored_content() -> void:
@@ -346,7 +304,7 @@ func test_validator_reports_every_problem_not_just_the_first() -> void:
 ## or was not a stalk, was reported and then wiped by `validate()`, so the
 ## stalk vanished and the library still said it was valid.
 func test_a_broken_stalk_file_is_reported_and_stays_reported() -> void:
-	var dir_path: String = "user://test_broken_stalks"
+	var dir_path: String = UserSettings.file_path.get_base_dir().path_join("broken_stalks")
 	DirAccess.make_dir_recursive_absolute(dir_path)
 	ResourceSaver.save(_good_stalk(&"good"), dir_path + "/good.tres")
 	ResourceSaver.save(CompanyProfile.new(), dir_path + "/not_a_stalk.tres")

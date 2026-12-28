@@ -15,7 +15,6 @@ const PICTURE: Vector2 = Vector2(640, 360)
 const WORTH: int = 4
 const SOLD: int = 7
 const TOTAL: int = 10
-const WEIGHT: int = 11
 
 var _screen: GameplayScreen
 var _session: LocalSession
@@ -33,7 +32,7 @@ func before_each() -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = SEED
-	_session = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(settings.mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child_autofree(_screen)

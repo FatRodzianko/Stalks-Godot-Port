@@ -1692,6 +1692,8 @@ player is off `state().players` by the time the signal arrives, while still in
 ---
 
 ### D60 — Readability rules are checked by a test, not by memory
+**Changed by D461 (2026-12-28):** the checks for connection style and split
+conditionals are gone. The style is still the convention; it is no longer tested.
 **2026-11-15 · Accepted**
 
 `tests/unit/test_conventions.gd` scans `src/` as text and fails on patterns
@@ -11262,7 +11264,7 @@ arrays in the chat files, and fixed it there only.
 market news item in the Inspector, then the News Flow tab: both crashed before
 the fix and neither after.
 
-**Now checked.** `tests/unit/test_editor_smoke_check.gd` starts the editor
+**Now checked** (since D461 on demand, in `tests/on_demand/`). `test_editor_smoke_check.gd` starts the editor
 headless with the plugin's smoke check switched on
 (`addons/news_flow_chart/editor/editor_smoke_check.gd`): it opens all 165 news
 items in the Inspector and then the News Flow tab. It passes on the fix and,
@@ -14882,7 +14884,8 @@ the wording changed; no rule or figure did. "Coin flip" and "weighted coin",
 which are about chance, stay.
 
 `tests/unit/test_conventions.gd` (`test_money_is_dollars_not_coins`) fails on
-the word anywhere in `src/` or the project's own addon.
+the word in the code of `src/` or the project's own addon; since D461 it does not
+read comments.
 
 ### D389 - The bond's coupon follows the market tide
 
@@ -15490,7 +15493,7 @@ scratch line `golden_rally` (UP only) is drawn there in place of
 
 ### D402 - The look lock reads its own fixed copy of the news
 
-**Changed by D404 (2026-12-12):** the copy is now `tests/fixtures/look_lock_content/news/`, made by `tools/look_lock_content_snapshot.gd`, beside copies of the companies and the traders.
+**Changed by D404 (2026-12-12):** the copy is now `tests/fixtures/look_lock_content/news/`, made by `tools/look_lock_content_snapshot.gd`, beside copies of the companies and the traders. **Changed again by D461 (2026-12-28):** every test match plays on the copy, now `tests/fixtures/fixed_content/`.
 
 **Date:** 2026-12-12. **Asked for by:** the owner ("pin the news for the look
 lock"), after the lock failed on main for a news commit made from a phone.
@@ -15596,6 +15599,8 @@ it reported no difference; nothing was added to it.
 **What this rules out:** an empty table or an empty ledger on the bond's page.
 
 ### D404 - The look lock's fixed copy takes in the companies and the traders
+
+**Changed by D461 (2026-12-28):** the copy is now `tests/fixtures/fixed_content/`, made by `tools/fixed_content_snapshot.gd`, and holds all content.
 
 **Date:** 2026-12-12. **Asked for by:** the owner ("pin the chat and company
 descriptions too if changing those would ever break the look lock").
@@ -18001,3 +18006,41 @@ told. The change would still not be saved.
 these scripts change; and with the real Godot, the refused line itself, a batch of seven
 (every kind of news, a whisper, a chat reply and two edits), and a script planted in a
 book, which is still refused.
+
+### D461 - Tests bring their own content, and must be worth having
+
+**Date:** 2026-12-28. **Asked for by:** the owner, after an audit of all 2,899 tests
+("I've had so many issues where just adding a new news item causes the whole suite of
+tests to fail").
+
+**What was wrong.** Market news is drawn with the match's own random generator
+(`MarketNewsRules`), so one more line changes every price in every seeded match. Tests
+that played on `src/data/` and then needed a bankruptcy, a short or a margin call failed
+with nothing broken. At least 16 commits changed tests only, or mainly, because content
+had been written. Earlier repairs tried more seeds or loosened a number, so it came back.
+About one test in thirteen guarded nothing a player or the owner would notice.
+
+- **Every test match plays on `FixedContent`** (`tests/fixtures/fixed_content.gd`), a
+  copy of all content that never changes. It began as the look lock's copy (D402, D404).
+  A client in a test tops its library up from the same copy.
+- **A mistake in shipped content is reported once**: by one test for news, one for chat,
+  one for companies and one for the base stalks. The game itself still skips a bad line
+  (D439, D440).
+- **220 tests were deleted**: repeated constants, developer-tool plumbing, code nothing
+  calls, and wording. The connection and split-conditional checks of D60 are among them.
+- **Tests that could not catch their own fault were repaired**, and shown to fail with
+  the fault put in on purpose. Pinned sentences were replaced with the fact they stated.
+- **The check that starts a Godot editor left the suite** for `tests/on_demand/`.
+- **The suite is run with the full folder path, not `--path .`**, which `pull.ps1` cannot
+  tell from the owner's own editor and so refused to pull.
+- **`steam-store-images/` has a `.gdignore`.** The game uses nothing in it, so Godot no
+  longer imports it or makes `.import` files there.
+
+**What this gives up:** a test match no longer meets the real news, so an odd result
+from live content shows up only in play or in the balance tool. 559 tests that repeat
+another were left alone: merging them saves little and could lose a check.
+
+**Rules out:** a test that needs shipped content to be a certain size, wording or draw;
+repairing one by looking for another seed.
+
+**Checked:** see `docs/testing.md`, "What adding content does to the suite".

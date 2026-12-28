@@ -238,9 +238,13 @@ func test_saving_one_setting_leaves_the_others_alone() -> void:
 	settings.crt_effect = true
 	settings.save_to(TEST_PATH)
 
-	var changing_volume: UserSettings = UserSettings.load_from(TEST_PATH)
-	changing_volume.volume_percent = 25
-	changing_volume.save_to(TEST_PATH)
+	# `Audio` saves to the settings file, so that is this one while it does.
+	var volume_before: int = Audio.volume_percent()
+	var path_before: String = UserSettings.file_path
+	UserSettings.file_path = TEST_PATH
+	Audio.set_volume_percent(25)
+	UserSettings.file_path = path_before
+	Audio.set_volume_percent(volume_before)
 
 	var read_back: UserSettings = UserSettings.load_from(TEST_PATH)
 	assert_eq(read_back.volume_percent, 25, "the thing that changed")

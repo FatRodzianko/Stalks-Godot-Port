@@ -19,7 +19,7 @@ var _library: ContentLibrary
 
 
 func before_each() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	assert_true(_library.is_valid(), "content must load before networking can be tested")
 
 
@@ -37,7 +37,7 @@ func _played_out(mode: GameMode.Value = GameMode.Value.BASE) -> bool:
 	settings.mode = mode
 	# The mode's own library: a StalkleHeads board has companies the base game
 	# does not ship, and the host deals from whichever library it is given.
-	_library = MatchSetup.load_library(mode)
+	_library = FixedContent.for_mode(mode)
 	var problem: String = _harness.start(settings, _library, "Host", "Guest")
 	assert_eq(problem, "", "harness should start")
 	if not problem.is_empty():
@@ -347,7 +347,7 @@ func test_a_stalkleheads_match_plays_on_identically_on_both_machines() -> void:
 
 # --------------------------------------------------------------------- screens
 #
-# The words are the owner's (2026-12-03), so they are asserted exactly.
+# What each button does and who a line names, not the words on them.
 
 const ResultScene: PackedScene = preload("res://src/ui/screens/game_over/game_over_screen.tscn")
 const BoardScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
@@ -374,9 +374,12 @@ func test_the_hosts_result_screen_offers_one_more_turn_beside_return_to_lobby() 
 	var screen: GameOverScreen = _result_screen_for(_harness.host)
 
 	assert_true(screen.continue_is_offered(), "JUST ONE MORE TURN is offered")
-	assert_eq(screen.continue_text(), "JUST ONE MORE TURN")
 	assert_true(_button(screen, "RematchButton").visible, "beside Return to lobby")
-	assert_eq(_button(screen, "RematchButton").text, "Return to lobby")
+	watch_signals(screen)
+	_button(screen, "ContinueButton").pressed.emit()
+	assert_signal_emitted(screen, "continue_requested")
+	_button(screen, "RematchButton").pressed.emit()
+	assert_signal_emitted(screen, "rematch_offer_requested")
 
 
 func test_a_clients_result_screen_offers_both_requests() -> void:
@@ -385,8 +388,14 @@ func test_a_clients_result_screen_offers_both_requests() -> void:
 	var screen: GameOverScreen = _result_screen_for(_harness.client)
 
 	assert_true(screen.continue_is_offered(), "the client has a play-on button")
-	assert_eq(screen.continue_text(), "Request to Play On")
-	assert_eq(_button(screen, "RematchButton").text, "Request rematch")
+	assert_false(_button(screen, "ContinueButton").disabled, "which can be pressed")
+	assert_true(_button(screen, "RematchButton").visible, "beside a rematch button")
+	assert_false(_button(screen, "RematchButton").disabled, "which can be pressed too")
+	watch_signals(screen)
+	_button(screen, "ContinueButton").pressed.emit()
+	assert_signal_emitted(screen, "play_on_ask_requested")
+	_button(screen, "RematchButton").pressed.emit()
+	assert_signal_emitted(screen, "rematch_ask_requested")
 
 
 func test_request_to_play_on_stays_on_screen_saying_so() -> void:
@@ -394,12 +403,14 @@ func test_request_to_play_on_stays_on_screen_saying_so() -> void:
 		return
 	var screen: GameOverScreen = _result_screen_for(_harness.client)
 	watch_signals(screen)
+	var before: String = screen.continue_text()
 
 	_button(screen, "ContinueButton").pressed.emit()
 
 	assert_signal_emitted(screen, "play_on_ask_requested", "the ask goes out")
 	assert_signal_not_emitted(screen, "continue_requested", "and the client goes nowhere")
-	assert_eq(screen.continue_text(), "Play On requested")
+	assert_true(screen.continue_is_offered(), "the button stays")
+	assert_ne(screen.continue_text(), before, "and says it was asked")
 	assert_true(_button(screen, "ContinueButton").disabled, "and cannot be sent twice")
 
 
@@ -411,7 +422,7 @@ func test_the_host_is_told_who_asked_to_play_on() -> void:
 	_harness.client.ask_to_play_on()
 	await _harness.settle(self, 10)
 
-	assert_eq(screen.rematch_note_for_testing(), "Guest asked to play on.")
+	assert_string_contains(screen.rematch_note_for_testing(), "Guest")
 
 
 func test_when_the_host_plays_on_a_client_is_told_and_offered_play_on() -> void:
@@ -422,9 +433,13 @@ func test_when_the_host_plays_on_a_client_is_told_and_offered_play_on() -> void:
 	_harness.host.continue_match()
 	await _harness.settle(self, 10)
 
-	assert_eq(screen.rematch_note_for_testing(), "Host has continued the game")
-	assert_eq(screen.continue_text(), "Play On")
+	assert_string_contains(screen.rematch_note_for_testing(), "Host")
+	assert_true(screen.continue_is_offered(), "Play On is offered")
 	assert_false(_button(screen, "ContinueButton").disabled, "and it can be pressed")
+	watch_signals(screen)
+	_button(screen, "ContinueButton").pressed.emit()
+	assert_signal_emitted(screen, "continue_requested", "it plays on")
+	assert_signal_not_emitted(screen, "play_on_ask_requested", "rather than asking")
 	assert_false(_button(screen, "RematchButton").visible, "no rematch to ask for any more")
 
 
@@ -437,7 +452,10 @@ func test_a_rematch_offer_takes_request_to_play_on_away() -> void:
 	await _harness.settle(self, 10)
 
 	assert_false(screen.continue_is_offered(), "there is no finished match left to play on")
-	assert_eq(_button(screen, "RematchButton").text, "Return to lobby")
+	assert_true(_button(screen, "RematchButton").visible, "there is a lobby to return to")
+	watch_signals(screen)
+	_button(screen, "RematchButton").pressed.emit()
+	assert_signal_emitted(screen, "rematch_join_requested")
 
 
 func test_a_client_on_the_final_board_is_told_too() -> void:
@@ -451,9 +469,13 @@ func test_a_client_on_the_final_board_is_told_too() -> void:
 	_harness.host.continue_match()
 	await _harness.settle(self, 10)
 
-	assert_eq(board.info_text_for_testing(), "Host has continued the game")
-	assert_eq(
-		_button(board, "ReadyButton").text, "BACK TO RESULTS",
+	var notice: String = RematchNotice.for_session(_harness.client)
+	assert_ne(notice, "", "there is news")
+	assert_eq(board.info_text_for_testing(), notice)
+	watch_signals(board)
+	_button(board, "ReadyButton").pressed.emit()
+	assert_signal_emitted(
+		board, "results_requested",
 		"the board's button still leads back to the results and Play On",
 	)
 

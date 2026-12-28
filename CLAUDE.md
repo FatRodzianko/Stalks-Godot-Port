@@ -104,8 +104,9 @@ So the readability rules that matter are now checked by
 `tests/unit/test_conventions.gd`, which scans `src/` (and the project's own addon,
 `addons/news_flow_chart/`) as text and fails with the
 file and line. It scans `docs/` for leftover substitution placeholders too —
-added on 2026-11-15, and it found five the moment it was written. If you add a rule here that you actually care about, add a check
-for it. A rule nobody runs is a rule nobody follows. See decisions.md D60.
+added on 2026-11-15, and it found five the moment it was written. A new check has to pass
+the same bar as any other test (see **Testing**): style on its own is not worth one.
+See decisions.md D60 and D461.
 
 ---
 
@@ -209,14 +210,14 @@ nothing about the screen that holds them.
   connecting from the parent that owns both ends.
 - **Whatever is connected to a signal must have a name.** No inline `func`,
   no passing another signal's `.emit`. A reader must be able to search for the
-  name and find the behavior. Checked by `tests/unit/test_conventions.gd`.
+  name and find the behavior.
 - Callback naming: `_on_<emitter>_<signal>` (`_on_stalk_row_buy_requested`) for
   a handler that exists only to serve that signal. Connecting to an existing
   descriptive method (`show_menu`, `hide_panel`) is fine when the signal simply
   triggers it.
 - **No conditional expression split across lines.** `a if cond else b` on one
   short line is fine; spread over three it puts the condition after the answer.
-  Use an if/else block. Also checked.
+  Use an if/else block.
 - Signals carry data, not node references, wherever possible — pass a stalk id, not
   the `StalkRow` that was clicked.
 - Pure-logic classes may emit signals, but only about state changes, and must not
@@ -232,8 +233,8 @@ nothing about the screen that holds them.
   reproducible.
 - **Money is dollars.** The game shows a dollar sign; never call a unit of
   money a "coin", in player text, comments or docs (decisions.md D388).
-  Checked in scripts (`src/` and the project's own addon) by
-  `tests/unit/test_conventions.gd`; docs and scenes are not scanned.
+  Checked in the code of scripts (`src/` and the project's own addon) by
+  `tests/unit/test_conventions.gd`; comments, docs and scenes are not scanned.
 - Prices are whole numbers. Splits halve with integer division; document the
   rounding direction wherever it matters.
 - **All randomness goes through an injected `RandomNumberGenerator`**, never global
@@ -351,15 +352,29 @@ one framework only. Full detail in `docs/testing.md`.
 Run the suite (config is in `.gutconfig.json`, so no flags needed):
 
 ```
-<godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
+<godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd
 ```
 
 GUT version compatibility is strict: **9.7.1 is the Godot 4.7.x release**, while
 GUT's `main` branch targets 4.6.x. Do not "upgrade to latest" without checking the
 table in GUT's README.
 
+`"$PWD"` is the full path of the folder the command is run in. **Never run the
+suite with `--path .`:** `tools/news_inbox/pull.ps1` cannot tell which project
+such a Godot has open, so it refuses to bring phone news to the PC until it ends.
+
 Tests live in `tests/unit/` (scanned by GUT) with shared helpers in
-`tests/fixtures/` (not scanned).
+`tests/fixtures/` (not scanned). `tests/on_demand/` holds the one check that
+starts a whole Godot editor; run it only after changing the News Flow tool
+(`docs/testing.md`).
+
+- **A test must name the fault a player or the owner would notice. It never
+  depends on shipped content, exact wording or counts. If no such fault exists,
+  do not write it.** (decisions.md D461.)
+- A test that plays a match gets its content from `FixedContent`
+  (`tests/fixtures/fixed_content.gd`), never from `src/data/`, so writing news or
+  adding a company cannot fail it. Only the few tests of the shipped content
+  itself read `src/data/`, and they fail only for a real mistake in it.
 
 - Pure simulation logic gets real unit tests: price movement, splits above 150,
   bankruptcy at 0, dividend payout per mood, loan interest, missed-payment penalties
@@ -369,7 +384,7 @@ Tests live in `tests/unit/` (scanned by GUT) with shared helpers in
 - Scene-dependent behavior is tested through GUT's scene-tree tests, not asserted
   from a script running outside the tree.
 - Cold checkout order: `--headless --import` first, then the GUT CLI runner.
-- Add a regression test for every rule bug found during the port.
+- Add a regression test for a rule bug a player would have noticed.
 
 ---
 

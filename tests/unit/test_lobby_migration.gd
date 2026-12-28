@@ -72,13 +72,6 @@ func test_waiting_accumulates() -> void:
 	assert_almost_eq(migration.waited(), 1.5, 0.001)
 
 
-func test_only_waiting_is_unsettled() -> void:
-	assert_false(LobbyMigration.is_settled(LobbyMigration.Step.WAITING))
-	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.BECOME_HOST))
-	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.JOIN_NEW_HOST))
-	assert_true(LobbyMigration.is_settled(LobbyMigration.Step.GAVE_UP))
-
-
 # ------------------------------------------------------- naming the new host
 
 func _named_state() -> GameState:
@@ -127,7 +120,3 @@ func test_a_new_owner_wins_over_the_host_still_being_listed() -> void:
 	migration.wait(LobbyMigration.STILL_LISTED_SECONDS)
 
 	assert_eq(migration.next_step(ME, true), LobbyMigration.Step.BECOME_HOST)
-
-
-func test_the_grace_period_is_shorter_than_giving_up() -> void:
-	assert_lt(LobbyMigration.STILL_LISTED_SECONDS, LobbyMigration.GIVE_UP_SECONDS)

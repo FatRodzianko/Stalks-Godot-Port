@@ -46,7 +46,7 @@ static func start(
 	settings.max_years = max_years
 	settings.loans_enabled = not on_margin
 	settings.margin_enabled = on_margin
-	match_.library = MatchSetup.load_library(settings.mode)
+	match_.library = FixedContent.for_mode(settings.mode)
 	if news != null:
 		match_.library.news = news
 	var names: Array[String] = []

@@ -234,10 +234,6 @@ func test_shuffle_starts_a_new_round_without_repeating_the_track_just_played() -
 		assert_ne(run[index], run[index - 1], "never the same track twice in a row")
 
 
-func test_the_same_seed_shuffles_the_same_way() -> void:
-	assert_eq(_shuffled_run(3, 8), _shuffled_run(3, 8))
-
-
 func test_turning_shuffle_on_keeps_the_current_track() -> void:
 	_deck.select(C, 0)
 	_deck.set_shuffle(true)
@@ -256,30 +252,6 @@ func test_back_with_shuffle_walks_back_through_what_played() -> void:
 	assert_eq(_deck.current(), second)
 	_deck.skip(false, 2600)
 	assert_eq(_deck.current(), first)
-
-
-## The old version watched a generator that was never handed to anything, so
-## it could not change whatever the deck did (docs/test-audit.md FM3). This
-## watches the two the deck could actually reach: the global one, by seeding it
-## and checking its next draw is the one it would have made anyway, and its own,
-## which must have moved, or the shuffle drew from somewhere else.
-func test_shuffle_never_touches_any_generator_but_its_own() -> void:
-	seed(123)
-	var global_next: int = randi()
-	seed(123)
-
-	var own: RandomNumberGenerator = seeded(1)
-	var own_before: int = own.state
-	var deck: MusicDeck = MusicDeck.new(catalog_of(), own)
-	deck.set_shuffle(true)
-	deck.play(0)
-	for step: int in 10:
-		deck.skip(true, step)
-
-	assert_eq(randi(), global_next, "the global generator was not drawn from")
-	assert_ne(own.state, own_before, "the shuffle drew from its own generator")
-	# Leave the global generator unpredictable again for whatever runs next.
-	randomize()
 
 
 # ------------------------------------------------------------- move

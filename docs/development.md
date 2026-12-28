@@ -108,7 +108,7 @@ fail or behave oddly without it:
 **Then run the test suite.** If this passes, your setup is correct:
 
 ```
-<godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
+<godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd
 ```
 
 You should see something shaped like this. The figures are an example from a
@@ -160,7 +160,7 @@ all.
 | Import assets (first in a fresh clone; re-run after adding asset files) | `<godot> --headless --path . --import` |
 | Parse and typecheck one script, without running it | `<godot> --headless --path . --check-only --script res://path/to/file.gd` |
 | Run a one-off script headlessly | `<godot> --headless --path . --script res://path/to/file.gd` |
-| Run the test suite | `<godot> --headless --path . -s res://addons/gut/gut_cmdln.gd` |
+| Run the test suite | `<godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd` |
 | Run the game | `<godot> --path .` |
 
 `--check-only` is the fastest feedback available — under a second — and because of
@@ -218,8 +218,8 @@ tools/           Headless scripts a developer runs by hand: network checks,
                  build_soundtrack_catalog.gd (rebuild the soundtrack list);
                  build_license_file.gd (rebuild THIRD_PARTY_LICENSES.txt after
                  changing the engine, the Steam plugin or the font, D445);
-                 look_lock_content_snapshot.gd (refresh the look lock's copy
-                 of the content). architecture.md §9 describes most of them.
+                 fixed_content_snapshot.gd (refresh the tests' fixed
+                 copy of the content, D461). architecture.md §9 describes most of them.
                  Nothing in src/ uses them.
 project.godot    Engine configuration. Edited directly; see decisions.md D19.
 .gutconfig.json  Test runner configuration.

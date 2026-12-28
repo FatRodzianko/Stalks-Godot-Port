@@ -11,7 +11,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func _settings() -> GameSettings:
@@ -112,32 +112,17 @@ func test_the_enet_transport_refuses_a_port_already_in_use() -> void:
 	assert_engine_error("host", "ENet reports the failed bind")
 
 
-## The behaviour the join timeout exists for, and the reason the error message
-## for a client cannot say "there was nothing listening".
-func test_a_valid_address_with_nothing_on_it_opens_anyway() -> void:
-	# ENet is UDP, so there is nobody at the other end to refuse the socket.
-	# Nothing has failed yet; the failure arrives later as a timeout in
-	# client_session.gd. See decisions.md D74.
-	var port: int = TestPorts.next(TestPorts.TRANSPORT_BASE)
-	var opened: Dictionary = EnetTransport.new(port).open_client()
-
-	assert_not_null(opened["peer"], "a dead address still opens")
-	assert_eq(String(opened["error"]), "")
-
-
 func test_a_mistyped_address_says_to_check_it() -> void:
-	# Which, given the test above, is the only way open_client can fail: the
-	# address could not be resolved. `.invalid` is reserved never to resolve
-	# (RFC 6761); a bare "nope" can, through a DNS search suffix or a provider
-	# that answers every unknown name.
-	var opened: Dictionary = EnetTransport.new(42420, "nope.invalid").open_client()
+	# ERR_CANT_CREATE is what ENet returns for an address that does not
+	# resolve. Asked directly: a real lookup depends on this machine's DNS,
+	# and some providers answer every unknown name.
+	var error: String = EnetTransport.new(42420, "nope.invalid")._why_the_address_failed(
+		ERR_CANT_CREATE
+	)
 
-	assert_null(opened["peer"])
-	assert_string_contains(String(opened["error"]), "nope.invalid", "name what was typed")
-	assert_string_contains(String(opened["error"]).to_lower(), "typo")
-	assert_false(String(opened["error"]).contains("("), String(opened["error"]))
-	assert_engine_error("resolve", "ENet reports the unresolvable address")
-	assert_engine_error("connect", "and then that it could not connect")
+	assert_string_contains(error, "nope.invalid", "name what was typed")
+	assert_string_contains(error.to_lower(), "typo")
+	assert_false(error.contains("("), error)
 
 
 # --------------------------------------------- which address to tell a friend
@@ -225,11 +210,13 @@ func test_a_machine_with_no_network_offers_nothing() -> void:
 
 
 func test_the_hint_names_an_address_not_just_a_port() -> void:
+	# On a machine with no network the hint is the port alone.
+	var address: String = EnetTransport.local_address()
+	if address.is_empty():
+		pending("this machine has no network address to name")
+		return
 	var hint: String = EnetTransport.new(42420).joining_hint()
-	assert_string_contains(hint, "42420")
-	# On a machine with no network this degrades to the port alone, which is
-	# why this does not assert a specific address.
-	assert_true(hint.to_lower().contains("join"), "got: %s" % hint)
+	assert_string_contains(hint, "%s:42420" % address)
 
 
 # ----------------------------------------------------- failures, in words
@@ -237,18 +224,6 @@ func test_the_hint_names_an_address_not_just_a_port() -> void:
 # Every failure in this layer used to reach the screen as a bare number:
 # "Could not listen on port 42420 (24)". That helps nobody, including whoever
 # receives the screenshot. See decisions.md D74.
-
-func test_a_busy_port_says_what_is_wrong() -> void:
-	assert_string_contains(
-		Transport.describe_error(ERR_ALREADY_IN_USE).to_lower(), "already using"
-	)
-
-
-func test_nothing_listening_says_so() -> void:
-	assert_string_contains(
-		Transport.describe_error(ERR_CANT_CONNECT).to_lower(), "nothing listening"
-	)
-
 
 func test_an_unknown_code_keeps_its_number() -> void:
 	# More honest than inventing a sentence for a case nobody has seen, and

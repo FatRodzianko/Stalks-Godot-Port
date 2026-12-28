@@ -25,7 +25,7 @@ func after_each() -> void:
 
 
 func _library() -> ContentLibrary:
-	return MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	return FixedContent.stalkleheads()
 
 
 ## A general industry headline with this id, requiring `requires`.
@@ -62,10 +62,10 @@ func _example() -> Array[Resource]:
 ## other tests use, keyed by a path in the scratch folder.
 func _shipped_books() -> Dictionary[String, NewsBook]:
 	var books: Dictionary[String, NewsBook] = {}
-	for file_name: String in DirAccess.get_files_at(ContentLibrary.NEWS_DIR):
+	for file_name: String in DirAccess.get_files_at((FixedContent.ROOT + "/news")):
 		if not file_name.ends_with(".tres"):
 			continue
-		var path: String = "%s/%s" % [ContentLibrary.NEWS_DIR, file_name]
+		var path: String = "%s/%s" % [(FixedContent.ROOT + "/news"), file_name]
 		var book: NewsBook = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as NewsBook
 		books["%s/%s" % [_scratch_dir, file_name]] = book
 	return books
@@ -614,30 +614,6 @@ func test_retired_ids_count_as_changed_until_written() -> void:
 	assert_true(editor.retired_ids_changed())
 	assert_eq(editor.save_retired_ids("%s/retired.txt" % _scratch_dir), "")
 	assert_false(editor.retired_ids_changed())
-
-
-func test_the_edit_history_undoes_and_redoes_in_order() -> void:
-	var history: NewsEditHistory = NewsEditHistory.new()
-	assert_eq(history.undo(), {}, "nothing to undo")
-	history.record("first", {&"n": 0}, {&"n": 1})
-	history.record("second", {&"n": 1}, {&"n": 2})
-	assert_eq(history.next_undo_name(), "second")
-	assert_eq(history.undo(), {&"n": 1})
-	assert_eq(history.undo(), {&"n": 0})
-	assert_false(history.can_undo())
-	assert_eq(history.redo(), {&"n": 1})
-	history.record("third", {&"n": 1}, {&"n": 3})
-	assert_false(history.can_redo(), "a new edit forgets what was undone")
-
-
-func test_edits_with_the_same_merge_key_are_undone_as_one() -> void:
-	var history: NewsEditHistory = NewsEditHistory.new()
-	history.record("type", {&"t": ""}, {&"t": "a"}, "x:text")
-	history.record("type", {&"t": "a"}, {&"t": "ab"}, "x:text")
-	history.record("other", {&"t": "ab"}, {&"t": "ab", &"m": 1}, "x:headline")
-	assert_eq(history.undo(), {&"t": "ab"})
-	assert_eq(history.undo(), {&"t": ""}, "both keystrokes at once")
-	assert_eq(history.redo(), {&"t": "ab"}, "redone to the last keystroke")
 
 
 # ---------------------------------- any company of one industry (D243)

@@ -34,7 +34,7 @@ var _old_year_one: KeptDraws
 
 
 func before_all() -> void:
-	_library = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	_library = FixedContent.stalkleheads()
 
 
 func after_each() -> void:

@@ -23,7 +23,10 @@ func test_a_call_names_the_player_the_equity_and_what_must_be_sold() -> void:
 	var state: GameState = _state()
 	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines([_call(state.players[0].id)], state)
 	assert_eq(lines.size(), 1)
-	assert_eq(lines[0], PackedStringArray(["Ann", "Margin call", "Equity 24%, must sell $3,120"]))
+	assert_eq(lines[0][0], "Ann")
+	assert_eq(lines[0][1], MarginAnnouncementText.CALL)
+	assert_string_contains(lines[0][2], "24%")
+	assert_string_contains(lines[0][2], Palette.format_money(3120))
 
 
 func test_a_wipe_out_says_bankrupt_and_not_a_call() -> void:
@@ -43,10 +46,11 @@ func test_a_forced_sale_lists_each_sale_and_the_total_before_a_call() -> void:
 	change.forced_sales.append(MarginYearChange.Sale.make(stalk.id, 30, 222))
 	var lines: Array[PackedStringArray] = MarginAnnouncementText.lines([change], state)
 	assert_eq(lines.size(), 2, "the year's start, then its end")
-	assert_eq(lines[0], PackedStringArray([
-		"Ann", "Forced sale", "%s 30 at 222 = $6,660" % stalk.definition.board_symbol(),
-	]))
-	assert_eq(lines[1][1], "Margin call")
+	assert_eq(lines[0][0], "Ann")
+	assert_eq(lines[0][1], MarginAnnouncementText.SALE)
+	for part: String in [stalk.definition.board_symbol(), "30", "222", Palette.format_money(6660)]:
+		assert_string_contains(lines[0][2], part)
+	assert_eq(lines[1][1], MarginAnnouncementText.CALL)
 
 
 func test_interest_alone_is_not_announced() -> void:

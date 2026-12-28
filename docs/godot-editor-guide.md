@@ -313,7 +313,7 @@ For reference, the same suite from a terminal in the project folder, where `<god
 is the `_console` executable from [development.md §2](development.md):
 
 ```
-<godot> --headless --path . -s res://addons/gut/gut_cmdln.gd
+<godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd
 ```
 
 `--headless` means "no window". This is how the tests are run from the command line,

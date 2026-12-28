@@ -303,22 +303,10 @@ func test_the_glossary_lists_every_term() -> void:
 	# A heading for each group, three lines for each term, and the credit.
 	var expected: int = GlossaryList.GROUPS.size() + GlossaryList.term_count() * 3 + 1
 	assert_eq(texts.size(), expected)
-	assert_true(texts.has("Stock"), "the first term")
-	assert_true(texts.has("Short sale"), "the last term")
+	for group: Dictionary in GlossaryList.GROUPS:
+		for entry: Array in group["entries"]:
+			assert_true(texts.has(String(entry[0])), "%s is listed" % entry[0])
 	assert_true(texts.has(GlossaryList.CREDIT), "the source is named")
-
-
-## The owner asked for this one by name: a stalk is a share of a company.
-func test_the_glossary_says_what_a_stalk_is() -> void:
-	var menu: PauseMenu = _pause()
-	menu.open()
-	_press(menu, "GlossaryButton")
-
-	var found: bool = false
-	for row: Node in menu.glossary_rows():
-		if row is Label and (row as Label).text.contains("One stalk is one share of one company."):
-			found = true
-	assert_true(found)
 
 
 func test_every_glossary_term_has_a_definition_and_a_game_line() -> void:

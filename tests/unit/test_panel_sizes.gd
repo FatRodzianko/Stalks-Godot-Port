@@ -62,6 +62,16 @@ func _state_with(players: int) -> GameState:
 		state.players.append(
 			PlayerState.new(StringName("p%d" % index), "Player %d" % index, 10000)
 		)
+	# Ten years on the record, so YEAR BY YEAR has enough rows to push.
+	for year: int in range(1, settings.max_years + 1):
+		var result: YearResult = YearResult.new()
+		result.year = year
+		for player: PlayerState in state.players:
+			result.net_worths[player.id] = player.cash
+			result.rankings.append(player.id)
+		result.winners = [&"p0"]
+		result.is_final_year = year == settings.max_years
+		state.history.append(result)
 	state.is_over = true
 	return state
 
@@ -82,6 +92,7 @@ func test_the_result_card_is_the_same_size_on_either_tab() -> void:
 
 	(card.get_node("%HistoryTab") as Button).pressed.emit()
 	await wait_physics_frames(2)
+	assert_eq(card.get_node("%HistoryList").get_child_count(), 10, "set-up: ten years listed")
 
 	assert_eq(
 		card.size.y, standings,

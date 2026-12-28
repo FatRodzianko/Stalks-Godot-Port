@@ -205,15 +205,47 @@ func test_market_news_reads_this_years_moves_before_its_dollars() -> void:
 	assert_eq(MarketNewsRules.draw(state, shown, rng, crashed).id, &"needs_own_crash",
 		"its own subject is the company it hits")
 
+	# Before its dollars, in played years: the line asks that its company fell
+	# and adds enough to turn the fall into a rise, so read after its dollars
+	# it could never be drawn.
+	own.move_conditions = [_condition(MoveCondition.Target.ITS_SUBJECT, &"", CRASH_OR_DOWN)]
+	own.amount = 60
+	book.market_news = [own]
+	var match_: WireMatch = WireMatch.start(
+		SEED, 3, 12, false, NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	)
+	match_.play(12)
+	var drawn: int = 0
+	for year: int in range(1, 13):
+		var result: EarningsYearResult = MarketReadouts.result_for_year(match_.state, year)
+		if not result.regimes.has(company.id):
+			break
+		var ledger: PriceLedger = result.ledger_for(company.id)
+		if result.market_news == null:
+			assert_false(_fits(CRASH_OR_DOWN, NewsSelector.company_move_percent(result, company.id)),
+				"year %d: it fell, so the line was due" % year)
+			continue
+		drawn += 1
+		assert_lt(ledger.price_after - ledger.this_years_event, ledger.price_before, "year %d: fell without the news" % year)
+	assert_gt(drawn, 0, "set-up: the company fell in some year")
+
 
 func test_the_resolver_hands_market_news_the_industries_moves() -> void:
-	var played: WireMatch = _played(3)
-	var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, 3)
-	assert_false(result.industry_performance.is_empty())
-	var moves: NewsMoves = NewsMoves.of_played_year(result)
-	assert_eq(moves.industry_moves, result.industry_performance)
-	for company_id: StringName in result.regimes:
-		assert_almost_eq(moves.company_moves[company_id], NewsSelector.company_move_percent(result, company_id), 0.0001)
+	var book: NewsBook = NewsBook.new()
+	var line: MarketNews = StalksFixture.make_market_news(&"needs_energy")
+	line.move_conditions.append(_condition(MoveCondition.Target.INDUSTRY, &"energy", UP_OR_SURGE))
+	book.market_news.append(line)
+	var played: WireMatch = WireMatch.start(
+		SEED, 3, 12, false, NewsContent.build([book] as Array[NewsBook], [] as Array[NpcTraderDefinition])
+	)
+	played.play(12)
+	var drawn: int = 0
+	for year: int in range(1, 13):
+		var result: EarningsYearResult = MarketReadouts.result_for_year(played.state, year)
+		var energy_rose: bool = _fits(UP_OR_SURGE, result.industry_performance[&"energy"])
+		assert_eq(result.market_news != null, energy_rose, "year %d" % year)
+		drawn += int(energy_rose)
+	assert_between(drawn, 1, 11, "set-up: energy rose in some years and not in others")
 
 
 func test_a_whisper_reads_the_year_just_played() -> void:
@@ -280,7 +312,7 @@ func test_chatter_reads_the_company_its_trader_picked() -> void:
 
 
 func test_the_validator_refuses_each_kind_of_mistake() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	var book: NewsBook = NewsBook.new()
 	var line: IndustryReport = IndustryReport.new()
 	line.id = &"bad_conditions"
@@ -322,7 +354,8 @@ func _contains(error: String, fragment: String) -> bool:
 
 
 func test_a_condition_is_saved_in_its_book_and_read_back() -> void:
-	var path: String = "user://move_condition_test_book.tres"
+	# This run's own folder (test_run_setup.gd), so two runs cannot collide.
+	var path: String = SaveGame.folder.get_base_dir().path_join("move_condition_test_book.tres")
 	var book: NewsBook = NewsBook.new()
 	var line: CompanyNews = CompanyNews.new()
 	line.id = &"saved"

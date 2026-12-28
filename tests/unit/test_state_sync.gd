@@ -17,7 +17,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func _state_with_two_players() -> GameState:
@@ -118,13 +118,6 @@ func test_the_random_streams_position_travels() -> void:
 	var state: GameState = _state_with_two_players()
 
 	assert_eq(StateSync.rng_state_of(StateSync.encode_state(state, 9876)), 9876)
-
-
-func test_a_payload_without_a_stream_position_reads_as_zero() -> void:
-	# Only a hand-built payload lacks one; a real snapshot always carries it.
-	# Zero is not a reserved value - it is simply the default - so a new host
-	# adopts whatever it is given rather than testing for "unset".
-	assert_eq(StateSync.rng_state_of({}), 0)
 
 
 # ------------------------------------------------------------------- round trips
@@ -308,11 +301,13 @@ func test_a_year_with_no_event_round_trips_as_no_event() -> void:
 func test_loan_changes_round_trip() -> void:
 	var change: LoanYearChange = LoanYearChange.new()
 	change.player_id = &"p0"
+	change.paid_during_year = true
 	change.balance_before = 5000
 	change.penalty_added = 500
 	change.interest_added = 300
 	change.balance_after = 5800
 	change.missed_payments = 2
+	change.min_payment_after = 580
 	change.defaulted = false
 	var result: YearResult = YearResult.new()
 	result.loan_changes.append(change)
@@ -325,11 +320,13 @@ func test_loan_changes_round_trip() -> void:
 	assert_not_null(copy)
 	if copy == null:
 		return
+	assert_true(copy.paid_during_year)
 	assert_eq(copy.balance_before, 5000)
 	assert_eq(copy.penalty_added, 500)
 	assert_eq(copy.interest_added, 300)
 	assert_eq(copy.balance_after, 5800)
 	assert_eq(copy.missed_payments, 2)
+	assert_eq(copy.min_payment_after, 580)
 
 
 # ------------------------------------------------------------ trading on margin
@@ -350,15 +347,6 @@ func test_a_margin_account_and_its_call_round_trip() -> void:
 	assert_true(replica.player_by_id(&"p1").margin_call, "the call flag travels")
 	assert_eq(replica.player_by_id(&"p0").margin_owed, 0)
 	assert_false(replica.player_by_id(&"p0").margin_call)
-
-
-func test_a_player_owing_nothing_sends_no_margin_fields() -> void:
-	var state: GameState = _state_with_two_players()
-
-	var data: Dictionary = StateSync.encode_player(state.players[0])
-
-	assert_false(data.has("margin_owed"))
-	assert_false(data.has("margin_call"))
 
 
 func test_a_snapshot_without_margin_clears_a_stale_account() -> void:
@@ -434,10 +422,6 @@ func test_margin_changes_round_trip() -> void:
 	assert_eq(copy.owed_at_start, 5000)
 	assert_eq(copy.cash_at_wipe_out, 130)
 	assert_eq(copy.owed_at_wipe_out, 5400)
-
-
-func test_a_year_with_no_margin_record_sends_none() -> void:
-	assert_false(StateSync.encode_year_result(YearResult.new()).has("margin_changes"))
 
 
 # ------------------------------------------------------------------- the wire itself

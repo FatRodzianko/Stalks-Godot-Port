@@ -30,7 +30,7 @@ func _money(amount: int) -> String:
 
 ## The shipped keywords, with one plain line per slot saying `plain`.
 func _content() -> NpcChatContent:
-	var content: NpcChatContent = NpcChatContent.load_dir()
+	var content: NpcChatContent = FixedContent.chat_lines()
 	content.lines.clear()
 	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
 		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
@@ -225,10 +225,6 @@ func test_a_company_question_picks_the_line_for_how_that_company_moved() -> void
 
 # -------------------------------------------------------------- validator
 
-func test_shipped_chat_has_no_condition_problems() -> void:
-	assert_eq(NpcChatContent.load_dir().validate(_ids()), [] as Array[String])
-
-
 func test_the_validator_refuses_bad_conditions() -> void:
 	var content: NpcChatContent = _content()
 	var strategy: NpcStrategy.Value = NpcStrategy.Value.VALUE
@@ -253,15 +249,3 @@ func test_a_line_with_conditions_never_covers_a_slot() -> void:
 			line.conditions = PackedStringArray(["mood=bull"])
 	var problems: Array[String] = content.validate(_ids())
 	assert_eq(problems, ["chat: no line for GREETING (VALUE)"] as Array[String])
-
-
-func test_the_conditions_tooltip_lists_every_fact_and_value() -> void:
-	# The Inspector shows the doc comment above `conditions` as its tooltip,
-	# so it must keep up with FACTS.
-	var source: String = FileAccess.get_file_as_string("res://src/data/npc_chat_line.gd")
-	var end: int = source.find("@export var conditions")
-	var start: int = source.rfind("\n\n", end)
-	var tooltip: String = source.substr(start, end - start)
-	for fact: String in NpcChatLine.FACTS:
-		var values: Array = NpcChatLine.FACTS[fact]
-		assert_string_contains(tooltip, "%s=%s" % [fact, " / ".join(PackedStringArray(values))])

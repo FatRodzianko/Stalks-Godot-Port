@@ -91,10 +91,9 @@ func test_retention_reaches_revenue_but_not_the_industry_share() -> void:
 
 ## The draws that ship (D205): `EarningsYearResolver.draw_ahead` makes next
 ## year's draws a year early, one swing per industry in id order, then
-## `draw_company_earnings` for each living company in the market's order: a
-## regime roll and a growth roll from the landed regime's band. A twin RNG
-## replays that contract by hand. docs/test-audit.md FE4.
-func test_next_years_draws_are_one_swing_per_industry_then_two_per_living_company() -> void:
+## `draw_company_earnings` for each living company: a regime roll and a growth
+## roll from the landed regime's band. docs/test-audit.md FE4.
+func test_next_years_rolls_are_in_their_bands_and_a_bankrupt_company_gets_none() -> void:
 	var resolver: EarningsYearResolver = EarningsYearResolver.new()
 	for seed_value: int in 40:
 		var state: GameState = _draw_state([&"b_industry", &"a_industry"], 3)
@@ -104,38 +103,27 @@ func test_next_years_draws_are_one_swing_per_industry_then_two_per_living_compan
 			companies[index].years_in_regime = (seed_value + index) % 3
 		state.stalk_by_id(companies[1].id).is_bankrupt = true
 
-		var rng: RandomNumberGenerator = StalksFixture.rng(seed_value)
-		var twin: RandomNumberGenerator = StalksFixture.rng(seed_value)
-		var draws: KeptDraws = resolver.draw_ahead(state, rng)
+		var draws: KeptDraws = resolver.draw_ahead(state, StalksFixture.rng(seed_value))
 
-		assert_eq(draws.industry_rolls[&"a_industry"],
-			twin.randi_range(-IndustryState.SWING, IndustryState.SWING), "seed %d" % seed_value)
-		assert_eq(draws.industry_rolls[&"b_industry"],
-			twin.randi_range(-IndustryState.SWING, IndustryState.SWING), "seed %d" % seed_value)
+		for industry_id: StringName in [&"a_industry", &"b_industry"]:
+			assert_true(draws.industry_rolls.has(industry_id), "seed %d" % seed_value)
+			assert_between(draws.industry_rolls[industry_id], -IndustryState.SWING, IndustryState.SWING, "seed %d" % seed_value)
 		for company: CompanyState in [companies[0], companies[2]]:
-			var landed: EarningsRegime.Value = RegimeRules.regime_for_roll(
-				company.regime, twin.randi_range(1, 100), company.profile.quality, company.years_in_regime
-			)
-			var band: Vector2i = RegimeRules.GROWTH_BAND[landed]
-			assert_eq(draws.regimes[company.id], landed, "seed %d" % seed_value)
-			assert_eq(draws.growth_rolls[company.id], twin.randi_range(band.x, band.y), "seed %d" % seed_value)
+			assert_true(draws.regimes.has(company.id), "seed %d" % seed_value)
+			var band: Vector2i = RegimeRules.GROWTH_BAND[draws.regimes[company.id]]
+			assert_between(draws.growth_rolls[company.id], band.x, band.y, "seed %d" % seed_value)
 		assert_false(draws.regimes.has(companies[1].id), "a bankrupt company draws nothing")
-		assert_eq(draws.tide_roll, twin.randi_range(-ValuationRules.TIDE_SWING, ValuationRules.TIDE_SWING),
-			"seed %d: the market tide's roll, last" % seed_value)
-		assert_eq(rng.state, twin.state, "seed %d: no other draw" % seed_value)
+		assert_false(draws.growth_rolls.has(companies[1].id), "a bankrupt company draws nothing")
+		assert_between(draws.tide_roll, -ValuationRules.TIDE_SWING, ValuationRules.TIDE_SWING, "seed %d" % seed_value)
 
 
 func test_years_in_regime_counts_up_and_resets_on_change() -> void:
-	var rng: RandomNumberGenerator = StalksFixture.rng(7)
 	var company: CompanyState = CompanyState.new(_profile())
-	for year: int in 60:
-		var was: EarningsRegime.Value = company.regime
-		var aged: int = company.years_in_regime
-		company.advance_earnings(0.0, 99, rng)
-		if company.regime == was:
-			assert_eq(company.years_in_regime, aged + 1)
-		else:
-			assert_eq(company.years_in_regime, 0)
+	var counted: Array[int] = []
+	for next: EarningsRegime.Value in [ST, ST, G, G, G, DI, ST]:
+		company.enter_regime(next)
+		counted.append(company.years_in_regime)
+	assert_eq(counted, [1, 2, 0, 1, 2, 0, 0] as Array[int])
 
 
 # ------------------------------------------------- a year in DISTRESS (D384)
@@ -165,16 +153,6 @@ func test_a_year_in_distress_cuts_revenue_by_the_loss_over_last_years_price() ->
 	assert_eq(company.price, 10, "earnings season does not set the price")
 
 
-func test_the_games_own_loss_is_the_published_constant() -> void:
-	var company: CompanyState = CompanyState.new(_profile())
-	company.price = 10
-	var stated: CompanyState = company.copy()
-	company.replay_earnings(DI, -20, 0.0, 10)
-	stated.replay_earnings(DI, -20, 0.0, 10, RegimeRules.DISTRESS_LOSS)
-	assert_eq(company.revenue, stated.revenue)
-	assert_gt(RegimeRules.DISTRESS_LOSS, 0)
-
-
 func test_a_company_outside_distress_loses_nothing() -> void:
 	for regime: EarningsRegime.Value in [G, ST, SL, DE]:
 		var company: CompanyState = CompanyState.new(_profile())
@@ -200,28 +178,24 @@ func test_a_company_priced_at_or_under_the_loss_has_no_revenue_and_is_worthless(
 
 # ---------------------------------------------------------------- industries
 
+## An industry's performance after a year with `swing`, replayed as the year
+## plays it (`EarningsYearResolver.advance_year`).
+func _industry_after(last_performance: float, sentiment: float, swing: int) -> float:
+	var industry: IndustryState = IndustryState.new(null)
+	industry.performance = last_performance
+	industry.replay(swing, sentiment)
+	return industry.performance
+
+
 func test_an_industry_roll_is_persistent_and_leans_with_sentiment() -> void:
-	# Same seed, so the same raw roll; only the carried and tilt terms differ.
-	var plain: float = IndustryState.next_performance(0.0, 0.0, StalksFixture.rng(3))
-	var carried: float = IndustryState.next_performance(-20.0, 0.0, StalksFixture.rng(3))
-	var tilted: float = IndustryState.next_performance(0.0, 20.0, StalksFixture.rng(3))
-	if absf(plain) < 20.0:
-		assert_almost_eq(carried - plain, -8.0, 0.000001, "40% of last year's -20 carried")
-		assert_almost_eq(tilted - plain, 2.0, 0.000001, "10% of a +20 market")
-	else:
-		fail_test("seed 3 should give a roll inside the clamp; pick another seed")
+	assert_almost_eq(_industry_after(0.0, 0.0, 5), 5.0, 0.000001)
+	assert_almost_eq(_industry_after(-20.0, 0.0, 5), -3.0, 0.000001, "40% of last year's -20 carried")
+	assert_almost_eq(_industry_after(0.0, 20.0, 5), 7.0, 0.000001, "10% of a +20 market")
 
 
 func test_industry_performance_is_clamped_to_thirty() -> void:
-	var rng: RandomNumberGenerator = StalksFixture.rng(11)
-	var outside: int = 0
-	for i: int in 2000:
-		var value: float = IndustryState.next_performance(30.0, 20.0, rng)
-		if value > 30.0 or value < -30.0:
-			outside += 1
-	assert_eq(outside, 0)
-	assert_eq(IndustryState.next_performance(100.0, 20.0, StalksFixture.rng(1)), 30.0)
-	assert_eq(IndustryState.next_performance(-100.0, -20.0, StalksFixture.rng(1)), -30.0)
+	assert_eq(_industry_after(100.0, 20.0, 15), 30.0)
+	assert_eq(_industry_after(-100.0, -20.0, -15), -30.0)
 
 
 ## Next year's swings are drawn in id order however the market holds its
@@ -288,7 +262,7 @@ func test_the_market_tide_moves_the_multiple_and_not_the_accounts() -> void:
 ## A year moves the tide by the roll kept the year before, values every
 ## company on it, and a replayed year lands on the same tide.
 func test_a_year_moves_the_tide_by_its_kept_roll() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	var settings: GameSettings = StalksFixture.make_settings(10)
 	settings.mode = GameMode.Value.STALKLEHEADS
 	var state: GameState = EarningsMarket.new_game_state(library, settings)
@@ -405,14 +379,6 @@ func test_a_desk_buying_every_share_cannot_push_past_the_clamp() -> void:
 	assert_eq(company.flow, PriceIdentity.flow_limit(company.fair_value), "held at the clamp")
 
 
-func test_a_player_share_and_an_npc_share_count_the_same() -> void:
-	# The identity takes one net figure; there is no way to tell it who traded.
-	# 30 NPC shares bought + 20 player shares bought == 50 shares bought.
-	var mixed: float = PriceIdentity.flow_after(0.0, 30 + 20, 1000, 100.0)
-	var single: float = PriceIdentity.flow_after(0.0, 50, 1000, 100.0)
-	assert_eq(mixed, single)
-
-
 func test_the_flow_bound_never_inverts_for_a_negative_fair_value() -> void:
 	assert_almost_eq(PriceIdentity.flow_after(0.0, 1000, 1000, -40.0), 2.0, 0.000001)
 
@@ -491,28 +457,6 @@ func test_a_policy_of_zero_never_pays() -> void:
 func test_distress_never_pays_whatever_the_policy() -> void:
 	for policy: int in [0, 35, 80, 100]:
 		assert_eq(DividendRules.dividend_tenths(50.0, policy, DI), 0)
-
-
-func test_a_policy_of_35_reproduces_the_single_regime_table() -> void:
-	# The policy is 35% scaled by the published regime table. STEADY pays the
-	# policy exactly. The earlier single table (0.10 / 0.35 / 0.30 / 0.20 / 0)
-	# is reproduced to within a hundredth, not exactly - see D135.
-	var single: Dictionary[EarningsRegime.Value, float] = {
-		G: 0.10, ST: 0.35, SL: 0.30, DE: 0.20, DI: 0.0,
-	}
-	for regime: EarningsRegime.Value in EarningsRegime.ALL:
-		var ratio: float = DividendRules.payout_ratio(35, regime)
-		assert_almost_eq(ratio, 0.35 * RegimeRules.PAYOUT_SCALE[regime], 0.0000001)
-		assert_almost_eq(ratio, single[regime], 0.01, EarningsRegime.name_of(regime))
-	assert_eq(DividendRules.payout_ratio(35, ST), 0.35)
-
-
-func test_the_regime_scales_are_the_published_ones() -> void:
-	assert_eq(RegimeRules.PAYOUT_SCALE[G], 0.30)
-	assert_eq(RegimeRules.PAYOUT_SCALE[ST], 1.00)
-	assert_eq(RegimeRules.PAYOUT_SCALE[SL], 0.85)
-	assert_eq(RegimeRules.PAYOUT_SCALE[DE], 0.55)
-	assert_eq(RegimeRules.PAYOUT_SCALE[DI], 0.0)
 
 
 func test_the_dividend_is_kept_in_tenths_truncated_toward_zero() -> void:

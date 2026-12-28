@@ -30,7 +30,7 @@ func _margin_match() -> bool:
 	var settings: GameSettings = StalksFixture.make_settings()
 	settings.mode = GameMode.Value.STALKLEHEADS
 	settings.loans_enabled = true
-	var library: ContentLibrary = MatchSetup.load_library(settings.mode)
+	var library: ContentLibrary = FixedContent.for_mode(settings.mode)
 	_harness = NetHarness.new()
 	add_child(_harness)
 	var error: String = _harness.start(settings, library, "Host", "Guest")

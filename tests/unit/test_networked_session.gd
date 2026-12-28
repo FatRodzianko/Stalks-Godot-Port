@@ -18,7 +18,7 @@ var _harness: NetHarness
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	assert_true(_library.is_valid(), "content must load before networking can be tested")
 
 
@@ -1273,7 +1273,9 @@ func test_claiming_the_absent_players_account_does_not_take_their_seat() -> void
 
 	assert_false(intruder.has_joined(), "a false claim must not be seated")
 	assert_true(_harness.host.is_away(&"p1"), "and the seat is still waiting")
-	assert_eq(reasons, ["That game has already started."] as Array[String])
+	assert_eq(reasons.size(), 1, "they should be told why, once")
+	if reasons.size() == 1:
+		assert_string_contains(reasons[0].to_lower(), "already started")
 
 
 func test_the_real_owner_still_gets_their_seat_when_accounts_are_checked() -> void:

@@ -81,14 +81,15 @@ func test_bear_range_endpoints_are_both_reachable() -> void:
 
 func test_bear_moves_are_negative_and_bull_moves_positive() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(31337)
-	# mafia has no zero in either range, so sign is unambiguous outside the
-	# contrarian case.
+	# mafia has no zero in either range, and the contrarian move is switched
+	# off, so the sign is unambiguous.
+	_state.settings.contrarian_chance_percent = 0
 	var mafia: StalkState = _state.stalk_by_id(&"mafia")
 	for i: int in 3000:
 		var bear: int = _model.next_change(mafia, MarketMood.Value.BEAR, _state, rng)
-		assert_between(bear, -25, 5, "bear move out of expected bounds")
+		assert_between(bear, -25, -1, "bear move out of expected bounds")
 		var bull: int = _model.next_change(mafia, MarketMood.Value.BULL, _state, rng)
-		assert_between(bull, -10, 15, "bull move out of expected bounds")
+		assert_between(bull, 1, 15, "bull move out of expected bounds")
 
 
 func test_softening_thresholds() -> void:

@@ -28,7 +28,7 @@ var _third: ClientSession
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func after_each() -> void:
@@ -167,11 +167,15 @@ func test_a_nonsense_control_is_refused() -> void:
 func test_an_overlong_id_is_dropped_before_anything_is_looked_up() -> void:
 	if not await _connect():
 		return
+	watch_signals(_harness.client)
 	_harness.client._rpc_music_request.rpc_id(
 		NetworkedSession.HOST_PEER_ID, GameSession.MusicRequest.SELECT, "x".repeat(500), 0
 	)
 	await _harness.settle(self)
 	assert_eq(_harness.host.music().status(), MusicDeck.Status.STOPPED)
+	# A short unknown id is looked up, refused, and answered with the music as
+	# it stands. This one gets no answer.
+	assert_signal_not_emitted(_harness.client, "music_changed")
 
 
 # ------------------------------------------------------------- the order

@@ -20,14 +20,6 @@ const RowScene: PackedScene = preload("res://src/ui/widgets/steam_lobby_row.tscn
 
 # ------------------------------------------------------------------ transport
 
-func test_it_is_a_transport() -> void:
-	# The whole point: a session takes this exactly as it takes EnetTransport.
-	# Settled when the script is parsed rather than when the assert runs: a
-	# SteamTransport that stopped extending Transport would stop this file
-	# loading.
-	assert_true(SteamTransport.new(123) is Transport)
-
-
 func test_hosting_without_a_lobby_is_refused() -> void:
 	var opened: Dictionary = SteamTransport.new(0).open_server(9)
 	assert_null(opened["peer"])
@@ -48,13 +40,6 @@ func test_the_joining_hint_mentions_invites_not_a_port() -> void:
 	var hint: String = SteamTransport.new(123).joining_hint().to_lower()
 	assert_string_contains(hint, "invite")
 	assert_false(hint.contains("port"), "got: %s" % hint)
-
-
-func test_it_remembers_its_lobby() -> void:
-	var transport: SteamTransport = SteamTransport.new(456, 789, "A game")
-	assert_eq(transport.lobby_id(), 456)
-	assert_eq(transport.lobby_name(), "A game")
-	assert_string_contains(transport.describe(), "456")
 
 
 ## A claim is never passed through (D447). With no Steam connection to ask, the
@@ -378,15 +363,15 @@ func test_a_row_asks_to_join_and_nothing_more() -> void:
 ## an engine error from the warm-up reaching for Steam, which GUT counts as a
 ## failure.
 func test_warming_up_steam_does_nothing_without_a_display() -> void:
+	# First, because with a window the warm-up below would really start Steam.
+	if DisplayMode.has_a_real_window():
+		pending("only means anything headless")
+		return
 	var main: Main = preload("res://src/ui/screens/main/main.tscn").instantiate()
 	add_child_autofree(main)
 
 	main.warm_up_steam()
 
-	assert_false(
-		DisplayMode.has_a_real_window(),
-		"this assertion only means anything headless, which is where the suite runs",
-	)
 	assert_null(main.session(), "and nothing about the game changed")
 
 

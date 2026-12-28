@@ -10,7 +10,7 @@ var _session: LocalSession
 
 
 func before_each() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_session = _make_session()
 
 
@@ -189,15 +189,6 @@ func test_pre_checks_agree_with_what_the_session_will_do() -> void:
 		"selling what you do not own should be caught before sending")
 
 
-func test_max_affordable_matches_the_rules() -> void:
-	var stalk_id: StringName = _session.state().stalks[0].id
-	var expected: int = TradeRules.max_affordable(
-		_session.state().player_by_id(&"p0"),
-		_session.state().stalk_by_id(stalk_id),
-	)
-	assert_eq(_session.max_affordable(&"p0", stalk_id), expected)
-
-
 func test_pre_checks_on_unknown_ids_do_not_crash() -> void:
 	assert_ne(_session.why_not_buy(&"nobody", &"nothing", 1), "")
 	assert_eq(_session.max_affordable(&"nobody", &"nothing"), 0)
@@ -282,7 +273,9 @@ func test_trading_is_refused_once_the_game_is_over() -> void:
 	# (docs/test-audit.md FW12).
 	_session.set_ready(&"p0", true)
 	assert_signal_emit_count(_session, "action_rejected", 2, "ready is refused too")
-	assert_eq(str(get_signal_parameters(_session, "action_rejected", 1)), str([&"p0", "The game is over."]))
+	var refusal: Array = get_signal_parameters(_session, "action_rejected", 1)
+	assert_eq(refusal[0], &"p0")
+	assert_string_contains(String(refusal[1]).to_lower(), "over")
 
 
 # ------------------------------------------------------------------------- loans
@@ -348,6 +341,11 @@ func test_a_player_may_ready_up_with_an_unpaid_loan() -> void:
 	var session: LocalSession = _make_session(10, true, 31337)
 	session.set_ready(&"p0", true)
 	session.request_loan(&"p0", LoanRules.max_loan_for(session.state().player_by_id(&"p0")))
+	# A new loan counts as paid for the year it is taken in, so the first
+	# payment is due the year after.
+	session.set_ready(&"p0", true)
+	var loan: LoanState = session.state().player_by_id(&"p0").loan
+	assert_false(loan.paid_this_year, "the test needs a payment due")
 
 	var year_before: int = session.state().year
 	session.set_ready(&"p0", true)

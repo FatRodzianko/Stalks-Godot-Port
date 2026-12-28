@@ -19,7 +19,7 @@ var _pushes_after_swap: int = 0
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func after_each() -> void:
@@ -177,11 +177,16 @@ func test_a_board_out_of_the_tree_ignores_a_trade() -> void:
 	await wait_process_frames(1)
 
 	remove_child(board)
+	watch_signals(_harness.client)
 	_harness.host.request_buy(&"p0", _harness.host.state().stalks[0].id, 1)
 	await _harness.settle(self)
 
+	assert_signal_emitted(_harness.client, "player_changed", "the trade reached the client")
+	assert_false(
+		_harness.client.player_changed.is_connected(board._on_player_changed),
+		"a detached board must not react",
+	)
 	board.free()
-	assert_true(true, "a detached board must not react, and must not error")
 
 
 func test_a_lobby_still_in_the_tree_keeps_reacting() -> void:
@@ -523,7 +528,8 @@ func test_a_client_sees_a_message_when_a_yeehaw_is_given() -> void:
 	_harness.host.give_yeehaw(&"p0")
 	await _harness.settle(self)
 
-	assert_string_contains(board.current_message().to_lower(), "yeehaw")
+	# Names the giver, which the client's own "you asked" message does not.
+	assert_string_contains(board.current_message(), "Host")
 
 
 func test_another_players_trade_does_not_clear_your_typing() -> void:
@@ -783,6 +789,7 @@ func test_the_host_board_redraws_when_a_player_comes_back() -> void:
 	var player: PlayerState = _away_on_the_host()
 	board.refresh()
 	await wait_process_frames(1)
+	assert_string_contains(_rankings_name_tags(board), "away")
 
 	# What the reclaim path emits once the returning peer is seated again.
 	player.is_away = false
@@ -894,9 +901,11 @@ func test_the_rebuilt_strip_says_what_the_event_did() -> void:
 func test_refreshing_does_not_restart_a_description_being_read() -> void:
 	var board: GameplayScreen = await _board_on_a_match_in_progress()
 	var flavour: ScrollingLabel = board.get_node("%EventFlavour")
+	flavour.set_full_text("word ".repeat(400))
 	flavour.mouse_entered.emit()
 	flavour.step()
 	var moved_to: int = flavour.lines_skipped()
+	assert_gt(moved_to, 0, "the test needs it scrolled first")
 
 	board.refresh()
 	await wait_process_frames(1)

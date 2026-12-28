@@ -29,7 +29,7 @@ func _me(game: GameState) -> PlayerState:
 
 func test_three_hundred_shares_of_one_stalk_is_all_in() -> void:
 	var game: GameState = _state()
-	_me(game).set_shares(game.stalks[0].id, AchievementRules.ALL_IN_SHARES)
+	_me(game).set_shares(game.stalks[0].id, 300)
 	assert_has(AchievementRules.while_playing(_me(game), game), Achievements.ALL_IN)
 
 
@@ -44,7 +44,7 @@ func test_one_share_short_is_not_all_in() -> void:
 func test_ten_of_every_stalk_is_diversified() -> void:
 	var game: GameState = _state()
 	for stalk: StalkState in game.stalks:
-		_me(game).set_shares(stalk.id, AchievementRules.DIVERSIFIED_SHARES)
+		_me(game).set_shares(stalk.id, 10)
 	assert_has(AchievementRules.while_playing(_me(game), game), Achievements.DIVERSIFIED)
 
 
@@ -172,7 +172,7 @@ func test_winning_and_losing_are_exclusive() -> void:
 
 
 func test_fifty_thousand_from_a_modest_start_is_earned() -> void:
-	var bits: Array = _ending(AchievementRules.NETWORTH_FIFTY_TARGET, 10000)
+	var bits: Array = _ending(50000, 10000)
 	assert_has(
 		AchievementRules.at_the_end(bits[0], bits[1], [] as Array[StringName]),
 		Achievements.NETWORTH_FIFTY,
@@ -194,7 +194,7 @@ func test_fifty_thousand_cannot_be_bought_with_a_generous_start() -> void:
 
 func test_finishing_with_almost_nothing_is_a_wipeout() -> void:
 	# Named NETWORTH_HUNDRED, and it means a hundred *or less*.
-	var bits: Array = _ending(AchievementRules.WIPEOUT_NET_WORTH)
+	var bits: Array = _ending(100)
 	assert_has(
 		AchievementRules.at_the_end(bits[0], bits[1], [] as Array[StringName]),
 		Achievements.NETWORTH_HUNDRED,
@@ -225,7 +225,7 @@ func test_an_ordinary_finish_is_neither() -> void:
 
 
 func test_a_long_match_earns_the_mortgage() -> void:
-	var bits: Array = _ending(10000, 10000, AchievementRules.MORTGAGE_YEARS)
+	var bits: Array = _ending(10000, 10000, 30)
 	assert_has(
 		AchievementRules.at_the_end(bits[0], bits[1], [] as Array[StringName]),
 		Achievements.MORTGAGE,
@@ -233,7 +233,7 @@ func test_a_long_match_earns_the_mortgage() -> void:
 
 
 func test_the_longest_match_earns_both_long_match_ones() -> void:
-	var bits: Array = _ending(10000, 10000, AchievementRules.CENTURY_YEARS)
+	var bits: Array = _ending(10000, 10000, 99)
 	var earned: Array[StringName] = AchievementRules.at_the_end(
 		bits[0], bits[1], [] as Array[StringName]
 	)

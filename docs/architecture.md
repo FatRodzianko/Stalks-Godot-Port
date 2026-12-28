@@ -1820,7 +1820,7 @@ on the real playing screen, writes down each control's Theme style, place and
 size (and, for headings and buttons, their words and color), and compares that
 with the record in `tests/fixtures/look_lock.txt`. It reads two matches and keeps
 only what both give, and reads its own fixed copy of the news, companies and
-traders (`tests/fixtures/look_lock_content/`), so writing content does not fail
+traders (`tests/fixtures/fixed_content/`), so writing content does not fail
 it. A deliberate change to the look rewrites the record, as the test's header
 says. See [testing.md](testing.md) and `CLAUDE.md`, "Before touching any UI".
 

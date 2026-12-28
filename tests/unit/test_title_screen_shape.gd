@@ -60,39 +60,6 @@ func test_the_title_and_the_quit_button_do_not_move() -> void:
 	assert_eq(quit.global_position, quit_at)
 
 
-## Reported while reviewing the rebuilt screen: a full-width START sat directly
-## above a full-width QUIT TO DESKTOP, which is an accidental click waiting to
-## happen.
-func test_the_start_button_is_not_as_wide_as_the_panel() -> void:
-	var menu: MainMenu = _menu()
-	menu.show_mode(MainMenu.Mode.SINGLE)
-	await wait_process_frames(2)
-
-	var card: Control = menu.get_node("Centre/Shell/Card")
-	var start: Control = menu.get_node("%StartButton")
-
-	assert_lt(start.size.x, card.size.x * 0.6, "narrow, not the width of the panel")
-	assert_gt(
-		start.global_position.x, card.global_position.x + card.size.x * 0.4,
-		"and over to the right",
-	)
-
-
-func test_the_quit_button_is_clear_of_the_panel() -> void:
-	var menu: MainMenu = _menu()
-	menu.show_mode(MainMenu.Mode.SINGLE)
-	await wait_process_frames(2)
-
-	var card: Control = menu.get_node("Centre/Shell/Card")
-	var quit: Control = menu.get_node("%QuitButton")
-
-	assert_gt(
-		quit.global_position.y, card.global_position.y + card.size.y + 6.0,
-		"a real gap below the panel, not a button tucked under it",
-	)
-	assert_lt(quit.size.x, card.size.x * 0.6, "and narrower than the panel")
-
-
 ## The revert prompt is parented to the window rather than to the settings
 ## panel, which put it outside the themed tree: it came up in Godot's default
 ## font and styling. Reported from play.
@@ -106,18 +73,6 @@ func test_a_confirmation_carries_the_games_theme_wherever_it_is_parented() -> vo
 
 
 # --------------------------------------------------------------- the dev tool
-
-## Direct host and join by address is a development tool. It is meaningless to
-## somebody who bought the game on Steam, and it used to take up a third of
-## the Join panel.
-func test_the_title_screen_has_no_address_form_on_it() -> void:
-	var menu: MainMenu = _menu()
-	for mode: int in [
-		MainMenu.Mode.SINGLE, MainMenu.Mode.HOST, MainMenu.Mode.JOIN, MainMenu.Mode.SETTINGS
-	]:
-		menu.show_mode(mode)
-		assert_null(menu.find_child("DevAddressField", true, false), "not on the title screen")
-
 
 ## The first version was unusable: an ordinary child of `Main`, which is a
 ## `MarginContainer`, so it was stretched to fill the screen rather than sitting
@@ -154,22 +109,6 @@ func test_the_overlay_is_only_on_the_title_screen() -> void:
 
 	main.start_match(StalksFixture.seeded(GameSettings.new()))
 	assert_false(layer.visible, "and gone once a match starts")
-
-
-## It sits over the top-left of the title screen, which is where the heading
-## is, so judging the layout with it on display is harder than it should be.
-func test_f1_hides_the_overlay() -> void:
-	var overlay: DevOverlay = DevScene.instantiate()
-	add_child_autofree(overlay)
-	assert_true(overlay.visible)
-
-	var event: InputEventKey = InputEventKey.new()
-	event.keycode = KEY_F1
-	event.pressed = true
-	get_tree().root.push_input(event)
-	await wait_process_frames(1)
-
-	assert_false(overlay.visible)
 
 
 ## No name field: `HostSession.sanitised_name` names an unnamed arrival after

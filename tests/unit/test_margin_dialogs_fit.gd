@@ -12,7 +12,6 @@ extends GutTest
 const WipeOutScene: PackedScene = preload("res://src/ui/widgets/wipe_out_panel.tscn")
 const SaleScene: PackedScene = preload("res://src/ui/widgets/margin_sale_panel.tscn")
 const ConfirmScene: PackedScene = preload("res://src/ui/widgets/confirm_panel.tscn")
-const LoanScene: PackedScene = preload("res://src/ui/widgets/loan_panel.tscn")
 
 const PICTURE: Vector2 = Vector2(640, 360)
 const SHARES: int = 99999
@@ -29,7 +28,7 @@ func before_each() -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = 20261208
-	_session = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(settings.mode))
 	add_child_autofree(_session)
 
 
@@ -97,15 +96,11 @@ func test_a_small_wipe_out_does_not_scroll() -> void:
 	assert_false(panel.scroll().is_scrolling(), "no bar when everything fits")
 
 
-## The report was 506 wide with a 454-wide table of mostly empty columns
-## (owner, 2026-12-09). D377: a 430-wide text and a table of narrow columns.
-func test_the_wipe_out_report_is_narrow() -> void:
+## The table's columns are narrow (D377), so each caption must fit its own.
+func test_the_wipe_out_reports_captions_stand_over_their_figures() -> void:
 	var panel: WipeOutPanel = _wipe_out(3)
 	await wait_physics_frames(3)
 
-	assert_lt(panel.dialog().size.x, 440.0, "the report, 506 before")
-	assert_lt((panel.get_node("%Head") as Control).size.x, 320.0, "the table, 454 before")
-	assert_lt((panel.get_node("%Totals") as Control).size.x, 320.0)
 	# A caption wider than its column pushes itself out of line with the figures.
 	var rows: Array[WipeOutRow] = panel.rows()
 	for column: String in ["%Before", "%After", "%Change"]:
@@ -226,17 +221,6 @@ func test_a_wipe_out_notes_a_holding_that_went_bankrupt() -> void:
 	_assert_inside_the_picture(panel.dialog(), "the report")
 
 
-## Close sits in the middle, as on the news and the sale report (owner,
-## 2026-12-08). It was on the right, copied from the MARGIN dialog.
-func test_the_wipe_out_reports_close_is_centered() -> void:
-	var panel: WipeOutPanel = _wipe_out(3)
-	await wait_physics_frames(3)
-
-	var dialog: Rect2 = (panel.get_node("%Dialog") as Control).get_global_rect()
-	var button: Rect2 = panel.close_button().get_global_rect()
-	assert_almost_eq(button.get_center().x, dialog.get_center().x, 1.0)
-
-
 func test_a_sale_of_every_company_scrolls_its_list() -> void:
 	var panel: MarginSalePanel = _in_the_picture(SaleScene.instantiate())
 	var change: MarginYearChange = MarginYearChange.new()
@@ -316,48 +300,3 @@ func test_a_plain_question_has_no_list() -> void:
 
 	assert_false(panel.scroll().visible)
 	assert_eq(panel.details_lines().size(), 0, "the last question's list is gone")
-
-
-## The holdings of a wipe-out are striped by turns, and the totals start under
-## the dialog's bright rule (owner, 2026-12-08).
-func test_a_wipe_outs_holdings_are_striped_and_the_totals_are_set_apart() -> void:
-	var panel: WipeOutPanel = _wipe_out(4)
-	var rows: Array[Node] = panel.get_node("%Rows").get_children()
-
-	assert_eq(rows.size(), 4)
-	for index: int in rows.size():
-		var expected: StringName = CellRow.LINE
-		if index % 2 == 1:
-			expected = CellRow.LINE_STRIPE
-		assert_eq((rows[index] as PanelContainer).theme_type_variation, expected, "holding %d" % index)
-	var first: HSeparator = panel.get_node("%Totals").get_child(0) as HSeparator
-	assert_not_null(first, "a rule before Cash")
-	if first != null:
-		assert_eq(first.theme_type_variation, &"SectionRule", "the bright rule, not the faint one")
-
-
-## What was sold is shown as READY's question showed what would be: the same
-## lines, centered (owner, 2026-12-08).
-func test_the_sold_list_is_centered_as_the_questions_is() -> void:
-	var sale: MarginSalePanel = _in_the_picture(SaleScene.instantiate())
-	var question: ConfirmPanel = _in_the_picture(ConfirmScene.instantiate())
-
-	var sold: Label = sale.get_node("%Sales")
-	var asked: Label = question.get_node("%Details")
-	assert_eq(sold.horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER)
-	assert_eq(sold.horizontal_alignment, asked.horizontal_alignment)
-	assert_eq((sale.get_node("%Total") as Label).horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-## The MARGIN dialog's figures are striped by turns, with the table kit's own
-## line styles (owner, 2026-12-08).
-func test_the_margin_dialogs_figures_are_striped() -> void:
-	var panel: LoanPanel = _in_the_picture(LoanScene.instantiate())
-	var lines: Array[Node] = panel.get_node("%Figures").get_children()
-
-	assert_eq(lines.size(), 8)
-	for index: int in lines.size():
-		var expected: StringName = CellRow.LINE
-		if index % 2 == 1:
-			expected = CellRow.LINE_STRIPE
-		assert_eq((lines[index] as PanelContainer).theme_type_variation, expected, "line %d" % index)

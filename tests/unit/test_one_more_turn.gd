@@ -23,7 +23,7 @@ func _authority(mode: GameMode.Value, seed_value: int = SEED) -> MatchAuthority:
 	settings.max_years = YEARS
 	settings.rng_seed = seed_value
 	settings.loans_enabled = true
-	var library: ContentLibrary = MatchSetup.load_library(mode)
+	var library: ContentLibrary = FixedContent.for_mode(mode)
 	return LocalSession.build_authority(settings, library, ["One", "Two", "Three"])
 
 
@@ -143,7 +143,7 @@ func test_the_session_reports_the_end_once() -> void:
 	var settings: GameSettings = GameSettings.new()
 	settings.max_years = 2
 	settings.rng_seed = SEED
-	var session: LocalSession = LocalSession.create(settings, ContentLibrary.load_from())
+	var session: LocalSession = LocalSession.create(settings, FixedContent.base())
 	add_child_autofree(session)
 	watch_signals(session)
 
@@ -226,7 +226,6 @@ func test_the_result_screen_offers_one_more_turn_in_a_solo_match() -> void:
 	var over: GameOverScreen = main.current_screen() as GameOverScreen
 	assert_not_null(over)
 	assert_true(over.continue_is_offered())
-	assert_eq((over.get_node("%ContinueButton") as Button).text, "JUST ONE MORE TURN")
 
 
 func test_one_more_turn_puts_a_playable_board_back() -> void:

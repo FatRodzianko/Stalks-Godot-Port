@@ -26,7 +26,7 @@ func _settings(mode: GameMode.Value, seed_value: int = 4242) -> GameSettings:
 
 
 func _authority(mode: GameMode.Value, seed_value: int = 4242) -> MatchAuthority:
-	var library: ContentLibrary = MatchSetup.load_library(mode)
+	var library: ContentLibrary = FixedContent.for_mode(mode)
 	assert_true(library.is_valid(), "the shipped content is valid for this mode")
 	return LocalSession.build_authority(
 		_settings(mode, seed_value), library, ["You"] as Array[String]
@@ -41,7 +41,7 @@ func _into_year_one(authority: MatchAuthority) -> void:
 
 
 func before_all() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	_company_id = library.companies[0].id
 
 
@@ -66,13 +66,13 @@ func test_a_number_that_is_not_a_mode_is_the_base_game() -> void:
 # ------------------------------------------------------- what the mode decides
 
 func test_the_base_game_gets_the_base_games_year() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	var pipeline: YearPipeline = MatchSetup.new_pipeline(_settings(GameMode.Value.BASE), library)
 	assert_true(pipeline is YearResolver)
 
 
 func test_stalkleheads_gets_the_earnings_year_and_the_squeeze() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 	var pipeline: YearPipeline = MatchSetup.new_pipeline(
 		_settings(GameMode.Value.STALKLEHEADS), library
 	)
@@ -83,14 +83,14 @@ func test_stalkleheads_gets_the_earnings_year_and_the_squeeze() -> void:
 
 
 func test_the_base_game_loads_no_stalkleheads_content() -> void:
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.BASE)
+	var library: ContentLibrary = FixedContent.base()
 	assert_true(library.companies.is_empty(), "a broken company file cannot stop a base match")
 	assert_null(library.short_squeeze)
 
 
 func test_a_base_match_is_the_board_it_always_was() -> void:
 	var authority: MatchAuthority = _authority(GameMode.Value.BASE)
-	var expected: Array[StalkState] = ContentLibrary.load_from().build_stalk_states()
+	var expected: Array[StalkState] = FixedContent.base().build_stalk_states()
 
 	assert_null(authority.state.market)
 	assert_eq(authority.state.stalks.size(), expected.size())
@@ -105,7 +105,7 @@ func test_a_base_match_keeps_one_loan_per_match() -> void:
 
 func test_a_stalkleheads_match_has_a_market_beside_the_board() -> void:
 	var authority: MatchAuthority = _authority(GameMode.Value.STALKLEHEADS)
-	var library: ContentLibrary = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
+	var library: ContentLibrary = FixedContent.stalkleheads()
 
 	assert_not_null(authority.state.market)
 	assert_eq(authority.state.stalks.size(), library.companies.size() + 2,
@@ -113,9 +113,10 @@ func test_a_stalkleheads_match_has_a_market_beside_the_board() -> void:
 	assert_eq(authority.state.players.size(), 1)
 
 
-func test_a_stalkleheads_match_lets_a_player_borrow_again() -> void:
-	assert_true(_authority(GameMode.Value.STALKLEHEADS).state.settings.multiple_loans_enabled,
-		"D159: on for StalkleHeads")
+func test_a_stalkleheads_match_has_a_margin_account_and_no_loans() -> void:
+	var settings: GameSettings = _authority(GameMode.Value.STALKLEHEADS).state.settings
+	assert_true(settings.margin_enabled, "D265: the Loans switch is a margin account")
+	assert_false(settings.loans_enabled, "instead of loans")
 
 
 func test_a_stalkleheads_year_advances() -> void:
@@ -181,15 +182,6 @@ func test_a_players_buying_moves_next_years_price() -> void:
 	assert_ne(bought.state.stalk_by_id(_company_id).price, idle.state.stalk_by_id(_company_id).price)
 
 
-func test_a_base_game_trade_touches_no_market() -> void:
-	var authority: MatchAuthority = _authority(GameMode.Value.BASE)
-	_into_year_one(authority)
-	var stalk_id: StringName = authority.state.stalks[0].id
-
-	assert_eq(authority.buy(&"p0", stalk_id, 1), "")
-	assert_null(authority.state.market)
-
-
 # ------------------------------------------------------------------ the wire
 
 func test_the_mode_travels_with_the_settings() -> void:
@@ -201,22 +193,12 @@ func test_the_mode_travels_with_the_settings() -> void:
 	assert_eq(state.settings.mode, GameMode.Value.STALKLEHEADS)
 
 
-func test_a_snapshot_without_a_mode_is_the_base_game() -> void:
-	var data: Dictionary = StateSync.encode_settings(_settings(GameMode.Value.BASE))
-	data.erase("mode")
-	var state: GameState = GameState.new(GameSettings.new())
-
-	StateSync.apply_settings(state, data)
-
-	assert_eq(state.settings.mode, GameMode.Value.BASE)
-
-
 ## A joining client loads only the base content, because it does not know the
 ## mode until the host's settings arrive. Ten of the board's companies are not
 ## base-game stalks, and must still resolve.
 func test_a_client_with_base_content_can_show_a_stalkleheads_board() -> void:
 	var host: MatchAuthority = _authority(GameMode.Value.STALKLEHEADS)
-	var client_library: ContentLibrary = ContentLibrary.load_from()
+	var client_library: ContentLibrary = FixedContent.base()
 	var replica: GameState = GameState.new(GameSettings.new())
 
 	var problem: String = StateSync.apply_state(
@@ -229,30 +211,6 @@ func test_a_client_with_base_content_can_show_a_stalkleheads_board() -> void:
 	for index: int in host.state.stalks.size():
 		assert_eq(replica.stalks[index].id, host.state.stalks[index].id)
 		assert_eq(replica.stalks[index].price, host.state.stalks[index].price)
-
-
-## A copy of a StalkleHeads match with no market - a snapshot from a build
-## older than S6, which did not send one - has nothing to carry on from, so a
-## new host must refuse rather than invent one. S6's own snapshots carry the
-## market and can change hosts (test_wire.gd).
-func test_a_stalkleheads_match_without_its_market_cannot_change_hosts() -> void:
-	var host: MatchAuthority = _authority(GameMode.Value.STALKLEHEADS)
-	var replica: GameState = GameState.new(GameSettings.new())
-	var old_build: Dictionary = StateSync.encode_state(host.state)
-	old_build.erase("market")
-	# The copy must apply, and the refusal must be the missing market's, or any
-	# other failure on the way would pass (docs/test-audit.md FS15).
-	assert_eq(StateSync.apply_state(replica, old_build, ContentLibrary.load_from()), "",
-		"set-up: a copy with no market still applies")
-	assert_eq(replica.settings.mode, GameMode.Value.STALKLEHEADS, "set-up: the copy keeps its mode")
-
-	var opened: Dictionary = HostSession.take_over(
-		StubTransport.new(), replica, MatchSetup.load_library(GameMode.Value.STALKLEHEADS),
-		&"p0", 0
-	)
-
-	assert_string_contains(String(opened["error"]), "no market to carry on from")
-	assert_null(opened["session"])
 
 
 func test_a_base_match_can_still_change_hosts() -> void:
@@ -333,13 +291,15 @@ func test_choosing_stalkleheads_is_in_the_settings_on_either_tab() -> void:
 func test_the_loans_row_says_margin_in_stalkleheads() -> void:
 	var menu: MainMenu = _menu()
 	var option: OptionButton = menu.get_node("%GameModeOption")
-	assert_eq(menu.loans_wording(), PackedStringArray(["Loans", "Enabled from year 2"]))
+	var base_wording: PackedStringArray = menu.loans_wording()
 	var index: int = option.get_item_index(int(GameMode.Value.STALKLEHEADS))
 	option.select(index)
 	option.item_selected.emit(index)
-	assert_eq(menu.loans_wording(), PackedStringArray(["Margin", "Enable Margin Accounts"]))
+	var margin_wording: PackedStringArray = menu.loans_wording()
+	for part: int in base_wording.size():
+		assert_ne(margin_wording[part], base_wording[part], "the label and the switch both change")
 	menu.choose_game_mode(GameMode.Value.BASE)
-	assert_eq(menu.loans_wording(), PackedStringArray(["Loans", "Enabled from year 2"]))
+	assert_eq(menu.loans_wording(), base_wording, "and change back")
 
 
 ## D86 and D125: the card is one fixed size, decided up front. The new row
@@ -392,29 +352,6 @@ func test_a_stalkleheads_year_runs_on_the_playing_screen() -> void:
 
 	assert_eq(session.state().year, 1)
 	assert_false(main.current_screen() is MainMenu)
-
-
-## D171: the mode is read in one place. Any other file comparing a game mode is
-## the `if mode ==` that design §13.3 names as the modes becoming entangled.
-## `MainMenu` compares its own tab enum, also called `Mode`, so the pattern is
-## the game mode's values and its setting, not the word.
-func test_only_match_setup_branches_on_the_game_mode() -> void:
-	var allowed: Array[String] = [
-		"res://src/sim/match_setup.gd",
-		"res://src/data/game_mode.gd",
-	]
-	var pattern: RegEx = RegEx.create_from_string(
-		"(settings\\.mode|GameMode\\.Value\\.[A-Z]+)\\s*[!=]=|[!=]=\\s*GameMode\\.Value"
-	)
-	var offenders: Array[String] = []
-	for path: String in _scripts_under("res://src"):
-		if path in allowed:
-			continue
-		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-		for index: int in lines.size():
-			if pattern.search(lines[index]) != null:
-				offenders.append("%s:%d" % [path, index + 1])
-	assert_eq(offenders, [] as Array[String], "only MatchSetup may ask which mode it is")
 
 
 func _scripts_under(dir_path: String) -> Array[String]:

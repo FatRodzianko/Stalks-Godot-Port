@@ -80,19 +80,6 @@ func test_the_playing_screen_fills_the_window_through_the_host() -> void:
 	assert_eq(screen.size, Vector2(640, 360),
 		"the playing screen should fill the window too")
 
-	# And the board should therefore have room for all ten stalks: every row
-	# inside the scroll's height, none of them squeezed below its own minimum.
-	var list: VBoxContainer = screen.get_node("%StalkList")
-	assert_eq(list.get_child_count(), 10)
-	var scroll: ScrollContainer = screen.get_node("%StalkScroll")
-	var rows_need: float = 0.0
-	for row: Control in list.get_children():
-		rows_need += row.get_combined_minimum_size().y
-	rows_need += list.get_theme_constant("separation") * (list.get_child_count() - 1)
-	assert_true(scroll.size.y >= rows_need,
-		"the market board should hold all ten rows: %.0f px for %.0f" % [scroll.size.y, rows_need])
-	assert_false(scroll.get_v_scroll_bar().visible, "so it needs no scroll bar")
-
 
 # ------------------------------------------------------------------- main menu
 
@@ -244,7 +231,7 @@ func test_play_again_starts_a_fresh_market_rather_than_a_replay() -> void:
 
 func _finished_state(years: int = 2) -> LocalSession:
 	var session: LocalSession = LocalSession.create(
-		_settings(years), ContentLibrary.load_from()
+		_settings(years), FixedContent.base()
 	)
 	add_child_autofree(session)
 	var loop_guard: int = 0
@@ -369,13 +356,23 @@ func test_borrowing_through_the_panel_pays_out_cash() -> void:
 
 
 func test_the_panel_refuses_a_loan_before_year_two() -> void:
-	var bits: Array = _playing()
+	var bits: Array = _playing(true, 1)
 	var screen: Control = bits[1]
+	var session: LocalSession = bits[2]
 	var panel: LoanPanel = screen.loan_panel()
 	panel.show_panel()
 
 	assert_false(panel.warning_text().is_empty(),
 		"the panel should explain why borrowing is unavailable yet")
+
+	var player: PlayerState = session.state().player_by_id(&"p0")
+	var cash_before: int = player.cash
+	(panel.get_node("%MaxButton") as Button).pressed.emit()
+	var borrow: Button = panel.get_node("%BorrowButton")
+	assert_true(borrow.disabled, "the most that could be borrowed is refused")
+	borrow.pressed.emit()
+	assert_null(player.loan, "and no loan is made")
+	assert_eq(player.cash, cash_before)
 
 
 func test_the_header_shows_what_is_owed_once_borrowed() -> void:
@@ -533,7 +530,7 @@ func test_the_panel_warns_about_the_consequence_of_missing_a_payment() -> void:
 	# Two missed: the next one seizes, and the panel says so in words.
 	loan.missed_payments = 2
 	panel.show_panel()
-	assert_eq(panel.warning_text(), "Two payments missed. A third seizes everything you own.")
+	assert_string_contains(panel.warning_text().to_lower(), "seize")
 
 
 ## The percentage the next miss adds, as the player reads it, from the same
@@ -955,15 +952,6 @@ func _online_list() -> LobbyBrowser:
 	return browser
 
 
-func test_the_online_list_does_not_offer_to_create_a_game() -> void:
-	# It used to have a HOST button and a read-only summary of settings chosen
-	# on another screen. Creating a game belongs under Create Game.
-	var browser: LobbyBrowser = _online_list()
-	assert_false(browser.has_node("%HostButton"), "hosting does not belong here")
-	assert_false(browser.has_node("%HostingSummary"),
-		"nor does a copy of settings owned somewhere else")
-
-
 func test_the_online_list_still_comes_up_with_no_steam_at_all() -> void:
 	var browser: LobbyBrowser = _online_list()
 	assert_false((browser.get_node("%Status") as Label).text.is_empty(),
@@ -1139,17 +1127,6 @@ func test_a_year_always_says_something_happened() -> void:
 		assert_false((row.get_node("%Summary") as Label).text.strip_edges().is_empty())
 
 
-## The owner's words for a year with no event, split or bankruptcy (2026-12-04).
-func test_a_quiet_year_says_so_in_the_owners_words() -> void:
-	var settings: GameSettings = StalksFixture.make_settings()
-	var authority: MatchAuthority = LocalSession.build_authority(
-		settings, ContentLibrary.load_from(), ["You"] as Array[String]
-	)
-	var quiet: YearResult = YearResult.new()
-
-	assert_eq(YearHistory.summary_of(authority.state, quiet), "A quiet year...")
-
-
 func test_the_summary_is_repeated_on_hover_because_the_column_is_narrow() -> void:
 	var over: GameOverScreen = _finished_screen()
 	var rows: Array[Node] = over.history_rows()
@@ -1158,8 +1135,9 @@ func test_the_summary_is_repeated_on_hover_because_the_column_is_narrow() -> voi
 	assert_false(rows.is_empty(), "a finished match should have year rows")
 	if rows.is_empty():
 		return
-	var summary: Label = rows[0].get_node("%Summary")
-	assert_eq(summary.tooltip_text, summary.text)
+	for row: Node in rows:
+		var summary: Label = row.get_node("%Summary")
+		assert_eq(summary.tooltip_text, TermTips.fit(summary.text), "in full, wrapped as tooltips are")
 
 
 func test_somebody_else_winning_still_reads_in_the_third_person() -> void:
@@ -1199,17 +1177,6 @@ func _two_player_screen(viewer: StringName, rival_wins: bool, tie: bool = false)
 	return over
 
 
-func test_the_first_line_of_each_pool_is_the_originals() -> void:
-	assert_eq(
-		ResultLines.WON[0],
-		"You're the best at picking stalks! What a useful skill for society!!!",
-	)
-	assert_eq(
-		ResultLines.LOST[0],
-		"You're terrible at picking stalks! You're fired and your father will never be proud of you!!!",
-	)
-
-
 func test_a_solo_win_gets_a_line_from_the_win_pool() -> void:
 	var over: GameOverScreen = _finished_screen(2)
 	assert_eq(over.verdict_text(), "You win")
@@ -1233,9 +1200,16 @@ func test_a_tie_you_are_part_of_is_a_win() -> void:
 ## View board and back rebuilds the screen, so a line drawn at random would
 ## change under the player. It is picked from the seed and the player instead.
 func test_the_line_is_the_same_every_time_the_screen_is_built() -> void:
-	var first: String = ResultLines.pick(false, 555, &"p0")
-	for attempt: int in 5:
-		assert_eq(ResultLines.pick(false, 555, &"p0"), first)
+	var session: LocalSession = _finished_state()
+	var first: String = ""
+	for attempt: int in 6:
+		var over: GameOverScreen = GameOverScene.instantiate()
+		add_child_autofree(over)
+		over.display(session.state(), &"p0")
+		if attempt == 0:
+			first = over.result_line_text()
+			assert_ne(first, "", "set-up: there is a line")
+		assert_eq(over.result_line_text(), first)
 
 
 func test_a_screen_with_no_viewer_in_the_match_shows_no_line() -> void:

@@ -16,7 +16,7 @@ var _harness: NetHarness
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func after_each() -> void:
@@ -139,7 +139,7 @@ func test_a_message_to_a_trader_is_answered_on_the_sending_machine_alone() -> vo
 	var settings: GameSettings = StalksFixture.make_settings()
 	settings.mode = GameMode.Value.STALKLEHEADS
 	settings.rng_seed = 4242
-	var error: String = _harness.start(settings, MatchSetup.load_library(settings.mode), "Host", "Guest")
+	var error: String = _harness.start(settings, FixedContent.for_mode(settings.mode), "Host", "Guest")
 	if not error.is_empty():
 		fail_test("harness did not start: %s" % error)
 		return
@@ -211,15 +211,16 @@ func test_a_client_addressing_itself_over_the_wire_is_not_bounced_back() -> void
 func test_the_host_cleans_what_a_client_sends() -> void:
 	if not await _connect():
 		return
+	var book: RawBook = RawBook.new()
+	_harness.host.adopt_messages(book)
 	var nasty: String = "a\nb" + char(7) + char(0x202E) + "c" + "x".repeat(1000)
 	_harness.client._rpc_send_message.rpc_id(NetworkedSession.HOST_PEER_ID, "p0", nasty)
 	await _harness.settle(self)
-	var lines: Array[MessageBook.Line] = _harness.host.messages().lines(&"p1")
-	assert_eq(lines.size(), 1)
-	if lines.size() == 1:
-		assert_eq(lines[0].text, MessageRules.clean(nasty))
-		assert_lte(lines[0].text.length(), MessageRules.MAX_LENGTH)
-		assert_true(lines[0].text.begins_with("a b?c"))
+	assert_eq(book.raw.size(), 1)
+	if book.raw.size() == 1:
+		assert_eq(book.raw[0], MessageRules.clean(nasty))
+		assert_lte(book.raw[0].length(), MessageRules.MAX_LENGTH)
+		assert_true(book.raw[0].begins_with("a b?c"))
 
 
 func test_the_host_limits_a_client_that_ignores_its_own_limit() -> void:
@@ -330,3 +331,15 @@ func test_blocking_is_silent_and_drops_what_the_blocked_player_sends() -> void:
 	# Nothing about the block reached the host or the blocked player.
 	assert_false(_harness.host.messages().is_blocked(&"p1"))
 	assert_false(_harness.client.messages().is_blocked(&"p2"))
+
+
+## Keeps the text as the host passed it on. The book cleans what it receives
+## itself, which would hide a host that did not.
+class RawBook:
+	extends MessageBook
+
+	var raw: PackedStringArray = []
+
+	func record_received(sender_id: StringName, text: String, chat_id: StringName = &"") -> void:
+		raw.append(text)
+		super.record_received(sender_id, text, chat_id)

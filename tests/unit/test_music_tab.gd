@@ -53,7 +53,7 @@ func _start() -> void:
 	settings.max_years = 10
 	settings.player_count = 1
 	settings.rng_seed = 99
-	_session = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(settings.mode))
 	_session.use_soundtrack(_catalog())
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
@@ -96,23 +96,7 @@ func _click(target: Control, at: Vector2, double: bool = false) -> void:
 
 # ------------------------------------------------------------- the icons
 
-func test_a_symbol_is_made_once_per_color() -> void:
-	var first: ImageTexture = MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT)
-	assert_same(MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT), first)
-	assert_ne(MusicIcon.texture(MusicIcon.Shape.PLAY, Palette.TEXT_FAINT), first)
-	assert_eq(first.get_width(), MusicIcon.SIZE)
-
-
 # -------------------------------------------------------------- the button
-
-func test_music_sits_right_after_messages() -> void:
-	_start()
-	var strip: Node = _tabs().tab_button(MarketTabs.Tab.MESSAGES).get_parent()
-	var messages_at: int = _tabs().tab_button(MarketTabs.Tab.MESSAGES).get_index()
-	assert_eq(_tabs().tab_button(MarketTabs.Tab.MUSIC).get_index(), messages_at + 1)
-	assert_eq(_tabs().tab_button(MarketTabs.Tab.MUSIC).text, "MUSIC")
-	assert_eq(strip.get_child_count(), MarketTabs.CAPTIONS.size())
-
 
 func test_the_icon_in_each_state() -> void:
 	var playing: MusicDeck.Status = MusicDeck.Status.PLAYING
@@ -302,10 +286,22 @@ func test_a_single_click_does_not() -> void:
 	assert_eq(_session.music().status(), MusicDeck.Status.STOPPED)
 
 
+## Drops the row of `dragged` on the lower or upper half of `target`'s, through
+## the function Godot calls when the mouse is let go.
+func _drop(dragged: StringName, target: StringName, below: bool) -> void:
+	await wait_process_frames(2)
+	var row: MusicTrackRow = _music().row_for(target)
+	assert_gt(row.size.y, 2.0, "set-up: the row is laid out")
+	var y: float = 1.0
+	if below:
+		y = row.size.y - 1.0
+	row._drop_data(Vector2(2, y), {MusicTrackRow.DRAG_KEY: String(dragged)})
+
+
 func test_dropping_below_a_row_moves_the_track_there() -> void:
 	_start()
 	_tabs().select_tab(MarketTabs.Tab.MUSIC)
-	_music().row_for(LONG).dropped_on.emit(LONG, C, true)
+	await _drop(LONG, C, true)
 	assert_eq(_session.music().order(), _list([D, C, LONG, B, A]))
 	assert_eq(_row_order(), _list([D, C, LONG, B, A]), "and the list is redrawn")
 
@@ -313,13 +309,14 @@ func test_dropping_below_a_row_moves_the_track_there() -> void:
 func test_dropping_above_a_row_moves_the_track_there() -> void:
 	_start()
 	_tabs().select_tab(MarketTabs.Tab.MUSIC)
-	_music().row_for(A).dropped_on.emit(A, LONG, false)
+	await _drop(A, LONG, false)
 	assert_eq(_session.music().order(), _list([A, LONG, D, C, B]))
 
 
 func test_dropping_a_row_on_its_own_place_changes_nothing() -> void:
 	_start()
-	_music().row_for(C).dropped_on.emit(C, D, true)
+	_tabs().select_tab(MarketTabs.Tab.MUSIC)
+	await _drop(C, D, true)
 	assert_eq(_session.music().order(), _list([LONG, D, C, B, A]))
 
 
@@ -417,7 +414,7 @@ func test_every_match_is_shown_muted_and_the_menu_is_silent() -> void:
 	settings.max_years = 10
 	settings.player_count = 1
 	settings.rng_seed = 5
-	var session: LocalSession = LocalSession.create(settings, MatchSetup.load_library(settings.mode))
+	var session: LocalSession = LocalSession.create(settings, FixedContent.for_mode(settings.mode))
 	main._mount_session(session)
 	# A sound that is in every checkout, so the speakers have a file to load.
 	var real: SoundtrackCatalog = SoundtrackCatalog.new()
@@ -438,19 +435,6 @@ func test_every_match_is_shown_muted_and_the_menu_is_silent() -> void:
 
 
 # ------------------------------------------------------ the deck row (D295)
-
-func test_the_controls_are_symbols_not_words() -> void:
-	_start()
-	for kind: GameSession.MusicRequest in [
-		GameSession.MusicRequest.BACK, GameSession.MusicRequest.PLAY, GameSession.MusicRequest.PAUSE,
-		GameSession.MusicRequest.STOP, GameSession.MusicRequest.NEXT,
-	]:
-		assert_eq(_music().button(kind).text, "", "no word on %d" % kind)
-		assert_not_null(_music().button(kind).icon)
-		assert_ne(_music().button(kind).tooltip_text, "", "a tooltip says what it is")
-	assert_eq(_music().shuffle_button().text, "")
-	assert_same(_music().shuffle_button().icon, MusicIcon.texture(MusicIcon.Shape.SHUFFLE, Color.WHITE))
-
 
 func test_the_lit_button_is_the_decks_state() -> void:
 	_start()
@@ -475,15 +459,6 @@ func test_pressing_stop_again_keeps_it_lit() -> void:
 	stop.button_pressed = false
 	stop.pressed.emit()
 	assert_true(stop.button_pressed)
-
-
-func test_shuffle_is_gray_off_and_green_on() -> void:
-	_start()
-	var shuffle: Button = _music().shuffle_button()
-	assert_eq(shuffle.theme_type_variation, &"ShuffleButton")
-	assert_true(shuffle.get_theme_color(&"icon_normal_color").is_equal_approx(Palette.TEXT_FAINT), "gray off")
-	assert_true(shuffle.get_theme_color(&"icon_pressed_color").is_equal_approx(Palette.ACCENT), "green on")
-	assert_true(shuffle.toggle_mode)
 
 
 func test_the_progress_bar_follows_the_track() -> void:
@@ -511,17 +486,6 @@ func test_the_speaker_is_crossed_out_while_muted() -> void:
 	assert_eq(_music().volume_slider().modulate.a, 1.0)
 
 
-## Muted, the speaker's border turns bright green so it stands out; its fill
-## stays dark, since a lit button would read as "on" (D295).
-func test_the_speaker_is_outlined_bright_while_muted() -> void:
-	_start()
-	var mute: Button = _music().mute_button()
-	var muted: StyleBoxFlat = mute.get_theme_stylebox(&"pressed") as StyleBoxFlat
-	var normal: StyleBoxFlat = mute.get_theme_stylebox(&"normal") as StyleBoxFlat
-	assert_true(muted.border_color.is_equal_approx(Palette.ACCENT), "bright green")
-	assert_true(muted.bg_color.is_equal_approx(normal.bg_color), "the fill is not lit")
-
-
 ## Every symbol is a sprite, used as drawn (D431): each of its pixels is in
 ## the texture, in the color asked for, and nothing is added.
 func test_each_symbol_is_its_sprite() -> void:
@@ -529,52 +493,23 @@ func test_each_symbol_is_its_sprite() -> void:
 		var sprite: Image = MusicIcon.SPRITES[shape].get_image()
 		var made: Image = MusicIcon.texture(shape, Palette.TEXT).get_image()
 		assert_eq(made.get_size(), sprite.get_size(), "shape %d" % shape)
-		assert_eq(sprite.get_height(), MusicIcon.SIZE, "shape %d is 7 high" % shape)
 		for y: int in sprite.get_height():
 			for x: int in sprite.get_width():
 				var drawn: bool = sprite.get_pixel(x, y).a > 0.0
 				assert_eq(made.get_pixel(x, y).a > 0.0, drawn, "shape %d at %d, %d" % [shape, x, y])
-				if drawn and shape != MusicIcon.Shape.MUTED:
-					assert_eq(sprite.get_pixel(x, y), Color.WHITE, "shape %d is drawn white" % shape)
 
 
 ## LO-FI's left arrow is PLAY mirrored, in the same columns as PLAY (D431).
 func test_the_left_step_arrow_is_play_turned_round() -> void:
 	var play: Rect2i = MusicIcon.image_of(MusicIcon.Shape.PLAY).get_used_rect()
 	var left: Rect2i = MusicIcon.image_of(MusicIcon.Shape.STEP_DOWN).get_used_rect()
-	assert_eq(left, play, "the same box")
-	for y: int in MusicIcon.SIZE:
+	# Each is read from its own drawn box: where the box sits in the sprite is
+	# the drawing's business, but no column of it may be lost.
+	assert_eq(left.size, play.size, "nothing cut off")
+	assert_eq(left.position.y, play.position.y, "at the same height")
+	for y: int in MusicIcon.image_of(MusicIcon.Shape.PLAY).get_height():
 		for x: int in play.size.x:
 			assert_eq(
-				MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, play.position.x + x, y),
+				MusicIcon.is_lit(MusicIcon.Shape.STEP_DOWN, left.position.x + x, y),
 				MusicIcon.is_lit(MusicIcon.Shape.PLAY, play.end.x - 1 - x, y),
 			)
-
-
-func test_the_wide_shapes_are_wide() -> void:
-	assert_eq(MusicIcon.width_of(MusicIcon.Shape.SHUFFLE), MusicIcon.WIDE)
-	assert_eq(MusicIcon.texture(MusicIcon.Shape.SPEAKER, Color.WHITE).get_width(), MusicIcon.WIDE)
-	assert_eq(MusicIcon.as_drawn(MusicIcon.Shape.MUTED).get_width(), MusicIcon.WIDE)
-
-
-## MUTED is the one sprite drawn in its own colors (D431): `as_drawn` hands
-## it over unchanged, and it is not all one color.
-func test_the_muted_speaker_keeps_its_own_colors() -> void:
-	var sprite: Image = MusicIcon.SPRITES[MusicIcon.Shape.MUTED].get_image()
-	var muted: Image = MusicIcon.as_drawn(MusicIcon.Shape.MUTED).get_image()
-	var colors: Dictionary[Color, bool] = {}
-	for y: int in sprite.get_height():
-		for x: int in sprite.get_width():
-			assert_eq(muted.get_pixel(x, y), sprite.get_pixel(x, y))
-			if sprite.get_pixel(x, y).a > 0.0:
-				colors[sprite.get_pixel(x, y)] = true
-	assert_gt(colors.size(), 1, "a speaker and a cross")
-
-
-func test_the_volume_slider_is_green_in_the_theme() -> void:
-	_start()
-	var slider: HSlider = _music().volume_slider()
-	var fill: StyleBoxFlat = slider.get_theme_stylebox(&"grabber_area") as StyleBoxFlat
-	assert_true(fill.bg_color.is_equal_approx(Palette.ACCENT_DIM))
-	var grabber: Texture2D = slider.get_theme_icon(&"grabber")
-	assert_true(grabber.get_image().get_pixel(2, 5).is_equal_approx(Palette.ACCENT), "a green block for a handle")

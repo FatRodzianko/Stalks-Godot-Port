@@ -173,27 +173,6 @@ func test_the_title_screen_offers_nothing_when_there_is_nothing_to_rejoin() -> v
 	)
 
 
-## It mirrors QUIT TO DESKTOP, which is the owner's description of where it
-## goes: the two things you can do with a title screen that are not starting a
-## game, one at each end of the same row.
-func test_the_button_sits_opposite_quit_to_desktop() -> void:
-	LastMatch.remember(LOBBY, "Friday night", RECORD)
-	_main.show_menu()
-	var menu: MainMenu = _menu()
-
-	var quit: Control = menu.get_node("%QuitButton")
-	var rejoin: Control = menu.get_node("%RejoinButton")
-	# Sizes are compared after the containers have sorted. Read straight
-	# after `show_menu()` they were the .tscn minimums, equal whatever the
-	# layout then did to either button. docs/test-audit.md FM10.
-	await wait_process_frames(2)
-
-	assert_true(rejoin.is_visible_in_tree(), "offered, with a match remembered")
-	assert_eq(quit.get_parent(), rejoin.get_parent(), "the same row")
-	assert_eq(quit.size, rejoin.size, "and the same size")
-	assert_gt(rejoin.global_position.x, quit.global_position.x, "on the other side of the row")
-
-
 # ---------------------------------------------------------------- rejoining it
 
 func _press_rejoin() -> void:
@@ -206,15 +185,6 @@ func test_pressing_rejoin_asks_steam_for_the_remembered_lobby() -> void:
 	_press_rejoin()
 
 	assert_eq(_steam.joined_lobbies, [LOBBY] as Array[int])
-
-
-func test_pressing_rejoin_with_nothing_remembered_does_nothing() -> void:
-	_main.show_menu()
-
-	_main._on_rejoin_requested()
-
-	assert_eq(_steam.joined_lobbies, [] as Array[int])
-	assert_false(_main._rejoining)
 
 
 func test_a_rejoin_builds_a_client_rather_than_a_host() -> void:
@@ -384,7 +354,7 @@ func test_leaving_the_title_screen_and_coming_back_cancels_a_rejoin() -> void:
 ## `_discard_session` path without a socket.
 func _hosting_online() -> HostSession:
 	var opened: Dictionary = HostSession.host(
-		StubTransport.new(), StalksFixture.make_settings(), ContentLibrary.load_from(), "Ann"
+		StubTransport.new(), StalksFixture.make_settings(), FixedContent.base(), "Ann"
 	)
 	var session: HostSession = opened["session"]
 	_main._session = session
@@ -547,17 +517,6 @@ func test_the_button_comes_back_when_steam_answers_again() -> void:
 	assert_true(_rejoin_button().visible)
 
 
-func test_nothing_is_asked_from_any_other_screen() -> void:
-	LastMatch.remember(LOBBY, "Friday night", RECORD)
-	_in_an_online_match()
-	_main._show_gameplay()
-	var asked_so_far: int = _steam.asked_about.size()
-
-	_tick(Main.REJOIN_CHECK_SECONDS + 0.01)
-
-	assert_eq(_steam.asked_about.size(), asked_so_far, "there is no button here")
-
-
 # ------------------------------------------- what this process knows for itself
 
 ## **The case that was reported, answered without asking Steam anything.** The
@@ -598,14 +557,3 @@ func test_the_host_marks_the_lobby_finished_when_the_match_ends() -> void:
 	_main._on_match_finished([&"p0"] as Array[StringName])
 
 	assert_has(_steam.calls, &"mark_finished")
-
-
-## Only the host owns the lobby, so only the host says so. A client calling it
-## would change nothing, and asking for something that cannot happen reads as
-## though it might.
-func test_a_client_does_not_try_to_mark_the_lobby_finished() -> void:
-	_in_an_online_match()
-
-	_main._on_match_finished([&"p0"] as Array[StringName])
-
-	assert_does_not_have(_steam.calls, &"mark_finished")

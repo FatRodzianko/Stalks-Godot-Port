@@ -217,10 +217,3 @@ func test_moving_without_a_press_changes_nothing() -> void:
 	_move(widget.bands(), Vector2(3.0, 0.0))
 	assert_eq(Audio.music_equalizer_gains(), EqualizerCurve.flat())
 	assert_string_contains(widget.bands().tooltip_text, "31 Hz")
-
-
-func test_the_equalizer_sits_in_the_music_tab() -> void:
-	var tab: MusicTab = (load("res://src/ui/screens/stalkleheads/music_tab.tscn") as PackedScene).instantiate()
-	add_child_autofree(tab)
-	assert_not_null(tab.equalizer())
-	assert_eq(tab.equalizer().get_parent(), tab.equalizer_slot())

@@ -12,7 +12,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_library.load_fundamentals()
 
 
@@ -216,6 +216,7 @@ func test_a_chain_line_is_drawn_at_most_once_a_year() -> void:
 func test_shown_through_holds_the_last_year_each_line_was_shown() -> void:
 	var state: GameState = EarningsMarket.new_game_state(_library, StalksFixture.make_settings(10))
 	state.players.append(PlayerState.new(&"p0", "P0", 10000))
+	state.market.news = StalksFixture.news_with_market(_library.news, [_line(&"a"), _line(&"b")] as Array[MarketNews])
 	var resolver: EarningsYearResolver = EarningsYearResolver.new(_library.short_squeeze)
 	var rng: RandomNumberGenerator = StalksFixture.rng(3)
 	var last_year_of: Dictionary[StringName, int] = {}
@@ -223,6 +224,7 @@ func test_shown_through_holds_the_last_year_each_line_was_shown() -> void:
 		var result: EarningsYearResult = resolver.advance_year(state, rng)
 		if result.market_news != null:
 			last_year_of[result.market_news.id] = result.year
+	assert_eq(last_year_of.size(), 2, "set-up: both lines were drawn, so each more than once")
 	var shown: Dictionary[StringName, int] = NewsSelector.shown_through(state, state.year)
 	for id: StringName in last_year_of:
 		assert_eq(shown.get(id, 0), last_year_of[id], String(id))
@@ -253,10 +255,16 @@ func test_made_up_chain_takes_turns_over_a_match() -> void:
 
 func test_shipped_chains_never_run_ahead_or_restart_early() -> void:
 	# Before D347, 178 of 300 twenty-year matches broke one of these.
+	# Only market news is counted, so only a line whose whole story is market
+	# news is held to it; and a follower that plays once lets its start return.
+	var by_id: Dictionary[StringName, MarketNews] = {}
+	for line: MarketNews in _library.news.market_news:
+		by_id[line.id] = line
 	var followers: Dictionary[StringName, Array] = {}
 	for line: MarketNews in _library.news.market_news:
-		if not line.requires.is_empty():
+		if not line.requires.is_empty() and by_id.has_all(line.requires):
 			followers[line.id] = line.requires
+	var followed: int = 0
 	for seed_value: int in 20:
 		var state: GameState = EarningsMarket.new_game_state(_library, StalksFixture.make_settings(20))
 		state.players.append(PlayerState.new(&"p0", "P0", 10000))
@@ -268,11 +276,13 @@ func test_shipped_chains_never_run_ahead_or_restart_early() -> void:
 			if news == null:
 				continue
 			for follower: StringName in followers:
-				if followers[follower].has(news.id):
+				if followers[follower].has(news.id) and not by_id[follower].plays_once:
 					assert_true(counts.get(follower, 0) >= counts.get(news.id, 0),
 						"seed %d year %d: %s restarted before %s" % [seed_value, year + 1, news.id, follower])
 			counts[news.id] = counts.get(news.id, 0) + 1
 			if followers.has(news.id):
+				followed += 1
 				for needed: StringName in followers[news.id]:
 					assert_true(counts[news.id] <= counts.get(needed, 0),
 						"seed %d year %d: %s ran ahead of %s" % [seed_value, year + 1, news.id, needed])
+	assert_gt(followed, 0, "set-up: some chain came up")

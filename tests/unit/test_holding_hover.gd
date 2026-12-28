@@ -30,7 +30,7 @@ func _start(mode: GameMode.Value) -> void:
 	settings.max_years = 20
 	settings.player_count = 1
 	settings.rng_seed = SEED
-	_session = LocalSession.create(settings, MatchSetup.load_library(mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child_autofree(_screen)

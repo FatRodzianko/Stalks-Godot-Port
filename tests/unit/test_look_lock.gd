@@ -24,15 +24,12 @@ extends GutTest
 ## price) differs between the two and drops out. What is left is the look.
 ## That is compared with the record in `tests/fixtures/look_lock.txt`.
 ##
-## **The news, the companies and the traders are a fixed copy** (D402, D404),
-## in `tests/fixtures/look_lock_content/`. Dropping what differs was not
-## enough: a headline with a body in both matches is recorded, one more line
-## in a pool changes which headline each match draws, and both matches open
-## the same company, so its description's length is recorded too. So the lock
-## reads its own copy, and writing news, a description or a trader's chatter
-## cannot fail it. A change to how news is chosen still can. If the copy
-## stops loading (an industry renamed, a field added), refresh it with
-## `tools/look_lock_content_snapshot.gd`, then rewrite the record.
+## **The content is a fixed copy** (D402, D404, D461; `FixedContent`).
+## Dropping what differs was not enough: a headline with a body in both matches
+## is recorded, one more line in a pool changes which headline each match draws,
+## and both matches open the same company, so its description's length is
+## recorded too. So writing news, a description, chat or a trader's chatter
+## cannot fail the lock. A change to how news is chosen still can.
 ##
 ## **If it fails, the look changed.** The message lists what is gone (`-`) and
 ## what is new (`+`), by view.
@@ -43,7 +40,7 @@ extends GutTest
 ##      with the change. In PowerShell, from the project root:
 ##
 ##          $env:LOOK_LOCK_UPDATE = "1"
-##          & <godot> --headless --path . -s res://addons/gut/gut_cmdln.gd -gselect=test_look_lock
+##          & <godot> --headless --path "$PWD" -s res://addons/gut/gut_cmdln.gd -gselect=test_look_lock
 ##          Remove-Item Env:LOOK_LOCK_UPDATE
 ##
 ##      Then read the diff of `look_lock.txt`. Every line in it should be
@@ -58,17 +55,6 @@ extends GutTest
 const ScreenScene: PackedScene = preload("res://src/ui/screens/gameplay/gameplay_screen.tscn")
 
 const RECORD_PATH: String = "res://tests/fixtures/look_lock.txt"
-
-## The lock's own copy of the news, the company profiles and the desk traders
-## (D402, D404), made by tools/look_lock_content_snapshot.gd. What is written
-## to src/data/ does not reach it.
-const NEWS_PATH: String = "res://tests/fixtures/look_lock_content/news"
-const COMPANIES_PATH: String = "res://tests/fixtures/look_lock_content/companies"
-const TRADERS_PATH: String = "res://tests/fixtures/look_lock_content/traders"
-
-## The retired-ids list is not read: an id retired later would make the fixed
-## copy fail to load, though nothing about the look changed.
-const NO_RETIRED_IDS: String = ""
 
 ## Where a failing run leaves what it saw, to compare with the record by hand.
 const SEEN_PATH: String = "user://look_lock_seen.txt"
@@ -181,7 +167,7 @@ func _start(mode: GameMode.Value, rng_seed: int, years: int) -> void:
 	settings.player_count = 1
 	settings.loans_enabled = true
 	settings.rng_seed = rng_seed
-	_session = LocalSession.create(settings, _library(mode))
+	_session = LocalSession.create(settings, FixedContent.for_mode(mode))
 	_screen = ScreenScene.instantiate()
 	_screen.setup(_session)
 	add_child(_screen)
@@ -191,29 +177,6 @@ func _start(mode: GameMode.Value, rng_seed: int, years: int) -> void:
 		_session.set_ready(&"p0", true)
 	if _screen.news_panel() != null:
 		_screen.news_panel().close()
-
-
-## The match's content as the game loads it (`MatchSetup.load_library`),
-## except that the news, the companies and the traders come from the lock's
-## fixed copy.
-func _library(mode: GameMode.Value) -> ContentLibrary:
-	var library: ContentLibrary = ContentLibrary.load_from()
-	if mode == GameMode.Value.STALKLEHEADS:
-		library.load_fundamentals(
-			COMPANIES_PATH,
-			ContentLibrary.INDUSTRIES_DIR,
-			TRADERS_PATH,
-			ContentLibrary.SHORT_SQUEEZE_PATH,
-			NEWS_PATH,
-			NO_RETIRED_IDS,
-		)
-	assert_true(
-		library.is_valid(),
-		"the lock's copy of the content no longer loads; refresh it with tools/look_lock_content_snapshot.gd: %s" % [
-			"; ".join(library.errors),
-		],
-	)
-	return library
 
 
 func _end() -> void:

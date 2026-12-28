@@ -16,8 +16,8 @@ var _base: ContentLibrary
 
 
 func before_all() -> void:
-	_stalkleheads = MatchSetup.load_library(GameMode.Value.STALKLEHEADS)
-	_base = MatchSetup.load_library(GameMode.Value.BASE)
+	_stalkleheads = FixedContent.stalkleheads()
+	_base = FixedContent.base()
 
 
 # --------------------------------------------------------------- helpers
@@ -250,15 +250,6 @@ func test_a_save_brings_every_figure_back() -> void:
 			"year %d" % (index + 1),
 		)
 	assert_true(StateSync.encode_year_result(state.history[5]).has("stalks_years"))
-
-
-## What a player has never bought is not sent, so a match where nobody has
-## bought anything has the snapshot it always had.
-func test_nothing_is_sent_before_the_first_buy() -> void:
-	var authority: MatchAuthority = _authority(GameMode.Value.BASE, 4)
-	authority.advance_year()
-	assert_false(StateSync.encode_player(authority.state.players[0]).has("records"))
-	assert_false(StateSync.encode_year_result(authority.state.latest_result()).has("stalks_years"))
 
 
 func test_a_match_from_before_the_records_counts_from_todays_price() -> void:

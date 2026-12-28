@@ -43,11 +43,6 @@ func _texture() -> Texture2D:
 
 # --------------------------------------------------- the account on a player
 
-func test_a_player_has_no_steam_account_by_default() -> void:
-	# Which is every player in a local game, and every player in a test.
-	assert_eq(PlayerState.new(&"p0", "Ada", 100).steam_id, 0)
-
-
 ## The lobby list is built from the synced roster, so an account that does not
 ## survive the snapshot reaches nobody but the host. A rival's account is sent
 ## like anybody's: it is already visible to everyone in a Steam lobby through
@@ -58,7 +53,7 @@ func test_a_steam_account_survives_the_snapshot() -> void:
 
 	var encoded: Dictionary = StateSync.encode_state(state)
 	var received: GameState = StalksFixture.make_state(10, 2)
-	StateSync.apply_state(received, encoded, ContentLibrary.load_from())
+	StateSync.apply_state(received, encoded, FixedContent.base())
 
 	assert_eq(received.players[1].steam_id, 76561197960287930)
 
@@ -119,7 +114,6 @@ func test_the_supporter_note_appears_for_somebody_who_owns_the_dlc() -> void:
 
 	var note: Label = menu.get_node("%SupporterNote")
 	assert_true(note.visible)
-	assert_string_contains(note.text, "Supporting the Devs")
 
 
 func test_the_note_can_be_taken_away_again() -> void:

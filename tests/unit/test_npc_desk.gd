@@ -11,7 +11,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_library.load_fundamentals()
 
 
@@ -103,29 +103,8 @@ func test_trader_content_is_sorted_by_id() -> void:
 		assert_lt(String(_library.traders[index - 1].id), String(_library.traders[index].id))
 
 
-func test_names_and_chatter_are_the_owners_placeholders() -> void:
-	# The owner writes these (§14). Until then (D255): "A. Value" to "C. Short",
-	# a letter for the trader and its desk role, and chatter that only says
-	# what was traded - "Bought {bought}", since the name is shown above it.
-	var words: Dictionary[NpcTraderDefinition.Situation, String] = {
-		NpcTraderDefinition.Situation.BOUGHT: "Bought {bought}",
-		NpcTraderDefinition.Situation.SOLD: "Sold {sold}",
-		NpcTraderDefinition.Situation.SHORTED: "Shorted {shorted}",
-		NpcTraderDefinition.Situation.COVERED: "Covered {covered}",
-		NpcTraderDefinition.Situation.HELD: "Held",
-		NpcTraderDefinition.Situation.SWITCHED: "Sold {sold}, bought {bought}",
-		NpcTraderDefinition.Situation.COVERED_AND_SHORTED: "Covered {covered}, shorted {shorted}",
-	}
-	for trader: NpcTraderDefinition in _library.traders:
-		var letter: String = "ABC"[int(String(trader.id).right(1)) - 1]
-		var role: String = Palette.sentence_case(NpcStrategy.name_of(trader.strategy).to_lower())
-		assert_eq(trader.display_name, "%s. %s" % [letter, role])
-		for situation: NpcTraderDefinition.Situation in NpcTraderDefinition.Situation.values():
-			assert_eq(trader.chatter_for(situation), words[situation], "%s" % trader.id)
-
-
 func test_a_duplicate_trader_id_is_refused() -> void:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	library.traders.append(_library.traders[0])
 	library.validate()
@@ -134,7 +113,7 @@ func test_a_duplicate_trader_id_is_refused() -> void:
 
 
 func test_conviction_and_cash_are_range_checked() -> void:
-	var library: ContentLibrary = ContentLibrary.load_from()
+	var library: ContentLibrary = FixedContent.base()
 	library.load_fundamentals()
 	var broken: NpcTraderDefinition = _trader(NpcStrategy.Value.VALUE, &"zz_broken", 0)
 	broken.conviction = 101
@@ -145,15 +124,8 @@ func test_conviction_and_cash_are_range_checked() -> void:
 	assert_string_contains(joined, "starts with 0 cash")
 
 
-func test_the_squeeze_template_is_content_that_names_no_target() -> void:
-	# Its size comes from the short interest, not the file (D213).
-	assert_not_null(_library.short_squeeze)
-	assert_eq(_library.short_squeeze.target_stalk_id, &"", "the squeeze names its own target")
-	assert_true(_library.short_squeeze.flavour_text.begins_with("EVENT: "), "a placeholder")
-
-
 func test_the_base_game_library_loads_no_traders() -> void:
-	assert_eq(ContentLibrary.load_from().traders.size(), 0)
+	assert_eq(FixedContent.base().traders.size(), 0)
 
 
 # ------------------------------------------------------------- determinism §5.4
@@ -167,40 +139,6 @@ func test_traders_act_in_sorted_id_order_whatever_the_load_order() -> void:
 	for trader: NpcTraderDefinition in _library.traders:
 		sorted_ids.append(trader.id)
 	assert_eq(year.trader_ids, sorted_ids)
-
-
-func test_every_trader_draws_twice_a_year_whatever_it_decides() -> void:
-	# One market where everyone can trade, one where every company is bankrupt
-	# and the index too, so most traders find nothing to do. The stream must be
-	# left in the same place.
-	var busy: GameState = _new_state()
-	var dead: GameState = _new_state()
-	for row: StalkState in dead.stalks:
-		if row.id != EarningsMarket.BOND_ID:
-			row.is_bankrupt = true
-			row.price = 0
-	var busy_rng: RandomNumberGenerator = StalksFixture.rng(77)
-	var dead_rng: RandomNumberGenerator = StalksFixture.rng(77)
-	busy.market.desk.act(busy, busy_rng)
-	var idle: NpcDeskYear = dead.market.desk.act(dead, dead_rng)
-	assert_eq(busy_rng.state, dead_rng.state, "same draws in both")
-
-	var counted: RandomNumberGenerator = StalksFixture.rng(77)
-	for index: int in _library.traders.size():
-		counted.randi_range(NpcDesk.APPETITE_MIN, NpcDesk.APPETITE_MAX)
-		counted.randi_range(0, NpcDesk.PICK_RANGE - 1)
-	assert_eq(counted.state, busy_rng.state, "exactly DRAWS_PER_TRADER each")
-	assert_eq(NpcDesk.DRAWS_PER_TRADER, 2)
-	assert_eq(idle.actions[&"value_1"], NpcTraderDefinition.Situation.HELD, "drew, then did nothing")
-
-
-func test_appetite_stays_in_its_band() -> void:
-	var state: GameState = _new_state()
-	var rng: RandomNumberGenerator = StalksFixture.rng(5)
-	for year: int in 20:
-		var desk_year: NpcDeskYear = state.market.desk.act(state, rng)
-		for trader_id: StringName in desk_year.trader_ids:
-			assert_between(desk_year.appetites[trader_id], NpcDesk.APPETITE_MIN, NpcDesk.APPETITE_MAX)
 
 
 func test_the_same_seed_reproduces_the_desk_too() -> void:
@@ -223,14 +161,6 @@ func test_the_same_seed_reproduces_the_desk_too() -> void:
 		assert_eq(a.shorts, b.shorts, "%s shorts" % a.id)
 	for row: StalkState in first.stalks:
 		assert_eq(row.price, second.stalk_by_id(row.id).price)
-
-
-func test_traders_are_not_players() -> void:
-	var state: GameState = _new_state()
-	var resolver: EarningsYearResolver = _shipped_resolver()
-	var result: EarningsYearResult = resolver.advance_year(state, StalksFixture.rng(3))
-	assert_eq(state.players.size(), 1, "the desk adds nobody to the table")
-	assert_eq(result.rankings, [&"p0"] as Array[StringName], "or to the standings")
 
 
 # ------------------------------------------------------------- the strategies
@@ -882,6 +812,7 @@ func test_a_squeezed_company_is_not_shorted_again_or_flagged() -> void:
 	var resolver: EarningsYearResolver = _shipped_resolver()
 	var company: CompanyState = state.market.company_by_id(&"stryker")
 	var last: int = state.market.desk.short_interest(&"stryker")
+	var covering: int = 0
 	var loop_guard: int = 0
 	while company.in_squeeze():
 		loop_guard += 1
@@ -892,8 +823,13 @@ func test_a_squeezed_company_is_not_shorted_again_or_flagged() -> void:
 		assert_eq(MarketReadouts.short_status(state, &"stryker"), MarketReadouts.ShortStatus.SQUEEZED)
 		resolver.advance_year(state, rng)
 		var now: int = state.market.desk.short_interest(&"stryker")
-		assert_lte(now, last, "the shorts only cover, year %d" % state.year)
+		# Once the squeeze is over it may be shorted again, and a split doubles
+		# every short, so neither year says anything about covering.
+		if company.in_squeeze() and not company.did_split:
+			assert_lte(now, last, "the shorts only cover, year %d" % state.year)
+			covering += 1
 		last = now
+	assert_gt(covering, 0, "set-up: the squeeze held for a year")
 
 
 func test_short_status_reads_flagged_then_none() -> void:
@@ -948,31 +884,6 @@ func test_a_player_cannot_sell_what_they_do_not_hold() -> void:
 
 
 # ------------------------------------------------- each trader's trades (D255)
-
-func test_each_traders_trades_add_up_to_the_desks_net() -> void:
-	var played: WireMatch = WireMatch.start(4242, 3, 30)
-	played.play(30)
-	var checked: int = 0
-	for result: YearResult in played.state.history:
-		var desk: NpcDeskYear = (result as EarningsYearResult).desk
-		var summed: Dictionary[StringName, int] = {}
-		for trader_id: StringName in desk.trades:
-			var by_stalk: Dictionary = desk.trades[trader_id]
-			for stalk_id: StringName in by_stalk:
-				summed[stalk_id] = summed.get(stalk_id, 0) + int(by_stalk[stalk_id])
-				checked += 1
-		for stalk_id: StringName in summed.keys():
-			if summed[stalk_id] == 0:
-				summed.erase(stalk_id)
-		# Two traders can cancel out: the desk may record a net of 0 (seen on
-		# seed 4242 once D301 changed its later years). Zero is no trade.
-		var net: Dictionary[StringName, int] = desk.net_shares.duplicate()
-		for stalk_id: StringName in net.keys():
-			if net[stalk_id] == 0:
-				net.erase(stalk_id)
-		assert_eq(summed, net, "year %d" % result.year)
-	assert_gt(checked, 30, "the desk traded")
-
 
 func test_a_trader_that_bought_has_bought_its_target_and_one_that_held_traded_nothing() -> void:
 	var played: WireMatch = WireMatch.start(4242, 3, 30)

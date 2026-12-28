@@ -13,7 +13,7 @@ var _library: ContentLibrary = null
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_library.load_fundamentals()
 
 
@@ -49,7 +49,7 @@ func test_every_kind_of_reply_has_help_an_example_and_its_slots() -> void:
 	var kinds: int = 0
 	for strategy: Dictionary in page["strategies"]:
 		assert_ne(strategy["rule"], "", strategy["key"])
-		assert_eq((strategy["traders"] as Array).size(), 3, strategy["key"])
+		assert_false((strategy["traders"] as Array).is_empty(), strategy["key"])
 		for type: Dictionary in strategy["types"]:
 			kinds += 1
 			var label: String = "%s %s" % [strategy["key"], type["label"]]
@@ -62,7 +62,11 @@ func test_every_kind_of_reply_has_help_an_example_and_its_slots() -> void:
 				assert_ne(slot["meaning"], "", "%s %s" % [label, slot["slot"]])
 				assert_false(String(slot["sample"]).contains("{"), "%s %s has a sample" % [label, slot["slot"]])
 				assert_true((page["longest"] as Dictionary).has(slot["slot"]), "%s has a longest value" % slot["slot"])
-	assert_eq(kinds, 159, "20 for each trader type, 19 for SHORT")
+	var expected: int = 0
+	for strategy: NpcStrategy.Value in NpcStrategy.ALL:
+		for topic: NpcChatLine.Topic in NpcChatLine.Topic.values():
+			expected += NpcChatLine.cases_for(topic, strategy).size()
+	assert_eq(kinds, expected, "every kind of reply the game has")
 
 
 ## The slots offered are ones the game's own check accepts: a line made of all

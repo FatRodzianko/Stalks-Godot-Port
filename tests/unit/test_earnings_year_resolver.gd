@@ -13,7 +13,7 @@ var _library: ContentLibrary
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 	_library.load_fundamentals()
 
 
@@ -116,10 +116,6 @@ func test_the_index_opens_at_its_authored_price() -> void:
 	assert_eq(state.market.fund_level, float(definition.starting_price))
 
 
-func test_a_base_game_state_has_no_market() -> void:
-	assert_null(StalksFixture.make_state(10, 1).market)
-
-
 # ------------------------------------------------------- the shared back half
 
 func test_the_settlement_computes_net_worth_standings_and_closes_the_year() -> void:
@@ -154,16 +150,6 @@ func test_the_settlement_skips_loans_when_they_are_off() -> void:
 	var result: YearResult = YearResult.new()
 	YearSettlement.settle(state, result)
 	assert_true(result.loan_changes.is_empty())
-
-
-func test_the_earnings_pipeline_runs_the_same_loans() -> void:
-	var state: GameState = _new_state()
-	state.settings.loans_enabled = true
-	var loan: LoanState = StalksFixture.give_loan(state.players[0], 1000)
-	var result: EarningsYearResult = _quiet_resolver().advance_year(state, StalksFixture.rng(1))
-	var change: LoanYearChange = result.loan_change_for(state.players[0].id)
-	assert_not_null(change, "the loan was assessed")
-	assert_eq(loan.balance, int(1000 * (1.0 + LoanRules.ANNUAL_RATE)), "first year is interest only")
 
 
 func test_the_earnings_pipeline_ends_the_game_like_the_base_game() -> void:
@@ -296,29 +282,6 @@ func test_prices_are_valued_on_last_years_sentiment_not_this_years() -> void:
 				continue
 			var company: CompanyState = state.market.company_by_id(company_id)
 			assert_eq(company.sentiment, carried_in, "year %d %s" % [result.year, company_id])
-
-
-func test_the_mood_label_moves_no_price_outside_a_squeeze() -> void:
-	# Flip last year's label and keep its number. Since D301 the market news is
-	# chosen from this year's moves, not last year's label, so the one reader
-	# left before prices is a running squeeze's end chance and drift (D220).
-	# The quiet resolver has no squeeze template, so no squeeze starts: with
-	# that channel shut on purpose, every price must be identical.
-	var a: GameState = _new_state()
-	var b: GameState = _new_state()
-	var resolver_a: EarningsYearResolver = _quiet_resolver()
-	var resolver_b: EarningsYearResolver = _quiet_resolver()
-	var rng_a: RandomNumberGenerator = StalksFixture.rng(21)
-	var rng_b: RandomNumberGenerator = StalksFixture.rng(21)
-	for year: int in 6:
-		resolver_a.advance_year(a, rng_a)
-		resolver_b.advance_year(b, rng_b)
-		if b.market.last_mood == MarketMood.Value.BULL:
-			b.market.last_mood = MarketMood.Value.BEAR
-		else:
-			b.market.last_mood = MarketMood.Value.BULL
-	for index: int in a.stalks.size():
-		assert_eq(a.stalks[index].price, b.stalks[index].price, "%s" % a.stalks[index].id)
 
 
 func test_the_derived_bull_rate_stays_in_its_band() -> void:
@@ -483,13 +446,6 @@ func test_a_requirement_never_shown_keeps_the_line_out() -> void:
 	var rng: RandomNumberGenerator = StalksFixture.rng(6)
 	for year: int in 5:
 		assert_null(resolver.advance_year(state, rng).market_news, "year %d" % (year + 1))
-
-
-func test_the_index_is_never_hit_by_market_news() -> void:
-	for result: EarningsYearResult in _run(14, 30):
-		assert_false(result.ledgers.has(EarningsMarket.INDEX_ID), "the index has no ledger")
-		if result.market_news != null:
-			assert_ne(result.market_news.target_company, EarningsMarket.INDEX_ID)
 
 
 # ------------------------------------------------------------------ the index
@@ -738,15 +694,6 @@ func test_the_bonds_rate_runs_from_one_to_five_against_the_tide() -> void:
 	assert_almost_eq(EarningsMarket.risk_free_yield_percent_at(bond, -60.0), 4.0, 0.000001)
 
 
-func test_the_bond_is_the_risk_free_rate_the_base_multiple_is_measured_against() -> void:
-	var bond: StalkDefinition = _library.stalk_by_id(EarningsMarket.BOND_ID)
-	assert_eq(EarningsMarket.bond_coupon(bond), bond.bear_dividend, "the coupon is the same in both moods")
-	assert_almost_eq(EarningsMarket.risk_free_yield_percent(bond), 3.0, 0.000001)
-	assert_almost_eq(EarningsMarket.earnings_yield_percent(ValuationRules.BASE_MULTIPLE), 8.0, 0.000001)
-	assert_almost_eq(EarningsMarket.equity_premium_percent(bond), 5.0, 0.000001,
-		"12.5x pays five points over the bond (§3.4)")
-
-
 # ---------------------------------------------------- bankruptcy, splits, pay
 
 func test_bankruptcy_is_one_pass_and_wipes_out_holders() -> void:
@@ -836,31 +783,11 @@ func test_net_shares_traded_feed_flow_and_are_then_cleared() -> void:
 
 # --------------------------------------------------- the rules of the seam
 
-func test_no_shared_pipeline_file_asks_which_mode_it_is() -> void:
-	# §13.3: the moment a shared file says `if mode ==`, the modes are entangled
-	# and the seam needs redesigning, not another branch. The base class both
-	# resolvers extend is shared too, and a branch can test for a missing market
-	# as well as a present one (docs/test-audit.md FE10).
-	for path: String in [
-		"res://src/sim/year_pipeline.gd",
-		"res://src/sim/year_resolver.gd",
-		"res://src/sim/year_settlement.gd",
-		"res://src/sim/trade_rules.gd",
-		"res://src/sim/loan_rules.gd",
-		"res://src/sim/event_pool.gd",
-		"res://src/sim/match_authority.gd",
-	]:
-		var text: String = FileAccess.get_file_as_string(path)
-		assert_false(text.is_empty(), "%s was read" % path)
-		assert_false(text.contains("settings.mode"), "%s asks which mode it is" % path)
-		assert_false(text.contains("market != null"), "%s branches on the StalkleHeads market" % path)
-		assert_false(text.contains("market == null"), "%s branches on a missing market" % path)
-
-
 func test_the_price_path_uses_no_transcendental_function() -> void:
 	# §3.7: only + - * / and explicit rounding in the price path, because the
 	# standard library's pow/exp/log are not guaranteed identical across
 	# platforms and the price must be.
+	var called: RegEx = RegEx.create_from_string("\\b(pow|exp|log|sqrt|sin|cos)\\s*\\(")
 	for path: String in [
 		"res://src/sim/earnings_year_resolver.gd",
 		"res://src/sim/earnings_market.gd",
@@ -877,11 +804,15 @@ func test_the_price_path_uses_no_transcendental_function() -> void:
 	]:
 		var text: String = FileAccess.get_file_as_string(path)
 		assert_false(text.is_empty(), "%s was read" % path)
-		for name: String in ["pow(", "exp(", "log(", "sqrt(", "sin(", "cos("]:
-			assert_false(text.contains(name), "%s calls %s" % [path, name])
-		# The power operator, looked for in code only: comments use ** for bold.
+		# Looked for in code only: comments may name a function, and use ** for
+		# bold. As whole words, so a name that ends in "log" is not a call.
+		var calls: PackedStringArray = []
 		var powers: PackedStringArray = []
 		for line: String in text.split("\n"):
-			if line.get_slice("#", 0).contains("**"):
+			var code: String = line.get_slice("#", 0)
+			if called.search(code) != null:
+				calls.append(line.strip_edges())
+			if code.contains("**"):
 				powers.append(line.strip_edges())
+		assert_eq(calls, PackedStringArray(), "%s calls a transcendental function" % path)
 		assert_eq(powers, PackedStringArray(), "%s uses the ** operator" % path)

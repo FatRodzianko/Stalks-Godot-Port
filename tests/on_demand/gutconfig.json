@@ -1,0 +1,11 @@
+{
+  "dirs": [
+    "res://tests/on_demand"
+  ],
+  "include_subdirs": false,
+  "prefix": "test_",
+  "suffix": ".gd",
+  "log_level": 1,
+  "should_exit": true,
+  "pre_run_script": "res://tests/fixtures/test_run_setup.gd"
+}

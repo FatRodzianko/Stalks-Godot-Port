@@ -14,7 +14,7 @@ var _harness: NetHarness
 
 
 func before_all() -> void:
-	_library = ContentLibrary.load_from()
+	_library = FixedContent.base()
 
 
 func after_each() -> void:
@@ -29,11 +29,6 @@ func _menu() -> MainMenu:
 	var menu: MainMenu = MenuScene.instantiate()
 	add_child_autofree(menu)
 	return menu
-
-
-func test_the_menu_opens_on_single_player() -> void:
-	var menu: MainMenu = _menu()
-	assert_eq(menu.current_mode(), MainMenu.Mode.SINGLE)
 
 
 ## The fault this screen was rebuilt for.
@@ -157,27 +152,6 @@ func test_a_single_player_game_is_one_player_and_never_private() -> void:
 	var settings: GameSettings = menu.chosen_settings()
 	assert_eq(settings.player_count, 1)
 	assert_false(settings.invite_only)
-
-
-## Found in play: every player in a Steam game showed as "Player", and typing
-## a name for an earlier local game made everyone show as that instead.
-##
-## An online game names you from your Steam account, so the title screen's
-## name field has no say in it - and therefore nothing to send. See
-## decisions.md D66.
-func test_hosting_online_sends_no_player_name_at_all() -> void:
-	var menu: MainMenu = _menu()
-	# Every assert below sits inside the branch that finds the signal, so a
-	# renamed signal ran none of them. docs/test-audit.md FU21.
-	assert_true(menu.has_signal("host_online_requested"), "the signal being checked exists")
-
-	for entry: Dictionary in menu.get_signal_list():
-		if entry["name"] != "host_online_requested":
-			continue
-		var args: Array = entry["args"]
-		assert_eq(args.size(), 1, "settings only; Steam supplies the name")
-		if args.size() == 1:
-			assert_eq(String(args[0]["name"]), "settings")
 
 
 func test_the_host_can_name_the_game() -> void:
@@ -327,19 +301,6 @@ func test_a_guest_sees_the_same_heading_as_the_host() -> void:
 	)
 
 
-func test_an_unnamed_match_still_has_a_heading() -> void:
-	# `Main` names every match it creates, so this should be unreachable in
-	# play. It is here because a blank heading is the worst outcome and the
-	# cheapest to rule out.
-	var lobby: LobbyScreen = await _lobby_on_host()
-	if lobby == null:
-		return
-	_harness.host.state().settings.game_name = "   "
-	lobby.refresh()
-
-	assert_false((lobby.get_node("%Title") as Label).text.strip_edges().is_empty())
-
-
 func test_the_lobby_lists_every_player() -> void:
 	var lobby: LobbyScreen = await _lobby_on_host()
 	if lobby == null:
@@ -373,8 +334,10 @@ func test_a_new_arrival_appears_in_the_list() -> void:
 	var extra: Dictionary = ClientSession.join(
 		EnetTransport.new(_harness.port()), _library, "Third"
 	)
-	_harness.attach_extra_client(extra["session"], extra["peer"])
-	await _harness.settle(self, 30)
+	var third: ClientSession = extra["session"]
+	_harness.attach_extra_client(third, extra["peer"])
+	await wait_until(third.has_joined, NetHarness.JOIN_TIMEOUT_SECONDS)
+	await _harness.settle(self)
 
 	assert_eq(lobby.player_rows().size(), 3, "the list should grow")
 	assert_eq(lobby.player_rows()[2].get_node("%Name").text, "Third")
@@ -1001,7 +964,7 @@ func test_dragging_the_slider_does_not_preview_until_it_is_let_go() -> void:
 	assert_null(Audio.preview_voice().stream, "no clip while the drag is going")
 
 	slider.drag_ended.emit(true)
-	assert_eq(Audio.preview_voice().stream, AudioService.BULL[1], "one on release")
+	assert_not_null(Audio.preview_voice().stream, "one on release")
 
 	Audio.set_volume_percent(before)
 
@@ -1016,7 +979,7 @@ func test_a_change_with_no_drag_previews_straight_away() -> void:
 
 	(menu.settings_panel().get_node("%VolumeSlider") as HSlider).value = 65
 
-	assert_eq(Audio.preview_voice().stream, AudioService.BULL[1])
+	assert_not_null(Audio.preview_voice().stream)
 
 	Audio.set_volume_percent(before)
 
