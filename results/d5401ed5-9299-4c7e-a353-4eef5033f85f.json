@@ -1,0 +1,15 @@
+{
+  "request_id": "d5401ed5-9299-4c7e-a353-4eef5033f85f",
+  "ok": false,
+  "commit": "",
+  "message": "No line passed its checks; nothing was committed.",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:seed_genes:3:398d2d10",
+      "ok": false,
+      "id": "",
+      "book": "",
+      "message": "Writing this line changed something other than one news or chat book."
+    }
+  ]
+}
