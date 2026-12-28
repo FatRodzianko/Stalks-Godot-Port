@@ -5,8 +5,10 @@
 #
 # Writes every line of the batch in $REQUEST and checks each one, on top of the
 # lines before it that passed (git's index holds those). A line that fails is
-# undone and reported, and the rest go on. Commits nothing: it leaves, in
-# /tmp/work/out, for the `commit` job:
+# undone and reported, and the rest go on. Only news and chat books are looked at
+# and handed on: anything else that differs from main, such as the files Godot's
+# import makes, is left behind when this machine is thrown away (D460).
+# Commits nothing: it leaves, in /tmp/work/out, for the `commit` job:
 # - batch.patch: the change the passing lines make, as a git patch;
 # - base.txt: the commit of main it was checked on;
 # - batch_result.json: what happened to each line.
@@ -15,8 +17,9 @@
 # each request as tools/news_inbox/news_request.gd reads it.
 
 set -u
+. "$(dirname "$0")/run_page.sh"
 GODOT="$HOME/godot/$GODOT_BIN"
-WORK=/tmp/work
+WORK="${NEWS_WORK:-/tmp/work}"  # NEWS_WORK: only for test_check_batch.sh
 OUT="$WORK/out"
 LINES="$WORK/lines.json"
 MAX_LINES=60
@@ -28,24 +31,31 @@ echo '[]' > "$LINES"
 git rev-parse HEAD > "$OUT/base.txt"
 : > "$OUT/batch.patch"
 
-finish() { # message
+finish() { # message, and "error" when the run fails
+	local refused
 	jq -n --arg id "$REQUEST_ID" --arg message "$1" --slurpfile lines "$LINES" \
 		'{request_id: $id, ok: false, commit: "", message: $message, lines: $lines[0]}' > "$OUT/batch_result.json"
 	echo "$1"
+	summarize "$1" "$LINES"
+	refused=$(jq '[.[] | select(.ok | not)] | length' "$LINES")
+	if [ "$refused" -gt 0 ]; then
+		annotate "${2:-warning}" "$refused of $(jq length "$LINES") line(s) not saved. First reason: $(jq -r '[.[] | select(.ok | not)][0].message' "$LINES")"
+	elif [ -n "${2:-}" ]; then
+		annotate "$2" "$1"
+	fi
 }
 
 fail() { # message
-	finish "$1"
+	finish "$1" error
 	exit 1
 }
 
 record() { # key, ok (true/false), news id, book, message
 	jq --arg key "$1" --argjson ok "$2" --arg id "$3" --arg book "$4" --arg message "$5" \
 		'. + [{key: $key, ok: $ok, id: $id, book: $book, message: $message}]' "$LINES" > "$LINES.tmp" && mv "$LINES.tmp" "$LINES"
-	# printf, and the key and message on a line of their own after a prefix:
-	# nothing a request chose can start a line of the log, where "::" would be
-	# read as a workflow command (D358).
-	printf 'line %s: %s\n' "$1" "$5" | tr -cd '[:print:]\n'
+	# On one line, after a prefix: nothing a request chose can start a line of
+	# the log, where "::" would be read as a workflow command (D358).
+	printf 'line %s: %s\n' "$1" "$(one_line "$5")"
 }
 
 # The line's own result from apply_request.gd / verify_request.gd.
@@ -57,11 +67,11 @@ record_result() { # key, ok
 	fi
 }
 
-# Every section header the change adds must be a plain news or chat block or a script
-# from src/data/. Checked here as well as in NewsBookTextWriter, before the
+# Every section header the change adds to a book must be a plain news or chat
+# block or a script from src/data/. Checked here as well as in NewsBookTextWriter, before the
 # check step loads the book: Godot runs a GDScript section's code on load.
 unsafe_headers() {
-	git diff -U0 | grep -E '^\+\[' | grep -vE \
+	git diff -U0 -- src/data/news src/data/chat | grep -E '^\+\[' | grep -vE \
 		-e '^\+\[sub_resource type="Resource" id="[A-Za-z0-9_-]+"\]$' \
 		-e '^\+\[ext_resource type="Script" uid="uid://[a-z0-9]+" path="res://src/data/[a-z_]+\.gd" id="[A-Za-z0-9_]+"\]$'
 }
@@ -105,18 +115,19 @@ for ((i = 0; i < count; i++)); do
 		record_result "$key" false
 		continue
 	fi
-	# Exactly one news or chat book may have changed since the lines before, and no
-	# file may have appeared.
-	changed=$(git diff --name-only)
-	appeared=$(git ls-files --others --exclude-standard)
-	if [ -n "$appeared" ] || [ "$(printf '%s\n' "$changed" | grep -c .)" -ne 1 ] \
-		|| ! printf '%s' "$changed" | grep -qE '^src/data/(news|chat)/[a-z_]+\.tres$'; then
+	# Hand on the one book the line belongs in, and nothing else.
+	book=$(jq -r '.book // ""' "$WORK/state.json")
+	book="${book#res://}"
+	if [[ ! "$book" =~ ^src/data/(news|chat)/[a-z_]+\.tres$ ]]; then
 		git checkout --quiet -- .
-		git clean --quiet -fd
-		record "$key" false "" "" "Writing this line changed something other than one news or chat book."
+		record "$key" false "" "" "The news tool did not say which news or chat book it wrote."
 		continue
 	fi
-	git add -- "$changed"
+	if git diff --quiet -- "$book"; then
+		record "$key" false "" "" "Nothing to save: this matches what is already in the game."
+		continue
+	fi
+	git add -- "$book"
 	record_result "$key" true
 	passed=$((passed + 1))
 done

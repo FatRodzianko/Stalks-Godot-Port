@@ -1230,6 +1230,18 @@ hand (manual-testing.md, BX).
   `chained` as the local report, the required kinds adding up to the page's
   own total.
 
+**What `tools/news_inbox/test_check_batch.sh` covers** (D460). The workflow's bash
+scripts, in a small repository of its own with a stand-in for Godot. GitHub runs it
+(**Actions**, **News tools test**) when one of those scripts changes, on any branch. It
+needs `jq`, so it does not run in Git Bash on Windows as installed.
+- files Godot's import made or edited do not stop a line, and are not saved;
+- anything else the tool touches is left behind;
+- a script hidden in any news or chat book is refused;
+- an edit that changes nothing says so;
+- one refused line does not stop the rest;
+- the reason reaches the run's page once, on one line;
+- the commit job by itself refuses any file but a news or chat book.
+
 **What `test_news_inbox_chat.gd` covers** (D441):
 - every kind of reply (159) has help, an example, and a meaning and a sample for
   each slot; the states add up to the coverage report's;

@@ -1255,6 +1255,13 @@ check the line, and edit it again. Nothing is written over.
 
 A line that fails its check goes back on the ready list with the reason. Tap
 **Change**, fix it, save, and send again. Nothing that failed is committed.
+**Nothing to save** means an edit has the same words as the line already in the
+game: tap **Change**, then **Remove from ready**.
+
+**See the run on GitHub** opens the run's page. The reason is under
+**Annotations**, and every line of the batch is in the summary below it. GitHub
+also writes "Process completed with exit code 1" there; that only says the run
+failed, not why (D460).
 
 **If `main` changes during a batch** (a push from the PC while the page is
 waiting), nothing is committed and every line goes back to the ready list with

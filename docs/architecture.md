@@ -2040,7 +2040,9 @@ How a save flows:
 3. The **check** job, with no write access and no token in its checkout,
    runs `check_batch.sh`: for each line, `apply_request.gd` (build and write)
    then `verify_request.gd` (check, in a fresh process). It keeps the lines
-   that pass and hands on a patch, not a commit (D358).
+   that pass and hands on a patch, not a commit (D358). It looks only at the
+   news and chat books: other files that differ from `main`, such as those
+   Godot's import makes, are ignored (D460).
 4. The **commit** job runs no Godot. `commit_batch.sh` checks the patch again
    as text (news books only, no section but a news block, made on the `main`
    it is going onto), then commits and pushes it.
@@ -2067,6 +2069,8 @@ How a save flows:
 | `tools/news_inbox/apply_request.gd`, `verify_request.gd` | The two headless steps for one line |
 | `tools/news_inbox/export_page_data.gd` | Writes `coverage.json`: the grid, each cell's fixed fields and tokens, the placeholders and inbox lines |
 | `tools/news_inbox/check_batch.sh`, `commit_batch.sh`, `publish_data.sh` | The workflow's three jobs (bash, GitHub's Linux machine only) |
+| `tools/news_inbox/run_page.sh` | Shared by the first two: puts the reason a line was not saved on the run's page (D460) |
+| `tools/news_inbox/test_check_batch.sh`, `.github/workflows/news-tools-test.yml` | Tests of those scripts with a stand-in for Godot, run on GitHub when they change (D460) |
 | `tools/news_inbox/web/index.html`, `app.js`, `app.css` | The page. Script and styles are files of their own so its Content Security Policy can refuse any inline script (D358) |
 | `tools/news_inbox/pull.ps1` | The PC's pull, refusing while Godot has this project open or when a workflow commit holds anything but news |
 | `tools/news_inbox/godot_processes.ps1` | Which running Godot has this project open, read from each process's command line (D362) |

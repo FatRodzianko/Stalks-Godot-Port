@@ -13550,7 +13550,8 @@ no one check has to be perfect:
    `[resource]`.
 4. `check_batch.sh` checks the same allow-list on each line's diff **before**
    Godot loads the book again, and that each line changed exactly one book
-   and made no new file.
+   and made no new file. *(The second half was removed by D460: it refused
+   lines because of files Godot itself makes.)*
 5. **The job that runs Godot cannot push.** The workflow is three jobs:
    `check` (read-only, no token in its checkout) writes a patch; `commit`
    (may push, runs no Godot) checks the patch again as plain text: news books
@@ -17963,3 +17964,40 @@ list of files and the typed `yes` are the only protection.
 **Checked:** real release exports in Windows PowerShell 5.1 and PowerShell 7, and both
 answers to both questions, in scratch folders. **Not checked:** the real `steamcmd`; a
 stand-in program took its place.
+
+### D460 - The news workflow looks only at news and chat books
+
+**Date:** 2026-12-28. **Asked for by:** the owner, after one news line was refused with
+"Writing this line changed something other than one news or chat book".
+
+**What happened.** Four store images were committed without the `.import` files Godot
+makes beside every image. Each batch starts from a fresh checkout of `main`, so Godot's
+import made those four files there every time. `check_batch.sh` refused any line after
+which the checkout held a new file (D358) or more than one changed file (D357). It never
+allowed for changes that were there before the line was written, so it blamed the line.
+
+- **That check is removed, not repaired.** It guarded nothing the rest does not: the
+  writer writes one book, `verify_request.gd` refuses a line if any other line changed,
+  and `commit_batch.sh` refuses a patch that touches any file but a news or chat book.
+  In the 49 batch results kept, no refusal by it is known to have been a real fault.
+- **`check_batch.sh` stages the one book the line was written to** (`book` in
+  `state.json`) and nothing else. Whatever else differs from `main` is ignored, and goes
+  when the machine does.
+- **The hidden-script check reads only the news and chat folders.** It read every changed
+  file, so a section Godot added to `project.godot`, say, would have refused the line in
+  the same way.
+- **An edit that changes nothing says so.** It used to get the same message.
+- **The reason is on the run's page.** GitHub shows only "Process completed with exit
+  code 1" for a script that fails, and always will; `run_page.sh` adds an annotation with
+  the first reason and a summary with every line. When nothing passed, the commit job no
+  longer fails as well: the check job already has.
+
+**What this gives up:** if the writer ever touched an unrelated file, nobody would be
+told. The change would still not be saved.
+
+**Rules out:** refusing a line because of the state of files it has nothing to do with.
+
+**Checked:** `test_check_batch.sh`, which `news-tools-test.yml` runs on GitHub whenever
+these scripts change; and with the real Godot, the refused line itself, a batch of seven
+(every kind of news, a whisper, a chat reply and two edits), and a script planted in a
+book, which is still refused.

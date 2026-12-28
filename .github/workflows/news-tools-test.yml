@@ -1,0 +1,23 @@
+# Tests the News inbox workflow's scripts whenever they change, on any branch
+# (decisions.md D460). Saves nothing and may only read the repository.
+
+name: News tools test
+
+on:
+  push:
+    paths:
+      - 'tools/news_inbox/*.sh'
+      - '.github/workflows/news-tools-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tools/news_inbox/test_check_batch.sh

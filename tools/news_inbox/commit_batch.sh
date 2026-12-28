@@ -9,8 +9,10 @@
 # result the page reads, with the commit filled in when there is one.
 
 set -u
+. "$(dirname "$0")/run_page.sh"
 IN="${IN:-/tmp/batch}"
-OUT=/tmp/work/result
+WORK="${NEWS_WORK:-/tmp/work}"  # NEWS_WORK: only for test_check_batch.sh
+OUT="$WORK/result"
 RESULT="$OUT/batch_result.json"
 mkdir -p "$OUT"
 
@@ -26,6 +28,7 @@ fail() { # message
 			'{request_id: $id, ok: false, commit: "", message: $message, lines: []}' > "$RESULT"
 	fi
 	echo "$1"
+	annotate error "$1"
 	exit 1
 }
 
@@ -38,8 +41,9 @@ if [ ! -f "$IN/batch_result.json" ] || ! jq -e '.lines | type == "array"' "$IN/b
 fi
 jq --arg id "$REQUEST_ID" '.request_id = $id' "$IN/batch_result.json" > "$RESULT"
 if [ ! -s "$IN/batch.patch" ]; then
+	# The check job has already failed the run and said why.
 	echo "Nothing passed; nothing to commit."
-	exit 1
+	exit 0
 fi
 
 # The patch must change existing news or chat books and nothing else: no new, deleted
@@ -76,8 +80,8 @@ count=$(jq '[.lines[] | select(.ok)] | length' "$RESULT")
 {
 	printf 'News (phone): %d line(s)\n\n' "$count"
 	jq -r '.lines[] | select(.ok) | "\(.id) (\(.book))"' "$RESULT"
-} > /tmp/work/message.txt
-git commit --quiet -F /tmp/work/message.txt || fail "The commit failed; nothing was committed."
+} > "$WORK/message.txt"
+git commit --quiet -F "$WORK/message.txt" || fail "The commit failed; nothing was committed."
 commit=$(git rev-parse HEAD)
 if [ "$commit" = "$base" ]; then
 	fail "The commit failed; nothing was committed."
