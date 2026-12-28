@@ -1,0 +1,15 @@
+{
+  "request_id": "e78ab6b4-e836-4bfe-bc52-dec869d66acb",
+  "ok": true,
+  "commit": "8a8ed321357744381eb6fe85a364232422e70c29",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:seed_genes:3:398d2d10",
+      "ok": true,
+      "id": "mkt_any_any_p96",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p96 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
