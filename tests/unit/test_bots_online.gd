@@ -184,6 +184,42 @@ func test_bots_play_on_unchanged_under_a_new_host() -> void:
 			assert_eq(_positions(after.state()), _positions(before.state()))
 
 
+# --------------------------------------------------------------- the rematch
+
+func test_a_rematch_brings_the_bots_and_a_fresh_start_for_them() -> void:
+	for mode: GameMode.Value in GameMode.ALL:
+		var harness: NetHarness = _lobby(2, mode)
+		assert_true(await harness.await_join(self))
+		await harness.begin_match(self)
+		harness.host.set_ready(&"p0", true)
+		harness.client.set_ready(harness.client.local_player_id(), true)
+		await harness.settle(self)
+		harness.host.state().is_over = true
+		harness.host._broadcast_state(&"")
+		await harness.settle(self)
+
+		harness.host.offer_rematch()
+		var bots: Array[String] = ["Host", "Bot 1", "Bot 2"]
+		assert_eq(_names(harness.host.state()), bots)
+		assert_true(harness.host.state().players[1].is_bot)
+		assert_true(harness.host.state().players[1].holdings.is_empty())
+		# Full, so the returning guest has to be let in ahead of a bot.
+		assert_eq(harness.host.add_bot(), "")
+		await harness.settle(self)
+		harness.client.join_rematch()
+		await harness.settle(self, 10)
+		var seated: Array[String] = ["Host", "Bot 1", "Bot 2", "Guest"]
+		assert_eq(_names(harness.client.state()), seated)
+
+		await harness.begin_match(self)
+		harness.host.set_ready(&"p0", true)
+		harness.client.set_ready(harness.client.local_player_id(), true)
+		await harness.settle(self)
+		assert_eq(harness.client.state().year, 1, "the new match plays")
+		assert_gt(harness.client.state().player_by_id(&"p1").held_stalk_ids().size(), 0)
+		assert_eq(_positions(harness.client.state()), _positions(harness.host.state()))
+
+
 # ------------------------------------------------------------- a loaded game
 
 func test_a_loaded_games_bot_is_here_and_its_seat_is_not_given_away() -> void:

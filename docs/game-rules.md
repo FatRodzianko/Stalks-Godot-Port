@@ -1249,7 +1249,7 @@ really trading. **Difference** is one less the other, in points, from the two as
 
 ## 18. Bots — **not in the original**
 
-A match can have up to nine **bots**: players the game plays (decisions.md D462 to D464).
+A match can have up to nine **bots**: players the game plays (decisions.md D462 to D465).
 
 **A bot is a player in every rule about money.** It starts with the same cash, trades at
 the same prices, is paid the same dividends, can borrow, can go broke, is ranked, and can
@@ -1270,6 +1270,7 @@ and its own cash, stalks and loan. Nothing about what comes next.
   bot's place. A lobby full of people is full.
 - No bot joins or leaves once the match has started. If the host leaves, the bots play on
   under the next host.
+- **A rematch** starts with as many bots as the finished match had.
 - **In a loaded game's lobby** the host can give an empty seat to a bot (ADD BOT on its
   row), or free a bot's seat for a person (FREE SEAT). The seat keeps its money and stalks.
 

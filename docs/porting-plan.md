@@ -13,7 +13,7 @@ Phased schedule for the port. Rules are in `game-rules.md`; structure is in
 - **Open:** the port is on a Steam beta branch; replacing the published game
   on the default branch is a separate decision
   ([publishing.md](publishing.md) §6).
-- **Being built:** bot players, in four phases (Phase 8, decisions.md D462).
+- **Bot players** are done, in both games, alone and online (Phase 8, decisions.md D462).
 
 **Scope comes from the original game, not from `game-rules.md`.** That document
 specifies the economy exhaustively and says almost nothing about menus, settings, the
@@ -1021,20 +1021,20 @@ private unless asked for.
 nothing while the alternative is choosing for everybody. Note the redaction tests
 in `test_state_sync.gd` encode the current rule and will need to express both.
 
-### Bot players — **phases 1 to 3 of 4 done 2026-12-29**
+### Bot players — **done 2026-12-29**
 
-Asked for by the owner. See decisions.md D462 to D464, and game-rules.md §18.
+Asked for by the owner. See decisions.md D462 to D465, and game-rules.md §18.
 
 1. **Single-player, base game: done, confirmed in play.** A Bots box on the setup page, 0 to 9; the bots'
    decisions; saving, loading, PLAY AGAIN and "just one more turn" with bots.
 2. **Single-player, StalkleHeads: done, confirmed in play.** Each bot blends two of the desk traders'
    strategies and holds a few companies. Bots are left out of whispers and the messages
    page. `tools/bot_report.gd` measures how bots do, in either mode.
-3. **Online: done**, not yet tried over Steam. The host adds and removes bots in the lobby, up to the player limit. A
+3. **Online: done, confirmed in play** on one computer, not yet tried over Steam. The host adds and removes bots in the lobby, up to the player limit. A
    person joining a full lobby takes the last added bot's place. In a loaded game's
    lobby, the host can free a bot's seat, or give a missing player's seat to a bot. Bots
    stay when the host leaves, and in saved games.
-4. **Rematches** bring the bots along.
+4. **Rematches: done.** They bring the bots along.
 
 Possible later: a difficulty setting.
 

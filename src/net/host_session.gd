@@ -650,7 +650,10 @@ func rematch_asked_for_by() -> PackedStringArray:
 
 
 ## Reopens the lobby for another match: same settings, new seed, nobody seated
-## but the host.
+## but the host and as many bots as before.
+##
+## **The bots come along** (D465). They cannot press anything to join, and they
+## hold nobody up: a player coming back to a full lobby takes one's place.
 ##
 ## **The roster is not carried over, it is rebuilt from arrivals.** That is what
 ## makes a player who never answers harmless — they are not in the new roster,
@@ -684,6 +687,8 @@ func offer_rematch() -> void:
 	var host_name: String = host_seat.display_name if host_seat != null else ""
 	var host_steam_id: int = host_seat.steam_id if host_seat != null else 0
 
+	var bots: int = _authority.state.players.size() - _authority.state.people().size()
+
 	var settings: GameSettings = _authority.state.settings.duplicate() as GameSettings
 	settings.rng_seed = 0
 
@@ -710,6 +715,8 @@ func offer_rematch() -> void:
 	if not seats.is_empty():
 		seats[0].steam_id = host_steam_id
 	_authority.state.hosted_by = _host_player_id
+	for _bot: int in bots:
+		add_bot()
 
 	_rpc_rematch_offered.rpc()
 

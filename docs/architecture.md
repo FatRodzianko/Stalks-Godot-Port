@@ -173,7 +173,7 @@ no economic effect) and `AchievementRules` (read only by
 sessions' `why_not_*` pre-checks (§5.1). `EventPool` draws the base game's special
 event from a per-mood bag.
 
-**Bots** (D462 to D464) are more pure classes. `BotPlayer.play_year` is called by the
+**Bots** (D462 to D465) are more pure classes. `BotPlayer.play_year` is called by the
 session as each year opens; it makes every `PlayerState` with `is_bot` trade through
 `MatchAuthority` and ready up. `BotView` is everything a bot may know, and `BotPersonality`
 is what one bot likes in the base game. In StalkleHeads those are `BotStyle` and

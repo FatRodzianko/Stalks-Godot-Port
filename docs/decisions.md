@@ -18136,3 +18136,14 @@ match's random stream; changing a player's cash or holdings for a bot outside
   would take one for a person, and as the next host would leave it unplayed.
 
 **Rules out:** a bot counting toward the lobby's limit when a person wants in.
+
+### D465 - Bots come along to a rematch
+
+**Date:** 2026-12-29. The last phase of the bot plan (D462).
+
+- The host's reopened lobby has as many bots as the finished match, new ones with the
+  starting cash. The owner's choice. The host can remove them or add more, as in any lobby.
+- A person joining a rematch still has to choose to (D124). A bot does not, because it
+  cannot, and it never keeps a person out: with the lobby full, the last bot leaves (D464).
+
+**Not built, a possible later step:** a difficulty setting for bots.
