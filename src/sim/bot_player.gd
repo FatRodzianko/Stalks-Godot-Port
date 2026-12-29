@@ -67,22 +67,24 @@ static func ready_up(authority: MatchAuthority) -> void:
 
 
 static func _trade(authority: MatchAuthority, player: PlayerState) -> void:
-	# StalkleHeads bots sit still until they have a mind of their own (phase 2
-	# of the bot plan). The setup page does not offer them there yet.
-	if authority.state.market != null:
-		return
-
 	var match_seed: int = authority.seed_value()
-	var who: BotPersonality = BotPersonality.for_player(match_seed, player.id)
-
-	var loan: int = loan_wanted(who, BotView.of(player, authority.state))
-	if loan > 0:
-		authority.take_loan(player.id, loan)
-
-	var view: BotView = BotView.of(player, authority.state)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = ("bot-year,%d,%d,%s" % [match_seed, view.year, player.id]).hash()
-	var trades: Dictionary[StringName, int] = trades_wanted(who, view, rng)
+	rng.seed = ("bot-year,%d,%d,%s" % [match_seed, authority.state.year, player.id]).hash()
+
+	var view: BotView = null
+	var trades: Dictionary[StringName, int] = {}
+	if authority.state.market != null:
+		# StalkleHeads bots do not borrow (D463).
+		var style: BotStyle = BotStyle.for_player(match_seed, player.id)
+		view = BotView.of(player, authority.state)
+		trades = trades_towards(BotInvestor.holdings_wanted(style, view, rng), view)
+	else:
+		var who: BotPersonality = BotPersonality.for_player(match_seed, player.id)
+		var loan: int = loan_wanted(who, BotView.of(player, authority.state))
+		if loan > 0:
+			authority.take_loan(player.id, loan)
+		view = BotView.of(player, authority.state)
+		trades = trades_wanted(who, view, rng)
 
 	# Sales first: they pay for the loan payment and the purchases.
 	for stalk_id: StringName in trades:
@@ -110,30 +112,44 @@ static func loan_wanted(who: BotPersonality, view: BotView) -> int:
 	return amount
 
 
-## What to buy (above zero) and sell (below zero), by stalk. Affordable as a
-## whole once the sales are made, with this year's loan payment kept back.
+## The base game: equal money in each stalk the bot likes best. As
+## `trades_towards`.
 static func trades_wanted(
 	who: BotPersonality, view: BotView, rng: RandomNumberGenerator
 ) -> Dictionary[StringName, int]:
 	var chosen: Array[StringName] = _choose(who, view, rng)
-	var trades: Dictionary[StringName, int] = {}
+	var wanted: Dictionary[StringName, int] = {}
 	if chosen.is_empty():
+		return wanted
+	var keep_back: int = view.payment_due
+	var to_invest: int = maxi(0, percent_of(view.assets(), 100 - who.reserve_percent) - keep_back)
+	for stalk_id: StringName in chosen:
+		@warning_ignore("integer_division")
+		wanted[stalk_id] = to_invest / chosen.size()
+	return trades_towards(wanted, view)
+
+
+## What to buy (above zero) and sell (below zero), by stalk, to end up with
+## `wanted` dollars in each. Affordable as a whole once the sales are made, with
+## this year's loan payment kept back.
+static func trades_towards(
+	wanted: Dictionary[StringName, int], view: BotView
+) -> Dictionary[StringName, int]:
+	var trades: Dictionary[StringName, int] = {}
+	if wanted.is_empty():
 		return trades
 
 	var assets: int = view.assets()
-	var to_invest: int = maxi(0, _percent(assets, 100 - who.reserve_percent) - view.payment_due)
-	@warning_ignore("integer_division")
-	var each: int = to_invest / chosen.size()
-	var tidy: int = _percent(assets, TIDY_PERCENT)
+	var tidy: int = percent_of(assets, TIDY_PERCENT)
 
 	var cash: int = view.cash - view.payment_due
 	for row: BotView.Row in view.rows:
 		if row.held <= 0:
 			continue
 		var keep: int = 0
-		if chosen.has(row.id):
+		if wanted.has(row.id):
 			@warning_ignore("integer_division")
-			keep = each / row.price
+			keep = wanted[row.id] / row.price
 		var extra: int = row.held - keep
 		if extra > 0 and (keep == 0 or extra * row.price > tidy):
 			trades[row.id] = -extra
@@ -142,10 +158,10 @@ static func trades_wanted(
 	cash = _sell_more_for_the_payment(view, trades, cash)
 
 	for row: BotView.Row in view.rows:
-		if not chosen.has(row.id) or trades.has(row.id):
+		if not wanted.has(row.id) or trades.has(row.id):
 			continue
 		@warning_ignore("integer_division")
-		var short_by: int = each / row.price - row.held
+		var short_by: int = wanted[row.id] / row.price - row.held
 		if row.held > 0 and short_by * row.price <= tidy:
 			continue
 		@warning_ignore("integer_division")
@@ -184,7 +200,7 @@ static func _choose(
 		if row.held > 0:
 			score += LOYALTY
 		scored.append([score, row.id])
-	scored.sort_custom(_best_then_id)
+	scored.sort_custom(best_then_id)
 
 	var chosen: Array[StringName] = []
 	for entry: Array in scored.slice(0, who.stalks_held):
@@ -215,12 +231,14 @@ static func taste_score(taste: BotPersonality.Taste, row: BotView.Row) -> float:
 	return 0.0
 
 
-static func _percent(amount: int, percent: int) -> int:
+## `percent` hundredths of `amount`, in whole dollars.
+static func percent_of(amount: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	return amount * percent / 100
 
 
-static func _best_then_id(a: Array, b: Array) -> bool:
+## Sorts `[score, id]` pairs best first, ties by id so the order never varies.
+static func best_then_id(a: Array, b: Array) -> bool:
 	if a[0] != b[0]:
 		return a[0] > b[0]
 	return String(a[1]) < String(b[1])

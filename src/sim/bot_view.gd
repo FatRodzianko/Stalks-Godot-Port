@@ -27,6 +27,13 @@ class Row:
 	## How many this bot holds.
 	var held: int = 0
 
+	# StalkleHeads only: the figures on the COMPANY tab. The growth is this
+	# year's earnings against last year's, NAN after a loss.
+	var is_company: bool = false
+	var earnings_per_share: float = 0.0
+	var profit_growth_percent: float = NAN
+	var dividend_tenths: int = 0
+
 
 var year: int = 0
 var max_years: int = 0
@@ -37,6 +44,9 @@ var payment_due: int = 0
 
 ## The most this bot could borrow now, or 0 if it may not take a loan.
 var loan_limit: int = 0
+
+## StalkleHeads only: the mood on the MARKET tab was a bear.
+var last_year_was_bear: bool = false
 
 var rows: Array[Row] = []
 
@@ -65,7 +75,26 @@ static func of(player: PlayerState, state: GameState) -> BotView:
 		row.is_static = stalk.is_price_static()
 		row.held = player.shares_of(stalk.id)
 		view.rows.append(row)
+
+	if state.market != null:
+		view.last_year_was_bear = state.market.last_mood == MarketMood.Value.BEAR
+		for company: CompanyState in state.market.companies:
+			var shown: Row = view.row_of(company.id)
+			if shown == null:
+				continue
+			shown.is_company = true
+			shown.earnings_per_share = company.earnings_per_share()
+			shown.profit_growth_percent = company.profit_growth_percent()
+			shown.dividend_tenths = company.dividend_tenths()
 	return view
+
+
+## The row for one stalk, or null if it can no longer be bought.
+func row_of(stalk_id: StringName) -> Row:
+	for row: Row in rows:
+		if row.id == stalk_id:
+			return row
+	return null
 
 
 ## Cash and stalks together. What is owed on a loan is not taken off, because

@@ -223,7 +223,7 @@ func show_create_room(ticked: StringName) -> void:
 	if _state == null:
 		return
 	var names: Dictionary[StringName, String] = {}
-	for player: PlayerState in _state.players:
+	for player: PlayerState in _state.people():
 		if player.id != _local_id:
 			names[player.id] = player.display_name
 	_members_panel.close()
@@ -240,7 +240,7 @@ func show_members(room_id: StringName) -> void:
 	if not _open.has(room_id):
 		open_chat(room_id)
 	_members_panel.show_room(
-		_book.room(room_id), _state.players, _local_id, chat_with(room_id).message_box()
+		_book.room(room_id), _state.people(), _local_id, chat_with(room_id).message_box()
 	)
 	_draw_chats()
 
@@ -324,9 +324,9 @@ func desk_heading() -> Label:
 ## keeps their seat.
 func _rebuild_list_if_needed() -> void:
 	var ids: Array[StringName] = []
-	if _state.players.size() > 1:
+	if _state.people().size() > 1:
 		ids.append(MessageRules.ALL_PLAYERS)
-	for player: PlayerState in _state.players:
+	for player: PlayerState in _state.people():
 		ids.append(player.id)
 	ids.append_array(_book.room_ids())
 	var traders: Dictionary[StringName, NpcTraderDefinition] = {}
@@ -373,7 +373,7 @@ func _rebuild_list_if_needed() -> void:
 
 func _draw_chats() -> void:
 	var names: Dictionary[StringName, String] = {}
-	for player: PlayerState in _state.players:
+	for player: PlayerState in _state.people():
 		names[player.id] = player.display_name
 	for trader_id: StringName in _traders:
 		names[trader_id] = _traders[trader_id].display_name
@@ -418,7 +418,7 @@ func _draw_members() -> void:
 	if room == null or not _open.has(room_id):
 		_members_panel.close()
 		return
-	_members_panel.show_room(room, _state.players, _local_id, chat_with(room_id).message_box())
+	_members_panel.show_room(room, _state.people(), _local_id, chat_with(room_id).message_box())
 
 
 ## The bar over the chat with `other_id`: the name, the faint words after it,
@@ -480,7 +480,7 @@ func _draw_dots() -> void:
 		room_button.icon = StatusDot.unread(_book.unread_from(room_id) > 0)
 		room_button.set_pressed_no_signal(_open.has(room_id))
 		room_button.tooltip_text = TermTips.fit("%s: %d in the room" % [room_copy.name, room_copy.members.size()])
-	for player: PlayerState in _state.players:
+	for player: PlayerState in _state.people():
 		var button: Button = _buttons.get(player.id, null)
 		if button == null:
 			continue

@@ -63,6 +63,10 @@ func _ready() -> void:
 	var seed_at: int = args.find("--seed")
 	if seed_at >= 0 and seed_at + 1 < args.size():
 		settings.rng_seed = int(args[seed_at + 1])
+	# `--bots N`: that many bots in the match (decisions.md D462).
+	var bots_at: int = args.find("--bots")
+	if bots_at >= 0 and bots_at + 1 < args.size():
+		settings.bot_count = int(args[bots_at + 1])
 	var at: int = args.find("--audit")
 	if at >= 0 and at + 1 < args.size():
 		settings.margin_enabled = args.has("--margin")

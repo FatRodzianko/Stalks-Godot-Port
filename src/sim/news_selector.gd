@@ -799,11 +799,12 @@ static func reputation_after(state: GameState, year: int) -> SourceReputation:
 
 ## Every whisper of `year`'s round, in the order the reputation counts them:
 ## `shared`'s lines, then each player's personal ones, players by id. For the
-## host and tests only (D247).
+## host and tests only (D247). **Bots are left out** (D463): nobody hears their
+## whispers, so a source's reputation must not move because of one.
 static func round_lines_for_everyone(state: GameState, year: int, shared: WhisperRound) -> Array[WhisperRound.Line]:
 	var lines: Array[WhisperRound.Line] = shared.lines.duplicate()
 	var ids: Array[StringName] = []
-	for player: PlayerState in state.players:
+	for player: PlayerState in state.people():
 		ids.append(player.id)
 	ids.sort_custom(_by_text)
 	for id: StringName in ids:

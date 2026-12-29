@@ -18081,3 +18081,28 @@ and showed "Bot 1 (bo...". The name starting with "Bot" says the same thing ever
 **Rules out:** a bot that reads `GameState` directly to decide; a bot that draws from the
 match's random stream; changing a player's cash or holdings for a bot outside
 `MatchAuthority`.
+
+### D463 - StalkleHeads bots blend two strategies and hold a few companies
+
+**Date:** 2026-12-29. Phase 2 of the bot plan (D462).
+
+- **A blend, the owner's idea.** Each bot weighs two of the desk traders' strategies and
+  spreads its money over the 3 to 5 companies that suit it best (`BotStyle`,
+  `BotInvestor`). Before building it, 112 simulated matches were played with bots that
+  copied one strategy and one stalk, as a trader does. Their middle result was about the
+  starting $10,000 and one in ten ended under $752. Blended bots came to $17,125, with
+  one in ten under $7,879.
+- **They do not borrow on margin.** Borrowing up to 1.25 times wiped out few bots in 10
+  years but about one in ten over 25 (a small sample, 16 matches). A player's margin
+  choices are their own; a bot's would mostly be a way to lose.
+- **Their trades move prices exactly as a person's do** (flow). A discount would make a
+  bot something other than a player. The price is that the same seed plays out
+  differently with bots than without.
+- **Nobody hears a bot's whispers**, so they are left out of what moves a whisperer's
+  reputation (`NewsSelector.round_lines_for_everyone`).
+- **Bots are not on the MESSAGES page**, and ALL PLAYERS needs another person. The owner:
+  "At least for now".
+- **`BotInvestor` scores companies itself** rather than sharing `NpcDesk.target_for`.
+  That one reads the whole market, which a bot may not, and wants only the best company.
+
+**Rules out:** giving a bot anything the COMPANY, EXCHANGE and MARKET tabs do not show.

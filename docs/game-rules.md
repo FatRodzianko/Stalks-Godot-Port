@@ -47,7 +47,7 @@ with no Steam dependency at all.
 | Starting cash | **150–69,420** | **10,000** |
 | Number of years | 2–99 | 10 |
 | Number of players | 1–10 | 4 on the title screen's form |
-| Bots | 0–9 | **0** (single-player base game only; §18) |
+| Bots | 0–9 | **0** (single-player only; §18) |
 | Loans enabled | on/off | off |
 | Invite only | on/off | **off** (Steam only; meaningless offline) |
 
@@ -1249,8 +1249,8 @@ really trading. **Difference** is one less the other, in points, from the two as
 
 ## 18. Bots — **not in the original**
 
-A match played alone in the base game can have up to nine **bots**: players the game
-plays (decisions.md D462). StalkleHeads and online games do not have them yet.
+A match played alone can have up to nine **bots**: players the game plays (decisions.md
+D462, D463). Online games do not have them yet.
 
 **A bot is a player in every rule about money.** It starts with the same cash, trades at
 the same prices, is paid the same dividends, can borrow, can go broke, is ranked, and can
@@ -1262,6 +1262,8 @@ win. Three things differ:
 
 **What a bot knows** is what a person can see: prices, last year's changes, dividends,
 and its own cash, stalks and loan. Nothing about what comes next.
+
+### Bots in the base game
 
 **How it chooses.** Each bot has two tastes for the whole match, one stronger (50% to 75%)
 than the other. Never both RISER and DIP, which cancel out.
@@ -1282,3 +1284,31 @@ the match. A holding close to the right size is left alone.
 
 **Loans.** With Loans on, about 30 bots in 100 borrow once, in year 2, 3 or 4, for half
 the most they could. They pay the minimum every year, selling stalks if they must.
+
+### Bots in StalkleHeads
+
+**How it chooses.** Each bot blends two of these strategies for the whole match, one
+stronger (50% to 75%) than the other. Never both MOMENTUM and CONTRARIAN.
+
+| Strategy | Likes a company that |
+|---|---|
+| VALUE | is cheap for its earnings |
+| MOMENTUM | rose most last year |
+| CONTRARIAN | fell most last year |
+| INCOME | pays the best dividend for its price |
+| GROWTH | grew its profit most |
+
+Every year each strategy ranks the companies, 1 for the best down to 0 for the worst. The
+bot adds the two by weight, moves the result by up to 0.08 at random, and adds 0.12 for a
+company it already holds. It buys the best 3 to 5, with more money in the better ones, and
+keeps 3% to 20% in cash.
+
+- About 35 bots in 100 always keep 10% to 40% of what they invest in My Mutuals and Me Inc.
+- About 30 in 100 move 30% to 70% of it into BERRY BONDS after a bear year.
+- **They never borrow on margin** and, like every player, cannot short.
+
+**Their trades move prices** the way any player's do, so the same seed plays out
+differently with bots. In the base game no trade moves a price, so there it does not.
+
+Bots are not on the MESSAGES page, and whispers only a bot was sent do not count toward a
+whisperer's reputation.

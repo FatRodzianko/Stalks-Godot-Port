@@ -315,7 +315,6 @@ func show_online_games(service: SteamService) -> void:
 func choose_game_mode(game_mode: GameMode.Value) -> void:
 	_game_mode_option.select(_game_mode_option.get_item_index(int(game_mode)))
 	_refresh_loans_wording()
-	_refresh_bots_field()
 
 
 ## The Loans row's words for the chosen game. One switch, `loans_enabled`, either
@@ -336,7 +335,7 @@ func loans_wording() -> PackedStringArray:
 
 
 ## Bots are set here only for a game played alone: online, the host adds them in
-## the lobby. StalkleHeads bots are not built yet (docs/decisions.md D462).
+## the lobby (docs/decisions.md D462).
 func _refresh_bots_field() -> void:
 	var offered: bool = _offers_bots()
 	_bots_label.visible = offered
@@ -344,8 +343,7 @@ func _refresh_bots_field() -> void:
 
 
 func _offers_bots() -> bool:
-	var game_mode: GameMode.Value = GameMode.from_int(_game_mode_option.get_selected_id())
-	return _mode == Mode.SINGLE and game_mode == GameMode.Value.BASE
+	return _mode == Mode.SINGLE
 
 
 ## The settings the player chose. Public so a test can read them back.
@@ -443,7 +441,6 @@ func show_status(status: String) -> void:
 
 func _on_game_mode_option_item_selected(_index: int) -> void:
 	_refresh_loans_wording()
-	_refresh_bots_field()
 
 
 func _on_single_tab_pressed() -> void:

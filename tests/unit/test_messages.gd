@@ -491,6 +491,20 @@ func test_every_player_is_listed_including_yourself() -> void:
 	assert_string_contains(tab.player_button(&"p1").text, "Ann")
 
 
+## Nobody would read it (decisions.md D463).
+func test_a_bot_cannot_be_messaged() -> void:
+	var tab: MessagesTab = _show(["You", "Ann", "Bot 1"])
+	_session.state().player_by_id(&"p2").is_bot = true
+	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
+	assert_not_null(tab.player_button(&"p1"))
+	assert_null(tab.player_button(&"p2"))
+	assert_not_null(tab.player_button(MessageRules.ALL_PLAYERS))
+
+	_session.state().player_by_id(&"p1").is_bot = true
+	_screen.refresh()
+	assert_null(tab.player_button(MessageRules.ALL_PLAYERS), "only bots to read it")
+
+
 func test_each_name_has_its_own_unread_dot() -> void:
 	var tab: MessagesTab = _show()
 	_screen.market_tabs().select_tab(MarketTabs.Tab.MESSAGES)
