@@ -1236,9 +1236,9 @@ Shipped news, against the game as built today.
   nearly double in size under the walk (8.6% to 15.3%), so crash and surge
   headlines will come up more often. How much more is not measured. **Measured 2026-12-11**, "Follow-ups to build plan 3" below.
 - The short squeeze, margin calls and wipe-outs under the walk: squeezes a
-  match were measured (0.79 to 0.80); margin wipe-outs were not.
+  match were measured (0.79 to 0.80); margin wipe-outs were not. **Measured 2026-12-11**, "Follow-ups to build plan 3" below.
 - Whether a match can be saved and resumed across the change. **Checked 2026-12-11**, same section.
-- The even news set for the bond's rate.
+- The even news set for the bond's rate. **Measured 2026-12-11**, "Follow-ups to build plan 3" below.
 
 ## Follow-ups to build plan 3 (2026-12-11)
 
@@ -1302,16 +1302,52 @@ now holds it: at every year of a 25-year match a fresh replica has the
 host's tide and shows the host's rate for the bond
 (`test_wire.gd`, `test_a_rejoiner_has_the_hosts_tide_and_bond_rate`).
 
-### Still not measured
+### Margin calls and wipe-outs under the tide
 
-- **Margin wipe-outs under the tide.** Started and stopped on 2026-12-11 to
-  free the machine: the four runs (the commit before D387 against the game,
-  10 and 25 years, `tools/balance_report.gd --seeds=1000 --market-news=even
-  --margin=2 --margin-who=TREND,LOWPE`) take about 7 minutes each at 10 years
-  and much longer at 25.
-- **The bond's rate on the even news set** (the fifteen-strategy table of
-  "The baseline after build plan 3" in `docs/stalkleheads-tuning.md`, with
-  `--market-news=even`). Stopped for the same reason.
+The commit before the tide (`468dc5d`) against the game with it (`0e6de72`),
+the same options on both: `tools/balance_report.gd --seeds=1000
+--market-news=even --margin=2 --margin-who=TREND,LOWPE`, the ten standard
+strategies. **The margin here is the balance tool's own model** (2x
+leverage, a call below 30%), not the game's margin account, so read the
+direction and not the exact rates. "Before" also lacks the second growth
+point and the moving bond rate, which came in with the tide.
+
+| | 10 y before | 10 y with the tide | 25 y before | 25 y with the tide |
+|---|---|---|---|---|
+| Margin calls per match, TREND | 0.42 | 0.64 | 1.00 | 1.48 |
+| Margin calls per match, LOWPE | 1.02 | 1.09 | 1.80 | 1.82 |
+| Wiped out, TREND | 4.0% | **8.4%** | 7.3% | **18.9%** |
+| Wiped out, LOWPE | 34.2% | 40.2% | 62.0% | 66.0% |
+| Short squeezes per match | 0.96 | 0.95 | 2.75 | 2.63 |
+| Years with a company flagged | 35.3% | 35.8% | 38.9% | 37.0% |
+
+**A player borrowing to the limit is wiped out more often with the tide**:
+about twice as often for TREND at ten years and two and a half times at
+twenty-five. LOWPE, already wiped out often, rises by 4 to 6 points.
+Squeezes do not change. This is what a market that swings together does to
+a borrower, and it is the direction to expect; whether the size is
+acceptable is the owner's call. Nothing is changed here.
+
+### The bond's rate on the even news set
+
+The fifteen-strategy table of "The baseline after build plan 3"
+(`docs/stalkleheads-tuning.md`), which was measured on the shipped news,
+measured again with `--market-news=even`, 1,000 matches:
+
+| Strategy | 10 y median | 10 y wins | 25 y median | 25 y wins |
+|---|---|---|---|---|
+| TREND | 25,950 | 26.2% | 110,691 | 29.2% |
+| TSAVER (TREND, bond when it pays 4 or more) | 23,136 | 23.1% | 74,682 | 19.7% |
+| INDEX | 13,228 | 0.0% | 18,371 | 0.0% |
+| BOND | 13,355 | 2.8% | 20,616 | 0.1% |
+| SAVER (bond when it pays over 3, else index) | 13,304 | 0.7% | 19,257 | 0.0% |
+| DIPPER (buys after a fall) | 12,118 | 0.3% | 13,574 | 0.0% |
+| RIDER (rides last year's move) | 15,618 | 2.1% | 29,134 | 0.9% |
+
+The same answer as on the shipped news: reading the rate wins nothing.
+SAVER ends where the bond and the index do, and TSAVER does worse than plain
+TREND at both lengths. The leader stays under the 30% ceiling at ten years
+(TREND 26.2%).
 
 ## What was not checked
 
