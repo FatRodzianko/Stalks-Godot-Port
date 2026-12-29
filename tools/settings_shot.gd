@@ -267,8 +267,8 @@ func _write_shot_saves(kind: String = SaveGame.KIND_SINGLE) -> void:
 		))
 
 
-## A hosted save of four, loaded into its lobby: Bob's and Cy's seats held,
-## Dee's freed.
+## A hosted save of four, loaded into its lobby: Bob's seat held, Cy's given to
+## a bot, Dee's freed.
 func _open_loaded_lobby() -> void:
 	SaveGame.folder = SHOT_SAVES
 	_empty_shot_saves()
@@ -295,6 +295,7 @@ func _open_loaded_lobby() -> void:
 	_stage.game().host_saved_match(loaded, library, 42988)
 	var host: HostSession = _stage.game().session() as HostSession
 	host.free_seat(&"p3")
+	host.give_seat_to_bot(&"p2")
 	var lobby: LobbyScreen = _stage.game().current_screen() as LobbyScreen
 	lobby.offer_invites()
 	lobby.offer_make_public()

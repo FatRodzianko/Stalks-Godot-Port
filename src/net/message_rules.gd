@@ -106,6 +106,9 @@ static func why_not_relay(
 		if rooms == null or not rooms.is_member(recipient_id, sender_id):
 			return "You are not in that room."
 		return ""
-	if state.player_by_id(recipient_id) == null:
+	var recipient: PlayerState = state.player_by_id(recipient_id)
+	if recipient == null:
 		return "No such player."
+	if recipient.is_bot:
+		return "A bot does not read messages."
 	return ""

@@ -432,6 +432,16 @@ func test_taking_over_a_lobby_puts_it_back_in_the_browser() -> void:
 	assert_false(_steam.calls.has(&"hide"), "a lobby that has not started is not hidden")
 
 
+## The people rejoin by themselves; nobody else would bring the bots (D464).
+func test_a_lobbys_bots_survive_the_handover() -> void:
+	_main._session.state().settings.player_count = 4
+	LocalSession.add_bots(_main._session.state(), 2)
+	_take_the_lobby_over()
+
+	var state: GameState = _main._session.state()
+	assert_eq(state.players.size() - state.people().size(), 2)
+
+
 ## **The fault reported from play as "the lobby is just called LOBBY".** The
 ## settings come from the copy of the match this client was already holding,
 ## so the game keeps the name the player who left gave it.

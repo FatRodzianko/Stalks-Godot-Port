@@ -286,6 +286,13 @@ func clear() -> void:
 	_rooms.clear()
 
 
+## Whether this id is a person in the match. A bot reads no messages, so it
+## has no place in a room (D464).
+static func _is_person(state: GameState, player_id: StringName) -> bool:
+	var player: PlayerState = state.player_by_id(player_id)
+	return player != null and not player.is_bot
+
+
 func _why_not_create(
 	creator_id: StringName, raw_name: String, invitee_ids: Array[StringName], state: GameState
 ) -> String:
@@ -299,7 +306,7 @@ func _why_not_create(
 	for invitee_id: StringName in invitee_ids:
 		if invitee_id == creator_id:
 			return "You are in the room already."
-		if state.player_by_id(invitee_id) == null:
+		if not _is_person(state, invitee_id):
 			return "Only players can be invited."
 		if invitee_ids.count(invitee_id) > 1:
 			return "A player is named twice."
@@ -318,7 +325,7 @@ func _why_not_invite(
 		return "You are not in that room."
 	if room.creator_id != sender_id:
 		return "Only the room's creator can invite."
-	if state == null or state.player_by_id(player_id) == null:
+	if state == null or not _is_person(state, player_id):
 		return "Only players can be invited."
 	if room.members.has(player_id):
 		return "They are in the room already."
@@ -360,7 +367,7 @@ func _why_not_restore(
 	if not naming.is_empty():
 		return naming
 	for member_id: StringName in member_ids:
-		if state.player_by_id(member_id) == null:
+		if not _is_person(state, member_id):
 			return "Only players can be in a room."
 		if member_ids.count(member_id) > 1:
 			return "A player is named twice."

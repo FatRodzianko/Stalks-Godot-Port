@@ -138,14 +138,32 @@ static func build_authority(
 ## can hold. Named "Bot 1", "Bot 2" and so on (docs/decisions.md D462).
 static func add_bots(state: GameState, count: int) -> void:
 	var room: int = HostSession.MAX_PLAYERS - state.players.size()
-	for number: int in range(1, mini(count, room) + 1):
-		var bot: PlayerState = PlayerState.new(
-			StringName("p%d" % state.players.size()),
-			"Bot %d" % number,
-			state.settings.starting_cash,
-		)
-		bot.is_bot = true
-		state.players.append(bot)
+	for _number: int in mini(count, room):
+		add_bot(state)
+
+
+## Seats one bot in the lowest free seat. The caller checks there is room.
+static func add_bot(state: GameState) -> PlayerState:
+	var bot: PlayerState = PlayerState.new(
+		StringName("p%d" % HostSession.first_free_seat_number(state.players)),
+		next_bot_name(state),
+		state.settings.starting_cash,
+	)
+	bot.is_bot = true
+	state.players.append(bot)
+	return bot
+
+
+## "Bot 1", or the lowest number nobody but `besides` is using.
+static func next_bot_name(state: GameState, besides: StringName = &"") -> String:
+	var taken: PackedStringArray = []
+	for player: PlayerState in state.players:
+		if player.id != besides:
+			taken.append(player.display_name)
+	var number: int = 1
+	while taken.has("Bot %d" % number):
+		number += 1
+	return "Bot %d" % number
 
 
 func state() -> GameState:

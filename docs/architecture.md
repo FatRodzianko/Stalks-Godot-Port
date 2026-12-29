@@ -173,14 +173,15 @@ no economic effect) and `AchievementRules` (read only by
 sessions' `why_not_*` pre-checks (§5.1). `EventPool` draws the base game's special
 event from a per-mood bag.
 
-**Bots** (D462, D463) are more pure classes. `BotPlayer.play_year` is called by the
+**Bots** (D462 to D464) are more pure classes. `BotPlayer.play_year` is called by the
 session as each year opens; it makes every `PlayerState` with `is_bot` trade through
 `MatchAuthority` and ready up. `BotView` is everything a bot may know, and `BotPersonality`
 is what one bot likes in the base game. In StalkleHeads those are `BotStyle` and
 `BotInvestor`, which says what to hold; `BotPlayer` turns that into trades in both modes.
 `BotPlayer.ready_up` is for a loaded match, whose bots had traded
 before it was saved. `GameState.people` and `people_present` are the players who are not
-bots, for the few questions that need a person.
+bots, for the few questions that need a person. Online only the host runs any of this:
+`HostSession._advance` plays the bots between recording the year and sending the snapshot.
 
 **The one autoload is `Audio`** (`src/audio/audio_service.gd`, registered in
 `project.godot`): sound effects, the four yeehaw clips (D333) and the music player
@@ -362,7 +363,8 @@ instances in one process overwrite each other's peer.
 sends an RPC as a number, its place in the sorted list of RPCs, so two builds
 with different RPCs misroute each other's calls. The hello carries
 `NetworkedSession.wire_fingerprint()`, a hash of every RPC's name, mode and
-argument types, and goes by `SceneMultiplayer.send_bytes`, which has no number
+argument types and of `WIRE_RULES` (a word to change when the rules of a match differ
+and the RPCs do not, D464), and goes by `SceneMultiplayer.send_bytes`, which has no number
 to misroute. The host refuses a peer whose hello is wrong or missing with a raw
 packet the client reads as `WRONG_VERSION`, and believes nothing else it sends.
 The same fingerprint is published in the Steam lobby data, so the browser marks

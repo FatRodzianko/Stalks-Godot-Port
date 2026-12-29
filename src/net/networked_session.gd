@@ -43,6 +43,11 @@ const WRONG_VERSION_TAG: String = "SSS-WRONG-VERSION"
 ## read as one.
 const MAX_HELLO_BYTES: int = 128
 
+## Part of `wire_fingerprint`. Change it when two builds would disagree about a
+## match although their RPCs are the same. "bots" (D464): a build from before
+## bots would take one for a person, and as the next host would leave it unplayed.
+const WIRE_RULES: String = "bots"
+
 static var _fingerprint: String = ""
 
 
@@ -575,12 +580,13 @@ static func _short_ids(ids: PackedStringArray) -> Array[StringName]:
 ## here, so nobody has to remember to raise a version number by hand. Worked
 ## out once per run.
 ##
-## It covers the RPCs only. Two builds with the same RPCs but different rules
-## still meet; the content check (`StateSync`) and the host's authority cover
+## It covers the RPCs, and `WIRE_RULES` for a change the RPCs do not show. Two
+## builds that differ in any other rule still meet; the content check (`StateSync`) and the host's authority cover
 ## the rest as they always have.
 static func wire_fingerprint() -> String:
 	if _fingerprint.is_empty():
-		_fingerprint = fingerprint_of(load("res://src/net/networked_session.gd") as Script)
+		var rpcs: String = fingerprint_of(load("res://src/net/networked_session.gd") as Script)
+		_fingerprint = (rpcs + WIRE_RULES).md5_text().substr(0, 16)
 	return _fingerprint
 
 

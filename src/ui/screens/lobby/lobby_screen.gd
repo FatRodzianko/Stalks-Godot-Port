@@ -43,6 +43,7 @@ const LobbyRowScene: PackedScene = preload("res://src/ui/widgets/lobby_row.tscn"
 @onready var _leave_button: Button = %LeaveButton
 @onready var _invite_button: Button = %InviteButton
 @onready var _make_public_button: Button = %MakePublicButton
+@onready var _add_bot_button: Button = %AddBotButton
 @onready var _status: Label = %Status
 
 var _session: GameSession
@@ -77,6 +78,7 @@ func _ready() -> void:
 	_leave_button.pressed.connect(_on_leave_button_pressed)
 	_invite_button.pressed.connect(_on_invite_button_pressed)
 	_make_public_button.pressed.connect(_on_make_public_button_pressed)
+	_add_bot_button.pressed.connect(_on_add_bot_button_pressed)
 	# **So the card does not change size when somebody joins.** The status
 	# line wraps to a second line as soon as it has a name in it, and the
 	# whole lobby jumped downwards when it did. Reported from play
@@ -176,6 +178,9 @@ func refresh() -> void:
 	# control at all — which is what it was.
 	_ready_button.visible = not is_hosting()
 	_start_button.visible = is_hosting()
+	# A loaded game has its seats already, so there each empty one has an ADD
+	# BOT of its own (D464).
+	_add_bot_button.visible = is_hosting() and not _host.is_resumed()
 
 	if is_hosting():
 		_refresh_for_host()
@@ -192,6 +197,7 @@ func refresh() -> void:
 func _refresh_for_host() -> void:
 	var waiting: PackedStringArray = _host.waiting_on()
 	_start_button.disabled = not _host.why_not_start().is_empty()
+	_add_bot_button.disabled = not _host.why_not_add_bot().is_empty()
 
 	var held: PackedStringArray = _held_seats()
 	if not waiting.is_empty():
@@ -334,16 +340,19 @@ func _rebuild_list() -> void:
 	_clear_list()
 	var players: Array[PlayerState] = _session.state().players
 	var host_id: StringName = _session.state().host_player_id()
+	var is_loaded: bool = is_hosting() and _host.is_resumed()
 	for index: int in players.size():
 		var player: PlayerState = players[index]
 		var row: LobbyRow = LobbyRowScene.instantiate()
 		_player_list.add_child(row)
 		var is_you: bool = player.id == _session.local_player_id()
-		row.display(
-			player, is_you, player.id == host_id, is_hosting() and not is_you, is_hosting()
-		)
+		# A loaded game's bot has a place in the match, so its seat is freed,
+		# not removed.
+		var can_kick: bool = is_hosting() and not is_you and not (is_loaded and player.is_bot)
+		row.display(player, is_you, player.id == host_id, can_kick, is_loaded)
 		row.kick_requested.connect(_on_kick_requested)
 		row.free_requested.connect(_on_free_requested)
+		row.bot_requested.connect(_on_bot_requested)
 		_ask_for_avatar(player.steam_id)
 
 
@@ -399,6 +408,22 @@ func _on_free_requested(player_id: StringName) -> void:
 		return
 	var problem: String = _host.free_seat(player_id)
 	refresh()
+	if not problem.is_empty():
+		_status.text = problem
+
+
+func _on_add_bot_button_pressed() -> void:
+	if _host == null:
+		return
+	var problem: String = _host.add_bot()
+	if not problem.is_empty():
+		_status.text = problem
+
+
+func _on_bot_requested(player_id: StringName) -> void:
+	if _host == null:
+		return
+	var problem: String = _host.give_seat_to_bot(player_id)
 	if not problem.is_empty():
 		_status.text = problem
 

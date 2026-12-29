@@ -1021,18 +1021,19 @@ private unless asked for.
 nothing while the alternative is choosing for everybody. Note the redaction tests
 in `test_state_sync.gd` encode the current rule and will need to express both.
 
-### Bot players — **phases 1 and 2 of 4 done 2026-12-29**
+### Bot players — **phases 1 to 3 of 4 done 2026-12-29**
 
-Asked for by the owner. See decisions.md D462 and D463, and game-rules.md §18.
+Asked for by the owner. See decisions.md D462 to D464, and game-rules.md §18.
 
 1. **Single-player, base game: done, confirmed in play.** A Bots box on the setup page, 0 to 9; the bots'
    decisions; saving, loading, PLAY AGAIN and "just one more turn" with bots.
-2. **Single-player, StalkleHeads: done.** Each bot blends two of the desk traders'
+2. **Single-player, StalkleHeads: done, confirmed in play.** Each bot blends two of the desk traders'
    strategies and holds a few companies. Bots are left out of whispers and the messages
    page. `tools/bot_report.gd` measures how bots do, in either mode.
-3. **Online.** The host adds and removes bots in the lobby, up to the player limit. A
+3. **Online: done**, not yet tried over Steam. The host adds and removes bots in the lobby, up to the player limit. A
    person joining a full lobby takes the last added bot's place. In a loaded game's
-   lobby, the host can free a bot's seat, or give a missing player's seat to a bot.
+   lobby, the host can free a bot's seat, or give a missing player's seat to a bot. Bots
+   stay when the host leaves, and in saved games.
 4. **Rematches** bring the bots along.
 
 Possible later: a difficulty setting.
@@ -1040,7 +1041,7 @@ Possible later: a difficulty setting.
 ### A bot takes over a vacant slot — **not built**
 
 Not for a player who leaves during a match: the owner decided against it on 2026-12-29.
-A loaded game's lobby is the one place it is planned (phase 3 above). A dropped player's seat is away and still
+A loaded game's lobby is the one place it happens (phase 3 above). A dropped player's seat is away and still
 ranked (D110) instead.
 
 When a player drops, a bot plays their position rather than the slot sitting empty.

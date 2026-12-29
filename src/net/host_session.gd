@@ -239,10 +239,16 @@ static func take_over(
 			# snapshot they promoted happened to say.
 			player.is_away = false
 			continue
+		if player.is_bot:
+			# This host plays them now, so they are here (D464).
+			continue
 		player.is_away = true
 		# Cleared because a reconnecting player has not readied for anything
 		# yet on this host.
 		player.is_ready = false
+	# Ready but not trading: the old host traded for them as the year opened,
+	# before it sent the snapshot this match came from.
+	BotPlayer.ready_up(session._authority)
 
 	var opened: Dictionary = transport.open_server(MAX_CLIENTS)
 	if not String(opened["error"]).is_empty():
@@ -305,7 +311,7 @@ static func from_save(
 			player.is_away = false
 			player.steam_id = steam_id
 			continue
-		player.is_away = true
+		player.is_away = not player.is_bot
 
 	var opened: Dictionary = transport.open_server(MAX_CLIENTS)
 	if not String(opened["error"]).is_empty():
@@ -425,7 +431,7 @@ func waiting_on() -> PackedStringArray:
 	# and a ready press is refused, so nobody can be waited on (D452).
 	if _authority.state.is_over:
 		return waiting
-	for player: PlayerState in _authority.state.players_present():
+	for player: PlayerState in _authority.state.people_present():
 		if player.id != local_player_id() and not player.is_ready:
 			waiting.append(player.display_name)
 	return waiting
@@ -446,6 +452,11 @@ func start_match() -> void:
 		return
 	_lobby_is_open = false
 	_authority.state.clear_ready_flags()
+	if _resumed:
+		# They had traded this year before it was saved (D462).
+		BotPlayer.ready_up(_authority)
+	else:
+		BotPlayer.play_year(_authority)
 	_rpc_match_started.rpc()
 	_broadcast_state(local_player_id())
 	match_started.emit()
@@ -529,7 +540,7 @@ func is_seat_held(player_id: StringName) -> bool:
 
 ## Lets somebody else take a held seat, with its money and stalks, under
 ## their own name (D452). Before the start only, and never the host's own seat
-## or the seat of a player who is here.
+## or the seat of a player who is here. A bot's seat can be freed too (D464).
 ##
 ## **The seat is freed by forgetting whose it was**: its Steam account is
 ## cleared, so the player who had it can no longer claim it back, and the next
@@ -548,8 +559,77 @@ func free_seat(player_id: StringName) -> String:
 	if _peer_by_player.has(player_id):
 		return "That player is here."
 	player.steam_id = 0
+	if player.is_bot:
+		player.is_bot = false
+		player.is_away = true
+		player.is_ready = false
+	player_changed.emit(player_id)
 	_broadcast_state(player_id)
 	return ""
+
+
+# --------------------------------------------------------------------- bots
+#
+# The host plays every bot (docs/decisions.md D464). They are seats in the
+# roster with no peer, so a guest sees them in the snapshot like anybody else
+# and there is nothing of theirs to send.
+
+## Why ADD BOT cannot add one now, or an empty string.
+func why_not_add_bot() -> String:
+	if not _lobby_is_open:
+		return "Bots can only be added before the match starts."
+	if _resumed:
+		return "In a loaded game a bot takes a seat that is already there."
+	if _authority.state.players.size() >= seat_count():
+		return "That game is full."
+	return ""
+
+
+## Adds a bot to the lobby. Returns a reason it could not be done, or an empty
+## string.
+func add_bot() -> String:
+	var problem: String = why_not_add_bot()
+	if not problem.is_empty():
+		return problem
+	_announce_bot(LocalSession.add_bot(_authority.state).id)
+	return ""
+
+
+## Gives a loaded game's empty seat to a bot, with its money and stalks. Like
+## `free_seat`, it forgets whose seat it was. FREE SEAT takes it back again.
+##
+## Returns a reason it could not be done, or an empty string.
+func give_seat_to_bot(player_id: StringName) -> String:
+	if not _resumed or not _lobby_is_open:
+		return "A bot can only take a seat before a loaded game starts."
+	var player: PlayerState = _authority.state.player_by_id(player_id)
+	if player == null:
+		return "Unknown player."
+	if not player.is_away:
+		return "That player is here."
+	player.display_name = LocalSession.next_bot_name(_authority.state, player_id)
+	player.steam_id = 0
+	player.is_bot = true
+	player.is_away = false
+	_announce_bot(player_id)
+	return ""
+
+
+## Tells every machine about a bot that has come or gone.
+func _announce_bot(player_id: StringName) -> void:
+	player_changed.emit(player_id)
+	_broadcast_state(player_id)
+
+
+## Takes the last bot added out of the lobby, so a person can have its place.
+## Returns whether there was one.
+func _make_room() -> bool:
+	var seats: Array[PlayerState] = _authority.state.players
+	for index: int in range(seats.size() - 1, -1, -1):
+		if seats[index].is_bot:
+			seats.remove_at(index)
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ the rematch
@@ -670,6 +750,7 @@ func continue_match() -> void:
 	if not problem.is_empty():
 		action_rejected.emit(local_player_id(), problem)
 		return
+	BotPlayer.play_year(_authority)
 	# Both lists were asking for something the host has now decided.
 	_rematch_asked_for_by.clear()
 	_play_on_asked_for_by.clear()
@@ -1215,6 +1296,9 @@ func _advance() -> void:
 	var result: YearResult = _authority.advance_year()
 	# With the match, so a StalkleHeads year can go as its inputs (D178).
 	var result_data: Dictionary = StateSync.encode_year_result(result, _authority.state)
+	# After the year is recorded and before the snapshot, so every machine first
+	# draws the new year with the bots' trades already in it (D464).
+	BotPlayer.play_year(_authority)
 
 	# The year's events plus a snapshot, in the same packet, so a client can
 	# never render a result against a stale market.
@@ -1488,6 +1572,10 @@ func _reclaim_slot(peer_id: int, player_id: StringName) -> void:
 ## Creates a fresh player for an arriving peer, or an empty id if the match is
 ## full.
 ##
+## **A person comes before a bot.** With every seat taken, the last bot added
+## leaves and the arrival has its place (D464). Only a lobby full of people is
+## full.
+##
 ## **An away player's slot is never handed out.** Resuming somebody else's
 ## position is the rejoin feature, and it is answered by Steam ID in
 ## `_slot_to_reclaim` — not by being the next person to turn up. In practice no
@@ -1497,10 +1585,10 @@ func _seat_new_player(
 	peer_id: int, player_name: String, steam_id: int = 0
 ) -> StringName:
 	var seats: Array[PlayerState] = _authority.state.players
-	if seats.size() >= seat_count():
+	if seats.size() >= seat_count() and not _make_room():
 		return &""
 
-	var index: int = _first_free_seat_number(seats)
+	var index: int = first_free_seat_number(seats)
 	var player: PlayerState = PlayerState.new(
 		StringName("p%d" % index),
 		sanitised_name(player_name, index),
@@ -1519,7 +1607,7 @@ func _seat_new_player(
 ## Host, Bea and Cara, the players are p0 and p2. Counting them would give the
 ## next arrival p2, Cara's id: his Ready then set hers and the lobby could never
 ## start (code audit 2026-12-05, D349). At most ten seats, so a linear search.
-static func _first_free_seat_number(seats: Array[PlayerState]) -> int:
+static func first_free_seat_number(seats: Array[PlayerState]) -> int:
 	var taken: Dictionary[StringName, bool] = {}
 	for seat: PlayerState in seats:
 		taken[seat.id] = true
@@ -1546,6 +1634,12 @@ func kick_player(player_id: StringName) -> String:
 		return "You can only remove players before the match starts."
 	if player_id == local_player_id():
 		return "You cannot remove yourself."
+	var player: PlayerState = _authority.state.player_by_id(player_id)
+	if player != null and player.is_bot and not _resumed:
+		# No connection to close, so nothing else would take it out.
+		_forget_player(player_id)
+		_announce_bot(player_id)
+		return ""
 
 	var peer_id: int = _peer_by_player.get(player_id, 0)
 	if peer_id == 0:
@@ -1619,7 +1713,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		# Nothing to preserve and nobody waiting on them: somebody who leaves the
 		# lobby was never in the match. Their slot is removed outright. The
 		# others keep their ids, so the ids can have gaps; the next arrival
-		# fills the lowest one (see `_first_free_seat_number`, D349).
+		# fills the lowest one (see `first_free_seat_number`, D349).
 		_forget_player(player_id)
 	else:
 		var player: PlayerState = _authority.state.player_by_id(player_id)

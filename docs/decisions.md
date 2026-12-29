@@ -13253,7 +13253,7 @@ not decided here.
   waited on him forever, and kicking him deleted her seat. Filling the lowest
   gap keeps ids in p0-p9 for ten seats. Ids still follow arrival order except
   where a gap is refilled. The rematch lobby seats players the same way, so it
-  is fixed too. `HostSession._first_free_seat_number`.
+  is fixed too. `HostSession.first_free_seat_number`.
 - **HOLDINGS rows are kept between refreshes, keyed by stalk id**, as the BUY
   board's rows and the StalkleHeads side panel's already were. D54 made a
   half-typed quantity survive somebody else's trade, but only BUY was tested,
@@ -18106,3 +18106,33 @@ match's random stream; changing a player's cash or holdings for a bot outside
   That one reads the whole market, which a bot may not, and wants only the best company.
 
 **Rules out:** giving a bot anything the COMPANY, EXCHANGE and MARKET tabs do not show.
+
+### D464 - Online, the host plays the bots, and a person comes before a bot
+
+**Date:** 2026-12-29. Phase 3 of the bot plan (D462).
+
+- **A bot is a seat with no connection.** It is in the roster and the snapshot like
+  anybody else, so guests need no new message to see one, and Steam, which counts
+  connected accounts, never counts one.
+- **A person joining a full lobby takes the last added bot's place** (the owner's
+  choice). It happens in `_seat_new_player`, the one place a new seat is made. If that
+  person leaves, the bot does not come back by itself.
+- **The host trades for the bots after the year is recorded and before the snapshot is
+  sent.** Both go in one message, so every machine first draws the new year with the
+  bots' trades in it. The owner asked for this timing: a bot's holdings are never a year
+  old when a person looks at them.
+- **A bot is never away.** Taking over from a host who left, and loading a save, mark
+  every other seat away until its player comes back. Bots are skipped in both, because
+  nobody would ever bring one back. The new host neither trades again nor waits.
+- **A lobby whose host leaves is made again from nothing**, so the new host puts the same
+  number of bots in it. The people rejoin by themselves.
+- **In a loaded game a bot swaps with a person seat by seat.** ADD BOT on an empty seat
+  gives it to a bot with its money and stalks; FREE SEAT on a bot's row opens it to the
+  next person. The seats are the match's, so none is added or removed, and a stranger
+  does not push a bot out. The swapped-in bot first trades when the next year opens.
+- **Nobody is swapped for a bot during a match** (the owner).
+- **The version check tells the two builds apart.** The RPCs did not change, so
+  `NetworkedSession.WIRE_RULES` was added to the fingerprint. A build from before bots
+  would take one for a person, and as the next host would leave it unplayed.
+
+**Rules out:** a bot counting toward the lobby's limit when a person wants in.

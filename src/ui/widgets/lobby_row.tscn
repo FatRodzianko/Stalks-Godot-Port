@@ -40,6 +40,14 @@ theme_type_variation = &"Faint"
 text = "WAITING"
 horizontal_alignment = 2
 
+[node name="AddBot" type="Button" parent="Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Let a bot play this seat"
+text = "ADD BOT"
+
 [node name="FreeSeat" type="Button" parent="Row"]
 unique_name_in_owner = true
 visible = false

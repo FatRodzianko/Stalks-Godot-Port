@@ -844,12 +844,12 @@ func test_a_player_who_joins_after_somebody_left_gets_an_id_of_their_own() -> vo
 
 func test_a_new_seat_takes_the_lowest_free_number() -> void:
 	var seats: Array[PlayerState] = []
-	assert_eq(HostSession._first_free_seat_number(seats), 0)
+	assert_eq(HostSession.first_free_seat_number(seats), 0)
 	seats.append(PlayerState.new(&"p0", "Host", 1000))
 	seats.append(PlayerState.new(&"p2", "Cara", 1000))
-	assert_eq(HostSession._first_free_seat_number(seats), 1)
+	assert_eq(HostSession.first_free_seat_number(seats), 1)
 	seats.append(PlayerState.new(&"p1", "Dan", 1000))
-	assert_eq(HostSession._first_free_seat_number(seats), 3)
+	assert_eq(HostSession.first_free_seat_number(seats), 3)
 
 
 func _join_extra(player_name: String) -> ClientSession:

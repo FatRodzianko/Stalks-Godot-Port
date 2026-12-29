@@ -14,6 +14,9 @@ signal kick_requested(player_id: StringName)
 ## The host asked to give this held seat to somebody else (D452).
 signal free_requested(player_id: StringName)
 
+## The host asked to give this empty seat to a bot (D464).
+signal bot_requested(player_id: StringName)
+
 
 @onready var _avatar: TextureRect = %Avatar
 @onready var _name_label: Label = %Name
@@ -21,6 +24,7 @@ signal free_requested(player_id: StringName)
 @onready var _ready_label: Label = %Ready
 @onready var _kick_button: Button = %Kick
 @onready var _free_button: Button = %FreeSeat
+@onready var _bot_button: Button = %AddBot
 
 var _player_id: StringName = &""
 
@@ -35,6 +39,7 @@ var _steam_id: int = 0
 func _ready() -> void:
 	_kick_button.pressed.connect(_on_kick_button_pressed)
 	_free_button.pressed.connect(_on_free_button_pressed)
+	_bot_button.pressed.connect(_on_bot_button_pressed)
 
 
 ## `is_you` marks the local player, and `is_host` marks player 0. Both are shown
@@ -50,8 +55,10 @@ func _ready() -> void:
 ## **A loaded game's lobby has a third state** (D452): a seat whose player has
 ## not joined. Its row is faint, says SEAT HELD (kept for the player who had
 ## it) or SEAT FREE (freed for somebody else), and AWAY where READY would be.
-## `can_free` shows FREE SEAT, on a held seat, for the host. The words are
-## placeholders for the owner.
+## `can_free` is the host of a loaded game: it shows FREE SEAT on a held seat or
+## a bot's, and ADD BOT on an empty one. The words are placeholders for the owner.
+##
+## **A bot** is tagged BOT and is always READY (D464).
 func display(
 	player: PlayerState,
 	is_you: bool,
@@ -61,8 +68,10 @@ func display(
 ) -> void:
 	_player_id = player.id
 	_steam_id = player.steam_id
+	var is_held: bool = player.is_away and player.steam_id != 0
 	_kick_button.visible = can_kick and not player.is_away
-	_free_button.visible = can_free and player.is_away and player.steam_id != 0
+	_free_button.visible = can_free and (is_held or player.is_bot)
+	_bot_button.visible = can_free and player.is_away
 	_name_label.text = player.display_name
 	_name_label.theme_type_variation = &""
 	if player.is_away:
@@ -76,7 +85,9 @@ func display(
 		tags.append("HOST")
 	if is_you:
 		tags.append("YOU")
-	if player.is_away and player.steam_id != 0:
+	if player.is_bot:
+		tags.append("BOT")
+	if is_held:
 		tags.append("SEAT HELD")
 	elif player.is_away:
 		tags.append("SEAT FREE")
@@ -86,7 +97,7 @@ func display(
 	if player.is_away:
 		_ready_label.text = "AWAY"
 		_ready_label.theme_type_variation = &"Faint"
-	elif player.is_ready:
+	elif player.is_ready or player.is_bot:
 		_ready_label.text = "READY"
 		_ready_label.theme_type_variation = &"Bull"
 	else:
@@ -107,6 +118,11 @@ func _on_kick_button_pressed() -> void:
 ## The host clicked FREE SEAT. The lobby screen asks the session.
 func _on_free_button_pressed() -> void:
 	free_requested.emit(_player_id)
+
+
+## The host clicked ADD BOT on this seat. The lobby screen asks the session.
+func _on_bot_button_pressed() -> void:
+	bot_requested.emit(_player_id)
 
 
 ## Which Steam account this row is showing, or 0 for a player who has none.

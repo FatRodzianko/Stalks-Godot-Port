@@ -1129,6 +1129,11 @@ func _start_hosting_the_moved_lobby() -> void:
 		session.adopt_music(music)
 	_mount_session(session)
 	session.attach_peer(result["peer"])
+	if not in_match and state != null:
+		# A re-hosted lobby starts empty. The people come back by themselves;
+		# the bots have to be put back (D464).
+		for _bot: int in state.players.size() - state.people().size():
+			session.add_bot()
 	print(MIGRATION_LOG, "now hosting the moved %s as %s." % [
 		"match" if in_match else "lobby", my_player_id
 	])

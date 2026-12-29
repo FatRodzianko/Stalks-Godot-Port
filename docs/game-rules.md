@@ -47,7 +47,7 @@ with no Steam dependency at all.
 | Starting cash | **150–69,420** | **10,000** |
 | Number of years | 2–99 | 10 |
 | Number of players | 1–10 | 4 on the title screen's form |
-| Bots | 0–9 | **0** (single-player only; §18) |
+| Bots | 0–9 | **0** (set for single-player; online the host adds them in the lobby; §18) |
 | Loans enabled | on/off | off |
 | Invite only | on/off | **off** (Steam only; meaningless offline) |
 
@@ -1249,8 +1249,7 @@ really trading. **Difference** is one less the other, in points, from the two as
 
 ## 18. Bots — **not in the original**
 
-A match played alone can have up to nine **bots**: players the game plays (decisions.md
-D462, D463). Online games do not have them yet.
+A match can have up to nine **bots**: players the game plays (decisions.md D462 to D464).
 
 **A bot is a player in every rule about money.** It starts with the same cash, trades at
 the same prices, is paid the same dividends, can borrow, can go broke, is ranked, and can
@@ -1262,6 +1261,17 @@ win. Three things differ:
 
 **What a bot knows** is what a person can see: prices, last year's changes, dividends,
 and its own cash, stalks and loan. Nothing about what comes next.
+
+### Bots online
+
+- The host adds bots in the lobby with ADD BOT, up to the game's player limit, and removes
+  one with the X on its row. Guests cannot.
+- **A person comes before a bot.** Somebody joining a full lobby takes the last added
+  bot's place. A lobby full of people is full.
+- No bot joins or leaves once the match has started. If the host leaves, the bots play on
+  under the next host.
+- **In a loaded game's lobby** the host can give an empty seat to a bot (ADD BOT on its
+  row), or free a bot's seat for a person (FREE SEAT). The seat keeps its money and stalks.
 
 ### Bots in the base game
 
