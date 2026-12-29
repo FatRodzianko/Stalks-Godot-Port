@@ -855,6 +855,18 @@ func test_the_company_tab_lists_its_investors_by_name() -> void:
 	assert_eq(_tabs().company_tab().investors_text(), _player().display_name)
 
 
+## BERRY BONDS keeps its investors to itself (D103). Reading differently when
+## nobody holds it would tell every player whether somebody does.
+func test_the_bonds_page_does_not_give_away_whether_anybody_holds_it() -> void:
+	_start(GameMode.Value.STALKLEHEADS, 1)
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	var held_by_nobody: String = _tabs().company_tab().investors_text()
+	_player().set_shares(EarningsMarket.BOND_ID, 5)
+	_tabs().show_company(EarningsMarket.BOND_ID)
+	assert_true(_player().invests_in(EarningsMarket.BOND_ID))
+	assert_eq(_tabs().company_tab().investors_text(), held_by_nobody)
+
+
 ## RANKINGS on the side panel says which tickers a player owns, never how
 ## many shares (decisions.md D336).
 func test_the_side_panel_rankings_tooltip_lists_tickers() -> void:

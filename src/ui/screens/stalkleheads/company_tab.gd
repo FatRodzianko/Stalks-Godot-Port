@@ -822,8 +822,10 @@ func _show_investors(state: GameState, stalk: StalkState) -> void:
 	for player: PlayerState in state.players:
 		if player.invests_in(stalk.id):
 			names.append(player.display_name)
-	if stalk.definition.investors_are_anonymous and not names.is_empty():
-		_investors.text = "(anonymous)"
+	# The same whether or not anybody holds it: a different line when nobody
+	# does would give away what is being kept private (decisions.md D103).
+	if stalk.definition.investors_are_anonymous:
+		_investors.text = "Anonymous"
 	elif names.is_empty():
 		_investors.text = "None"
 	else:

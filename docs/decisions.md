@@ -3609,7 +3609,9 @@ instrument that wants the same treatment sets it and needs no code change.
 **It says the same whether or not anybody holds it.** "Nobody owns any yet"
 where the truth is "we are not telling you" would be a lie, and a player could
 read the difference between the two messages to work out the very thing being
-withheld.
+withheld. *Corrected 2026-12-29:* StalkleHeads' Company tab broke this. It said
+"None" when nobody held BERRY BONDS and "(anonymous)" when somebody did. It now
+always says "Anonymous".
 
 **Clicking the name opens the panel, and that cost the name's old trick.**
 Reported from play straight after this shipped: the name is the most obvious
