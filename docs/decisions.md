@@ -18046,3 +18046,38 @@ another were left alone: merging them saves little and could lose a check.
 repairing one by looking for another seed.
 
 **Checked:** see `docs/testing.md`, "What adding content does to the suite".
+
+### D462 - Bot players: a bot is a player, and sees what a player sees
+
+**Date:** 2026-12-29. The owner approved a plan in four phases: single-player in the
+base game (built with this entry), single-player StalkleHeads, bots in online lobbies,
+and rematches.
+
+- **A bot is a `PlayerState` with `is_bot` set**, not a new kind of thing. Dividends,
+  splits, loans, bankruptcy, the standings and saves already go through every player, so
+  they needed no change.
+- **A bot acts through `MatchAuthority`**, as a person's clicks do, so the same rules can
+  refuse it. `BotPlayer` holds the decisions and is pure.
+- **A bot decides from a `BotView`**, which holds only what is on a person's screen. It
+  cannot read how a price is rolled or what comes next, because it is never handed it.
+- **A bot has its own random numbers**, seeded from the match seed, the year and its
+  player id. It never draws from the match's stream, so the base game's prices are the
+  same with bots as without. Its personality comes from the seed too, so nothing about a
+  bot is saved except `is_bot`.
+- **Bots trade and ready up as the year opens.** Nobody waits for one, and there is no
+  pretend thinking time.
+- **A year needs a person.** `GameState.all_players_ready` is false with no person
+  present, because bots are always ready and would play the match out alone.
+- **Bots do not answer yeehaws**, so a person with only bots cannot ask for one.
+- **0 bots is the default**, and a match without any sends and saves no new player field.
+
+**The owner's other answers:** the names are "Bot 1", "Bot 2" for now; one kind of bot,
+with difficulty a possible later addition; a bot's personality is never shown, though its
+holdings are, as any player's are (D105).
+
+**Tried and rejected: "(bot)" beside the name in the rankings.** The column is too narrow
+and showed "Bot 1 (bo...". The name starting with "Bot" says the same thing everywhere.
+
+**Rules out:** a bot that reads `GameState` directly to decide; a bot that draws from the
+match's random stream; changing a player's cash or holdings for a bot outside
+`MatchAuthority`.

@@ -47,6 +47,7 @@ with no Steam dependency at all.
 | Starting cash | **150–69,420** | **10,000** |
 | Number of years | 2–99 | 10 |
 | Number of players | 1–10 | 4 on the title screen's form |
+| Bots | 0–9 | **0** (single-player base game only; §18) |
 | Loans enabled | on/off | off |
 | Invite only | on/off | **off** (Steam only; meaningless offline) |
 
@@ -1243,3 +1244,41 @@ other way: $800 from the sale + $36 + $4,530 − $2,400 paid = $2,966.
 same for that cash put into My Mutuals and Me Inc. when trading opened, at the end of
 year 1, with every dividend buying more of it. Fractions are kept, because nobody is
 really trading. **Difference** is one less the other, in points, from the two as shown.
+
+---
+
+## 18. Bots — **not in the original**
+
+A match played alone in the base game can have up to nine **bots**: players the game
+plays (decisions.md D462). StalkleHeads and online games do not have them yet.
+
+**A bot is a player in every rule about money.** It starts with the same cash, trades at
+the same prices, is paid the same dividends, can borrow, can go broke, is ranked, and can
+win. Three things differ:
+
+- It trades and is ready as soon as a year opens, so a year never waits for one.
+- A year needs a person. With every person away, the match waits.
+- It does not answer a yeehaw. A person with only bots cannot ask for one (§10).
+
+**What a bot knows** is what a person can see: prices, last year's changes, dividends,
+and its own cash, stalks and loan. Nothing about what comes next.
+
+**How it chooses.** Each bot has two tastes for the whole match, one stronger (50% to 75%)
+than the other. Never both RISER and DIP, which cancel out.
+
+| Taste | Likes a stalk that |
+|---|---|
+| DIVIDEND | pays well for its price |
+| RISER | went up last year |
+| DIP | went down last year |
+| SPLIT | is priced close to splitting |
+| CHEAP | has a low price |
+| SAFE | does not move much, the bond most of all |
+
+Every year it scores each stalk from 0 to 1 on its tastes, moves the score up or down by
+up to 0.2 at random, and adds 0.15 for a stalk it already holds. It puts equal money into
+the best two to five and keeps 3% to 20% in cash. How many, and how much, is fixed for
+the match. A holding close to the right size is left alone.
+
+**Loans.** With Loans on, about 30 bots in 100 borrow once, in year 2, 3 or 4, for half
+the most they could. They pay the minimum every year, selling stalks if they must.

@@ -10,6 +10,9 @@ Terms used across the code and documentation. Game terms first, then StalkleHead
 sell these. There are ten, listed with their statistics in
 [game-rules.md §3](game-rules.md).
 
+**Bot** — a player the game plays instead of a person. It is ranked and can win, unlike
+the desk traders of StalkleHeads, who are not players. See [game-rules.md §18](game-rules.md).
+
 **Mood** — whether a given year is **bull** or **bear**. Decided once per year and
 applied to the whole market. Bull years generally push prices up, bear years down.
 Weighted 7 to 5 in favor of bull. See [game-rules.md §4.2](game-rules.md).

@@ -89,6 +89,8 @@ enum Mode { SINGLE, HOST, JOIN, SETTINGS }
 @onready var _cash_spin: SpinBox = %CashSpin
 @onready var _players_label: Label = %PlayersLabel
 @onready var _players_spin: SpinBox = %PlayersSpin
+@onready var _bots_label: Label = %BotsLabel
+@onready var _bots_spin: SpinBox = %BotsSpin
 @onready var _loans_label: Label = %LoansLabel
 @onready var _loans_check: CheckBox = %LoansCheck
 @onready var _privacy_label: Label = %PrivacyLabel
@@ -194,6 +196,7 @@ func _show_fields_for(mode: Mode) -> void:
 	_game_name_field.visible = online
 	_players_label.visible = online
 	_players_spin.visible = online
+	_refresh_bots_field()
 	_privacy_label.visible = online
 	_invite_only_check.visible = online
 
@@ -312,6 +315,7 @@ func show_online_games(service: SteamService) -> void:
 func choose_game_mode(game_mode: GameMode.Value) -> void:
 	_game_mode_option.select(_game_mode_option.get_item_index(int(game_mode)))
 	_refresh_loans_wording()
+	_refresh_bots_field()
 
 
 ## The Loans row's words for the chosen game. One switch, `loans_enabled`, either
@@ -329,6 +333,19 @@ func _refresh_loans_wording() -> void:
 ## The words of the Loans row. For tests.
 func loans_wording() -> PackedStringArray:
 	return PackedStringArray([_loans_label.text, _loans_check.text])
+
+
+## Bots are set here only for a game played alone: online, the host adds them in
+## the lobby. StalkleHeads bots are not built yet (docs/decisions.md D462).
+func _refresh_bots_field() -> void:
+	var offered: bool = _offers_bots()
+	_bots_label.visible = offered
+	_bots_spin.visible = offered
+
+
+func _offers_bots() -> bool:
+	var game_mode: GameMode.Value = GameMode.from_int(_game_mode_option.get_selected_id())
+	return _mode == Mode.SINGLE and game_mode == GameMode.Value.BASE
 
 
 ## The settings the player chose. Public so a test can read them back.
@@ -355,6 +372,9 @@ func chosen_settings() -> GameSettings:
 	else:
 		settings.player_count = 1
 		settings.invite_only = false
+
+	if _offers_bots():
+		settings.bot_count = int(_bots_spin.value)
 
 	# A blank or non-numeric seed means "choose one", which LocalSession does
 	# and records, so every match stays reproducible afterwards.
@@ -423,6 +443,7 @@ func show_status(status: String) -> void:
 
 func _on_game_mode_option_item_selected(_index: int) -> void:
 	_refresh_loans_wording()
+	_refresh_bots_field()
 
 
 func _on_single_tab_pressed() -> void:

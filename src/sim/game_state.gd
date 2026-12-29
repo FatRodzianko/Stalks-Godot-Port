@@ -128,17 +128,35 @@ func players_present() -> Array[PlayerState]:
 	return here
 
 
+## The players who are people rather than bots, here or away, in roster order.
+func people() -> Array[PlayerState]:
+	var found: Array[PlayerState] = []
+	for player: PlayerState in players:
+		if not player.is_bot:
+			found.append(player)
+	return found
+
+
+## The people whose peer is still connected, in roster order.
+func people_present() -> Array[PlayerState]:
+	var here: Array[PlayerState] = []
+	for player: PlayerState in people():
+		if not player.is_away:
+			here.append(player)
+	return here
+
+
 ## Whether the year may resolve: everybody who is here has readied up.
 ##
 ## **False when nobody is here**, and false for an empty roster. A match whose
 ## players have all dropped must not sit resolving years to itself — there is
 ## nobody to see them, and the match would run to its end unattended before
-## anybody could rejoin.
+## anybody could rejoin. Bots do not count as somebody (D462): they are always
+## ready, so a match left to them would do exactly that.
 func all_players_ready() -> bool:
-	var here: Array[PlayerState] = players_present()
-	if here.is_empty():
+	if people_present().is_empty():
 		return false
-	for player: PlayerState in here:
+	for player: PlayerState in players_present():
 		if not player.is_ready:
 			return false
 	return true

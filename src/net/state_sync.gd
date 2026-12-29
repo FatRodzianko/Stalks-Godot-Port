@@ -124,6 +124,9 @@ static func encode_player(player: PlayerState) -> Dictionary:
 	if player.margin_owed != 0 or player.margin_call:
 		data["margin_owed"] = player.margin_owed
 		data["margin_call"] = player.margin_call
+	# Only for a bot, so a match without any sends what it always sent (D462).
+	if player.is_bot:
+		data["is_bot"] = true
 	# What each stalk has cost and paid (D458). Only once something has been
 	# bought. An older version ignores it, and sends none.
 	if not player.records.is_empty():
@@ -277,6 +280,7 @@ static func apply_player(player: PlayerState, data: Dictionary) -> void:
 	player.is_bankrupt = bool(data.get("is_bankrupt", false))
 	player.is_ready = bool(data.get("is_ready", false))
 	player.is_away = bool(data.get("is_away", false))
+	player.is_bot = bool(data.get("is_bot", false))
 	player.cash = int(data.get("cash", 0))
 
 	player.holdings.clear()

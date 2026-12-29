@@ -21,6 +21,15 @@ var display_name: String = ""
 ## nothing (see `state_sync.gd`).
 var steam_id: int = 0
 
+## Whether the game plays this seat rather than a person (`BotPlayer`).
+##
+## **A bot is a player in every rule about money**: paid, charged, ranked, and
+## able to go broke or win. The rules that ask whether there is a *person*
+## (`GameState.people`) are the only ones that look at this: a year needs a
+## person to move on, and a yeehaw needs one to answer it. A bot has no Steam
+## account and is never away. See docs/decisions.md D462.
+var is_bot: bool = false
+
 var cash: int = 0
 
 ## Shares held, keyed by StalkDefinition.id. A stalk absent from this dictionary

@@ -173,6 +173,13 @@ no economic effect) and `AchievementRules` (read only by
 sessions' `why_not_*` pre-checks (§5.1). `EventPool` draws the base game's special
 event from a per-mood bag.
 
+**Bots** (D462) are three more pure classes. `BotPlayer.play_year` is called by the
+session as each year opens; it makes every `PlayerState` with `is_bot` trade through
+`MatchAuthority` and ready up. `BotView` is everything a bot may know, and `BotPersonality`
+is what one bot likes. `BotPlayer.ready_up` is for a loaded match, whose bots had traded
+before it was saved. `GameState.people` and `people_present` are the players who are not
+bots, for the few questions that need a person.
+
 **The one autoload is `Audio`** (`src/audio/audio_service.gd`, registered in
 `project.godot`): sound effects, the four yeehaw clips (D333) and the music player
 the shared `MusicDeck` drives (§5.9). It holds no rules.

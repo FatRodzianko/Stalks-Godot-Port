@@ -56,6 +56,10 @@ const MAX_STARTING_CASH: int = 69420
 ## of 1 would silently make every such match refuse its second player.
 @export_range(1, 10) var player_count: int = 10
 
+## How many bots join a match played alone (docs/decisions.md D462). None by
+## default. An online game does not read this: its host adds bots in the lobby.
+@export_range(0, 9) var bot_count: int = 0
+
 @export var loans_enabled: bool = false
 
 ## Whether a player may borrow again once their loan is settled.

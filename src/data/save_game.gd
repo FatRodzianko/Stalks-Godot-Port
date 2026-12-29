@@ -61,7 +61,7 @@ const KIND_ONLINE: String = "online"
 ## does, or it would run on the class defaults instead of what it was started
 ## with. All are integers or floats.
 const EXTRA_SETTINGS: Array[String] = [
-	"player_count", "bull_weight", "bear_weight", "contrarian_chance_percent",
+	"player_count", "bot_count", "bull_weight", "bear_weight", "contrarian_chance_percent",
 	"soften_major_above_years", "soften_major_bear", "soften_major_bull",
 	"soften_minor_above_years", "soften_minor_bear", "soften_minor_bull",
 ]

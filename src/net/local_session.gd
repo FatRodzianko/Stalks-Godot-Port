@@ -30,6 +30,8 @@ static func create(
 	session.name = "LocalSession"
 	session._library = library
 	session._authority = build_authority(settings, library, player_names)
+	add_bots(session._authority.state, settings.bot_count)
+	BotPlayer.play_year(session._authority)
 
 	# The match opens at **Year 0**: every price at its starting value, trading
 	# closed, waiting for players to ready up. That is the original's opening
@@ -62,6 +64,8 @@ static func from_save(loaded: SaveGame.Loaded, library: ContentLibrary) -> Local
 	session._library = library
 	session._authority = authority
 	session._local_player_id = loaded.local_player_id
+	# They had traded this year before it was saved (D462).
+	BotPlayer.ready_up(authority)
 	return session
 
 
@@ -128,6 +132,20 @@ static func build_authority(
 	var pipeline: YearPipeline = MatchSetup.new_pipeline(settings, library)
 	pipeline.open_match(state, rng)
 	return MatchAuthority.new(state, pipeline, rng)
+
+
+## Seats `count` bots after the players already there, up to the ten a match
+## can hold. Named "Bot 1", "Bot 2" and so on (docs/decisions.md D462).
+static func add_bots(state: GameState, count: int) -> void:
+	var room: int = HostSession.MAX_PLAYERS - state.players.size()
+	for number: int in range(1, mini(count, room) + 1):
+		var bot: PlayerState = PlayerState.new(
+			StringName("p%d" % state.players.size()),
+			"Bot %d" % number,
+			state.settings.starting_cash,
+		)
+		bot.is_bot = true
+		state.players.append(bot)
 
 
 func state() -> GameState:
@@ -224,6 +242,7 @@ func continue_match() -> void:
 	if not reason.is_empty():
 		action_rejected.emit(_local_player_id, reason)
 		return
+	BotPlayer.play_year(_authority)
 	match_continued.emit()
 
 
@@ -239,6 +258,8 @@ func _settle(player_id: StringName, reason: String) -> void:
 
 func _advance() -> void:
 	var result: YearResult = _authority.advance_year()
+	# Before anybody is told, so the board is first drawn with the bots done.
+	BotPlayer.play_year(_authority)
 	year_resolved.emit(result)
 	if result.is_final_year:
 		game_over.emit(result.winners)

@@ -1039,7 +1039,7 @@ func _refresh_yeehaw(game: GameState) -> void:
 	_yeehaw_button.disabled = not no_ask.is_empty()
 	_yeehaw_button.tooltip_text = TermTips.fit(no_ask)
 	_yeehaw_note.text = "needs other players"
-	_yeehaw_note.visible = game.players.size() < YeehawRules.MIN_PLAYERS
+	_yeehaw_note.visible = game.people().size() < YeehawRules.MIN_PLAYERS
 
 
 ## The loan corner of the bottom bar: the button, the minimum payment under it,
