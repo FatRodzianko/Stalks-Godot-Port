@@ -18146,4 +18146,8 @@ match's random stream; changing a player's cash or holdings for a bot outside
 - A person joining a rematch still has to choose to (D124). A bot does not, because it
   cannot, and it never keeps a person out: with the lobby full, the last bot leaves (D464).
 
-**Not built, a possible later step:** a difficulty setting for bots.
+**Confirmed in play** on 2026-12-29, on one computer and in Steam lobbies. The Steam check
+used a local build with Steam running, not one released through Steam.
+
+**Not built:** a difficulty setting for bots. The owner decided against it for now, on
+2026-12-29, and may want it in a future release.

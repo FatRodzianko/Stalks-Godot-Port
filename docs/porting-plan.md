@@ -1030,13 +1030,14 @@ Asked for by the owner. See decisions.md D462 to D465, and game-rules.md §18.
 2. **Single-player, StalkleHeads: done, confirmed in play.** Each bot blends two of the desk traders'
    strategies and holds a few companies. Bots are left out of whispers and the messages
    page. `tools/bot_report.gd` measures how bots do, in either mode.
-3. **Online: done, confirmed in play** on one computer, not yet tried over Steam. The host adds and removes bots in the lobby, up to the player limit. A
+3. **Online: done, confirmed in play** on one computer and in Steam lobbies. The host adds and removes bots in the lobby, up to the player limit. A
    person joining a full lobby takes the last added bot's place. In a loaded game's
    lobby, the host can free a bot's seat, or give a missing player's seat to a bot. Bots
    stay when the host leaves, and in saved games.
-4. **Rematches: done.** They bring the bots along.
+4. **Rematches: done, confirmed in play.** They bring the bots along.
 
-Possible later: a difficulty setting.
+No difficulty setting: the owner decided against one for now on 2026-12-29. Maybe in a
+future release (decisions.md D465).
 
 ### A bot takes over a vacant slot — **not built**
 
