@@ -1,0 +1,15 @@
+{
+  "request_id": "10fd4f49-7d1d-4a3b-ac70-893aefb20102",
+  "ok": true,
+  "commit": "d7af2e956baa6b1a5a126426e46c8f455d42012e",
+  "message": "Committed all 1 line(s).",
+  "lines": [
+    {
+      "key": "add:market_news_own_move:energy:1:78eb1be5",
+      "ok": true,
+      "id": "mkt_any_any_p97",
+      "book": "news_inbox.tres",
+      "message": "Checked: mkt_any_any_p97 is in news_inbox.tres and fills its slot."
+    }
+  ]
+}
